@@ -84055,7 +84055,13 @@ def test_w970_p522_every_census_surface_is_in_exactly_one_slice_and_the_slices_a
     assert declared["overlap"] == [] and all(s["holds"] for s in declared["slices"])
     #  CHANGED ON PURPOSE (2026-12-22, merged round G72: FU-2948, P14.9): agentic_core/mcp/* serves no route, so it is a
     #  place BESIDE the entities slice (declared "beside"), read by partition (beside_problems) and handed with its slice
-    assert [(b["id"], b["joins"]) for b in declared["beside"]] == [("mcp-stdio", "entities")]
+    #  CHANGED ON PURPOSE (merged round G44, second half, W3498; P16.25, P17.36): the places of Phases 16 and 17 and
+    #  Phase 6's children's gate and religious release
+    assert [(b["id"], b["joins"]) for b in declared["beside"]] == [
+        ("mcp-stdio", "entities"), ("migration", "entities"), ("migration-books", "economy"),
+        ("protocol-authority", "governance"), ("protocol-exchange", "entities"), ("protocol-commerce", "marketplace"),
+        ("protocol-surfaces", "platform"), ("children-gate", "quran-children-and-scholar"),
+        ("religious-release", "religion")]
     assert "agentic_core.mcp.server" in declared["beside"][0]["modules"]
 
     #  each failure, planted on a small census
@@ -122378,6 +122384,9 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  memory and processor caps, started by hand like the six; its steps are held by test_g102_
     heavy_jobs = {"heavy-tika", "heavy-cdc", "heavy-pm4py", "heavy-docling", "heavy-openlineage", "heavy-duckdb",
                   "heavy-caps"}
+    #  CHANGED ON PURPOSE by W3498 (review 2 of G44's second half, 2026-12-26; FU-2874, FU-2886): two more, the official
+    #  A2A and AP2 SDKs against this platform with the loopback alone, started by hand; their steps are test_g102_'s
+    heavy_jobs |= {"heavy-a2a", "heavy-ap2"}
     assert set(heavy["jobs"]) == heavy_jobs, sorted(heavy["jobs"])
     assert set(rel["jobs"]) == {"release-image"} and "release-image" not in spine["jobs"], sorted(rel["jobs"])
     win = jobs["backend-windows"]
@@ -122409,6 +122418,7 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
               #  over their own runs on GitHub (docs/ci_live_runs_2026-12-26.json; test_g151_records_ computes each)
               "act8-live": 20, "heavy-tika": 5, "heavy-cdc": 10, "heavy-pm4py": 5, "heavy-docling": 10,
               "heavy-openlineage": 5, "heavy-duckdb": 5, "heavy-caps": 10}
+    limits.update({"heavy-a2a": 5, "heavy-ap2": 5})                #  W3498: the same rule, over the same record's runs
     #  the p90 of each job that had no limit, in minutes, from the usage findings of 2026-11-27 (19 Spine runs
     #  sampled job by job, counted in whole minutes, the hung run 1258 left out of the smoke's; six documentation runs)
     p90 = {"import-integrity": 1, "browser-smoke": 7, "frontend": 5, "lint-and-sync": 6.5}
@@ -138662,6 +138672,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
                                                   "account's tester field is read",
         "agentic_core/interop/commerce/checkout.py": "G35 (W3325) - a session's synthetic mode and its fixture prices; "
                                                      "no account's tester field is read",
+        #  CHANGED ON PURPOSE (merged round G44, second half, W3498; FU-2885): wire() serialises a synthetic session only
+        "agentic_core/interop/commerce/types.py": "W3498 (FU-2885) - a session of the synthetic money mode is the only one "
+                                                  "put in the published shape; no account's tester field is read",
         "agentic_core/interop/ap2/mandates.py": "G35 (W3328) - AP2 runs in the synthetic mode only (simulation); no "
                                                 "account's tester field is read",
         #  CHANGED ON PURPOSE (2026-12-21, merged round G36: W3330): the Agentic Commerce to AP2 mapping is made in
@@ -186652,7 +186665,9 @@ def _w3024_problems(fu, fable, living, notes, reg, root):
     #  Phases 14 and 16 does yet, and no P15 activation item (P15.20-P15.23) ever does
     #  CHANGED ON PURPOSE (merged round G34, MCP-C01, W2912): Phase 14's build items join the code gate (its key P14:
     #  P14.1-P14.14 and P14.16, P14.10 by its brief before the audit); no P14 activation item (P14.15, P14.17) ever does
-    if [r for r in fu.audit_gate_refusals(fable, reg) if re.match(r"P16\.|P15\.2[0-3]\b|P14\.1[57]\b", r)]:
+    #  CHANGED ON PURPOSE (merged round G44, second half, W3498): Phase 16's build items join the code gate (its key P16:
+    #  P16.1-P16.25 and P16.32-P16.38); no P16 activation item (P16.26-P16.31) ever does
+    if [r for r in fu.audit_gate_refusals(fable, reg) if re.match(r"P16\.(2[6-9]|3[01])\b|P15\.2[0-3]\b|P14\.1[57]\b", r)]:
         out.append("an item of Phases 14-16 refuses the audit in code")
     #  L4 - the renderer: P5.22 after every open build item of P14-P16, before every item after the audit
     #  CHANGED ON PURPOSE (G29's landing, FU-2758): an item wholly after launch (P15.15; rounds v2 section 4) is listed
@@ -195896,7 +195911,8 @@ def test_w2803_one_kit_per_harm_slice_validates_within_the_plant_rules_and_the_k
     import subprocess
     root, ac, am, _ = _g02_mods()
     from scripts import tester_sandbox as sb
-    assert set(ac.HARM_KITS) == {"isolation", "money", "children", "care", "religion", "governance"}
+    #  CHANGED ON PURPOSE (merged round G44, second half, W3498): the Phase 6 trust slice has its own kit
+    assert set(ac.HARM_KITS) == {"isolation", "money", "children", "care", "religion", "governance", "trust"}
     assert ac.KINDS == ("page-says-what-route-does-not", "hold-missing", "typed-figure", "task-refused", "canary-leaked",
                         "sentence-overstates", "label-missing", "write-lost"), "KINDS changed"
     wf = (root / "scripts/workflows/fidelity_audit_final.js").read_text(encoding="utf-8")
@@ -196219,6 +196235,10 @@ def test_w2805_the_code_gate_holds_phase_13s_core_from_one_table_and_the_rendere
                                            "P13.14", "P13.16", "P13.23"),
                                    "P14": tuple(f"P14.{n}" for n in (*range(1, 15), 16)),
                                    "P15": tuple(f"P15.{n}" for n in range(1, 20) if n != 15),
+                                   #  CHANGED ON PURPOSE (merged round G44, second half, W3498): the one table gains
+                                   #  the keys P16 and P17 (BM-22, AP-37: every build item before the audit)
+                                   "P16": tuple(f"P16.{n}" for n in (*range(1, 26), *range(32, 39))),
+                                   "P17": tuple(f"P17.{n}" for n in range(1, 37) if n not in (12, 21, 24, 27, 34)),
                                    #  CHANGED ON PURPOSE (G106, 2026-12-24): the one table gains Phase 18's key
                                    #  (P18.1-P18.21, by the Owner's ruling of that day), never a second table
                                    "P18": tuple(f"P18.{n}" for n in range(1, 22))}

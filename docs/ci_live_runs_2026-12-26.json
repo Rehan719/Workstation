@@ -166,6 +166,86 @@
     }
    },
    "taught": "both services read whole: every endpoint, field and kind as recorded"
+  },
+  {
+   "run": 51913946642,
+   "workflow": "heavy_tools_live.yml",
+   "commit": "86514b55546b",
+   "jobs": {
+    "heavy-ap2": {
+     "seconds": 54,
+     "result": "failure"
+    },
+    "heavy-a2a": {
+     "seconds": 46,
+     "result": "failure"
+    }
+   },
+   "taught": "both SDK environments installed and the network namespace held; the runner's sudo hands no environment on, so neither harness started"
+  },
+  {
+   "run": 51914570323,
+   "workflow": "heavy_tools_live.yml",
+   "commit": "0f0b8a751eac",
+   "jobs": {
+    "heavy-a2a": {
+     "seconds": 130,
+     "result": "failure"
+    },
+    "heavy-ap2": {
+     "seconds": 56,
+     "result": "success"
+    }
+   },
+   "taught": "AP2 compared whole: the SD-JWT layer agrees both ways, the mandates' types and the chain differ; the A2A harness did not find the tests' own key helper"
+  },
+  {
+   "run": 51915033015,
+   "workflow": "heavy_tools_live.yml",
+   "commit": "6b6099060bba",
+   "jobs": {
+    "heavy-a2a": {
+     "seconds": 62,
+     "result": "success"
+    },
+    "heavy-ap2": {
+     "seconds": 52,
+     "result": "success"
+    }
+   },
+   "taught": "A2A passed whole, both ways; it had no control that must fail"
+  },
+  {
+   "run": 51915518533,
+   "workflow": "heavy_tools_live.yml",
+   "commit": "15746adc05f4",
+   "jobs": {
+    "heavy-a2a": {
+     "seconds": 59,
+     "result": "failure"
+    },
+    "heavy-ap2": {
+     "seconds": 55,
+     "result": "success"
+    }
+   },
+   "taught": "a control: the SDK's client leaves out a task state it does not know, so get and list, which read no state, passed on a server that is not A2A 1.0's; the cases read the state since"
+  },
+  {
+   "run": 51915937256,
+   "workflow": "heavy_tools_live.yml",
+   "commit": "0f125cbbf9a5",
+   "jobs": {
+    "heavy-a2a": {
+     "seconds": 66,
+     "result": "success"
+    },
+    "heavy-ap2": {
+     "seconds": 42,
+     "result": "success"
+    }
+   },
+   "taught": "both read whole, every control refused; the kept lines are this run's"
   }
  ],
  "kept": {
@@ -282,10 +362,75 @@
     "erpnext: GET /api/resource/Fiscal Year: same (status [200])",
     "erpnext: GET /api/resource/GL Entry: same (status [200])"
    ]
+  },
+  "a2a": {
+   "run": 51915937256,
+   "said": [
+    "a2a: sdk_client_against_our_server: unsigned: passed",
+    "a2a: sdk_client_against_our_server: send: passed",
+    "a2a: sdk_client_against_our_server: stream: passed",
+    "a2a: sdk_client_against_our_server: get: passed",
+    "a2a: sdk_client_against_our_server: list: passed",
+    "a2a: sdk_client_against_our_server: cancel: passed",
+    "a2a: sdk_client_against_our_server: resubscribe: passed",
+    "a2a: our_answers_read_by_the_sdk: card: passed",
+    "a2a: our_answers_read_by_the_sdk: SendMessage answer 1: passed",
+    "a2a: our_answers_read_by_the_sdk: SendStreamingMessage answer 1: passed",
+    "a2a: our_answers_read_by_the_sdk: GetTask answer 1: passed",
+    "a2a: our_answers_read_by_the_sdk: ListTasks answer 1: passed",
+    "a2a: our_answers_read_by_the_sdk: CancelTask answer 1: passed",
+    "a2a: our_answers_read_by_the_sdk: SubscribeToTask answer 1: passed",
+    "a2a: our_answers_read_by_the_sdk: SubscribeToTask answer 2: passed",
+    "a2a: control: a member A2A does not name: never read as a pass: passed",
+    "a2a: control: an older state's spelling, send: never read as a pass: passed",
+    "a2a: control: an older state's spelling, get: never read as a pass: passed",
+    "a2a: control: an older state's spelling, list: never read as a pass: passed",
+    "a2a: control: an older state's spelling, cancel: never read as a pass: passed",
+    "a2a: our_client_against_sdk_server: send: passed",
+    "a2a: our_client_against_sdk_server: stream: passed",
+    "a2a: our_client_against_sdk_server: get: passed",
+    "a2a: our_client_against_sdk_server: list: passed",
+    "a2a: control: a finished task's cancel is refused, never read as ended: passed",
+    "a2a: our_client_against_sdk_server: cancel: passed",
+    "a2a: our_client_against_sdk_server: resubscribe: passed",
+    "a2a: our_client_against_sdk_server: event ids on the SDK server's stream: none",
+    "a2a: our_requests_read_by_the_sdk: SendMessage request 1: passed",
+    "a2a: our_requests_read_by_the_sdk: SendStreamingMessage request 2: passed",
+    "a2a: our_requests_read_by_the_sdk: GetTask request 3: passed",
+    "a2a: our_requests_read_by_the_sdk: ListTasks request 4: passed",
+    "a2a: our_requests_read_by_the_sdk: CancelTask request 5: passed",
+    "a2a: our_requests_read_by_the_sdk: SendMessage request 6: passed",
+    "a2a: our_requests_read_by_the_sdk: CancelTask request 7: passed",
+    "a2a: our_requests_read_by_the_sdk: SendMessage request 8: passed",
+    "a2a: our_requests_read_by_the_sdk: SubscribeToTask request 9: passed"
+   ]
+  },
+  "ap2": {
+   "run": 51915937256,
+   "said": [
+    "ap2: our OpenCheckoutMandate read by the SDK's SD-JWT layer: passed",
+    "ap2: our CheckoutMandate read by the SDK's SD-JWT layer: passed",
+    "ap2: our OpenPaymentMandate read by the SDK's SD-JWT layer: passed",
+    "ap2: our PaymentMandate read by the SDK's SD-JWT layer: passed",
+    "ap2: our key-bound presentation read by the SDK: passed",
+    "ap2: another audience: the SDK refuses too: passed",
+    "ap2: another key: the SDK refuses too: passed",
+    "ap2: a tampered disclosure is never read as signed: passed",
+    "ap2: the SDK reads its own chain (the control): passed",
+    "ap2: an SD-JWT of the SDK's library in our profile read here: passed",
+    "ap2: our OpenCheckoutMandate as the SDK's type: differs: ValidationError: constraints list_type",
+    "ap2: our OpenPaymentMandate as the SDK's type: differs: ValidationError: constraints list_type",
+    "ap2: our CheckoutMandate as the SDK's type: differs: ValidationError: checkout_hash missing; checkout_jwt missing",
+    "ap2: our PaymentMandate as the SDK's type: differs: ValidationError: payee missing; payment_amount missing; payment_instrument missing; transaction_id missing",
+    "ap2: our chain as the SDK's chain: differs: ValueError: Unexpected JWT typ: expected one of ['kb+sd-jwt', 'kb-sd-jwt', 'kb+sd-jwt+kb', 'kb-sd-jwt+kb'], got 'dc+sd-jwt'",
+    "ap2: the SDK's open mandate read here: differs: refused: the token's typ is not dc+sd-jwt",
+    "ap2: the SDK's chain as this platform's: differs: refused: AP2 v0.1's IntentMandate and CartMandate are not accepted (0.2 only, no downgrade)"
+   ]
   }
  },
  "found": {
   "FU-2956": "journals suffice for the general ledger adapter's shape: the live GL Entry rows of four submitted journal entries hold exactly the recorded fields and kinds, and the native reading of them agrees with the ERP's own trial balance on every account; the load gains no invoices or payments",
-  "FU-1861": "docs/release_caps_2026-12-26.json"
+  "FU-1861": "docs/release_caps_2026-12-26.json",
+  "G44b": "the runs from 51913946642 on hold the two SDK jobs' times only; the other jobs of the same runs passed. In run 51913946642 the document reader took 362 s and the release image's job 314 s, so W1678's rule would now ask 15 minutes of each, where the workflow gives 10"
  }
 }

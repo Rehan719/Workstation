@@ -57773,7 +57773,7 @@
     "poetry.lock#jsonschema"
    ],
    "exists": true,
-   "reached": "agentic_core/interop/a2a/types.py, agentic_core/interop/a2ui/schema.py, agentic_core/interop/acp_agent/handlers.py and 1 more",
+   "reached": "agentic_core/interop/a2a/types.py, agentic_core/interop/a2ui/schema.py, agentic_core/interop/acp_agent/handlers.py and 2 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -57800,6 +57800,7 @@
     "agentic_core/interop/a2a/types.py",
     "agentic_core/interop/a2ui/schema.py",
     "agentic_core/interop/acp_agent/handlers.py",
+    "agentic_core/interop/commerce/types.py",
     "scripts/mcp_conformance.py (loads it)"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",

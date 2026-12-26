@@ -82,6 +82,24 @@ READER_LINE = ("setsid nohup sh -c 'docker compose -f .github/heavy/cdc.compose.
                "exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server 127.0.0.1:9092 --include "
                "\"workstation[.]public[.](customers|orders)\" --from-beginning --property print.partition=true --property "
                "print.offset=true 2> /dev/null | python .github/heavy/changes_service.py' > /dev/null 2>&1 < /dev/null &")
+#  G44b (review 2; FU-2874, FU-2886): two official protocol SDKs, each an oracle in its own environment, its source the
+#  project's own repository at one commit (the only git fetches in the file), run where only the loopback exists
+SDK_JOBS = {"heavy-a2a": ("a2a", "a2aproject/a2a-python", "30c76b0d25a1f49bdc548466ebcc42ab9f740c11", "test_sdk_a2a_live.py"),
+            "heavy-ap2": ("ap2", "google-agentic-commerce/AP2", "b4587ac1d055888a73b4b21750973cffba961793",
+                          "test_sdk_ap2_live.py")}
+JOBS |= set(SDK_JOBS)
+REQUIREMENTS.update({lib: HEAVY / f"{lib}.requirements.txt" for lib, _r, _c, _t in SDK_JOBS.values()})
+
+
+def _sdk_git(jn: str) -> list:
+    if jn not in SDK_JOBS:
+        return []
+    lib, repo, commit, _t = SDK_JOBS[jn]
+    src = f'"$RUNNER_TEMP/heavy/{lib}-src"'
+    return [f"git init --quiet {src}", f"git -C {src} fetch --quiet --depth 1 https://github.com/{repo} {commit}",
+            f"git -C {src} checkout --quiet --detach {commit}"]
+
+
 DOCKER_JOBS = {"heavy-tika": "tika", "heavy-cdc": "cdc"}
 WORKER_JOBS = {"heavy-docling": "docling", "heavy-openlineage": "openlineage", "heavy-duckdb": "duckdb"}
 #  REVIEW G102r1: the two actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
@@ -138,7 +156,7 @@ def _pip_refusals(job: str, run: str) -> list:
             continue
         m = HASHED.search(s)
         if m and m.group(1) in REQUIREMENTS and re.fullmatch(
-                r"(?:\"\$RUNNER_TEMP/heavy/pm4py-env/bin/python\" -m )?pip install .*", s):
+                r"(?:\"\$RUNNER_TEMP/heavy/(?:pm4py|a2a|ap2)-env/bin/python\" -m )?pip install .*", s):
             continue
         out.append(f"H5 {job}: a Python install that is neither the floor nor a hash-pinned set from .github/heavy/")
     return out
@@ -206,6 +224,8 @@ def workflow_refusals(text: str) -> list:
             if re.search(r"\bdocker\b", ln) and not re.match(
                     r"\s*docker compose -f \.github/heavy/(tika|cdc)\.compose\.yml ", ln):
                 out.append(f"H5 {jn}: a docker command beyond the job's pinned compose file (a pull or a build)")
+            if ln.strip() in _sdk_git(jn):
+                continue
             if re.search(r"\bgit\b", ln) and not re.fullmatch(r"\s*git checkout -- locks/worker/[a-z]+\.txt\s*", ln):
                 out.append(f"H6 {jn}: a git command beyond putting the runner's lock back (nothing is written back)")
             if "GITHUB_STEP_SUMMARY" in ln and not (jn == "heavy-docling" and re.fullmatch(
@@ -277,6 +297,15 @@ def workflow_refusals(text: str) -> list:
                   ("docker build ", "DOCKER-USER", CAPS_RUN, "python3 scripts/heavy_ci.py caps", "docker rm --force")]
             if -1 in at or at != sorted(at) or any("if" in s or s.get("continue-on-error") for s in steps[:-1]):
                 out.append(f"H2 {jn}: not built, kept in, started under the caps, measured and removed, in that order")
+        if jn in SDK_JOBS:                              # G44b: pinned, then run with the loopback alone, nothing skipped
+            lib, _r, _c, test = SDK_JOBS[jn]
+            want = [f"-r .github/heavy/{lib}.requirements.txt", *_sdk_git(jn),
+                    f"bash .github/heavy/no_network.sh python -m pytest -q -s --tb=short -p no:cacheprovider .github/heavy/{test}"]
+            lines = [ln.strip() for ln in allrun.splitlines()]
+            at = [next((i for i, ln in enumerate(lines) if ln.endswith(w)), -1) for w in want]
+            if -1 in at or at != sorted(at) or sum("pytest -q" in ln for ln in lines) != 1 or any(
+                    "if" in s or s.get("continue-on-error") for s in steps[:-1]):
+                out.append(f"H2 {jn}: not its pinned SDK, at its commit, then run with the loopback alone")
         last = steps[-1] if steps else {}
         if str(last.get("if") or "").replace(" ", "") != "${{always()}}" or \
                 'rm -rf "$RUNNER_TEMP/heavy"' not in str(last.get("run") or ""):
@@ -1080,3 +1109,32 @@ def test_g102_rows_close_only_on_a_green_run_kept_and_the_dispatch_is_written_do
         assert "gh workflow run heavy_tools_live.yml" in rows[rid]["note"], rid
     dep = (ROOT / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
     assert "heavy_tools_live.yml" in dep and "gh workflow run heavy_tools_live.yml --ref main" in dep
+
+
+@pytest.mark.parametrize("a, b, refusal", [
+    ("fetch --quiet --depth 1 https://github.com/google-agentic-commerce/AP2 b4587ac1d055888a73b4b21750973cffba961793",
+     "fetch --quiet --depth 1 https://github.com/google-agentic-commerce/AP2 main", "H6 heavy-ap2: a git command"),
+    ("bash .github/heavy/no_network.sh python -m pytest -q -s --tb=short -p no:cacheprovider .github/heavy/test_sdk_a2a_live.py",
+     "python -m pytest -q -s --tb=short -p no:cacheprovider .github/heavy/test_sdk_a2a_live.py", "H2 heavy-a2a: not its"),
+    ("-r .github/heavy/ap2.requirements.txt", "ap2", "H5 heavy-ap2: a Python install")])
+def test_g44b_review2_an_sdk_job_unpinned_or_with_a_network_is_refused(a, b, refusal):
+    text = WF.read_text(encoding="utf-8")
+    assert a in text and any(w.startswith(refusal) for w in workflow_refusals(text.replace(a, b))), refusal
+
+
+def test_g44b_review2_the_sdks_run_where_only_the_loopback_exists_and_nothing_of_the_product_imports_them():
+    """The one wrapper makes a network namespace, checks that the loopback is alone in it and gives the command back its
+    own account; the harness never reaches the product's code, and the SDKs' versions are the register's own pins."""
+    sh = (HEAVY / "no_network.sh").read_text(encoding="utf-8")
+    assert "set -euo pipefail" in sh and re.search(r'(?m)^exec sudo -n env "\$\{held\[@\]\}" unshare --net -- bash -c', sh)
+    assert '[ "$(ip -o link | wc -l)" -eq 1 ] ||' in sh and "exit 1" in sh and 'setpriv --reuid="$SUDO_UID"' in sh
+    assert "TOKEN" not in sh and "SECRET" not in sh and "GITHUB" not in sh
+    reg = {r["namespace"]: r for r in json.loads((ROOT / "docs/PROTOCOL_REGISTER.json").read_text(encoding="utf-8"))["rows"]}
+    pin = next(ln for ln in (ROOT / "locks/worker/a2a.txt").read_text(encoding="utf-8").splitlines() if ln.startswith("a2a-sdk=="))
+    assert pin.split(" ")[0] + " \\" in REQUIREMENTS["a2a"].read_text(encoding="utf-8")
+    assert SDK_JOBS["heavy-ap2"][2] in json.dumps(reg["AP2"]["sdk"]["packages"])
+    assert not re.search(r"(?m)^ap2==", REQUIREMENTS["ap2"].read_text(encoding="utf-8")), "the package index's ap2 is refused"
+    names = ("a2a_sdk_client", "ap2_sdk_child", "test_sdk_a2a_live", "test_sdk_ap2_live")
+    for f in (ROOT / "agentic_core").rglob("*.py"):
+        t = f.read_text(encoding="utf-8", errors="replace")
+        assert not any(n in t for n in names), f

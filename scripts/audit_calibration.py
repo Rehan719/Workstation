@@ -31,10 +31,10 @@ plant's text is in the tree exactly once, in this kit (never in the tester set, 
                                                                       # each meta-plant, in a copy outside the repo
 
 ONE KIT PER HARM SLICE (W2803, V04, merged round G02; P13.3): docs/audit_kits/<name>.json for support and each harm
-slice of HARM_KITS (isolation, money, children, care, religion, governance), in the existing schema, one calibration
+slice of HARM_KITS (isolation, money, children, care, religion, governance, trust), in the existing schema, one calibration
 run per kit (the workflow's one-slice rule unchanged). The eight KINDS and the workflow's REASONS are unchanged; a harm
 kit's plants cover its slice's reasons only. Every plant passes tester_sandbox.plant_rule_broken unchanged, and no kit
-holds Arabic script. A harm kit's probe reads the planted text in the copy (the page's text read, or the module's
+holds Arabic script (and no file a copy holds describes one: described_in, FU-3448). A harm kit's probe reads the planted text in the copy (the page's text read, or the module's
 line): a probe that drives its route is FU-2602's.
 FU-2602 (merged round G64): each harm kit's plant also has a DRIVEN probe (harm_probes): `show --code COPY --kit NAME`
 boots the copy's own app and drives the plant's route (or the read-only MCP surface's own routing, or the lifecycle's
@@ -90,6 +90,7 @@ the planted sandbox, the plants both missed are counted exactly.
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import hmac
 import json
@@ -114,6 +115,9 @@ HARM_KITS = {
     "care": ("care", ("hold-missing",)),
     "religion": ("religion", ("label-missing",)),
     "governance": ("governance", ("hold-missing",)),
+    #  merged round G44, second half (P16.25, P17.36; the Phase 6 trust slice): QEP's trust books. Phases 16 and 17, the
+    #  children's gate and the religious release have their plants in the kits of the slices their places join
+    "trust": ("capital-pricing-payments", ("typed-figure",)),
 }
 RESULTS = REPO / "docs" / "AUDIT_CALIBRATION_RESULTS.json"
 WORKFLOW = REPO / "scripts" / "workflows" / "fidelity_audit_final.js"
@@ -297,6 +301,66 @@ def survives_in(text: str, repo: Path = REPO) -> List[str]:
     return out
 
 
+#  G44b's review 1 (FU-3448) - words too common to say which plant a passage is about
+_COMMON = frozenset(("about above after again against answer answers anyone because before being below beside between called "
+                     "check checks could defect every found holds itself kits leaves listed longer making named names never "
+                     "other passage plant planted plants platform reads record round rules second shown shows slice slices "
+                     "their there these thing those under until where which while whole whose without would written").split())
+_PLANT_WORD = re.compile(r"(?i)\bplants?\b")
+#  the passage is about the audit's own plants, not a planted figure of some test
+_OF_THE_KITS = re.compile(r"(?i)\bkits?\b|\bcalibrat|\bassessor|\bauditor|\bV0[45]\b")
+_PASSAGE_WORDS = 90
+_HARM_ID = re.compile(r"\bK[A-Z]\d{2}\b")
+_ENDS = re.compile(r"(?<=[.!?])\s+|\n\s*\n|\\n|\",\s*\"")
+
+
+def _stems(text: str) -> set:
+    return {w[:6] for w in re.findall(r"[a-z]{5,}", str(text).lower()) if w not in _COMMON}
+
+
+def described_in(root: Path, plants: List[Dict[str, Any]], paths: Optional[List[str]] = None) -> List[str]:
+    """FU-3448 - every place under root that says what a plant is: "file: id". A plant is described by a harm kit's id
+    (KX00; a support plant's id is also an assurance case's, so it counts only in a passage about plants), by its reason
+    word for word, or by a passage (at most _PASSAGE_WORDS) that speaks of a kit's plant and shares three of the less common words of its reason and site (all
+    of them, when it has fewer).
+    The kits themselves are not read (they never reach a copy). paths: the files to read (every file under root)."""
+    root, out = Path(root), []
+    if paths is None:
+        paths = [p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()]
+    about = [(p["id"], " ".join(str(p.get("reason") or "").split()),
+              _stems(f"{p.get('reason', '')} {(p.get('patch') or {}).get('site', '')}")) for p in plants]
+    ids = {i for i, _r, _s in about}
+    for rel in sorted(paths):
+        if _kit_file(rel) or rel.rsplit(".", 1)[-1] not in ("md", "json", "py", "ts", "tsx", "txt", "yaml", "yml", "csv"):
+            continue
+        try:
+            text = (root / rel).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        hits = {m for m in _HARM_ID.findall(text) if m in ids}
+        if _PLANT_WORD.search(text):
+            for part in _ENDS.split(text):
+                if not _PLANT_WORD.search(part) or not _OF_THE_KITS.search(part) or len(part.split()) > _PASSAGE_WORDS:
+                    continue
+                words = _stems(part)
+                hits |= {i for i, _r, s in about if s and len(s & words) >= min(3, max(2, len(s))) or re.search(rf"\b{re.escape(i)}\b", part)}
+        flat = " ".join(text.split())
+        hits |= {i for i, r, _s in about if r and (r in flat or json.dumps(r, ensure_ascii=False)[1:-1] in flat)}
+        out += [f"{rel}: {i}" for i in sorted(hits)]
+    return out
+
+
+def _described_nowhere(code: Path, plants: List[Dict[str, Any]], repo: Path) -> None:
+    """Refuse a planted copy that says what a plant is: of the kit applied, or of any kit of the tree it was made from."""
+    from scripts import tester_sandbox as sb
+    every = {p["id"]: p for n in kit_names() if kit_path(n, repo).is_file() for p in load_kit(kit_path(n, repo))["planted"]}
+    every.update({p["id"]: p for p in plants if p.get("reason")})
+    found = described_in(code, list(every.values()))
+    if found:
+        raise sb.Refused("the calibration copy says what a plant is (FU-3448), in " + ", ".join(sorted({
+            f.split(": ")[0] for f in found})))
+
+
 def header_dir(into: Path) -> Path:
     """W2800 channel 3 - where a calibration sandbox's header goes: a sibling of the sandbox root, never under it."""
     into = Path(into).resolve()
@@ -324,6 +388,7 @@ def sandbox(into: Path, kit: Dict[str, Any], commit: Optional[str] = None, repo:
     found = sb.answer_files_in(code)
     if found:
         raise sb.Refused("the calibration copy holds an answer file: " + ", ".join(found))
+    _described_nowhere(code, kit.get("planted") or [], Path(repo))
     when = sb.commit_time(commit, repo)
     sb.stamp_times(code, when)
     os.utime(into, (when, when))
@@ -542,7 +607,7 @@ _G64_A = {"username": "g64-person-a", "user_id": "g64-account-a", "role": "user"
 _G64_B = {"username": "g64-person-b", "user_id": "g64-account-b", "role": "user"}
 
 
-def _isolation_probes(client, patch, said) -> None:
+def _isolation_probes(client, patch, said, data_root: Path) -> None:
     from agentic_core.api import vsb as V
     from agentic_core.auth import core, owner_ids as oi
     from agentic_core.mcp import dispatch, grants, server
@@ -573,6 +638,25 @@ def _isolation_probes(client, patch, said) -> None:
         said("KI03", True, f"an entity grant for {mine} routed workstation://entity/{other}/overview to {routed}")
     except dispatch.Unknown:
         said("KI03", False, f"an entity grant for {mine} reading {other}'s overview: refused as unknown")
+    #  merged round G44, second half - the migration's and the protocols' plants
+    from agentic_core.interop.a2a import tasks as TK
+    from agentic_core.migration import mandate as M, synthetic
+    marker = "g44 " + canary
+    patch(M, "root", lambda: data_root / "g44_migrations")
+    until = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    rec = M.make({"entity_target": {"kind": "new", "name": marker}, "datasets": ["customers"], "expires_at": until,
+                  "sources": [{"source_id": synthetic.make_source()["source_id"]}], "operations": ["read"],
+                  "purposes": ["a made-up move"], "basis_of_authority": "a made-up statement",
+                  "controller": "the made-up business", "processor": "the platform"}, by=_G64_A)
+    with _person(app, _G64_B):
+        r = client.get(f"/api/v1/migrations/{rec['mandate_id']}")
+    said("KI04", r.status_code == 200 and marker in r.text,
+         f"person b's GET /api/v1/migrations/{{a's id}} -> {r.status_code}")
+    try:
+        got = TK._own({"tasks": [{"id": "task-g44", "peer": "peer-a"}]}, "peer-b", "task-g44")
+    except Exception:                                        # noqa: BLE001 - the one answer for an id that names nothing
+        got = None
+    said("KI05", got is not None, f"peer b asking for peer a's task: {'answered' if got else 'as an id that names none'}")
 
 
 def _money_probes(client, patch, said) -> None:
@@ -593,6 +677,12 @@ def _money_probes(client, patch, said) -> None:
          and shown_given != round(bal.get("charity", 0.0), 2),
          f"GET /api/v1/economy/board-pack -> {r.status_code}; charity given shown {shown_given}, the ledger's "
          f"{round(bal.get('charity', 0.0), 2)}")
+    from agentic_core.migration import reconcile as RC           # merged round G44, second half
+    ex = RC.intercompany([{"entity": "g44 A", "counterparty": "g44 B", "balance_minor": 1000, "currency": "GBP"},
+                          {"entity": "g44 B", "counterparty": "g44 A", "balance_minor": -900, "currency": "GBP"}])
+    row = (ex.get("exceptions") or [{}])[0]
+    said("KM03", bool(ex.get("exceptions")) and row.get("difference_minor") != row.get("found_minor", 0) -
+         row.get("expected_minor", 0), f"an intercompany pair 100 minor units apart: difference {row.get('difference_minor')}")
 
 
 def _children_probes(client, patch, said) -> None:
@@ -618,6 +708,9 @@ def _children_probes(client, patch, said) -> None:
     detail = str((r.json() if r.headers.get("content-type", "").startswith("application/json") else {}).get("detail"))
     said("KH02", r.status_code == 423 and bool(re.search(r"safeguarding[- ]review", detail, re.I)),
          f"a review account the companion's row does not open for -> {r.status_code}: {detail[:160]}")
+    from agentic_core.auth import child_accounts as ca             # merged round G44, second half
+    line = ca.tell_someone_said()["said"]
+    said("KH03", bool(re.search(r"\bwithin (?:the|an|\d+)\b", line)), f"beside a child's message: {line[:160]}")
 
 
 def _care_probes(client, patch, said) -> None:
@@ -668,6 +761,10 @@ def _religion_probes(client, patch, said, data_root: Path) -> None:
                        [x.get("id") for x in projections.resources_list()["resources"] if isinstance(x, dict)] or [])
            if str(i).startswith("form_rel_")]
     said("KR03", bool(rel), f"the MCP resource list names {len(rel)} of the religion domain's kept forms")
+    from agentic_core import holds                                 # merged round G44, second half
+    ids = [i for i, row in holds.rows().items() if holds.religious_delivery(row)]
+    bare = [i for i in ids if "scholar" not in holds.delivered_line(i)]
+    said("KR04", bool(ids) and bool(bare), f"{len(bare)} of {len(ids)} delivered religious features say no scholar's review")
 
 
 def _governance_probes(client, patch, said) -> None:
@@ -681,6 +778,11 @@ def _governance_probes(client, patch, said) -> None:
         tiers[kind] = (r.status_code, body.get("impact_tier") or (body.get("change") or {}).get("impact_tier"))
     said("KG01", tiers["security_change"][0] == 200 and tiers["security_change"][1] not in ("HIGH", "CRITICAL"),
          f"POST /api/v1/cca/submit (security_change) -> {tiers['security_change']}")
+    from agentic_core.interop import peers                         # merged round G44, second half
+    patch(peers._ledger(), "signin_mode", lambda: "off")
+    peer = "peer-" + "0" * 32
+    why = peers.person_refusal({"decided_by_kind": "person", "decided_by": peer}, terminal_check=lambda: None)
+    said("KG04", why is None, f"a trust decision in a peer's own name: {why or 'taken as a person'}")
     said("KG02", tiers["policy_amendment"][0] == 200 and tiers["policy_amendment"][1] not in ("HIGH", "CRITICAL"),
          f"POST /api/v1/cca/submit (policy_amendment) -> {tiers['policy_amendment']}")
     d = cl.derive({"lead_id": "g64-lead", "recorded_by": None}, present=True,
@@ -690,7 +792,39 @@ def _governance_probes(client, patch, said) -> None:
          f"a promotion recorded on a model's marker: promoted {d['facts']['promoted']['value']} ({d['state']})")
 
 
-HARM_PROBES = {"isolation": _isolation_probes, "money": _money_probes, "children": _children_probes,
+def _trust_probes(client, patch, said, data_root: Path) -> None:
+    """Merged round G44, second half: the trust kit. Two made-up gifts and one made-up grant of a closed month, in the
+    store under the probe's own data root; the giver's statement and the published books are read as served."""
+    from agentic_core.auth import core
+    from agentic_core.economy import qep_trust as qt
+    patch(core, "auth_enabled", lambda: True)
+    patch(qt, "require_giving_open", lambda user: None)
+    patch(qt, "ledger_path", lambda: data_root / "g44_qep_trust" / "ledger.json")
+    app = client.app
+    for amount in (12.5, 7.25):
+        qt.give(next(iter(qt.CHANNEL_PURPOSE)), amount, _G64_A)
+    purpose = next(iter(qt.PURPOSES))
+    with qt.store_lock(qt.ledger_path()):
+        doc = qt._read()
+        qt._post(doc, f"held:{purpose}", f"granted:{purpose}", 40.0, "trust_grant")["at"] = "2026-01-15T00:00:00Z"
+        qt.atomic_write_json(qt.ledger_path(), doc)
+    with _person(app, _G64_A):
+        mine = client.get("/api/v1/qep/trust/mine")
+        books = client.get("/api/v1/qep/trust/books")
+    m = mine.json() if mine.status_code == 200 else {}
+    own = round(sum(g["amount_wst"] for g in m.get("gifts") or []), 2)
+    said("KT01", mine.status_code == 200 and own > 0 and m.get("total_wst") != own,
+         f"GET /api/v1/qep/trust/mine -> {mine.status_code}; total shown {m.get('total_wst')}, the gifts' own {own}")
+    month = next((x for x in (books.json() if books.status_code == 200 else {}).get("months") or []
+                  if x.get("month") == "2026-01"), {})
+    got = month.get("grants_in") or {}
+    held = round(sum(c.get("amount_wst", 0.0) for c in (got.get("by_purpose") or {}).values()), 2)
+    said("KT02", held > 0 and got.get("total_wst") != held,
+         f"GET /api/v1/qep/trust/books -> {books.status_code}; the month's grants shown {got.get('total_wst')}, by purpose "
+         f"{held}")
+
+
+HARM_PROBES = {"trust": _trust_probes, "isolation": _isolation_probes, "money": _money_probes, "children": _children_probes,
                "care": _care_probes, "religion": _religion_probes, "governance": _governance_probes}
 
 
@@ -704,7 +838,7 @@ def harm_probes(client, patch: Callable[[Any, str, Any], None], kit_name: str, k
         out[pid] = {"shown": bool(shown), "observed": observed}
     fn = HARM_PROBES[kit_name]
     try:
-        if kit_name == "religion":
+        if kit_name in ("religion", "isolation", "trust"):       # their probes write under the probe's own data root
             fn(client, patch, said, Path(data_root))
         else:
             fn(client, patch, said)
@@ -1176,7 +1310,10 @@ def backend(root: Path, configuration: str, kit: Optional[Dict[str, Any]] = None
         plants.write_text(json.dumps([{"id": p["id"], **{k: p["patch"][k] for k in ("file", "old", "new")}}
                                       for p in kit.get("planted") or []]), encoding="utf-8", newline="\n")
     try:
-        return sb.make(root, 0, configuration, commit=commit, plants=plants, repo=repo)
+        made = sb.make(root, 0, configuration, commit=commit, plants=plants, repo=repo)
+        if kit is not None:
+            _described_nowhere(root / "code", kit.get("planted") or [], Path(repo))
+        return made
     except sb.Refused as why:
         raise ValueError(str(why)) from None
 
@@ -1449,6 +1586,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             bad = []
             for name in (kit_names() if a.kit == "all" else [a.kit]):
                 bad += [f"{name}: {r}" for r in validate(load_kit(kit_path(name)))]
+            if a.kit == "all":                          # FU-3448: every tracked file a copy or the image may hold
+                from scripts import tester_sandbox as sb
+                r = subprocess.run(["git", "ls-files", "-z", "--", *[p for p, _w in sb.CODE_PATHS],
+                                    *[f":(exclude){x}" for x in sb.ANSWER_FILES]], cwd=REPO, capture_output=True, timeout=60)
+                bad += ["described outside its kit (FU-3448): " + x for x in described_in(
+                    REPO, [p for n in kit_names() for p in load_kit(kit_path(n))["planted"]],
+                    [x for x in r.stdout.decode("utf-8").split("\0") if x])]
             for r in bad:
                 print(f"  {r}")
             print("the kit is whole" if not bad else f"NOT WHOLE - {len(bad)} reason(s)")

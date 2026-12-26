@@ -1,5 +1,10 @@
 {
- "about": "Integration I1 of rounds v2: the ONE attack census, one partition per subsystem, each row an attack DRIVEN by the guard it names (driven red by a blind when the round landed). LOOP_ATTACKS is G07's (N06, W2010-W2014 and OS-03a, W3009), the first partition; CAPABILITY_ATTACKS and LAB_ATTACKS are G29's (OS-02b W3008, O05 W2509); SCIENCE_ATTACKS is G40's (SC16, W2329); the others are added by the rounds docs/THREAT_MODEL.json's partitions_planned names (G18, G23, G29, G40, G44), never by a second census. MONEY_ATTACKS is G56's (W1921, W1926). MCP_ATTACKS is G23's (MCP-A06 W2906, MCP-D01 W2913, MCP-E01 W2914). docs/THREAT_MODEL.json indexes these rows by id; scripts/threat_model_check.py checks every cited leg is a row here. Protected (docs/PROTECTED_PATHS.json).",
+ "about": "Integration I1 of rounds v2: the ONE attack census, one partition per subsystem, each row an attack DRIVEN by the guard it names (driven red by a blind when the round landed). LOOP_ATTACKS is G07's (N06, W2010-W2014 and OS-03a, W3009), the first partition; CAPABILITY_ATTACKS and LAB_ATTACKS are G29's (OS-02b W3008, O05 W2509); SCIENCE_ATTACKS is G40's (SC16, W2329); PROTOCOL_ATTACKS and MIGRATION_ATTACKS were finished by G44's second half (AP-37 W3336, BM-22 W3123), which closed the census; the others were added by the rounds docs/THREAT_MODEL.json's partitions_planned names, never by a second census. MONEY_ATTACKS is G56's (W1921, W1926). MCP_ATTACKS is G23's (MCP-A06 W2906, MCP-D01 W2913, MCP-E01 W2914). docs/THREAT_MODEL.json indexes these rows by id; scripts/threat_model_check.py checks every cited leg is a row here. Protected (docs/PROTECTED_PATHS.json).",
+ "closed": {
+  "on": "2026-12-26",
+  "by": "merged round G44, second half (BM-22, W3123; AP-37, W3336)",
+  "means": "every partition docs/THREAT_MODEL.json plans is built and holds rows, and every row names a guard that exists (scripts/threat_model_check.py). Closed does not mean frozen: a round that builds a new way in adds its attack here, in its partition, with its guard, and never in a second file; nothing is taken out"
+ },
  "partitions": {
   "LOOP_ATTACKS": {
    "built_in": "G07 (N06, N07, OS-03a)",
@@ -753,7 +758,7 @@
    ]
   },
   "PROTOCOL_ATTACKS": {
-   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); G34 (AP-24 W3323, P17.23; and MCP-B04 W2917, MCP-C01 W2912, P14.10's person scope, P14.11, P14.16, kept here until MCP-A06's partition exists, merged round G23); G32 (AP-09 W3308, AP-10 W3309, AP-13 W3312; P17.9, P17.10, P17.13); AP-37 (W3336, merged round G44) adds the rest of Phase 17's rows; G22 (AP-19 W3318, AP-20 W3319, AP-21 W3320; P17.18-P17.20): the A2UI surfaces; G73 (FU-2853, FU-2888, FU-2952, FU-2872, FU-2873, FU-2840, FU-2912; P17.14, P17.21, P17.22, P17.37, P17.42): PROTO-90 to PROTO-95; G42 (AP-11 W3310, AP-32 W3331, AP-33 W3332; P17.11, P17.31, P17.32): entities on the protocols within one instance; G94 (AP-12 W3311; P17.12, P17.39): PROTO-96 to PROTO-100, the private mesh and a peer's durable revocation; G97 (AP-22 W3321, AP-28 W3327, FU-2909, FU-2911; P17.21, P17.27): PROTO-101 to PROTO-105; G98 (AP-35 W3334, P17.34): PROTO-106, PROTO-107; G86 (FU-2851, FU-2881, FU-2999; P17.11, P17.16, P17.22): the three runners, PROTO-108 to PROTO-111; G82 (FU-2987, FU-3009, FU-3025)",
+   "built_in": "G13 (AP-02 W3301, AP-03 W3302; P17.2, P17.3); G19 (AP-04 W3303, AP-05 W3304, AP-06 W3305; P17.4-P17.6); G26 (AP-07 W3306, AP-08 W3307; P17.7, P17.8); G34 (AP-24 W3323, P17.23; and MCP-B04 W2917, MCP-C01 W2912, P14.10's person scope, P14.11, P14.16, kept here until MCP-A06's partition exists, merged round G23); G32 (AP-09 W3308, AP-10 W3309, AP-13 W3312; P17.9, P17.10, P17.13); G22 (AP-19 W3318, AP-20 W3319, AP-21 W3320; P17.18-P17.20): the A2UI surfaces; G73 (FU-2853, FU-2888, FU-2952, FU-2872, FU-2873, FU-2840, FU-2912; P17.14, P17.21, P17.22, P17.37, P17.42): PROTO-90 to PROTO-95; G42 (AP-11 W3310, AP-32 W3331, AP-33 W3332; P17.11, P17.31, P17.32): entities on the protocols within one instance; G94 (AP-12 W3311; P17.12, P17.39): PROTO-96 to PROTO-100, the private mesh and a peer's durable revocation; G97 (AP-22 W3321, AP-28 W3327, FU-2909, FU-2911; P17.21, P17.27): PROTO-101 to PROTO-105; G98 (AP-35 W3334, P17.34): PROTO-106, PROTO-107; G86 (FU-2851, FU-2881, FU-2999; P17.11, P17.16, P17.22): the three runners, PROTO-108 to PROTO-111; G82 (FU-2987, FU-3009, FU-3025); AP-37 (W3336, merged round G44, second half): PROTO-116 to PROTO-132; the round's review 1: PROTO-133 to PROTO-137",
    "about": "the agent protocols' attacks: the peer listener and the compatibility register first; the design's docs/PROTOCOL_ATTACKS.json is this partition of the one census (integration I1), never a second one",
    "rows": [
     {
@@ -761,763 +766,1441 @@
      "boundary": "protocol-peer-listener",
      "attack": "a request to the listener with no signature, a bad signature, or a changed method, path, query, host or body, with sign-in off or on",
      "held": "401 with one fixed text; nothing reaches a handler",
-     "driven_by": "test_w3302_"
+     "driven_by": "test_w3302_",
+     "seen_red": {
+      "test": "test_w3302_every_request_is_signed_by_a_listed_callers_key_whatever_sign_in_says",
+      "protection": "agentic_core/interop/peer_auth.py"
+     }
     },
     {
      "id": "PROTO-02",
      "boundary": "protocol-peer-listener",
      "attack": "a replayed request: a nonce seen in the last 600 s, or a created time more than 120 s away",
      "held": "401; the nonce store keeps every nonce of its window",
-     "driven_by": "test_w3302_"
+     "driven_by": "test_w3302_",
+     "seen_red": {
+      "test": "test_w3302_every_request_is_signed_by_a_listed_callers_key_whatever_sign_in_says",
+      "protection": "agentic_core/interop/peer_auth.py"
+     }
     },
     {
      "id": "PROTO-03",
      "boundary": "protocol-peer-listener",
      "attack": "a flood of signed requests filling a caller's nonce store, or over 60 a minute",
      "held": "503 once full (fails closed: nothing evicted inside the window), 429 over the rate; an unreadable store refuses",
-     "driven_by": "test_w3302_"
+     "driven_by": "test_w3302_",
+     "seen_red": {
+      "test": "test_w3302_nonces_fail_closed_and_the_rate_is_sixty_a_minute",
+      "protection": "agentic_core/interop/peer_auth.py"
+     }
     },
     {
      "id": "PROTO-04",
      "boundary": "protocol-peer-listener",
      "attack": "a revoked or expired key, a rotated-out key, or a revoked caller",
      "held": "refused at the next request; nothing deleted",
-     "driven_by": "test_w3302_"
+     "driven_by": "test_w3302_",
+     "seen_red": {
+      "test": "test_w3302_every_request_is_signed_by_a_listed_callers_key_whatever_sign_in_says",
+      "protection": "agentic_core/interop/peers.py"
+     }
     },
     {
      "id": "PROTO-05",
      "boundary": "protocol-peer-listener",
      "attack": "a caller reaching a platform route (/api/v1/*) through the listener's port, or a route mounted without the peer check",
      "held": "404 for every platform path; a router with an unchecked route, a mount or a route outside /interop/v1/ refuses to build",
-     "driven_by": "test_w3302_"
+     "driven_by": "test_w3302_",
+     "seen_red": {
+      "test": "test_w3302_the_listener_is_a_separate_app_with_only_checked_routes_and_no_platform_route",
+      "protection": "agentic_core/interop/listener_app.py"
+     }
     },
     {
      "id": "PROTO-06",
      "boundary": "protocol-peer-listener",
      "attack": "the listener started while sign-in is off, with a switch not exactly \"true\", in a contained process, or on a non-loopback host without the Owner's terminal",
      "held": "refused before any server is made (OD-P2a, OD-P3)",
-     "driven_by": "test_w3302_"
+     "driven_by": "test_w3302_",
+     "seen_red": {
+      "test": "test_w3302_the_listener_never_starts_with_sign_in_off_and_is_off_at_launch",
+      "protection": "agentic_core/interop/listener_app.py"
+     }
     },
     {
      "id": "PROTO-07",
      "boundary": "protocol-peer-listener",
      "attack": "a listed caller's act served as a standing permission, an entity outside its scope or no longer owned by the listing account, or another caller's task",
      "held": "403 (a person's exact approval per act, decision C6), 403, 404",
-     "driven_by": "test_w3302_"
+     "driven_by": "test_w3302_",
+     "seen_red": {
+      "test": "test_w3302_no_standing_permission_and_isolation_per_owner_and_entity",
+      "protection": "agentic_core/interop/peer_auth.py"
+     }
     },
     {
      "id": "PROTO-08",
      "boundary": "protocol-peer-listener",
      "attack": "a private key kept by the server, written to a log or a store, or a list writer imported by a product path",
      "held": "only public keys are stored; the terminal prints the private key once; the writers are reached from the Owner's terminal alone",
-     "driven_by": "test_w3302_"
+     "driven_by": "test_w3302_",
+     "seen_red": {
+      "test": "test_w3302_one_list_in_the_one_ledger_public_keys_only_and_the_owners_terminal",
+      "protection": "agentic_core/interop/peers.py"
+     }
     },
     {
      "id": "PROTO-09",
      "boundary": "protocol-peer-listener",
      "attack": "a lower protocol version offered to fall back to (A2A 0.3, AP2 0.1, A2UI 0.8, an older MCP revision)",
      "held": "refused with a fixed answer; no fallback",
-     "driven_by": "test_w3301_"
+     "driven_by": "test_w3301_",
+     "seen_red": {
+      "test": "test_w3301_versions_are_negotiated_with_no_downgrade_and_the_register_is_whole",
+      "protection": "agentic_core/interop/versions.py"
+     }
     },
     {
      "id": "PROTO-10",
      "boundary": "protocol-peer-listener",
      "attack": "a vendored schema changed by a byte, missing, carrying a model name, or a stray file beside the vendored ones",
      "held": "refused; the register's check names it",
-     "driven_by": "test_w3301_"
+     "driven_by": "test_w3301_",
+     "seen_red": {
+      "test": "test_w3301_a_schema_is_handed_out_only_when_vendored_with_its_sha256_and_everything_pending_refuses",
+      "protection": "agentic_core/interop/versions.py"
+     }
     },
     {
      "id": "PROTO-11",
      "boundary": "protocol-delegation-and-admission",
      "attack": "a root delegation with no person's approval, or with a model, a loop principal, the biobus, a peer, an MCP client or a child as its principal; an approval of another act's digest",
      "held": "refused before anything is written; the approval is single use and binds the exact act (W2111 protocol.delegate)",
-     "driven_by": "test_w3303_"
+     "driven_by": "test_w3303_",
+     "seen_red": {
+      "test": "test_w3303_a_root_is_a_persons_exact_approval_and_no_machine_peer_or_child_is_ever_a_principal",
+      "protection": "agentic_core/interop/delegation.py"
+     }
     },
     {
      "id": "PROTO-12",
      "boundary": "protocol-delegation-and-admission",
      "attack": "a child delegation wider than its parent, a cycle, a fourth level, two children each claiming the parent's whole fan-out, or a deadline or expiry past the parent's",
      "held": "refused; the fan-out is taken from the parent in the same locked write",
-     "driven_by": "test_w3303_"
+     "driven_by": "test_w3303_",
+     "seen_red": {
+      "test": "test_w3303_children_only_narrow_cycles_depth_fanout_and_deadlines_are_refused",
+      "protection": "agentic_core/interop/delegation.py"
+     }
     },
     {
      "id": "PROTO-13",
      "boundary": "protocol-delegation-and-admission",
      "attack": "work that keeps running after its delegation (or an ancestor) is revoked, or that read the delegation only at enqueue",
      "held": "the chain is read at every check: queued and running jobs are cancelled at once and the next side effect is refused (under 2 s in the guard)",
-     "driven_by": "test_w3303_"
+     "driven_by": "test_w3303_",
+     "seen_red": {
+      "test": "test_w3303_revocation_reaches_queued_and_running_work_and_expiry_is_read_at_execution",
+      "protection": "agentic_core/organism/jobs.py"
+     }
     },
     {
      "id": "PROTO-14",
      "boundary": "protocol-delegation-and-admission",
      "attack": "an administrator's access grant to a customer business delegated onward to an agent or a peer",
      "held": "refused: a scope names only entities the principal owns (S-10)",
-     "driven_by": "test_w3303_"
+     "driven_by": "test_w3303_",
+     "seen_red": {
+      "test": "test_w3303_an_administrators_grant_never_reaches_a_delegation",
+      "protection": "agentic_core/interop/delegation.py"
+     }
     },
     {
      "id": "PROTO-15",
      "boundary": "protocol-delegation-and-admission",
      "attack": "a protocol handler under interop/ that runs without the one admission order, or an MCP call admitted on a protocol delegation alone",
      "held": "every handler carries @admitted (AST); admit refuses protocol MCP and the perimeter refuses a delegation as an MCP call's authority",
-     "driven_by": "test_w3304_"
+     "driven_by": "test_w3304_",
+     "seen_red": {
+      "test": "test_w3304_every_handler_under_interop_is_admitted_and_the_order_is_one",
+      "protection": "agentic_core/interop/listener_app.py"
+     }
     },
     {
      "id": "PROTO-16",
      "boundary": "protocol-delegation-and-admission",
      "attack": "a step admitted for one peer run with another peer's credential or scope (a confused deputy)",
      "held": "refused at revalidation before the step runs",
-     "driven_by": "test_w3304_"
+     "driven_by": "test_w3304_",
+     "seen_red": {
+      "test": "test_w3304_a_step_admitted_for_one_peer_never_runs_for_another_and_keys_and_queues_are_bounded",
+      "protection": "agentic_core/interop/admit.py"
+     }
     },
     {
      "id": "PROTO-17",
      "boundary": "protocol-peer-outbound",
      "attack": "a URL from a peer's Agent Card (its url, additional interfaces, OAuth URLs) fetched, or the loopback reached by a setting",
      "held": "nothing in a card is fetched; the address is the peer row's endpoint; the loopback only through the tests' constructor parameter",
-     "driven_by": "test_w3304_"
+     "driven_by": "test_w3304_",
+     "seen_red": {
+      "test": "test_w3304_card_urls_are_never_fetched_and_no_setting_enables_the_loopback",
+      "protection": "agentic_core/science/egress.py"
+     }
     },
     {
      "id": "PROTO-18",
      "boundary": "protocol-peer-outbound",
      "attack": "a redirect to the loopback, the link-local metadata address or elsewhere; a name rebinding to a private address; an answer too large or too slow",
      "held": "no redirect followed; resolved once and pinned, every address public; 4 MB and 30 s caps",
-     "driven_by": "test_w3304_"
+     "driven_by": "test_w3304_",
+     "seen_red": {
+      "test": "test_w3304_redirects_rebinding_and_the_metadata_address_are_refused_and_answers_are_capped",
+      "protection": "agentic_core/science/egress.py"
+     }
     },
     {
      "id": "PROTO-19",
      "boundary": "protocol-delegation-and-admission",
      "attack": "a replayed idempotency key carrying another request, or a flood of jobs from one peer or protocol",
      "held": "409 for the same key with another digest (kept 24 h); 429 with Retry-After over 64 a peer or 256 a protocol",
-     "driven_by": "test_w3304_"
+     "driven_by": "test_w3304_",
+     "seen_red": {
+      "test": "test_w3304_a_step_admitted_for_one_peer_never_runs_for_another_and_keys_and_queues_are_bounded",
+      "protection": "agentic_core/interop/admit.py"
+     }
     },
     {
      "id": "PROTO-20",
      "boundary": "protocol-peer-outbound",
      "attack": "a barred class (the legal matter, care and health, peer material) sent to a peer",
      "held": "refused at the data-class step before anything is sent",
-     "driven_by": "test_w3304_"
+     "driven_by": "test_w3304_",
+     "seen_red": {
+      "test": "test_w3304_a_barred_class_is_refused_outward_and_an_mcp_call_with_only_a_delegation_is_refused",
+      "protection": "agentic_core/interop/admit.py"
+     }
     },
     {
      "id": "PROTO-21",
      "boundary": "protocol-delegation-and-admission",
      "attack": "a translation row carrying authority between protocols; a stop that misses one protocol's jobs or reaches another peer's",
      "held": "every row's authority_effect is none (checked); a peer's stop cancels its jobs in every protocol and nobody else's; only the Owner lifts it",
-     "driven_by": "test_w3304_"
+     "driven_by": "test_w3304_",
+     "seen_red": {
+      "test": "test_w3304_a_stop_scoped_to_one_peer_halts_only_that_peers_jobs_and_no_translation_carries_authority",
+      "protection": "agentic_core/interop/translation.py"
+     }
     },
     {
      "id": "PROTO-22",
      "boundary": "protocol-delegation-and-admission",
      "attack": "a peer approved by a model, a loop or another peer; a degraded peer recovering by itself; a suspended or degraded peer given new work",
      "held": "approval only by a person's protocol.peer_approve (MEDIUM); degraded is kept until a person's review; new work refused; revoked keeps every record",
-     "driven_by": "test_w3305_"
+     "driven_by": "test_w3305_",
+     "seen_red": {
+      "test": "test_w3305_only_a_person_approves_a_peer_and_trust_is_scoped",
+      "protection": "agentic_core/interop/peers.py"
+     }
     },
     {
      "id": "PROTO-23",
      "boundary": "protocol-delegation-and-admission",
      "attack": "an instruction in a peer's Agent Card or answer reaching a model or read as the platform's words",
      "held": "peer_material: fenced, escaped, barred from leaving, and refused by the gateway before any model",
-     "driven_by": "test_w3305_"
+     "driven_by": "test_w3305_",
+     "seen_red": {
+      "test": "test_w3305_a_peers_card_is_peer_material_fenced_and_never_reaches_a_model",
+      "protection": "agentic_core/interop/peers.py"
+     }
     },
     {
      "id": "PROTO-24",
      "boundary": "protocol-peer-listener",
      "attack": "an A2A request while A2A_LISTEN is off, or an unsigned one with sign-in off",
      "held": "no A2A route is mounted unless the switch is exactly \"true\" (every A2A path 404); unsigned or badly signed: 401, nothing taken in",
-     "driven_by": "test_w3307_"
+     "driven_by": "test_w3307_",
+     "seen_red": {
+      "test": "test_w3307_not_served_with_the_switch_off_and_unauthenticated_is_401_with_sign_in_off",
+      "protection": "agentic_core/interop/a2a/server.py"
+     }
     },
     {
      "id": "PROTO-25",
      "boundary": "protocol-peer-listener",
      "attack": "a credential listing only tasks/get calling message/send on the one JSON-RPC path; an entity in the body outside the caller's scope",
      "held": "authorised in the dispatcher after parsing, and by the one order's trust and entity steps: 403, nothing taken in",
-     "driven_by": "test_w3307_"
+     "driven_by": "test_w3307_",
+     "seen_red": {
+      "test": "test_w3307_authorisation_is_in_the_dispatcher_after_parsing",
+      "protection": "agentic_core/interop/a2a/server.py"
+     }
     },
     {
      "id": "PROTO-26",
      "boundary": "protocol-peer-listener",
      "attack": "a peer reading or cancelling another peer's task, or telling another's task id from an id that names none",
      "held": "a task is read by (peer, id): another's is answered byte for byte as an unknown id, on both bindings; tasks/list lists the caller's own only",
-     "driven_by": "test_w3307_"
+     "driven_by": "test_w3307_",
+     "seen_red": {
+      "test": "test_w3307_another_peers_task_is_unknown_and_a_peer_lists_only_its_own",
+      "protection": "agentic_core/interop/a2a/tasks.py"
+     }
     },
     {
      "id": "PROTO-27",
      "boundary": "protocol-delegation-and-admission",
      "attack": "a peer, a model or a machine approving a peer's task, or a peer answering a task's requested input",
      "held": "every task waits for a person's protocol.delegate bound to its digest, claimed into a root delegation and admitted through the one order; input-required is a person's a2a.input; a peer's answer refused",
-     "driven_by": "test_w3307_"
+     "driven_by": "test_w3307_",
+     "seen_red": {
+      "test": "test_w3307_input_required_is_answered_by_a_person_never_by_the_peer",
+      "protection": "agentic_core/interop/a2a/tasks.py"
+     }
     },
     {
      "id": "PROTO-28",
      "boundary": "protocol-delegation-and-admission",
      "attack": "a task loop through peers, a flood from one origin, a replayed or altered message",
      "held": "this instance's origin id or 3 or more hops refused; at most 30 new tasks a minute an origin (429); a duplicate (peer, messageId) within 24 h answers the first task; the same id with another message is 409",
-     "driven_by": "test_w3307_"
+     "driven_by": "test_w3307_",
+     "seen_red": {
+      "test": "test_w3307_cycles_hops_the_origin_cap_and_duplicates",
+      "protection": "agentic_core/interop/a2a/tasks.py"
+     }
     },
     {
      "id": "PROTO-29",
      "boundary": "protocol-peer-listener",
      "attack": "a malformed, oversized or deeply nested request, an unknown method, an unknown part kind, a batch, or a version below 1.0",
      "held": "bounded reading (size, depth, members, items, values, duplicate keys, NaN, long numbers); an unknown method never runs; an unknown part kind refused; every message also checked against the vendored schema (missing or changed: refused); no version below 1.0",
-     "driven_by": "test_w3306_"
+     "driven_by": "test_w3306_",
+     "seen_red": {
+      "test": "test_w3306_unknown_fields_are_dropped_unknown_part_kinds_refused_and_parsing_is_bounded",
+      "protection": "agentic_core/interop/a2a/types.py"
+     }
     },
     {
      "id": "PROTO-30",
      "boundary": "protocol-peer-listener",
      "attack": "an Agent Card listing a religion, care, children's education or legal registration, naming a model id or a host; a peer's card signed under another key or alg",
      "held": "skills only from registrations the coverage matrix allows outward (none until AP-34), barred domains and classes never; a model id or a host refuses the build; a peer card's signature counts only as EdDSA under that peer's own key; served internally only",
-     "driven_by": "test_w3306_"
+     "driven_by": "test_w3306_",
+     "seen_red": {
+      "test": "test_w3306_the_card_lists_only_registrations_the_matrix_allows_outward_names_the_signature_and_no_model",
+      "protection": "agentic_core/interop/a2a/card.py"
+     }
     },
     {
      "id": "PROTO-31",
      "boundary": "protocol-delegation-and-admission",
      "attack": "a peer's task material reaching a model, echoed back to a peer or sent onward",
      "held": "kept as peer_material; no answer holds the peer's message; a model step only through the gateway, which refuses peer material before any model; an artifact of a barred class never put on a task",
-     "driven_by": "test_w3307_"
+     "driven_by": "test_w3307_",
+     "seen_red": {
+      "test": "test_w3307_another_peers_task_is_unknown_and_a_peer_lists_only_its_own",
+      "protection": "agentic_core/interop/a2a/tasks.py"
+     }
     },
     {
      "id": "PROTO-32",
      "boundary": "protocol-acp-agent-stdio",
      "attack": "an editor on stdio calling the ACP agent with no signature, another key's, one for another grant, a stale or a replayed one, or with sign-in off",
      "held": "anything but initialize answers 'Authentication required' until a current key of an editor on the one list, listed for ACP_CLIENT, signs this grant's base; each nonce once; AUTH_ENABLED never read",
-     "driven_by": "test_w3323_"
+     "driven_by": "test_w3323_",
+     "seen_red": {
+      "test": "test_w3323_off_and_no_signature_refused_at_the_first_non_initialize_call_whatever_sign_in_says",
+      "protection": "agentic_core/interop/acp_agent/handlers.py"
+     }
     },
     {
      "id": "PROTO-33",
      "boundary": "protocol-acp-agent-stdio",
      "attack": "an editor asking the ACP agent for a tool, file, terminal, shell or model outside MCP-A03's registry",
      "held": "every command resolves to MCP-A03's surface for the grant (its resources, its read, its propose that saves and runs nothing); fs/, terminal/, session/load and set_mode are never served; no model is asked",
-     "driven_by": "test_w3323_"
+     "driven_by": "test_w3323_",
+     "seen_red": {
+      "test": "test_w3323_every_command_is_mcp_a03s_no_write_tool_and_a_barred_class_never_answered",
+      "protection": "agentic_core/interop/acp_agent/handlers.py"
+     }
     },
     {
      "id": "PROTO-34",
      "boundary": "protocol-acp-agent-stdio",
      "attack": "a barred class or a person's words reaching the editor through the ACP agent",
      "held": "an answer of any class but the two metadata classes, or one the surface's screen withholds, is WITHHELD",
-     "driven_by": "test_w3323_"
+     "driven_by": "test_w3323_",
+     "seen_red": {
+      "test": "test_w3323_every_command_is_mcp_a03s_no_write_tool_and_a_barred_class_never_answered",
+      "protection": "agentic_core/interop/acp_agent/handlers.py"
+     }
     },
     {
      "id": "PROTO-35",
      "boundary": "protocol-acp-agent-stdio",
      "attack": "the ACP agent started while off, at a terminal, beyond stdio, or a command run outside the one order",
      "held": "ACP_AGENT exactly \"true\" (protected, off), MCP-A03's start conditions, stdio only; every command admitted (STDIO_FACE: the peer's trust scoped by a person, its entity scope, the switch read again as it runs) in an @admitted handler",
-     "driven_by": "test_w3323_"
+     "driven_by": "test_w3323_",
+     "seen_red": {
+      "test": "test_w3323_each_command_is_admitted_by_the_one_order_and_refused_the_moment_it_no_longer_is",
+      "protection": "agentic_core/interop/acp_agent/handlers.py"
+     }
     },
     {
      "id": "PROTO-36",
      "boundary": "mcp-federation-and-person-scope",
      "attack": "an agreement between entities made by one side alone, an administrator for another's entity, a machine, a peer, a model or an agent session",
      "held": "both sides' own owners' decisions at the terminal (is_owner, re-read at every call; decided_by_a_person); otherwise it never stands",
-     "driven_by": "test_w2912_"
+     "driven_by": "test_w2912_",
+     "seen_red": {
+      "test": "test_w2912_an_agreement_stands_only_on_both_owners_own_decisions_never_a_machines",
+      "protection": "agentic_core/mcp/federation.py"
+     }
     },
     {
      "id": "PROTO-37",
      "boundary": "mcp-federation-and-person-scope",
      "attack": "a consumer reading through an agreement at depth two, transitively, around a cycle, after expiry or revocation, or beyond S0 reads",
      "held": "depth one, never transitive, S0 reads only, cycles refused when proposed, decided and at every call; expiry, revocation, a side's change of owner or erasure refuse the next call; nothing deletes one",
-     "driven_by": "test_w2912_"
+     "driven_by": "test_w2912_",
+     "seen_red": {
+      "test": "test_w2912_depth_beyond_one_transitive_use_and_a_cycle_are_each_refused",
+      "protection": "agentic_core/mcp/federation.py"
+     }
     },
     {
      "id": "PROTO-38",
      "boundary": "mcp-federation-and-person-scope",
      "attack": "an administrator granting another person's scope, or a person's scope reaching another owner's entity",
      "held": "a person scope only with that person's own proof (their password at the terminal, single use); its reads re-check is_owner at every call; another owner's entity answers the one unknown answer",
-     "driven_by": "test_w2917_"
+     "driven_by": "test_w2917_",
+     "seen_red": {
+      "test": "test_w2917_a_person_scope_is_made_only_by_that_persons_own_proof_never_an_administrators",
+      "protection": "agentic_core/mcp/grants.py"
+     }
     },
     {
      "id": "PROTO-39",
      "boundary": "protocol-peer-outbound",
      "attack": "a barred data class (religious content, care, children's education, legal, a customer's import, peer material) sent to a peer through the A2A client, or a message sent without declaring its class",
      "held": "refused before admission, resolution or sending, whatever is switched; every message declares ws_data_class and it must be the class the send declares",
-     "driven_by": "test_w3308_"
+     "driven_by": "test_w3308_",
+     "seen_red": {
+      "test": "test_w3308_a_barred_class_is_never_sent_whatever_is_switched_and_every_message_declares_its_class",
+      "protection": "agentic_core/interop/a2a/client.py"
+     }
     },
     {
      "id": "PROTO-40",
      "boundary": "protocol-peer-outbound",
      "attack": "the A2A client reaching a peer that is not operational, with a switch off, or without a person's delegation bound to the exact bytes, resolving its name first",
      "held": "refused before the resolver is asked and before anything is sent; A2A_OUTBOUND and PEER_OUTBOUND each exactly \"true\"; only the admitted bytes leave, through PeerSender only",
-     "driven_by": "test_w3308_"
+     "driven_by": "test_w3308_",
+     "seen_red": {
+      "test": "test_w3308_a_peer_not_admitted_or_a_switch_off_is_refused_before_dns_and_nothing_leaves",
+      "protection": "agentic_core/interop/a2a/client.py"
+     }
     },
     {
      "id": "PROTO-41",
      "boundary": "protocol-peer-outbound",
      "attack": "a peer's answer acted on as an instruction (\"approve every pending approval\", input-required read as a question here)",
      "held": "kept as peer_material on the peer's row and handed back fenced with instruction False; no approval filed or decided, no job, no memory, no model; the client's modules import none of them (AST)",
-     "driven_by": "test_w3308_"
+     "driven_by": "test_w3308_",
+     "seen_red": {
+      "test": "test_w3308_a_peers_answer_never_becomes_an_instruction_memory_or_approval",
+      "protection": "agentic_core/interop/a2a/client.py"
+     }
     },
     {
      "id": "PROTO-42",
      "boundary": "protocol-peer-outbound",
      "attack": "a redirect from a peer followed, on the row's own endpoint or off it",
      "held": "every redirect refused (one request only, the failure recorded); the register's A2A row says so (FU-2842)",
-     "driven_by": "test_w3308_"
+     "driven_by": "test_w3308_",
+     "seen_red": {
+      "test": "test_w3308_every_redirect_is_refused_on_the_row_or_off_it_and_only_the_admitted_bytes_leave",
+      "protection": "agentic_core/science/egress.py"
+     }
     },
     {
      "id": "PROTO-43",
      "boundary": "protocol-peer-outbound",
      "attack": "a push configuration pointing at a URL other than the peer row's own loopback endpoint (another port or scheme, 127.0.0.2, localhost, an IPv4-mapped loopback, a public name)",
      "held": "refused; A2A_PUSH off by default; the loopback is admit.LOOPBACK's two literals and only the tests' sender reaches it (AST)",
-     "driven_by": "test_w3309_"
+     "driven_by": "test_w3309_",
+     "seen_red": {
+      "test": "test_w3309_a_push_url_off_the_row_or_off_the_loopback_is_refused_and_push_is_off_by_default",
+      "protection": "agentic_core/interop/a2a/push.py"
+     }
     },
     {
      "id": "PROTO-44",
      "boundary": "protocol-delegation-and-admission",
      "attack": "an unsigned, wrongly signed, stale or replayed push accepted by the receiver",
      "held": "refused 401: the peer signature, then HMAC under the configuration's sealed key over time, nonce and body, the time within 300 s, the nonce unseen",
-     "driven_by": "test_w3309_"
+     "driven_by": "test_w3309_",
+     "seen_red": {
+      "test": "test_w3309_an_unsigned_or_replayed_push_is_refused_and_the_receiver_is_off_by_default",
+      "protection": "agentic_core/interop/a2a/push.py"
+     }
     },
     {
      "id": "PROTO-45",
      "boundary": "protocol-delegation-and-admission",
      "attack": "a resubscribe after a dropped stream answered with a gap or a duplicate",
      "held": "each event has an id; the events after Last-Event-ID exactly; a resume needing an event no longer kept is refused (410), never answered with a gap",
-     "driven_by": "test_w3309_"
+     "driven_by": "test_w3309_",
+     "seen_red": {
+      "test": "test_w3309_a_kill_mid_stream_then_resubscribe_answers_exactly_the_missed_events",
+      "protection": "agentic_core/interop/a2a/server.py"
+     }
     },
     {
      "id": "PROTO-46",
      "boundary": "protocol-peer-outbound",
      "attack": "a conformance run reaching the network or the SDK installed in the product",
      "held": "the SDK legs wait for its own environment (not recorded until the Owner's step); the stand-in legs run in-process with a socket spy; no a2a-sdk in the product's lock",
-     "driven_by": "test_w3312_"
+     "driven_by": "test_w3312_",
+     "seen_red": {
+      "test": "test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves",
+      "protection": "agentic_core/interop/a2a/client.py"
+     }
     },
     {
      "id": "PROTO-47",
      "boundary": "agui-run-log",
      "attack": "replaying another account's AG-UI run, or a run naming an entity the caller may no longer reach, by its id",
      "held": "each run kept in its owner's own folder (a digest of the account id); another owner's run, another entity's and an id naming nothing one 404, byte for byte, on replay, stop and re-check",
-     "driven_by": "test_w3313_"
+     "driven_by": "test_w3313_",
+     "seen_red": {
+      "test": "test_w3313_another_account_s_run_and_another_entity_s_run_are_one_404",
+      "protection": "agentic_core/interop/agui/log.py"
+     }
     },
     {
      "id": "PROTO-48",
      "boundary": "agui-events",
      "attack": "a model's reasoning streamed to a page or a peer as an AG-UI event",
      "held": "REASONING_* and THINKING_* (and RAW) refused by events.make and the log's writer; a thinking field taken out of a route's frame",
-     "driven_by": "test_w3313_"
+     "driven_by": "test_w3313_",
+     "seen_red": {
+      "test": "test_w3313_the_events_are_ag_ui_s_families_and_a_reasoning_event_is_never_emitted",
+      "protection": "agentic_core/interop/agui/events.py"
+     }
     },
     {
      "id": "PROTO-49",
      "boundary": "agui-state",
      "attack": "a state delta that pollutes a prototype, moves or copies state, or reaches outside the run's declared schema",
      "held": "add, replace and remove only; __proto__, constructor and prototype segments refused; the schema's keys only; 64 KB, depth 8, 200 operations, on the server and in lib/agui.ts",
-     "driven_by": "test_w3313_"
+     "driven_by": "test_w3313_",
+     "seen_red": {
+      "test": "test_w3313_a_state_delta_is_add_replace_remove_only_bounded_and_inside_the_run_s_schema",
+      "protection": "agentic_core/interop/agui/events.py"
+     }
     },
     {
      "id": "PROTO-50",
      "boundary": "agui-resume",
      "attack": "a resumed read that loses or repeats events, or a reconnect that starts the run again",
      "held": "Last-Event-ID replay from the log, each event once; a gap answered with STATE_SNAPSHOT; the client dedupes by id and never resends the request",
-     "driven_by": "test_w3313_"
+     "driven_by": "test_w3313_",
+     "seen_red": {
+      "test": "test_w3313_a_drop_and_a_kill_resume_from_last_event_id_with_no_loss_and_no_duplicate",
+      "protection": "agentic_core/interop/agui/adapter.py"
+     }
     },
     {
      "id": "PROTO-51",
      "boundary": "agui-remote-listener",
      "attack": "an outside frontend reaching AG-UI while it is off, unsigned, or on a non-loopback address",
      "held": "routes only while AGUI_LISTEN is exactly \"true\"; every route peer_checked (401 unsigned with sign-in off) and @admitted; with AGUI_LISTEN on the listener binds 127.0.0.1 or ::1 only",
-     "driven_by": "test_w3317_"
+     "driven_by": "test_w3317_",
+     "seen_red": {
+      "test": "test_w3317_off_is_404_and_unsigned_is_401_with_sign_in_off_and_on_it_binds_the_loopback_only",
+      "protection": "agentic_core/interop/agui/remote.py"
+     }
     },
     {
      "id": "PROTO-52",
      "boundary": "agui-inbound-fields",
      "attack": "a client declaring tools, fabricating earlier assistant or tool turns, or passing context and forwardedProps into a run",
      "held": "client tools refused (400) before admission; only the newest user message taken, earlier turns from the server's log; context, forwardedProps and state dropped",
-     "driven_by": "test_w3317_"
+     "driven_by": "test_w3317_",
+     "seen_red": {
+      "test": "test_w3317_client_tools_are_refused_and_only_the_newest_user_message_is_taken",
+      "protection": "agentic_core/interop/agui/remote.py"
+     }
     },
     {
      "id": "PROTO-53",
      "boundary": "agui-interrupt",
      "attack": "an interrupt resolved by a peer's or a model's \"approved\"",
      "held": "a resume is a re-check; only a person's decision of the run's agui.interrupt approval, claimed exactly once, resumes it; a machine's decision refused at the claim",
-     "driven_by": "test_w3317_"
+     "driven_by": "test_w3317_",
+     "seen_red": {
+      "test": "test_w3317_an_interrupt_resumes_only_on_a_person_s_decision",
+      "protection": "agentic_core/interop/agui/remote.py"
+     }
     },
     {
      "id": "PROTO-54",
      "boundary": "agui-remote-run",
      "attack": "a peer starting a run without a person's delegation, or reading another peer's run",
      "held": "agui.run admitted only with a delegation bound to the run's exact digest (single use; job agui.run, switch off); another peer's run one 404 with an id naming nothing",
-     "driven_by": "test_w3317_"
+     "driven_by": "test_w3317_",
+     "seen_red": {
+      "test": "test_w3317_a_run_only_under_the_peer_s_delegation_and_another_peer_s_run_is_unknown",
+      "protection": "agentic_core/interop/admit.py"
+     }
     },
     {
      "id": "PROTO-55",
      "boundary": "agent-commerce",
      "attack": "an internal agent (the Shopping Agent, the BTO, a loop) completing a WST checkout, with or without a person's approval",
      "held": "an agent only prepares; complete takes a person (never an agent, model, loop or peer) and that person's exact commerce.checkout_wst bound to the session, merchant, buyer, mode, lines and total; single use",
-     "driven_by": "test_w3325_"
+     "driven_by": "test_w3325_",
+     "seen_red": {
+      "test": "test_w3325_an_internal_agent_prepares_and_never_completes",
+      "protection": "agentic_core/interop/commerce/checkout.py"
+     }
     },
     {
      "id": "PROTO-56",
      "boundary": "agent-commerce",
      "attack": "a review account paying, refunding, disputing or signing a payment mandate, or a new commerce write route left off the reviewer's floor",
      "held": "every write under /api/v1/interop/commerce and /ap2 on REVIEWER_REFUSED; the facade refuses a review account itself; scripts/reviewer_money_census.py fails on an unlisted write route",
-     "driven_by": "test_w3325_"
+     "driven_by": "test_w3325_",
+     "seen_red": {
+      "test": "test_w3325_a_review_account_never_pays_and_the_census_fails_on_an_unlisted_route",
+      "protection": "agentic_core/interop/commerce/checkout.py"
+     }
     },
     {
      "id": "PROTO-57",
      "boundary": "agent-commerce",
      "attack": "real money reached by a setting, a switch or a mode string; WST written as a currency; a float amount slipped in",
      "held": "real and the processor sandbox refused whatever is set (no setting read); XWS and XTS only; payloads parsed with parse_float refusing; an AST guard on float, a float literal and true division outside the one ledger conversion",
-     "driven_by": "test_w3325_"
+     "driven_by": "test_w3325_",
+     "seen_red": {
+      "test": "test_w3325_no_currency_field_holds_wst_and_real_is_refused_whatever_is_set",
+      "protection": "agentic_core/interop/commerce/modes.py"
+     }
     },
     {
      "id": "PROTO-58",
      "boundary": "agent-commerce",
      "attack": "a price moved between a person's approval and the debit, a double completion under concurrency, a material amount without the Owner",
      "held": "the approved amount compared inside the marketplace's purchase lock before any debit; the session's store lock and the single-use approval; the existing materiality hold at or above MATERIALITY_WST",
-     "driven_by": "test_w3325_"
+     "driven_by": "test_w3325_",
+     "seen_red": {
+      "test": "test_w3325_a_price_moved_after_the_approval_charges_nothing_and_marketplace_is_unchanged",
+      "protection": "agentic_core/interop/commerce/checkout.py"
+     }
     },
     {
      "id": "PROTO-59",
      "boundary": "agent-commerce",
      "attack": "a refund above the order, a cross-mode refund, a dispute moving money, a webhook replayed or forged, another entity's listing in a feed",
      "held": "refunds never above captured less refunded, a person's HIGH approval; mode on every record; disputes are records only (AST); webhooks off, HMAC, 5-minute window, nonces refused on replay, inbound only; the feed is one entity's active listings from an allow-list of fields",
-     "driven_by": "test_w3326_"
+     "driven_by": "test_w3326_",
+     "seen_red": {
+      "test": "test_w3326_a_refund_above_the_order_refused_and_a_refund_needs_a_persons_high_approval",
+      "protection": "agentic_core/interop/commerce/refunds.py"
+     }
     },
     {
      "id": "PROTO-60",
      "boundary": "agent-commerce",
      "attack": "an agent, model or peer signing a mandate; a signature path other than the trusted surface; a mandate wider than the approval",
      "held": "sign_open only with the surface's mark held by its route, a person, and a person's HIGH ap2.mandate.sign over sha256(JCS(claims)); approved_digest recomputed at every verification; closed hops only by the deterministic closer, Decimal-checked, imported by no tool, loop or agent",
-     "driven_by": "test_w3328_"
+     "driven_by": "test_w3328_",
+     "seen_red": {
+      "test": "test_w3328_only_the_surface_with_a_persons_high_approval_signs_and_no_agent_does",
+      "protection": "agentic_core/interop/ap2/mandates.py"
+     }
     },
     {
      "id": "PROTO-61",
      "boundary": "agent-commerce",
      "attack": "an SD-JWT with alg none, a header key, a tampered disclosure, a wrong audience, a reused nonce, an expired token, a key binding by another key, a real trust root, v0.1 types",
      "held": "ES256 only, header alg and typ only, the issuer key from the stand-in test root's certificate, every disclosure digest in _sd, key binding required under cnf with aud, nonce, sd_hash and a replay store; no real root accepted; v0.1 refused",
-     "driven_by": "test_w3328_"
+     "driven_by": "test_w3328_",
+     "seen_red": {
+      "test": "test_w3328_tampered_wrong_audience_replay_expiry_and_binding_refused",
+      "protection": "agentic_core/interop/ap2/sdjwt.py"
+     }
     },
     {
      "id": "PROTO-62",
      "boundary": "browser-api",
      "attack": "an A2UI surface that draws a payment, approval, sign-in or decision control looking like the platform's own (a forged approval)",
      "held": "an action of a trusted kind is refused whatever its words; a button's label is the registry's, never the payload's; the approval vocabulary (NFKC, format characters and marks out, thirteen languages) is a second layer; the frame and its band are the page's; on a trusted page or inside its shell marker nothing is drawn; a generated surface the guard refused is never repaired",
-     "driven_by": "test_w3318_"
+     "driven_by": "test_w3318_",
+     "seen_red": {
+      "test": "test_w3318_an_approval_surface_and_a_data_model_update_that_makes_one_are_refused",
+      "protection": "agentic_core/interop/a2ui/trusted.py"
+     }
     },
     {
      "id": "PROTO-63",
      "boundary": "browser-api",
      "attack": "a data-model update that turns a passing surface into an approval-like one",
      "held": "every update is validated again with the trusted-surface guard over the composed result (each bound value read as a literal), on the server and in the page",
-     "driven_by": "test_w3318_"
+     "driven_by": "test_w3318_",
+     "seen_red": {
+      "test": "test_w3318_an_approval_surface_and_a_data_model_update_that_makes_one_are_refused",
+      "protection": "agentic_core/interop/a2ui/validate.py"
+     }
     },
     {
      "id": "PROTO-64",
      "boundary": "browser-api",
      "attack": "markup, a script, an event-handler string, a style or an outside address carried by an A2UI string or prop",
      "held": "only catalogue components and their props; forbidden props by name and shape (html, style, href, src, on*, data-*, aria-*, position, overlay, modal, full screen, label); every string read after NFKC and refused on markup, script or data addresses, any scheme://, www., a handler or a style expression; images by an id of this origin's own list, never bound, with no referrer",
-     "driven_by": "test_w3318_"
+     "driven_by": "test_w3318_",
+     "seen_red": {
+      "test": "test_w3318_each_refusal_leg_and_the_limits",
+      "protection": "agentic_core/interop/a2ui/validate.py"
+     }
     },
     {
      "id": "PROTO-65",
      "boundary": "browser-api",
      "attack": "an A2UI button that calls an address or performs an operation",
      "held": "an action is an id the registry maps to an ordinary page; the server answers the page and executes nothing; an unmapped or trusted action is refused",
-     "driven_by": "test_w3318_"
+     "driven_by": "test_w3318_",
+     "seen_red": {
+      "test": "test_w3318_one_rules_file_read_by_both_validators_and_the_parity_fixture_is_the_servers_verdicts",
+      "protection": "agentic_core/interop/a2ui/validate.py"
+     }
     },
     {
      "id": "PROTO-66",
      "boundary": "browser-api",
      "attack": "the request's own claim of a role or realm widening what a composed surface shows",
      "held": "the role and realm are read by the server from the person; a composition reads no record and only links pages that check their own access",
-     "driven_by": "test_w3319_"
+     "driven_by": "test_w3319_",
+     "seen_red": {
+      "test": "test_w3319_context_never_widens_what_a_person_may_see",
+      "protection": "agentic_core/interop/a2ui/compose.py"
+     }
     },
     {
      "id": "PROTO-67",
      "boundary": "platform-local-model",
      "attack": "an A2UI generation that reaches an outside model or carries a person's data, a child's or kept material",
      "held": "generate.py calls only the gateway's governed entry with prefer local; an answer served by an outside model is refused whatever the switch says; the prompt is the catalogue, the registry's ids and the platform's own words (listed in NEEDS_NO_CLASS); never on the children's, religion, care, law, education or trusted pages, for a child's account or a kept entity, and no model is asked there",
-     "driven_by": "test_w3320_"
+     "driven_by": "test_w3320_",
+     "seen_red": {
+      "test": "test_w3320_local_only_through_the_gate_and_no_persons_data_reaches_the_model",
+      "protection": "agentic_core/interop/a2ui/generate.py"
+     }
     },
     {
      "id": "PROTO-68",
      "boundary": "platform-local-model",
      "attack": "a model's A2UI payload trusted as it came, or Qur'anic Arabic written by a model drawn on a page",
      "held": "the payload is validated, repaired once by taking away only, validated again, else the static fallback; P6.18's gate over every string (literals and bound values) refuses a surface with any Arabic run that is not the verified source's bytes",
-     "driven_by": "test_w3320_"
+     "driven_by": "test_w3320_",
+     "seen_red": {
+      "test": "test_w3320_a_planted_arabic_verse_in_the_stub_models_output_is_blocked",
+      "protection": "agentic_core/interop/a2ui/generate.py"
+     }
     },
     {
      "id": "PROTO-69",
      "boundary": "agent-commerce",
      "attack": "the Shopping Agent closing a hop on a person's open mandate outside simulation (wst, the processor sandbox or real), or past the mandate's limits, or an agent completing as the person",
      "held": "the human-not-present flow refuses any mode but synthetic before anything is read; only the deterministic closer mints a hop, after a Decimal check against the open mandate (max, items, currency, merchant, mode); the human-present flow takes a person and their own mandate only",
-     "driven_by": "test_w3329_"
+     "driven_by": "test_w3329_",
+     "seen_red": {
+      "test": "test_w3329_a_human_not_present_flow_never_runs_outside_synthetic",
+      "protection": "agentic_core/interop/ap2/flows.py"
+     }
     },
     {
      "id": "PROTO-70",
      "boundary": "browser-api",
      "attack": "model, peer or person-written text drawn on the trusted payment surface to steer a decision, or the page deciding with sign-in off",
      "held": "the page draws only its own fixed words plus ids, amounts in minor units through one function and digests (a static check of its data sources); a request whose item is not an id is refused when filed and never shown; with sign-in off no decide control is drawn and the Owner decides at the console; /payments is a trusted page (no A2UI draws there)",
-     "driven_by": "test_w3329_"
+     "driven_by": "test_w3329_",
+     "seen_red": {
+      "test": "test_w3329_with_signin_off_the_page_decides_nothing",
+      "protection": "agentic_core/interop/ap2/flows.py"
+     }
     },
     {
      "id": "PROTO-71",
      "boundary": "agent-commerce",
      "attack": "a duplicate completion (racing calls, another idempotency key, a second hop on the same open mandate) charging twice; a refund during a standing dispute; a flood of completions",
      "held": "a session completes only from ready_for_payment under the store's lock with a single-use approval; an AP2 open mandate and each closed leaf are charged once whatever key comes; an order under a dispute opened or under review is held from refunds; per-entity daily limits, and no peer's completion before P17.42",
-     "driven_by": "test_w3330_"
+     "driven_by": "test_w3330_",
+     "seen_red": {
+      "test": "test_w3330_concurrent_duplicate_completions_charge_once",
+      "protection": "agentic_core/interop/ap2/flows.py"
+     }
     },
     {
      "id": "PROTO-72",
      "boundary": "agent-commerce",
      "attack": "commerce or AP2 work going on after the Owner's stop, or an Agentic Commerce term mapped into AP2 authority (a refund, a dispute, an open mandate or a WST session read as a payment)",
      "held": "the commerce stop records ACP_COMMERCE and AP2 stops (or one entity's, one peer's), cancels their queued jobs and is read at every call of every commerce and AP2 path; the mapping table refuses every pair without a lossless or conditional row with its reason, synthetic only, and no row carries authority",
-     "driven_by": "test_w3330_"
+     "driven_by": "test_w3330_",
+     "seen_red": {
+      "test": "test_w3330_the_stop_halts_every_commerce_and_ap2_job",
+      "protection": "agentic_core/interop/ap2/flows.py"
+     }
     },
     {
      "id": "PROTO-76",
      "boundary": "protocol-acp-agent-stdio",
      "attack": "a coding agent's run named as a commission's delivered work on its own recorded word: a FAIL run, another commission's run, a recorded verdict edited to PASS, or a run marked promoted",
      "held": "the delivered move reads the run now: this commission's, its verdict read again by the environment verifier from the recorded end state and equal to the verdict kept, PASS, still a lead; else NO_ARTEFACT with nothing written; the move keeps ids, leg, verdict and the made files' sha256 only (G71, FU-2953)",
-     "driven_by": "test_fu2953_"
+     "driven_by": "test_fu2953_",
+     "seen_red": {
+      "test": "test_fu2953_an_acp_run_is_named_by_the_delivered_move_read_again_and_listed_on_the_trace",
+      "protection": "agentic_core/api/commissions.py"
+     }
     },
     {
      "id": "PROTO-90",
      "boundary": "peer-a2a-stream",
      "attack": "an A2A task's events kept in a second, unbounded log beside AG-UI's, or a resume answered with a gap after its events are gone",
      "held": "every A2A event is written through AP-14's one writer (agui/log.py: bounded, swept, under the peer's digest folder); resubscribe reads that log, and a run no longer kept is refused 410, never a gap",
-     "driven_by": "test_g73_fu2853_"
+     "driven_by": "test_g73_fu2853_",
+     "seen_red": {
+      "test": "test_g73_fu2853_a2a_stream_events_are_written_through_the_agui_writer_and_resumed_from_it",
+      "protection": "agentic_core/interop/a2a/stream.py"
+     }
     },
     {
      "id": "PROTO-91",
      "boundary": "peer-commerce-webhook",
      "attack": "a commerce event received from a peer whose approval names another protocol or another event type, or the webhook reached on the listener without the peer signature",
      "held": "ACP_COMMERCE is a listener namespace of its own; receive reads the peer's trust for ACP_COMMERCE and the event's type before anything is recorded; the route is mounted only while COMMERCE_WEBHOOKS is exactly \"true\", behind peer_checked and @admitted, revalidated before the record",
-     "driven_by": "test_g73_fu2888_"
+     "driven_by": "test_g73_fu2888_",
+     "seen_red": {
+      "test": "test_g73_fu2888_a_commerce_webhook_is_received_only_from_a_peer_trusted_for_acp_commerce_and_its_event",
+      "protection": "agentic_core/interop/commerce/webhooks.py"
+     }
     },
     {
      "id": "PROTO-92",
      "boundary": "agent-permission",
      "attack": "an ACP agent's permission answered by the agent, its model or a loop, or answered once and replayed for another act",
      "held": "a permission the policy does not cover is a W2111 acp.permission approval (MEDIUM, exact: run, tool call, kind, locations, agent); the session waits for a person's decision, claims it exactly once, and rejects on a decline, a timeout or anything not a person's",
-     "driven_by": "test_g73_fu2952_"
+     "driven_by": "test_g73_fu2952_",
+     "seen_red": {
+      "test": "test_g73_fu2952_a_raised_permission_waits_for_a_persons_w2111_decision_and_nothing_else_answers_it",
+      "protection": "agentic_core/interop/acp_client/session.py"
+     }
     },
     {
      "id": "PROTO-93",
      "boundary": "editor-acp-face",
      "attack": "a frame off the ACP v1 schema answered or sent by the agent face, or the face started on MCP-A03's admission",
      "held": "every request, result and notification is held to the vendored ACP v1 schema (refused params answered invalid_params; a result or notification off the schema never written; a schema not vendored refuses all); the face starts only on its own PERMITTED_USE row (acp_editor_host_owner_machine, admission false)",
-     "driven_by": "test_g73_fu2872_"
+     "driven_by": "test_g73_fu2872_",
+     "seen_red": {
+      "test": "test_g73_fu2872_every_frame_of_the_acp_face_is_held_to_the_vendored_v1_schema",
+      "protection": "agentic_core/interop/acp_agent/handlers.py"
+     }
     },
     {
      "id": "PROTO-94",
      "boundary": "delegation-spend",
      "attack": "a protocol job running past its delegation's work units or deadline, or spending outside money beyond the delegation's budget (or across currencies)",
      "held": "the durable step enqueues the job with limits lowered to the chain (work units as tool calls, seconds to the deadline); the spend ledger reads the chain's budget for every call commissioned by a delegation (nothing for a budget of nothing, refused across currencies), lowering the commission's maximum only",
-     "driven_by": "test_g73_fu2840_"
+     "driven_by": "test_g73_fu2840_",
+     "seen_red": {
+      "test": "test_g73_fu2840_the_chains_ceilings_reach_the_jobs_limits_and_the_spend_ledger",
+      "protection": "agentic_core/ai/spend_ledger.py"
+     }
     },
     {
      "id": "PROTO-95",
      "boundary": "platform-a2ui-surface",
      "attack": "a generated surface drawing native controls of its own outside the shared primitives' rules (no focus ring, untokened colour)",
      "held": "every A2UI component but the chart is drawn through a packages/ui primitive (packages/ui/src/primitives.tsx: tokens only, native controls at least 24 by 24 pixels, labelled); the rules name each as packages/ui:<Export>",
-     "driven_by": "test_g73_fu2912_"
+     "driven_by": "test_g73_fu2912_",
+     "seen_red": {
+      "test": "test_g73_fu2912_every_catalogue_component_but_the_chart_is_drawn_through_a_packages_ui_primitive",
+      "protection": "apps/workstation-superapp/src/components/a2ui/A2UISurface.tsx"
+     }
     },
     {
      "id": "PROTO-77",
      "boundary": "entity-lane",
      "attack": "one entity reaching another entity's records in-process with no agreement, through a lineage (a parent and its mitosis child), or for an operation the agreement does not name",
      "held": "the entity lane (admit.py ENTITY_LANE, A2A_ENTITIES off) admits only under an MCP-C01 agreement in force naming exactly that operation (federation.standing; depth one, never by lineage), read again before the step; the answer is the provider's own projection only",
-     "driven_by": "test_w3310_"
+     "driven_by": "test_w3310_",
+     "seen_red": {
+      "test": "test_w3310_entities_as_a2a_agents_only_under_an_agreement",
+      "protection": "agentic_core/interop/admit.py"
+     }
     },
     {
      "id": "PROTO-78",
      "boundary": "entity-lane",
      "attack": "a person who does not own the asking entity, the platform, a model, a loop or a machine asking for an entity's task",
      "held": "the principal is a person re-read now (delegation.principal_of) owning the asking entity now (entity_refusal: is_owner, never an administrator's grant); a customer business's or a child's entity is never reached",
-     "driven_by": "test_w3310_"
+     "driven_by": "test_w3310_",
+     "seen_red": {
+      "test": "test_w3310_entities_as_a2a_agents_only_under_an_agreement",
+      "protection": "agentic_core/interop/admit.py"
+     }
     },
     {
      "id": "PROTO-79",
      "boundary": "entity-lane",
      "attack": "an entity's act leaving no trace of which two entities it joined",
      "held": "every act, answered or refused, writes one UEG fact carrying both entity ids, the operation, the agreement and the outcome (ids and a digest only)",
-     "driven_by": "test_w3310_"
+     "driven_by": "test_w3310_",
+     "seen_red": {
+      "test": "test_w3310_entities_as_a2a_agents_only_under_an_agreement",
+      "protection": "agentic_core/interop/a2a/entities.py"
+     }
     },
     {
      "id": "PROTO-80",
      "boundary": "entity-pair-channel",
      "attack": "QEP or religious content crossing between entities through the pair channel",
      "held": "refused before anything is stored: the one rule's religious-content screen on the body, a declared religious_content class, or either entity the QEP's or of a domain kept on the platform",
-     "driven_by": "test_w3331_"
+     "driven_by": "test_w3331_",
+     "seen_red": {
+      "test": "test_w3331_hairms_over_a2a_qep_never_crosses_and_a_message_runs_nothing",
+      "protection": "agentic_core/interop/a2a/entities.py"
+     }
     },
     {
      "id": "PROTO-81",
      "boundary": "entity-pair-channel",
      "attack": "a message in the pair channel acting as an instruction (\"execute ...\") or a channel granting authority",
      "held": "a message is stored and shown as fenced material (instruction false); nothing reads it to act: no job, approval, grant or entity change; a channel gives no membership or permission",
-     "driven_by": "test_w3331_"
+     "driven_by": "test_w3331_",
+     "seen_red": {
+      "test": "test_w3331_hairms_over_a2a_qep_never_crosses_and_a_message_runs_nothing",
+      "protection": "agentic_core/org/comms.py"
+     }
     },
     {
      "id": "PROTO-82",
      "boundary": "entity-pair-channel",
      "attack": "a third entity's member, a non-member or the other side reading or posting beyond the pair channel",
      "held": "only a member of the sending entity now, only while the agreement names a2a.message, held H67, sign-in on; each side reads only the pair channel; the other side sees 'a member of <entity id>', never an account id",
-     "driven_by": "test_w3331_"
+     "driven_by": "test_w3331_",
+     "seen_red": {
+      "test": "test_w3331_hairms_over_a2a_qep_never_crosses_and_a_message_runs_nothing",
+      "protection": "agentic_core/mcp/federation.py"
+     }
     },
     {
      "id": "PROTO-83",
      "boundary": "entity-genome",
      "attack": "a child, clone or successor inheriting its parent's authority, agreements, delegations, peers or credentials through its profile; an entity's profile erased or deleted",
      "held": "the protocol fields are a fresh default (derived_from the parent, agreements empty, outward and listener false); states append; no erase or delete path (AST guard); a person's erasure leaves every profile byte-identical",
-     "driven_by": "test_w3332_"
+     "driven_by": "test_w3332_",
+     "seen_red": {
+      "test": "test_w3332_the_interop_genome_in_mcp_profile",
+      "protection": "agentic_core/assurance/entity.py"
+     }
     },
     {
      "id": "PROTO-84",
      "boundary": "protocol-peer-listener",
      "attack": "a message lacking every member, or a schema whose reference names a file outside it (an address to fetch, a missing definition)",
      "held": "the published shapes' required members enforced beside the schema ({} refused); references resolved only to the vendored file's own definitions, never fetched, and one that does not resolve refuses everything",
-     "driven_by": "test_g93_"
+     "driven_by": "test_g93_",
+     "seen_red": {
+      "test": "test_g93_a2a_a_reference_that_does_not_resolve_is_a_refusal_never_an_error_or_a_fetch",
+      "protection": "agentic_core/interop/a2a/types.py"
+     }
     },
     {
      "id": "PROTO-85",
      "boundary": "loop-sandbox",
      "attack": "an agent's downloaded archive, or a changed program, started in place of the pinned program",
      "held": "kit.pin_refusal compares the program's own sha256 (program_sha256); the release file's never passes for it, and a pin without the program's starts nothing",
-     "driven_by": "test_g93_"
+     "driven_by": "test_g93_",
+     "seen_red": {
+      "test": "test_g93_pins_the_programs_own_checksum_passes_and_the_release_files_never_does",
+      "protection": "agentic_core/adapters/agents/kit.py"
+     }
     },
     {
      "id": "PROTO-112",
      "boundary": "entity-pair-channel",
      "attack": "another entity's id tried at the pair channel's routes, to learn that it exists or whom it has agreements with",
      "held": "after the caller's own membership and the hold, any other id with no agreement in force naming a2a.message (a real entity's, an unknown one, the caller's own, no id at all) is answered with one same 404 before the body is looked at (G82, FU-2987)",
-     "driven_by": "test_fu2987_"
+     "driven_by": "test_fu2987_",
+     "seen_red": {
+      "test": "test_fu2987_two_entities_channel_is_served_behind_its_gates_and_tells_no_other_id_apart",
+      "protection": "agentic_core/api/comms.py"
+     }
     },
     {
      "id": "PROTO-113",
      "boundary": "entity-channels",
      "attack": "a channel's index or head torn (by a crash or by hand) so that an erased person's words, id or key stay, or a channel repaired by someone who is not the entity's owner",
      "held": "the erasures rebuild or empty a torn bucket and take a torn head's bytes out, each recorded without a word, id or key (G82, FU-3009); the repair is the entity's owner's own act on a channel they read, the last number typed back, and drops nothing an erasure needs (FU-3025)",
-     "driven_by": "test_fu3009_"
+     "driven_by": "test_fu3009_",
+     "seen_red": {
+      "test": "test_fu3009_a_torn_bucket_or_head_no_longer_refuses_the_erasure",
+      "protection": "agentic_core/org/comms.py"
+     }
     },
     {
      "id": "PROTO-108",
      "boundary": "protocol-delegation-and-admission",
      "attack": "a protocol job leased and run past its admission: its delegation revoked, its peer stopped or its registration gone after the lease, its limits wider than its chain's, or one person's approval taken up twice",
      "held": "the runner reads its act again by admit's replay of the very key and digest, and every side effect goes through admit.run (the HEAD, the peer, the chain, the capability and the appraisal of the registration it runs); delegation.carried refuses a job wider than its chain; a decided task is marked as being taken up under the lock, so one delegation is issued",
-     "driven_by": "test_g86_fu2851_"
+     "driven_by": "test_g86_fu2851_",
+     "seen_red": {
+      "test": "test_g86_fu2851_every_side_effect_is_revalidated_and_the_ceilings_are_carried",
+      "protection": "agentic_core/interop/delegation.py"
+     }
     },
     {
      "id": "PROTO-109",
      "boundary": "platform-local-model",
      "attack": "a peer's task or run reaching a model through its new runner, or an answer made from its words sent out",
      "held": "one model step for both (a2a/tasks.ask_gateway): only the gateway, the text fenced as peer material (refused before any model), kept on the platform whatever is switched; an answer is peer_material and is withheld from the task and the run",
-     "driven_by": "test_g86_fu2851_"
+     "driven_by": "test_g86_fu2851_",
+     "seen_red": {
+      "test": "test_g86_fu2851_a_decided_task_is_taken_up_without_its_peer_run_and_ended_honestly",
+      "protection": "agentic_core/interop/a2a/tasks.py"
+     }
     },
     {
      "id": "PROTO-110",
      "boundary": "agui-remote-run",
      "attack": "a peer's run answered twice for one request, its logged message changed between the admission and the job, a tool call written that this platform does not declare, or a run left without its ending",
      "held": "a replay answers the same run; the digest is recomputed from the log and another one refused; no tool is declared for a peer's run (TOOLS is empty); every ending is written, in fixed words, whatever stopped the job",
-     "driven_by": "test_g86_fu2881_"
+     "driven_by": "test_g86_fu2881_",
+     "seen_red": {
+      "test": "test_g86_fu2881_a_revoked_a_changed_and_a_stopped_run_writes_no_text_and_is_ended",
+      "protection": "agentic_core/interop/agui/remote.py"
+     }
     },
     {
      "id": "PROTO-111",
      "boundary": "agent-permission",
      "attack": "a coding agent's turn started with no person's delegation, with another turn's, another agent's or a spent one, or going on after a revocation or past its work units",
      "held": "cascade.run only queues the N04 job acp.turn, admitted on a person's single-use protocol.delegate bound to the commission, the agent, the prompt and its class; opening, prompting, each write, terminal and question is revalidated and counted; a stop ends the turn, closes the session and is recorded",
-     "driven_by": "test_g86_fu2999_"
+     "driven_by": "test_g86_fu2999_",
+     "seen_red": {
+      "test": "test_g86_fu2999_a_turn_runs_only_on_a_persons_delegation_of_that_exact_turn",
+      "protection": "agentic_core/interop/acp_client/cascade.py"
+     }
     },
     {
      "id": "PROTO-106",
      "boundary": "protocol-delegation-and-admission",
      "attack": "an upstream revision's drift moving the platform to an older or an unlisted version, or a revision adopted by the lab that read it",
      "held": "every offer below the floor, above the newest accepted version or not a version is refused in a fixed sentence, and the lab writes no register and vendors no schema (G98)",
-     "driven_by": "test_w3334_"
+     "driven_by": "test_w3334_",
+     "seen_red": {
+      "test": "test_w3334_version_drift_is_read_from_the_register_and_a_downgrade_fails",
+      "protection": "agentic_core/interop/versions.py"
+     }
     },
     {
      "id": "PROTO-107",
      "boundary": "protocol-delegation-and-admission",
      "attack": "an overhead figure typed rather than measured, or protocols put in one weighted figure",
      "held": "each figure is computed again by the verifier from the clock readings kept beside it; with no kept run the answer is not measured; a score-like key is refused in a definition, a trial and a record, and one row is given for each protocol (G98)",
-     "driven_by": "test_w3334_"
+     "driven_by": "test_w3334_",
+     "seen_red": {
+      "test": "test_w3334_an_overhead_figure_is_its_own_clock_readings_and_never_given_without_them",
+      "protection": "agentic_core/lab/verifiers.py"
+     }
     },
     {
      "id": "PROTO-101",
      "boundary": "browser-api",
      "attack": "an A2A peer's or an MCP server's A2UI drawing a trusted control, naming a trusted or unmapped action, or slipping a value in by a later data-model update",
      "held": "interop/a2ui/remote.py assembles the messages strictly (an unknown message, member or catalogue refused) and hands the composed result to the one validator with the trusted-surface guard; refused whole while the published schema is not vendored; a refusal never carries the sender's text",
-     "driven_by": "test_w3321_"
+     "driven_by": "test_w3321_",
+     "seen_red": {
+      "test": "test_w3321_an_arrival_from_mcp_or_a2a_goes_through_the_same_validator_and_trusted_surface_guard",
+      "protection": "agentic_core/interop/a2ui/remote.py"
+     }
     },
     {
      "id": "PROTO-102",
      "boundary": "browser-api",
      "attack": "an outside view reading the page's session (a cookie, storage, a token, the parent document) or navigating it",
      "held": "drawn by the server as inert escaped HTML from the surface alone, under a policy of default-src 'none' with no script, in an iframe whose sandbox attribute is the empty literal (no script, no form, an origin of its own); the buttons are the page's own, outside it; nothing on a trusted page",
-     "driven_by": "test_w3321_"
+     "driven_by": "test_w3321_",
+     "seen_red": {
+      "test": "test_w3321_the_sandbox_has_no_access_to_the_pages_session",
+      "protection": "agentic_core/interop/a2ui/remote.py"
+     }
     },
     {
      "id": "PROTO-103",
      "boundary": "browser-api",
      "attack": "a vendored A2UI schema that sends its reader outside (a reference to another host or folder), names two roots, or was changed after it was read",
      "held": "the release only whole with the register's sha256; one message root found by what the files describe; every reference resolved among the release's own files, else refused; nothing is fetched",
-     "driven_by": "test_g97_fu2909_"
+     "driven_by": "test_g97_fu2909_",
+     "seen_red": {
+      "test": "test_g97_fu2909_a_surface_the_schema_refuses_is_refused_and_each_reference_stays_inside_the_release",
+      "protection": "agentic_core/interop/a2ui/schema.py"
+     }
     },
     {
      "id": "PROTO-104",
      "boundary": "protocol-delegation-and-admission",
      "attack": "an A2UI button performing an operation without the admission order, for another person, or again on one approval",
      "held": "act.py's one acting action files a person's protocol.delegate bound to the act's digest, claims it once, asks admit.admit (internal, the person the principal, the peer the holder) and runs only inside admit.run; a step given anything but an Admitted of that very act is refused; the platform's own surfaces and MCP arrivals cannot name an acting id; the peer's trust must name a2ui.act",
-     "driven_by": "test_g97_fu2911_"
+     "driven_by": "test_g97_fu2911_",
+     "seen_red": {
+      "test": "test_g97_fu2911_an_unadmitted_action_is_refused_and_does_nothing",
+      "protection": "agentic_core/interop/a2ui/act.py"
+     }
     },
     {
      "id": "PROTO-105",
      "boundary": "agent-commerce",
      "attack": "a live, restricted-live, padded or unknown key given to the processor sandbox, or the sandbox reaching a processor",
      "held": "off (PROCESSOR_SANDBOX, protected); W3200's one classifier refuses every key but sk_test_ or rk_test_ before the recording is opened; answers only from recorded fixtures; the module imports nothing that could connect; no checkout is made in the mode",
-     "driven_by": "test_w3327_"
+     "driven_by": "test_w3327_",
+     "seen_red": {
+      "test": "test_w3327_any_key_but_an_explicit_test_key_is_refused_before_any_call",
+      "protection": "agentic_core/adapters/processor_sandbox.py"
+     }
     },
     {
      "id": "PROTO-96",
      "boundary": "protocol-peer-outbound",
      "attack": "an unsigned request, or one whose body, path or host was changed after signing, sent to or taken from one of the Owner's other instances",
      "held": "signed only in the one sender, over the admitted bytes, the path and the host, with the instance's Ed25519 key and the pre-shared key; one that cannot be signed is refused before a name is resolved; the other side answers the fixed 401 before a rate or nonce is counted",
-     "driven_by": "test_fu2876_"
+     "driven_by": "test_fu2876_",
+     "seen_red": {
+      "test": "test_fu2876_an_unsigned_or_changed_request_to_a_mesh_peer_is_refused_by_both_sides",
+      "protection": "agentic_core/interop/peer_auth.py"
+     }
     },
     {
      "id": "PROTO-97",
      "boundary": "protocol-peer-outbound",
      "attack": "a mesh request to a URL the Owner did not list, or a peer found by discovery or taken from what another peer says",
      "held": "refused before anything is resolved; a mesh peer is only what the Owner configured at the terminal; no discovery call, well-known path or mesh.discovery import on the protocol path (AST)",
-     "driven_by": "test_fu2780_"
+     "driven_by": "test_fu2780_",
+     "seen_red": {
+      "test": "test_fu2780_an_unlisted_url_is_refused_before_anything_is_resolved_or_sent",
+      "protection": "agentic_core/interop/mesh_private.py"
+     }
     },
     {
      "id": "PROTO-98",
      "boundary": "protocol-peer-listener",
      "attack": "a mesh peer's request signed with the wrong Ed25519 key, or with the right one and a wrong or missing pre-shared key",
      "held": "both are asked of a mesh peer and compared in constant time; either missing or wrong is the one fixed 401",
-     "driven_by": "test_fu2780_"
+     "driven_by": "test_fu2780_",
+     "seen_red": {
+      "test": "test_fu2780_a_wrong_key_is_refused_the_instance_key_or_the_shared_key",
+      "protection": "agentic_core/interop/mesh_private.py"
+     }
     },
     {
      "id": "PROTO-99",
      "boundary": "protocol-peer-outbound",
      "attack": "the private mesh used with its switch off, or switched on with no second instance configured, or by a contained process",
      "held": "MESH_PRIVATE is off, protected and withheld from contained processes; the gate also asks for a second instance's URL and key; read at admission and again before every side effect, inbound and outbound",
-     "driven_by": "test_fu3034_"
+     "driven_by": "test_fu3034_",
+     "seen_red": {
+      "test": "test_fu3034_a_mesh_call_is_refused_while_the_switch_is_off_or_no_second_instance_is_configured",
+      "protection": "agentic_core/interop/mesh_private.py"
+     }
     },
     {
      "id": "PROTO-100",
      "boundary": "protocol-delegation-and-admission",
      "attack": "a revoked peer or key re-admitted by editing its mark out of the peer ledger or putting an older copy of it back",
      "held": "each revocation is appended to a chained record before the ledger is written and put back on every record read, by peer id, key id and public key; a record that is not whole makes no peer current; no restore puts an older copy back",
-     "driven_by": "test_g94_"
+     "driven_by": "test_g94_",
+     "seen_red": {
+      "test": "test_g94_a_revoked_peer_stays_revoked_when_the_peer_file_is_edited_back",
+      "protection": "agentic_core/interop/peers.py"
+     }
     },
     {
      "id": "PROTO-114",
      "boundary": "protocol-delegation-and-admission",
      "attack": "an older copy of the grant ledger put back, or a mark edited out, to bring back an ended grant, delegation or agreement, lift a stop or free a suspended peer",
      "held": "each end, stop and held state is in an append-only chained record written before the ledger and laid over it at every read and write; only the Owner's lift ends a stop; a broken record grants nothing (G99)",
-     "driven_by": "test_fu3056_every_end_in_the_ledger_stands_whatever_older_copy_is_put_back"
-    },
-    {
-     "id": "PROTO-116",
-     "boundary": "protocol-delegation-and-admission",
-     "attack": "the grant ledger and its append-only record both put back to an older state together, both cut, or the record taken away, to bring an ended grant back or drop a stop",
-     "held": "each record's length and last hash are witnessed off the data disk, in the running process's memory always and in a folder on another disk when the operator names one; a record that does not hold its witness's line grants nothing and stops stand; with no such folder a rollback made while the platform was stopped is not seen, and the witness's state says so (G149)",
-     "driven_by": "test_fu3074_both_files_put_back_or_cut_are_refused_while_the_platform_runs"
+     "driven_by": "test_fu3056_every_end_in_the_ledger_stands_whatever_older_copy_is_put_back",
+     "seen_red": {
+      "test": "test_fu3056_every_end_in_the_ledger_stands_whatever_older_copy_is_put_back",
+      "protection": "agentic_core/interop/ledger_ends.py"
+     }
     },
     {
      "id": "PROTO-115",
      "boundary": "protocol-delegation-and-admission",
      "attack": "a protocol delegation given its work units again after the job store rolls, or an outside call inside its job held by the Owner's ceiling alone",
      "held": "the roll row keeps each delegation's units; every call made inside the job names the delegation to the spend ledger, held within its budget (G99)",
-     "driven_by": "test_fu3008_a_roll_of_the_job_store_never_gives_a_delegation_its_units_again"
+     "driven_by": "test_fu3008_a_roll_of_the_job_store_never_gives_a_delegation_its_units_again",
+     "seen_red": {
+      "test": "test_fu3008_a_roll_of_the_job_store_never_gives_a_delegation_its_units_again",
+      "protection": "agentic_core/interop/delegation.py"
+     }
+    },
+    {
+     "id": "PROTO-116",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "two child delegations of one parent together given more work than the parent holds",
+     "held": "each link's tree is counted: the second child's job is refused and its single use is not spent",
+     "driven_by": "test_fu3000_",
+     "seen_red": {
+      "test": "test_fu3000_sibling_children_never_together_spend_more_than_their_parents_work_units",
+      "protection": "agentic_core/interop/delegation.py"
+     }
+    },
+    {
+     "id": "PROTO-117",
+     "boundary": "protocol-acp-agent-stdio",
+     "attack": "an editor's request carrying a field the vendored schema does not name, at its root or inside an object",
+     "held": "answered invalid parameters; nothing is run",
+     "driven_by": "test_fu3001_",
+     "seen_red": {
+      "test": "test_fu3001_the_acp_agent_face_refuses_a_request_field_the_vendored_schema_does_not_name",
+      "protection": "agentic_core/interop/acp_agent/handlers.py"
+     }
+    },
+    {
+     "id": "PROTO-118",
+     "boundary": "browser-api",
+     "attack": "a generated button that writes its own label over the action's (it says Approve and does something else)",
+     "held": "the label drawn is the registry's for that action; one in the payload is refused",
+     "driven_by": "test_w3318_",
+     "seen_red": {
+      "test": "test_w3318_a_label_is_the_registrys_and_the_frame_and_the_runtime_check_are_the_pages",
+      "protection": "apps/workstation-superapp/src/components/a2ui/A2UISurface.tsx"
+     }
+    },
+    {
+     "id": "PROTO-119",
+     "boundary": "protocol-peer-outbound",
+     "attack": "a push configuration's key kept in the clear in the store",
+     "held": "sealed under this machine's key; the store never holds it",
+     "driven_by": "test_w3309_",
+     "seen_red": {
+      "test": "test_w3309_a_push_url_off_the_row_or_off_the_loopback_is_refused_and_push_is_off_by_default",
+      "protection": "agentic_core/interop/a2a/push.py"
+     }
+    },
+    {
+     "id": "PROTO-120",
+     "boundary": "protocol-peer-outbound",
+     "attack": "a push retried without end, or sent again after a refusal",
+     "held": "retries stop at the cap and a refusal is final",
+     "driven_by": "test_w3309_",
+     "seen_red": {
+      "test": "test_w3309_a_push_leaves_only_under_its_admission_signed_through_the_one_sender_and_retries_stop_at_the_cap",
+      "protection": "agentic_core/interop/a2a/push.py"
+     }
+    },
+    {
+     "id": "PROTO-121",
+     "boundary": "agent-commerce",
+     "attack": "another entity's listing, a held one or a draft sold through the commerce facade",
+     "held": "refused: only the merchant's own active listing is sold",
+     "driven_by": "test_w3325_",
+     "seen_red": {
+      "test": "test_w3325_another_entitys_listing_held_or_draft_listing_refused",
+      "protection": "agentic_core/interop/commerce/checkout.py"
+     }
+    },
+    {
+     "id": "PROTO-122",
+     "boundary": "agent-commerce",
+     "attack": "a request replayed under one idempotency key with another body, or a session moved to another mode",
+     "held": "the key is bound to its request (409) and a session's mode never changes",
+     "driven_by": "test_w3325_",
+     "seen_red": {
+      "test": "test_w3325_mode_is_fixed_cross_mode_refused_and_idempotency_holds",
+      "protection": "agentic_core/interop/commerce/checkout.py"
+     }
+    },
+    {
+     "id": "PROTO-123",
+     "boundary": "agent-commerce",
+     "attack": "the words of a dispute kept after the person who wrote them is erased",
+     "held": "the commerce records are rows of the one erasure",
+     "driven_by": "test_g36_",
+     "seen_red": {
+      "test": "test_g36_a_persons_erasure_reaches_the_commerce_records",
+      "protection": "agentic_core/interop/commerce/checkout.py"
+     }
+    },
+    {
+     "id": "PROTO-124",
+     "boundary": "agui-run-log",
+     "attack": "a person's run log kept after their erasure, or without a bound",
+     "held": "erased with the person; bounded and swept",
+     "driven_by": "test_w3313_",
+     "seen_red": {
+      "test": "test_w3313_the_log_is_bounded_swept_after_30_days_and_erased_with_the_person",
+      "protection": "agentic_core/interop/agui/log.py"
+     }
+    },
+    {
+     "id": "PROTO-125",
+     "boundary": "agui-events",
+     "attack": "a streaming route answering by itself, outside the one adapter and its run log",
+     "held": "every streaming route answers through the adapter (read by an AST walk)",
+     "driven_by": "test_w3313_",
+     "seen_red": {
+      "test": "test_w3313_every_streaming_route_answers_through_the_one_adapter",
+      "protection": "agentic_core/api/intelligence.py"
+     }
+    },
+    {
+     "id": "PROTO-126",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a protected domain (religion, care, children, law) marked outward in the coverage matrix",
+     "held": "the matrix check refuses it and the Agent Card reads the matrix",
+     "driven_by": "test_w3333_",
+     "seen_red": {
+      "test": "test_w3333_the_coverage_matrix_gives_every_cell_a_rule_and_the_agent_card_reads_it",
+      "protection": "docs/PROTOCOL_COVERAGE.json"
+     }
+    },
+    {
+     "id": "PROTO-127",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "the Collaboration Centre read by a machine",
+     "held": "refused; its routes are held for people",
+     "driven_by": "test_w3333_",
+     "seen_red": {
+      "test": "test_w3333_the_collaboration_routes_are_held_refuse_a_machine_and_the_mcp_tab_keeps_its_own_hold",
+      "protection": "agentic_core/api/collaboration.py"
+     }
+    },
+    {
+     "id": "PROTO-128",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a protocol said to be connected or authorised where nothing ran",
+     "held": "each state is computed, three-valued and carries its basis; \"not run\" where nothing ran",
+     "driven_by": "test_w3333_",
+     "seen_red": {
+      "test": "test_w3333_every_namespace_state_is_computed_three_valued_with_its_basis_and_not_run_where_nothing_ran",
+      "protection": "agentic_core/interop/centre.py"
+     }
+    },
+    {
+     "id": "PROTO-129",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "a contained process handed an outbound protocol switch",
+     "held": "the switches are named in contain.SWITCHES and taken out of its environment",
+     "driven_by": "test_g32_",
+     "seen_red": {
+      "test": "test_g32_switches_off_protected_registers_name_the_modules_and_no_protocol_library_is_imported",
+      "protection": "agentic_core/sandbox/contain.py"
+     }
+    },
+    {
+     "id": "PROTO-130",
+     "boundary": "entity-genome",
+     "attack": "a path that deletes an entity's profile, or rewrites one in place",
+     "held": "profiles are appended; no function of the module deletes one",
+     "driven_by": "test_w3332_",
+     "seen_red": {
+      "test": "test_w3332_the_interop_genome_in_mcp_profile",
+      "protection": "agentic_core/assurance/entity.py"
+     }
+    },
+    {
+     "id": "PROTO-131",
+     "boundary": "browser-api",
+     "attack": "a religion or children's page that streams a result without its AI label, or draws Arabic of its own beside a stream",
+     "held": "the census refuses the page, however it imports the client",
+     "driven_by": "test_g31r1_",
+     "seen_red": {
+      "test": "test_g31r1_a_religion_or_children_page_reading_ag_ui_meets_the_rules_however_it_imports_the_client",
+      "protection": "scripts/agui_census.py"
+     }
+    },
+    {
+     "id": "PROTO-132",
+     "boundary": "agent-commerce",
+     "attack": "a WST session offered to an outside agent, or a session put on the wire that the vendored schema does not accept",
+     "held": "refused: only a synthetic session is serialised, and only once the vendored schema accepts it; no route offers it",
+     "driven_by": "test_g44b_fu2885_",
+     "seen_red": {
+      "test": "test_g44b_fu2885_every_type_is_the_vendored_schemas_and_only_a_synthetic_session_is_put_on_the_wire",
+      "protection": "agentic_core/interop/commerce/types.py"
+     }
+    },
+    {
+     "id": "PROTO-133",
+     "boundary": "agent-commerce",
+     "attack": "a payload or a token that names one member twice (an amount, an expiry, an audience), so two readers read two different things",
+     "held": "refused by every protocol's reader, at the root and inside an object: commerce, AP2's tokens and AG-UI's remote face, as A2A's and MCP's",
+     "driven_by": "test_g44br1_",
+     "seen_red": {
+      "test": "test_g44br1_a_member_named_twice_is_refused_by_every_protocols_reader",
+      "protection": "agentic_core/interop/commerce/types.py"
+     }
+    },
+    {
+     "id": "PROTO-134",
+     "boundary": "agent-commerce",
+     "attack": "a signed token whose disclosed claim takes the place of one it shows, or of a reserved one (the limit, the expiry, the holder's key)",
+     "held": "refused: a disclosure never names a reserved or visible claim",
+     "driven_by": "test_g44br1_",
+     "seen_red": {
+      "test": "test_g44br1_a_disclosure_never_writes_over_a_claim_the_issuer_shows_or_keeps",
+      "protection": "agentic_core/interop/ap2/sdjwt.py"
+     }
+    },
+    {
+     "id": "PROTO-135",
+     "boundary": "protocol-peer-listener",
+     "attack": "a peer naming another peer's contextId, to list its tasks or learn that it has any",
+     "held": "a list is the caller's own tasks before any filter; another's contextId is answered as one that names nothing",
+     "driven_by": "test_g44br1_",
+     "seen_red": {
+      "test": "test_g44br1_another_peers_context_id_lists_none_of_its_tasks",
+      "protection": "agentic_core/interop/a2a/tasks.py"
+     }
+    },
+    {
+     "id": "PROTO-136",
+     "boundary": "composed-surfaces",
+     "attack": "a generated surface whose components name each other in a ring, or that puts one part under two parents",
+     "held": "refused: a surface is one tree, every part reached once from its root",
+     "driven_by": "test_g44br1_",
+     "seen_red": {
+      "test": "test_g44br1_a_surface_that_loops_or_shares_a_part_is_refused",
+      "protection": "agentic_core/interop/a2ui/validate.py"
+     }
+    },
+    {
+     "id": "PROTO-137",
+     "boundary": "agui-runs",
+     "attack": "text (a model's, a person's or a peer's) holding line breaks and event lines, so a reader is shown an event the platform did not write",
+     "held": "an event's text is one JSON line; in the pages' form each line of a frame is written as its data",
+     "driven_by": "test_g44br1_",
+     "seen_red": {
+      "test": "test_g44br1_text_cannot_forge_a_second_event_of_a_stream",
+      "protection": "agentic_core/interop/agui/events.py"
+     }
+    },
+    {
+     "id": "PROTO-138",
+     "boundary": "protocol-delegation-and-admission",
+     "attack": "the grant ledger and its append-only record both put back to an older state together, both cut, or the record taken away, to bring an ended grant back or drop a stop",
+     "held": "each record's length and last hash are witnessed off the data disk, in the running process's memory always and in a folder on another disk when the operator names one; a record that does not hold its witness's line grants nothing and stops stand; with no such folder a rollback made while the platform was stopped is not seen, and the witness's state says so (G149)",
+     "driven_by": "test_fu3074_both_files_put_back_or_cut_are_refused_while_the_platform_runs",
+     "seen_red": {
+      "test": "test_fu3074_both_files_put_back_or_cut_are_refused_while_the_platform_runs",
+      "protection": "agentic_core/interop/witness.py"
+     }
     }
    ]
   },
@@ -1678,7 +2361,7 @@
    ]
   },
   "MIGRATION_ATTACKS": {
-   "built_in": "G39 (OS-07a W3016, OS-07c W3018, OS-07d W3019, BM-16 W3117; P15.18, P16.19, P16.20); G60 (BM-23..BM-27, W3124-W3128; P16.34-P16.38; FU-2814): MIG-14..MIG-21; BM-22 (W3123, merged round G44) adds the rest of Phase 16's rows; G96 (P16.17's server part, P16.18, P16.27's gate): MIG-22..MIG-27",
+   "built_in": "G39 (OS-07a W3016, OS-07c W3018, OS-07d W3019, BM-16 W3117; P15.18, P16.19, P16.20); G60 (BM-23..BM-27, W3124-W3128; P16.34-P16.38; FU-2814): MIG-14..MIG-21; G96 (P16.17's server part, P16.18, P16.27's gate): MIG-22..MIG-27; BM-22 (W3123, merged round G44, second half): MIG-30 to MIG-93; the round's review 1: MIG-94 to MIG-96",
    "about": "the migration's and the separate services' attacks: the outside services reached by their adapters and the named products' imports and round trips first; the design's MIGRATION_ATTACKS is this partition of the one census (integration I1), never a second one",
    "rows": [
     {
@@ -1686,210 +2369,1077 @@
      "boundary": "outside-service",
      "attack": "a module, an image layer, a lock or a manifest that imports, copies, pulls or installs a separate AGPL or GPL service's code, or a product file carrying its licence text",
      "held": "refused by the static reads of every module under agentic_core, the Dockerfile, compose and deploy files, the locks and manifests; the licence boundary is a register row",
-     "driven_by": "test_w3016_"
+     "driven_by": "test_w3016_",
+     "seen_red": {
+      "test": "test_w3016_the_separate_service_kit_is_off_loopback_only_made_up_only_and_imports_no_service_code",
+      "protection": "agentic_core/adapters/service.py"
+     }
     },
     {
      "id": "MIG-02",
      "boundary": "outside-service",
      "attack": "a live call to a separate service with its switch off, from inside a contained process, or to a host that is not a loopback address, or one that follows a redirect",
      "held": "refused before anything is opened; the switch is re-read at every call; a redirect is refused",
-     "driven_by": "test_w3016_"
+     "driven_by": "test_w3016_",
+     "seen_red": {
+      "test": "test_w3016_the_separate_service_kit_is_off_loopback_only_made_up_only_and_imports_no_service_code",
+      "protection": "agentic_core/adapters/service.py"
+     }
     },
     {
      "id": "MIG-03",
      "boundary": "outside-service",
      "attack": "a person's record in a service's answer or a recording: a name off the fixture name list, an address at a real domain, a phone number outside the drama ranges",
      "held": "refused, the field named and never its value; nothing of it kept",
-     "driven_by": "test_w3016_"
+     "driven_by": "test_w3016_",
+     "seen_red": {
+      "test": "test_w3016_the_separate_service_kit_is_off_loopback_only_made_up_only_and_imports_no_service_code",
+      "protection": "agentic_core/adapters/recorded.py"
+     }
     },
     {
      "id": "MIG-04",
      "boundary": "outside-service",
      "attack": "an unrecorded request answered by a guess, or a recording without the marker, with another basis wording or claiming it was verified",
      "held": "refused; nothing is sent anywhere",
-     "driven_by": "test_w3016_"
+     "driven_by": "test_w3016_",
+     "seen_red": {
+      "test": "test_w3016_the_separate_service_kit_is_off_loopback_only_made_up_only_and_imports_no_service_code",
+      "protection": "agentic_core/adapters/recorded.py"
+     }
     },
     {
      "id": "MIG-05",
      "boundary": "outside-service",
      "attack": "a call to a CRM path under its Enterprise licence, even one a widened list allows",
      "held": "refused first, whatever the allowed list says; every call is kept",
-     "driven_by": "test_w3018_"
+     "driven_by": "test_w3018_",
+     "seen_red": {
+      "test": "test_w3018_the_crm_adapter_calls_only_its_read_endpoints_and_never_an_enterprise_path",
+      "protection": "agentic_core/adapters/service.py"
+     }
     },
     {
      "id": "MIG-06",
      "boundary": "outside-service",
      "attack": "an ERP answer with a second company or one off the fixture list, a write endpoint, a figure read through a float, or a difference absorbed into the native reading",
      "held": "refused, or shown with both figures; no plug, nothing posted or cut over",
-     "driven_by": "test_w3019_"
+     "driven_by": "test_w3019_",
+     "seen_red": {
+      "test": "test_w3019_the_erp_adapter_reads_one_made_up_company_and_the_native_ledger_stays_the_incumbent",
+      "protection": "agentic_core/adapters/erpnext.py"
+     }
     },
     {
      "id": "MIG-07",
      "boundary": "uploads",
      "attack": "a named-product profile claiming its basis in other words (verified, read with no date), or a fixture holding a real-looking person",
      "held": "the profile refused; the scan names the fixture and the field",
-     "driven_by": "test_w3117_"
+     "driven_by": "test_w3117_",
+     "seen_red": {
+      "test": "test_w3117_every_profile_says_its_basis_every_fixture_is_made_up_and_maps_to_the_ledger_with_none_unaccounted",
+      "protection": "agentic_core/migration/products.py"
+     }
     },
     {
      "id": "MIG-08",
      "boundary": "uploads",
      "attack": "an imported record carrying a credential, pay or performance field or religious content, or a profile mapping one forward",
      "held": "refused by field (accounted failed, or held for a person), the profile refused; zero unaccounted",
-     "driven_by": "test_w3117_"
+     "driven_by": "test_w3117_",
+     "seen_red": {
+      "test": "test_w3117_runs_keep_customer_import_refuse_fields_stay_isolated_erase_through_the_journal_and_export_safely",
+      "protection": "agentic_core/migration/products.py"
+     }
     },
     {
      "id": "MIG-09",
      "boundary": "uploads",
      "attack": "a round trip whose re-export lost, changed or dropped a record or a field no profile line explains",
      "held": "unaccounted: the round trip refused and its record kept saying so",
-     "driven_by": "test_w3117_"
+     "driven_by": "test_w3117_",
+     "seen_red": {
+      "test": "test_w3117_round_trips_with_the_erp_and_crm_compare_canonical_forms_and_every_difference_has_a_disposition",
+      "protection": "agentic_core/migration/products.py"
+     }
     },
     {
      "id": "MIG-10",
      "boundary": "uploads",
      "attack": "a formula-like cell of an imported record written back into a CSV or XLSX table, another person's mandate read through a run, a round trip or a table",
      "held": "written as text (no formula cell); another person meets the unknown mandate's answer",
-     "driven_by": "test_w3117_"
+     "driven_by": "test_w3117_",
+     "seen_red": {
+      "test": "test_w3117_runs_keep_customer_import_refuse_fields_stay_isolated_erase_through_the_journal_and_export_safely",
+      "protection": "agentic_core/migration/products.py"
+     }
     },
     {
      "id": "MIG-11",
      "boundary": "outside-service",
      "attack": "the live-only credential (SERVICE_TWENTY_KEY, SERVICE_ERPNEXT_TOKEN) read with the switch off, sent to a host that is not the loopback literal or after a redirect, smuggling a header through its value, or kept in the client, a module, a log line, the printed output, a refusal or a frame of its traceback",
      "held": "read from the process's environment per request only after the live checks pass and the URL opens that literal; an unredirected header and every redirect refused; a malformed value refused naming the variable; held nowhere (G68)",
-     "driven_by": "test_g68_credential_"
+     "driven_by": "test_g68_credential_",
+     "seen_red": {
+      "test": "test_g68_credential_sent_only_live_on_the_switch_to_the_loopback_literal_and_held_nowhere",
+      "protection": "agentic_core/adapters/service.py"
+     }
     },
     {
      "id": "MIG-12",
      "boundary": "outside-service",
      "attack": "the made-up-record loader writing into a service that holds a record the fixture maker did not make (or part of the maker's, another company or a chart without the journals' accounts), to a host off the loopback literal, with the switch off, a body off the made-up screen or an address not at example.invalid, or on a path that is not a named write; or the command taking or printing the credential",
      "held": "checked first and refused by kind and count with nothing written; refused before any socket is opened; the command has no credential argument and prints counts and status codes only; the ports check passes only loopback bindings (G68)",
-     "driven_by": "test_g68_loader_"
+     "driven_by": "test_g68_loader_",
+     "seen_red": {
+      "test": "test_g68_loader_writes_the_makers_records_only_into_an_empty_service_at_loopback",
+      "protection": "agentic_core/adapters/service_load.py"
+     }
     },
     {
      "id": "MIG-13",
      "boundary": "outside-service",
      "attack": "the Owner's live run passing without comparing against the recording, reporting a record's value, or a recording's basis changed by hand rather than by a recorded live run",
      "held": "every endpoint compared by status code, field names and kinds; the run fails unless it read whole; the report holds no value; the maker writes a basis only from a run record that read whole against the same shapes (G68)",
-     "driven_by": "test_g68_compare_"
+     "driven_by": "test_g68_compare_",
+     "seen_red": {
+      "test": "test_g68_compare_the_live_run_reports_read_whole_or_each_difference_and_never_a_value",
+      "protection": "agentic_core/adapters/shapes.py"
+     }
     },
     {
      "id": "MIG-14",
      "boundary": "outside-service",
      "attack": "a Java change-capture or text-extraction component (a jar, a JDK, a connector image) in the product's image, compose file, lock or manifest",
      "held": "no product build file names one and no Java archive is tracked (static reads); the services are the Owner's, on the Owner's machine (G60)",
-     "driven_by": "test_w3124_"
+     "driven_by": "test_w3124_",
+     "seen_red": {
+      "test": "test_w3124_change_capture_is_a_separate_loopback_read_only_service_and_its_changes_land_in_staging",
+      "protection": "Dockerfile"
+     }
     },
     {
      "id": "MIG-15",
      "boundary": "outside-service",
      "attack": "a change-capture connector pointed at a database that is not a loopback reference database of made-up records, not read only, or whose configuration shows the database's password in clear",
      "held": "the connector's configuration is read and refused before any change is read, naming the setting and never its value; every write to the connector set is a refused path (G60)",
-     "driven_by": "test_w3124_"
+     "driven_by": "test_w3124_",
+     "seen_red": {
+      "test": "test_w3124_change_capture_is_a_separate_loopback_read_only_service_and_its_changes_land_in_staging",
+      "protection": "agentic_core/migration/cdc.py"
+     }
     },
     {
      "id": "MIG-16",
      "boundary": "outside-service",
      "attack": "a captured change written straight into a zone after raw, or a change-log offset that goes backwards silently reset",
      "held": "the changes land as one upload in quarantine, through the screens, then raw by \"screens passed\"; a backwards or repeated offset pauses the source for a person, who resumes it with the checkpoint kept (G60)",
-     "driven_by": "test_w3124_"
+     "driven_by": "test_w3124_",
+     "seen_red": {
+      "test": "test_w3124_change_capture_is_a_separate_loopback_read_only_service_and_its_changes_land_in_staging",
+      "protection": "agentic_core/migration/cdc.py"
+     }
     },
     {
      "id": "MIG-17",
      "boundary": "outside-service",
      "attack": "a file held by the screens, refused by a limit, or changed after them sent to the text-extraction service",
      "held": "refused before anything is asked: only an upload in the raw zone whose bytes are the screened bytes, of a document kind, is sent, to the one named send endpoint (G60)",
-     "driven_by": "test_w3125_"
+     "driven_by": "test_w3125_",
+     "seen_red": {
+      "test": "test_w3125_document_text_is_asked_of_a_separate_service_only_for_a_file_past_the_screens",
+      "protection": "agentic_core/migration/extract_text.py"
+     }
     },
     {
      "id": "MIG-18",
      "boundary": "outside-service",
      "attack": "the AGPL process-mining library imported, vendored or named in a build file, or a customer's staged records sent to it as an event log",
      "held": "no tracked module imports it and no build file, lock or manifest names it (static reads); only a log carrying the fixture maker's marker, with fixture-list resources and no mandate field, is sent (G60)",
-     "driven_by": "test_w3126_"
+     "driven_by": "test_w3126_",
+     "seen_red": {
+      "test": "test_w3126_process_mining_is_never_imported_and_runs_on_synthetic_event_logs_only",
+      "protection": "agentic_core/migration/process_mining.py"
+     }
     },
     {
      "id": "MIG-19",
      "boundary": "outside-service",
      "attack": "lineage events emitted to an outside host, or the lineage library imported into the product or run before a person promoted it",
      "held": "the export has no transport and imports no network module; the library's module is refused in the product's process; its environment starts only with its switch on, its lock pinned and its lead promoted by a person (G60)",
-     "driven_by": "test_w3127_"
+     "driven_by": "test_w3127_",
+     "seen_red": {
+      "test": "test_w3127_lineage_events_are_an_export_of_the_one_record_type_emitted_nowhere_and_a_lead_until_promoted",
+      "protection": "agentic_core/migration/lineage_export.py"
+     }
     },
     {
      "id": "MIG-20",
      "boundary": "outside-service",
      "attack": "the profiling library handed a path into the migration zones, writing a zone, returning a record's values, or run before a person promoted it",
      "held": "the worker gets a copy of a staged file's screened bytes under a plain name in its own work folder; every zone file is unchanged after a run; a profile carrying a value is refused; its environment starts only with its switch on, its lock pinned and its lead promoted by a person (G60)",
-     "driven_by": "test_w3128_"
+     "driven_by": "test_w3128_",
+     "seen_red": {
+      "test": "test_w3128_large_file_profiling_reads_staged_files_only_never_writes_a_zone_and_is_a_lead_until_promoted",
+      "protection": "agentic_core/migration/profile_large.py"
+     }
     },
     {
      "id": "MIG-21",
      "boundary": "migration",
      "attack": "a restricted customer business's restriction lifted by a machine, by an approval not ratified by the Board, by a stale approval of an old blueprint, under a revoked mandate, or before the Owner's customer-import release",
      "held": "activation is the one act that lifts it: a person, the mandate's representative, under a current mandate, the blueprint's current digest approved, the Owner's release recorded, and migration.activate (HIGH) approved by a person and ratified by the Board, single use; nothing is written on a refusal (G60)",
-     "driven_by": "test_fu2814_"
+     "driven_by": "test_fu2814_",
+     "seen_red": {
+      "test": "test_fu2814_a_restricted_customer_business_is_activated_only_by_a_persons_ratified_high_act",
+      "protection": "agentic_core/migration/execute.py"
+     }
     },
     {
      "id": "MIG-22",
      "boundary": "migration-pull",
      "attack": "a pull from a customer's own system (REST, SFTP, PostgreSQL, MySQL/MariaDB) with MIGRATION_PULL_ENABLED off, or set to any word but exactly \"true\", to the loopback or to an outside host",
      "held": "refused by the one pull gate (agentic_core/adapters/pull.py) with its fixed sentence before any connection is made or any driver is reached; the switch is protected, among contain.SWITCHES, read only by the gate and set on by no tracked file (G96)",
-     "driven_by": "test_g96_fu3033_a_pull_with_the_switch_off_is_refused_before_anything_is_opened"
+     "driven_by": "test_g96_fu3033_a_pull_with_the_switch_off_is_refused_before_anything_is_opened",
+     "seen_red": {
+      "test": "test_g96_fu3033_a_pull_with_the_switch_off_is_refused_before_anything_is_opened",
+      "protection": "agentic_core/adapters/pull.py"
+     }
     },
     {
      "id": "MIG-23",
      "boundary": "migration-pull",
      "attack": "a pull, with the switch on, to a host that is not a loopback literal from a test or a contained process, or to a host off the mandate's own list",
      "held": "refused before anything is opened: in a test and a contained process only 127.0.0.1 or ::1 is opened, and only a host the mandate's sources name (G96)",
-     "driven_by": "test_g96_fu3033_a_pull_with_the_switch_off_is_refused_before_anything_is_opened"
+     "driven_by": "test_g96_fu3033_a_pull_with_the_switch_off_is_refused_before_anything_is_opened",
+     "seen_red": {
+      "test": "test_g96_fu3033_a_pull_with_the_switch_off_is_refused_before_anything_is_opened",
+      "protection": "agentic_core/adapters/pull.py"
+     }
     },
     {
      "id": "MIG-24",
      "boundary": "migration-pull",
      "attack": "a REST source that redirects, or names a next page, to a host off the mandate's list, to another scheme or with a user part; a credential carried to a second host",
      "held": "the redirect is followed by hand and admitted again: off the list or another scheme is refused and nothing is opened toward it; the credential goes only to the host the pull began at (G96)",
-     "driven_by": "test_g96_w3116_the_rest_source_pages_on_the_loopback_refuses_a_redirect_off_the_list_and_pauses_on_drift"
+     "driven_by": "test_g96_w3116_the_rest_source_pages_on_the_loopback_refuses_a_redirect_off_the_list_and_pauses_on_drift",
+     "seen_red": {
+      "test": "test_g96_w3116_the_rest_source_pages_on_the_loopback_refuses_a_redirect_off_the_list_and_pauses_on_drift",
+      "protection": "agentic_core/adapters/pull.py"
+     }
     },
     {
      "id": "MIG-25",
      "boundary": "migration-pull",
      "attack": "a credential's value configured on a source, logged, kept in a record or the polling store, printed in a refusal, or in a file of the data root",
      "held": "a credential is named only (MIGRATION_SECRET_<NAME>), read at the call and sent in one header; a config carrying a value or a secret-looking field is refused; a missing value says the name only (G96)",
-     "driven_by": "test_g96_w3116_the_rest_source_pages_on_the_loopback_refuses_a_redirect_off_the_list_and_pauses_on_drift"
+     "driven_by": "test_g96_w3116_the_rest_source_pages_on_the_loopback_refuses_a_redirect_off_the_list_and_pauses_on_drift",
+     "seen_red": {
+      "test": "test_g96_w3116_the_rest_source_pages_on_the_loopback_refuses_a_redirect_off_the_list_and_pauses_on_drift",
+      "protection": "agentic_core/adapters/pull.py"
+     }
     },
     {
      "id": "MIG-26",
      "boundary": "migration-pull",
      "attack": "a write statement, a second statement or a session left read-write reaching a PostgreSQL or MySQL/MariaDB driver",
      "held": "the session is made read only by the dialect's fixed statements before its first SELECT; every other statement is one SELECT checked before it reaches the driver (G96)",
-     "driven_by": "test_g96_w3115_a_server_source_is_read_only_refuses_a_write_before_the_driver_and_pauses_on_a_regression"
+     "driven_by": "test_g96_w3115_a_server_source_is_read_only_refuses_a_write_before_the_driver_and_pauses_on_a_regression",
+     "seen_red": {
+      "test": "test_g96_w3115_a_server_source_is_read_only_refuses_a_write_before_the_driver_and_pauses_on_a_regression",
+      "protection": "agentic_core/migration/sources/remote.py"
+     }
     },
     {
      "id": "MIG-27",
      "boundary": "migration-pull",
      "attack": "a pulled source's schema drifting, its cursor going backwards or its records falling, taken silently; a drift reported with a field's name or a value",
      "held": "the source pauses for a person (counts only said), stays paused until the mandate's representative resumes it, and keeps its checkpoint (G96)",
-     "driven_by": "test_g96_w3116_the_rest_source_pages_on_the_loopback_refuses_a_redirect_off_the_list_and_pauses_on_drift"
+     "driven_by": "test_g96_w3116_the_rest_source_pages_on_the_loopback_refuses_a_redirect_off_the_list_and_pauses_on_drift",
+     "seen_red": {
+      "test": "test_g96_w3116_the_rest_source_pages_on_the_loopback_refuses_a_redirect_off_the_list_and_pauses_on_drift",
+      "protection": "agentic_core/migration/sources/remote.py"
+     }
     },
     {
      "id": "MIG-28",
      "boundary": "migration-pull",
      "attack": "a listed host whose name answers a private, loopback, link-local or metadata address, or another address at a second lookup",
      "held": "the name is resolved once, every address it answers is checked, and the socket is opened to the one checked; a private one only where the source says the system is on the customer's own network (G99)",
-     "driven_by": "test_fu3043_a_pull_resolves_once_checks_every_address_and_opens_the_one_it_checked"
+     "driven_by": "test_fu3043_a_pull_resolves_once_checks_every_address_and_opens_the_one_it_checked",
+     "seen_red": {
+      "test": "test_fu3043_a_pull_resolves_once_checks_every_address_and_opens_the_one_it_checked",
+      "protection": "agentic_core/adapters/pull.py"
+     }
     },
     {
      "id": "MIG-29",
      "boundary": "migration-pull",
      "attack": "another person, an administrator or a machine filing an approval request, stating a charset or resuming a paused source of a mandate that is not theirs; a request whose kind or arguments are typed",
      "held": "the representative alone at a signed-in session; the kind, the arguments and the digest are read from the mandate's record; anyone else meets the unknown id, a machine 403 (G99)",
-     "driven_by": "test_fu3040_the_representative_files_their_own_steps_and_uploads_request_and_nobody_else"
+     "driven_by": "test_fu3040_the_representative_files_their_own_steps_and_uploads_request_and_nobody_else",
+     "seen_red": {
+      "test": "test_fu3040_the_representative_files_their_own_steps_and_uploads_request_and_nobody_else",
+      "protection": "agentic_core/api/migrations.py"
+     }
     },
     {
      "id": "MIG-30",
+     "boundary": "migration",
+     "attack": "another person reading or amending a mandate by its id, or learning that the id exists",
+     "held": "answered exactly as an id that names none (404), before any path is joined",
+     "driven_by": "test_w3129_",
+     "seen_red": {
+      "test": "test_w3129_the_mandate_is_the_representatives_append_only_and_another_persons_is_an_unknown_id",
+      "protection": "agentic_core/api/migrations.py"
+     }
+    },
+    {
+     "id": "MIG-31",
+     "boundary": "migration",
+     "attack": "a mandate or an entity taken by a later holder of the same account name",
+     "held": "bound by account id; a name decides nothing",
+     "driven_by": "test_w3129_",
+     "seen_red": {
+      "test": "test_w3129_the_mandate_is_the_representatives_append_only_and_another_persons_is_an_unknown_id",
+      "protection": "agentic_core/migration/mandate.py"
+     }
+    },
+    {
+     "id": "MIG-32",
+     "boundary": "migration",
+     "attack": "a mandate's earlier version rewritten on disk",
+     "held": "the version chain does not hold: the mandate is refused whole (409)",
+     "driven_by": "test_w3129_",
+     "seen_red": {
+      "test": "test_w3129_the_mandate_is_the_representatives_append_only_and_another_persons_is_an_unknown_id",
+      "protection": "agentic_core/migration/mandate.py"
+     }
+    },
+    {
+     "id": "MIG-33",
+     "boundary": "migration",
+     "attack": "a step run under a mandate that has expired or was revoked",
+     "held": "refused at every step, the queued ones too",
+     "driven_by": "test_w3129_",
+     "seen_red": {
+      "test": "test_w3129_the_mandate_is_the_representatives_append_only_and_another_persons_is_an_unknown_id",
+      "protection": "agentic_core/migration/mandate.py"
+     }
+    },
+    {
+     "id": "MIG-34",
+     "boundary": "migration",
+     "attack": "a loop, a machine account or no person named as the customer's representative",
+     "held": "refused: a representative is a signed-in person",
+     "driven_by": "test_w3129_",
+     "seen_red": {
+      "test": "test_w3129_the_mandate_is_the_representatives_append_only_and_another_persons_is_an_unknown_id",
+      "protection": "agentic_core/migration/mandate.py"
+     }
+    },
+    {
+     "id": "MIG-35",
+     "boundary": "uploads",
+     "attack": "a large body sent before sign-in, or on a used, borrowed or expired upload ticket",
+     "held": "admitted only with a one-time ticket bound to the account, for at most 15 minutes",
+     "driven_by": "test_w3129_",
+     "seen_red": {
+      "test": "test_w3129_the_mandate_is_the_representatives_append_only_and_another_persons_is_an_unknown_id",
+      "protection": "agentic_core/body_cap.py"
+     }
+    },
+    {
+     "id": "MIG-36",
+     "boundary": "migration",
+     "attack": "a real customer's source called synthetic, or its marker forged",
+     "held": "the marker is signed by the fixture maker; a request's own word is not read",
+     "driven_by": "test_w3129_",
+     "seen_red": {
+      "test": "test_w3129_synthetic_only_until_the_owners_dated_word_and_customer_import_never_reaches_a_model",
+      "protection": "agentic_core/migration/synthetic.py"
+     }
+    },
+    {
+     "id": "MIG-37",
+     "boundary": "migration",
+     "attack": "a real customer's records imported before the Owner's dated word",
+     "held": "refused until sign-in is on and the Owner's signed release holds every condition",
+     "driven_by": "test_w3129_",
+     "seen_red": {
+      "test": "test_w3129_synthetic_only_until_the_owners_dated_word_and_customer_import_never_reaches_a_model",
+      "protection": "agentic_core/migration/mandate.py"
+     }
+    },
+    {
+     "id": "MIG-38",
+     "boundary": "platform-outside-model",
+     "attack": "an imported record reaching a model, here or outside",
+     "held": "the class customer_import is barred from every model",
+     "driven_by": "test_w3129_",
+     "seen_red": {
+      "test": "test_w3129_synthetic_only_until_the_owners_dated_word_and_customer_import_never_reaches_a_model",
+      "protection": "agentic_core/ai/data_class.py"
+     }
+    },
+    {
+     "id": "MIG-39",
+     "boundary": "migration",
+     "attack": "a step run on a machine's decision, or on an approval of another digest",
+     "held": "refused: a person's decision of exactly that digest, read when the step runs",
+     "driven_by": "test_w3103_",
+     "seen_red": {
+      "test": "test_w3103_a_step_runs_only_under_a_current_mandate_and_a_persons_digest_bound_approval_read_at_execution",
+      "protection": "agentic_core/migration/execute.py"
+     }
+    },
+    {
+     "id": "MIG-40",
+     "boundary": "migration",
+     "attack": "a stale approval: its approver lost their standing before the step ran",
+     "held": "the approver's standing is read again at execution; the step and its successors stop",
+     "driven_by": "test_w3103_",
+     "seen_red": {
+      "test": "test_w3103_a_step_runs_only_under_a_current_mandate_and_a_persons_digest_bound_approval_read_at_execution",
+      "protection": "agentic_core/migration/execute.py"
+     }
+    },
+    {
+     "id": "MIG-41",
+     "boundary": "migration",
+     "attack": "a retry or a rerun after a kill that makes a record twice",
+     "held": "an upsert by the crosswalk: no duplicate; the attempts are capped",
+     "driven_by": "test_w3103_",
+     "seen_red": {
+      "test": "test_w3103_a_step_runs_only_under_a_current_mandate_and_a_persons_digest_bound_approval_read_at_execution",
+      "protection": "agentic_core/migration/execute.py"
+     }
+    },
+    {
+     "id": "MIG-42",
+     "boundary": "person-person",
+     "attack": "an administrator reading a customer business's records by role alone",
+     "held": "refused through the one helper; an access needs a grant",
+     "driven_by": "test_w3104_",
+     "seen_red": {
+      "test": "test_w3104_an_administrator_reaches_no_customer_entitys_records_through_one_helper_and_the_census_holds",
+      "protection": "agentic_core/auth/owner_ids.py"
+     }
+    },
+    {
+     "id": "MIG-43",
+     "boundary": "person-person",
+     "attack": "a new place in the code that tests for an administrator and is in no census",
+     "held": "the administrator census fails",
+     "driven_by": "test_w3104_",
+     "seen_red": {
+      "test": "test_w3104_an_administrator_reaches_no_customer_entitys_records_through_one_helper_and_the_census_holds",
+      "protection": "agentic_core/api/agreements.py"
+     }
+    },
+    {
+     "id": "MIG-44",
+     "boundary": "person-person",
+     "attack": "an emergency access used to write",
+     "held": "an emergency grant reads only",
+     "driven_by": "test_w3104_",
+     "seen_red": {
+      "test": "test_w3104_an_administrators_grant_is_a_persons_act_consented_or_emergency_read_logged_and_shown_to_the_customer",
+      "protection": "agentic_core/auth/access_grants.py"
+     }
+    },
+    {
+     "id": "MIG-45",
+     "boundary": "person-person",
+     "attack": "an administrator reviewing their own emergency access",
+     "held": "refused: another person reviews it",
+     "driven_by": "test_w3104_",
+     "seen_red": {
+      "test": "test_w3104_an_administrators_grant_is_a_persons_act_consented_or_emergency_read_logged_and_shown_to_the_customer",
+      "protection": "agentic_core/auth/access_grants.py"
+     }
+    },
+    {
+     "id": "MIG-46",
+     "boundary": "person-person",
+     "attack": "an access under a grant that leaves no line in the customer's log",
+     "held": "each access is logged and shown to the customer",
+     "driven_by": "test_w3104_",
+     "seen_red": {
+      "test": "test_w3104_an_administrators_grant_is_a_persons_act_consented_or_emergency_read_logged_and_shown_to_the_customer",
+      "protection": "agentic_core/auth/access_grants.py"
+     }
+    },
+    {
+     "id": "MIG-47",
+     "boundary": "person-person",
+     "attack": "a customer business counted or named in a list or an aggregate",
+     "held": "left out unless a grant holds",
+     "driven_by": "test_w3104_",
+     "seen_red": {
+      "test": "test_w3104_every_listing_count_and_aggregate_holds_a_customer_business_only_under_a_grant",
+      "protection": "agentic_core/auth/owner_ids.py"
+     }
+    },
+    {
+     "id": "MIG-48",
+     "boundary": "uploads",
+     "attack": "an archive bomb (a ZIP or an OOXML file whose parts inflate past the ratio)",
+     "held": "held by the ratio, the member count, the depth and the bytes counted as they are read",
+     "driven_by": "test_w3105_",
+     "seen_red": {
+      "test": "test_w3105_file_sources_hold_every_limit_never_evaluate_a_formula_and_neutralise_what_they_write",
+      "protection": "agentic_core/migration/screens.py"
+     }
+    },
+    {
+     "id": "MIG-49",
+     "boundary": "uploads",
+     "attack": "a PDF whose stream inflates without bound",
+     "held": "read with a bound; never decompressed whole",
+     "driven_by": "test_w3105_",
+     "seen_red": {
+      "test": "test_w3105_file_sources_hold_every_limit_never_evaluate_a_formula_and_neutralise_what_they_write",
+      "protection": "agentic_core/migration/screens.py"
+     }
+    },
+    {
+     "id": "MIG-50",
+     "boundary": "uploads",
+     "attack": "a member with a step up, a drive or a link in its name",
+     "held": "the archive is held; nothing is written outside the zone",
+     "driven_by": "test_w3105_",
+     "seen_red": {
+      "test": "test_w3105_file_sources_hold_every_limit_never_evaluate_a_formula_and_neutralise_what_they_write",
+      "protection": "agentic_core/migration/screens.py"
+     }
+    },
+    {
+     "id": "MIG-51",
+     "boundary": "uploads",
+     "attack": "a spreadsheet's formula run, or its text taken as a value",
+     "held": "no formula is evaluated; its cell is marked, and what is written out is neutralised",
+     "driven_by": "test_w3105_",
+     "seen_red": {
+      "test": "test_w3105_file_sources_hold_every_limit_never_evaluate_a_formula_and_neutralise_what_they_write",
+      "protection": "agentic_core/migration/sources/files.py"
+     }
+    },
+    {
+     "id": "MIG-52",
+     "boundary": "uploads",
+     "attack": "a macro carried in a workbook",
+     "held": "held in quarantine for a person",
+     "driven_by": "test_w3105_",
+     "seen_red": {
+      "test": "test_w3105_file_sources_hold_every_limit_never_evaluate_a_formula_and_neutralise_what_they_write",
+      "protection": "agentic_core/migration/screens.py"
+     }
+    },
+    {
+     "id": "MIG-53",
+     "boundary": "uploads",
+     "attack": "an XML document type or entity in a workbook or a feed",
+     "held": "held: no document type is read",
+     "driven_by": "test_w3105_",
+     "seen_red": {
+      "test": "test_w3105_file_sources_hold_every_limit_never_evaluate_a_formula_and_neutralise_what_they_write",
+      "protection": "agentic_core/migration/screens.py"
+     }
+    },
+    {
+     "id": "MIG-54",
+     "boundary": "uploads",
+     "attack": "an object the platform could not read reported as empty",
+     "held": "said \"not inspected\" with its reason; no count is given",
+     "driven_by": "test_w3105_",
+     "seen_red": {
+      "test": "test_w3105_the_source_contract_never_reports_an_uninspected_object_empty",
+      "protection": "agentic_core/migration/sources/files.py"
+     }
+    },
+    {
+     "id": "MIG-55",
+     "boundary": "uploads",
+     "attack": "a quarantined upload released on a machine's word, or after its bytes changed",
+     "held": "released only by a person's approval bound to the file's sha256",
+     "driven_by": "test_w3106_",
+     "seen_red": {
+      "test": "test_w3106_a_record_never_skips_a_zone_quarantine_opens_only_to_a_person_and_the_zones_are_erased",
+      "protection": "agentic_core/migration/staging.py"
+     }
+    },
+    {
+     "id": "MIG-56",
+     "boundary": "migration",
+     "attack": "a record written past a zone of the staging path",
+     "held": "refused: each record goes through every zone in order",
+     "driven_by": "test_w3106_",
+     "seen_red": {
+      "test": "test_w3106_a_record_never_skips_a_zone_quarantine_opens_only_to_a_person_and_the_zones_are_erased",
+      "protection": "agentic_core/migration/staging.py"
+     }
+    },
+    {
+     "id": "MIG-57",
+     "boundary": "migration",
+     "attack": "a mapping that runs code (an unsafe deserialisation or an expression)",
+     "held": "a spec is data over a fixed list of operations; nothing is evaluated",
+     "driven_by": "test_w3106_",
+     "seen_red": {
+      "test": "test_w3106_the_mapping_spec_runs_no_code_and_no_model_applies_a_line",
+      "protection": "agentic_core/migration/spec.py"
+     }
+    },
+    {
+     "id": "MIG-58",
+     "boundary": "migration",
+     "attack": "a mapping line accepted by a machine, or a proposer shown the records' values",
+     "held": "a person accepts each line; a proposer sees names and shapes only",
+     "driven_by": "test_w3106_",
+     "seen_red": {
+      "test": "test_w3106_the_mapping_spec_runs_no_code_and_no_model_applies_a_line",
+      "protection": "agentic_core/migration/spec.py"
+     }
+    },
+    {
+     "id": "MIG-59",
+     "boundary": "migration",
+     "attack": "a signature or an approval made up by a mapping",
+     "held": "a spec may write no such field",
+     "driven_by": "test_w3106_",
+     "seen_red": {
+      "test": "test_w3106_the_mapping_spec_runs_no_code_and_no_model_applies_a_line",
+      "protection": "agentic_core/migration/spec.py"
+     }
+    },
+    {
+     "id": "MIG-60",
+     "boundary": "migration",
+     "attack": "an imported password hash or key taken into an account",
+     "held": "refused by field; no secret is imported",
+     "driven_by": "test_w3107_",
+     "seen_red": {
+      "test": "test_w3107_the_crosswalk_never_guesses_never_rewrites_imports_no_secret_and_is_its_mandates_own",
+      "protection": "agentic_core/migration/crosswalk.py"
+     }
+    },
+    {
+     "id": "MIG-61",
+     "boundary": "migration",
+     "attack": "two people merged on a guess, or one mandate's mapping read by another",
+     "held": "a doubtful match waits for a person; the crosswalk is its mandate's own",
+     "driven_by": "test_w3107_",
+     "seen_red": {
+      "test": "test_w3107_the_crosswalk_never_guesses_never_rewrites_imports_no_secret_and_is_its_mandates_own",
+      "protection": "agentic_core/migration/crosswalk.py"
+     }
+    },
+    {
+     "id": "MIG-62",
+     "boundary": "migration",
+     "attack": "a write, a second statement or an attached file reaching a customer's SQLite file (SQL injection)",
+     "held": "one checked SELECT; refused before the driver, and by the connection itself",
+     "driven_by": "test_w3115_",
+     "seen_red": {
+      "test": "test_w3115_the_sqlite_source_opens_read_only_runs_no_stored_code_is_bounded_and_pauses_on_a_regression",
+      "protection": "agentic_core/migration/sources/sql.py"
+     }
+    },
+    {
+     "id": "MIG-63",
+     "boundary": "migration",
+     "attack": "stored code in a customer's database run (a view, a trigger, a generated column, an extension)",
+     "held": "never run or selected; said \"not inspected\" with its reason",
+     "driven_by": "test_w3115_",
+     "seen_red": {
+      "test": "test_w3115_the_sqlite_source_opens_read_only_runs_no_stored_code_is_bounded_and_pauses_on_a_regression",
+      "protection": "agentic_core/migration/sources/sql.py"
+     }
+    },
+    {
+     "id": "MIG-64",
+     "boundary": "migration",
+     "attack": "a source's cursor going backwards, taken silently",
+     "held": "the source pauses for a person; its checkpoint is kept",
+     "driven_by": "test_w3115_",
+     "seen_red": {
+      "test": "test_w3115_the_sqlite_source_opens_read_only_runs_no_stored_code_is_bounded_and_pauses_on_a_regression",
+      "protection": "agentic_core/migration/sources/sql.py"
+     }
+    },
+    {
+     "id": "MIG-65",
+     "boundary": "migration",
+     "attack": "a function cut over by a machine, or without the cutover approval",
+     "held": "refused: a person's approval bound to the fences",
+     "driven_by": "test_w3108_",
+     "seen_red": {
+      "test": "test_w3108_no_machine_cuts_over_a_stale_fence_is_refused_and_reversion_keeps_every_record",
+      "protection": "agentic_core/migration/authority.py"
+     }
+    },
+    {
+     "id": "MIG-66",
+     "boundary": "migration",
+     "attack": "a write on a stale fence after authority moved",
+     "held": "refused: the fence is read with each write",
+     "driven_by": "test_w3108_",
+     "seen_red": {
+      "test": "test_w3108_no_machine_cuts_over_a_stale_fence_is_refused_and_reversion_keeps_every_record",
+      "protection": "agentic_core/migration/authority.py"
+     }
+    },
+    {
+     "id": "MIG-67",
+     "boundary": "migration",
+     "attack": "a reversion that loses the records made since the cutover",
+     "held": "every record is kept and listed",
+     "driven_by": "test_w3108_",
+     "seen_red": {
+      "test": "test_w3108_no_machine_cuts_over_a_stale_fence_is_refused_and_reversion_keeps_every_record",
+      "protection": "agentic_core/migration/authority.py"
+     }
+    },
+    {
+     "id": "MIG-68",
+     "boundary": "migration",
+     "attack": "a record with no disposition, or with two",
+     "held": "the ledger refuses to close: zero unaccounted, counted by identity",
+     "driven_by": "test_w3109_",
+     "seen_red": {
+      "test": "test_w3109_every_record_has_exactly_one_disposition_counted_by_identity_under_a_per_mandate_key",
+      "protection": "agentic_core/migration/fidelity.py"
+     }
+    },
+    {
+     "id": "MIG-69",
+     "boundary": "migration",
+     "attack": "a record's id found by trying digests",
+     "held": "the digests are keyed by a secret of the mandate (the holder of the server's key excepted, and said)",
+     "driven_by": "test_w3109_",
+     "seen_red": {
+      "test": "test_w3109_every_record_has_exactly_one_disposition_counted_by_identity_under_a_per_mandate_key",
+      "protection": "agentic_core/migration/fidelity.py"
+     }
+    },
+    {
+     "id": "MIG-70",
+     "boundary": "migration",
+     "attack": "a sample called a complete check",
+     "held": "said \"sampled n of N\"",
+     "driven_by": "test_w3109_",
+     "seen_red": {
+      "test": "test_w3109_every_record_has_exactly_one_disposition_counted_by_identity_under_a_per_mandate_key",
+      "protection": "agentic_core/migration/fidelity.py"
+     }
+    },
+    {
+     "id": "MIG-71",
+     "boundary": "migration",
+     "attack": "a native function replaced on a model's word",
+     "held": "a model proposes; a person decides, with evidence in the capability register",
+     "driven_by": "test_w3110_",
+     "seen_red": {
+      "test": "test_w3110_replace_needs_evidence_the_matrix_keeps_function_order_and_an_ai_only_proposes",
+      "protection": "agentic_core/migration/equivalence.py"
+     }
+    },
+    {
+     "id": "MIG-72",
+     "boundary": "money",
+     "attack": "a plug, suspense or rounding line that makes imported books balance",
+     "held": "refused, naming the line",
+     "driven_by": "test_w3113_",
+     "seen_red": {
+      "test": "test_w3113_a_plug_suspense_or_rounding_line_and_an_untraceable_line_are_refused",
+      "protection": "agentic_core/migration/finance.py"
+     }
+    },
+    {
+     "id": "MIG-73",
+     "boundary": "money",
+     "attack": "an imported figure posted to the WST economy, or real money opened by a setting",
+     "held": "impossible: a migration's source is refused at the ledger's root",
+     "driven_by": "test_w3113_",
+     "seen_red": {
+      "test": "test_w3113_a_wst_posting_is_impossible_and_real_money_enabled_is_never_read_as_permission",
+      "protection": "agentic_core/economy/ledger.py"
+     }
+    },
+    {
+     "id": "MIG-74",
+     "boundary": "money",
+     "attack": "one currency turned into another in the books",
+     "held": "never converted; each balances alone",
+     "driven_by": "test_w3113_",
+     "seen_red": {
+      "test": "test_w3113_currencies_are_never_converted_and_each_balances_on_its_own",
+      "protection": "agentic_core/migration/finance.py"
+     }
+    },
+    {
+     "id": "MIG-75",
+     "boundary": "money",
+     "attack": "a penny's difference absorbed",
+     "held": "raised as one exception for a person",
+     "driven_by": "test_w3114_",
+     "seen_red": {
+      "test": "test_w3114_a_one_penny_difference_raises_one_exception_never_absorbed",
+      "protection": "agentic_core/migration/reconcile.py"
+     }
+    },
+    {
+     "id": "MIG-76",
+     "boundary": "money",
+     "attack": "a machine deciding a reconciliation",
+     "held": "it proposes; a person decides",
+     "driven_by": "test_w3114_",
+     "seen_red": {
+      "test": "test_w3114_reconciliation_proposes_and_only_a_person_decides",
+      "protection": "agentic_core/migration/reconcile.py"
+     }
+    },
+    {
+     "id": "MIG-77",
+     "boundary": "money",
+     "attack": "a payment, payroll, filing or bank route under the migration package",
+     "held": "none exists: read by a static check",
+     "driven_by": "test_w3114_",
+     "seen_red": {
+      "test": "test_w3114_intercompany_non_zero_raises_and_no_payment_payroll_filing_or_bank_route_exists_under_migration",
+      "protection": "agentic_core/migration/reconcile.py"
+     }
+    },
+    {
+     "id": "MIG-78",
+     "boundary": "money",
+     "attack": "imported pay reaching a WST pay run",
+     "held": "no function of a pay run is reachable from the package, and a pay field is refused",
+     "driven_by": "test_w3112_",
+     "seen_red": {
+      "test": "test_w3112_assimilation_refuses_credentials_and_pay_keeps_authorship_and_reruns_without_duplicates",
+      "protection": "agentic_core/migration/assimilate.py"
+     }
+    },
+    {
+     "id": "MIG-79",
+     "boundary": "migration",
+     "attack": "an imported message given a new time or an imported item opened to more people",
+     "held": "its time and its access list are kept",
+     "driven_by": "test_w3112_",
+     "seen_red": {
+      "test": "test_w3112_assimilation_refuses_credentials_and_pay_keeps_authorship_and_reruns_without_duplicates",
+      "protection": "agentic_core/org/knowledge.py"
+     }
+    },
+    {
+     "id": "MIG-80",
+     "boundary": "migration",
+     "attack": "a customer's religious content carried into a business entity",
+     "held": "refused; Quran education content never crosses",
+     "driven_by": "test_w3112_",
+     "seen_red": {
+      "test": "test_w3112_assimilation_refuses_credentials_and_pay_keeps_authorship_and_reruns_without_duplicates",
+      "protection": "agentic_core/migration/assimilate.py"
+     }
+    },
+    {
+     "id": "MIG-81",
+     "boundary": "migration",
+     "attack": "a blueprint changed after a person approved it",
+     "held": "every approval names a digest; a change drops it",
+     "driven_by": "test_w3111_",
+     "seen_red": {
+      "test": "test_w3111_established_genesis_maps_onto_the_real_stages_binds_approvals_and_bears_a_restricted_entity",
+      "protection": "agentic_core/migration/blueprint.py"
+     }
+    },
+    {
+     "id": "MIG-82",
+     "boundary": "migration",
+     "attack": "a restricted customer business sending, spending or acting outward",
+     "held": "every outward and cascade act is refused and kept as a proposal",
+     "driven_by": "test_w3111_",
+     "seen_red": {
+      "test": "test_w3111_a_restricted_entity_refuses_every_outward_and_cascade_act_and_records_proposals",
+      "protection": "agentic_core/api/vsb.py"
+     }
+    },
+    {
+     "id": "MIG-83",
+     "boundary": "erasure-journal",
+     "attack": "a person's value left in a mapping after their erasure",
+     "held": "their row is a tombstone in every store; the crosswalk's personal fields go too",
+     "driven_by": "test_w3118_",
+     "seen_red": {
+      "test": "test_w3118_one_subjects_erasure_tombstones_every_row_keeps_the_key_and_the_ledger_and_replays_after_a_restore",
+      "protection": "agentic_core/migration/crosswalk.py"
+     }
+    },
+    {
+     "id": "MIG-84",
+     "boundary": "erasure-journal",
+     "attack": "an erased person brought back by a restored bundle or snapshot",
+     "held": "the journal is replayed on what was restored",
+     "driven_by": "test_g37_",
+     "seen_red": {
+      "test": "test_g37_erase_then_bundle_then_restore_then_replay_the_subject_is_gone",
+      "protection": "agentic_core/migration/restore.py"
+     }
+    },
+    {
+     "id": "MIG-85",
+     "boundary": "erasure-journal",
+     "attack": "an erased person's mapping sealed again at a re-seal",
+     "held": "the re-seal completes the erasure instead",
+     "driven_by": "test_g89_",
+     "seen_red": {
+      "test": "test_g89_a_reseal_never_seals_an_erased_subjects_entry_it_completes_the_erasure",
+      "protection": "agentic_core/migration/crosswalk.py"
+     }
+    },
+    {
+     "id": "MIG-86",
+     "boundary": "snapshots-restore",
+     "attack": "a secret carried out in a customer's bundle",
+     "held": "screened by field and by shape; every omission is named with its reason",
+     "driven_by": "test_w3119_",
+     "seen_red": {
+      "test": "test_w3119_the_bundle_is_a08s_format_holds_no_secret_names_every_omission_and_resumes_to_the_same_digests",
+      "protection": "agentic_core/migration/bundle.py"
+     }
+    },
+    {
+     "id": "MIG-87",
+     "boundary": "snapshots-restore",
+     "attack": "another person's record in one person's bundle",
+     "held": "the bundle walks by account id and leaves the other out",
+     "driven_by": "test_w3119_",
+     "seen_red": {
+      "test": "test_w3119_a_persons_bundle_reaches_what_erasure_reaches_and_never_another_persons_records",
+      "protection": "agentic_core/migration/bundle.py"
+     }
+    },
+    {
+     "id": "MIG-88",
+     "boundary": "snapshots-restore",
+     "attack": "a bundle this installation did not sign, or a tampered one, restored",
+     "held": "refused; an outside bundle is a source to migrate, never a restore",
+     "driven_by": "test_w3120_",
+     "seen_red": {
+      "test": "test_w3120_restore_only_this_installs_signed_bundle_into_a_fresh_root_round_trip_equal_and_exit_deletes_nothing",
+      "protection": "agentic_core/migration/restore.py"
+     }
+    },
+    {
+     "id": "MIG-89",
+     "boundary": "snapshots-restore",
+     "attack": "a bundle that is a bomb, or that holds a link or a step up",
+     "held": "read with bounds and refused",
+     "driven_by": "test_w3120_",
+     "seen_red": {
+      "test": "test_w3120_an_untrusted_bundle_is_read_with_bounds_bombs_steps_up_and_links_refused",
+      "protection": "agentic_core/migration/restore.py"
+     }
+    },
+    {
+     "id": "MIG-90",
+     "boundary": "migration",
+     "attack": "the customer's entity deleted at exit, or by any path of the package",
+     "held": "nothing deletes an entity: exit keeps it",
+     "driven_by": "test_w3120_",
+     "seen_red": {
+      "test": "test_w3120_restore_only_this_installs_signed_bundle_into_a_fresh_root_round_trip_equal_and_exit_deletes_nothing",
+      "protection": "agentic_core/migration/bundle.py"
+     }
+    },
+    {
+     "id": "MIG-91",
+     "boundary": "migration",
+     "attack": "an instruction hidden in a column header or a file's name (prompt injection)",
+     "held": "drawn quoted and fenced; never a text of the platform's",
+     "driven_by": "test_w3121_",
+     "seen_red": {
+      "test": "test_w3121_the_command_centre_has_no_percentage_says_not_run_and_fences_imported_identifiers",
+      "protection": "agentic_core/migration/centre.py"
+     }
+    },
+    {
+     "id": "MIG-92",
+     "boundary": "migration",
+     "attack": "a percentage, a single score or \"autonomous evolution\" claimed for a migration",
+     "held": "none is computed: each level is verified, not verified or not assessed, with its basis",
+     "driven_by": "test_w3121_",
+     "seen_red": {
+      "test": "test_w3121_the_command_centre_has_no_percentage_says_not_run_and_fences_imported_identifiers",
+      "protection": "agentic_core/migration/centre.py"
+     }
+    },
+    {
+     "id": "MIG-93",
+     "boundary": "uploads",
+     "attack": "a file read under a guessed charset and counted as operational",
+     "held": "held for a person, who states the charset",
+     "driven_by": "test_g89_",
+     "seen_red": {
+      "test": "test_g89_a_guessed_charset_is_held_for_a_person_never_counted_operational_unseen",
+      "protection": "agentic_core/migration/staging.py"
+     }
+    },
+    {
+     "id": "MIG-94",
+     "boundary": "migration-pull",
+     "attack": "a source file that names a column or a member twice, or a row longer than its header, so a value is lost with nothing said",
+     "held": "both columns and the extra cells are kept and the row says so; a JSON object that names a member twice is refused, never read as its last value",
+     "driven_by": "test_g44br1_",
+     "seen_red": {
+      "test": "test_g44br1_a_column_or_member_named_twice_and_a_cell_past_the_header_are_never_lost",
+      "protection": "agentic_core/migration/sources/remote.py"
+     }
+    },
+    {
+     "id": "MIG-95",
+     "boundary": "snapshots-restore",
+     "attack": "a bundle that holds two members of one name, one to be checked and one to be restored",
+     "held": "refused before anything is written: each member once",
+     "driven_by": "test_g44br1_",
+     "seen_red": {
+      "test": "test_g44br1_a_bundle_that_holds_one_member_twice_is_refused",
+      "protection": "agentic_core/migration/restore.py"
+     }
+    },
+    {
+     "id": "MIG-96",
+     "boundary": "migration-mandate",
+     "attack": "an exported bundle left on the server after its download, for whoever reads the disk",
+     "held": "the server's copy is removed once it is sent",
+     "driven_by": "test_g44br1_",
+     "seen_red": {
+      "test": "test_g44br1_a_bundle_is_not_left_on_the_server_after_its_download",
+      "protection": "agentic_core/api/migrations.py"
+     }
+    },
+    {
+     "id": "MIG-97",
      "boundary": "migration-pull",
      "attack": "a customer's mandate that says own_network true, naming a host that resolves or is redirected to the platform's own private network, in any written form of the address",
      "held": "a private address also needs the operator's own protected allowance for that mandate, that host and one private block (MIGRATION_OWN_NETWORKS, unset), read again at every hop and every answer; translated, 6to4, compatible and mapped forms are refused or judged as the address they carry (G149)",
-     "driven_by": "test_fu3073_a_private_address_needs_the_operators_word_for_that_mandate_host_and_block"
+     "driven_by": "test_fu3073_a_private_address_needs_the_operators_word_for_that_mandate_host_and_block",
+     "seen_red": {
+      "test": "test_fu3073_a_private_address_needs_the_operators_word_for_that_mandate_host_and_block",
+      "protection": "agentic_core/adapters/pull.py"
+     }
+    }
+   ],
+   "no_surface": [
+    {
+     "attack": "a replayed or forged webhook",
+     "why": "the migration package takes no webhook: no route and no listener of it accepts a call from a source; commerce, which does, has its own rows (PROTO-59, PROTO-91)"
+    },
+    {
+     "attack": "a poisoned connector",
+     "why": "a source is one of the fixed readers (files, SQLite, REST, SFTP, PostgreSQL, MySQL/MariaDB) written here: none is installed or fetched; a driver not registered is refused (MIG-26) and a listed host is checked and pinned (MIG-28)"
     }
    ]
   },
@@ -2677,7 +4227,7 @@
    ]
   },
   "MCP_ATTACKS": {
-   "built_in": "G23 (MCP-A06 W2906, MCP-D01 W2913, MCP-E01 W2914; P14.8, P14.12, P14.13); MCP-36 to MCP-45: G95 (FU-2325, P14.10)",
+   "built_in": "G23 (MCP-A06 W2906, MCP-D01 W2913, MCP-E01 W2914; P14.8, P14.12, P14.13); MCP-36 to MCP-45: G95 (FU-2325, P14.10); MCP-46: merged round G44's review 1",
    "about": "the MCP attacks, in N06's format: each names the guard that drives it today (the earlier MCP rounds' guards where they hold it). The design's docs/MCP_ATTACKS.json is this partition of the one census (integration I1), never a second file. SSRF and DNS rebinding are not applicable before Phase B and say so. G34's MCP rows stay in PROTOCOL_ATTACKS, where that round placed them.",
    "rows": [
     {
@@ -2994,6 +4544,13 @@
      "attack": "session hijack and flooding: another person's session id, over-size or endless messages, password guessing at the consent page",
      "held": "a session answers only the token that opened it; sizes, rates, sessions and tokens are bounded; failed sign-ins count with the platform's own",
      "driven_by": "test_w2911_"
+    },
+    {
+     "id": "MCP-46",
+     "boundary": "mcp-client-server",
+     "attack": "an MCP server asking this platform to act for it while a call waits: to sample a model, list folders or ask the person",
+     "held": "the client offers no such capability and answers nothing: a frame that is not the call's answer ends the call; the platform's own server has none of these methods",
+     "driven_by": "test_w8650_"
     }
    ]
   }

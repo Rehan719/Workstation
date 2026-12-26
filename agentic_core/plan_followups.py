@@ -503,10 +503,17 @@ AUDIT_GATE_OWNER_ITEM = "P10.22"
 #  decides. The re-plan's other six (P13.4, P13.6, P13.9, P13.13, P13.17, P13.22) stay listed after the audit, as before.
 #  P13.24 (the record-makers) is NOT chartered: G43 built that work as PROGRESS on P13.15, P13.20 and P13.21, so a new
 #  item would be a second home for it (P5.22's dated line of G64).
+#  merged round G44, second half (BM-22, W3123; AP-37, W3336; W3498, 2026-12-26) - THE P16 AND P17 KEYS, the last two:
+#  every build item before the audit of Phase 16 (P16.1-P16.25, P16.32-P16.38) and of Phase 17 (P17.1-P17.36 less P17.24,
+#  withdrawn, and P17.12, P17.21, P17.27 and P17.34, which their own WHEN lines place after launch). The Owner's
+#  activation items and acts (P16.26-P16.31, P17.37-P17.46) never hold the audit, by their own WHEN lines; test_g44b_
+#  reads every item's WHEN line against these two keys. No key is narrowed.
 AUDIT_GATE_ITEMS = {"P13": ("P13.1", "P13.2", "P13.3", "P13.5", "P13.8", "P13.10", "P13.11", "P13.12",
                             "P13.14", "P13.16", "P13.23"),
                     "P14": tuple(f"P14.{n}" for n in (*range(1, 15), 16)),
                     "P15": tuple(f"P15.{n}" for n in range(1, 20) if n != 15),
+                    "P16": tuple(f"P16.{n}" for n in (*range(1, 26), *range(32, 39))),
+                    "P17": tuple(f"P17.{n}" for n in range(1, 37) if n not in (12, 21, 24, 27, 34)),
                     #  G106 (2026-12-24) - THE P18 KEY: every item of Phase 18 (P18.1-P18.21, waves 4 and 4b), by the
                     #  Owner's ruling of 2026-12-24 (about 22:35 UTC), as FU-2755 added P13.14, P13.16 and P13.23: the
                     #  code gate refuses while any is open; G120's evidence riders are P18.13, built before the audit

@@ -1,7 +1,10 @@
 """W3328 (AP-29, P17.28; merged round G35) - AP2 MANDATES (v0.2) AS SD-JWT CHAINS, ON STAND-IN TEST ROOTS, IN SIMULATION.
 
-THE FOUR KINDS (the v0.2 types): OpenCheckoutMandate -> CheckoutMandate (closed), OpenPaymentMandate -> PaymentMandate
-(closed). An OPEN hop carries cnf (the deterministic closer's key, closer.py) and its constraints; a CLOSED hop is
+THE FOUR KINDS: OpenCheckoutMandate -> CheckoutMandate (closed), OpenPaymentMandate -> PaymentMandate (closed). They are
+v0.2's four IN THIS PLATFORM'S OWN SHAPE: the published v0.2 types name other members (vct, a list of constraints,
+checkout_jwt and the rest) and join a chain another way, so the official SDK refuses ours as its types and ours refuses
+its chain, while the SD-JWT itself agrees both ways (W3498, FU-2886's run; FU-3450 before any outside party).
+An OPEN hop carries cnf (the deterministic closer's key, closer.py) and its constraints; a CLOSED hop is
 terminal (no cnf), signed by the key its open hop's cnf names, and names its parent by the sha-256 of the open hop's
 issuer part. A receipt binds the sha-256 of the closed leaf. v0.1's IntentMandate and CartMandate, and any
 ap2_version but 0.2, are refused (the register's downgrade policy).

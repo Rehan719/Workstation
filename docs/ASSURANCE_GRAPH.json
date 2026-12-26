@@ -4005,11 +4005,11 @@
   {
    "id": "P17.2",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3498",
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.3",
@@ -4057,12 +4057,12 @@
   {
    "id": "P17.7",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3498",
    "guards": [
     "test_w3301_",
     "test_w3306_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.8",
@@ -4117,12 +4117,12 @@
   {
    "id": "P17.13",
    "phase": "P17",
-   "done_by": null,
+   "done_by": "W3498",
    "guards": [
     "test_w3301_",
     "test_w3312_"
    ],
-   "open_rows": 3
+   "open_rows": 0
   },
   {
    "id": "P17.14",
@@ -4349,7 +4349,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 4
+   "open_rows": 3
   },
   {
    "id": "P17.37",
@@ -5255,10 +5255,10 @@
    "facts": 7
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 47,
+   "boundaries": 54,
    "census": "a value",
    "crosswalk_basis": "a value",
-   "partitions_planned": 15
+   "partitions_planned": 16
   },
   "docs/REGULATORY_APPLICABILITY.json": {
    "changed_by": "a value",

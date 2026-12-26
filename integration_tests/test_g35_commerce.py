@@ -293,9 +293,9 @@ def test_w3325_no_currency_field_holds_wst_and_real_is_refused_whatever_is_set(g
         consts = [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)
                   and n.value != doc]
         assert not any("REAL_MONEY" in v for v in consts), f.name
-    # the wire schema is pending: nothing is serialised; a WST session never is
-    with pytest.raises(types.Refused):
-        types.wire(C.read()["sessions"][s2["id"]])
+    #  CHANGED ON PURPOSE (W3498, FU-2885; the schema vendored at the Owner's sitting G): a synthetic session is
+    #  serialised to the vendored schema, and says it is simulated; a WST session never is
+    assert types.wire(C.read()["sessions"][s2["id"]])["metadata"]["simulated"] is True
     with pytest.raises(types.Refused, match="OD-P8"):
         types.wire(C.read()["sessions"][s["id"]])
 

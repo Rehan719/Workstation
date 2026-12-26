@@ -58,7 +58,7 @@
         ],
         "environment": "locks/worker/a2a.txt",
         "role": "oracle and reference_peer",
-        "state": "pinned: the Owner's Sitting 1 (2026-12-18) installed a2a-sdk 1.4.1 into its own worker environment (locks/worker/a2a.txt), never the product's lock or process; its conformance legs are not yet run (FU-2874)"
+        "state": "pinned: the Owner's Sitting 1 (2026-12-18) installed a2a-sdk 1.4.1 into its own worker environment (locks/worker/a2a.txt), never the product's lock or process; its conformance legs were run on 2026-12-26 on GitHub's runner, in an environment of its own pinned by hash (.github/heavy/a2a.requirements.txt; W3498, FU-2874; docs/A2A_CONFORMANCE.json)"
       },
       "refused_packages": [],
       "downgrade_policy": "A2A below 1.0 (0.3 and earlier) is refused; 1.0 and 1.0.1 are read by the 1.0 rules",
@@ -418,7 +418,7 @@
         ],
         "environment": "AP-29's (merged round G35), from the repository at a pinned commit",
         "role": "oracle",
-        "state": "pinned by commit, install pending: tag v0.2.0 is commit b4587ac1d055888a73b4b21750973cffba961793 (28 April 2026), also the last commit that changed code/sdk/python (read at the Owner's sitting G, 2026-12-23); no environment is made in this tree (nothing is fetched), and the oracle comparison waits for the install (FU-2886); the package index's ap2 is third-party and refused"
+        "state": "pinned by commit, run in CI only: tag v0.2.0 is commit b4587ac1d055888a73b4b21750973cffba961793 (28 April 2026), also the last commit that changed code/sdk/python (read at the Owner's sitting G, 2026-12-23). W3498 (FU-2886): its hash-pinned environment is made on GitHub's runner only (.github/heavy/ap2.requirements.txt, the job heavy-ap2), never in this tree or the product, and an issued chain was compared both ways on 2026-12-26: the SD-JWT layer agrees both ways; the mandates' types and the way a chain is joined differ (docs/ci_live_runs_2026-12-26.json; FU-3450); the package index's ap2 is third-party and refused"
       },
       "refused_packages": [
         "ap2"
@@ -432,7 +432,7 @@
         "agentic_core/api/ap2_surface.py"
       ],
       "activation_item": "P17.44; real money is refused (P17.45, OD-P7)",
-      "note": "test trust roots only, made per test under data/, never tracked (AP-29); built off by merged round G35 (W3328): SD-JWT chains in simulation (synthetic, XTS) on stand-in test roots"
+      "note": "test trust roots only, made per test under data/, never tracked (AP-29); built off by merged round G35 (W3328): SD-JWT chains in simulation (synthetic, XTS) on stand-in test roots; W3498 (review 2 of G44's second half): the repository publishes its schemas at that commit (code/sdk/schemas/ap2: six mandate and receipt files and their shared types); this row names none and none is vendored, and our mandates are not those types (FU-3450)"
     },
     {
       "namespace": "ACP_COMMUNICATION_LEGACY",

@@ -72,6 +72,8 @@ FILE_KEYS = ("path", "source_repo", "source_path", "commit", "sha256", "read_on"
 #  its example values that carry model-name shapes removed; proto_to_json_schema/1: a JSON Schema generated from the
 #  row's own vendored .proto by the pinned generator. A .proto file is vendored only as the source of such an entry.
 DERIVED_KEYS = {"examples_removed/1": ("rule", "upstream_sha256", "removed", "ruling"),
+                #  G44b's review 1 (FU-3449): the same members, for examples that write a made-up person
+                "personal_examples_removed/1": ("rule", "upstream_sha256", "removed", "ruling"),
                 "proto_to_json_schema/1": ("rule", "from", "generator", "generator_sha256")}
 GENERATOR_REL = "agentic_core/interop/proto_schema.py"
 
@@ -188,7 +190,7 @@ def _derived_problems(f: Dict[str, Any], files: List[Any]) -> List[str]:
     out = []
     if not str(f.get("path", "")).endswith(".json"):
         out.append("a derived file is JSON")
-    if rule == "examples_removed/1":
+    if rule in ("examples_removed/1", "personal_examples_removed/1"):
         if not (isinstance(d["upstream_sha256"], str) and SHA.match(d["upstream_sha256"])):
             out.append("examples_removed names the published file's sha256 (64 lower-case hex digits)")
         if not (isinstance(d["ruling"], str) and d["ruling"].strip()):
@@ -476,13 +478,13 @@ def _derived_verify(base: pathlib.Path, reg: Dict[str, Dict[str, Any]],
                 if not _same(sha256_lf(made), f["sha256"]):
                     out.append(f"{ns} {f['path']}: the generator, run on the vendored proto, does not make the stored "
                                "file")
-            elif d.get("rule") == derive.EXAMPLES_REMOVED:
+            elif d.get("rule") in derive.REMOVALS:
                 pinned.add(d["upstream_sha256"])
                 raw = handed.get(d["upstream_sha256"])
                 if raw is None or f["sha256"] is None:
                     continue
                 try:
-                    made, removed = derive.remove_examples(raw)
+                    made, removed = derive.REMOVALS[d["rule"]](raw)
                 except derive.DeriveRefused as e:
                     out.append(f"{ns} {f['path']}: the published file handed in cannot be derived ({e})")
                     continue

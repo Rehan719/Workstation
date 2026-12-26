@@ -669,6 +669,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     fixed releases; five advisories stay in four packages: ecdsa, python-jose and one of pillow's have no fixed release,
     and setuptools' fix is held back by torch (outside the image). Fix or accept each by your dated record, then sign off
     the release list's item for them. Default if you say nothing: the five stay open and the item gates every hold.
+  - FU-3449 (W3498, G44b's review 1): one command at your own terminal takes the made-up person's name, e-mail addresses
+    and telephone number out of the published commerce schema kept here (scripts/protocol_register.py vendor --rule); the
+    exact command is in the row. Or rule that a publisher's own samples may stay.
   - FU-3438, FU-3439, FU-3440 (G152, your reading sitting of 26 Dec 2026): the Tanzil Project was asked on 26 December,
     as the laptop session reports, whether its Quran text may be used where a platform also charges; send its answer when it
     comes (until then the text stays in the free tools, and a price is refused to typed text found to carry it; the check

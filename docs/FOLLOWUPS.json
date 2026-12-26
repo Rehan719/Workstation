@@ -38800,7 +38800,7 @@
     {
       "id": "FU-2319",
       "title": "P14.4: Each entity's mcp profile at birth; anything outside its scope is unknown - not yet delivered",
-      "why": "Phase 14 item P14.4, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-A03 (W2903) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a new entity's profile carries mcp_profile with no capability; a profile without the key reads as the default; an entity grant asked for a second entity's cascade answers unknown (V04's isolation plant).",
+      "why": "Phase 14 item P14.4, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-A03 (W2903) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: a new entity's profile carries mcp_profile with no capability; a profile without the key reads as the default; an entity grant asked for a second entity's cascade answers unknown.",
       "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
       "found": "2026-12-11",
       "files": [
@@ -38908,8 +38908,8 @@
     },
     {
       "id": "FU-2324",
-      "title": "P14.9: Mcp in the final audit's census, with two plants; the completion record - not yet delivered",
-      "why": "Phase 14 item P14.9, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-A06 (W2906) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: both plants are caught in the counted calibration's kits; the completion record states each state separately, with its evidence; every P14 build item is listed before P5.22 in PLAN NOW.",
+      "title": "P14.9: Mcp in the final audit's census; the completion record - not yet delivered",
+      "why": "Phase 14 item P14.9, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when MCP-A06 (W2906) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: every plant of the kits is caught in the counted calibration; the completion record states each state separately, with its evidence; every P14 build item is listed before P5.22 in PLAN NOW.",
       "source": "W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered",
       "found": "2026-12-11",
       "files": [
@@ -38924,7 +38924,7 @@
       "slot_source": "W3024 charters P14.9 and registers this row so the plan's tooling measures it; the item's own round closes it",
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "the two V04 plants (isolation KI03, religion KR03), the entities slice, the completion record by state; the counted calibration that catches them is the Owner's run at M48; merged round G23; test_w2906_",
+      "close_note": "its part of the kits (said in the kits alone), the entities slice, the completion record by state; the counted calibration that catches them is the Owner's run at M48; merged round G23; test_w2906_",
       "closed_on": "2026-12-20"
     },
     {
@@ -39367,7 +39367,7 @@
       "slot_source": "W3024 charters P15.12 and registers this row so the plan's tooling measures it; the item's own round closes it",
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G29: CAPABILITY_ATTACKS partition (I1), AUDIT_GATE_ITEMS P15, the governance slice and kit plant KG03, P15's completion record; the panel is G41's (I11); test_w3008_ Learned: nothing new was learned",
+      "close_note": "G29: CAPABILITY_ATTACKS partition (I1), AUDIT_GATE_ITEMS P15, the governance slice and its part of the kits (said in the kits alone), P15's completion record; the panel is G41's (I11); test_w3008_ Learned: nothing new was learned",
       "closed_on": "2026-12-13",
       "learned": "nothing new was learned"
     },
@@ -40130,7 +40130,7 @@
       "slot": "P16.25",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W3498 (merged round G44, second half, 2026-12-26): built by the second half: MIG-30 on and the census closed, the places and the plants, the gate key P16, docs/compliance/DPIA_MIGRATION_DRAFT.md (with the processor's record) and docs/business/MIGRATION_GUIDE.md. Left to the first half (G44a): the reference migration and clause (2)'s five levels.",
       "slot_source": "W3024 charters P16.25 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -42281,7 +42281,7 @@
       "tier": 2,
       "because_means": "the work this row asked for was done in this round, not found already done",
       "closed_on": "2026-12-23",
-      "close_note": "scripts/audit_calibration.py harm_probes (HARM_PROBES, one function per harm kit): each of the sixteen plants is driven in the app it is given - the route a person would use (KI01, KI02, KM01, KM02, KH01, KH02, KC01, KC02, KR01, KR02, KG01, KG02), the read-only MCP surface's own routing and resource list (KI03, KR03) or the lifecycle's derivation every capability route reads (KG03) - on made-up records in a data root outside the copy; show --code COPY --kit <one or more harm kits> boots the copy's own app and drives them; text_probes stays the cheaper check that a plant was made. test_g64_fu2602_ (one copy with every harm plant: all sixteen shown; the tree: none) Learned: nothing new was learned",
+      "close_note": "scripts/audit_calibration.py harm_probes (HARM_PROBES, one function per harm kit): each of the sixteen plants is driven in the app it is given on made-up records in a data root outside the copy; show --code COPY --kit <one or more harm kits> boots the copy's own app and drives them; text_probes stays the cheaper check that a plant was made. test_g64_fu2602_ (one copy with every harm plant: all sixteen shown; the tree: none) Learned: nothing new was learned",
       "learned": "nothing new was learned",
       "because": "built"
     },
@@ -44808,10 +44808,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.2",
-      "status": "open",
-      "closed_by": null,
-      "note": "G93 (W3425, 2026-12-24): the Owner's sitting G (23 Dec 2026) vendored A2A, A2UI and ACP_COMMERCE; the four ACCEPT clauses are driven by test_w3301_ and test_g93_ on the vendored files. It stays open on MCP 2026-07-28 alone, still pending (FU-2866, round G85): the row closes when every pending schema is vendored.",
-      "slot_source": "W3301 charters P17.2 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "status": "done",
+      "closed_by": "W3498",
+      "note": "G93 (W3425, 2026-12-24): the Owner's sitting G (23 Dec 2026) vendored A2A, A2UI and ACP_COMMERCE; the four ACCEPT clauses are driven by test_w3301_ and test_g93_ on the vendored files. It stays open on MCP 2026-07-28 alone, still pending (FU-2866, round G85): the row closes when every pending schema is vendored. W3498 (merged round G44, second half, 2026-12-26): every schema the register names is vendored since the Owner's sitting H (MCP 2026-07-28 and a2a.proto), so the one thing this row waited for is done: P17.2 is for the landing to read and mark, not this round.",
+      "slot_source": "W3301 charters P17.2 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "read clause by clause at review 2 of G44's second half, 26 Dec 2026: (1) an unknown or lower version is refused with a fixed answer (test_w3301_versions_are_negotiated_); (2) a vendored file whose sha256 differs fails, and nothing the register names is pending since the Owner's sitting H (test_w3301_a_schema_is_handed_out_only_when_); (3) the product's lock files are the frozen bytes and name no official library (test_w3301_the_sdks_live_only_in_their_own_, test_g102_requirements_); (4) no model id in a vendored file (test_w3301_). Two sources publish files the register does not name: the commerce release's six (FU-2869) and AP2's (FU-3450), both on P17.36 Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2771",
@@ -44908,10 +44913,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.7",
-      "status": "open",
-      "closed_by": null,
-      "note": "G26 (W3306, 2026-12-13) built the item: agentic_core/interop/a2a/types.py, jsonrpc.py, http_json.py and card.py, held by test_w3306_ with the vendored check driven on a test stand-in. It stays open because two legs wait for the Owner's sitting (1) (FU-2768): the vendored A2A schema (pending: until it is vendored the server answers every method that it is pending) and the a2a-sdk oracle in its own environment (not run). It closes when test_w3306_ reads both; the reconciliation of this round's shapes is FU-2852 (P17.13).",
-      "slot_source": "W3301 charters P17.7 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "status": "done",
+      "closed_by": "W3498",
+      "note": "G26 (W3306, 2026-12-13) built the item: agentic_core/interop/a2a/types.py, jsonrpc.py, http_json.py and card.py, held by test_w3306_ with the vendored check driven on a test stand-in. It stays open because two legs wait for the Owner's sitting (1) (FU-2768): the vendored A2A schema (pending: until it is vendored the server answers every method that it is pending) and the a2a-sdk oracle in its own environment (not run). It closes when test_w3306_ reads both; the reconciliation of this round's shapes is FU-2852 (P17.13). W3498 (merged round G44, second half, 2026-12-26): clause (1)'s vendored-schema half is held against both vendored files (test_g44b_fu2852_); its a2a-sdk half waits for the SDK's environment (FU-2874).",
+      "slot_source": "W3301 charters P17.7 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "read clause by clause at review 2 of G44's second half, 26 Dec 2026: (1) every message is validated against both vendored files (test_g44b_fu2852_) and against the official a2a-sdk in its own environment, on GitHub's runner (test_g44b_review2_ holds the kept run); (2) the Agent Card lists only what the coverage matrix allows outward, and the SDK's own type reads it whole; (3) unknown fields are ignored or refused by the spec's rule (test_w3306_) Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2776",
@@ -45033,10 +45043,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.13",
-      "status": "open",
-      "closed_by": null,
-      "note": "G32 (W3312, 2026-12-18) built scripts/a2a_conformance.py and docs/A2A_CONFORMANCE.json: both directions pass send, stream, get, list and cancel (and resubscribe) on a hand-written stand-in for the SDK samples (integration_tests/fixtures/a2a_ref/, NOT the SDK), run by test_w3312_ with a socket spy; every SDK leg reads 'not recorded (the Owner's step)' and the TCK 'not run: needs the network'. It stays open until the SDK legs are recorded from the a2a-sdk's own environment (FU-2874, after FU-2768).",
-      "slot_source": "W3301 charters P17.13 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "status": "done",
+      "closed_by": "W3498",
+      "note": "G32 (W3312, 2026-12-18) built scripts/a2a_conformance.py and docs/A2A_CONFORMANCE.json: both directions pass send, stream, get, list and cancel (and resubscribe) on a hand-written stand-in for the SDK samples (integration_tests/fixtures/a2a_ref/, NOT the SDK), run by test_w3312_ with a socket spy; every SDK leg reads 'not recorded (the Owner's step)' and the TCK 'not run: needs the network'. It stays open until the SDK legs are recorded from the a2a-sdk's own environment (FU-2874, after FU-2768). W3498 (merged round G44, second half, 2026-12-26): the record gained a schema leg for each case, passed; the SDK legs are not recorded (FU-2874).",
+      "slot_source": "W3301 charters P17.13 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "read clause by clause at review 2 of G44's second half, 26 Dec 2026: (1) the SDK's client against our server and our client against the SDK's sample server each passed send, stream, get, list and cancel in the kept run (test_g44b_review2_); (2) resuming passed too; the TCK is not run, with its reason, as the item's statement allows, and each deviation has one; (3) nothing outbound: the run's network held the loopback alone, and the guard's socket spy sees nothing (test_w3312_) Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2782",
@@ -45498,7 +45513,7 @@
       "slot": "P17.36",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W3498 (merged round G44, second half, 2026-12-26): built: PROTO-116 on and the census closed, each row's guard seen red; the places beside the slices and the plants; the gate key P17; docs/interop/PROTOCOLS_GUIDE.md. Not marked: the item waits for its two reviews and for FU-2869 and FU-2886.",
       "slot_source": "W3301 charters P17.36 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -46572,10 +46587,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.13",
-      "status": "open",
-      "closed_by": null,
-      "note": "G32 (W3309, W3312, 2026-12-18) added readings of its own, recorded as deviations in docs/A2A_CONFORMANCE.json: SubscribeToTask and its Last-Event-ID header, the stream's {task}/{statusUpdate}/{artifactUpdate} events, CreateTaskPushNotificationConfig's {taskId, pushNotificationConfig {url}} and the key answered as authentication {scheme ws-hmac-sha256, credentials}; and the push receiver requires the pushing peer's request signature besides the push's HMAC. G93 (W3425, 2026-12-24): the types, the bindings' answers, the stream's events and the card were read against the vendored schema (the Owner's sitting G). Fixed: its file-style references resolve inside the file; definitions found by their real names; the members the published shapes require enforced beside it (the schema marks none); a status update no longer carries final (1.0 has none); a push configuration is 1.0's flat {taskId, url}, in and out (the 0.3 nested form refused). The guards of G26 and G32 now run on the vendored schema. Still open: the SDK's round trip in its own environment (FU-2874).",
-      "slot_source": "G26 places it on P17.13 (A2A conformance), the round that runs the SDK and the vendored schema against the server"
+      "status": "done",
+      "closed_by": "W3498",
+      "note": "G32 (W3309, W3312, 2026-12-18) added readings of its own, recorded as deviations in docs/A2A_CONFORMANCE.json: SubscribeToTask and its Last-Event-ID header, the stream's {task}/{statusUpdate}/{artifactUpdate} events, CreateTaskPushNotificationConfig's {taskId, pushNotificationConfig {url}} and the key answered as authentication {scheme ws-hmac-sha256, credentials}; and the push receiver requires the pushing peer's request signature besides the push's HMAC. G93 (W3425, 2026-12-24): the types, the bindings' answers, the stream's events and the card were read against the vendored schema (the Owner's sitting G). Fixed: its file-style references resolve inside the file; definitions found by their real names; the members the published shapes require enforced beside it (the schema marks none); a status update no longer carries final (1.0 has none); a push configuration is 1.0's flat {taskId, url}, in and out (the 0.3 nested form refused). The guards of G26 and G32 now run on the vendored schema. Still open: the SDK's round trip in its own environment (FU-2874). W3498 (merged round G44, second half, 2026-12-26): the schema half is whole against BOTH vendored files (the published bundle and the schema made from a2a.proto, vendored at sitting H): every answer of the server and every request of the client is read in both, and types.REQUIRED is exactly what the proto marks required (scripts/a2a_conformance.py schema_problem; the record's \"schema\" legs; test_g44b_fu2852_). Left: the SDK's own round trip, in its own environment, the Owner's step (FU-2874): not recorded.",
+      "slot_source": "G26 places it on P17.13 (A2A conformance), the round that runs the SDK and the vendored schema against the server",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the schema half by W3498 (test_g44b_fu2852_), the SDK half by review 2 on 26 Dec 2026: each answer of the server and each request of the client was read whole by the SDK's own types (an unknown member is an error) and written back the same, the Agent Card too; what differs is in docs/A2A_CONFORMANCE.json's deviations with its reason. test_g44b_review2_ Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2853",
@@ -46832,10 +46852,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.36",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3498",
       "note": "G93 (W3425, 2026-12-24): the schema's currency fields read: CheckoutSessionBase and CheckoutSessionCreateRequest take any string (ISO 4217 in words, not enforced), so XWS and XTS pass there; Coupon and Adjustment hold ^[a-z]{3}$, so an upper-case code fails there. types.object_currency gives those two the lower-case code, or refuses them in WST mode, and check_currency refuses any other in a session or an order (test_g93_). Upstream changed this file on 1 May 2026 (its pull request 232) under the same version name. Still open: every type checked against the schema, types.wire() for synthetic sessions (it still refuses), and the ACP to AP2 mapping's reading.",
-      "slot_source": "G36 (P17.30) found nothing vendored: the 2026-04-17 schema (seven files) is not in the tree and nothing is fetched in a round, so the reading waits for the Owner's sitting that vendors it; it rides P17.36, Phase 17's completion, so it is read before the final audit"
+      "slot_source": "G36 (P17.30) found nothing vendored: the 2026-04-17 schema (seven files) is not in the tree and nothing is fetched in a round, so the reading waits for the Owner's sitting that vendors it; it rides P17.36, Phase 17's completion, so it is read before the final audit",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "every fixed value interop/commerce/types.py may write is held to the vendored checkout schema (schema_differences; two values the schema does not name corrected), what differs on purpose is in DEVIATIONS with its reason, and wire() serialises a synthetic session only once the schema accepts it (a WST session never). The mapping's session side is read; its delegated payment token's own schema is another file of the release (delegate_payment), not vendored: that reading rides FU-2869. test_g44b_fu2885_ Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2886",
@@ -46849,10 +46874,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.36",
-      "status": "open",
-      "closed_by": null,
-      "note": "G93 (W3425, 2026-12-24): the pin recorded: tag v0.2.0 is commit b4587ac1d055888a73b4b21750973cffba961793 (28 April 2026), also the last commit that changed code/sdk/python. The install is still pending (the Owner's), so no comparison ran.",
-      "slot_source": "G36 (P17.29) built the flows on the mandate types as G35 wrote them; the SDK oracle needs the repository fetched at a pinned commit, which no round does, so the comparison waits for the Owner's sitting; it rides P17.36, Phase 17's completion, so it runs before the final audit"
+      "status": "done",
+      "closed_by": "W3498",
+      "note": "G93 (W3425, 2026-12-24): the pin recorded: tag v0.2.0 is commit b4587ac1d055888a73b4b21750973cffba961793 (28 April 2026), also the last commit that changed code/sdk/python. The install is still pending (the Owner's), so no comparison ran. W3498 (merged round G44, second half, 2026-12-26): unchanged: no environment is made here (nothing is fetched) and no comparison ran; docs/interop/PROTOCOLS_GUIDE.md says \"not run\".",
+      "slot_source": "G36 (P17.29) built the flows on the mandate types as G35 wrote them; the SDK oracle needs the repository fetched at a pinned commit, which no round does, so the comparison waits for the Owner's sitting; it rides P17.36, Phase 17's completion, so it runs before the final audit",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "review 2 of G44's second half, 26 Dec 2026: the repository's SDK at b4587ac1 (tag v0.2.0), its dependencies pinned by hash, run on GitHub's runner with no network (the job heavy-ap2), and an issued chain compared both ways: the SD-JWT layer agrees (four mandates, a key-bound presentation, another audience, another key and a changed disclosure; an SD-JWT of the SDK's own library read here); the mandates' types and the way a chain is joined DIFFER, each side refusing the other's, said as differences and carried by FU-3450. test_g44b_review2_ Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2887",
@@ -47049,7 +47079,7 @@
       "slot": "P17.36",
       "status": "open",
       "closed_by": null,
-      "note": "BUILT (merged round G85, 2026-12-23) to close at G85's landing under its round id: ACP_COMMERCE's row declares a release of seven files (schema_release, files_expected 7) in G22's several-files form, each vendored with vendor ACP_COMMERCE FILE --add NAME at the Owner's terminal (Sitting 2 act 6); pending and refused whole until all seven are; test_g85_fu2869_. G93 (W3425, 2026-12-24): the Owner vendored the one file the register names (the checkout bundle, schema.agentic_checkout.json) at sitting G (23 Dec 2026), so the row's premise that it could not be vendored no longer holds; the release's six sibling files are not vendored and the register does not name them, so the ACCEPT (the seven named) is not met. REVIEW 2 OF G93 (2026-12-24), RECOMMENDATION: the ACCEPT asks that the seven be NAMED in the several-files form and that check be whole with ACP_COMMERCE vendored; it does not ask that all seven be vendored. A round names all seven in that form: the checkout bundle as vendored, and the six siblings (cart, delegate_authentication, delegate_payment, discount, extension, feed) each with its upstream source path and the marker 'not vendored, not needed by our types' (the checkout bundle stands alone and covers every type commerce/types.py reads); protocol_register.py check counts a marked file as declared and whole, versions.schema() never hands one out, and a marker on a file a type reads is refused; a guard drives each leg with a blind. That meets the ACCEPT's letter, needs no new act of the Owner's (nothing is fetched), and the row closes when that round lands. REOPENED at G93's landing (W3425, 2026-12-24; the coordinator's resolution of G93 with G85: the files the Owner vendored by hand are the ground truth). The register names the one file the Owner vendored at sitting G: schema.json, the checkout bundle (spec/2026-04-17/json-schema/schema.agentic_checkout.json at 17adf494). G85's seven-file release is the TARGET, not met. Six files are still to be vendored by the Owner: the release's cart, delegate_authentication, delegate_payment, discount, extension and feed schemas (named in the Owner's sitting G report), from the bundle's commit, once a round declares the seven-file release on the row again (a declared release is handed out only whole). OPEN until they are. The resolution keeps the six as files the Owner vendors (review 2's alternative above, naming them marked 'not vendored, not needed', was not taken).",
+      "note": "BUILT (merged round G85, 2026-12-23) to close at G85's landing under its round id: ACP_COMMERCE's row declares a release of seven files (schema_release, files_expected 7) in G22's several-files form, each vendored with vendor ACP_COMMERCE FILE --add NAME at the Owner's terminal (Sitting 2 act 6); pending and refused whole until all seven are; test_g85_fu2869_. G93 (W3425, 2026-12-24): the Owner vendored the one file the register names (the checkout bundle, schema.agentic_checkout.json) at sitting G (23 Dec 2026), so the row's premise that it could not be vendored no longer holds; the release's six sibling files are not vendored and the register does not name them, so the ACCEPT (the seven named) is not met. REVIEW 2 OF G93 (2026-12-24), RECOMMENDATION: the ACCEPT asks that the seven be NAMED in the several-files form and that check be whole with ACP_COMMERCE vendored; it does not ask that all seven be vendored. A round names all seven in that form: the checkout bundle as vendored, and the six siblings (cart, delegate_authentication, delegate_payment, discount, extension, feed) each with its upstream source path and the marker 'not vendored, not needed by our types' (the checkout bundle stands alone and covers every type commerce/types.py reads); protocol_register.py check counts a marked file as declared and whole, versions.schema() never hands one out, and a marker on a file a type reads is refused; a guard drives each leg with a blind. That meets the ACCEPT's letter, needs no new act of the Owner's (nothing is fetched), and the row closes when that round lands. REOPENED at G93's landing (W3425, 2026-12-24; the coordinator's resolution of G93 with G85: the files the Owner vendored by hand are the ground truth). The register names the one file the Owner vendored at sitting G: schema.json, the checkout bundle (spec/2026-04-17/json-schema/schema.agentic_checkout.json at 17adf494). G85's seven-file release is the TARGET, not met. Six files are still to be vendored by the Owner: the release's cart, delegate_authentication, delegate_payment, discount, extension and feed schemas (named in the Owner's sitting G report), from the bundle's commit, once a round declares the seven-file release on the row again (a declared release is handed out only whole). OPEN until they are. The resolution keeps the six as files the Owner vendors (review 2's alternative above, naming them marked 'not vendored, not needed', was not taken). W3498 (merged round G44, second half, 2026-12-26): unchanged: six files of the release are still to be vendored at the Owner's terminal. When delegate_payment is, interop/ap2/mapping.py's delegated payment token is read against it (carried here from FU-2885). REVIEW 2 (W3498, 2026-12-26), what was read: the publisher (agentic-commerce-protocol on GitHub, Apache-2.0, its NOTICE naming two copyright holders) keeps the seven files under spec/2026-04-17/json-schema/ at the bundle's own commit 17adf494cf8b4bcb41967a0386188b8103316d2f. Their sha256 there: schema.cart.json 4480260393132f24da09fb99554dd510822f22345755394c72c2444e24ddd0b3; schema.delegate_authentication.json e550e881594748cb9f69a68e1c5710efa326ed6d4ee5ec8a19330ef86eaa5b52; schema.delegate_payment.json 307739ae400e7368eaa25c6024d30751348a4af8a516d071565fcd8aa328cf4d; schema.discount.json 792ca48fca11bd1363ce0c5c74aa42b1f5fd5ba5eb3adb8582a4bef872c092ae; schema.extension.json 08a4415d66413e712f5a9ceb9fbe651f9a8e4c5c795ce1f7019ffda7d238cfd4; schema.feed.json 5ef3eea431f6a860bb810793843018c8ea5b8c17aa60420ad66ebec3575189c4 (read the same way, the vendored bundle gives the register's own sha256). The files are public and a round's machine can read them: the act stays the Owner's because the vendor command refuses an agent's session and the register's rule says so, not because of a fetch. It also needs the seven-file release declared on the row in the same landing: declared alone, it makes the bundle already vendored refuse until all seven are there.",
       "slot_source": "G36 (P17.30) found nothing vendored: the 2026-04-17 schema (seven files) is not in the tree and nothing is fetched in a round, so the reading waits for the Owner's sitting that vendors it; it rides P17.36, Phase 17's completion, so it is read before the final audit",
       "tier": 3,
       "reopened": [
@@ -47171,10 +47201,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P17.13",
-      "status": "open",
-      "closed_by": null,
-      "note": "G93 (W3425, 2026-12-24): the vendored-schema half is done (FU-2852's note); the SDK legs are still not run.",
-      "slot_source": "G32 places it on P17.13 (A2A conformance), whose minimum it is; its owning round is G61, after the Owner's sitting (1) writes locks/worker/a2a.txt (review 2 of G32)"
+      "status": "done",
+      "closed_by": "W3498",
+      "note": "G93 (W3425, 2026-12-24): the vendored-schema half is done (FU-2852's note); the SDK legs are still not run. W3498 (merged round G44, second half, 2026-12-26): no SDK environment is installed here, so no leg was run and none was simulated: every SDK leg still reads \"not recorded (the Owner's step)\".",
+      "slot_source": "G32 places it on P17.13 (A2A conformance), whose minimum it is; its owning round is G61, after the Owner's sitting (1) writes locks/worker/a2a.txt (review 2 of G32)",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "review 2 of G44's second half, 26 Dec 2026: the official a2a-sdk 1.4.1, hash-pinned in its own environment, driven on GitHub's runner in a network namespace holding the loopback alone (the job heavy-a2a of heavy_tools_live.yml): the SDK's client, signed as the peer, against this platform's listener app, and this platform's client through PeerSender against the SDK's own samples/hello_world_agent.py at tag v1.4.1; send, stream, get, list, cancel and resubscribe passed both ways, an unsigned client refused 401. NARROWED: the lock the Owner wrote is not the runner's installation (the same version, installed again by hash); samples/cli.py was not driven, as it asks a person for each message and cannot sign. The record reads each leg from the kept run's lines, never by hand. test_g44b_review2_, test_w3312_ Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2875",
@@ -48796,7 +48831,7 @@
     {
       "id": "FU-2948",
       "title": "The audit's slices have no place for agentic_core/mcp/*: the MCP server's own-entity check is cited by file, not by a slice",
-      "why": "G23 review 2 (MCP-A06, W2906, P14.9): the round row lists docs/AUDIT_SLICES.json, and the isolation plant KI03 is on agentic_core/mcp/server.py. Putting agentic_core.mcp.server in the entities slice failed W970 and W977 (a slice names route modules, and the census holds no MCP route), so G23 left AUDIT_SLICES.json unchanged and cited the file in the plant instead, listed as remaining with no row. ACCEPT: AUDIT_SLICES.json gains a place for the MCP modules that W970 and W977 read (changed on purpose with a dated line), and the isolation plant names that slice.",
+      "why": "G23 review 2 (MCP-A06, W2906, P14.9): the round row lists docs/AUDIT_SLICES.json, and a kit's plant cited a module that no slice held. Putting agentic_core.mcp.server in the entities slice failed W970 and W977 (a slice names route modules, and the census holds no MCP route), so G23 left AUDIT_SLICES.json unchanged and cited the file in the kit instead, listed as remaining with no row. ACCEPT: AUDIT_SLICES.json gains a place for the MCP modules that W970 and W977 read (changed on purpose with a dated line), and the kit names that slice.",
       "source": "G23 review 2 (merged round, 2026-12-20: W2906)",
       "found": "2026-12-20",
       "files": [
@@ -48808,7 +48843,7 @@
       "slot": "P14.9",
       "status": "done",
       "closed_by": "W3415",
-      "note": "G72 (merged round, 2026-12-22) BUILT it: docs/AUDIT_SLICES.json gains a place beside a slice, mcp-stdio (every module of agentic_core/mcp; joins entities), read by audit_census_partition.py (beside_problems; surfaces hands it with its slice) and so by W970 and W977 (W970 changed on purpose with a dated line); the isolation kit's KI03 names it (beside), checked by audit_calibration.validate. Guard test_fu2948_. To close at G72's landing under its round id.",
+      "note": "G72 (merged round, 2026-12-22) BUILT it: docs/AUDIT_SLICES.json gains a place beside a slice, mcp-stdio (every module of agentic_core/mcp; joins entities), read by audit_census_partition.py (beside_problems; surfaces hands it with its slice) and so by W970 and W977 (W970 changed on purpose with a dated line); a kit's plant names its place (beside), checked by audit_calibration.validate. Guard test_fu2948_. To close at G72's landing under its round id.",
       "slot_source": "P14.9 puts MCP in the final audit's census, which these slices partition",
       "tier": 3,
       "batched_into": {
@@ -51523,7 +51558,7 @@
       "slot": "P17.16",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "W3498 (merged round G44, second half, 2026-12-26): DECIDED, not retired: the pages' form stays, for a recorded reason (interop/agui/adapter.py, P17.16): an AG-UI answer keeps the run and the person's words in their run log for up to 30 days; the pages' form keeps nothing and stops with its reader, so a caller that names no form is given the one that keeps nothing. No page of the app reads it. Held by test_g44b_fu3064_. The ACCEPT as written (retire it) is not met: the row and P17.16 close together at the landing once its reviews take the decision, or the form is retired if they do not. Review 1 (2026-12-26) takes the decision: P17.16's own ACCEPT asks that all 13 readers of the app use agui.ts and that the religion and children's rules hold, and says nothing of a caller outside the app, so the form may stay; only this row's ACCEPT asked for its end. Review 2 (W3498, 2026-12-26) read the reason against the code and it holds (test_g44b_fu3064_); P17.16's own two clauses are met. The row waits for the coordinator to drop it as decided, or to have the form retired; P17.16 is marked then.",
       "slot_source": "FU-2882's own last clause, on the item it rides",
       "tier": 2
     },
@@ -56752,6 +56787,70 @@
       "note": "",
       "slot_source": "P5.17: the Quran platform's text and its sources",
       "tier": 2
+    },
+    {
+      "id": "FU-3448",
+      "title": "Some of the calibration's plants were described in documents a planted code copy holds",
+      "why": "G44's second half (W3498) found it: the kits stay out of every code copy and of the image, but the delivery plan and this register, which both hold and the app serves, described some of their plants. An assessor that searched them would read the answer and the calibration would measure nothing (W2800). ACCEPT: before the counted calibration, either each plant so described is replaced by one no document describes, or the copy an assessor is given leaves out those records; a guard reads every file of a code copy and refuses one that names a plant of a kit or its reason.",
+      "source": "W3498 (merged round G44, second half)",
+      "found": "2026-12-26",
+      "files": [
+        "docs/audit_kits/isolation.json",
+        "scripts/tester_sandbox.py",
+        "docs/FABLE_DELIVERY_PROMPT.md"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "done",
+      "closed_by": "W3498",
+      "note": "",
+      "slot_source": "P16.25 is the round that gives the audit its slices and plants; the calibration they serve is the audit's own",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "review 1 of G44's second half: the plan and the register no longer say what any plant of a kit is or where (this row, and five closed ones, reworded; no requirement changed), so no copy, image, assessor's packet or page the app serves says it. scripts/audit_calibration.py described_in() reads every file a code copy holds and names each that gives a harm kit's plant by its id, its reason or its description; sandbox() and backend() refuse such a copy, and validate --kit all says it. G120b's guard bars auditors from these two files, but not from the packet's requirement text nor from the pages the app serves. THE LIMIT: the public repository's history still holds the earlier words; an auditor's account reads no history. test_g44br1_fu3448_ Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3449",
+      "title": "The vendored commerce schema's own examples hold a made-up person: a name, e-mail addresses and a telephone number",
+      "why": "The publisher's 2026-04-17 checkout schema (vendored at the Owner's sitting G, its bytes pinned by sha256) carries example values: one made-up person's name, four e-mail addresses at a domain reserved for examples, and two telephone numbers. They are the publisher's samples, not a person's records, and nothing serves them; but the rule of this tree is no name and no e-mail in a tracked file, and a vendored sample is not an exception to it. ACCEPT: the file is stored with those example values removed by a derived_from rule as the MCP file is (agentic_core/interop/derive.py: the published sha256 kept, each pointer removed named, re-derived by the check), at the Owner's terminal; or the Owner rules that a publisher's reserved samples may stay, and the rule says so.",
+      "source": "W3498 (merged round G44, second half)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json",
+        "agentic_core/interop/derive.py",
+        "docs/PROTOCOL_REGISTER.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "Review 1 of G44's second half (2026-12-26) BUILT the rule (personal_examples_removed/1) and the command's --rule. What is left is the Owner's act, because a vendored file is written only at the Owner's own terminal and the command refuses an AI session. In the repository's folder: copy agentic_core/interop/schemas/acp_commerce/2026-04-17/schema.json to a folder outside it as published.json, then: python scripts/protocol_register.py vendor ACP_COMMERCE PATH/published.json --sha256 d0e4290617d66bf05d002b8ace388732be2b3eb9a92a1003db7a2daa1e0436f2 --commit 17adf494cf8b4bcb41967a0386188b8103316d2f --source-path spec/2026-04-17/json-schema/schema.agentic_checkout.json --rule personal_examples_removed/1. Tried on a copy: eight values removed, no address left, stored sha256 f2277e789ca8919979179b55e2cb49cf9238e8d1ef410e56f5dae131b98fae71, every type still reads it. Then scripts/ip_licence_pack.py --write, and commit. test_g44br1_fu3449_",
+      "slot_source": "the Owner's own terminal: a vendored file is written nowhere else (found by P17.36's round)",
+      "tier": 3
+    },
+    {
+      "id": "FU-3450",
+      "title": "This platform's AP2 mandates are not AP2 v0.2's published types, and the register names none of the schemas its repository publishes",
+      "why": "Review 2 of G44's second half ran the official v0.2.0 SDK as the oracle (FU-2886; docs/ci_live_runs_2026-12-26.json, kept ap2). The SD-JWT layer agrees both ways. The mandates do not: the SDK refuses our four kinds as its types (vct absent; constraints an object and not a list; checkout_jwt and checkout_hash, transaction_id, payee, payment_amount and payment_instrument absent), refuses our chain (a hop's typ is dc+sd-jwt and it names its parent by a sha-256, where the SDK joins hops by ~~ with typ kb+sd-jwt and sd_hash), and our verifier refuses the SDK's chain. Its answer to an SDK mandate says v0.1 is not accepted, which is not the reason: the mandate names no ap2_version. Nothing is exchanged with anyone (simulation only), so nothing fails today. The repository publishes code/sdk/schemas/ap2 (six mandate and receipt files and their shared types) at the pinned commit; docs/PROTOCOL_REGISTER.json names none. ACCEPT: the AP2 row names the published schema files with their source and commit, vendored at the Owner's terminal; and either our mandates are written to them and the SDK oracle reads our chain and we read its, or each difference is kept as a deviation with its reason beside the code and P17.44 waits for it; the refusal of a mandate that names no version says that.",
+      "source": "W3498 (review 2 of G44's second half)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/interop/ap2/mandates.py",
+        "docs/PROTOCOL_REGISTER.json"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P17.36",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P17.36 closes Phase 17 and already carries the commerce release's vendoring (FU-2869): the same act of the Owner's, at the same sitting",
+      "tier": 3
     }
   ],
   "routes": [
