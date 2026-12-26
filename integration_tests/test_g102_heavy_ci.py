@@ -58,7 +58,20 @@ REQUIREMENTS = {n: HEAVY / f"{n}.requirements.txt" for n in ("docling", "duckdb"
                                                               "pytest")}
 SERVICE_PY = HEAVY / "pm4py_service.py"
 LAYOUT = HEAVY / "docling.layout.sha256"
-JOBS = {"heavy-tika", "heavy-cdc", "heavy-pm4py", "heavy-docling", "heavy-openlineage", "heavy-duckdb"}
+JOBS = {"heavy-tika", "heavy-cdc", "heavy-pm4py", "heavy-docling", "heavy-openlineage", "heavy-duckdb", "heavy-caps"}
+#  G151 (FU-1861): the release image under the release machine's caps, the one job that builds and starts an image; its
+#  docker lines are exactly these (the run's flags are release_image.yml's own with the processor's share added)
+CAPS_JOB = "heavy-caps"
+CAPS_RUN = ("docker run --detach --name workstation-ci --publish=127.0.0.1:8000:8000 --log-opt max-size=10m --log-opt "
+            "max-file=3 --memory=1g --memory-swap=1g --cpus=0.25 -e AI_DISABLE_LOCAL=1 workstation:ci > /dev/null")
+CAPS_DOCKER = {"docker build --quiet --tag workstation:ci .", CAPS_RUN,
+               "docker rm --force workstation-ci > /dev/null 2>&1 || true",
+               "docker image rm --force workstation:ci > /dev/null 2>&1 || true"}
+#  G151 (FU-2977): the one line that hands the broker's own consumer to the change log's reader (nothing printed)
+READER_LINE = ("setsid nohup sh -c 'docker compose -f .github/heavy/cdc.compose.yml --env-file \"$RUNNER_TEMP/heavy/run.env\" "
+               "exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server 127.0.0.1:9092 --include "
+               "\"workstation[.]public[.](customers|orders)\" --from-beginning --property print.partition=true --property "
+               "print.offset=true 2> /dev/null | python .github/heavy/changes_service.py' > /dev/null 2>&1 < /dev/null &")
 DOCKER_JOBS = {"heavy-tika": "tika", "heavy-cdc": "cdc"}
 WORKER_JOBS = {"heavy-docling": "docling", "heavy-openlineage": "openlineage", "heavy-duckdb": "duckdb"}
 #  REVIEW G102r1: the two actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
@@ -134,7 +147,7 @@ def workflow_refusals(text: str) -> list:
         out.append("H3 an environment or default beyond the jobs' own (an env block can carry a secret)")
     jobs = doc.get("jobs") or {}
     if set(jobs) != JOBS:
-        out.append("H1 the jobs are not the six")
+        out.append("H1 the jobs are not the seven")
         return out
     #  H3 (the whole file)
     if re.search(r"\$\{\{[^}]*\b(secrets|vars)\b", text) or re.search(r"github\.token|GITHUB_TOKEN|ACTIONS_RUNTIME",
@@ -178,6 +191,8 @@ def workflow_refusals(text: str) -> list:
         if re.search(r"\bpython[0-9.]* -c\b|\bnode -e\b|\bperl -e\b|\bnc\b|/dev/tcp/", allrun):
             out.append(f"H4 {jn}: a step runs inline code (a fetch the guard cannot read)")
         for ln in allrun.splitlines():
+            if jn == CAPS_JOB and ln.strip() in CAPS_DOCKER or jn == "heavy-cdc" and ln.strip() == READER_LINE:
+                continue
             if re.search(r"\bdocker\b", ln) and not re.match(
                     r"\s*docker compose -f \.github/heavy/(tika|cdc)\.compose\.yml ", ln):
                 out.append(f"H5 {jn}: a docker command beyond the job's pinned compose file (a pull or a build)")
@@ -201,6 +216,8 @@ def workflow_refusals(text: str) -> list:
                         jn != "heavy-docling":
                     out.append(f"H4 {jn}: a fetch that is not the commit-pinned GET of the layout files, checked")
             for ln in r.splitlines():
+                if jn == "heavy-cdc" and ln.strip() == READER_LINE:
+                    continue
                 if re.search(r"docker compose [^\n]*\bexec\b", ln) and not re.search(
                         r"(> /dev/null|\| python scripts/heavy_ci\.py cdc-topic \"\$t\" \|\| true)\s*$", ln):
                     out.append(f"H4 {jn}: a container's output reaches the log (neither the driver nor nothing)")
@@ -210,8 +227,9 @@ def workflow_refusals(text: str) -> list:
         if re.search(r"--upgrade|pip install [a-z]", allrun.replace("pip install --", "")):
             out.append(f"H5 {jn}: an unpinned install (an upgrade, or a package named bare)")
         #  H2 and H5: the containers
+        held = allrun if jn != CAPS_JOB else "\n".join(ln for ln in allrun.splitlines() if ln.strip() != CAPS_RUN)
         if re.search(r"docker (run|create|container run)|--publish|\s-p \d|(?<![\d.])0\.0\.0\.0(?![\d/])|"
-                     r"--network[ =]host", allrun):
+                     r"--network[ =]host", held):
             out.append(f"H2 {jn}: a container is started or a port published outside the compose files")
         starts = [i for i, r in enumerate(runs) if re.search(r"docker compose [^\n]*\b(up|pull)\b", r)]
         if jn in DOCKER_JOBS:
@@ -240,6 +258,11 @@ def workflow_refusals(text: str) -> list:
                 out.append(f"H6 {jn}: the service is not removed, volumes and images, in a step that always runs")
         elif starts:
             out.append(f"H2 {jn}: a container started in a job that runs none")
+        if jn == CAPS_JOB:                              # G151: held to the caps, after the egress block, measured, removed
+            at = [next((i for i, r in enumerate(runs) if w in r), -1) for w in
+                  ("docker build ", "DOCKER-USER", CAPS_RUN, "python3 scripts/heavy_ci.py caps", "docker rm --force")]
+            if -1 in at or at != sorted(at) or any("if" in s or s.get("continue-on-error") for s in steps[:-1]):
+                out.append(f"H2 {jn}: not built, kept in, started under the caps, measured and removed, in that order")
         last = steps[-1] if steps else {}
         if str(last.get("if") or "").replace(" ", "") != "${{always()}}" or \
                 'rm -rf "$RUNNER_TEMP/heavy"' not in str(last.get("run") or ""):
@@ -418,6 +441,13 @@ def _tika(line: str):
      "H1 a trigger"),
     (lambda t: t.replace("on:\n  workflow_dispatch:\n", "on:\n  schedule:\n    - cron: '0 3 * * 0'\n  workflow_dispatch:\n"),
      "H1 a trigger"),
+    #  G151: the release image started without its caps, reachable beyond the loopback, or before the egress block; the
+    #  change log's reader printing what it reads
+    (lambda t: t.replace(" --cpus=0.25", ""), "H2 heavy-caps"),
+    (lambda t: t.replace("--memory=1g --memory-swap=1g --cpus", "--memory=2g --memory-swap=2g --cpus"), "H2 heavy-caps"),
+    (lambda t: t.replace("--publish=127.0.0.1:8000:8000", "--publish=8000:8000"), "H2 heavy-caps"),
+    (lambda t: t.replace("run: python3 scripts/heavy_ci.py caps", "run: echo no"), "H2 heavy-caps: not built"),
+    (lambda t: t.replace("changes_service.py' > /dev/null 2>&1", "changes_service.py'"), "H4 heavy-cdc"),
     (lambda t: t.replace("on:\n  workflow_dispatch:\n", "on:\n  workflow_dispatch:\n    inputs:\n      x:\n        type: string\n"),
      "H1 a trigger"),
     (lambda t: t.replace("permissions:\n  contents: read", "permissions:\n  contents: write"), "H1 the token"),
@@ -784,7 +814,7 @@ def test_g102_driver_tika_sends_only_screened_made_up_pdfs_and_says_counts_not_t
     rec = _recorded("tika")
     text = [e for e in rec["exchanges"] if e["path"] == "/rmeta/text"][0]["body"]
     answers = {("GET", "/version"): (200, b"Apache Tika (made-up stand-in)", "text/plain"),
-               ("PUT", "/rmeta/text"): (200, [dict(text[0], **{"X-TIKA:content": text[0]["X-TIKA:content"] +
+               ("PUT", "/rmeta/text"): (200, [dict(text[0], **{"tk:content": text[0]["tk:content"] +
                                                                 " Page two of the same made-up order."})],
                                         "application/json")}
     srv, h, port = _stand(answers)
@@ -793,8 +823,10 @@ def test_g102_driver_tika_sends_only_screened_made_up_pdfs_and_says_counts_not_t
         out = io.StringIO()
         code = H.tika(H.Run("tika", out))
         lines = _said_clean(out.getvalue(), "tika")
-        #  the version answer is text, not JSON: the kit refuses it and the run says it differs
-        assert code == 1 and any(ln.startswith("tika: GET /version: refused by the kit") for ln in lines), lines
+        #  G151 (the first live run): /version answers one line of plain text, asked for as such; the text is read from the
+        #  release's own field, whose names the run says; the shapes are the recording's
+        assert code == 0 and "tika: GET /version: answered one line of plain text" in lines, lines
+        assert "tika: a field of the answer: tk:content (str)" in lines and "tika: read whole" in lines, lines
         assert sum("the made-up words read back: yes" in ln for ln in lines) == 2, lines
         #  a warm-up parse and the two screened PDFs: three PUTs of exactly the made-up PDFs' bytes
         pdfs = H.made_up_pdfs()

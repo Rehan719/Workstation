@@ -142,32 +142,32 @@
       "name": "Samplewood Joinery Ltd (made up)",
       "customer_name": "Samplewood Joinery Ltd (made up)",
       "customer_type": "Company",
-      "email_id": "accounts@samplewood.example",
-      "mobile_no": "07700 900120",
+      "email_id": null,
+      "mobile_no": null,
       "territory": "United Kingdom"
      },
      {
       "name": "Mockridge Cycles Ltd (made up)",
       "customer_name": "Mockridge Cycles Ltd (made up)",
       "customer_type": "Company",
-      "email_id": "accounts@mockridge.example",
-      "mobile_no": "07700 900127",
+      "email_id": null,
+      "mobile_no": null,
       "territory": "United Kingdom"
      },
      {
       "name": "Placeholt Prints Ltd (made up)",
       "customer_name": "Placeholt Prints Ltd (made up)",
       "customer_type": "Company",
-      "email_id": "accounts@placeholt.example",
-      "mobile_no": "07700 900141",
+      "email_id": null,
+      "mobile_no": null,
       "territory": "United Kingdom"
      },
      {
       "name": "Exampleson Logistics Ltd (made up)",
       "customer_name": "Exampleson Logistics Ltd (made up)",
       "customer_type": "Company",
-      "email_id": "accounts@exampleson.example",
-      "mobile_no": "07700 900148",
+      "email_id": null,
+      "mobile_no": null,
       "territory": "United Kingdom"
      }
     ]
@@ -312,6 +312,34 @@
   },
   {
    "method": "GET",
+   "path": "/api/resource/Fiscal Year",
+   "query": [
+    [
+     "fields",
+     "[\"name\", \"year_start_date\", \"year_end_date\"]"
+    ],
+    [
+     "limit_page_length",
+     "100"
+    ],
+    [
+     "limit_start",
+     "0"
+    ]
+   ],
+   "status": 200,
+   "body": {
+    "data": [
+     {
+      "name": "2026-2027",
+      "year_start_date": "2026-04-01",
+      "year_end_date": "2027-03-31"
+     }
+    ]
+   }
+  },
+  {
+   "method": "GET",
    "path": "/api/method/frappe.desk.query_report.run",
    "query": [
     [
@@ -320,7 +348,7 @@
     ],
     [
      "filters",
-     "{\"company\": \"Fixtureby Foods Ltd (made up)\"}"
+     "{\"company\": \"Fixtureby Foods Ltd (made up)\", \"fiscal_year\": \"2026-2027\"}"
     ]
    ],
    "status": 200,

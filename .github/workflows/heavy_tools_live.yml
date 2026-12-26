@@ -131,6 +131,14 @@ jobs:
           docker compose -f .github/heavy/cdc.compose.yml --env-file "$RUNNER_TEMP/heavy/run.env" ps --format '{{.Service}}: {{.State}}'
       - name: Change capture - the connector (validated, made, running)
         run: python scripts/heavy_ci.py cdc-setup
+      #  G151 (FU-2977): Kafka Connect serves no change log (the first run was answered 404), so the bundle's small reader
+      #  answers GET /changes on the kit's port from Kafka's topics: the broker's own console consumer handed to it by a
+      #  pipe, nothing written, nothing printed; it is stopped with the services
+      - name: Change capture - the change log's reader (127.0.0.1 only)
+        run: |
+          setsid nohup sh -c 'docker compose -f .github/heavy/cdc.compose.yml --env-file "$RUNNER_TEMP/heavy/run.env" exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server 127.0.0.1:9092 --include "workstation[.]public[.](customers|orders)" --from-beginning --property print.partition=true --property print.offset=true 2> /dev/null | python .github/heavy/changes_service.py' > /dev/null 2>&1 < /dev/null &
+          echo $! > "$RUNNER_TEMP/heavy/changes.pid"
+          echo "cdc: the change log's reader started"
       #  the made-up changes (a create, an update and a delete after the snapshot's reads), by psql inside the
       #  database's own container, its output dropped
       - name: Change capture - the made-up changes
@@ -151,6 +159,7 @@ jobs:
       - name: Change capture - removal
         if: ${{ always() }}
         run: |
+          kill -- "-$(cat "$RUNNER_TEMP/heavy/changes.pid" 2>/dev/null)" 2>/dev/null || true
           docker compose -f .github/heavy/cdc.compose.yml --env-file "$RUNNER_TEMP/heavy/run.env" down --volumes --rmi all --timeout 30 > /dev/null 2>&1 && echo "cdc: removed (containers, volumes and images)" || echo "cdc: removal ended non-zero; the runner is discarded when the job ends"
       - name: Remove this run's passwords
         if: ${{ always() }}
@@ -309,3 +318,42 @@ jobs:
           rm -rf "$RUNNER_TEMP/heavy"
           git checkout -- locks/worker/duckdb.txt
           echo "duckdb: removed (its environment deleted; the lock as committed)"
+
+  heavy-caps:
+    name: The release image under 1 GiB and 0.25 of one CPU, loopback only, read routes only
+    runs-on: ubuntu-latest
+    #  G151 (FU-1861; P4.5): not yet measured on a runner: the image's build (about 3 minutes, release_image.yml's), a
+    #  start and every read at a quarter of one CPU
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
+        with:
+          persist-credentials: false
+      #  built from the Dockerfile as the release is (its base images and its locked packages are pulled, nothing else)
+      - name: The release image - build
+        run: docker build --quiet --tag workstation:ci .
+      #  once built, no container may open a connection beyond the runner's own container networks
+      - name: Containers may not reach beyond the runner
+        id: egress
+        run: |
+          sudo iptables -I DOCKER-USER 1 -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+          sudo iptables -I DOCKER-USER 2 -s 172.16.0.0/12 ! -d 172.16.0.0/12 -j REJECT
+          sudo iptables -I DOCKER-USER 3 -s 192.168.0.0/16 ! -d 192.168.0.0/16 -j REJECT
+          sudo iptables -I DOCKER-USER 4 -s 10.0.0.0/8 ! -d 10.0.0.0/8 -j REJECT
+          echo "containers: no route beyond the runner's container networks"
+      #  release_image.yml's flags (the dry run's memory cap, no swap, the floor only, startup.sh's log rotation) and the
+      #  e2-micro's sustained processor share
+      - name: The release image - start under the caps
+        run: >-
+          docker run --detach --name workstation-ci --publish=127.0.0.1:8000:8000
+          --log-opt max-size=10m --log-opt max-file=3 --memory=1g --memory-swap=1g --cpus=0.25 -e AI_DISABLE_LOCAL=1
+          workstation:ci > /dev/null
+      - name: The release image - measured (read routes only)
+        run: python3 scripts/heavy_ci.py caps
+      - name: The release image - removal
+        if: ${{ always() }}
+        run: |
+          docker rm --force workstation-ci > /dev/null 2>&1 || true
+          docker image rm --force workstation:ci > /dev/null 2>&1 || true
+          rm -rf "$RUNNER_TEMP/heavy"
+          echo "caps: removed (the container and the image)"

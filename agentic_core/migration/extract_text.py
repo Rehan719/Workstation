@@ -32,7 +32,9 @@ SERVICE = "tika"
 SEND = ("PUT", "/rmeta/text")
 EXTRACT_KINDS = (".pdf", ".docx")
 TEXT_MOST = 1_000_000
-CONTENT = "X-TIKA:content"
+#  G151 (FU-2977; read live in CI, 26 Dec 2026): the field the server's release 4.3.0 gives a part's text in. The name from
+#  memory ("X-TIKA:content") was not in its answer, and the text read back empty with nothing said
+CONTENT = "tk:content"
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
@@ -97,6 +99,8 @@ def extract(mandate_id: str, item_id: str, cl: SV.Client, *, by: Any) -> Dict[st
         raise Refused("no text was answered for this file: nothing is guessed", 404) from None
     if not isinstance(ans, list) or not all(isinstance(x, dict) for x in ans):
         raise Refused("the service's answer is not a list of parts", 502)
+    if not any(CONTENT in x for x in ans):                      # G151: never an empty text for an answer not understood
+        raise Refused(f"the service's answer names no text ({CONTENT}): nothing was read", 502)
     text = "\n".join(str(x.get(CONTENT) or "") for x in ans)
     return {"item": item_id, "parts": len(ans), "chars": len(text), "text": text[:TEXT_MOST],
             "cut": len(text) > TEXT_MOST, "data_class": SV.DATA_CLASS}

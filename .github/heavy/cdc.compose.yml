@@ -9,7 +9,8 @@
 #  - ONE NETWORK NAMESPACE: kafka and connect join postgres's (network_mode "service:postgres"), so the database, the
 #    broker and Kafka Connect reach each other at the loopback literal 127.0.0.1 (cdc.config_refusal admits only that
 #    host), and nothing of the three is reachable from outside but the one published port, Kafka Connect's REST port,
-#    bound to 127.0.0.1 only, on the kit's port (8083);
+#    bound to 127.0.0.1 only, on the runner's 8183: the kit's port (8083) is the change log's reader, which passes on
+#    Kafka Connect's two reads and answers the changes (.github/heavy/changes_service.py; G151);
 #  - the database's passwords come from the job's environment, made random in the job, with no default (":?"); the
 #    connector reads its reader's password from a file the job made (a configuration provider's reference,
 #    "${file:...}", so the connector's configuration never holds it in clear), mounted read only; the file holds none;
@@ -32,7 +33,7 @@ services:
       - ./cdc/init.sh:/docker-entrypoint-initdb.d/10-reference.sh:ro
       - ./cdc/changes.sql:/changes.sql:ro
     ports:
-      - "127.0.0.1:8083:8083"
+      - "127.0.0.1:8183:8083"
     restart: "no"
   kafka:
     image: apache/kafka:3.9.2@sha256:05b4616e0702ef2729327705d54ad6b50ea70b271c4b730fabd2320789fb7b02

@@ -122304,7 +122304,10 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     assert len(alljobs) == len(spine["jobs"]) + len(docs["jobs"]) + len(rel["jobs"]) + len(act8["jobs"]) + len(
         heavy["jobs"]), "two workflows share a job id"
     assert set(act8["jobs"]) == {"act8-live"}, sorted(act8["jobs"])
-    heavy_jobs = {"heavy-tika", "heavy-cdc", "heavy-pm4py", "heavy-docling", "heavy-openlineage", "heavy-duckdb"}
+    #  CHANGED ON PURPOSE by G151 (2026-12-26, FU-1861): a seventh job there, the release image under the release machine's
+    #  memory and processor caps, started by hand like the six; its steps are held by test_g102_
+    heavy_jobs = {"heavy-tika", "heavy-cdc", "heavy-pm4py", "heavy-docling", "heavy-openlineage", "heavy-duckdb",
+                  "heavy-caps"}
     assert set(heavy["jobs"]) == heavy_jobs, sorted(heavy["jobs"])
     assert set(rel["jobs"]) == {"release-image"} and "release-image" not in spine["jobs"], sorted(rel["jobs"])
     win = jobs["backend-windows"]
@@ -122340,7 +122343,7 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
               #  (about 10 minutes, as the backend job's) and then its own tool; bounded until their runs are read and
               #  this rule is applied to them (FU-3072)
               "heavy-tika": 30, "heavy-cdc": 45, "heavy-pm4py": 30, "heavy-docling": 60, "heavy-openlineage": 25,
-              "heavy-duckdb": 25}
+              "heavy-duckdb": 25, "heavy-caps": 60}
     #  the p90 of each job that had no limit, in minutes, from the usage findings of 2026-11-27 (19 Spine runs
     #  sampled job by job, counted in whole minutes, the hung run 1258 left out of the smoke's; six documentation runs)
     p90 = {"import-integrity": 1, "browser-smoke": 7, "frontend": 5, "lint-and-sync": 6.5}
