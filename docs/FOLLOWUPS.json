@@ -58027,6 +58027,7 @@
       "status": "open",
       "closed_by": null,
       "note": "",
+      "slot_source": "the checks an outside party's A2UI meets are P17.21's (AP-22), as FU-2909 and FU-3058 rode it",
       "tier": 3,
       "batched_into": {
         "round": "W3321",

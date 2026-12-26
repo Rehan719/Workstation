@@ -129,8 +129,8 @@ describe('work an outside party sent, on the notices page (G168)', () => {
   it('G168 review: says when not every task is listed, and which are', async () => {
     serve({ ...captured.list, body: { ...captured.list.body, total: 99 } });   // a made-up total
     page();
-    expect((await screen.findByTestId('outside-tasks')).textContent).toContain(
-      `${captured.list.body.tasks.length} of 99 are listed: each sender's newest.`);
+    await waitFor(() => expect(screen.getByTestId('outside-tasks').textContent).toContain(
+      `${captured.list.body.tasks.length} of 99 are listed: each sender's newest.`));
   });
 
   it('G168 review: a sign-out takes the last person\'s tasks and view off the screen, and no late answer puts them back', async () => {
