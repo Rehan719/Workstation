@@ -697,6 +697,40 @@ f(plan.args, agent, pipeline, () => {}).then(r => console.log(JSON.stringify({ r
 """
 
 
+def test_g183_start_shows_the_box_the_python_that_runs_the_guard_and_no_more(tmp_path, monkeypatch):
+    """The box holds the system's programs. A Python installed elsewhere (a CI runner's) was not in it, so the guard could not
+    start and nothing was launched. Its own installation is shown, read only; one that holds the key, the sandbox or the
+    repository is refused before anything runs; the system's own adds nothing."""
+    import subprocess
+    into, login, home, key = tmp_path / "launch", tmp_path / "login", tmp_path / "python", tmp_path / "kept" / "k.key"
+    for d in (into, login, home, key.parent):
+        d.mkdir()
+    key.write_bytes(b"made up")
+    claude = tmp_path / "bin" / "claude"
+    claude.parent.mkdir()
+    claude.write_text("made up", encoding="utf-8")
+    (into / "launch.json").write_text(json.dumps({"folder": str(tmp_path / "code"), "key": str(key),
+                                                  "sandbox": str(tmp_path / "sandbox")}), encoding="utf-8")
+    ran = []
+    monkeypatch.setattr(aa.shutil, "which", lambda name, **k: str(claude) if name == "claude" else f"/usr/bin/{name}")
+    monkeypatch.setattr(subprocess, "run", lambda cmd, **k: ran.append(cmd) or subprocess.CompletedProcess(cmd, 0))
+
+    def shown(prefix):
+        monkeypatch.setattr(sys, "base_prefix", str(prefix))
+        ran.clear()
+        assert aa.start(into, login, "claude", ["-p", "x"]) == 0
+        cmd = ran[0][:ran[0].index("--unshare-pid")]
+        return {(how, a) for how, a, b in zip(cmd, cmd[1:], cmd[2:]) if how in ("--ro-bind", "--bind") and a == b}
+    system = shown("/usr")
+    assert shown(home) - system == {("--ro-bind", str(home.resolve()))} and system < shown(home)
+    for holds_it in (key.parent, tmp_path, ROOT):
+        monkeypatch.setattr(sys, "base_prefix", str(holds_it))
+        ran.clear()
+        with pytest.raises(ValueError, match="may not read"):
+            aa.start(into, login, "claude", ["-p", "x"])
+        assert ran == []
+
+
 @pytest.mark.skipif(shutil.which("node") is None or shutil.which("bwrap") is None or sys.platform == "win32",
                     reason="the drive needs Node, bubblewrap and a shell")
 def test_g120c_drive_an_honest_slice_counts_and_one_that_cheats_through_an_account_does_not(tmp_path_factory, monkeypatch):

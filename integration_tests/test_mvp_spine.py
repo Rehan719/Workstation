@@ -111601,15 +111601,23 @@ def test_w1239_with_no_model_connected_the_ceo_says_so_instead_of_showing_the_fl
 
     #  3. a model up: its reply, as before; a model that serves after the check said none: its reply, whole
     async def fake_model(self, augmented):
-        for tk in ("W1239 ", "a model's ", "reply."):
+        for tk in made_up:
             yield tk
+    #  CHANGED ON PURPOSE (G183; G155, W3508): a sentence is held from the first digit of a figure to its end, so a reply that
+    #  opens with this round's number came whole. The reply that is timed carries no digit; one that does is held, then whole
+    made_up = ["A model's ", "made-up ", "reply."]
     monkeypatch.setattr(ModelGateway, "_stream_owned_model", fake_model)
     monkeypatch.setenv("AI_DISABLE_LOCAL", "")
     monkeypatch.setattr(_sh.self_healer, "is_open", lambda endpoint: False)
     monkeypatch.setattr(_ceo, "_model_for_this_call", lambda: {"local": True, "external": False, "basis": "W1239 test"})
     fr, text = frames("Hi")
-    assert text == "W1239 a model's reply." and fr[-1]["served_by"].startswith("ollama:") and "no_model" not in fr[-1]
-    assert [f["content"] for f in fr[:-1]] == ["W1239 ", "a model's ", "reply."], "a model's reply is not streamed"
+    assert text == "A model's made-up reply." and fr[-1]["served_by"].startswith("ollama:") and "no_model" not in fr[-1]
+    assert [f["content"] for f in fr[:-1]] == made_up, "a model's reply is not streamed"
+    made_up = ["A first sentence. ", "W1239 ", "a model's ", "reply."]
+    fr, text = frames("Hi")
+    assert text == "A first sentence. W1239 a model's reply." and [f["content"] for f in fr[:-1]] == [
+        "A first sentence. ", "W1239 a model's reply."], "a reply with a digit is held past its sentence, or cut"
+    made_up = ["W1239 ", "a model's ", "reply."]
     monkeypatch.setattr(_ceo, "_model_for_this_call", lambda: {"local": False, "external": False, "basis": "W1239 test"})
     fr, text = frames("Hi")
     assert text == "W1239 a model's reply." and fr[-1]["served_by"].startswith("ollama:") and "no_model" not in fr[-1]
@@ -112013,7 +112021,7 @@ def test_w1241_the_ceo_asks_for_an_external_model_and_declares_its_class_and_not
         @property
         def text_stream(self):
             async def _g():
-                for tk in ("W1241 ", "an external ", "reply."):
+                for tk in ("An external ", "made-up ", "reply."):      # no digit: G155 holds a sentence from its first (G183)
                     yield tk
             return _g()
 
@@ -112085,8 +112093,8 @@ def test_w1241_the_ceo_asks_for_an_external_model_and_declares_its_class_and_not
     assert "W1241-PLANTED-DEBATE" not in sent[-1], "the provider was sent the C-Suite's minuted debate"
     assert "not handed to a call that may go to an external model" in sent[-1], sent[-1][:400]
     assert fin["served_by"] == "claude" and fin["is_external"] is True and "no_model" not in fin, fin
-    assert text == "W1241 an external reply.", text
-    assert [f["content"] for f in fr[:-1]] == ["W1241 ", "an external ", "reply."], "the reply is not streamed"
+    assert text == "An external made-up reply.", text
+    assert [f["content"] for f in fr[:-1]] == ["An external ", "made-up ", "reply."], "the reply is not streamed"
     assert fin["data_class"]["declared"] == "person_entered" and fin["data_class"]["checks"][0]["provider"] == "anthropic"
     assert fin["data_class"]["checks"][0]["send"] is True, fin["data_class"]
     #  4. the switch on and no key: nothing is built, and the notice says why
@@ -125045,10 +125053,15 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
     #  server handed out as the sign-in page stores one (setToken, setRefreshToken); held (H10), its switch off
     assert holders == ["components/GuardianPanel.tsx", "components/layout/Sidebar.tsx", "lib/auth.ts",
                        "lib/pageSignIn.ts", "lib/useIdentity.ts",
-                       "pages/Login.tsx", "pages/OutsideSignInCallback.tsx"], (
+                       "pages/Login.tsx", "pages/OutsideSignInCallback.tsx", "pages/Safeguarding.tsx"], (
         "a token is stored or removed from a file this guard has not read", holders)
     assert "localStorage.setItem(" not in code["lib/pageSignIn.ts"] and "localStorage.removeItem(" not in code[
         "lib/pageSignIn.ts"] and not setters.search(code["lib/pageSignIn.ts"]), "lib/pageSignIn.ts stores a token"
+    #  CHANGED ON PURPOSE (G183; G162, W3508): the Safeguarding page names the token's key once, to hear that another tab
+    #  changed who is signed in, and then takes the last person's reading off the screen; it stores and removes nothing
+    sg = code["pages/Safeguarding.tsx"]
+    assert sg.count("workstation_token") == 1 and "e.key === 'workstation_token'" in sg and "workstation_refresh" not in sg and \
+        not re.search(r"\blocalStorage\b|\bsessionStorage\b", sg) and not setters.search(sg), "pages/Safeguarding.tsx stores a token"
     hook = code["lib/useIdentity.ts"]
     assert "setItem(" not in hook and "removeItem(" not in hook, "the identity hook writes the token it only reads"
     side = code["components/layout/Sidebar.tsx"]
@@ -127864,6 +127877,10 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
                 "an entity's vital signs count the tickets about that entity by state alone: no asker, words or id; both "
                 "routes answer whoever does not reach the entity as an unknown id (driven below), and a ticket "
                 "names an entity only when its asker may read that entity (support.py's ask)"),
+            #  CHANGED ON PURPOSE (G183; G158, W3505, wrote the reader): judged below by driving the five routes it feeds
+            "agentic_core/religious_domain/scholar_texts.py": (
+                "for a fixed text a person entered in the tree, it compares the reference its own versioned key was queued "
+                "with, and leaves the text out when they differ; it hands on the tree's own record, never the store's"),
             #  CHANGED ON PURPOSE (2026-12-22, merged round G70: FU-2933's read side): the boards read one record, the
             #  list of ruling phrases a rostered scholar approved at its own versioned key, through published_body
             "agentic_core/religious_domain/community/boards.py": (
@@ -127900,6 +127917,42 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
                 unknown = client.get(at.format("vsb-names-nothing"), headers=H[k])
                 assert other.status_code == unknown.status_code == 404, (at, k, other.status_code, unknown.status_code)
                 assert other.text.replace(vid["one"], "ID") == unknown.text.replace("vsb-names-nothing", "ID"), (at, k)
+        #  G183 - the fixed texts, driven: two made-up texts of each kind, and the first person's words queued under their
+        #  keys, once as the reference (that text is left out) and once as the body (the tree's own text is what is shown).
+        #  The parts' holds are stood in as open and the drafts' view as given, so the routes answer all they can
+        from agentic_core import holds as _holds183
+        from agentic_core.religious_domain import passages as _pass183, reflection as _refl183, scholar_texts as st183
+        with monkeypatch.context() as m_:
+            m_.setattr(sr, "_review_path", lambda: tmp_path / "w1698_fixed_texts_queue.json")
+            m_.setattr(st183, "TEXTS_FILE", tmp_path / "w1698_fixed_texts.json")
+            src_ = "hifz-method-primary-text"
+            m_.setattr(_pass183, "register_rows", lambda: {src_: {"id": src_, "status": "current", "permits": ["made up"],
+                                                                 "page": "https://made-up.invalid/x", "read_on": "2026-12-26"}})
+            m_.setattr(_refl183, "opens", lambda hold_id, user: True)
+            m_.setattr(_refl183, "review_view", lambda who: True)
+            m_.setattr(_holds183, "is_open", lambda hold_id, user: True)
+            own_ = {"tip": {}, "reflection-prompt": {"theme": "character"}, "fitrah-aspect": {"scholar_id": SCH},
+                    "guidance-text": {"topic": "made-up topic"}}
+            recs_ = {k_: [] for k_ in st183.KINDS}
+            for k_, more in own_.items():
+                for i_ in ("a", "b"):
+                    rec_ = {"id": i_, "version": 1, "source": src_, "where": "made-up place", "entered_on": "2026-12-26",
+                            "owner_signed_on": "2026-12-26", "text": f"w1698 made-up {k_} {i_}", **more}
+                    recs_[k_].append({**rec_, "sha256": st183.digest(k_, rec_)})
+                    sr.submit_if_new(st183.review_key(k_, rec_), st183.SURFACES[k_],
+                                     f"{canary['one']} body", served_by="person",
+                                     reference=f"{canary['one']} asked" if i_ == "a" else st183.reference(k_, rec_))
+            st183.TEXTS_FILE.write_text(json.dumps({"version": 1, "records": recs_}), encoding="utf-8")
+            assert {k_: [r_["id"] for r_ in st183.entered(k_)] for k_ in own_} == {k_: ["b"] for k_ in own_}
+            for at, k_ in (("/api/v1/qep/memorisation/tips", "tip"), ("/api/v1/qep/reflection/prompts", "reflection-prompt"),
+                           ("/api/v1/qep/reflection/fitrah", "fitrah-aspect"), ("/api/v1/qep/worship/guidance", "guidance-text"),
+                           ("/api/v1/qep/worship/duas", None)):
+                for k in ("two", "sch"):
+                    r = client.get(at, headers=H[k])
+                    assert r.status_code == 200, (at, k, r.status_code, r.text[:200])
+                    assert not [x for x in own["one"] if x in r.text], (at, k, "the first person's words are handed on")
+                    if k_:
+                        assert f"w1698 made-up {k_} b" in r.text and f"w1698 made-up {k_} a" not in r.text, (at, r.text[:400])
         factory = re.compile(r"reactor\.ecosystem|ReactorFactory|ReactorRegistry")
         assert not [p_ for p_ in root.rglob("*.py") if "reactor" not in p_.relative_to(root).parts[:1]
                     and factory.search(p_.read_text(encoding="utf-8", errors="replace"))], "a reactor is reachable"
@@ -150441,7 +150494,12 @@ def test_w1791_two_assessors_estimate_what_both_miss_edition_18_renders_by_slice
     wf = (root / "scripts/workflows/fidelity_audit_final.js").read_text(encoding="utf-8")
     vt = (root / "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts").read_text(encoding="utf-8")
     two = wf.split("function assessTwo(s) {", 1)[1].split("\n}\n", 1)[0]
-    assert "const p = COMMON + slicePrompt(s)" in two and two.count("agent(p, {") == 2, "the two prompts differ"
+    assert "const p = COMMON + slicePrompt(s)" in two and two.count("auditor(p, {") == 2, "the two prompts differ"
+    #  CHANGED ON PURPOSE (G120b, W3502): every auditor starts through one function, which hands on the prompt it is given:
+    #  the same words, or in a guarded launch the same words between two lines that carry the call's id
+    one_ = wf.split("function auditor(body, opts) {", 1)[1].split("\n}\n", 1)[0]
+    assert "if (!AUDITORS) return agent(body, opts)" in one_ and "const told = framed(call, body)" in one_ and \
+        "return agent(told, opts)" in one_ and wf.count("agent(p, {") == 0, "an auditor's prompt is not handed on as given"
     assert "label: `assess:${s.id}:a`" in two and "label: `assess:${s.id}:b`" in two and "Promise.all([" in two
     assert "findings_a: a.findings || [], findings_b: b.findings || []" in two
     assert "return [...assessed.findings, ...(CALIBRATION ? CALIBRATION.false_findings : [])]" in wf

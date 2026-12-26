@@ -5185,7 +5185,7 @@
    "read_on": "2026-12-23",
    "read_by": "the Owner's laptop session (sitting E), at the publisher's page; entered as a row by round G158 from the record kept on FU-3012",
    "says": "\"How Should Fajr and Isha Times Be Calculated? - FCNA\", dated November 8, 2021. In substance: Fajr and Isha are both at 15 degrees in the USA and both at 13 degrees in Canada, all year; it says this matches the ISNA choice in most prayer apps. Its table also gives other bodies' figures, second-hand: Muslim World League 18 and 17 degrees; Egypt 19.5 and 17.5 degrees; Umm al-Qura Fajr 18.5 degrees (19 before 1430 AH) and Isha 90 minutes after the sunset prayer.",
-   "not_read": "whether the Council holds or held another position; the other bodies' own pages (each its own row)",
+   "not_read": "whether the Council holds or held another position; what each of the other bodies itself publishes (each its own row)",
    "used_by": [
     "agentic_core/religious_domain/worship/prayer_times.py"
    ]

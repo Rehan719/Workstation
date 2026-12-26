@@ -73,7 +73,7 @@ describe('the VR entry (G158, FU-2733)', () => {
 
   it('G158 the control starts an immersive session drawing the model, its parts and SOPs, and keeps the label', async () => {
     await open();
-    expect((await screen.findByTestId('model-exit-vr')).textContent).toBe('End VR');
+    await waitFor(() => expect(screen.getByTestId('model-exit-vr').textContent).toBe('End VR'));
     expect(asked).toHaveBeenCalledTimes(1);
     expect(asked.mock.calls[0]).toEqual(['immersive-vr', { optionalFeatures: ['local-floor'] }]);   // never 'immersive-ar'
     expect(drawn.sessions).toEqual([session]);
