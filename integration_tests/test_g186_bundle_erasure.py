@@ -360,6 +360,33 @@ def test_g186_an_ask_is_kept_with_what_its_asker_typed_when_the_answer_carries_a
     assert B._ask_kept(row, lambda v: False) is row
 
 
+def test_g186_nothing_another_writes_or_is_called_takes_a_row_from_a_persons_file_unseen(biz):  # noqa: F811
+    """Another account may take a common word for its name, or write a person's own words into a record of its own."""
+    from agentic_core.auth import core
+    from agentic_core.migration import bundle as B
+    me, b = biz["rep"], biz["who"]["b"]
+    users = core._load_users()
+    users["Shop"] = {**users[b["username"]], "username": "Shop", "user_id": "an-account-called-shop"}
+    core._save_users(users)
+    words = "a sentence that I wrote first, and long enough"
+    _put(biz["data"], "org/vsb-00000000aa/assignments.json", [
+        {"id": "as-1", "by": me["user_id"], "objective": "Shop", "words": words, "at": "2026-12-02T00:00:00Z"},
+        {"id": "as-2", "by": me["user_id"], "objective": "Shop"},
+        {"id": "as-3", "by": b["user_id"], "objective": words, "words": words}])
+    _put(biz["data"], "support_tickets.json", [{"id": "t1", "user_id": me["username"], "query": "MY-QUERY", "Shop": "A-KEY", "history": [
+        {"title": "Shop", "at": "2026-12-02T00:00:00Z"}, {"at": "2026-12-03T00:00:00Z", "state": "MY-STATE"}]}])
+
+    def of_mine(at):
+        return [r["record"] for r in at if r["kept_in"] == "org/*/assignments.json"]
+    z, _man = _person(biz)
+    held = _held(z)
+    assert len(of_mine(held["own_parts"])) == 2, "a row of theirs went for a name another account took"
+    assert of_mine(held["own_parts"])[0]["words"] == words and all(r["objective"] == B.NOT_YOU for r in of_mine(held["own_parts"]))
+    t = next(r["record"] for r in held["data"] if r["store"] == "support_tickets.json")
+    assert t["query"] == "MY-QUERY" and t["history"] == [B.LEFT_THERE, {"at": "2026-12-03T00:00:00Z", "state": "MY-STATE"}]
+    assert __import__("agentic_core.migration.restore", fromlist=["x"]).restore(z, biz["tmp"] / "back", by=me)["round_trip"] == EQUAL
+
+
 def test_g186_the_words_about_what_is_left_out_fit_their_places(biz):  # noqa: F811
     _z, man = _person(biz)
     assert len(man["omitted"]) <= 40 and len(json.dumps(man["omitted"])) < 14000, (len(man["omitted"]), len(json.dumps(man["omitted"])))

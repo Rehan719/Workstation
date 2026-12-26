@@ -119,6 +119,7 @@ OTHER_BUSINESS_SAID = "a record naming another customer business: never in this 
 #  G186 (FU-3516; the Owner's ruling of 2026-12-26, P16.21 clause 4) - A RECORD OF YOURS THAT NAMES SOMEONE ELSE IS CARRIED,
 #  without them. It was left out whole; the erasure takes it whole, so the person's file holds their part of it
 NOT_YOU, NOT_YOUR_BUSINESS, NOT_YOUR_WORDS = "[another person]", "[a business that is not yours]", "[another person's words]"
+LEFT_THERE = {"left_out": "[another person's part]"}
 OTHERS_IN_YOURS_SAID = ("a record of yours is carried whether or not it names someone else: their account, a part they wrote and "
                         "a business you do not own are taken out of it, and words say where. " + "To ask for yours, use the "
                         "Support page or ask the platform's Owner")
@@ -1708,8 +1709,9 @@ def _anothers_words(root: pathlib.Path, account_id: str, keys: Dict[str, Optiona
 def without_others(rec: Any, ids: set, names: set, strange: Any, anothers: Any = None) -> Any:
     """G186 (FU-3516) - a person's own record without the other people in it: another account (its id or its name) becomes
     NOT_YOU; a part that names one (a message, a review, a mark: a row within the record) is taken out whole, for the words
-    beside the name are that person's; words that hold another's account id, or that `anothers` knows as another's, become
-    NOT_YOUR_WORDS; a business this person does not own becomes NOT_YOUR_BUSINESS. Read again, the same record is the same."""
+    beside the name are that person's, and LEFT_THERE stands in its place: nothing anyone writes, and no name an account
+    takes, removes a line from another person's file unseen; words that hold another's account id, or that `anothers`
+    knows as another's, become NOT_YOUR_WORDS; a business this person does not own becomes NOT_YOUR_BUSINESS. Read again, the same record is the same."""
     def named(k: Any, v: Any) -> bool:
         return isinstance(v, str) and (v in ids or v in names and k not in _NOT_A_NAME)
 
@@ -1726,21 +1728,19 @@ def without_others(rec: Any, ids: set, names: set, strange: Any, anothers: Any =
     def walk(k: Any, v: Any, top: bool = False) -> Any:
         if isinstance(v, dict):
             if not top and any(named(a, b) or a in ids or a in names for a, b in v.items()):
-                return None
+                return dict(LEFT_THERE)
             out = {}
             for a, b in v.items():
                 if a in ids or a in names:
-                    continue
+                    a, b = NOT_YOU, None if b is None else dict(LEFT_THERE)
                 for x in {x for x in _VSB_ANY.findall(str(a)) if strange(x)}:      # what they did there, not where
                     a = a.replace(x, NOT_YOUR_BUSINESS)
                 while a in out:
                     a += " again"
-                got = NOT_YOU if named(a, b) else walk(a, b)
-                if got is not None or b is None:
-                    out[a] = got
+                out[a] = NOT_YOU if named(a, b) else walk(a, b)
             return out
         if isinstance(v, list):
-            return [x for x in (NOT_YOU if named(k, x) else walk(k, x) for x in v) if x is not None]
+            return [NOT_YOU if named(k, x) else walk(k, x) for x in v]
         return text(v) if isinstance(v, str) else v
     return walk(None, rec, True)
 
@@ -1812,14 +1812,14 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
                 yield row
 
     def part(rows_):
-        """A person's own part of each row, without a value that names someone else or an AI's answer that holds their words."""
+        """A person's own part of each row; in the place of a value that names someone else, or of an AI's answer that holds
+        their words, words say so: no row of theirs goes unseen for what another wrote, or is called."""
         for row in rows_:
             made = row["kept_in"] in COMPOSED
-            rec = {k: v for k, v in row["record"].items() if alone({k: v})
-                   and not (made and any(isinstance(x, str) and len(x) >= WORDS_LONG and anothers(x)
-                                         for x in (v if isinstance(v, list) else [v])))}
-            if rec or not row["record"]:
-                yield {**row, "record": rec}
+            rec = {k: NOT_YOUR_WORDS if made and any(isinstance(x, str) and len(x) >= WORDS_LONG and anothers(x)
+                                                     for x in (v if isinstance(v, list) else [v])) else v
+                   for k, v in row["record"].items()}
+            yield {**row, "record": rec if alone(rec) else without_others(rec, *others, strange, anothers if made else None)}
 
     def own_parts():
         for f in sorted(set(_files(root)) | {x for x in NEVER_WALKED if root.joinpath(*x.split("/")).is_file()}):
