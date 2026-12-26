@@ -279,7 +279,8 @@ def gates(run: Dict[str, Any], census: Dict[str, Any], sandboxes: Dict[str, Opti
     slices = census.get("slices") or []
     declared = [s.get("id") for s in slices] if isinstance(slices, list) else list(slices)
     if not declared:
-        raise ValueError("examined nothing - the census names no slice, so no gate can be computed")
+        raise ValueError("examined nothing - the census names no slice, so no gate can be computed "
+                         "(give the slices: scripts/audit_census_partition.py CENSUS.json --surfaces)")
     out: Dict[str, Any] = {"heading": HEADING, "measured_commit": run.get("measured_commit"), "configurations": {}}
     for conf in comp.CONFIGURATIONS:
         cfg = (run.get("configurations") or {}).get(conf)
@@ -637,10 +638,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         k, _, v = x.partition("=")
         boxes[k] = Path(v) if v else None
     from agentic_core import plan_followups as pf
-    got = gates(json.loads(Path(a.run).read_text(encoding="utf-8")),
-                json.loads(Path(a.census).read_text(encoding="utf-8")), boxes,
-                json.loads(ac.RESULTS.read_text(encoding="utf-8")), pf.load(),
-                json.loads(Path(a.smoke).read_text(encoding="utf-8")) if a.smoke else None)
+    try:
+        got = gates(json.loads(Path(a.run).read_text(encoding="utf-8")),
+                    json.loads(Path(a.census).read_text(encoding="utf-8")), boxes,
+                    json.loads(ac.RESULTS.read_text(encoding="utf-8")), pf.load(),
+                    json.loads(Path(a.smoke).read_text(encoding="utf-8")) if a.smoke else None)
+    except ValueError as exc:
+        print(f"REFUSED: {exc}")
+        return 2
     print(json.dumps(got, indent=1, ensure_ascii=False))
     return 0
 

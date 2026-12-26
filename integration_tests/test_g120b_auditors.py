@@ -902,6 +902,7 @@ def test_g183_a_step_that_is_missing_is_said_in_words_before_anything_is_done(tm
             (audit_reproduce.main, ["roles", none], "none.json is not there"),
             (audit_reproduce.main, ["record", whole, half, "--environment", whole, "--auditors", whole], "not a whole JSON record"),
             (audit_gates.main, [whole, none], "none.json is not there"),
+            (audit_gates.main, [whole, whole], "names no slice"),
             (audit_gates.main, ["report", whole, whole, "--states", half, "--out", none], "not a whole JSON record"),
             (orc.holdout_main, score, "--auditors names the scan"),
             (orc.holdout_main, [*score, "--auditors", none], "the scan is not there"),
