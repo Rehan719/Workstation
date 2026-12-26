@@ -3,7 +3,7 @@ EACH STAGE.
 
 MODES (a declared table, shown on the page: limits()):
   quick     one provider, at most 20 records, levels A and G (agentic_core/science/verify.py);
-  standard  two providers, at most 100 records, levels A, B and G, the abstracts read;
+  standard  two providers, at most 100 records, levels A, B and G, the abstracts read where a provider's terms permit it;
   deep      every provider with an adapter (each answers by its own admission), at most 300 records, one hop of citation
             lookup where a provider offers one, levels A to G with D and E on the synthesis's cited sentences.
 "review", "dossier", "monitoring" and "computational" are not enquiry modes: each is routed to its own item and says so
@@ -40,7 +40,7 @@ MODES: Dict[str, Dict[str, Any]] = {
               "said": "one provider, at most 20 records, identity (A) and current validity (G)"},
     "standard": {"providers": 2, "records": 100, "levels": ("A", "B", "G"), "abstracts": True, "citation_hop": False,
                  "said": "two providers, at most 100 records, identity (A), bibliographic accuracy (B) and current "
-                         "validity (G), the abstracts read"},
+                         "validity (G), the abstracts read where a provider's terms permit it"},
     "deep": {"providers": None, "records": 300, "levels": ("A", "B", "C", "D", "E", "F", "G"), "abstracts": True,
              "citation_hop": True,
              "said": "every provider with an adapter, at most 300 records, one hop of citation lookup where a provider "
@@ -230,7 +230,7 @@ def run(user: Any, vsb_id: Optional[str], question: str, mode: str, *, terms: Op
     seen: Dict[str, Any] = {}
     wrapped = {k: _Capture(ad[k], seen) for k in provs}
     p = search.plan(question.strip(), list(terms or [question.strip()]), providers=provs,
-                    rows=min(m["records"], 100), include_library=include_library)
+                    rows=min(m["records"], 50), include_library=include_library)     # G152: the gate takes 1 to 50 a page
     stages.append(_stage("plan", t, "planned", providers=len(provs), records_at_most=m["records"],
                          terms=len(p["terms"])))
 
@@ -313,7 +313,20 @@ def run(user: Any, vsb_id: Optional[str], question: str, mode: str, *, terms: Op
         return copy.deepcopy(record)
     kept = evidence.mutate(owner_id, put)
     kept["answer"]["verified"] = verified              # the abstracts' words shown to the person who asked, not kept
+    #  G152 (FU-3013) - the records a provider does not permit to be kept: in this answer only, credited; and beside a kept
+    #  record of the same work, what such a provider says of it where that is worse (a retraction is never left unsaid)
+    shown = man.get("shown_records") or []
+    kept["answer"]["shown_not_kept"] = shown
+    kept["answer"]["verified"] = [{**it, "also_said": _also_said(it["ids"], shown)} for it in verified]
     return {"state": "answered", "sent": True, "kept": True, "manifest_said": man.get("said"), **kept}
+
+
+def _also_said(ids: Dict[str, Any], shown: List[Dict[str, Any]]) -> List[str]:
+    """Each notice a shown-and-not-kept record of the same DOI or PMID carries, in words, with its credit."""
+    words = {"retracted": "retracted", "expression_of_concern": "under an expression of concern", "corrected": "corrected"}
+    return [f"{r['credit']}: this work is {words[r['status']['state']]}" for r in shown
+            if (r.get("status") or {}).get("state") in words
+            and any(ids.get(k) and str(ids[k]) == str(r["ids"].get(k)) for k in ("doi", "pmid"))]
 
 
 def _draft(question: str, mode: str, verified: List[Dict[str, Any]], doc: Dict[str, Any],

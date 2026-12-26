@@ -411,6 +411,9 @@ def test_fu2766_an_import_by_doi_or_pmid_looks_up_through_the_gate_when_retrieva
     #  L5 the real gate: on, nothing admitted on this machine, so refused before anything is sent
     monkeypatch.undo()
     monkeypatch.setattr(evidence, "_path", evidence._path)
+    #  CHANGED ON PURPOSE (Owner's reading sitting, 2026-12-26): the tree's rows are admitted and their terms permit
+    #  querying (G152), so the Owner's decision is taken away here to stand for a machine that admits none
+    monkeypatch.setattr(egress, "decided", lambda row: False)
     monkeypatch.setattr(egress, "retrieval_on", lambda: True)
     real = library.add_by_id(None, None, doi="10.5555/made-up.g63.real")
     assert real["sent"] is True and real["lookup"]["outcome"] == "not_checked" and no_socket == [], no_socket

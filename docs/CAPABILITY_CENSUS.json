@@ -42663,7 +42663,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 428 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 429 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -42867,6 +42867,7 @@
     "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.test.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceDiscover.shown.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx",
     "apps/workstation-superapp/src/components/ui/Dialog.test.tsx",
     "apps/workstation-superapp/src/components/ui/SharedPrimitives.w2404.test.tsx",
@@ -51603,7 +51604,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 746 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 747 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -51995,6 +51996,7 @@
     "apps/workstation-superapp/src/components/qep/circleFound.ts",
     "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.test.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceDiscover.shown.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDossier.tsx",
     "apps/workstation-superapp/src/components/science/ScienceExplore.tsx",
@@ -55252,7 +55254,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 446 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 447 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -55461,6 +55463,7 @@
     "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.test.tsx",
+    "apps/workstation-superapp/src/components/science/ScienceDiscover.shown.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx",
     "apps/workstation-superapp/src/components/ui/Dialog.test.tsx",
     "apps/workstation-superapp/src/components/ui/SharedPrimitives.w2404.test.tsx",
@@ -73354,6 +73357,7 @@
      "module:agentic_core/economy/ledger.py",
      "module:agentic_core/economy/living_vsbs.py",
      "module:agentic_core/economy/metabolism.py",
+     "module:agentic_core/economy/not_for_sale.py",
      "module:agentic_core/economy/obligations.py",
      "module:agentic_core/economy/owner_payments.py",
      "module:agentic_core/economy/populations.py",
@@ -81117,6 +81121,7 @@
      "agentic_core/economy/ledger.py",
      "agentic_core/economy/living_vsbs.py",
      "agentic_core/economy/metabolism.py",
+     "agentic_core/economy/not_for_sale.py",
      "agentic_core/economy/obligations.py",
      "agentic_core/economy/owner_payments.py",
      "agentic_core/economy/populations.py",
@@ -84332,6 +84337,7 @@
      "agentic_core/config.py",
      "agentic_core/economy/ledger.py",
      "agentic_core/economy/living_vsbs.py",
+     "agentic_core/economy/not_for_sale.py",
      "agentic_core/economy/transfers.py"
     ],
     "stores": [
@@ -84402,7 +84408,9 @@
    {
     "file": "agentic_core/economy/not_for_sale.py",
     "is": null,
-    "imports": [],
+    "imports": [
+     "agentic_core/religious_domain/api.py"
+    ],
     "stores": []
    },
    {
@@ -90593,6 +90601,7 @@
      "agentic_core/science/dossier.py",
      "agentic_core/science/evidence.py",
      "agentic_core/science/hazard.py",
+     "agentic_core/science/providers/__init__.py",
      "agentic_core/science/review.py",
      "agentic_core/science/runs.py",
      "agentic_core/science/search.py"

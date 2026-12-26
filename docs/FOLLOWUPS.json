@@ -35070,7 +35070,7 @@
       "slot": "P6.18",
       "status": "open",
       "closed_by": null,
-      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E6: yes, a small round: the Qur'an text file the Owner chose on 4 December (Uthmani, its SHA-256 recorded) goes into the tree as its exact bytes, with a -text attribute and the licence's credit and link, and is pinned, which turns on exact quoting in preview. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.18, the item that builds it (W3401). G70 (merged round, 2026-12-22) did NOT pin the file: no licensed Tanzil file is in the tree yet (the Owner places it; the licence check of 21 Dec reads PASS, verbatim with credit). The 0.25-day rider runs once the file is placed.",
+      "note": "OWNER RULING 2026-12-11 (about 21:40 UK time) (W3401), in the Owner's words: \"I want to go with all your recommendations, ensure pre release to public everything is build complete product\": every recommendation of the paper of open decisions put to the Owner that day was accepted, groups A to G with C30, C31, E13 and G7 added later, and G1's \"confirm all defaults except where the 11 Dec paper says otherwise\". Decision E6: yes, a small round: the Qur'an text file the Owner chose on 4 December (Uthmani, its SHA-256 recorded) goes into the tree as its exact bytes, with a -text attribute and the licence's credit and link, and is pinned, which turns on exact quoting in preview. The decision is the Owner's and is recorded here; building it is a round's, so the row moves to P6.18, the item that builds it (W3401). G70 (merged round, 2026-12-22) did NOT pin the file: no licensed Tanzil file is in the tree yet (the Owner places it; the licence check of 21 Dec reads PASS, verbatim with credit). The 0.25-day rider runs once the file is placed. G152 (2026-12-26): still open. The licence row's commercial use is corrected to \"not settled\" (Tanzil's FAQ says \"for non-commercial purposes\"); the permits for the free tools are as they were, so this row waits for the same file and pin.",
       "slot_source": "the Owner chose the file on 4 Dec and ruled on 2026-12-11 (E6) that a round puts it in the tree and pins it: P6.18 clause 1's",
       "tier": 3
     },
@@ -44437,11 +44437,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P13.16",
-      "status": "open",
-      "closed_by": null,
-      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A8), and the row stays open until that read is entered. G61 entered dp-charges-regulations-2018 (named and not read), the primary source uk-dp-fee lacks. G76 (2026-12-22), in part: the data protection fee Regulations read (the fee 52, 78 or 3,763 pounds; dp-charges-regulations-2018 current, named on uk-dp-fee) and the EU Cyber Resilience Act read (its rules apply from 11 December 2027; eu-cyber-resilience-act-2024-2847, named on eu-cyber-resilience); the UK cryptoasset regime's expected start of 25 October 2027 is in the tokenisation and custody rows' notes, its page to be named (FU-3014). Not read: the medical devices regulator's guidance (a PDF file), and the simulated WST and subscription rows' sources. Every row stays unresolved. G78 (2026-12-23, the Owner's laptop sitting E): in part: the regulator's cryptoasset page (\"The new cryptoasset regime is expected to come into force on 25 October 2027.\") and the Cryptoassets Regulations 2026 (S.I. 2026/102, regulation 1(2) and (3)) are rows of docs/SOURCES.json, named on uk-money-tokenisation and uk-money-custody (FU-3014, closed); the cyber resilience row's earlier dates (Article 14 from 11 September 2026, Chapter IV from 11 June 2026) are in its note. Every row stays unresolved. G148 (2026-12-26), in part: read whole at their publishers and named on their rows: the medical devices regulator's page on software and AI as a medical device and its guidance on intended purpose (uk-care-intended-purpose), and the financial regulator's page on the commercial agent exclusion (uk-money-marketplace; cited, nothing copied). HOST REFUSED: legislation.gov.uk gave the first instrument files asked for and then answered every request with a bot challenge, which was not worked around, so no instrument is entered. Still without a primary source: uk-money-simulated-wst, uk-money-subscription, uk-money-swf; still short of theirs: the Medical Devices Regulations 2002, the Payment Services Regulations 2017, investment and incorporation. Every row stays unresolved.",
+      "status": "done",
+      "closed_by": "W3493",
+      "note": "G61 (2026-12-22): not read. This session's network does not reach the publisher; the read-only check is on the Owner's laptop list (plan G61.laptop_reads.md, entry A8), and the row stays open until that read is entered. G61 entered dp-charges-regulations-2018 (named and not read), the primary source uk-dp-fee lacks. G76 (2026-12-22), in part: the data protection fee Regulations read (the fee 52, 78 or 3,763 pounds; dp-charges-regulations-2018 current, named on uk-dp-fee) and the EU Cyber Resilience Act read (its rules apply from 11 December 2027; eu-cyber-resilience-act-2024-2847, named on eu-cyber-resilience); the UK cryptoasset regime's expected start of 25 October 2027 is in the tokenisation and custody rows' notes, its page to be named (FU-3014). Not read: the medical devices regulator's guidance (a PDF file), and the simulated WST and subscription rows' sources. Every row stays unresolved. G78 (2026-12-23, the Owner's laptop sitting E): in part: the regulator's cryptoasset page (\"The new cryptoasset regime is expected to come into force on 25 October 2027.\") and the Cryptoassets Regulations 2026 (S.I. 2026/102, regulation 1(2) and (3)) are rows of docs/SOURCES.json, named on uk-money-tokenisation and uk-money-custody (FU-3014, closed); the cyber resilience row's earlier dates (Article 14 from 11 September 2026, Chapter IV from 11 June 2026) are in its note. Every row stays unresolved. G148 (2026-12-26), in part: read whole at their publishers and named on their rows: the medical devices regulator's page on software and AI as a medical device and its guidance on intended purpose (uk-care-intended-purpose), and the financial regulator's page on the commercial agent exclusion (uk-money-marketplace; cited, nothing copied). HOST REFUSED: legislation.gov.uk gave the first instrument files asked for and then answered every request with a bot challenge, which was not worked around, so no instrument is entered. Still without a primary source: uk-money-simulated-wst, uk-money-subscription, uk-money-swf; still short of theirs: the Medical Devices Regulations 2002, the Payment Services Regulations 2017, investment and incorporation. Every row stays unresolved. G152 (2026-12-26): the Owner's laptop session read the rest whole; each of the nine rows names at least one dated primary source, uk-money-investment names three read for it, and every row stays unresolved. Incorporation's own provisions are FU-3440.",
       "slot_source": "P13.16's register: a row's primary source read and dated",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "each of the nine rows names a dated primary source read whole; every row stays unresolved; incorporation's own provisions are FU-3440 Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-2755",
@@ -50396,11 +50401,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P10.6",
-      "status": "open",
-      "closed_by": null,
-      "note": "G78 (2026-12-23, the Owner's laptop sitting E): the Owner's laptop session read Crossref's access and authentication, REST API, tips and full-text pages and Europe PMC's web service and copyright pages; their addresses, dates, rates, contact advice, keeping and text and data mining terms and the documented field names are entered on the two rows of docs/SOURCES.json (documented_fields). Every field each adapter declares (agentic_core/science/providers/crossref.py and europepmc.py, metadata_fields) is among the documented names (guard test_g78_). Still open: the report paraphrased the terms, so no words are quoted; permits stays empty on both, as the register's rules require (only the Owner admits a provider, FU-2297); nothing is sent. W3485 (2026-12-26): the Owner admitted Crossref and Europe PMC on 2026-12-25 (FU-2297 closed), and agentic_core/science/egress.py still refuses both, rightly: their terms rows record no words of their own (permits []). The refusal is left exactly as it is; nothing is inferred from the terms. This row stays open until each terms row is read.",
+      "status": "done",
+      "closed_by": "W3493",
+      "note": "G78 (2026-12-23, the Owner's laptop sitting E): the Owner's laptop session read Crossref's access and authentication, REST API, tips and full-text pages and Europe PMC's web service and copyright pages; their addresses, dates, rates, contact advice, keeping and text and data mining terms and the documented field names are entered on the two rows of docs/SOURCES.json (documented_fields). Every field each adapter declares (agentic_core/science/providers/crossref.py and europepmc.py, metadata_fields) is among the documented names (guard test_g78_). Still open: the report paraphrased the terms, so no words are quoted; permits stays empty on both, as the register's rules require (only the Owner admits a provider, FU-2297); nothing is sent. W3485 (2026-12-26): the Owner admitted Crossref and Europe PMC on 2026-12-25 (FU-2297 closed), and agentic_core/science/egress.py still refuses both, rightly: their terms rows record no words of their own (permits []). The refusal is left exactly as it is; nothing is inferred from the terms. This row stays open until each terms row is read. G152 (2026-12-26): the words are read and quoted; permits entered no wider than them (Crossref: query, use and keep the metadata; Europe PMC: query and show with credit, not keep: FU-3439); no abstract and no full text from either, an abstract dropped at the gate; the field names checked. The retrieval setting stays off, so nothing is sent.",
       "slot_source": "P10.6: FU-2298's rest, which G76 closed on the rates and licence read",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "the words quoted, the permits no wider, the field names checked, the Owner's decision of 25 Dec 2026; whether Europe PMC's metadata may be kept is FU-3439 Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3014",
@@ -53149,11 +53159,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P13.16",
-      "status": "open",
-      "closed_by": null,
-      "note": "G148 (2026-12-26): not read. HOST REFUSED: legislation.gov.uk answered with a bot challenge, which was not worked around, so no instrument's row is entered and the consumer row is unchanged. The instruments to read whole: the Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013; the Consumer Rights Act 2015, Part 1, chapters 3 and 4; the Digital Markets, Competition and Consumers Act 2024, Part 4, chapters 1 and 2. G146 (W3492, 2026-12-26): docs/SOURCES.json holds Part 2 of the Consumer Rights Act 2015 and Part I of the Unfair Contract Terms Act 1977, which no longer covers consumer contracts; the row names its question in the solicitor's pack, and gates every hold and the core whatever its sources. Not the Owner's act any more: the Owner's reading sitting of 26 Dec 2026 read the instruments whole, and naming them on the row is a round's.",
+      "status": "done",
+      "closed_by": "W3493",
+      "note": "G148 (2026-12-26): not read. HOST REFUSED: legislation.gov.uk answered with a bot challenge, which was not worked around, so no instrument's row is entered and the consumer row is unchanged. The instruments to read whole: the Consumer Contracts (Information, Cancellation and Additional Charges) Regulations 2013; the Consumer Rights Act 2015, Part 1, chapters 3 and 4; the Digital Markets, Competition and Consumers Act 2024, Part 4, chapters 1 and 2. G146 (W3492, 2026-12-26): docs/SOURCES.json holds Part 2 of the Consumer Rights Act 2015 and Part I of the Unfair Contract Terms Act 1977, which no longer covers consumer contracts; the row names its question in the solicitor's pack, and gates every hold and the core whatever its sources. Not the Owner's act any more: the Owner's reading sitting of 26 Dec 2026 read the instruments whole, and naming them on the row is a round's. G152 (W3493, 2026-12-26): the 2013 Regulations, the 2015 Act's digital content chapter and the subscription-contract law read whole and named on uk-consumer-terms; the solicitor's question list carries the row and the two new questions.",
       "slot_source": "P13.16 is the regulatory register's item, and holds the rows' primary sources (FU-2754's slot): P18.14 neither states nor asks this source (G146 review 2)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "each instrument is a dated row read whole and named on uk-consumer-terms; the solicitor's question list carries the row Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3138",
@@ -56372,9 +56387,14 @@
       "tier": 2,
       "found": "2026-12-26",
       "owner_gated": false,
-      "status": "open",
-      "closed_by": null,
-      "note": ""
+      "status": "done",
+      "closed_by": "W3493",
+      "note": "G152 (2026-12-26): both instruments, and the 2024 Act's chapter with Schedules 22 and 23, were read whole at the publisher by the Owner's laptop session (commit 7284083d). The date holds: \"come into force on 1st January 2027\".",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "both instruments read whole at the publisher; dated rows named on uk-money-subscription and uk-consumer-terms; the two questions on the solicitor's list, with no conclusion Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3432",
@@ -56493,6 +56513,82 @@
       "note": "",
       "slot_source": "the Owner reads it as a stated limit, or asks for the binding",
       "tier": 3
+    },
+    {
+      "id": "FU-3438",
+      "title": "OWNER: the Tanzil Project was asked on 2026-12-26 whether its Quran text may be used where a platform also charges; waiting for the answer",
+      "why": "Tanzil's licence page has no word on commercial use; its FAQ says the resources it offers \"are available for non-commercial purposes\", and the resources page the FAQ points to lists the Quran text among them. So the FAQ's words reach the text on their face, the licence page does not carry the limit, and which governs is not settled (docs/SOURCES.json, tanzil-text-licence, commercial_words, the three pages read whole on 2026-12-26). The row said commercial use was \"allowed\" from 2026-12-21, entered before the FAQ was read; G152 corrected it to \"not settled\". Until it is settled the text stays in the free Qur'an tools only, and nothing that carries it takes a price (agentic_core/economy/not_for_sale.py). ASKED on 2026-12-26 through the project's contact form, as the Owner's laptop session reports (no round or part of the platform sent it): whether the FAQ's non-commercial condition applies to the text or the Text License alone governs; whether free Qur'an pages may show the text beside paid services; whether a learner may keep an unchanged offline copy with the notice; and whether a paid service may quote verses, unchanged, credited and linked. The same doubt is on the solicitor's list. Commercial use stays \"not settled\", and the refusal of any paid use stands, until the answer. ACCEPT: a summary of the answer, dated, is recorded in the row (asked.answer) and the row's permits and licence_check follow it, no wider; a paid use is considered only if the answer allows it, and not before the Owner's ruling that faith content is not for sale is changed.",
+      "source": "G152 (merged round, 2026-12-26), the Owner's reading sitting of the same day (docs/SOURCES.json)",
+      "found": "2026-12-26",
+      "files": [
+        "docs/SOURCES.json",
+        "agentic_core/economy/not_for_sale.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "waits for an outside party's answer, which comes to the Owner",
+      "tier": 3
+    },
+    {
+      "id": "FU-3439",
+      "title": "OWNER/solicitor: may Europe PMC's bibliographic metadata be kept? Its own pages do not say",
+      "why": "The words on keeping metadata are EMBL-EBI's general terms of use, which do not name Europe PMC, say a resource's own terms prevail, and leave the original owners' rights in place (docs/SOURCES.json, europe-pmc-web-services-terms). G152 entered no permit to keep it: with the retrieval setting on, a Europe PMC record is shown to the person who asked, with credit, and written nowhere, so it does not enter the library, a review run or a watched topic's comparison (a retraction only Europe PMC states is said beside the record in the answer, and is not noticed by a scheduled run). The setting is off. ACCEPT: the solicitor's or the provider's answer, recorded by the Owner's dated record; if it allows keeping, a round adds \"metadata\" to the row's permits_keeping with the words quoted, and nothing wider.",
+      "source": "G152 (merged round, 2026-12-26), the Owner's reading sitting of the same day (docs/SOURCES.json)",
+      "found": "2026-12-26",
+      "files": [
+        "docs/SOURCES.json",
+        "agentic_core/science/providers/__init__.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "a question for the solicitor or the provider: the Owner sends it (the source row's questions_for_the_solicitor)",
+      "tier": 3
+    },
+    {
+      "id": "FU-3440",
+      "title": "OWNER: read the company-formation provisions of the Companies Act 2006 at the publisher before trigger 1 is reached",
+      "why": "uk-incorporation-trigger-1 cites only the Companies Act's business names chapter, read for trading as a sole trader; forming a company and its first filings are not read (the remainder of FU-2754's \"two cite pages read for something else\"; the other, investment, gained its sources at the reading sitting of 2026-12-26). The publisher answers this project's hosted sessions with a bot check, so the reading is the Owner's laptop session's. The row is unresolved and opens nothing. ACCEPT: the provisions on forming and registering a company read whole, entered as a dated row of docs/SOURCES.json and named on uk-incorporation-trigger-1.",
+      "source": "G152 (merged round, 2026-12-26), the Owner's reading sitting of the same day (docs/SOURCES.json)",
+      "found": "2026-12-26",
+      "files": [
+        "docs/REGULATORY_APPLICABILITY.json",
+        "docs/SOURCES.json"
+      ],
+      "severity": "low",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "a reading only the Owner's laptop session can make, before trigger 1",
+      "tier": 3
+    },
+    {
+      "id": "FU-3441",
+      "title": "The check that keeps the Qur'an's sourced text from a price does not reach four places: approved invoices, accepted contracts, faith items named in Arabic, and verses never fetched",
+      "why": "G152 review 1 refuses a price where the Tanzil text is carried (agentic_core/economy/not_for_sale.py), and lists what it does not reach: (1) an invoice already approved before the rule is not read again; (2) nor is a contract already accepted; (3) the register's terms for faith content are Latin letters only, so a faith item named in Arabic is not refused by its name; (4) a verse this platform never fetched, typed with no sign or credit of the source, is not known as one. The text's word on commercial use is not settled (FU-3438), so these are gaps in a precaution, not a known breach. ACCEPT: approved invoices and accepted contracts that carry the text are named to the person who holds them (none is changed or deleted by the platform); the faith terms are read in Arabic too; and the comparison reads the whole text where a tracked, permitted copy or its digests exist, or the limit is stated where the seller reads it; each with a guard and a blind.",
+      "source": "G152 review 1, landed by W3493",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/economy/not_for_sale.py",
+        "agentic_core/economy/invoices.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the truth pass still open: a stated limit of a refusal, found by a review",
+      "tier": 2
     }
   ],
   "routes": [

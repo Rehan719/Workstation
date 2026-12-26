@@ -14,10 +14,10 @@
   "scan_only_open_item": 18,
   "scan_only_no_open_clause": 43,
   "pages": 308,
-  "rendered_test_files": 428,
-  "testids_declared": 2900,
-  "testids_exercised": 2053,
-  "testids_not_exercised": 847,
+  "rendered_test_files": 429,
+  "testids_declared": 2902,
+  "testids_exercised": 2054,
+  "testids_not_exercised": 848,
   "testid_templates": 187,
   "testid_templates_exercised": 127
  },
@@ -7568,9 +7568,9 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 0,
-   "rendered_tests": 1,
-   "testids": 13,
-   "testids_exercised": 6
+   "rendered_tests": 2,
+   "testids": 15,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/components/science/ScienceDossier.tsx": {
    "tests": 0,
@@ -43846,6 +43846,13 @@
    "exercised": false,
    "queried_by": []
   },
+  "science-also-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceDiscover.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "science-appraisal-forms": {
    "pages": [
     "apps/workstation-superapp/src/components/science/ScienceReview.tsx"
@@ -44204,6 +44211,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "science-shown-not-kept": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceDiscover.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/science/ScienceDiscover.shown.test.tsx"
+   ]
   },
   "science-stages": {
    "pages": [

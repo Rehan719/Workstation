@@ -33,7 +33,15 @@ launch (decision E1), and the launch is adults only (decision E2) [file: docs/RE
   faith, it causes a significant imbalance to the consumer's detriment, and an unfair term does not bind the consumer
   [row: cra-2015-part-2]. The Unfair Contract Terms Act 1977's Part I, which bars excluding liability for death or
   personal injury from negligence, no longer covers consumer contracts since 1 October 2016, as the row reads it
-  [row: ucta-1977-part-1]; the Consumer Rights Act 2015's own rule on such terms is not read.
+  [row: ucta-1977-part-1]; the Consumer Rights Act 2015 has its own rule: a trader cannot exclude or restrict
+  liability for death or personal injury resulting from negligence [row: cra-2015-part-2].
+- Read whole on 26 December 2026 by the Owner's laptop session, as facts only: what a trader tells a consumer before a
+  distance contract, the 14-day right to cancel and the refund that follows [row: uksi-2013-3134-consumer-contracts];
+  the rights in digital content supplied for a price [row: cra-2015-part-1-chapter-3]; and the subscription-contract law
+  that comes into force on 1 January 2027 [row: uksi-2026-1365-dmcca-commencement-4]: the 2024 Act's chapter, with the
+  contracts it leaves out and the notices it asks for [row: dmcca-2024-part-4-chapter-2], and the regulations on
+  cancelling and refunds [row: uksi-2026-1275-subscription-contracts]. Nothing here says whether any of it applies to
+  this product.
 - No real money moves: real-money operation is held behind its own authorisation (H25)
   [file: docs/HOLDS_REGISTER.json]; the platform's currency is virtual and simulated, with no real value (row
   uk-money-simulated-wst) [file: docs/REGULATORY_APPLICABILITY.json]; a funding record never counts money as
@@ -55,15 +63,20 @@ launch (decision E1), and the launch is adults only (decision E2) [file: docs/RE
 5. The trader's identity as the terms state it: the Owner trades as a sole trader until the first trigger (row
    uk-incorporation-trigger-1) [file: docs/REGULATORY_APPLICABILITY.json]; how the terms name the trader is for
    the professional.
+6. The subscription-contract law, in the words its row holds [row: dmcca-2024-part-4-chapter-2]:
+
+> Which of the platform's paid plans, free or lower-rate trials and renewals, if any, would be subscription contracts under section 254, and does anything in Schedule 22, or a customer acting in the course of business, change that?
+
+7. And, in the words of the same row [row: dmcca-2024-part-4-chapter-2]:
+
+> For contracts made online from 1 January 2027, what key and full information, final-step wording, reminder and cooling-off notices, way of ending and refund calculation would be needed, and which rules govern contracts made before that date?
 
 ## Not stated in the records — for the professional to answer
 
 - The terms of use: the community boards' release waits for them to be published (H64)
   [file: docs/HOLDS_REGISTER.json]; their wording is for the professional to review once drafted.
-- The information regulations for distance contracts: no row of docs/SOURCES.json holds them.
 
 ## Source reads still needed
 
-What a trader tells a consumer before a contract, and cancellation, have no source read
-[file: docs/REGULATORY_APPLICABILITY.json]. The subscription row names no primary source and is on FU-2754's list for the
-Owner's laptop [file: docs/FOLLOWUPS.json].
+The government's guidance on the 2013 Regulations, the 2015 Act's chapters on goods and services, and any guidance on the
+subscription chapter are not read [file: docs/SOURCES.json].

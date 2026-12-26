@@ -575,11 +575,12 @@
    "page": "https://tanzil.net/docs/text_license",
    "read_on": "2026-12-21",
    "read_by": "the Owner's laptop session (read-only), on 2026-12-21, at the publisher's licence page; earlier: round W683, by the delivery assistant through a fetch that summarises the page; and the Owner's local session, 2026-11-28, word for word",
-   "says": "Creative Commons Attribution 3.0 with added conditions: verbatim copies only - changing the text is not allowed; credit the Tanzil Project and link to tanzil.net; keep the copyright notice in copies and derived files. Bundling in an application is allowed on those conditions. The page does not mention commercial use. READ AGAIN 2026-11-28 (the Owner's local session, word for word): the notice reads, line by line, 'Tanzil Quran Text', 'Copyright (C) 2007-2021 Tanzil Project', 'License: Creative Commons Attribution 3.0'; its TERMS OF USE: verbatim copies only ('CHANGING IT IS NOT ALLOWED'); the source (Tanzil Project) clearly indicated, with a link to tanzil.net; the notice included in all verbatim copies, and reproduced appropriately in files derived from or containing a substantial portion of the text. READ AGAIN 2026-12-21 (the Owner's laptop session, read-only): CC BY 3.0 with Tanzil's stricter terms, verbatim copies only; commercial use allowed; name the Tanzil Project, link to tanzil.net and keep its notice; bulk download offered (text, XML, SQL) with no limits stated; last text release v1.1, 12 Feb 2021. Verdict: PASS (verbatim only; attribution). Nothing is released or un-held by this reading: religious content still waits on the scholar's review (holds H09 and H16 stay held), and no content was fetched or copied.",
-   "not_read": "the Tanzil translations page's separate terms; the resources page the FAQ names",
+   "says": "Creative Commons Attribution 3.0 with added conditions: verbatim copies only - changing the text is not allowed; credit the Tanzil Project and link to tanzil.net; keep the copyright notice in copies and derived files. Bundling in an application is allowed on those conditions. The page does not mention commercial use. READ AGAIN 2026-11-28 (the Owner's local session, word for word): the notice reads, line by line, 'Tanzil Quran Text', 'Copyright (C) 2007-2021 Tanzil Project', 'License: Creative Commons Attribution 3.0'; its TERMS OF USE: verbatim copies only ('CHANGING IT IS NOT ALLOWED'); the source (Tanzil Project) clearly indicated, with a link to tanzil.net; the notice included in all verbatim copies, and reproduced appropriately in files derived from or containing a substantial portion of the text. READ AGAIN 2026-12-21 (the Owner's laptop session, read-only): CC BY 3.0 with Tanzil's stricter terms, verbatim copies only; commercial use allowed; name the Tanzil Project, link to tanzil.net and keep its notice; bulk download offered (text, XML, SQL) with no limits stated; last text release v1.1, 12 Feb 2021. Verdict: PASS (verbatim only; attribution). Nothing is released or un-held by this reading: religious content still waits on the scholar's review (holds H09 and H16 stay held), and no content was fetched or copied. CORRECTED 2026-12-26 (G152): 'commercial use allowed' in the reading of 2026-12-21 is not the page's own word; commercial use is not settled: the FAQ's words reach the text on their face, the licence page does not carry the limit, and which governs is not settled (licence_check, commercial_words).",
+   "not_read": "the Tanzil translations page's separate terms",
    "used_by": [
     "agentic_core/religious_domain/api.py",
-    "agentic_core/ai/quran_arabic_gate.py"
+    "agentic_core/ai/quran_arabic_gate.py",
+    "agentic_core/economy/not_for_sale.py"
    ],
    "hosts": [],
    "permits": [
@@ -595,7 +596,7 @@
     "read_on": "2026-12-21",
     "read_by": "the Owner's laptop session (read-only)",
     "licence": "Creative Commons Attribution 3.0, with Tanzil's stricter terms",
-    "commercial_use": "allowed",
+    "commercial_use": "not settled",
     "duties": [
      "name the Tanzil Project",
      "link to tanzil.net",
@@ -605,7 +606,8 @@
     "bulk_and_api": "bulk download offered (text, XML, SQL); no limits stated; last text release v1.1, 12 Feb 2021",
     "page_read": "https://tanzil.net/docs/Text_License",
     "page_dated": "text release v1.1, 12 Feb 2021",
-    "verdict": "PASS: verbatim only, with attribution; usable on those terms (permits)"
+    "verdict": "PASS for the free Qur'an tools: verbatim only, with attribution, on those terms (permits); commercial use not settled, so no paid use",
+    "commercial_use_basis": "corrected by G152 on 2026-12-26: this read \"allowed\" from 2026-12-21, entered from the licence page before Tanzil's FAQ was read. The licence page has no word on commercial use, for or against; the FAQ says the resources are available for non-commercial purposes, and the resources page it points to lists the Quran text among them (commercial_words): the FAQ's words reach the text on their face, the licence page does not carry the limit, and which governs is not settled. It stays not settled until the Tanzil Project or a professional answers (questions_for_the_solicitor, FU-3438)"
    },
    "commercial_words": {
     "on": "2026-12-26",
@@ -620,7 +622,32 @@
      "says": "Under 'For Developers', to 'I want to develop a Quranic website/application. Can I use your resources?':",
      "words": "Sure. We have provided all resources used in Tanzil in our resources page. They are available for non-commercial purposes."
     },
-    "said": "The two pages differ, and neither says which governs. The licence_check above says commercial use is \"allowed\" (read 2026-12-21, from the licence page); the FAQ was not read then. Whether the FAQ's sentence reaches the text is not settled here: it is a question for the Tanzil Project, or a professional, before any commercial use. No permit is changed by this entry."
+    "said": "The two pages differ, and neither says which governs. The licence_check above said commercial use is \"allowed\" (read 2026-12-21, from the licence page) until G152 corrected it on 2026-12-26 to \"not settled\"; the FAQ was not read then. With the resources page read (resources_page), the FAQ's words reach the text on their face, the licence page does not carry the limit, and which governs is not settled: it is for the Tanzil Project, or a professional, before any commercial use. No permit is changed by this entry.",
+    "resources_page": {
+     "page": "https://tanzil.net/docs/resources",
+     "read_on": "2026-12-26",
+     "read_by": "the Owner's laptop session (an AI session reading for the Owner), 2026-12-26, the page read whole; reported to round G152 the same day",
+     "says": "The page the FAQ points to. Under \"Tanzil Resources\" it lists Quran Text, Quran Translations and Quran Metadata, so the text is among the resources the FAQ's sentence speaks of."
+    }
+   },
+   "no_paid_use": "G152: until that is settled no paid plan, priced feature, entity's shop or paid export shows or bundles this text; agentic_core/economy/not_for_sale.py refuses a price or a sale to typed text found to carry it (it does not see fewer than five words with no sign or credit of the source, a verse this platform never fetched, words mixed with others, or text in a picture or a recording: a person keeps those out), and the Qur'an tools stay free (agentic_core/economy/price_catalogue.json, free_always)",
+   "questions_for_the_solicitor": [
+    "The Tanzil Project's licence page (Creative Commons Attribution 3.0 with added terms) lets its Quran text be used in any website or application if the source is credited and linked, and carries no limit on commercial use. Its FAQ says the resources it offers are available for non-commercial purposes, and the resources page the FAQ points to lists the Quran text among them. The FAQ's words reach the text on their face: which of the two governs?",
+    "If the FAQ's words govern, would a platform that shows the text only in free tools, while other parts of the platform are paid for, be a commercial use of it?"
+   ],
+   "questions_note": "The questions are for the solicitor. The Tanzil Project was asked too (asked); its answer is awaited. This register gives and suggests no answer.",
+   "asked": {
+    "on": "2026-12-26",
+    "of": "the Tanzil Project, through its contact form",
+    "reported_by": "the Owner's laptop session, as passed to round G152 on 2026-12-26; this round did not see the message itself",
+    "asked": [
+     "whether the FAQ's non-commercial condition applies to the text, or the Text License alone governs",
+     "whether free Qur'an pages may show the text beside paid services",
+     "whether a learner may keep an unchanged offline copy with the notice",
+     "whether a paid service may quote verses, unchanged, credited and linked"
+    ],
+    "answer": null,
+    "state": "waiting for the answer: no permit, and nothing in licence_check, changes until a summary of it is recorded here (FU-3438)"
    }
   },
   {
@@ -3216,14 +3243,20 @@
    "hosts": [
     "api.crossref.org"
    ],
-   "permits": [],
-   "permits_keeping": [],
-   "says": "Reported 2026-12-22: the public pool's rate limits are 5 requests a second for a single DOI and 1 a second for queries; the polite pool's are 10 and 3. Permits stays empty: the report did not carry the terms' own words on querying, keeping metadata, keeping abstracts or text and data mining, and a permit is written no wider than words read, so nothing is sent to the provider and no code names its host (W948).",
+   "permits": [
+    "query the REST API for metadata, within its stated rate and concurrency limits",
+    "use and keep the metadata, for any purpose, other than abstracts"
+   ],
+   "permits_keeping": [
+    "metadata"
+   ],
+   "says": "Reported 2026-12-22: the public pool's rate limits are 5 requests a second for a single DOI and 1 a second for queries; the polite pool's are 10 and 3. Permits stays empty: the report did not carry the terms' own words on querying, keeping metadata, keeping abstracts or text and data mining, and a permit is written no wider than words read, so nothing is sent to the provider and no code names its host (W948). CORRECTED 2026-12-26 (G152): permits is no longer empty: the words were read and quoted that day (words), and permits_basis says what was entered from them. The setting is off, so nothing is sent.",
    "used_by": [
     "agentic_core/science/egress.py",
+    "agentic_core/science/providers/__init__.py",
     "agentic_core/science/providers/crossref.py"
    ],
-   "not_read": "the terms of Crossref's paid service (Metadata Plus) and its privacy page. Its words on querying, keeping, text and data mining and a contact are quoted under words (2026-12-26); permits stays empty: only the Owner admits a provider (FU-2297, FU-3013)",
+   "not_read": "the terms of Crossref's paid service (Metadata Plus) and its privacy page. Its words on querying, keeping, text and data mining and a contact are quoted under words (2026-12-26); permits were entered from them by G152 (2026-12-26), after the Owner admitted the provider on 2026-12-25 (FU-2297, FU-3013)",
    "page_title": "Access and authentication - Crossref",
    "page_date": "last updated 2025-October-16",
    "pages": [
@@ -3387,8 +3420,9 @@
      "query the REST API for metadata, within its stated rate and concurrency limits",
      "use and keep the metadata, for any purpose, other than abstracts"
     ],
-    "permits_proposed_basis": "the words above and no wider: an abstract may be a publisher's or an author's copyright, so none is kept (permits_keeping stays empty). A proposal only: permits is unchanged, and entering it is the coordinating round's, with its guards"
-   }
+    "permits_proposed_basis": "the words above and no wider: an abstract may be a publisher's or an author's copyright, so none is kept (permits_keeping stays empty). A proposal only: permits is unchanged, and entering it is the coordinating round's, with its guards. ENTERED by G152 on 2026-12-26 as proposed (permits, permits_keeping, permits_basis)"
+   },
+   "permits_basis": "G152 (2026-12-26), on the Owner's admission of 2026-12-25 (FU-2297) and the words quoted under words, no wider: querying ('Anyone can access the REST API'), and using and keeping the metadata ('you may use it for any purpose'; 'make sure you save the responses locally'). NOT permitted: an abstract, shown or kept ('Some abstracts contained in the metadata may be subject to copyright by publishers or authors.'), so one in an answer is dropped at the gate (agentic_core/science/egress.py). The page describes its paid service as 'designed for those who wish to integrate Crossref metadata into production services'; it does not forbid the public one there. The scholarly-retrieval setting is off, so nothing is sent."
   },
   {
    "id": "europe-pmc-web-services-terms",
@@ -3406,14 +3440,18 @@
    "hosts": [
     "www.ebi.ac.uk"
    ],
-   "permits": [],
+   "permits": [
+    "query the RESTful web service for metadata, through its own interface and without crowding out other users",
+    "show a bibliographic result to the person who asked, with credit to Europe PMC, other than abstracts"
+   ],
    "permits_keeping": [],
-   "says": "Reported 2026-12-22: each article's own licence governs its reuse; automated downloading is permitted only through Europe PMC's own services; no rate limit is published. Permits stays empty: the terms' words on querying and keeping were not carried in the report, and a permit is written no wider than words read, so nothing is sent and no code names its host (W948).",
+   "says": "Reported 2026-12-22: each article's own licence governs its reuse; automated downloading is permitted only through Europe PMC's own services; no rate limit is published. Permits stays empty: the terms' words on querying and keeping were not carried in the report, and a permit is written no wider than words read, so nothing is sent and no code names its host (W948). CORRECTED 2026-12-26 (G152): permits is no longer empty: the words were read and quoted that day (words), and permits_basis says what was entered from them. The setting is off, so nothing is sent.",
    "used_by": [
     "agentic_core/science/egress.py",
+    "agentic_core/science/providers/__init__.py",
     "agentic_core/science/providers/europepmc.py"
    ],
-   "not_read": "EMBL's Internal Policy No 68 on data protection and the cookies page, which the Privacy Notice and the terms cite; the licence of any one article. The words on querying, keeping, text and data mining and a contact are quoted under words (2026-12-26); permits stays empty: only the Owner admits a provider (FU-2297, FU-3013)",
+   "not_read": "EMBL's Internal Policy No 68 on data protection and the cookies page, which the Privacy Notice and the terms cite; the licence of any one article. The words on querying, keeping, text and data mining and a contact are quoted under words (2026-12-26); permits were entered from them, in part, by G152 (2026-12-26), after the Owner admitted the provider on 2026-12-25 (FU-2297, FU-3013)",
    "page_title": "Europe PMC",
    "page_date": "no date shown",
    "pages": [
@@ -3600,8 +3638,13 @@
      "query the RESTful web service for metadata, through its own interface and without crowding out other users",
      "use and keep the bibliographic metadata, with credit to Europe PMC, other than abstracts"
     ],
-    "permits_proposed_basis": "the words above and no wider. Two things are for the Owner and the coordinating round to weigh first: using the API accepts the Privacy Notice, and the words on keeping metadata are EMBL-EBI's general terms, which leave the original owners' rights in place. No abstract is kept (permits_keeping stays empty). A proposal only: permits is unchanged"
-   }
+    "permits_proposed_basis": "the words above and no wider. Two things are for the Owner and the coordinating round to weigh first: using the API accepts the Privacy Notice, and the words on keeping metadata are EMBL-EBI's general terms, which leave the original owners' rights in place. No abstract is kept (permits_keeping stays empty). A proposal only: permits is unchanged. ENTERED IN PART by G152 on 2026-12-26: querying and showing with credit; keeping the metadata was not entered (permits_basis, FU-3439)"
+   },
+   "permits_basis": "G152 (2026-12-26), on the Owner's admission of 2026-12-25 (FU-2297) and the words quoted under words: querying ('The search module can be used to query search fields.') and showing a result with credit ('expects attribution'). Using the interface accepts the Privacy Notice, which records a visitor's IP address, access logs and usage. NOT permitted: KEEPING ITS METADATA. The words on that are EMBL-EBI's general terms, which do not name Europe PMC and leave the original owners' rights in place, so whether they reach this service is a question (questions_for_the_solicitor, FU-3439); a record it said any part of is shown and written nowhere (agentic_core/science/providers, keep). Not permitted either: an abstract, or a full text. The scholarly-retrieval setting is off, so nothing is sent.",
+   "questions_for_the_solicitor": [
+    "Europe PMC's own pages say nothing on keeping the bibliographic metadata its web service returns. EMBL-EBI, which runs it, says in its general terms of use that it places no additional restrictions on the use or redistribution of the data available through its resources other than those of the original data owners, and that a resource's own terms prevail; those terms do not name Europe PMC. May this platform keep that metadata, with credit, on the strength of them, and may it if it later charges for some services?"
+   ],
+   "questions_note": "The question is for the solicitor, or the provider's own answer. This register gives and suggests no answer."
   },
   {
    "id": "rob2-tool-terms",

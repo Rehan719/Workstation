@@ -71,17 +71,18 @@ DRAFT_PAGE = ("DRAFT \u2014 prepared by the platform's AI for a qualified profes
 #  G146 review 2 (FU-3264) - no rule about words can tell a name made of ordinary words from prose, so a draft does not
 #  rest on one: each is pinned by the SHA-256 of the text read whole and found to name no person or firm. Any other text
 #  is refused until a reader has read it whole again and pins it here.
+#  Four read whole again and pinned at the batch L landing (W3493, 2026-12-26), as G152 changed them: no person or firm named
 DRAFTS_READ = {
     "docs/compliance/DPIA_CORE_DRAFT.md":
-        "e71973a89bc8908427880b3e5c54e8b07141e5ea3ca8b938e8dedea7a4e4983d",
+        "bc9981f24c439f8eeb558b1efe2c502a1798ee8b628a63ede245342aa928dfb6",
     "docs/compliance/ONLINE_SAFETY_NOTES_DRAFT.md":
         "65a06d433dfa3383bd41f7d64246ae76321379349cfefede64a138608afd6161",
     "docs/compliance/PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md":
-        "8553d25b1650fbbbcd8f0c385ea47f311c624889337ee17f50199532fc6fe0d9",
+        "0fa807797e74dc004c17508a07fdb6217a730e821383df20208cacca43b65324",
     "docs/compliance/CONSUMER_INFORMATION_QUESTIONS_DRAFT.md":
-        "aebc9a83fc636a6edc8172e6bb221ad9c571c727d944e7d49d2dff11339483b5",
+        "a4d32aaeaf353a4681c987165f6976aeb1386bd1f86dde847caaac73a1233c02",
     "docs/compliance/CARE_INTENDED_PURPOSE_DRAFT.md":
-        "b707f61bcfebd93b3a78190aa0f4d28a3419b4c7641aac4a0ac8d4c467524866",
+        "f6081c78f3f71cb5febf09bc66048da44983ecf3ce83ab6037054f285e4c2a3d",
     "docs/compliance/LAW_BOUNDARY_DRAFT.md":
         "b5bd18740e210712dc622e382d7d670b9933538afb9966b2d8734ff13a4db8fb",
 }
@@ -304,6 +305,33 @@ def ip_questions(ip: dict) -> List[dict]:
     return out
 
 
+def source_questions(t: Dict[str, Any]) -> List[dict]:
+    """G152 (FU-3431): the questions a source row itself holds for the solicitor (questions_for_the_solicitor of
+    docs/SOURCES.json), word for word, each with the row it stands on. No answer is given or suggested."""
+    out = []
+    for s in t["sources"].get("rows") or []:
+        if not (isinstance(s, dict) and s.get("read_on") and s.get("questions_for_the_solicitor")):
+            continue
+        rows = [r["id"] for r in t["register"]["rows"] if s["id"] in (r.get("sources") or [])]
+        for n, words in enumerate(s["questions_for_the_solicitor"], 1):
+            out.append({"id": f"Q-SRC-{s['id']}-{n}", "kind": "source read", "role": "a solicitor",
+                        "register": f"{INPUTS['sources']}#{s['id']}", "question_as_written": words,
+                        "asks": "The question quoted here, as the row of the register of sources words it.",
+                        "established": [{"class": "E0", "pointer": f"{INPUTS['sources']}#{s['id']}",
+                                         "says": f"a source read in-house, last on {_last_read(s)}"}],
+                        "not_asked": "what the source says: its row of the register of sources states it",
+                        "unblocks": {"rows": rows, "holds": []}, "when": WHEN["a solicitor"], "state": "prepared"})
+    return out
+
+
+def _last_read(s: dict) -> str:
+    """The latest date the row says it was read on (its own, or a whole or further read kept beside it)."""
+    dates = [str(s.get("read_on"))] + [str((s.get(k) or {}).get("on")) for k in ("read_again", "read_whole", "words",
+                                                                                  "commercial_words")
+                                       if isinstance(s.get(k), dict) and (s.get(k) or {}).get("on")]
+    return max(dates)
+
+
 def restates(q: dict) -> List[str]:
     """P18.16 ACCEPT 2: each fact IVVA holds at E2 or above that the question's own asking restates (its words in the
     question). A professional is never asked what IVVA has already established at E2 or above."""
@@ -340,7 +368,7 @@ def questions(t: Dict[str, Any]) -> Tuple[List[dict], List[dict]]:
             if w["who"] in ROLES and w["who"] not in seen:
                 seen.add(w["who"])
                 out.append(hold_question(p, w["who"], w["kind"]))
-    out += ip_questions(t["ip"])
+    out += ip_questions(t["ip"]) + source_questions(t)
     for q in out:
         q["flags"] = restates(q)
     return out, in_house
@@ -396,7 +424,7 @@ def packs(qs: List[dict], t: Dict[str, Any]) -> List[dict]:
             "id": f"pack-{SLUG[role]}", "role": role, "heading": HEADING, "when": WHEN[role],
             "before_launch": role in BEFORE_LAUNCH, "state": "prepared",
             "scope": (f"{len(mine)} question(s): {len(rows)} regulatory row(s) and {len(holds)} hold(s) their answers "
-                      "unblock" + ("; and G128's IP and licence questions" if role == "a solicitor" else "")),
+                      "unblock" + ("; G128's IP and licence questions; and those the sources' own rows hold" if role == "a solicitor" else "")),
             "questions": [q["id"] for q in mine],
             "measure": {"questions": len(mine), "rows_unblocked": len(rows), "holds_unblocked": len(holds),
                         "per_question": [{"question": q["id"], "rows": len(q["unblocks"]["rows"]),
@@ -576,7 +604,7 @@ def pack_md(p: dict, by_id: Dict[str, dict]) -> str:
                          ("obligation", "The obligation class (the register's words)"),
                          ("what", "What it is (the register's words)"),
                          ("clause", "The part of the release condition (the register's words)"),
-                         ("question_as_written", "The question as G128's inventory words it")):
+                         ("question_as_written", "The question as its register words it")):
             if q.get(k):
                 out += [f"{label}:", "", q_(q[k]), ""]
         unb = q["unblocks"]
@@ -606,7 +634,7 @@ def summary_md(doc: dict) -> str:
     m = doc["measure"]
     out = ["# Outside-review requests: IVVA's preparation for the Owner", "", SAID, "",
            f"{m['questions']} question(s) over {m['rows_asked']} regulatory row(s), the holds whose release names a "
-           f"professional and G128's IP and licence questions; {m['kept_in_house']} row(s) kept in-house; "
+           f"professional, G128's IP and licence questions and those the sources' own rows hold; {m['kept_in_house']} row(s) kept in-house; "
            f"{m['flagged']} flagged. Rendered by scripts/dossier.py; do not edit by hand.", "",
            "| Order | Pack | Professional kind | When | Questions | Rows unblocked | Holds unblocked |",
            "|---|---|---|---|---|---|---|"]

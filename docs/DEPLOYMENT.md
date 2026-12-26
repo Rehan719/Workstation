@@ -1039,9 +1039,14 @@ with the metadata key scholarly-retrieval (read as ai-allow-external is: true or
 else stops the startup script), set as the other keys are and the startup script run again as in step 8:
 `gcloud compute instances add-metadata workstation --zone=us-central1-a --metadata=scholarly-retrieval=true`.
 
-Turning it on sends nothing by itself and opens nothing to the public. A provider is reached only once
+Turning it on opens nothing to the public. A provider is reached only once
 docs/PERMITTED_USE.json holds the Owner's dated decision for it and its terms row in docs/SOURCES.json is read and
-current; as shipped neither provider has either, so nothing is sent. Only the administrator and the Owner's review
+current. SINCE 26 DECEMBER 2026 BOTH PROVIDERS HAVE BOTH (Crossref and Europe PMC), so only this setting and the hazard
+screen (which holds every search until a qualified reviewer's pattern file is installed and pinned:
+agentic_core/science/hazard.py) keep a search on this machine: with the setting on and the screen configured, a review
+account's search is sent to them. Using Europe PMC's service accepts its
+Privacy Notice, which says it records the asking machine's internet address and usage. No abstract from either is shown or
+kept, and Europe PMC's records are shown with credit and not kept (docs/SOURCES.json; FU-3439). Only the administrator and the Owner's review
 accounts reach it (the hold "scholarly retrieval and the Science Discover and Verify tabs"). It never turns the
 external model on, nor the external model it. The first providers need no key; a provider that needs one has its
 key read from Secret Manager at boot, as the external model's is, never from the tree. GET

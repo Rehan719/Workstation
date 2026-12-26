@@ -669,6 +669,14 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     fixed releases; five advisories stay in four packages: ecdsa, python-jose and one of pillow's have no fixed release,
     and setuptools' fix is held back by torch (outside the image). Fix or accept each by your dated record, then sign off
     the release list's item for them. Default if you say nothing: the five stay open and the item gates every hold.
+  - FU-3438, FU-3439, FU-3440 (G152, your reading sitting of 26 Dec 2026): the Tanzil Project was asked on 26 December,
+    as the laptop session reports, whether its Quran text may be used where a platform also charges; send its answer when it
+    comes (until then the text stays in the free tools, and a price is refused to typed text found to carry it; the check
+    does not see fewer than five words with no sign or credit of the source, a verse this platform never fetched, words
+    mixed with others, or text in a picture or a recording, so those are for a person to keep out). May Europe PMC's metadata be
+    kept: for the solicitor or the provider (until then it is shown with credit and not kept). And the Companies Act 2006's
+    provisions on forming a company, to be read in your own session before trigger 1. Default if you
+    say nothing: all three stay as they are said here.
   - FU-3115 (G133, 24 Dec 2026): 31 archived files flagged as personal or confidential, by path only, in
     docs/ARCHIVE_CLASSIFICATION.md; say of each whether it stays or goes to your private store
     (`scripts/move_to_private_store.py`). Default if you say nothing: each stays where it is.

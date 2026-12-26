@@ -183797,7 +183797,12 @@ def _sc03_gate(monkeypatch, tmp_path, decided=("retrieval_crossref", "retrieval_
         if s["id"] in named.values():
             s.update(status="current", page="https://made-up.example/terms", read_on=read_on or datetime.date.today()
                      .isoformat(), read_by="a made-up reader, in a test", permits=["a made-up permission, in a test"])
-            s["permits_keeping"] = list((keeps or {}).get(next(k for k, v in named.items() if v == s["id"]), []))
+            #  CHANGED ON PURPOSE (Owner's reading sitting, 2026-12-26): G152 reads permits by their words. These made-up
+            #  rows permit an abstract, a full text and the metadata's keeping, so the machinery behind each is still
+            #  driven; what the tree's own rows permit (none of the three for Europe PMC) is test_g152_'s
+            s["permits"] += [egress.PERMIT_ABSTRACT, egress.PERMIT_FULL_TEXT]
+            s["permits_keeping"] = [egress.KEEP_METADATA] + list(
+                (keeps or {}).get(next(k for k, v in named.items() if v == s["id"]), []))
     opsd = json.loads((root / "docs/SCHOLARLY_PROVIDERS.json").read_text(encoding="utf-8"))
     for r in opsd["rows"]:
         r.update((ops or {}).get(r["id"], {}))
@@ -183913,7 +183918,14 @@ def test_w2304_scholarly_requests_leave_only_through_one_gate_admitted_per_provi
     a = egress.request("retrieval_crossref", "works_search", q, **pc)
     assert (a["ok"], a["said"]) == (False, egress.NO_DECISION) and seen == [], a
     _sc03_gate(monkeypatch, tmp_path)
-    monkeypatch.setattr(egress, "SOURCES", root / "docs/SOURCES.json")        # decided, the terms row not read
+    #  CHANGED ON PURPOSE (Owner's reading sitting, 2026-12-26): the tree's row now permits querying, so a copy whose
+    #  permits are empty stands for a row not read
+    _none = json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))
+    for _r in _none["rows"]:
+        if _r["id"] == "crossref-rest-api-terms":
+            _r["permits"] = []
+    (tmp_path / "sc03_no_permits.json").write_text(json.dumps(_none), encoding="utf-8")
+    monkeypatch.setattr(egress, "SOURCES", tmp_path / "sc03_no_permits.json")
     assert egress.admitted("retrieval_crossref") == (False, egress.TERMS_NOT_CURRENT)
     _sc03_gate(monkeypatch, tmp_path, read_on="2026-01-02")                    # read, too long ago
     assert egress.admitted("retrieval_crossref") == (False, egress.TERMS_NOT_CURRENT)
@@ -184033,7 +184045,9 @@ def test_w2304_scholarly_requests_leave_only_through_one_gate_admitted_per_provi
     #  G76 CHANGED ON PURPOSE: both terms rows were read for their rates and licence by the Owner's laptop session
     #  (reported 2026-12-22) and are current; their permits stay empty (the terms' words on use were not carried)
     for rid in ("crossref-rest-api-terms", "europe-pmc-web-services-terms"):
-        assert named[rid]["status"] == "current" and named[rid]["permits"] == [] and named[rid]["hosts"], rid
+        #  CHANGED ON PURPOSE (Owner's reading sitting, 2026-12-26): permits entered from the quoted words (test_g152_)
+        assert named[rid]["status"] == "current" and named[rid]["permits"] and named[rid]["hosts"], rid
+        named[rid]["permits"] = []                              # what follows plants a row that permits nothing
     plant = tmp_path / "sc03_plant"
     (plant / "agentic_core").mkdir(parents=True)
     (plant / "apps/workstation-superapp/src").mkdir(parents=True)
@@ -184538,7 +184552,11 @@ def test_w2305_two_providers_fill_typed_records_with_notices_from_a_frozen_reduc
         assert uses[pid]["admission"] is True and uses[pid]["admission_decision"] == {"by": "the Owner", "on": "2026-12-25"}
         s = srcs[uses[pid]["terms"][0]["sources_row"]]
         #  G76 CHANGED ON PURPOSE: the terms rows are read for their rates and licence (2026-12-22), and permit nothing
-        assert s["status"] in ("named_not_read", "current") and s["permits"] == [] and s["permits_keeping"] == []
+        #  CHANGED ON PURPOSE (Owner's reading sitting, 2026-12-26): permits entered no wider than the quoted words; no
+        #  abstract and no full text may be kept or shown, and only Crossref's metadata may be kept
+        assert s["status"] == "current" and s["permits"] and s["permits_keeping"] == (
+            ["metadata"] if pid == "retrieval_crossref" else [])
+        assert egress.PERMIT_ABSTRACT not in s["permits"] and egress.PERMIT_FULL_TEXT not in s["permits"]
     assert tried3 == [], ("a socket was asked to connect", tried3)
 
 

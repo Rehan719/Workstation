@@ -436,11 +436,39 @@ def _entity_price(listing: "Listing") -> dict:
                            "declared_cost": cost, "computed_at": p.get("computed_at")}}
 
 
+def _other_texts(x) -> list:
+    """Review 1 of G152 - a listing's other words a page shows: read for the sourced text too, so it is not sold as an
+    author, a category, a tier or a price's basis."""
+    return [str(getattr(x, k, "") or "") for k in ("author", "category", "tier", "price_basis")]
+
+
+def _refuse_priced_text(price, *texts, other=()) -> None:
+    """G152 - a listing with a price that names the faith content (P5.5) or carries the Qur'an's sourced text is refused
+    (409): not made, not changed, not bought. An unpriced listing is not touched by this."""
+    from agentic_core.economy.not_for_sale import sale_refusal, source_text_refusal
+    try:
+        priced = float(price or 0) > 0
+    except (TypeError, ValueError):
+        priced = True
+    why = (sale_refusal(*texts) or source_text_refusal(*texts, *other)) if priced else None
+    if why:
+        raise HTTPException(status_code=409, detail=f"Refused: {why}.")
+
+
 def _shown(listing: "Listing") -> dict:
-    """A listing as every read answers it: an entity's listing with its price read now (W1787); others as stored."""
+    """A listing as every read answers it: an entity's listing with its price read now (W1787); others as stored, but one
+    priced before G152 that names the faith content or carries the Qur'an's text, which reads as not priced (so the
+    feed and the checkout, which read this, offer none)."""
     out = listing.model_dump()
     if _from_entity(listing):
         out.update(_entity_price(listing))
+    elif listing.price_wst and listing.price_wst > 0:
+        from agentic_core.economy.not_for_sale import sale_refusal, source_text_refusal
+        texts = (listing.name, listing.description, " ".join(listing.tags or []))
+        why = sale_refusal(*texts) or source_text_refusal(*texts, *_other_texts(listing))
+        if why:
+            out.update(priced=False, price_wst=0.0, price_basis=f"NOT PRICED - {why}. This is the absence of a price, "
+                                                                "not a price of zero")
     return out
 
 
@@ -609,6 +637,8 @@ async def create_listing(req: CreateListingRequest,
                 "objectives": _gate["objectives"], "missing_kpi": _gate["missing"],
                 "where": f"set a KPI on each objective at /api/v1/business-plan/{req.vsb_id}",
             })
+    _refuse_priced_text(req.price_wst, req.name, req.description, " ".join(req.tags or []),       # G152
+                        other=_other_texts(req))
     _screen = _screen_listing(req.name, req.description, req.tags)
     lid = uuid.uuid4().hex[:12]
     listing = Listing(
@@ -830,6 +860,9 @@ async def update_listing(listing_id: str, patch: dict,
         listing = type(listing)(**{**listing.model_dump(), **_oi2707.keys_of(listing), **allowed})   # W2707: kept
     except Exception as e:
         raise HTTPException(status_code=422, detail=f"Invalid patch: {str(e)[:300]}")
+    if not _from_entity(listing):
+        _refuse_priced_text(listing.price_wst, listing.name, listing.description, " ".join(listing.tags or []),   # G152
+                            other=_other_texts(listing))
     # §11 (W322) — a public-text edit RE-SCREENS; a clean re-screen is the ONLY way off hold,
     # and a failing edit puts an active listing on hold (status/compliance are never patchable).
     if any(k in patch for k in ("name", "description", "tags")) or listing.status == "held":
@@ -982,6 +1015,9 @@ async def purchase(listing_id: str, req: PurchaseRequest, user: dict | None, *,
                                     detail=f"Not bought: {_p1787['price_says']}; it cannot be bought.")
             total_cost = round(_p1787["price_wst"] * req.quantity, 2)
             _sale1787 = _p1787
+        else:                                            # G152: a listing priced before the rule is not bought either
+            _refuse_priced_text(listing.price_wst, listing.name, listing.description, " ".join(listing.tags or []),
+                                other=_other_texts(listing))
         if expect_total_wst is not None and round(total_cost, 2) != expect_total_wst:      # W3325 (the facade only)
             raise HTTPException(status_code=409, detail=EXPECT_DIFFERS.format(now=round(total_cost, 2),
                                                                               approved=expect_total_wst))

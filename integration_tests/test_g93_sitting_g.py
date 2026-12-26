@@ -307,7 +307,9 @@ def test_g93_admission_a_scholarly_source_is_admitted_by_the_same_rules(provider
     assert egress.admitted(provider) == (False, egress.OFF)
     monkeypatch.setenv("SCHOLARLY_RETRIEVAL", "true")
     ok, why = egress.admitted(provider)
-    assert ok is False and why not in (egress.OFF, egress.NO_ROW, egress.NO_DECISION), why    # its terms permit nothing
+    #  CHANGED ON PURPOSE (Owner's reading sitting, 2026-12-26): its terms row now permits querying (G152), so with the
+    #  setting on it is admitted while that row is current; the setting itself stays off (above)
+    assert ok or why == egress.TERMS_NOT_CURRENT, why
     assert adm.main(["withdraw", provider]) == 0
     assert not egress.decided(use_register.registers()["uses"]["rows"][provider])
 

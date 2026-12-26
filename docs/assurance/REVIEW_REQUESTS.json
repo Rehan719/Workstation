@@ -10,13 +10,13 @@
  ],
  "states_said": "prepared is IVVA's; sent, answered and recorded are the Owner's acts only, by the Owner's own command; the platform sends nothing, and before the product is complete nothing leaves",
  "measure": {
-  "questions": 83,
+  "questions": 88,
   "kept_in_house": 1,
   "rows_asked": 17,
   "per_professional": [
    {
     "role": "a solicitor",
-    "questions": 37,
+    "questions": 42,
     "rows_unblocked": 14,
     "holds_unblocked": 69
    },
@@ -409,6 +409,11 @@
      "says": "a primary source read in-house on 2026-12-26"
     },
     {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2002-618-medical-devices-reg2",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
      "class": "E1",
      "pointer": "docs/TOUCH_CENSUS.json#uk-care-intended-purpose",
      "says": "it touches 1 hold(s), by the holds' census facts (care) (scripts/touch_census.py, checked)"
@@ -497,6 +502,26 @@
      "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
     },
     {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2011-99-electronic-money",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2017-752-payment-services",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#rao-2001-part-iii-specified-investments",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#fca-handbook-perg-15-payment-services",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
      "class": "E1",
      "pointer": "docs/TOUCH_CENSUS.json#uk-money-simulated-wst",
      "says": "it touches 5 hold(s), by the holds' census facts (money:virtual-wst) (scripts/touch_census.py, checked)"
@@ -538,6 +563,31 @@
      "class": "E0",
      "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-money-subscription",
      "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2026-1365-dmcca-commencement-4",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#dmcca-2024-part-4-chapter-2",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2026-1275-subscription-contracts",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2017-752-payment-services",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#fca-handbook-perg-15-payment-services",
+     "says": "a primary source read in-house on 2026-12-26"
     },
     {
      "class": "E1",
@@ -583,6 +633,16 @@
     {
      "class": "E0",
      "pointer": "docs/SOURCES.json#fca-commercial-agent-exclusion",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2017-752-payment-services",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#fca-handbook-perg-15-payment-services",
      "says": "a primary source read in-house on 2026-12-26"
     },
     {
@@ -636,6 +696,21 @@
      "says": "a primary source read in-house on 2026-12-23"
     },
     {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2011-99-electronic-money",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2017-752-payment-services",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#fca-handbook-perg-15-payment-services",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
      "class": "E1",
      "pointer": "docs/TOUCH_CENSUS.json#uk-money-custody",
      "says": "it touches 2 hold(s), by the holds' census facts (money:held-for-another, money:real) (scripts/touch_census.py, checked)"
@@ -679,6 +754,21 @@
      "class": "E0",
      "pointer": "docs/SOURCES.json#fca-handbook-perg-2-credit-broking",
      "says": "a primary source read in-house on 2026-11-20"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#fsma-2000-s21-s235",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#rao-2001-part-iii-specified-investments",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2001-1062-collective-investment",
+     "says": "a primary source read in-house on 2026-12-26"
     },
     {
      "class": "E1",
@@ -731,6 +821,16 @@
      "says": "a primary source read in-house on 2026-12-23"
     },
     {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2011-99-electronic-money",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#rao-2001-part-iii-specified-investments",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
      "class": "E1",
      "pointer": "docs/TOUCH_CENSUS.json#uk-money-tokenisation",
      "says": "it touches 1 hold(s), by the holds' census facts (money:real) (scripts/touch_census.py, checked)"
@@ -768,6 +868,16 @@
      "class": "E0",
      "pointer": "docs/REGULATORY_APPLICABILITY.json#uk-money-swf",
      "says": "the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#fsma-2000-s21-s235",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2001-1062-collective-investment",
+     "says": "a primary source read in-house on 2026-12-26"
     },
     {
      "class": "E1",
@@ -933,6 +1043,31 @@
      "class": "E0",
      "pointer": "docs/SOURCES.json#cra-2015-part-2",
      "says": "a primary source read in-house on 2026-11-20"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2026-1365-dmcca-commencement-4",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#dmcca-2024-part-4-chapter-2",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2026-1275-subscription-contracts",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#uksi-2013-3134-consumer-contracts",
+     "says": "a primary source read in-house on 2026-12-26"
+    },
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#cra-2015-part-1-chapter-3",
+     "says": "a primary source read in-house on 2026-12-26"
     },
     {
      "class": "E1",
@@ -3141,6 +3276,127 @@
    "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
    "state": "prepared",
    "flags": []
+  },
+  {
+   "id": "Q-SRC-tanzil-text-licence-1",
+   "kind": "source read",
+   "role": "a solicitor",
+   "register": "docs/SOURCES.json#tanzil-text-licence",
+   "question_as_written": "The Tanzil Project's licence page (Creative Commons Attribution 3.0 with added terms) lets its Quran text be used in any website or application if the source is credited and linked, and carries no limit on commercial use. Its FAQ says the resources it offers are available for non-commercial purposes, and the resources page the FAQ points to lists the Quran text among them. The FAQ's words reach the text on their face: which of the two governs?",
+   "asks": "The question quoted here, as the row of the register of sources words it.",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#tanzil-text-licence",
+     "says": "a source read in-house, last on 2026-12-26"
+    }
+   ],
+   "not_asked": "what the source says: its row of the register of sources states it",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-SRC-tanzil-text-licence-2",
+   "kind": "source read",
+   "role": "a solicitor",
+   "register": "docs/SOURCES.json#tanzil-text-licence",
+   "question_as_written": "If the FAQ's words govern, would a platform that shows the text only in free tools, while other parts of the platform are paid for, be a commercial use of it?",
+   "asks": "The question quoted here, as the row of the register of sources words it.",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#tanzil-text-licence",
+     "says": "a source read in-house, last on 2026-12-26"
+    }
+   ],
+   "not_asked": "what the source says: its row of the register of sources states it",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-SRC-europe-pmc-web-services-terms-1",
+   "kind": "source read",
+   "role": "a solicitor",
+   "register": "docs/SOURCES.json#europe-pmc-web-services-terms",
+   "question_as_written": "Europe PMC's own pages say nothing on keeping the bibliographic metadata its web service returns. EMBL-EBI, which runs it, says in its general terms of use that it places no additional restrictions on the use or redistribution of the data available through its resources other than those of the original data owners, and that a resource's own terms prevail; those terms do not name Europe PMC. May this platform keep that metadata, with credit, on the strength of them, and may it if it later charges for some services?",
+   "asks": "The question quoted here, as the row of the register of sources words it.",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#europe-pmc-web-services-terms",
+     "says": "a source read in-house, last on 2026-12-26"
+    }
+   ],
+   "not_asked": "what the source says: its row of the register of sources states it",
+   "unblocks": {
+    "rows": [],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-SRC-dmcca-2024-part-4-chapter-2-1",
+   "kind": "source read",
+   "role": "a solicitor",
+   "register": "docs/SOURCES.json#dmcca-2024-part-4-chapter-2",
+   "question_as_written": "Which of the platform's paid plans, free or lower-rate trials and renewals, if any, would be subscription contracts under section 254, and does anything in Schedule 22, or a customer acting in the course of business, change that?",
+   "asks": "The question quoted here, as the row of the register of sources words it.",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#dmcca-2024-part-4-chapter-2",
+     "says": "a source read in-house, last on 2026-12-26"
+    }
+   ],
+   "not_asked": "what the source says: its row of the register of sources states it",
+   "unblocks": {
+    "rows": [
+     "uk-money-subscription",
+     "uk-consumer-terms"
+    ],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
+  },
+  {
+   "id": "Q-SRC-dmcca-2024-part-4-chapter-2-2",
+   "kind": "source read",
+   "role": "a solicitor",
+   "register": "docs/SOURCES.json#dmcca-2024-part-4-chapter-2",
+   "question_as_written": "For contracts made online from 1 January 2027, what key and full information, final-step wording, reminder and cooling-off notices, way of ending and refund calculation would be needed, and which rules govern contracts made before that date?",
+   "asks": "The question quoted here, as the row of the register of sources words it.",
+   "established": [
+    {
+     "class": "E0",
+     "pointer": "docs/SOURCES.json#dmcca-2024-part-4-chapter-2",
+     "says": "a source read in-house, last on 2026-12-26"
+    }
+   ],
+   "not_asked": "what the source says: its row of the register of sources states it",
+   "unblocks": {
+    "rows": [
+     "uk-money-subscription",
+     "uk-consumer-terms"
+    ],
+    "holds": []
+   },
+   "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
+   "state": "prepared",
+   "flags": []
   }
  ],
  "packs": [
@@ -3151,8 +3407,10 @@
    "when": "before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)",
    "before_launch": true,
    "state": "prepared",
-   "scope": "37 question(s): 14 regulatory row(s) and 69 hold(s) their answers unblock; and G128's IP and licence questions",
+   "scope": "42 question(s): 14 regulatory row(s) and 69 hold(s) their answers unblock; G128's IP and licence questions; and those the sources' own rows hold",
    "questions": [
+    "Q-SRC-dmcca-2024-part-4-chapter-2-1",
+    "Q-SRC-dmcca-2024-part-4-chapter-2-2",
     "Q-uk-childrens-code",
     "Q-uk-consumer-terms",
     "Q-uk-dp-complaints",
@@ -3189,13 +3447,26 @@
     "Q-IP-S6",
     "Q-IP-S7",
     "Q-IP-S8",
-    "Q-IP-S9"
+    "Q-IP-S9",
+    "Q-SRC-europe-pmc-web-services-terms-1",
+    "Q-SRC-tanzil-text-licence-1",
+    "Q-SRC-tanzil-text-licence-2"
    ],
    "measure": {
-    "questions": 37,
+    "questions": 42,
     "rows_unblocked": 14,
     "holds_unblocked": 69,
     "per_question": [
+     {
+      "question": "Q-SRC-dmcca-2024-part-4-chapter-2-1",
+      "rows": 2,
+      "holds": 0
+     },
+     {
+      "question": "Q-SRC-dmcca-2024-part-4-chapter-2-2",
+      "rows": 2,
+      "holds": 0
+     },
      {
       "question": "Q-uk-childrens-code",
       "rows": 1,
@@ -3380,6 +3651,21 @@
       "question": "Q-IP-S9",
       "rows": 0,
       "holds": 0
+     },
+     {
+      "question": "Q-SRC-europe-pmc-web-services-terms-1",
+      "rows": 0,
+      "holds": 0
+     },
+     {
+      "question": "Q-SRC-tanzil-text-licence-1",
+      "rows": 0,
+      "holds": 0
+     },
+     {
+      "question": "Q-SRC-tanzil-text-licence-2",
+      "rows": 0,
+      "holds": 0
      }
     ]
    },
@@ -3475,6 +3761,14 @@
     "H67"
    ],
    "deficiencies": [
+    {
+     "question": "Q-SRC-dmcca-2024-part-4-chapter-2-1",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-SRC-dmcca-2024-part-4-chapter-2-2",
+     "missing": "a professional's answer"
+    },
     {
      "question": "Q-uk-childrens-code",
      "missing": "a professional's answer"
@@ -3622,6 +3916,18 @@
     {
      "question": "Q-IP-S9",
      "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-SRC-europe-pmc-web-services-terms-1",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-SRC-tanzil-text-licence-1",
+     "missing": "a professional's answer"
+    },
+    {
+     "question": "Q-SRC-tanzil-text-licence-2",
+     "missing": "a professional's answer"
     }
    ],
    "drafts": [
@@ -3657,7 +3963,7 @@
    "fee": "to be quoted",
    "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
    "order": 1,
-   "digest": "53111f287374a9d72923b7836c10bd5cca5c70f6bdc8949d7b3989f14c5d4050"
+   "digest": "72db750c331330d0cb96c78951f404d22b0e0a8b259f99c3a137fbc31f7854ff"
   },
   {
    "id": "pack-scholar",
@@ -4170,7 +4476,7 @@
    "fee": "to be quoted",
    "leaves": "nothing: the Owner sends outside the platform, once, after Phase 18 is built",
    "order": 5,
-   "digest": "e64c9f51ba9dcc79c271cc973d3bb4ba5723777bf1f0406c14007101dd57296a"
+   "digest": "4a2af623d12df7d9f2e6a596e54bccb3bd99f63244d3686a205c468a0711a009"
   },
   {
    "id": "pack-eu-regulatory",

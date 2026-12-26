@@ -62,5 +62,5 @@ and permitted uses are registered row by row [file: docs/PROVIDER_FEATURES.json]
 
 The UK GDPR's articles on processors, transfers and the data protection officer are not rows of
 docs/SOURCES.json [file: docs/SOURCES.json]; Articles 9 and 35 are [row: uk-gdpr-article-9] [row: uk-gdpr-article-35]. The data protection
-fee row's primary source is read in part, its provisions' own words not quoted [row: dp-charges-regulations-2018]; the other rows FU-2754 lists are on the Owner's
-laptop list [file: docs/FOLLOWUPS.json].
+fee row's primary source was read whole on 2026-12-26 [row: dp-charges-regulations-2018]; the 2018 Act's provisions it
+cites and the regulator's guidance on the fee are not read.
