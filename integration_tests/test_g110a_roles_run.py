@@ -328,3 +328,14 @@ def test_g110a_review2_the_remainder_left_to_g110b_is_an_open_row():
     for word in ("_MAX_AGENTS_PER_RUN", "role_duty", "Agent Hub", "IVVA finding", "LLM01", "LLM06",
                  "recorded only", "review seat the catalogue names", "SEAT_BUDGET"):
         assert word in said, f"P18.4's remainder after G110a does not name {word!r} in an open row"
+    #  G164 review 1 - closed (G145), it stays named, and its closing names the guards that hold it, each of them here
+    row = next(r for r in rows if r["id"] == "FU-3154")
+    if row["status"] != "open":
+        import re
+        note = str(row.get("close_note"))
+        held = re.findall(r"test_g145_fu3154_\w+", note)
+        tests = (ROOT / "integration_tests/test_g145_living_remainders.py").read_text(encoding="utf-8")
+        assert row["status"] == "done" and row.get("closed_by") and row.get("because") == "built", row["status"]
+        assert any("standing_order" in h for h in held) and any("ivva_finding" in h for h in held), held
+        assert all(f"def {h}" in tests for h in held), held
+        assert all(f"({k})" in note for k in "adg") and "clause 1" in note, "a remainder is closed unsaid"

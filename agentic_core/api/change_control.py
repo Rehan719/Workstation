@@ -3583,13 +3583,24 @@ def refuse_for_the_customer(c: dict, u: Any) -> None:
     an activation here: the record read "approved", the request left the customer's page, and the act was then refused for
     want of the customer's yes. The approval is refused at the door instead, and the request goes on waiting for them. A
     rejection stays an administrator's; with sign-in off there is one person only and nothing is agreed anyway."""
-    if waits_on_the_customer(c, u):
-        raise HTTPException(status_code=403, detail=CUSTOMERS_HALF.format(id=c.get("cca_id")))
+    from agentic_core.migration import mandate as _M
+    from agentic_core.ops import approvals as _A
+    if not waits_on_the_customer(c, u):
+        return
+    p, _why = _A.payload_of(c)
+    try:                                                # nobody speaks for the customer under a mandate that has ended
+        gone = _M.lapsed(_M.current(((p or {}).get("targets") or [None])[0]))
+    except Exception:                                   # noqa: BLE001 - a mandate not read: the words above, as before
+        gone = None
+    raise HTTPException(status_code=403, detail=(
+        f"{gone}, so nobody can say yes for the customer to change {c.get('cca_id')}. Nothing was changed." if gone else
+        CUSTOMERS_HALF.format(id=c.get("cca_id"))))
 
 
 def waits_on_the_customer(c: dict, u: Any) -> bool:
     """Whether this change is a cutover or an activation whose first yes is its customer's representative's, and this
-    person is not them: one rule, read by the review above and by the one waiting list (agentic_core/api/waiting.py)."""
+    person is not them (nor is anyone once the mandate has ended): one rule, read by the review above and by the one waiting
+    list (agentic_core/api/waiting.py)."""
     from agentic_core.migration import execute as _X, mandate as _M
     from agentic_core.ops import approvals as _A
     if not auth_enabled() or c.get("change_type") != "migration_consequential":
@@ -3598,7 +3609,8 @@ def waits_on_the_customer(c: dict, u: Any) -> bool:
     if p is None or p.get("action_id") not in _X.AGREED_KINDS:
         return False
     try:
-        return not _M.is_representative(u, _M.current((p.get("targets") or [None])[0]))
+        rec = _M.current((p.get("targets") or [None])[0])
+        return _M.lapsed(rec) is not None or not _M.is_representative(u, rec)
     except Exception:                                   # noqa: BLE001 - a mandate not read has no representative here
         return True
 

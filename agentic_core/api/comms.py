@@ -309,9 +309,9 @@ TOLD = "The others in the channel are told here that it was repaired, by whom an
 
 def _in_person(u: Dict[str, Any]) -> None:
     """A repair is a person's own act at their session: never an issued key's, a machine's or a service identity's."""
-    from agentic_core.auth import owner_ids
-    why = owner_ids.person_refusal(u)
-    if why:
+    from agentic_core.auth import owner_ids, testers
+    why = owner_ids.person_refusal(u) or (None if testers.counts_as_decision(u) else testers.NOT_A_DECISION)
+    if why:                                             # review 1 of G164 - nor an AI tester's account
         raise HTTPException(status_code=403, detail=why)
 
 

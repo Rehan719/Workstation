@@ -183,6 +183,8 @@ def opener_refusal(opener: str) -> Optional[str]:
         return "the account that opened the work is not a person's"
     if core.auth_enabled() and core.access_revoked(acct):
         return "the access of the person who opened the work was revoked"
+    if core.auth_enabled() and core.is_suspended(acct):     # review 1 of G164
+        return "the account of the person who opened the work is suspended"
     return None
 
 

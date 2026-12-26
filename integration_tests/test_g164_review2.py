@@ -318,3 +318,200 @@ def test_g164r2_p1210_phase_12s_completion_record_is_stated_clause_by_clause():
         assert len(r) == 6 and all(r) and r[5].startswith("no"), r[:2]
         named = re.findall(r"test_[a-z0-9_]+", r[3])
         assert named and all(f"def {t}" in tree for t in named), (r[0], named)
+
+
+# ══ review 1's fixes, driven a second time ══════════════════════════════════════════════════════════════════════════════
+@pytest.mark.parametrize("restart", [False, True])
+@pytest.mark.parametrize("gone", ["the switch", "the order", "suspended", "the account"])
+def test_g164r2_p184_the_order_gone_after_the_commission_and_before_the_assignment_delivers_nothing_more(
+        client, scene, monkeypatch, gone, restart):                                              # noqa: F811
+    """W1 the switch, the order or its giver goes between the commission's write and the assignment's: the assignment takes
+    nothing; W2 the same with the process stopped between the two and the job claimed again (its last check passed, then
+    they went): the kept draft is not put on it either; W3 two workers claiming at once never take one job twice."""
+    import threading
+    from agentic_core.api import commissions as cm
+    from agentic_core.auth import core, entity_service as es
+    from agentic_core.org import assignments as A, role_run, standing_order
+    W, jobs = scene
+    vid, own = _entity(client, W)
+    monkeypatch.setattr(standing_order, "_path", lambda v: W["tmp"] / "org" / v / "standing_order.json")
+    _got(_order(client, own, vid, days=7))
+    _beat(jobs, DUTIES_ON)
+    got: list = []
+    pair = [threading.Thread(target=lambda: got.append(jobs.claim(["entity.commission"], switch_on=ON))) for _ in "ab"]
+    [t.start() for t in pair]
+    [t.join() for t in pair]
+    taken = [j["id"] for j in got if j]
+    assert taken and len(set(taken)) == len(taken), "W3"
+    job, away = next(j for j in got if j), []
+    aid, ann, real = job["payload"]["assignment_id"], W["N"]["ann_id"], core.is_suspended
+    monkeypatch.setattr(role_run, "duties_switch", lambda: not (gone == "the switch" and away))
+    monkeypatch.setattr(core, "is_suspended", lambda a: real(a) or (
+        gone == "suspended" and bool(away) and isinstance(a, dict) and a.get("user_id") == ann))
+
+    def goes():
+        away.append(1)
+        said = []
+        if gone == "the order":
+            t = threading.Thread(target=lambda: said.append(_order(client, own, vid, given=False).status_code))
+            t.start()
+            t.join()
+            assert said == [200]
+        elif gone == "the account":
+            standing_order.erase(ann)
+    write = cm.run_entity_job
+
+    def then_goes(j):
+        out = write(j)
+        goes()
+        return out
+    as_it = lambda: es.running_as(es.live(vid))                                                  # noqa: E731
+    if restart:
+        with monkeypatch.context() as m:
+            m.setattr(cm, "run_entity_job", lambda j: (write(j), (_ for _ in ()).throw(Killed()))[1])
+            with pytest.raises(Killed), as_it():
+                role_run.run_job(job)
+        staged = role_run.stages
+        monkeypatch.setattr(role_run, "stages", lambda *a, **k: (staged(*a, **k), goes())[0])
+    else:
+        monkeypatch.setattr(cm, "run_entity_job", then_goes)
+    with pytest.raises(ValueError, match="the assignment nothing"), as_it():
+        role_run.run_job(job)
+    one = next(a for a in A.read_all(vid) if a["assignment_id"] == aid)
+    assert (one["state"], one["output"]) == ("open", None), ("W2" if restart else "W1", gone)
+    assert cm.read_all()["commissions"][job["commission_id"]]["state"] == "delivered"
+
+
+@pytest.mark.parametrize("whose", ["an entity's", "Workstation's"])
+def test_g164r2_p184_work_opened_by_a_person_suspended_since_does_not_run(client, scene, monkeypatch, whose):  # noqa: F811
+    """O1 opened by hand, with no order in it, then its opener suspended: refused in words, nothing claimed; O2 it runs once
+    they are back. Read apart for an entity's work and for Workstation's own."""
+    from agentic_core.auth import core
+    from agentic_core.org import platform_org, role_run
+    W, _jobs = scene
+    vid, _own = _entity(client, W)
+    seat = "cascade_coo"
+    if whose == "Workstation's":
+        users = core._load_users()
+        opener = next(u for u in users.values() if u.get("role") == "admin")["user_id"]
+        ask = lambda: (platform_org.opener_refusal(opener), role_run.opener_refusal(platform_org.PLATFORM, seat, opener))  # noqa: E731
+    else:
+        opener = W["N"]["ann_id"]
+        ask = lambda: (role_run.opener_refusal(vid, seat, opener),)                               # noqa: E731
+    assert not any(ask()), ask()
+    real = core.is_suspended
+    with monkeypatch.context() as m:
+        m.setattr(core, "is_suspended", lambda a: real(a) or (isinstance(a, dict) and a.get("user_id") == opener))
+        assert all(w and "suspended" in w for w in ask()), ("O1", ask())
+    assert not any(ask()), "O2"
+
+
+def test_g164r2_p94_a_duty_draft_the_owner_reads_never_counts_what_a_private_channel_keeps(client, scene):  # noqa: F811
+    """Q1 two members keep knowledge for their private channel: the duty draft's figures on knowledge, read by the entity's
+    owner, are what they were; Q2 what is kept for the whole entity is counted, and counted as past its review date."""
+    from agentic_core.org import duty_drafts
+    W, _jobs = scene
+    ea, H = W["ea"], W["H"]
+    U = f"/api/v1/org/{ea}"
+    figures = lambda: duty_drafts.r_knowledge(ea, _vsb(ea), "cascade_cio")                       # noqa: E731
+    before = figures()
+    ch = _got(client.post(f"{U}/channels", headers=H["bo"], json={"kind": "direct", "members": ["cascade_cto"]}))["channel_id"]
+    keep = {"kind": "policy", "title": "private", "body": "private", "review_by": "2020-01-01"}
+    _got(client.post(f"{U}/knowledge", headers=H["bo"], json={**keep, "channel_id": ch}))
+    assert figures() == before, "Q1"
+    _got(client.post(f"{U}/knowledge", headers=H["bo"], json=keep))
+    after = figures()
+    assert after[0] != before[0] and after[1] != before[1], "Q2"
+
+
+def test_g164r2_p1610_a_mandate_ended_leaves_nobody_to_say_yes_and_two_cutovers_at_once_move_it_once(move):  # noqa: F811
+    """R1 the mandate revoked: a representative who is an administrator cannot say the customer's yes by an override at
+    Change Control, is told why, and it is on nobody's list as theirs to approve; R2 the move asked for twice at once is
+    made once; R3 the mandate revoked, nothing goes back or forward over HTTP."""
+    import threading
+    from agentic_core.api import waiting as WL
+    from agentic_core.migration import mandate as M
+    m = move
+    mid = M.make(_doc(), by=m.rep)["mandate_id"]
+    base, fn = f"/api/v1/migrations/{mid}", "issue invoices"
+    m.post("rep", f"{base}/authority/register", {"object_type": "invoice"})
+    m.post("rep", f"{base}/authority/plan", {"function": fn, "object_types": ["invoice"]})
+    for to in ("staged", "verified", "parallel"):
+        m.post("rep", f"{base}/authority/advance", {"function": fn, "to": to})
+
+    def role(r):
+        users = json.loads(m.store.read_text(encoding="utf-8"))
+        users[m.full["rep"]]["role"] = r
+        m.store.write_text(json.dumps(users), encoding="utf-8")
+
+    def both(direction):
+        r = m.post("rep", f"{base}/approvals", {"function": fn, "direction": direction})["request"]
+        m.post("rep", f"{base}/approvals/{r['cca_id']}/decide", {"decision": "approved", "payload_sha256": r["payload_sha256"]})
+        m.ratify("board", r["cca_id"])
+        return r["cca_id"]
+    r = m.post("rep", f"{base}/approvals", {"function": fn, "direction": "forward"})["request"]  # R1
+    real, ended = M.lapsed, []
+    m.mp.setattr(M, "lapsed", lambda rec: "the mandate is revoked" if ended else real(rec))
+    role("admin")
+    ended.append(1)
+    said = m.post("rep", f"/api/v1/cca/{r['cca_id']}/review", {"override_decision": "approved", "reviewer_notes": "made-up",
+                                                               "board_ratification_requested": True}, 403)["detail"]
+    assert "the mandate is revoked" in said and "Nothing was changed" in said, ("R1", said)
+    assert m.CC._load_change(r["cca_id"])["status"] == "submitted", "R1"
+    assert r["cca_id"] not in {i["cca_id"] for i in WL._changes({**m.rep, "role": "admin"})[0]}, "R1: listed as theirs"
+    ended.clear()
+    role("user")
+    m.CC._update_change(r["cca_id"], lambda c: c.update({"status": "rejected", "decision": "rejected"}))
+
+    m.post("rep", f"{base}/authority/advance", {"function": fn, "to": "authorised", "approval_id": both("forward")})
+    gate, out = threading.Barrier(2), []                                                         # R2
+    snap = m.AU._snapshot_before
+    m.mp.setattr(m.AU, "_snapshot_before", lambda *a: (gate.wait(20), snap(*a))[1])
+
+    def go():
+        try:
+            out.append(m.AU.advance(mid, fn, "transferred", by=m.rep)["state"])
+        except m.AU.Refused as e:
+            out.append(e.status)
+    pair = [threading.Thread(target=go) for _ in "ab"]
+    [t.start() for t in pair]
+    [t.join() for t in pair]
+    m.mp.setattr(m.AU, "_snapshot_before", snap)
+    assert sorted(map(str, out)) == ["409", "transferred"] and len(m.AU._read(mid)["cutovers"]) == 1, ("R2", out)
+    back = both("revert")                                                                        # R3
+    m.mp.setattr(M, "lapsed", real)
+    M.revoke(mid, by=m.rep, reason="made-up")
+    assert m.c.post(f"{base}/authority/revert", headers=m.H["rep"], json={"function": fn, "approval_id": back}).status_code in (403, 409)
+    assert m.AU.holder(mid, "invoice")["system_of_record"] == "workstation", "R3"
+
+
+@pytest.mark.parametrize("gone", ["the Board's seat", "the mandate", "the representative"])
+def test_g164r2_p1625_one_of_the_two_gone_while_a_business_is_made_live_leaves_it_restricted(move, gone):  # noqa: F811
+    """V1 gone between the approval's use and the entity's write: nothing is made live."""
+    import uuid
+    from agentic_core.api import genesis as GN, vsb as V
+    from agentic_core.auth import core
+    from agentic_core.migration import blueprint as BP, execute as X, mandate as M
+    from test_g164_owner_rulings import _blueprint
+    m, own = move, f"vsb-{uuid.uuid4().hex[:10]}"
+    V._save_vsb({"vsb_id": own, "name": "G164 made-up existing business", "owner_id": m.rep["username"],
+                 "owner_account_id": m.rep["user_id"], "stage": "launch", "status": "operating",
+                 "created_at": "2026-12-01T00:00:00Z"})
+    mid = M.make(_doc(target={"kind": "existing", "vsb_id": own}), by=m.rep)["mandate_id"]
+    base = f"/api/v1/migrations/{mid}"
+    BP.approve(mid, BP.propose(mid, _blueprint(mid, "existing"), by=m.rep)["current"]["digest"], by=m.rep)
+    GN.established_genesis(mid, m.rep)
+    m.mp.setattr(M, "real_import_refusal", lambda: None)
+    r = m.post("rep", f"{base}/approvals", {"vsb_id": own})["request"]
+    m.post("rep", f"{base}/approvals/{r['cca_id']}/decide", {"decision": "approved", "payload_sha256": r["payload_sha256"]})
+    m.ratify("board", r["cca_id"])
+    away: list = []
+    claim, suspended, lapsed = m.A.claim_exact, core.is_suspended, M.lapsed
+    who = m.full["board" if gone == "the Board's seat" else "rep"]
+    m.mp.setattr(m.A, "claim_exact", lambda ex: (claim(ex), away.append(1))[0])
+    m.mp.setattr(core, "is_suspended", lambda a: suspended(a) or (
+        bool(away) and gone != "the mandate" and isinstance(a, dict) and a.get("username") == who))
+    m.mp.setattr(M, "lapsed", lambda rec: "the mandate is revoked" if away and gone == "the mandate" else lapsed(rec))
+    with pytest.raises(X.Refused) as e:
+        X.activate(mid, own, r["cca_id"], by=m.rep)
+    assert away and e.value.status == 403 and V.is_restricted(own), ("V1", gone)

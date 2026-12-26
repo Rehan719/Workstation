@@ -3,6 +3,7 @@
     test_g164_p184_    a standing order whose whole file is put back is refused (FU-3074's witness adopted)
     test_g164_p94_     only the people in a damaged channel repair it; the others are told; it is recorded (FU-3068)
     test_g164_p1610_   the final switch-over and going live need the customer's representative AND the Board (FU-3454)
+    test_g164_review1_ the ways round these found by review 1, each closed
     test_g164_records_ each ruling recorded with its date and words, each mark only where its clauses are met
 
 Made-up people, entities and records in this test's own data root; sign-in is set by monkeypatch in this process only.
@@ -24,6 +25,10 @@ sys.path.insert(0, str(ROOT / "integration_tests"))
 from test_g42_entities import EA, EB, _in_force, g42  # noqa: E402,F401
 from test_g82_organisation3 import _cut_off, _doors  # noqa: E402
 from test_g60_heavy_tools import _blueprint, _doc, _people, _w464, g60_client  # noqa: E402,F401
+from test_g17_org import _got  # noqa: E402
+from test_g110b_duties import _beat  # noqa: E402
+from test_g135_every_role_does_its_duty import DUTIES_ON, ON, scene  # noqa: E402,F401
+from test_g145_living_remainders import _duty_rows, _entity, _order  # noqa: E402
 from test_mvp_spine import client  # noqa: E402,F401
 
 
@@ -105,6 +110,75 @@ def test_g164_p184_the_route_answers_503_for_a_record_put_back(monkeypatch):
     with pytest.raises(HTTPException) as e:
         org.duties_standing_order("vsb-x", org.StandingOrderIn(given=True, typed="vsb-x"), {})
     assert e.value.status_code == 503 and "No standing order stands" in e.value.detail
+
+
+# ══ review 1: the switch, the order or its giver taken away while work is running ══════════════════════════════════════
+@pytest.mark.parametrize("gone", ["nothing", "the switch", "the order", "suspended", "the account"])
+def test_g164_review1_work_running_when_the_switch_the_order_or_its_giver_goes_delivers_nothing(
+        client, scene, monkeypatch, gone):                                                        # noqa: F811
+    """R1 taken away while a duty composes (after its claim and its last check): neither the assignment nor its commission is
+    delivered; with nothing taken away, both are. R2 a paused giver's order does not stand: nothing more is claimed on it,
+    and it stands again once they are back."""
+    import asyncio
+    import threading
+    from agentic_core.api import commissions as cm
+    from agentic_core.auth import core
+    from agentic_core.org import role_run, standing_order
+    W, jobs = scene
+    vid, own = _entity(client, W)
+    monkeypatch.setattr(standing_order, "_path", lambda v: W["tmp"] / "org" / v / "standing_order.json")
+    _got(_order(client, own, vid, days=7))
+    _beat(jobs, DUTIES_ON)
+    away, said = [], []
+    monkeypatch.setattr(role_run, "duties_switch", lambda: not (gone == "the switch" and away))
+    ann, real = W["N"]["ann_id"], core.is_suspended
+    paused = lambda a: real(a) or (gone == "suspended" and bool(away) and isinstance(a, dict) and a.get("user_id") == ann)   # noqa: E731
+    monkeypatch.setattr(core, "is_suspended", paused)
+    compose = role_run.stages
+
+    def meanwhile(*a, **k):
+        out = compose(*a, **k)
+        away.append(1)
+        if gone == "the order":
+            #  the owner's own request, in its own thread: this one runs as the entity's service identity
+            t = threading.Thread(target=lambda: said.append(_order(client, own, vid, given=False).status_code))
+            t.start()
+            t.join()
+            assert said == [200]
+        elif gone == "the account":
+            standing_order.erase(ann)
+        return out
+    monkeypatch.setattr(role_run, "stages", meanwhile)
+    job = jobs.claim(["entity.commission"], switch_on=ON)
+    out = asyncio.run(jobs.run(job))["job"]
+    a = next(x for x in _duty_rows(vid).values() if x["run"]["job_id"] == job["id"])
+    c = cm.read_all()["commissions"][a["commission_id"]]
+    if gone == "nothing":
+        assert (out["state"], a["state"], c["state"]) == ("done", "delivered", "delivered"), out
+        return
+    assert (out["state"], a["state"], a["output"], c["state"]) == ("failed", "open", None, "in_progress"), ("R1", gone, out)
+    assert "nothing was delivered" in out["reason"], out
+    if gone == "suspended":
+        assert standing_order.live(vid) is None and "refused" in role_run.job_refusal(
+            next(j for j in jobs.fold(jobs.read_rows()).values() if j["kind"] == "entity.commission" and j["state"] == "queued"))
+        assert jobs.claim(["entity.commission"], switch_on=ON) is None, "R2"
+        away.clear()
+        assert standing_order.live(vid), "R2"
+
+
+def test_g164_review1_an_older_order_put_back_never_refuses_an_erasure(order, monkeypatch):
+    """E1 the erasure of any person goes on past it; E2 the giver's id leaves that copy too; E3 it is refused after as before."""
+    from agentic_core.org import comms
+    SO, witness, here, v, mp, tmp = order
+    me = here.owner_id
+    SO.give(v, me, here, {}, v, 7)
+    given = SO._path(v).read_bytes()
+    SO.withdraw(v, me, here, {})
+    SO._path(v).write_bytes(given)
+    monkeypatch.setattr(comms, "_entities_here", lambda: [SO._path(v).parent])
+    assert SO.erase("acct-somebody-else") == 0 and SO._path(v).read_bytes() == given, "E1"
+    assert SO.erase(me) == 1 and me not in SO._path(v).read_text(encoding="utf-8"), "E2"
+    assert SO.live(v) is None and SO.shown(v)["said"] == SO.SAID_UNREAD, "E3"
 
 
 # ══ P9.4: a damaged channel is repaired by the people in it ═════════════════════════════════════════════════════════════
@@ -234,12 +308,43 @@ def test_g164_p94_the_other_readers_of_a_channel_read_that_it_was_repaired(clien
     with M["mp"].context() as m:
         m.setattr(owner_ids, "request_via_key", lambda: True)
         assert client.post(f"{base}/{ids[0]}/repair", headers=H["a"], json={"confirm_last": 1}).status_code in (401, 403)
+        m.undo()
+        from agentic_core.auth import testers                      # review 1: nor an AI tester's account
+        m.setattr(testers, "counts_as_decision", lambda a: False)
+        assert client.post(f"{base}/{ids[0]}/repair", headers=H["a"], json={"confirm_last": 1}).status_code == 403
     assert not (comms._log_dir(EA, ids[0]) / "repairs.json").exists(), "a key's repair was made"
     r = client.post(f"{base}/{ids[0]}/repair", headers=H["a"], json={"confirm_last": 1})
     assert r.status_code == 200, r.text[:300]
     rows = {x["channel_id"]: x for x in client.get(base, headers=H["a"]).json()["channels"]}
     assert rows[ids[0]]["repaired"]["by"] == comms.OWNER_LABEL and rows[ids[0]]["repaired"]["last"] == 1, "L1"
     assert "repaired" not in rows[ids[1]], "L1"
+
+
+def test_g164_review1_no_count_the_owner_reads_tells_them_of_a_private_channel(client, scene):   # noqa: F811
+    """N1 two members make a private channel, write in it, add its AI, keep knowledge for it, then its record is damaged: every
+    page of counts the entity's owner reads is byte for byte what it was; N2 one the owner is in is counted."""
+    from agentic_core.org import comms
+    W, _jobs = scene
+    ea, H = W["ea"], W["H"]
+    U = f"/api/v1/org/{ea}"
+    #  made up: "bo" and "q" hold seats of ea; "ann" owns it
+    see = lambda: {p: client.get(f"{U}/{p}", headers=H["ann"]).text for p in ("inheritance", "observations", "channels",     # noqa: E731
+                                                                             "knowledge")}
+    before = see()
+    assert "inheritance" in before and json.loads(before["inheritance"])["stores"], before["inheritance"][:200]
+    ch = _got(client.post(f"{U}/channels", headers=H["bo"], json={"kind": "direct", "members": ["cascade_cto"]}))["channel_id"]
+    _got(client.post(f"{U}/channels/{ch}/messages", headers=H["bo"], json={"body": "private", "idempotency_key": "g164-n1"}))
+    _got(client.post(f"{U}/knowledge", headers=H["bo"], json={"kind": "policy", "title": "private", "body": "private",
+                                                              "review_by": "2020-01-01", "channel_id": ch}))
+    assert see() == before, "N1"
+    (comms._log_dir(ea, ch) / "head.json").write_bytes(b'{"seq": 1')
+    assert see() == before, "N1: a damaged one is told"
+    assert client.post(f"{U}/channels/{ch}/repair", headers=H["q"], json={"confirm_last": 1}).status_code == 200
+    assert see() == before, "N1: its repair is told"
+    _got(client.post(f"{U}/channels", headers=H["ann"], json={"kind": "direct", "members": ["dir_finance"]}))
+    held = {r["store"]: r["records"] for r in json.loads(see()["inheritance"])["stores"]}
+    was = {r["store"]: r["records"] for r in json.loads(before["inheritance"])["stores"]}
+    assert held["channels and communities"] == was["channels and communities"] + 1, "N2"
 
 
 def test_g164_p94_the_pages_offer_the_repair_to_the_people_in_the_channel(tmp_path):
@@ -406,6 +511,97 @@ def test_g164_p1610_an_ordinary_representative_and_the_board_cut_a_function_over
     m.ratify("board", r["cca_id"])
     assert back(r["cca_id"], 200)["authority"]["state"] == "parallel"
     assert X.HIGH_KINDS[2] not in X.AGREED_KINDS and CC.representative_decides(X.HIGH_KINDS[2], "migration_consequential") is None
+
+
+@pytest.mark.parametrize("gone", ["the Board's seat", "the mandate", "the representative", "an AI tester"])
+def test_g164_review1_authority_moves_only_while_both_who_agreed_still_stand(move, gone):
+    """The switch-over itself is the move to "transferred", which may come long after "authorised": T1 one of the two gone
+    since, nothing moves; T2 gone while the snapshot is taken, nothing moves, forward or back; T3 both are asked again and
+    the new agreement, no other, moves it."""
+    from agentic_core.auth import core
+    from agentic_core.migration import mandate as M
+    m = move
+    mid = M.make(_doc(), by=m.rep)["mandate_id"]
+    base, fn = f"/api/v1/migrations/{mid}", "issue invoices"
+    m.post("rep", f"{base}/authority/register", {"object_type": "invoice"})
+    m.post("rep", f"{base}/authority/plan", {"function": fn, "object_types": ["invoice"]})
+    go = lambda to, cid=None, status=200: m.post("rep", f"{base}/authority/advance", {                          # noqa: E731
+        "function": fn, "to": to, **({"approval_id": cid} if cid else {})}, status)
+    for to in ("staged", "verified", "parallel"):
+        go(to)
+
+    def both(direction):
+        r = m.post("rep", f"{base}/approvals", {"function": fn, "direction": direction})["request"]
+        m.post("rep", f"{base}/approvals/{r['cca_id']}/decide", {"decision": "approved", "payload_sha256": r["payload_sha256"]})
+        m.ratify("board", r["cca_id"])
+        return r["cca_id"]
+    away = []
+    suspended, lapsed, account = core.is_suspended, M.lapsed, m.full["board" if gone == "the Board's seat" else "rep"]
+    from agentic_core.auth import testers
+    counts = testers.counts_as_decision
+    m.mp.setattr(testers, "counts_as_decision", lambda a: counts(a) and not (
+        away and gone == "an AI tester" and isinstance(a, dict) and a.get("username") == m.full["board"]))
+    m.mp.setattr(core, "is_suspended", lambda a: suspended(a) or (
+        bool(away) and gone in ("the Board's seat", "the representative") and isinstance(a, dict) and a.get("username") == account))
+    m.mp.setattr(M, "lapsed", lambda rec: "the mandate is revoked" if away and gone == "the mandate" else lapsed(rec))
+    #  the representative's own sign-in is not what is tested here: the acts are made at the library's door
+    held = lambda: m.AU.holder(mid, "invoice")["system_of_record"]                                               # noqa: E731
+    move_now = lambda cid=None: m.AU.advance(mid, fn, "transferred", by=m.rep, approval_id=cid)                  # noqa: E731
+
+    def refused(act):
+        with pytest.raises(m.AU.Refused) as e:
+            act()
+        assert e.value.status == 403, e.value
+    if gone == "the mandate":                          # T0 a representative who is an administrator, by their own decision
+        users = json.loads(m.store.read_text(encoding="utf-8"))
+        users[m.full["rep"]]["role"] = "admin"
+        m.store.write_text(json.dumps(users), encoding="utf-8")
+        cid = m.post("filer", "/api/v1/ops/approvals", {
+            "action_id": "migration.cutover", "targets": [mid], "args": m.AU.cutover_args(mid, fn, "forward"),
+            "environment": m.A.machine_environment()[0], "expires_at": _soon()})["cca_id"]
+        m.override("rep", cid)
+        m.ratify("board", cid)
+        away.append(1)
+        refused(lambda: m.AU.advance(mid, fn, "authorised", by=m.rep, approval_id=cid))
+        away.clear()
+        users[m.full["rep"]]["role"] = "user"
+        m.store.write_text(json.dumps(users), encoding="utf-8")
+    first = both("forward")
+    go("authorised", first)
+    away.append(1)
+    refused(move_now)                                                                           # T1
+    snap = m.AU._snapshot_before
+    away.clear()
+    m.mp.setattr(m.AU, "_snapshot_before", lambda *a: (away.append(1), snap(*a))[1])
+    refused(move_now)                                                                           # T2
+    assert held() == "source"
+    m.mp.setattr(m.AU, "_snapshot_before", snap)
+    away.clear()
+    m.post("rep", f"{base}/approvals", {"function": fn, "direction": "forward"}, 409)           # both stand: not asked twice
+    if gone == "the Board's seat":                                                              # T3
+        users = json.loads(m.store.read_text(encoding="utf-8"))
+        users[m.full["board"]]["role"] = "user"
+        m.store.write_text(json.dumps(users), encoding="utf-8")
+        go("transferred", None, 403)
+        r = m.post("rep", f"{base}/approvals", {"function": fn, "direction": "forward"})["request"]
+        go("transferred", r["cca_id"], 403)
+        m.post("rep", f"{base}/approvals/{r['cca_id']}/decide", {"decision": "approved", "payload_sha256": r["payload_sha256"]})
+        go("transferred", r["cca_id"], 403)
+        m.ratify("filer", r["cca_id"])
+        go("transferred", r["cca_id"])
+        assert held() == "workstation"
+        users[m.full["board"]]["role"] = "admin"
+        m.store.write_text(json.dumps(users), encoding="utf-8")
+    else:
+        go("transferred")
+    back = both("revert")
+    m.mp.setattr(m.AU, "_snapshot_before", lambda *a: (away.append(1), snap(*a))[1])
+    refused(lambda: m.AU.revert(mid, fn, back, by=m.rep))                                       # T2
+    assert held() == "workstation"
+    away.clear()
+    m.mp.setattr(m.AU, "_snapshot_before", snap)
+    m.post("rep", f"{base}/authority/revert", {"function": fn, "approval_id": back})
+    assert held() == "source"
 
 
 def _soon() -> str:

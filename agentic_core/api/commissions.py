@@ -994,6 +994,11 @@ def run_entity_job(job: Dict[str, Any]) -> str:
         c = d["commissions"].get(cid)
         if not c or c.get("state") != "in_progress":
             raise ValueError("the commission moved first; nothing was delivered")
+        #  review 1 of G164 - the switch or the owner's standing order taken away while this composed: nothing delivered
+        from agentic_core.org import role_run as _rr164
+        why = _rr164.order_refusal(job)
+        if why:
+            raise ValueError(f"{why}; nothing was delivered")
         at = _now()
         from agentic_core.api._ai_provenance import call_evidence as _call_evidence2623
         c["entity_artefact"] = {"text": text, "label": ENTITY_DRAFT_LABEL, "job_id": job.get("id"),
