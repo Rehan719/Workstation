@@ -182,11 +182,49 @@ def test_g165_fu3441_a_contract_accepted_before_the_rule_is_named_kept_and_neith
 
     def broken(v, x):
         raise OSError("made up")
-    for read in (lambda v, x: False, broken):
+    for read, code, words in ((lambda v, x: False, 409, "Not paid. Held"), (broken, 503, "ledger could not be read (OSError)")):
         monkeypatch.setattr(T, "debit_posted", read)
-        with pytest.raises(HTTPException):
-            E._refuse_held_contract(c, "paid")
+        with pytest.raises(HTTPException) as no:
+            asyncio.run(E.settle_contract("ctr-x", None))
+        assert no.value.status_code == code and words in no.value.detail and wrote == [], no.value.detail
     assert "not_for_sale" not in E._public_contract({**c, "brief": "a plain sign"})
+
+
+@pytest.mark.parametrize("broken", ("cut short", "not text", "a folder in its place", "the pinned file"))
+def test_g183_a_held_bill_is_not_payable_when_the_copy_it_is_compared_with_cannot_be_read(one, tmp_path, monkeypatch, broken):
+    """The copy that shows a bill or a contract carries the text was passed over when it could not be read, so the record was
+    clear, payable and deliverable again. Not known is refused, and says why; a record with no such words is untouched; and
+    once the copy is read again the first reason is back."""
+    from fastapi import HTTPException
+    from agentic_core.ai import quran_arabic_gate as gate
+    from agentic_core.api import economy as E
+    from agentic_core.economy import not_for_sale as N
+    I, keep, path = one
+    f = tmp_path / "quran_cache/ayah_full_1_1_quran-simple.json"
+    was = f.read_bytes()
+    if broken == "the pinned file":
+        f.unlink()
+        monkeypatch.setattr(gate, "tracked_pins", lambda *a: {"made-up": "0" * 64})
+    elif broken == "a folder in its place":
+        f.unlink()
+        f.mkdir()
+    else:
+        f.write_bytes(was[:-9] if broken == "cut short" else b"\xff\xfe\x00")
+    bill = keep(_invoice("approved"))
+    with pytest.raises(I.InvoiceRefused, match="not known"):
+        I.claim("inv-0123456789", "t")
+    assert path.read_bytes() == bill
+    c = {"id": "ctr-x", "client_vsb": "a", "provider_vsb": "b", "brief": "Print " + VERSE, "price_wst": 5, "status": "delivered"}
+    for what in ("paid", "delivered"):
+        with pytest.raises(HTTPException) as no:
+            E._refuse_held_contract(c, what)
+        assert no.value.status_code == 409 and "could not be read" in no.value.detail and "until then" in no.value.detail
+    E._refuse_held_contract({**c, "brief": "a plain sign"}, "paid")
+    keep(_invoice("approved", lines=[{"description": "a plain sign", "amount_wst": 5.0}]))
+    assert I.claim("inv-0123456789", "t")["state"] == "claimed"
+    if broken == "cut short":
+        f.write_bytes(was + b" ")
+        assert "from its source" in N.source_text_in(VERSE)
 
 
 def _w(*codes):

@@ -221,8 +221,11 @@ def _docling(data: bytes, kind: str) -> Dict[str, Any]:
     if not st["installed"]:
         raise DocRefused("docling_not_installed", DOCLING_NOT_INSTALLED)
     from agentic_core.lab import ext_runner
-    got = ext_runner.run("docling", {"document": "in.pdf", "limits": DOC_LIMITS}, seconds=float(DOC_PARSE_SECONDS * 4),
-                         cap=DOC_MAX_CHARS * 2 + 65536, inputs={"in.pdf": bytes(data)})
+    try:
+        got = ext_runner.run("docling", {"document": "in.pdf", "limits": DOC_LIMITS}, seconds=float(DOC_PARSE_SECONDS * 4),
+                             cap=DOC_MAX_CHARS * 2 + 65536, inputs={"in.pdf": bytes(data)})
+    except ext_runner.Refused as e:          # G183 - nothing was started (on Windows none is): the incumbent reads it instead
+        raise DocRefused("docling_not_started", f"the Docling adapter was not started: {e}") from None
     if got["outcome"] != "answered" or not isinstance(got.get("result"), dict):
         raise DocRefused("docling_failed", f"the Docling adapter did not answer: {got.get('why') or got['outcome']}")
     pages = [{"page": p.get("page"), "text": str(p.get("text") or "")[:DOC_PAGE_CHARS]}

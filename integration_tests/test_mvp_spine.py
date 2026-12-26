@@ -129987,6 +129987,10 @@ def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each
                        for rel in [p_.relative_to(root.parent).as_posix()] if rel not in mine
                        for txt in [p_.read_text(encoding="utf-8", errors="replace")]
                        if door.search(txt) and door.search(_code_only(txt)))
+        #  G183: G159's bundle names the Horizon stores in the table of what it leaves out, and reads none (driven:
+        #  test_g183_the_stores_left_out_are_read_by_no_bundle_); a name anywhere else there is a door again
+        from bundle_left_out import only_left_out
+        doors = [d_ for d_ in doors if not only_left_out(d_, door.pattern)]
         assert doors == sorted(OTHER_DOORS), ("a module reads these stores and is not judged here", doors)
         #  the Horizon page says the route's sentence for a refused archive, and types none of it
         app_src = root.parent / "apps/workstation-superapp/src"
@@ -136135,7 +136139,11 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
         #  still read above
         if ap.RELEASE_STORE in text and rel not in ("agentic_core/religious_domain/approval_pack.py",
                                                     "agentic_core/api/_waiting_census.py"):
-            named.append(rel)
+            #  G183: G159's bundle names it in the table of what it leaves out, and reads it nowhere (driven:
+            #  test_g183_the_stores_left_out_are_read_by_no_bundle_); its name anywhere else there is still named
+            from bundle_left_out import only_left_out
+            if not only_left_out(rel, re.escape(ap.RELEASE_STORE)):
+                named.append(rel)
     assert importers == [] and named == [], (importers, named)
     assert not [r_.path for r_ in app.routes if isinstance(r_, APIRoute)
                 and getattr(r_.endpoint, "__module__", "") == "agentic_core.owner_records"]
@@ -145080,6 +145088,11 @@ def test_w1729_nothing_about_a_signed_in_learner_is_kept_before_their_opt_in_and
         if "__pycache__" in f.parts or f.name == "consent.py":
             continue
         t = f.read_text(encoding="utf-8", errors="replace")
+        #  G183: G159's bundle names both in the table of what it leaves out, and reads neither (driven:
+        #  test_g183_the_stores_left_out_are_read_by_no_bundle_); a name anywhere else there is still refused
+        from bundle_left_out import only_left_out
+        if only_left_out(f.relative_to(root).as_posix(), f"{re.escape(_c.APPROVAL_STORE)}|{re.escape(_c.SIGNOFF_STORE)}"):
+            continue
         assert _c.APPROVAL_STORE not in t and _c.SIGNOFF_STORE not in t, f
     assert "def append(" in (root / "agentic_core/religious_domain/consent.py").read_text(encoding="utf-8")
     from agentic_core.app_mvp import app as _app
@@ -148003,8 +148016,10 @@ def test_w1717_an_administrators_erasure_of_one_made_up_person_reaches_every_sto
                        cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), env=env, capture_output=True,
                        text=True, timeout=180)
     rep_text = (p.stdout + p.stderr).split("Type its name again to erase it: ", 1)[-1]
+    #  G183: this test's whole folder, not the first 20 letters of its path: those are any checkout's too when both lie under
+    #  one temporary folder, and a Python warning names the checkout
     assert p.returncode == 1 and "STOPPED at user_workspace" in rep_text and "w1717" not in rep_text and \
-        str(d)[:20] not in rep_text and \
+        str(tmp_path) not in rep_text and \
         "w1717-cy" in json.loads((d / "users.json").read_text()), (
         "L7: a stop names the person, or did not stop", p.returncode, rep_text[-600:])
     #  review 2: the account's access had ended before the first store was touched, so no live session of the person
@@ -191650,7 +191665,11 @@ def test_w2808_the_owners_command_alone_writes_either_kind(client, monkeypatch, 
             #  (test_g149_the_waiting_census_opens_no_store_); its imports and its calls are still read here
             if (H.MANIFEST_STORE in code or H.DOCUMENT_STORE in code) and rel not in (
                     "agentic_core/holds.py", "agentic_core/api/_waiting_census.py"):
-                named.append(rel)
+                #  G183: G159's bundle names both in the table of what it leaves out, and reads neither (driven:
+                #  test_g183_the_stores_left_out_are_read_by_no_bundle_)
+                from bundle_left_out import only_left_out
+                if not only_left_out(rel, f"{re.escape(H.MANIFEST_STORE)}|{re.escape(H.DOCUMENT_STORE)}"):
+                    named.append(rel)
             if rel != "agentic_core/holds.py" and re.search(r"\b(?:manifest|document)_path\(\)", code):
                 named.append(rel)
     assert importers == [] and named == [], (importers, named)
@@ -195564,6 +195583,9 @@ def test_w2114_a_snapshot_is_verified_by_a_restore_and_an_erased_person_stays_er
     #  L6 - nothing in the snapshot folder is served
     hits = [p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
             if S.FOLDER in p.read_text(encoding="utf-8") and p.name != "snapshots.py" and "retention" not in p.name]
+    #  G183: G159's bundle names the folder in the table of what it leaves out, and its code names it nowhere else
+    from bundle_left_out import only_left_out
+    hits = [h for h in hits if not only_left_out(h, S.FOLDER)]
     assert hits == [], hits
     from starlette.routing import Mount
     dr = pathlib.Path(data_path()).resolve()
@@ -196565,9 +196587,15 @@ def test_w2805_five_gates_by_rule_each_driven_red_and_a_skipped_configuration_is
                                                 f"not on the list: every hold is refused"]
     matrix[H.MATRIX_ROWS[0]] = {**matrix[H.MATRIX_ROWS[0]], "status": H.MATRIX_RESOLVED[1]}
     assert ag.hold_release_refusals(["H1"]) == [] and ag.hold_release_refusals(["H2"]) == ["H2's item is not signed off"]
-    assert floor_of(release=None, manifest={"configurations": ["floor"], "holds": ["H1"]})[1]["state"].startswith(
-        "eligible by rule")
-    assert floor_of(release=None, manifest={"configurations": ["floor"], "holds": ["H2"]})[1]["state"] == "fail"
+    #  CHANGED ON PURPOSE (G182, W3519): a manifest names every kind of personal data its release keeps, so the made-up one
+    #  does; the same with one kind left out, or with no list, is refused for that
+    whole = {"configurations": ["floor"], "data_classes": list(H.RELEASE_KEEPS)}
+    assert floor_of(release=None, manifest={**whole, "holds": ["H1"]})[1]["state"].startswith("eligible by rule")
+    for short, words in (({"data_classes": list(H.RELEASE_KEEPS)[1:]}, "leaves out " + H.RELEASE_KEEPS[0]), ({"data_classes": None}, "no data list")):
+        e = floor_of(release=None, manifest={**whole, "holds": ["H1"], **short})[1]
+        assert e["state"] == "fail" and any(words in r for r in e["reasons"]), e
+    e = floor_of(release=None, manifest={**whole, "holds": ["H2"]})[1]
+    assert e["state"] == "fail" and e["reasons"] == ["H2's item is not signed off"], e
     lists["o"].append({"what": "g02 a list-wide item", "status": "open"})
     assert ag.hold_release_refusals(["H1"]) == ["an item that names no hold is not signed off: g02 a list-wide item"]
     monkeypatch.setattr(H, "rows", lambda: 1 / 0)

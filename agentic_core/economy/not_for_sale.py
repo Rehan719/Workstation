@@ -17,6 +17,7 @@ from __future__ import annotations
 import functools
 import html
 import json
+import os
 import pathlib
 import re
 import unicodedata
@@ -132,30 +133,45 @@ def _whole_text(pins: Tuple[Tuple[str, str], ...]) -> Tuple[Tuple[str, ...], ...
     return tuple(tuple(_bare(v)) for v in (_gate.dataset() or {}).values())
 
 
-def _pinned_verses() -> Tuple[Tuple[str, ...], ...]:
+def _pinned_verses() -> Tuple[Tuple[Tuple[str, ...], ...], bool]:
     """G165 (FU-3441) - every verse of the one pinned, permitted text file where the tree holds it (the Arabic gate's own
-    reader, which refuses any other bytes); none while no file is pinned, and NOT_SEEN then says what is not seen."""
+    reader, which refuses any other bytes); none while no file is pinned, and NOT_SEEN then says what is not seen. With them,
+    whether a pinned file could not be read."""
     from agentic_core.ai import quran_arabic_gate as _gate
     try:
         pins = tuple(sorted(_gate.tracked_pins().items()))       # a pin is its file's digest, so one pin is one text
-        return _whole_text(pins) if pins else ()
+        if not pins:
+            return (), False
+        whole = _whole_text(pins)
+        if not whole:
+            _whole_text.cache_clear()                            # asked again next time, never remembered as empty
+        return whole, not whole
     except (OSError, ValueError, AttributeError):
-        return ()
+        return (), True
 
 
-def _fetched_verses() -> Tuple[Tuple[str, ...], ...]:
-    """The verses this platform has fetched and may have shown, any Arabic edition, each as its bare words."""
+def _fetched_verses() -> Tuple[Tuple[Tuple[str, ...], ...], bool]:
+    """The verses this platform has fetched and may have shown, any Arabic edition, each as its bare words; with them,
+    whether a copy it keeps could not be read (G183: such a copy was passed over, and a held bill was payable again)."""
     from agentic_core.religious_domain import api as _rd            # its one cache of the source (read, never written)
     folder = _rd._QURAN_CACHE
-    files = sorted(p for p in folder.glob("*.json") if re.match(r"(?:surah|ayah(?:_full)?)_[0-9_]+quran-", p.name)) \
-        if folder.is_dir() else []
-    return _verses_of(str(folder), tuple((p.name, p.stat().st_mtime_ns) for p in files))
+    try:
+        names = sorted(n for n in os.listdir(folder) if re.match(r"(?:surah|ayah(?:_full)?)_[0-9_]+quran-.*\.json$", n))
+        out, unread = _verses_of(str(folder), tuple((n, (folder / n).stat().st_mtime_ns) for n in names))
+    except FileNotFoundError:
+        return (), folder.is_dir()                               # nothing fetched yet; or a copy went while it was read
+    except OSError:
+        return (), True
+    if unread:
+        _verses_of.cache_clear()
+    return out, unread
 
 
 @functools.lru_cache(maxsize=1)
-def _verses_of(folder: str, files: Tuple[Tuple[str, int], ...]) -> Tuple[Tuple[str, ...], ...]:
-    """The bare words of the files named, read again when a file is added or changed."""
+def _verses_of(folder: str, files: Tuple[Tuple[str, int], ...]) -> Tuple[Tuple[Tuple[str, ...], ...], bool]:
+    """The bare words of the files named, read again when a file is added or changed; and whether one could not be read."""
     out: List[Tuple[str, ...]] = []
+    unread = False
 
     def walk(x: Any) -> None:
         if isinstance(x, dict):
@@ -171,15 +187,19 @@ def _verses_of(folder: str, files: Tuple[Tuple[str, int], ...]) -> Tuple[Tuple[s
         try:
             walk(json.loads((pathlib.Path(folder) / name).read_text(encoding="utf-8")))
         except (OSError, ValueError):
-            continue
-    return tuple(out)
+            unread = True
+    return tuple(out), unread
+
+
+UNREAD_COPY = "a copy of the source this platform compares with could not be read"
 
 
 def source_text_in(*texts: Any) -> Optional[str]:
     """What shows that a text carries the Qur'an's sourced text, or None: its credit, notice, address or reference form; a
     sign written only in a mushaf; or SOURCE_TEXT_WORDS words, or SOURCE_TEXT_LETTERS letters, in a row of a verse this
     platform fetched (review 1: letters joined, split or written as HTML entities are read as the page would show them). It
-    reads writing, not meaning: what it does not see is NOT_SEEN."""
+    reads writing, not meaning: what it does not see is NOT_SEEN. G183: when a copy to compare with cannot be read, words
+    long enough to be compared answer UNREAD_COPY: not known is never clear."""
     text = html.unescape("\n".join(str(t) for t in texts if t))
     low = text.lower()
     hit = next((m for m in _SOURCE_MARKERS if m in low), None)
@@ -191,10 +211,13 @@ def source_text_in(*texts: Any) -> Optional[str]:
     by_word = set(_runs(tuple(words), SOURCE_TEXT_WORDS))
     by_letter = set(_runs("".join(words), SOURCE_TEXT_LETTERS))
     if by_word or by_letter:
-        for v in _pinned_verses() + _fetched_verses():
+        (pinned, lost), (fetched, torn) = _pinned_verses(), _fetched_verses()
+        for v in pinned + fetched:
             if (by_word and any(r in by_word for r in _runs(v, SOURCE_TEXT_WORDS))
                     or by_letter and any(r in by_letter for r in _runs("".join(v), SOURCE_TEXT_LETTERS))):
                 return "it holds words of a verse this platform has read from its source"
+        if lost or torn:
+            return UNREAD_COPY
     return None
 
 
@@ -203,6 +226,9 @@ def source_text_refusal(*texts: Any) -> Optional[str]:
     why = source_text_in(*texts)
     if why is None:
         return None
+    if why == UNREAD_COPY:
+        return (f"whether this carries the Qur'an's sourced text is not known ({why}), so it is not priced, sold, delivered or "
+                "paid until that copy is read again or taken away")
     return (f"this carries the Qur'an's sourced text ({why}), which is not for sale, and whether the Tanzil Project's text "
             f"may be used commercially is {commercial_use()} (docs/SOURCES.json, {SOURCE_TEXT_ROW}). The Qur'an tools "
             "stay free")
@@ -225,7 +251,8 @@ def held(*texts: Any) -> Optional[Dict[str, Any]]:
     why = source_text_refusal(*(words_of(t) for t in texts))
     if why is None:
         return None
-    return {"held": True, "said": f"Held: {why}. The record is kept as it was made, and from now on it is neither paid nor delivered on this platform."}
+    until = "until then" if UNREAD_COPY in why else "from now on"
+    return {"held": True, "said": f"Held: {why}. The record is kept as it was made, and {until} it is neither paid nor delivered on this platform."}
 
 
 def sale_refusal(name: Any, *texts: Any) -> Optional[str]:
