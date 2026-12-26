@@ -16,7 +16,7 @@ docs/OWNER_SITTING_I_2026-12-26.md is the only source of every fact here. What t
   C11 the Care page and the child page say 999 from their own text when no answer comes, in the server's words;
   C7 (review 2) the copy and its register row are pinned in the code: a changed text with its digest made right again, a
      changed date or licence line, in either file, is not shown;
-  S2 (review 2, FU-3493) silence is not permission: with the clearance stood in for, no value resting on the IAU's files is
+  S2 (review 2, FU-3515) silence is not permission: with the clearance stood in for, no value resting on the IAU's files is
      shown, nor by a line added to docs/SOURCES.json; a changed licence line or date withholds the SI Brochure's too;
   S1 (FU-2737) the three source rows are read, dated and carry their licence words; the ten values are the reading's;
      the day is no longer called a unit accepted for use with the SI; nothing is shown before the Owner's clearance;
@@ -300,7 +300,7 @@ def test_g174_c6_a_child_is_told_of_childline_only_what_the_reading_shows_and_99
     assert (held["page"], held["modified"]) == (page["page"], page["modified"]), held
     assert held["decided"].startswith("the coordinator, 2026-12-26") and "told to the Owner" in held["decided"], held
     assert "agentic_core/auth/child_accounts.py" in row["used_by"]
-    f = {r["id"]: r for r in _load("docs/FOLLOWUPS.json")["items"]}["FU-3491"]
+    f = {r["id"]: r for r in _load("docs/FOLLOWUPS.json")["items"]}["FU-3513"]
     assert f["status"] == "open" and "the coordinator" in f["note"], f["note"]
 
 
@@ -403,7 +403,7 @@ def test_g174_s1_the_scale_values_are_checked_their_rows_read_and_nothing_is_sho
     monkeypatch.setattr(cus, "cleared", lambda: True)         # stood in for, in this test only
     nav = scales.navigator()
     by = {r["id"]: r for g in nav["groups"].values() for r in g}
-    #  review 2 (FU-3493): only the SI Brochure's are shown; the five resting on the IAU's files are withheld
+    #  review 2 (FU-3515): only the SI Brochure's are shown; the five resting on the IAU's files are withheld
     assert set(by) == {"caesium-wavelength", "caesium-period", "day"}, set(by)
     assert {w["id"] for w in nav["withheld"]} == IAU_VALUES
     values = {**VALUES, "light-time-one-au": VALUES["astronomical-unit"] / VALUES["si-speed-of-light"],

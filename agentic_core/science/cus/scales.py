@@ -9,7 +9,7 @@ guessed. Scales are grouped by dimension (length, time) and each stands alone: t
 wording that nothing joins them, and no line, ratio or fit between scales is computed. gate() first: before the Owner's
 clearance nothing is read.
 
-G174 review 2 (FU-3493; the coordinator's decision of 2026-12-26: silence is not permission) - words ABOUT a licence are
+G174 review 2 (FU-3515; the coordinator's decision of 2026-12-26: silence is not permission) - words ABOUT a licence are
 not a licence. The IAU's two files carry no licence words and its site does not say whether its licence covers them, so
 their values are withheld, cleared or not. A row opens only by its `permission`: the publisher's own words of permission
 ({"kind": "words"}) or a recorded answer from the publisher ({"kind": "answer"}), with the day; and PERMITTED below pins
