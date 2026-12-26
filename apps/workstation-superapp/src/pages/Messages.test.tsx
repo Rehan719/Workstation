@@ -148,12 +148,13 @@ describe("Messages, rendered against the channel routes' own answers", () => {
     await waitFor(() => expect(screen.getAllByTestId('messages-refused').some(e => (e.textContent || '').includes(C.held))).toBe(true));
   });
 
-  //  FU-3068 - one channel whose record cannot be read is listed beside the others, and its owner repairs it from here
+  //  FU-3068 - one channel whose record cannot be read is listed beside the others, and a person in it repairs it from here
+  //  (G164: the Owner's ruling of 26 Dec 2026, "Yes, only people in it")
   const LOST = 'ch-00000000dead';
   const lostRow = (may: boolean) => ({ ...group, channel_id: LOST, title: 'made-up lost one', last_seq: null, may_post: false,
     not_read: "ch-00000000dead's messages could not be read. Nothing was written.", may_repair: may });
 
-  it('lists the other channels beside a lost one, and the owner repairs it with the last number typed back', async () => {
+  it('lists the other channels beside a lost one, and a reader repairs it with the last number typed back, then reads that it was repaired', async () => {
     const url = `POST ${base}/${LOST}/repair`;
     const table: Record<string, Answer> = {
       [`GET ${base}`]: { status: 200, body: { ...C.channels, channels: [lostRow(true), group] } },
@@ -174,19 +175,21 @@ describe("Messages, rendered against the channel routes' own answers", () => {
     expect(last.value).toBe('');                                    // the page never types it for the owner
     expect(go().disabled).toBe(true);
     table[url] = { status: 200, body: { channel_id: LOST, repaired: true, took: { messages: 3, last: 3 } } };
-    table[`GET ${base}`] = { status: 200, body: { ...C.channels, channels: [{ ...group, channel_id: LOST }, group] } };
+    table[`GET ${base}`] = { status: 200, body: { ...C.channels, channels: [{ ...group, channel_id: LOST,
+      repaired: { at: '2026-12-26T00:00:00Z', by: 'a made-up member', messages: 3, last: 3 } }, group] } };
     fireEvent.change(last, { target: { value: '3' } });
     fireEvent.click(go());
     await waitFor(() => expect(screen.queryByTestId('messages-lost')).toBeNull());
+    await waitFor(() => expect(screen.getByTestId('messages-repaired').textContent).toContain('by a made-up member'));
     expect(sent.filter(s => s.key === url).map(s => s.body)).toEqual([{ confirm_last: null }, { confirm_last: 3 }]);
   });
 
-  it('offers no repair to a reader who is not the owner', async () => {
+  it('offers no repair where the server does not say the reader may', async () => {
     serve({ [`GET ${base}`]: { status: 200, body: { ...C.channels, channels: [lostRow(false), group] } } });
     page();
     await waitFor(() => expect(screen.getByTestId(`channel-${LOST}`)).toBeTruthy());
     fireEvent.click(screen.getByTestId(`channel-${LOST}`));
-    await waitFor(() => expect(screen.getByTestId('messages-lost').textContent).toContain("Only the entity's owner can repair it"));
+    await waitFor(() => expect(screen.getByTestId('messages-lost').textContent).toContain("Only the people in it can repair it"));
     expect(screen.queryByTestId('messages-repair')).toBeNull();
   });
 });

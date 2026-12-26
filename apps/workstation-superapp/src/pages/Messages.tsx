@@ -24,7 +24,9 @@ export interface ChannelRow {
   channel_id: string; kind: string; title: string; members: string[]; archived: boolean; may_post: boolean;
   last_seq: number | null; yours: { read_up_to: number; delivered_up_to: number }; meeting?: MeetingOfChannel;
   not_read?: string; may_repair?: boolean;      // FU-3068 - its record cannot be read: the refusal's words
+  repaired?: RepairedRow;                       // G164 - told to everyone in it: when, by whom, what it took
 }
+export interface RepairedRow { at: string; by: string; messages: number; last: number }
 export interface LinkRow { kind: string; id: string | null; opens: boolean; title: string }
 export interface MessageRow {
   message_id: string; channel_id: string; seq: number; author_label: string; yours: boolean; body: string | null;
@@ -59,8 +61,8 @@ export const Messages: React.FC = () => {
   const [said, setSaid] = useState('');
   const [live, setLive] = useState('');
   const [removing, setRemoving] = useState<{ id: string; typed: string } | null>(null);
-  //  FU-3068 - the owner's repair of a channel whose record cannot be read: asked, what it would take said by the server,
-  //  and done only with the last number the owner types back
+  //  FU-3068 - the repair of a channel whose record cannot be read, by a person in it: asked, what it would take said by the server,
+  //  and done only with the last number they type back
   const [repair, setRepair] = useState<{ asked: boolean; typed: string; busy: boolean; said: string }>(
     { asked: false, typed: '', busy: false, said: '' });
   const openRef = useRef(open);
@@ -268,6 +270,11 @@ export const Messages: React.FC = () => {
                 <button type="button" data-testid="messages-send" className="text-xs text-accent-2" onClick={send}>Send</button>
               </div>
             )}
+            {channel?.repaired && (
+              <p data-testid="messages-repaired" className={small}>This channel&apos;s record was repaired
+                on {channel.repaired.at} by {channel.repaired.by}: the {channel.repaired.messages} message(s) present were
+                kept, numbered up to {channel.repaired.last}.</p>
+            )}
             {lost && (
               <div data-testid="messages-lost" className="space-y-2">
                 <p role="alert" className="text-xs font-bold text-warn">{lost.not_read}</p>
@@ -288,7 +295,7 @@ export const Messages: React.FC = () => {
                       </p>
                     )}
                   </>
-                ) : <p className={small}>Only the entity&apos;s owner can repair it.</p>}
+                ) : <p className={small}>Only the people in it can repair it.</p>}
               </div>
             )}
             {channel && !lost && <AiDrafter vsbId={vsb} channelId={channel.channel_id} messageIds={top.filter(m => !m.removed).map(m => m.message_id)} />}

@@ -14,12 +14,14 @@
     GET  /api/v1/org/{vsb_id}/channels/{channel_id}/marks                 the caller's own markers, to the caller
     GET  /api/v1/org/{vsb_id}/channels/stream                             new messages of the caller's channels (SSE)
     GET  /api/v1/org/{vsb_id}/messages/export                             every message the caller wrote here
-    POST /api/v1/org/{vsb_id}/channels/{channel_id}/repair {confirm_last} the entity's owner, the last number typed
+    POST /api/v1/org/{vsb_id}/channels/{channel_id}/repair {confirm_last} a person in it, the last number typed
                                                                           back: a lost head written again (FU-3025)
     GET  /api/v1/org/{vsb_id}/between/{other}?since_seq&limit             the channel shared with another entity, and
     POST /api/v1/org/{vsb_id}/between/{other} {body, idempotency_key}     a message into it (FU-2987; held, H67)
     POST /api/v1/org/{vsb_id}/between/{other}/{message_id}/remove {confirm_seq}   its author takes their own message
                                                                           out of it, asked first (FU-3068)
+    POST /api/v1/org/{vsb_id}/between/{other}/repair {confirm_last}       a member of either who has written in it, the
+                                                                          last number typed back (FU-3068; G164)
     POST /api/v1/org/{vsb_id}/between/{other}/ask {operation}             one S0 read of the other entity as an A2A task,
                                                                           under an agreement naming it (G44a; held, H67)
 
@@ -235,11 +237,15 @@ def channels_list(vsb_id: str, user: dict | None = Depends(get_current_user)):
                 if e.status != 503:
                     raise _refused(e)
                 out.append({**comms.channel_shown(c, here, me, {}, None), "may_post": False, "not_read": e.detail,
-                            "may_repair": me == here.owner_id})
+                            #  the Owner's ruling of 26 Dec 2026 ("Yes, only people in it"): each of its readers
+                            "may_repair": True})
                 continue
             row = comms.channel_shown(c, here, me, {me: {"read": marks["read_up_to"],
                                                          "delivered": marks["delivered_up_to"]}},
                                       marks["last_seq"])
+            told = comms.repaired_shown(comms.open_log(vid, c["channel_id"]).last_repair(), vid)
+            if told:                                    # G164 (FU-3068) - its readers are told it was repaired
+                row["repaired"] = told
             if c["channel_id"] in made_with:            # FU-2279 - the meeting it was made with, for its reader only
                 row["meeting"] = made_with[c["channel_id"]]
             out.append(row)
@@ -287,11 +293,39 @@ def channel_archive(vsb_id: str, channel_id: str, user: dict | None = Depends(ge
 
 @router.post("/{vsb_id}/channels/{channel_id}/repair")
 def channel_repair(vsb_id: str, channel_id: str, body: RepairIn, user: dict | None = Depends(get_current_user)):
-    """G82 (FU-3025) - the entity's owner, by their own act: a channel whose record of its last message was lost is given
-    one written from the messages present, the last number typed back (409 says it until then). Nothing is dropped."""
+    """G82 (FU-3025), G164 (FU-3068; the Owner's ruling of 26 Dec 2026, "Yes, only people in it") - a person in the
+    channel, by their own act: a channel whose record of its last message was lost is given one written from the messages
+    present, the last number typed back (409 says it until then). Nothing is dropped; the others in it are told."""
     vid, u, me, here = _gate(vsb_id, user if isinstance(user, dict) else None)
-    took = _run(comms.repair_channel, vid, str(channel_id)[:40], me, here, body.confirm_last)
-    return {"channel_id": str(channel_id)[:40], "repaired": True, "took": took}
+    c = _channel(vid, channel_id, me, here)
+    _in_person(u)
+    took = _run(comms.repair_channel, vid, c["channel_id"], me, here, body.confirm_last)
+    _tell_repaired(vid, str(c.get("title") or c.get("kind") or "")[:80], comms.readers(c, here) - {me}, here)
+    return {"channel_id": c["channel_id"], "repaired": True, "took": took, "told": TOLD}
+
+
+TOLD = "The others in the channel are told here that it was repaired, by whom and when."
+
+
+def _in_person(u: Dict[str, Any]) -> None:
+    """A repair is a person's own act at their session: never an issued key's, a machine's or a service identity's."""
+    from agentic_core.auth import owner_ids
+    why = owner_ids.person_refusal(u)
+    if why:
+        raise HTTPException(status_code=403, detail=why)
+
+
+def _tell_repaired(vid: str, channel: str, others: Set[str], here) -> None:
+    """The kind "channel_repaired" to those in the channel only, where each switched it on (every one of them reads it on
+    the channel itself, whatever they switched on). A notice that cannot be stored never undoes the repair."""
+    from agentic_core import notifications
+    from agentic_core.config import StoreUnavailable
+    ent = str((here.vsb or {}).get("name") or vid)[:80]
+    for a in sorted(others):
+        try:
+            notifications.emit(a, "channel_repaired", {"entity": ent, "channel": channel}, f"/messages?entity={vid}")
+        except (notifications.Refused, StoreUnavailable):
+            continue
 
 
 @router.get("/{vsb_id}/channels/{channel_id}/messages")
@@ -776,7 +810,8 @@ def between_messages(vsb_id: str, other: str, since_seq: int = Query(0, ge=0),
     vid, oid, u = _pair(vsb_id, other, user)
     got = _run(between_read, vid, oid, u, int(since_seq), int(limit))
     return {"vsb_id": vid, "other": oid, "messages": got, "more": len(got) == int(limit),
-            "fence": comms.BETWEEN_FENCE, "not_encrypted": comms.NOT_ENCRYPTED}
+            "fence": comms.BETWEEN_FENCE, "not_encrypted": comms.NOT_ENCRYPTED,
+            "repaired": comms.between_repaired(vid, oid)}
 
 
 @router.post("/{vsb_id}/between/{other}")
@@ -794,6 +829,29 @@ def between_message_remove(vsb_id: str, other: str, message_id: str, body: Remov
     else's message, and an id that names none, is NOT_FOUND."""
     vid, oid, u = _pair(vsb_id, other, user)
     return {"message": _run(between_remove, vid, oid, u, str(message_id)[:40], body.confirm_seq)}
+
+
+def between_repair(src: str, dst: str, user: Any, confirm_last: Optional[int]):
+    """The gate, then org/comms.py between_repair: (what it took, the others who have written in it)."""
+    between_gate(user)
+    return comms.between_repair(src, dst, user, confirm_last)
+
+
+@router.post("/{vsb_id}/between/{other}/repair")
+def between_channel_repair(vsb_id: str, other: str, body: RepairIn, user: dict | None = Depends(get_current_user)):
+    """G164 (FU-3068; the Owner's ruling of 26 Dec 2026, "Yes, only people in it") - the channel two entities share, its
+    record lost, written again from the messages present by a member of either who has written in it, the last number
+    typed back (409 says it until then); 403 for a member who has written nothing. The others who wrote in it are told."""
+    vid, oid, u = _pair(vsb_id, other, user)
+    _in_person(u)
+    took, others = _run(between_repair, vid, oid, u, body.confirm_last)
+    for mine, its in ((vid, oid), (oid, vid)):
+        try:
+            here = comms.Here(mine)
+        except comms.Refused:                           # its members cannot be read: they read it on the channel itself
+            continue
+        _tell_repaired(mine, f"shared with {its}", others & here.ids, here)
+    return {"vsb_id": vid, "other": oid, "repaired": True, "took": took, "told": TOLD}
 
 
 class BetweenAsk(BaseModel):

@@ -112,4 +112,37 @@ describe('the channel two entities share', () => {
     expect(screen.queryByTestId('between-remove-2')).toBeNull();
     expect(sent.filter(s => s.key === url).map(s => s.body)).toEqual([{ confirm_seq: 2 }, { confirm_seq: 2 }]);
   });
+
+  //  G164 (the Owner's ruling of 26 Dec 2026, "Yes, only people in it")
+  it('a channel whose record cannot be read is repaired with the last number typed back, and says so after', async () => {
+    const path = `/api/v1/org/${A}/between/${B}`;
+    const url = `POST ${path}/repair`;
+    const table: Record<string, { status: number; body: any }> = {
+      [`GET ${path}`]: { status: 503, body: { detail: 'the messages could not be read. Nothing was written.' } },
+      [url]: { status: 403, body: { detail: 'Only a person who has written in this channel may repair it.' } } };
+    serve(table);
+    open(B);
+    await waitFor(() => expect(screen.getByTestId('between-lost')).toBeTruthy());
+    expect(sent.filter(s => s.key === url)).toEqual([]);            // opening it repairs nothing
+    fireEvent.click(screen.getByTestId('between-repair'));
+    await waitFor(() => expect(screen.getByTestId('between-repair-said').textContent).toContain('has written in this channel'));
+    table[url] = { status: 409, body: { detail: 'Not done: type back the last number, 2 (confirm_last).' } };
+    await waitFor(() => expect((screen.getByTestId('between-repair') as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByTestId('between-repair'));
+    await waitFor(() => expect(screen.getByTestId('between-repair-said').textContent).toContain('the last number, 2'));
+    const last = screen.getByTestId('between-repair-last') as HTMLInputElement;
+    const go = () => screen.getByTestId('between-repair-do') as HTMLButtonElement;
+    expect(last.value).toBe('');                                    // the page never types it for them
+    expect(go().disabled).toBe(true);
+    table[url] = { status: 200, body: { repaired: true, took: { messages: 2, last: 2 } } };
+    const whole = answer([row(1, 'one'), row(2, 'two')]);
+    table[`GET ${path}`] = { ...whole, body: { ...whole.body, repaired: { at: '2026-12-26T00:00:00Z', by: `a member of ${B}`,
+      messages: 2, last: 2 } } };
+    fireEvent.change(last, { target: { value: '2' } });
+    fireEvent.click(go());
+    await waitFor(() => expect(screen.getByTestId('between-repaired').textContent).toContain(`by a member of ${B}`));
+    expect(screen.queryByTestId('between-lost')).toBeNull();
+    expect(sent.filter(s => s.key === url).map(s => s.body)).toEqual([
+      { confirm_last: null }, { confirm_last: null }, { confirm_last: 2 }]);
+  });
 });

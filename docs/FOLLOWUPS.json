@@ -51712,8 +51712,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P9.4",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3951",
       "note": "G144 (merged round, 2026-12-26): progressed, left open for one clause. BUILT: the channels list says a lost channel is not read, in the refusal's own words, beside the others (GET /api/v1/org/{vsb_id}/channels); the Messages page asks the entity's owner's repair on the existing route, the server saying what it would take and the owner typing the last number back; an author removes their own message from a pair's channel with its number typed back (POST /api/v1/org/{vsb_id}/between/{other}/{message_id}/remove, behind H67); rendered tests; test_fu3068_ (three). WAITS FOR THE OWNER: the ACCEPT's clause \"a rule the Owner agrees says who repairs a channel the entity's owner does not read, telling them nothing of its words or its members, and who repairs a pair's\". Until that rule is given both stay refused as they are (404 for a channel the owner does not read; a pair's channel has no repair), and nothing was assumed. A rule to put to the Owner: a channel's own reader may repair it, by the same typed-back act; a pair's, a member of either entity who has written in it.",
       "slot_source": "P9.4: the entity's channels and the pair channel (FU-3025, FU-2987)",
       "tier": 3,
@@ -51722,7 +51722,12 @@
         "file": "apps/workstation-superapp/src/pages/Messages.tsx",
         "by": "W3443",
         "on": "2026-12-24"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G164 (2026-12-26): the Owner ruled on 26 Dec 2026, \"Yes, only people in it\". A reader of a channel repairs it with the last number typed back (either person of a private one; the entity's owner who is not in it is answered as for no id); a member of either entity who has written in a pair's channel repairs it (POST /api/v1/org/{vsb_id}/between/{other}/repair, behind H67; 403 for one who has written nothing); never an issued key; the others read when, by whom and how much, and may switch on a notice; recorded with who did it, taken out by their erasure. test_g164_p94_ (four), test_fu3025_, test_fu3068_; rendered tests. W3951 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3069",

@@ -2188,14 +2188,15 @@
   {
    "id": "P9.4",
    "phase": "P9",
-   "done_by": null,
+   "done_by": "W3951",
    "guards": [
     "test_w2204_",
     "test_w2216_",
     "test_w2600_",
-    "test_w3112_"
+    "test_w3112_",
+    "test_w3331_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P9.5",
@@ -5116,7 +5117,7 @@
   },
   {
    "id": "economy",
-   "routes": 95,
+   "routes": 96,
    "pages": 0
   },
   {
@@ -5226,7 +5227,7 @@
   }
  ],
  "census": {
-  "routes": 1359,
+  "routes": 1360,
   "pages": 75,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5248,7 +5249,7 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1359,
+   "route": 1360,
    "route_group": 150,
    "step": 29,
    "store": 290,

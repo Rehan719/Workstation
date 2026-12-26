@@ -105369,7 +105369,10 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
     #  entities share, behind the pair's gate (test_fu3068_an_author_ drives the other entity's owner, an id that names
     #  nothing and no agreement to one same 404)
     HELD_G144 = {("POST", "/api/v1/org/{vsb_id}/between/{other}/{message_id}/remove"): ("test_fu3068",)}
-    HELD_ALL = (set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
+    #  CHANGED ON PURPOSE (2026-12-26, G164, FU-3068): the repair of the channel two entities share, behind the pair's gate
+    #  and then a message of their own in it (test_g164_p94_ drives a third entity's member and an id that names nothing)
+    HELD_G164 = {("POST", "/api/v1/org/{vsb_id}/between/{other}/repair"): ("test_g164_p94",)}
+    HELD_ALL = (set(HELD_G164) | set(HELD) | set(HELD_M11) | set(HELD_R03) | set(HELD_R04) | set(HELD_G17) | set(HELD_G18)
                 | set(HELD_G28) | set(HELD_G30) | set(HELD_G56) | set(HELD_G82) | set(HELD_G132) | set(HELD_G109)
                 | set(HELD_G110A) | set(HELD_G108A) | set(HELD_G108B) | set(HELD_G113) | set(HELD_G44A)
                 | set(HELD_G130) | set(HELD_G144))
@@ -105392,8 +105395,9 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                                                            here.with_name("test_g113_org_pages.py"),
                                                            here.with_name("test_g44a_journeys.py"),
                                                            here.with_name("test_g130_entity_ivva.py"),
-                                                           here.with_name("test_g144_audit_ready.py")))
-    assert all(f"\ndef {t}_" in suite for ts in (*HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
+                                                           here.with_name("test_g144_audit_ready.py"),
+                                                           here.with_name("test_g164_owner_rulings.py")))
+    assert all(f"\ndef {t}_" in suite for ts in (*HELD_G164.values(), *HELD.values(), *HELD_M11.values(), *HELD_R03.values(),
                                                   *HELD_R04.values(), *HELD_G17.values(), *HELD_G18.values(),
                                                   *HELD_G28.values(), *HELD_G30.values(), *HELD_G56.values(),
                                                   *HELD_G82.values(), *HELD_G132.values(), *HELD_G109.values(),
@@ -176957,7 +176961,7 @@ def test_w2204_a_members_message_is_kept_once_in_order_caught_up_after_a_drop_an
                   ("POST", "{b}/{c}/messages/{m}/remove", {"confirm_seq": 2}),
                   ("GET", "{b}/{c}/messages/{m}/versions", None), ("POST", "{b}/{c}/messages/{m}/ack", None),
                   ("PUT", "{b}/{c}/read", {"seq": 1}), ("GET", "{b}/{c}/marks", None),
-                  ("POST", "{b}/{c}/repair", {"confirm_last": 1})]     # G82 (FU-3025): the owner's repair
+                  ("POST", "{b}/{c}/repair", {"confirm_last": 1})]     # G82 (FU-3025), G164: a reader's repair
 
         def call(h, method, tpl, body, v, c, m):
             path = tpl.format(b=f"/api/v1/org/{v}/channels", c=c, m=m)
