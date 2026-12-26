@@ -48779,7 +48779,7 @@
       "slot": "P4.2",
       "status": "open",
       "closed_by": null,
-      "note": "G150 (merged round, 2026-12-26): narrowed four more, each by a word beside it, with both kinds side by side in test_g150_words.py (17 pairs) and no word taken off a list: an NHS trust or NHS services before a word only a purchase has (a tender, procurement, a framework agreement, a contract notice) and the NHS Supply Chain; the verb SEND in capitals after PLEASE, DO NOT or CAN YOU and before what is sent, and \"suppliers send needs lists\"; a business that is somebody's baby, only where the phrase ends; and the kid from accounting. WORDS CANNOT SETTLE THE REST, so it stays on the platform: \"from the NHS to the private sector\" (a career, or a relative's treatment moved), an NHS trust or NHS services with no word of a purchase beside it, any other SEND in capitals, a school run on Montessori lines (it is a school), twins, and a Scottish P1 to P7. Open because its ACCEPT asks what real use shows, and there has been none to read. G150 REVIEW (2026-12-26): the four narrowings also let out texts about a person ('my drugs come from the NHS supply chain and I am ill', 'the kid from marketing told me their dad hits them', 'PLEASE SEND US HELP SHE HITS ME'); each narrowed phrase is now read as before wherever any text sent with it speaks of a person, an age, a body or a harm, and SEND in capitals goes only before a thing of business (test_g150_review_fu2943_). G165 (2026-12-26): a change to both screens was built, measured and TAKEN OUT by its second review, so the screens are as G150 left them. On its own list it kept in 24 more texts about somebody's health or childhood; on 75 its first reviewer wrote without reading that list, 52 were let out before it and 52 after; and of 40 ordinary texts close to its patterns 23 were kept in instead of 3. G181 repairs the screens and holds the 24 (\"is blind in one eye\", \"orphaned at six\").",
+      "note": "G150 (merged round, 2026-12-26): narrowed four more, each by a word beside it, with both kinds side by side in test_g150_words.py (17 pairs) and no word taken off a list: an NHS trust or NHS services before a word only a purchase has (a tender, procurement, a framework agreement, a contract notice) and the NHS Supply Chain; the verb SEND in capitals after PLEASE, DO NOT or CAN YOU and before what is sent, and \"suppliers send needs lists\"; a business that is somebody's baby, only where the phrase ends; and the kid from accounting. WORDS CANNOT SETTLE THE REST, so it stays on the platform: \"from the NHS to the private sector\" (a career, or a relative's treatment moved), an NHS trust or NHS services with no word of a purchase beside it, any other SEND in capitals, a school run on Montessori lines (it is a school), twins, and a Scottish P1 to P7. Open because its ACCEPT asks what real use shows, and there has been none to read. G150 REVIEW (2026-12-26): the four narrowings also let out texts about a person ('my drugs come from the NHS supply chain and I am ill', 'the kid from marketing told me their dad hits them', 'PLEASE SEND US HELP SHE HITS ME'); each narrowed phrase is now read as before wherever any text sent with it speaks of a person, an age, a body or a harm, and SEND in capitals goes only before a thing of business (test_g150_review_fu2943_). G165 (2026-12-26): a change to both screens was built, measured and TAKEN OUT by its second review, so the screens are as G150 left them. On its own list it kept in 24 more texts about somebody's health or childhood; on 75 its first reviewer wrote without reading that list, 52 were let out before it and 52 after; and of 40 ordinary texts close to its patterns 23 were kept in instead of 3. G181 repairs the screens and holds the 24 (\"is blind in one eye\", \"orphaned at six\"). G181 (2026-12-26): an independent reviewer's 75 made-up texts were not recognised in 52 cases, so lists alone are not what decides now: a call goes to an outside model only where the platform can place the whole prompt as ordinary (agentic_core/ai/placed_text.py), read again where the provider's client would be built. The platform's own fixed prompt lines are read past (scripts/own_sentences.py). The lists gained WordNet's terms by category and the guardrail's own distress words. On the builder's own second sample 39 of 40 got past before, 38 by the lists alone and 15 by the rule; the ordinary texts kept in for a model call rose from 22 to 58 of 127 (G165's list) and from 0 to 10 of 40 (the builder's). G165's change was withdrawn; the 25 texts it caught are held (test_g181_). OPEN: the independent measurement (FU-9751), and the ordinary texts above: a request or a saved profile written with \"I\" or a name stays on the platform.",
       "slot_source": "P4.2, FU-2037's remainder: the screens' precision under the Owner's ruling 4 of 2026-11-27",
       "tier": 2
     },
@@ -58204,6 +58204,80 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P5.20 holds the page a person asks for help on (where_help.py)",
+      "tier": 2
+    },
+    {
+      "id": "FU-9750",
+      "title": "A person who tells the assistant, the avatar or support that they want to end their life gets a generic outline, not the distress answer",
+      "why": "G181 drove four doors with a plain statement of it on 2026-12-26 (the general query, the avatar in its general and care contexts, support), with no model running: each answered with the floor's outline of the words typed. The distress gate (gaas/v5/horizon_guardrails.clinical_care_gate), with the route the Owner reviewed, is read only by the governance screen, the v5 interceptor and the consultation; the Care tools say their 999 line first. ACCEPT: every door where a person types freely reads that one gate before anything is composed and shows its statement and the Owner's reviewed route, inventing no number and giving no advice, with a guard on each door.",
+      "source": "G181 (FU-2943)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ai/gateway.py",
+        "agentic_core/gaas/v5/horizon_guardrails.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2
+    },
+    {
+      "id": "FU-9751",
+      "title": "The screen that decides what may go to an outside model has not been measured since G181 on a sample its builder never saw",
+      "why": "Before G181 52 of 75 of an independent reviewer's texts were not recognised. G181's own figures (15 of 40 past the rule) are its builder's. ACCEPT: somebody else writes texts of both kinds without reading the rule, its lists or g181_words.py; both rates, with the date, are put to the Owner and written in P4.3 and docs/DEPLOYMENT.md before the external switch is turned on.",
+      "source": "G181 (FU-2943)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ai/placed_text.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2
+    },
+    {
+      "id": "FU-9752",
+      "title": "Whether a typed text goes to an outside model only when the person marks that one request as fit to go",
+      "why": "No word rule can be whole (15 of 40 past it on its builder's own sample). Asking for a mark would bring back a step the Owner's ruling of 2026-11-22 (W1242) took away: since then a call that may leave goes without its caller asking. G181 did not build it. ACCEPT: the Owner rules. Recommended: yes, the mark needed for each request, and never enough by itself: what the screens keep still stays.",
+      "source": "G181 (FU-2943)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ai/gateway.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2
+    },
+    {
+      "id": "FU-9753",
+      "title": "The list of ordinary words lacks common business words, so plain requests stay on the platform once the external switch is on",
+      "why": "G181 keeps in a text with a word its list does not hold. Measured 2026-12-26 on the texts earlier rounds wrote as ordinary: 14 of 48 and 7 of 20 are kept in, for words such as reception, agency, conference, society, photographer. A request or a saved profile written with \"I\" stays in by the rule itself (FU-9752 asks the Owner). ACCEPT: common words of trade are added by category from an openly licensed source, not from these texts, and both rates are measured again (FU-9751); no word that can tell of illness, harm, loss or a child is added.",
+      "source": "G181 (FU-2943)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ai/placed_text.py",
+        "agentic_core/ordinary_words.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item FU-2943 rides",
       "tier": 2
     }
   ],

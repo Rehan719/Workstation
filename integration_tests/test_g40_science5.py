@@ -301,7 +301,10 @@ def test_w2327_review1_evidence_the_one_rule_keeps_keeps_the_journey_on_the_plat
     plain = _enquiry(None)
     r = client.post("/api/v1/genesis/journey", json={**body, "evidence_id": plain})
     assert r.status_code == 200, r.text[:300]
-    assert seen["genesis_research"]["send"] is True and r.json()["external_ai"]["data_class"] == "person_entered"
+    #  G181 (2026-12-26), ON PURPOSE: a study's title and ids are mostly words the platform cannot place as ordinary, so a
+    #  journey that carries evidence may stay and then says that (FU-2943); one without evidence goes (the last leg)
+    ext = r.json()["external_ai"]
+    assert ext["data_class"] == "person_entered" or dc.NOT_PLACED_CLAUSE in ext["basis"], ext
     #  the evidence's own words name care or health material
     care = _enquiry(None, can="insulin dosing for made-up diabetic patients")
     seen.clear()

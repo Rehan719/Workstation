@@ -1106,6 +1106,15 @@ decision 7 writes the bars into the register of barred classes, round W1508). Pr
 ruled: the £20 cap is shared by every entity and the AI CEO, so a fair-use ceiling that cannot be read sends the
 work to the floor (round W1635).
 
+**Before the external model is turned on: measure the screen (G181, 2026-12-26).** The bars above hold for what the platform
+recognises, and it does not recognise everything. On 2026-12-26 an independent reviewer's made-up texts about somebody's
+health or childhood were not recognised in 52 of 75 cases by the word lists. Since then a call may leave only when the
+platform can place the whole prompt as ordinary (`agentic_core/ai/placed_text.py`): no word for people ("I", "we", "she", a
+mother), and no word missing from its list of ordinary words (a name, another language, a rare word). On the builder's
+own sample of that day 15 of 40 plain statements still got past, and 10 of 40 ordinary requests were kept in. So
+the switch stays off until somebody other than the builder has measured the screen on a sample its builder never saw, and the
+figure has been put to the Owner. What is kept in is answered on the platform; nothing is refused.
+
 ## The release machine's settings, as the code reads them (W1755)
 
 What the release machine (`deploy/gcp/startup.sh`) and its image (`Dockerfile`) set, and what they leave unset, each

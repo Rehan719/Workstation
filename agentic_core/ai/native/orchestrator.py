@@ -48,9 +48,10 @@ class DataClassRefused(ResourceSkipped):
     hourly cap's: nothing was sent, so nothing is recorded against the provider."""
 
 
-def _dc_send899(provider: str) -> None:
-    """W899 (FU-610) - refuse before the provider's client is built when the call's material may not leave."""
-    _pf = _dc899.preflight(provider)
+def _dc_send899(provider: str, prompt: str) -> None:
+    """W899 (FU-610) - refuse before the provider's client is built when the call's material may not leave.
+    G181 (FU-2943) - and the whole prompt that would leave is read: one the platform cannot place as ordinary stays."""
+    _pf = _dc899.preflight(provider, sends=prompt)
     if not _pf["send"]:
         raise DataClassRefused(provider, _pf["why"])
 
@@ -632,7 +633,7 @@ class NativeOrchestrator:
                                 "it; null, never 0")
                 if out and out.strip():
                     if name in ("anthropic", "openai") and _dc_checks is not None:   # W899 (FU-610) - what was sent
-                        _pf899 = _dc899.preflight(name)
+                        _pf899 = _dc899.preflight(name, sends=prompt)
                         _dc_checks.append({"provider": name, "send": _pf899["send"], "why": _pf899["why"]})
                     _record_model(name, True, _t, tokens=_mt)    # learned: this model performed
                     _organism_report(name, True)         # §6×§8 (W278) — breaker heals on success
@@ -841,7 +842,7 @@ class NativeOrchestrator:
         (spend_ledger.admit_call, before the client is built: a refusal is a skip, the floor serves); then the hourly
         cap (W335; a refusal releases the reservation). Sent, it is settled from the usage its server reports (uncertain
         without one), and the call evidence (model_roles.note) says each step. No model is named in this file."""
-        _dc_send899(name)                              # W899 (FU-610) - the class of what it carries, first
+        _dc_send899(name, prompt)                        # W899 (FU-610) - the class of what it carries, first
         from agentic_core.ai import model_roles as _mr2002, spend_ledger as _sl2003
         max_out = int(os.getenv("GATEWAY_MAX_TOKENS", "4096"))
         adm = _sl2003.admit_call(name, prompt, max_output=max_out)

@@ -1,0 +1,91 @@
+"""G181 (FU-2943): the platform's own fixed sentences that ai/placed_text.py reads past, gathered from the code that writes prompts.
+
+    python scripts/own_sentences.py write     gather them again into agentic_core/ai/own_sentences.json
+    python scripts/own_sentences.py check     every sentence listed is still written in the code (a stale one is refused)
+
+A prompt is the platform's words round a person's. A fixed line of ours that holds "we" or "them" would keep every prompt that
+carries it on the platform, an ordinary one too. Only a line that would otherwise keep a text in is listed; none that names
+care, health, distress, a child or religion is. A line missing here keeps a text in: the safe side."""
+import ast
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+OUT = ROOT / "agentic_core" / "ai" / "own_sentences.json"
+CALLS = ("query(", "query_meta(", "ai_text(", "stream_meta(", "by_rule(", "orchestrator.", "declares_by_domain", "def build_preamble", "figures the person stated above")
+#  their material is kept on the platform by its domain, or never reaches a prompt that may leave
+NOT_READ = ("religious_domain", "care", "religion.py", "qep", "children", "migration", "mcp", "interop")
+
+
+def _literals():
+    for p in sorted((ROOT / "agentic_core").rglob("*.py")):
+        rel = p.relative_to(ROOT).as_posix()
+        if any(x in part for part in rel.split("/") for x in NOT_READ):
+            continue
+        src = p.read_text(encoding="utf-8")
+        if not rel.startswith("agentic_core/ai/native/") and not any(c in src for c in CALLS):
+            continue
+        tree = ast.parse(src)
+        docs = {id(n.value) for n in ast.walk(tree) if isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant)}
+        engine = rel == "agentic_core/ai/native/engine.py"
+        #  the functions of the same file that a prompt-writing function calls write pieces of its prompt (the Chief's framing)
+        defs = {t.name: ast.get_source_segment(src, t) or "" for t in tree.body if isinstance(t, (ast.FunctionDef, ast.AsyncFunctionDef))}
+        reads = {n for n, said in defs.items() if "prompt" in n or any(c in said for c in CALLS)}
+        reads |= {n for n, said in defs.items() if any(re.search(rf"\b{m}\(", said) for m in reads)}      # and those that call one
+        for _ in range(2):
+            reads |= {n for n in defs if any(re.search(rf"\b{n}\(", defs[m]) for m in reads)}
+        for top in tree.body:
+            #  a function that calls a model or is named for a prompt, the floor's engine (its text is fed forward), and
+            #  the constants written beside them
+            if isinstance(top, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                said = ast.get_source_segment(src, top) or ""
+                if not (engine or any(c in said for c in CALLS) or top.name in reads):
+                    continue
+            elif not isinstance(top, (ast.Assign, ast.AnnAssign)):
+                continue
+            for n in ast.walk(top):
+                if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs:
+                    yield n.value
+
+
+def gathered():
+    from agentic_core.ai import data_class as dc, placed_text as pt
+    from agentic_core.religious_domain.subject_screen import screen_religious_content
+    pt.OWN = ()
+    out = set()
+    for text in _literals():
+        lines = [ln.strip() for ln in re.split(r"\n+", text)]
+        #  each sentence too: the floor's text is fed forward with its first sentence taken off
+        for line in lines + [x for ln in lines for x in re.split(r"(?<=[.?!])\s+", ln)]:
+            #  whole lines or the pieces between two values, long enough that no person types them by chance, or a heading
+            if not line.startswith("## ") and (len(line) < 30 or len(re.findall(r"[A-Za-z]+", line)) < 5) or line in out or pt.not_placed([line]) is None:
+                continue
+            if re.search(r"\\|\(\?|\.py\b|\bFU-\d|\bW\d{3}|[{}<>|]|(?i:qwen|llama|claude|\bgpt)", line):       # a pattern, a path or a note is no prompt line
+                continue
+            if dc.care_health_named(line) or dc.children_stage_named(line) or screen_religious_content(line)["flagged"]:
+                continue
+            out.add(line)
+    return sorted(out)
+
+
+def main(argv):
+    if argv == ["write"]:
+        rows = gathered()
+        OUT.write_text(json.dumps({"about": __doc__.split("\n\n")[-1].replace("\n", " "), "sentences": rows}, indent=1, ensure_ascii=False)
+                       + "\n", encoding="utf-8", newline="\n")
+        print(len(rows), "lines written")
+        return 0
+    if argv == ["check"]:
+        have = "\x00".join(_literals())
+        gone = [s for s in json.loads(OUT.read_text(encoding="utf-8"))["sentences"] if s not in have]
+        print("\n".join(["no longer in the code (run: python scripts/own_sentences.py write): " + s for s in gone]) or "every line is in the code")
+        return 1 if gone else 0
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

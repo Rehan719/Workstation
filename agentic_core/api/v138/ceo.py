@@ -457,6 +457,10 @@ def _plan_item_lines(plan: Dict[str, Any]) -> List[str]:
     out.append(f"- the first {len(_shown)} of {plan.get('open_total', len(_shown))} open items:")
     for it in _shown:
         out.append(f"- {_q(it)}" + (f" (held until {it['held_until']})" if it.get("held_until") else ""))
+    #  G181 - these are the build plan's own lines, from the tree; the ordinary-words rule reads past them. The Board's
+    #  directives, the business plan and the question are typed by people and are read whole.
+    from agentic_core.ai import placed_text
+    placed_text.plan_lines_are_ours(out)
     return out
 
 

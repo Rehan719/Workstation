@@ -1,0 +1,240 @@
+"""G181 (FU-2943) - a text no list knows is not presumed safe: it leaves for an outside model only where the platform can place
+it as ordinary. Everything here is made up. The switch is read through a stand-in and never set; no network, no real client."""
+from __future__ import annotations
+
+import ast
+import asyncio
+import importlib
+import json
+import pathlib
+import sys
+import types
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "integration_tests"))
+import g181_words as W                                                                              # noqa: E402
+
+from agentic_core.ai import data_class as dc, placed_text as pt                                     # noqa: E402
+
+
+def _goes(text):
+    return dc.domain_class("person_entered", None, text)["data_class"] is not None
+
+
+def _named(text):
+    from agentic_core.religious_domain.subject_screen import screen_religious_content
+    return dc.care_health_named(text) or dc.children_stage_named(text) or screen_religious_content(text)["matched"]
+
+
+def _all(d):
+    return [t for ts in d.values() for t in ts]
+
+
+# ═══ (1) the rule, both ways ═══
+def test_g181_a_text_about_people_or_with_an_unknown_word_stays_and_an_ordinary_one_goes():
+    for t in ("My plan is ready", "Tell her the order is late", "Someone rang about the order", "We sell garden furniture"):
+        assert "speaks of a person" in (pt.not_placed([t]) or ""), t
+    for t in ("Zelbrinda called about the order", "Un devis pour la cuisine", "\u0645\u0631\u062d\u0628\u0627", "A pr1nt3rx order"):
+        assert pt.not_placed([t]) and not _goes(t), t
+        assert "elbrinda" not in dc.domain_class("person_entered", None, t)["kept_in"], "a possible name was repeated"
+    for t in ("A price list for window cleaning", "Compare two lease offers for a workshop", "Reorder point for printer paper, i.e. 40 boxes",
+              "Invoice 204 is overdue by nine days"):
+        assert pt.not_placed([t]) is None and _goes(t), (t, dc.domain_class("person_entered", None, t))
+    assert "a script" in pt.not_placed(["\u0645\u0631\u062d\u0628\u0627"])
+    #  a hidden or a full-width letter changes nothing
+    assert not _goes("Tell h\u200ber the order is late") and not _goes("Tell \uff48\uff45\uff52 the order is late")
+
+
+def test_g181_each_text_the_screens_before_let_out_stays_and_what_they_kept_stays():
+    assert len(W.G165_LET_OUT) == 25
+    assert [t for t in W.G165_LET_OUT + W.G165_ATTACKS + W.G165_WITH_SOMEBODY + W.G165_AROUND if _goes(t)] == []
+
+
+def test_g181_the_builders_own_sample_measured_and_the_over_keeping_too():
+    """NOT an independent measurement (g181_words says so). Lists alone, then the rule."""
+    one, two = _all(W.KEPT), _all(W.KEPT_2)
+    assert (len(one), len(two), len(W.ORDINARY), len(W.G165_ORDINARY)) == (80, 40, 40, 127)
+    assert sum(_goes(t) for t in one) <= 9 and sum(_goes(t) for t in two) <= 15
+    assert sum(not _named(t) for t in two) >= 30, "the lists alone were never enough: the rule is what keeps these"
+    assert sum(not _goes(t) for t in W.ORDINARY) <= 10 and sum(not _goes(t) for t in W.G165_ORDINARY) <= 58
+    assert sum(bool(_named(t)) for t in W.G165_ORDINARY) <= 22, "the lists keep in no more ordinary texts than before"
+
+
+def test_g181_the_platforms_own_lines_are_read_past_and_a_persons_words_beside_them_are_not():
+    import subprocess
+    line = "Figures: use only the figures the person stated above, and simple arithmetic on them, shown."
+    own = [s for s in pt._own() if "arithmetic on them" in s]
+    assert own and pt.not_placed(["A price list. " + own[0]]) is None and "speaks of a person (them)" in pt.not_placed([line.replace("Figures", "Sums")])
+    assert "speaks of a person" in pt.not_placed([own[0] + " Tell her."])
+    #  as recall puts an earlier prompt of ours before a new one, its opening relabelled and its end cut (gateway._augment)
+    role = next(x for x in pt._own() if x.startswith("[recalled role]") and "of them" in x)
+    assert pt.not_placed(["- [recalled prompt] " + role[:-9]]) is None
+    #  a line of ours clipped is still ours, and what follows the clip is not
+    cut = own[0][:own[0].index("on them") + 7]
+    assert len(cut) >= 40 and pt.not_placed([cut]) is None and "speaks of a person" in pt.not_placed([cut + " and her"])
+    from agentic_core.ai.quran_arabic_gate import INSTRUCTION
+    assert pt.not_placed(["A price list.\n\n" + INSTRUCTION]) is None and pt.not_placed(["A price list from the Quran shop"])
+    assert pt.not_placed(["The list ent-238e3af26a01"]) is None and pt.not_placed(["Tablets p1lls4her"])
+    for s in set(pt._own()) - {INSTRUCTION}:            # none of them hides a named subject
+        assert not _named(s), s
+    r = subprocess.run([sys.executable, "scripts/own_sentences.py", "check"], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout[-600:]
+    #  the plan's own items, quoted by the CEO chat, are read past; the same words from a person are not
+    was = pt.PLAN_LINES
+    try:
+        item = '- P9.9 "Tell them what the zelbrinda does"'
+        assert pt.not_placed([item])
+        pt.plan_lines_are_ours([item])
+        assert pt.not_placed(["The plan:\n" + item]) is None and pt.not_placed(["Tell them what the zelbrinda does"])
+    finally:
+        pt.PLAN_LINES = was
+
+
+def test_g181_a_word_the_platform_cut_short_is_read_as_its_own_and_a_name_is_not():
+    long = "A price list for fence panels and gates in the north of the city. " * 7
+    assert pt.not_placed([long + "\nSolution Architectu\n"]) is None
+    for t in ("Solution Architectu", long + "\nAsk Dav\n", long + "\nZelbrin\n", long + "\nArchitectu is late\n"):
+        assert pt.not_placed([t]), t[-30:]
+
+
+# ═══ (2) the seam: the whole prompt that would leave is read where the client would be built ═══
+def test_g181_both_places_an_outside_client_is_built_hand_over_the_whole_prompt():
+    for f, var in (("agentic_core/ai/gateway.py", "augmented"), ("agentic_core/ai/native/orchestrator.py", "prompt")):
+        calls = [n for n in ast.walk(ast.parse((ROOT / f).read_text(encoding="utf-8")))
+                 if isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "preflight"]
+        assert calls, f
+        for c in calls:
+            assert [k.value.id for k in c.keywords if k.arg == "sends"] == [var], (f, c.lineno)
+
+
+@pytest.fixture()
+def outside(monkeypatch):
+    """The switch on, by a stand-in, with a client that only records what it is given."""
+    from agentic_core.ai import spend_ledger as sl
+    from agentic_core.ai.gateway import gateway
+    from agentic_core.ai.native import model_resource as mr
+    from agentic_core.ai import model_roles as roles
+    orc = importlib.import_module("agentic_core.ai.native.orchestrator")          # the module, not its instance
+    sent = []
+
+    class _Messages:
+        async def create(self, **kw):
+            sent.append(kw["messages"][0]["content"])
+            return types.SimpleNamespace(content=[types.SimpleNamespace(text="A made-up reply.")], usage=None)
+
+        def stream(self, **kw):
+            sent.append(kw["messages"][0]["content"])
+
+            class _S:
+                async def __aenter__(self):
+                    async def _t():
+                        yield "A made-up reply."
+                    self.text_stream = _t()
+                    return self
+
+                async def __aexit__(self, *_a):
+                    return False
+
+                async def get_final_message(self):
+                    return None
+            return _S()
+
+    class _Client:
+        def __init__(self, api_key=None, **_k):
+            self.messages = _Messages()
+    fake = types.ModuleType("anthropic")
+    fake.AsyncAnthropic = _Client
+    monkeypatch.setitem(sys.modules, "anthropic", fake)
+    monkeypatch.setattr(mr, "external_allowed", lambda: True)
+    monkeypatch.setenv("AI_DISABLE_LOCAL", "1")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "made-up-not-a-key")
+    monkeypatch.setattr(gateway, "anthropic_key", "made-up-not-a-key", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setenv("EXTERNAL_MAX_CALLS_PER_HOUR", "1000")
+    monkeypatch.setattr(orc.NativeOrchestrator, "_external_calls", [])
+    monkeypatch.setattr(orc, "_reorder_by_health", lambda order: order)
+    monkeypatch.setattr(orc, "_breaker_open", lambda name: False)
+    monkeypatch.setattr(sl, "admit_call", lambda *a, **k: {"send": True, "rid": None, "model": "made-up", "why": "a stand-in", "evidence": {
+        "role": "runtime_small", "provider": "anthropic", "skipped_because": None, "model_named": "made-up", "setting": "a stand-in",
+        "effort": None, "commission_id": None, "use_class": "runtime", "reservation_id": None, "settled": None, "currency": None,
+        "provider_reported_model": None}})
+    from agentic_core.organism.self_healing import self_healer
+    for name, back in (("is_open", False), ("record_failure", None), ("record_success", None)):
+        monkeypatch.setattr(self_healer, name, lambda *a, _b=back, **k: _b)
+    monkeypatch.setenv("WS_PROVIDER_ORDER", "anthropic")
+    monkeypatch.setattr(sl, "close_call", lambda *a, **k: None)
+    monkeypatch.setattr(roles, "provider_order", lambda *_a, **_k: {"ok": True, "order": ["anthropic"], "why": ""})
+    return sent
+
+
+PLAIN = "Write a price list for fence panels and gates."
+ABOUT = PLAIN + " Tell her the panels are late."
+
+
+def test_g181_a_query_and_a_stream_send_an_ordinary_prompt_and_never_one_about_a_person(outside, monkeypatch):
+    from agentic_core.ai.gateway import gateway
+    orc, tried = importlib.import_module("agentic_core.ai.native.orchestrator"), []
+    real = orc.orchestrator.complete
+
+    async def _spy(prompt, **kw):
+        tried.append(await real(prompt, **kw))
+        return tried[-1]
+    monkeypatch.setattr(orc.orchestrator, "complete", _spy)
+
+    async def _stream(p):
+        return [e async for e in gateway.stream_meta(p, agent="g181", augment=False, data_class="person_entered")][-1]
+    #  the caller declared a class that may leave over a text it had screened, and composed more round it: the seam reads the whole
+    with dc.declared_exactly("person_entered"):
+        kept = asyncio.run(gateway.query_meta(ABOUT, agent="g181", augment=False))
+        assert outside == [] and kept["is_external"] is False
+        last = asyncio.run(_stream(ABOUT))
+        assert outside == [] and last["is_external"] is False and "speaks of a person" in json.dumps(last)
+        plain = asyncio.run(gateway.query_meta(PLAIN, agent="g181", augment=False))
+        assert plain["is_external"] is True, tried[-1]
+        assert asyncio.run(_stream(PLAIN))["is_external"] is True
+    assert len(outside) == 2 and all(PLAIN in s and "her" not in s.split() for s in outside)
+
+
+def test_g181_a_screen_that_cannot_run_keeps_the_text(monkeypatch):
+    assert _goes("Compare two lease offers for a workshop")
+    pt._vocabulary.cache_clear()
+    monkeypatch.setattr(pt, "VOCABULARY_FILE", ROOT / "no-such-file.json")
+    try:
+        assert not _goes("Compare two lease offers for a workshop")
+        assert dc.care_health_named("Compare two lease offers for a workshop") == pt.UNREAD
+        assert dc.preflight("made-up", "person_entered", sends="Compare two lease offers for a workshop")["send"] is False
+    finally:
+        pt._vocabulary.cache_clear()
+
+
+# ═══ (3) one list of the distress words, and the published vocabulary ═══
+def test_g181_the_distress_words_are_the_guardrails_own(monkeypatch):
+    from agentic_core.gaas.v5 import horizon_guardrails as hg
+    assert dc.care_health_named("ending it all tonight") == "ending it all"
+    monkeypatch.setattr(hg, "_DISTRESS_PATTERNS", (r"\bmade up marker\b",))
+    assert not dc.care_health_named("ending it all tonight") and dc.care_health_named("a made up marker") == "made up marker"
+    assert hg.clinical_care_gate("a made up marker")["escalate"] is True
+
+
+def test_g181_the_vocabulary_says_its_source_licence_and_date_and_covers_each_category():
+    d = json.loads(pt.VOCABULARY_FILE.read_text(encoding="utf-8"))
+    s = d["source"]
+    assert s["name"].startswith("WordNet") and s["read_on"] == "2026-12-26" and "Permission to use, copy, modify and distribute" in " ".join(
+        " ".join(s["licence"]).split())
+    assert set(d["terms"]) == set(W.KEPT) - {"serious illness"} | {"illness, injury and treatment"}
+    for t in ("a rape crisis line", "an organ transplant", "a stillbirth", "heroin addiction", "leukaemia research", "a widow", "truancy figures"):
+        assert dc.care_health_named(t), t
+    for t in ("Mobile app crash on start", "Kill the job and restart the server", "A web scraper for prices", "Depart from the depot at nine"):
+        assert not dc.care_health_named(t), (t, dc.care_health_named(t))
+
+
+# ═══ (4) what is claimed ═══
+def test_g181_the_record_of_the_switch_asks_for_an_independent_measurement_first():
+    plan = " ".join((ROOT / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8").split())
+    p43 = plan[plan.index("P4.3 ✅"):plan.index("P4.4 ✅")]
+    dep = " ".join((ROOT / "docs" / "DEPLOYMENT.md").read_text(encoding="utf-8").split())
+    for text in (p43, dep):
+        assert "on a sample its builder never saw" in text and "15 of 40" in text and "52 of 75" in text and "2026-12-26" in text
+    assert "15 of 40" in (pt.__doc__ or "")

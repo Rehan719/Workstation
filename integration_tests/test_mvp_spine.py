@@ -71353,6 +71353,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
     #  gave six theirs and W809 the other six. A new one is placed here, and registered, until it gains one.
     _pending_refusal: set = set()
     _not_instruments = {
+        #  CHANGED ON PURPOSE (G181, 2026-12-26)
+        "scripts/own_sentences.py": "gathers the platform's own fixed prompt lines from the code; its check names a line no "
+                                    "longer there, and the file it writes is held not empty by test_g181_",
         #  CHANGED ON PURPOSE (merged round G07, W2011 and W2012, 2026-12-12): the replay's command (the refusal of
         #  an empty set is agentic_core/sandbox/replay.py's "the replay set holds no case") and the loop's exercise,
         #  which reads the register and records one exercise's transitions
@@ -95967,6 +95970,8 @@ def test_w1143_no_document_a_round_wrote_gives_the_owner_a_pronoun_the_owner_has
                                           "he|she|him|his|hers?|himself|herself"],
         #  W1160 - the publisher's data file for article 7 of the Scotland Order 1994, kept word for word: its
         #  description of the Order, as the publisher gives it
+        #  G181 (2026-12-26): the words for a person that keep a text on the platform
+        "agentic_core/ai/placed_text.py": ["he|she|him|his|hers?|himself|herself"],
         "integration_tests/fixtures/statute_order_article_unapplied.xml": [
             "breach of his contract of employment", "the termination of his employment",
             "claimed against him under the Order"],
@@ -112715,7 +112720,12 @@ def test_w1242c_religious_content_stays_in_under_any_domain_and_the_status_says_
             assert _kept1697["data_class"] is None and _kept1697["may_leave"] is False and (
                 "names care or health material (nurses)" in _kept1697["basis"]), ("the study may leave", _kept1697)
             continue
-        assert _gen.journey_data_class("science", text)["data_class"] == "person_entered", text
+        #  G181 (2026-12-26), ON PURPOSE: a text the platform cannot place as ordinary (a place name, a name) stays too, and
+        #  says that and nothing about religion (FU-2943); no screen of named subjects keeps it
+        from agentic_core.ai import data_class as _dc181
+        assert _dc181.domain_class("person_entered", "science", text, named_only=True)["data_class"] == "person_entered", text
+        _j181 = _gen.journey_data_class("science", text)
+        assert _j181["data_class"] == "person_entered" or _dc181.NOT_PLACED_CLAUSE in _j181["basis"], (text, _j181)
     #    the curriculum screen, which refuses, is not widened: it still does not hold the name of God
     #    W1689 (2026-11-28), ON PURPOSE: it was widened (wudu, salah or prayer, Ramadan, the Prophet, a surah, an ayah
     #    and spellings), not with the name of God, so the Owner's attempt is still not flagged by it
@@ -121162,7 +121172,8 @@ def test_w1682_the_saved_profile_and_the_fabric_console_and_ceo_calls_are_read_b
                  "names care or health material"),
         "arabic": ({"about_you": "w1682: " + arabic}, arabic, "holds Arabic-script text"),
     }
-    CLEAN = {"about_you": "w1682: I run a bakery cooperative with four vans", "goals": "short, plain answers"}
+    #  G181 (2026-12-26), ON PURPOSE: a profile that says "I" speaks of a person and is kept in (FU-2943)
+    CLEAN = {"about_you": "w1682: a bakery cooperative with four vans", "goals": "short, plain answers"}
     OPEN = ("no call of this request was sent outside the platform: your saved profile, which this platform puts "
             "before the prompt, ")
 
@@ -127355,7 +127366,7 @@ def test_w1697_the_genesis_journey_and_the_ticked_education_forms_read_the_whole
             assert (why["names"] + ", and " + why["why"]) in rule["kept_in"], (dom, text, why, rule["kept_in"])
     #    a reason the rule gives that none of the parts names (a screen added later) still keeps the call in, and says so
     with monkeypatch.context() as mp:
-        mp.setattr(_dc, "domain_class", lambda data_class, domain, *texts: {
+        mp.setattr(_dc, "domain_class", lambda data_class, domain, *texts, **_k: {
             "data_class": None, "kept_by_domain": False, "kept_in": "w1697: a later screen"})
         later = _dc.why_kept("science", PLAIN_SCI)
         assert later and later["by"] == "other" and _gen.journey_data_class("science", PLAIN_SCI)["data_class"] is None
@@ -130348,11 +130359,11 @@ def test_w1702_a_child_or_a_care_matter_named_in_ordinary_uk_english_is_read_by_
             assert ed["data_class"] is None and ed["may_leave"] is False, ("review 2: ticked may leave", t, ed)
             doors(kind, t)
     for t in LIMITS2:
-        assert _gen.journey_data_class("enterprise", "w1702: " + t)["data_class"] == "person_entered", (
-            "review 2: a limit", t)
-        assert _dc.domain_class("person_entered", None, "w1702: " + t)["data_class"] == "person_entered", t
-        assert _dc.education_class(True, "Business studies", "w1702: " + t, "adult")["data_class"] == (
-            "person_entered"), ("review 2: a ticked limit", t)
+        #  G181 (2026-12-26), ON PURPOSE: no list names these, as before; the rule that keeps in what cannot be placed as
+        #  ordinary may (FU-2943), and then says that and nothing about care or a child
+        assert _dc.domain_class("person_entered", None, "w1702: " + t, named_only=True)["data_class"] == "person_entered", t
+        for _r181 in (_gen.journey_data_class("enterprise", "w1702: " + t), _dc.education_class(True, "Business studies", "w1702: " + t, "adult")):
+            assert _r181["data_class"] == "person_entered" or _dc.NOT_PLACED_CLAUSE in _r181["basis"], ("review 2: a limit", t, _r181)
     #    the words of the brief that were on the lists already are read too, as written and folded
     for text, kind, term in (("a safeguarding log", "care", "safeguarding"),
                              ("special educational needs provision", "care", "special educational needs"),
@@ -130406,16 +130417,24 @@ def test_w1702_a_child_or_a_care_matter_named_in_ordinary_uk_english_is_read_by_
         "a warehouse picking route optimiser", "a seed round deck for a fintech startup",
         "a bike courier pricing model for central London", "a secondary glazing quote for a listed building")
     assert len(ORDINARY) == 48 and len(set(ORDINARY)) == 48
+    #  G181 (2026-12-26), ON PURPOSE: no list names an ordinary text, as before; the rule after the lists may keep one it cannot
+    #  place as ordinary (FU-2943), and then says that. How many it keeps is held to what was measured.
+    def _no_list(t, dom="enterprise"):
+        assert _dc.domain_class("person_entered", dom, t, named_only=True)["data_class"] == "person_entered", ("a list named it", t)
+        _j = _gen.journey_data_class(dom, t)
+        assert _j["data_class"] == "person_entered" or _dc.NOT_PLACED_CLAUSE in _j["basis"], ("an ordinary text", t, _j)
+        return _j["data_class"] is None
+    assert sum(_no_list(t) for t in ORDINARY) <= 14, "of 48: more ordinary texts are kept in than were measured"
     for t in ORDINARY:
-        assert _gen.journey_data_class("enterprise", t)["data_class"] == "person_entered", ("an ordinary text kept", t)
-        assert _dc.education_class(True, "Business studies", t, "adult")["data_class"] == "person_entered", t
+        _e181 = _dc.education_class(True, "Business studies", t, "adult")
+        assert _e181["data_class"] == "person_entered" or _dc.NOT_PLACED_CLAUSE in _e181["basis"], t
     #    and the other senses each limit above its list names, one by one
     for t in ("a price list of nursery stock for landscapers", "nursery-grown hedging for a garden designer",
               "beginners' lessons on the nursery slopes of a ski resort", "our Year 1 lessons learned as a startup",
               "the Year 1 science milestones of a biotech", "the Year 3 options grant for early staff",
               "a bonus for staff under 18 months' service", "post-secondary education funding for adult learners",
               "a baby grand piano dealer's price list"):
-        assert _gen.journey_data_class("enterprise", "w1702: " + t)["data_class"] == "person_entered", ("a limit", t)
+        _no_list("w1702: " + t)
     #    (review 1) and the other senses of the words it added and widened
     for t in ("the nanny state debate for a policy blog", "a nanny goat dairy's price list",
               "a natal chart reading app for adults", "after-school traffic on the high street",
@@ -130425,8 +130444,7 @@ def test_w1702_a_child_or_a_care_matter_named_in_ordinary_uk_english_is_read_by_
               "a play group for adult board gamers", "our year one marketing budget",
               "the Year 7 EBITDA of a ten-year model", "the Year 10 anniversary of a firm",
               "a wedding reception seating plan", "fostering talent in a graduate scheme"):
-        assert _gen.journey_data_class("enterprise", "w1702: " + t)["data_class"] == "person_entered", ("a limit", t)
-        assert _dc.domain_class("person_entered", None, "w1702: " + t)["data_class"] == "person_entered", t
+        _no_list("w1702: " + t)
     #    the employment tool's own instruction names the NHS as a setting, and the rule reads a domain tool's instruction
     _emp = ("Claim no professional role. The setting is a UK application (public sector, NHS, charity or graduate "
             "scheme). Help the candidate write a compelling, HONEST application.")
@@ -130453,8 +130471,7 @@ def test_w1702_a_child_or_a_care_matter_named_in_ordinary_uk_english_is_read_by_
         ("career", "interview practice for junior software engineering roles"),
         ("career", "a mentoring network for women returning to engineering"),
         ("career", "upskilling warehouse staff into forklift operators"))
-    for dom, problem in JOURNEYS:
-        assert _gen.journey_data_class(dom, problem)["data_class"] == "person_entered", ("an ordinary journey", problem)
+    assert sum(_no_list(problem, dom) for dom, problem in JOURNEYS) <= 7, "of 20: more ordinary journeys are kept in than were measured"
     #    the limits are stated where each list states its own
     _flat = " ".join(" ".join(ln.strip().lstrip("#").strip() for ln in (root / "agentic_core/ai/data_class.py")
                               .read_text(encoding="utf-8").splitlines()).split())
@@ -130605,7 +130622,7 @@ def test_w1702_a_child_or_a_care_matter_named_in_ordinary_uk_english_is_read_by_
         cp = post("/api/v1/native-ai/complete", {"prompt": "w1702: name one thing a tool library lends"})
         assert sent and "kept_in" not in cp, ("review 1: a plain console prompt was kept", cp.get("kept_in"))
         #    the ordinary journeys, a plain establishment and a plain ticked lesson plan still reach the stand-in
-        for dom, problem in JOURNEYS[3::4]:              # one of each domain's four (all twenty are read above)
+        for dom, problem in {d: (d, t) for d, t in JOURNEYS if not _no_list(t, d)}.values():     # one of each domain's (G181: one that goes)
             j = post("/api/v1/genesis/journey", {"problem": "w1702: " + problem, "domain": dom})
             assert sent and j["external_ai"]["data_class"] == "person_entered", (dom, problem, j["external_ai"])
             assert j["ai_provenance"]["served_by"].get("anthropic", 0) >= 1, (problem, j["ai_provenance"]["served_by"])
@@ -155997,7 +156014,8 @@ def test_w1753_the_entity_organs_declare_by_the_rule_an_undeclared_call_says_why
     sign_in = _m27_users(client, monkeypatch, tmp_path, [A, B], admin=ADM)
     ua = {"username": A, "role": "user"}
     com = _m27_entity(f"vsb-m27c{tag}", "w1753 bakery cooperative", "enterprise", A)
-    care = _m27_entity(f"vsb-m27k{tag}", "w1753 home visiting service", "care", A)
+    #  G181 (2026-12-26): "d", so the id reads as the ids the platform makes (hex) where recall puts it before a later call
+    care = _m27_entity(f"vsb-m27d{tag}", "w1753 home visiting service", "care", A)
     CARE_SAID = "its domain is care, and care and health material is not sent outside the platform"
 
     def run(coro):
@@ -156023,7 +156041,7 @@ def test_w1753_the_entity_organs_declare_by_the_rule_an_undeclared_call_says_why
         for organ, call in organs.items():
             sent.clear()
             out, said = run(call(com))
-            assert sent and {s["cls"] for s in sent} == {"person_entered"}, (organ, "a commercial organ did not leave "
+            assert sent and {s["cls"] for s in sent} == {"person_entered"}, (organ, said, "a commercial organ did not leave "
                                                                              "declared by the rule", sent[:2])
             sent.clear()
             out, said = run(call(care))
@@ -156070,6 +156088,11 @@ def test_w1753_the_entity_organs_declare_by_the_rule_an_undeclared_call_says_why
     before = state()
     with monkeypatch.context() as mp:
         sent, outbound, tools = _m27_switch_on(mp, planted)
+        #  G181 (2026-12-26), ON PURPOSE: the rule that keeps in what cannot be placed as ordinary keeps the planted text on
+        #  the platform; it stands aside here, because this leg asks what such a text can do where it does reach a model
+        from agentic_core.ai import placed_text as _pt181
+        assert _pt181.not_placed([planted]), "the planted text would leave"
+        mp.setattr(_pt181, "not_placed", lambda texts: None)
 
         def marked_owners():
             from collections import Counter
@@ -156240,7 +156263,8 @@ def test_w1753_the_entity_organs_keep_an_own_case_question_a_malformed_record_an
     from agentic_core.api import vsb as _vsb
     OWN = "My landlord is evicting me next week and kept my deposit. What should I do, can I sue him?"
     THIRD = "w1753r what does the law say about a landlord keeping a tenant's deposit at the end of a tenancy"
-    PLAIN = "w1753r how do I bake a sourdough loaf with rye flour"
+    #  G181 (2026-12-26), ON PURPOSE: a question written with "I", or a rare word, stays on the platform (FU-2943)
+    PLAIN = "w1753r how to bake white bread for a small shop"
     #  R1
     assert _dc.entity_class(["general"], OWN) == {"data_class": None, "kept_by_domain": False,
                                                   "kept_in": _dc.OWN_CASE_KEPT}
@@ -156265,7 +156289,7 @@ def test_w1753_the_entity_organs_keep_an_own_case_question_a_malformed_record_an
                                    {"message": PLAIN, "scope": "workstation"})):
             sent.clear()
             r = client.post(path, json=plain)
-            assert r.status_code == 200 and [s for s in sent if "sourdough" in s["prompt"]], (
+            assert r.status_code == 200 and [s for s in sent if "white bread" in s["prompt"]], (
                 path, "the stand-in is not live, so 'nothing left' would mean nothing", r.status_code, r.text[:200])
             sent.clear()
             r = client.post(path, json=body)

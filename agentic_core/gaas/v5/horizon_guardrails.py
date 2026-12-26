@@ -408,6 +408,13 @@ def _screen(text: Any, patterns: Tuple[str, ...]) -> Tuple[Optional[bool], List[
     return bool(hits), hits, (f"{len(hits)} pattern(s) matched" if hits else "no pattern matched")
 
 
+def distress_named(text: Any) -> str:
+    """G181 - the words of `text` the distress screen matches, or "" (not a finding that there is no distress).
+    The outward screen (ai/data_class.care_health_named) reads these same patterns, so there is one list and no copy."""
+    m = next((m for m in (re.search(p, str(text or ""), re.I) for p in _DISTRESS_PATTERNS) if m), None)
+    return " ".join(m.group(0).split()) if m else ""
+
+
 def _verdict(matched: Optional[bool], hits: List[str], why: str, subject: str,
              on_match: str) -> Dict[str, Any]:
     """The common shape. There is no CLEAR: a non-match is NOT_DETECTED and certifies nothing."""

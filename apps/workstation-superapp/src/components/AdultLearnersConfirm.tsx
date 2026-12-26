@@ -17,7 +17,8 @@ export const adultLearnersSaid = (checked: boolean, what: 'request' | 'journey')
     + 'platform only.'
   : `Not ticked, so this ${what} is answered on this platform only and nothing of it is sent to an external AI model: `
     + 'education material may carry children\'s data. Tick the box only when it is true; an external AI model may then '
-    + `be used for this ${what}, if this server has one turned on. Children's education always stays on this platform.`);
+    + `be used for this ${what}, if this server has one turned on. Children's education is kept on this platform where the platform recognises it. `
+    + 'It does not recognise everything: on 26 December 2026, 15 of 40 made-up plain statements about somebody were missed.');
 
 export const AdultLearnersConfirm: React.FC<{
   checked: boolean;

@@ -96,7 +96,7 @@ def journey_data_class(domain: Any, problem: Any, adult_learners_confirmed: Any 
     #  W1697 (FU-1996) - and the rest of the one rule: a domain kept by its own words ("elderly care", "adult
     #  education"), a child or a children's stage of education, or care or health material, named in the problem or the
     #  domain's words, which the journey's prompts carry; the journey declares nothing and its answer says why
-    _kept1697 = _dc1242.why_kept(d, problem)
+    _kept1697 = _dc1242.why_kept(d, problem, to_a_model=True)
     if _kept1697:
         return {"data_class": None, "may_leave": False,
                 "basis": ("nothing is declared, so no call of this journey leaves the platform: "
@@ -244,7 +244,7 @@ def _carried_screened1242c(req: Any) -> Any:
     #  or a children's stage of education, or care or health material, named in what the request carries beside its
     #  problem keeps the establishment on the platform, and its notice says why (data_class.why_kept, with no domain:
     #  the journey's class reads the domain and the problem)
-    _kept1697 = _dc1242.why_kept(None, *texts)
+    _kept1697 = _dc1242.why_kept(None, *texts, to_a_model=True)
     if _kept1697:
         return {"flagged": True, "names": _kept1697["names"], "why": _kept1697["why"], "by": _kept1697["by"]}
     return None
@@ -638,7 +638,7 @@ def _evidence_kept2327(got: Dict[str, Any]) -> str | None:
             if not isinstance(ent, dict):
                 return head + "was read in an entity that could not be read now, and what is not read is not sent"
             dom = str(ent.get("domain") or "")
-        k = _dc1242.why_kept(dom, *texts)
+        k = _dc1242.why_kept(dom, *texts, to_a_model=True)
     except Exception as exc:                                       # noqa: BLE001 - the rule not read keeps it in
         return head + f"could not be read by the one rule ({type(exc).__name__}), and what is not read is not sent"
     if not k:

@@ -627,6 +627,10 @@ class ModelGateway:
     it carries and that class is not barred. The check runs before the provider's client is built
     (ai/data_class.py).
 
+    G181 (FU-2943) - the same check reads the whole prompt that would leave, and one the platform cannot place as
+    ordinary (ai/placed_text.py: it speaks of a person, or holds a word no list of ours knows) is not sent. The rulings
+    above are kept: the order, and that no caller need ask, are as they were; fewer calls may leave.
+
     Rate limit: GATEWAY_RPM env var (default 20 calls/min) prevents runaway spend.
     """
 
@@ -1272,7 +1276,7 @@ class ModelGateway:
         def _may_send899(provider: str) -> bool:
             with _dc899.kept_here((_ceil1784s or {}).get("why")):     # W1784 - the ceiling's mark, outside the profile's
                 with _dc899.kept_here(_kept1682s):     # W1682 (FU-1941) - a flagged profile keeps the stream here
-                    _pf = _dc899.preflight(provider, data_class)
+                    _pf = _dc899.preflight(provider, data_class, sends=augmented)   # G181 - the whole prompt read
             _dc_checks899.append({"provider": provider, "send": _pf["send"], "why": _pf["why"]})
             return _pf["send"]
 
