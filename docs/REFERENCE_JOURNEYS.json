@@ -188,7 +188,7 @@
     "exited"
    ],
    "simulated": "the SME, its files and its people are made up; the SQLite source is an uploaded file; the REST source is pulled by the representative's own act (FU-3530) from a loopback stand-in this driver serves, with MIGRATION_PULL_ENABLED set for that step alone, and the act lands its records as one file; every other connection is refused; the SFTP, PostgreSQL and MySQL sources are asked and refused, since no driver is registered (FU-3042): no server stands in for them and they are not driven; nothing is a real record (P16.26)",
-   "by_the_driver": "the source ids are made by the fixture maker's own function; a call puts the made-up credential and the operator's word on whose it is into the process; what the named reader may see is read by the stores' own rule, since the channel and knowledge routes are held; the bundle is restored by the restore command's own function",
+   "by_the_driver": "the source ids are made by the fixture maker's own function; a call puts the made-up credential and the operator's word on whose it is into the process, or starts the server again with them; what the named reader may see is read by the stores' own rule, since the channel and knowledge routes are held; the bundle is restored by the restore command's own function",
    "switched_on_here": []
   },
   {
@@ -223,14 +223,14 @@
   "on": "2026-12-27",
   "sandbox": {
    "configuration": "floor",
-   "code": "a8d3cb169db3521517cd8d11ef674f205f8b8f5f75fd7146a4578d5cdcfd2aa0",
+   "code": "0128616005a9c534443a35ddf010025966831590b109fa292f36c8962cbf73d7",
    "recipe": "w2800"
   },
   "sign_in": true,
   "connections_attempted": 0,
-  "server_starts": 12,
+  "server_starts": 15,
   "server_killed": 2,
-  "requests": 729,
+  "requests": 740,
   "journeys": [
    {
     "id": "A",
@@ -445,6 +445,7 @@
    "POST /api/v1/migrations/{mandate_id}/finance/{act}",
    "POST /api/v1/migrations/{mandate_id}/readers/{act}",
    "POST /api/v1/migrations/{mandate_id}/revoke",
+   "POST /api/v1/migrations/{mandate_id}/sources/pull",
    "POST /api/v1/migrations/{mandate_id}/spec/run",
    "POST /api/v1/ops/approvals",
    "POST /api/v1/ops/problems/{problem_id}/commission",
@@ -456,13 +457,13 @@
    "PUT /api/v1/people/{vsb_id}/seats/{seat_id}/fill"
   ],
   "subject": {
-   "agentic_core/interop": "c22713882b2b467c4418cd43c4c1e3992a9e55d46a2ef142bf0cf96811e0e797",
-   "agentic_core/migration": "6652c7da0a7513c921916b61397de53639073ee27e0ebb971d28db50a743f981",
+   "agentic_core/interop": "57f0884f38619dff5bdb3ee85c686dd161675ffec33033358abcef6f1db9cefe",
+   "agentic_core/migration": "593f51eee4284c086a1c17a2b5a26dfc4feceefdb10d8710060d310877b08247",
    "agentic_core/api/ap2_surface.py": "016d6a168bc285404670583c3c1bc06e10450396431d75cab0b236648f180cda",
    "agentic_core/api/agent_commerce.py": "e16248a7f131d597fea971da1edfa4de527e99dbdc0d5003aff8a3ad12739923",
-   "agentic_core/api/migrations.py": "8fa86ead51f659f9db6e75aacc5fbbacaa88aa0c332d1b5655c9eb6fc42600af",
+   "agentic_core/api/migrations.py": "e3a8e65debb08ca746404f61b2e9c80bc7086dbff7774c22d0c6f3225ce51128",
    "agentic_core/api/commissions.py": "447c0817ed339de2e89b8a038da795a3484b237be55bb9ada4cc6a2c34b60ec8",
-   "integration_tests/journeys.py": "9a3250bccc7cb99a91d1775200999e14ccb94f91d0b4a4796810dffcd5c773fb"
+   "integration_tests/journeys.py": "415dfbeac61e0095d77c158a7b5bd52fc9be43832dbf214a3c972a1db7047564"
   }
  }
 }
