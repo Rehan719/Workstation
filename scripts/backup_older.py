@@ -107,6 +107,13 @@ def _reopened(rel: str, copy: Path, live: Path) -> bool:
     return isinstance(a, dict) and isinstance(b, dict) and any(_ended_in(a[n], b[n]) for n in a if n in b)
 
 
+def _lacks(rel: str, copy: Path, live: Path) -> bool:
+    try:
+        return OC.lacks(rel, read_json_strict(copy, None), read_json_strict(live, None))
+    except (StoreUnavailable, OSError):
+        return False
+
+
 def _consents(copy: Path, live: Path, old: bool):
     """The guardians' consents of both, in the restored copy, so nobody's no is lost whichever is the older: (whether the live
     store lacked something of the archive's), None when either does not read whole."""
@@ -205,7 +212,11 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
     {"live": [...], "aside": [...], "alone": [...], "reopened": [...], "child": whether child mode is closed, "marker": whether
     the file that closes it has to stay, "from": the live folder or "", "stale": bool, "recordings": children's recordings left
     in the live folder, "erased": how many erased accounts are on record (None: not told), "holding": {a file put aside: how
-    many of them it still names}, "books": [[path, how many], ...], "two_days": [book, ...]}.
+    many of them it still names}, "books": [[path, how many], ...], "two_days": [book, ...],
+    "lacked": [...]}.
+    G193 (FU-3553): a live copy of a store that is only added to which lacks a decision the archive holds is an older copy, though its
+    file bears a later day, or was cut: it is not taken, and "lacked" names it. The rest of the live folder is judged by its own times,
+    and not called older for it.
     Review 1 of FU-9906 - the books that share entries (OC.JOINT) are taken from one place: where a pay run or another of them ended
     since is the live folder's, so are the rest that read whole there; "two_days" names each that is not. A book the live folder
     alone holds is named too."""
@@ -213,7 +224,7 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
     stamp = BS.FROM_BACKUP + ("".join(c for c in str(manifest.get("made_at") or "") if c.isalnum())[:20] or "unknown-time")
     root, proven = _live_folder(root, manifest, into)
     out = {"live": [], "aside": [], "alone": [], "reopened": [], "child": False, "marker": False,
-           "from": str(root) if root else "", "stale": False, "recordings": 0, "erased": None, "holding": {}, "books": [], "two_days": []}
+           "from": str(root) if root else "", "stale": False, "recordings": 0, "erased": None, "holding": {}, "books": [], "two_days": [], "lacked": []}
     unsure = False
 
     def held(rel):
@@ -248,6 +259,9 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
         mine, t = held(rel), e.get("mtime_ns")
         old = there and isinstance(t, int) and live.stat().st_mtime_ns < t
         out["stale"] = out["stale"] or (mine and old)
+        if there and mine and not old and _lacks(rel, p, live):
+            out["lacked"].append(rel)
+            old = unsure = True                                 # this store alone
         child = rel in OC.CHILD_STORES
         opened = there and mine and _reopened(rel, p, live)
         if opened:
@@ -269,7 +283,7 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
                 unsure = True
         #  a users store's keys are names, and an account named "closed" is not a closed one
         #  a joint book of a folder no account proves to be this installation's stays the archive's, with the rest of them
-        elif there and (rel != "users.json" and (proven or not OC.is_joint(rel)) and SN.ended_since(p, live)
+        elif there and rel not in out["lacked"] and (rel != "users.json" and (proven or not OC.is_joint(rel)) and SN.ended_since(p, live)
                         and not (old and SN.ended_since(live, p))
                         or mine and not old and _whole(live, rel) and (not opened or rel == "users.json")):
             aside(rel, p)
