@@ -3,16 +3,16 @@
  "totals": {
   "tests_naming_a_page": 586,
   "of_them_driving_no_route": 120,
-  "seen": 356,
+  "seen": 355,
   "source": 89,
-  "unclassified": 141,
+  "unclassified": 142,
   "overridden": 12,
-  "scan_only_seen_claims": 1,
+  "scan_only_seen_claims": 0,
   "held_by_render": 765,
   "open_clause_legs": 21,
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
-  "scan_only_no_open_clause": 1,
+  "scan_only_no_open_clause": 0,
   "pages": 334,
   "rendered_test_files": 469,
   "testids_declared": 3138,
@@ -7361,15 +7361,13 @@
   }
  ],
  "scan_only_open_item": {},
- "scan_only_no_open_clause": [
-  "test_w542_a_support_change_is_the_agencys_to_decide_and_a_ledger_miss_is_reported"
- ],
+ "scan_only_no_open_clause": [],
  "by_page": {
   "apps/workstation-superapp/src/App.tsx": {
    "tests": 43,
-   "seen": 17,
+   "seen": 16,
    "source": 14,
-   "unclassified": 12,
+   "unclassified": 13,
    "driving_a_route": 30,
    "rendered_tests": 0,
    "testids": 0,
@@ -10427,9 +10425,9 @@
   },
   "apps/workstation-superapp/src/pages/support/Support.tsx": {
    "tests": 7,
-   "seen": 6,
+   "seen": 5,
    "source": 0,
-   "unclassified": 1,
+   "unclassified": 2,
    "driving_a_route": 6,
    "rendered_tests": 4,
    "testids": 24,
@@ -20243,14 +20241,13 @@
     "apps/workstation-superapp/src/pages/support/Support.tsx"
    ],
    "drives_route": true,
-   "kind": "seen",
+   "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/pages/support/Support.claims.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.knowledge.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/support/Support.test.tsx"
-   ],
-   "clause": "no open item's clause"
+   ]
   },
   "test_w545_a_withheld_emission_is_visible_and_a_simulator_discloses_itself": {
    "pages": [
