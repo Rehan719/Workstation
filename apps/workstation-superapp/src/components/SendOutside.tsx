@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { plainWhy } from '../lib/whyStayed';   // FU-3774 - the reason with no word of the person's
 import { dropBox, holdBox, outcomeOf, providerName, toWhom, useSendState, type Box } from '../lib/sendOutside';
 
 // G181 (FU-3771) - THE ONE TICK BOX. The Owner's ruling of 27 December 2026: asked "Should text that people type go to an
@@ -12,7 +13,8 @@ export const tickLabel = (to: string): string =>
   `OK to send this request to ${to}, ${to.includes(' or ') ? 'AI services' : 'an AI service'} outside this platform`;
 //  said wherever a tick is asked for or given: what the screens miss is not kept in (docs/DEPLOYMENT.md has the measure)
 const NOT_ALL = 'The platform keeps back private matters it recognises, such as health, religion, children or a named person, '
-  + 'but it does not recognise them all: please leave them out, and other people\'s details too.';
+  + 'but it does not recognise them all: please leave them out, and other people\'s details too. '
+  + 'Bank details and card numbers it recognises stay here even when you tick.';
 export const INSIDE = 'the platform answers this itself';
 export const unticked = (to: string, without: string = INSIDE): string =>
   `Not ticked: ${without}, and nothing you type here goes to ${to}. If you tick it, what you type `
@@ -24,16 +26,16 @@ export const ticked = (to: string): string =>
 //  the same, for the message box that stands at the foot of every page, where a phone has little room
 export const untickedShort = (to: string): string =>
   `Not ticked: it is answered here and nothing goes to ${to}. Ticked: this message is sent, with your saved profile. Leave out `
-  + 'anything private and other people\'s details.';
+  + 'anything private and other people\'s details; bank details stay here even when ticked.';
 export const tickedShort = (to: string): string =>
   `Ticked for this one message: it may be sent to ${to}, with your saved profile. Private matters are kept back `
-  + 'only where the platform recognises them, so leave them out.';
+  + 'only where the platform recognises them, so leave them out. Bank details stay here even when ticked.';
 export const NOT_TICKED_AFTER = 'Nothing you typed in that request left the platform: it was not ticked.';
 export const TICK_NOT_USED = 'Nothing you typed in that request left the platform: this page has two boxes for it, so your tick was not used.';
 export const wentSaid = (to: string[]): string =>
   `That request was sent outside the platform, to ${to.map(providerName).join(' and ')}, because you ticked it.`;
 export const stayedSaid = (why: string | null): string =>
-  `Nothing of that request left the platform, though you ticked it${why ? `: ${why.replace(/^not sent: /, '')}` : ''}.`;
+  `Nothing of that request left the platform, though you ticked it${why ? `: ${plainWhy(why)}` : ''}.`;
 export const NOT_KNOWN = 'You ticked that request. Whether it was sent could not be read, so take it that it may have been.';
 
 export const SendOutside: React.FC<{

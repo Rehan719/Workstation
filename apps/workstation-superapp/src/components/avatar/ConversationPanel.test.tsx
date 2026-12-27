@@ -5,7 +5,7 @@
 // route answered for made-up messages (ConversationPanel.fixture.json, captured by w1146_capture.py): a reply from the
 // structured floor, the same asked for in Arabic, with an image attached, with a saved profile, and with that profile's
 // file cut short. Each line is read in the route's own words.
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axios from 'axios';
 import React from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
@@ -102,8 +102,11 @@ describe('ConversationPanel, what each reply could not do, rendered against the 
     serve({ ...c, body: { ...c.body, kept_on_platform: why } });
     mount();
     await say('A made-up message');
-    await waitFor(() => expect(said('avatar-kept-on-platform')).toContain(why));
-    expect(screen.getByTestId('avatar-kept-on-platform').textContent).toContain('Not sent to an outside AI model');
+    await screen.findByTestId('suggested-areas-basis');
+    expect(screen.queryByTestId('avatar-kept-on-platform')).toBeNull();          // FU-3774: the outside switch is off
+    act(() => setSendState({ on: true }));
+    expect(screen.getByTestId('avatar-kept-on-platform').textContent).toBe('Not sent to an outside AI model: it speaks of a person.');
+    act(() => setSendState(null));
   });
 
   it('an image no model could read is said with the route\'s measured reason, and the image went with the message', async () => {

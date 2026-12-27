@@ -113533,7 +113533,8 @@ def test_w1253_a_session_that_runs_out_is_renewed_once_and_one_that_cannot_be_sa
         assert need in ck, ("the Converse box does not keep what was written", need)
     sc = ck[ck.index("  const sendChat = async (override?: string) => {"):]
     sc = sc[:sc.index("\n  };\n")]
-    assert (sc.index("const r = await axios.post('/api/v1/avatar/chat', body);")
+    #  CHANGED ON PURPOSE (G181, FU-3771): the call names the box its tick is given in (fromBox)
+    assert (sc.index("const r = await axios.post('/api/v1/avatar/chat', body, { headers: fromBox('cockpit-converse') });")
             < sc.index("dropDraft(converseDraft(selected), msg);") < sc.index("} catch (e: unknown) {")), (
         "the message is let go before a reply came")
 
@@ -128804,7 +128805,8 @@ def test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tab
     assert "await " not in sm[:sm.index(keep)] and sm.index(keep) < sm.index("await ") == sm.index(asks) + len(
         "      const groundedIn = "), "the sign-in is kept after the message's first wait"
     args = sm[sm.index("axios.post('/api/v1/avatar/chat', {"):]
-    args = args[:args.index("\n      });\n")]
+    #  CHANGED ON PURPOSE (G181, FU-3771): the call names the box its tick is given in (fromBox)
+    args = args[:args.index("\n      }, { headers: fromBox('avatar-panel') });\n")]
     assert "await" not in args and "        vsb_id: groundedIn,\n" in args, "the chat call's arguments wait for something"
     #    review 2 - a voice message: its sign-in kept as the recording starts, and asked at each hand-over
     sr = hook[hook.index("  const startRecording = useCallback(async () => {"):]

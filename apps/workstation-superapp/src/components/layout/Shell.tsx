@@ -22,6 +22,7 @@ import { Dialog } from '../ui/Dialog';   // W2405 (P11.9) - the phone's menu dra
 import { ReviewBand } from '../ReviewBand';                                 // W1950 - a review account's band
 import { HelpLine } from '../HelpLine';                                     // G190 review 1 - the way to help, on every page
 import { SafeguardingLeadNotice } from '../SafeguardingLeadNotice';         // G162 (FU-3475) - no safeguarding lead is known
+import { WhyStayedHere } from '../WhyStayed';                              // FU-3774 - why an answer was not sent outside
 import { PageFoot } from './PageFoot';                                     // G185 review 2 - the two open pages, linked from every page
 import { PreviewBanner } from '../PreviewBanner';                           // W3400 - the Owner's local preview's banner
 import { useAvatarSession } from '../../hooks/useAvatarSession';
@@ -283,6 +284,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
             <SafeguardingLeadNotice identity={identity} />
             {children(activeTab)}
             <PageFoot />
+            <WhyStayedHere />
           </div>
         </main>
         {!noComposer && <div className="shrink-0 min-h-24 border-t border-slate-800/60 bg-sovereign/60 backdrop-blur-sm flex items-center @container">
@@ -347,6 +349,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
                 <SafeguardingLeadNotice identity={identity} />
                 {children(activeTab)}
                 <PageFoot />
+                <WhyStayedHere />
               </div>
             </main>
           </div>

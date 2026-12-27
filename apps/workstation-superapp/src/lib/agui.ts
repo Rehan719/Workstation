@@ -27,6 +27,7 @@
 import { axiosDetail, bodyOrNull, errorMessage } from './api';
 import { noteComment } from './helpFirst';   // G190 (FU-3610)
 import { silenceIsRight } from '../components/ReadFailures';
+import { heard, pageNow } from './whyStayed';   // FU-3774 - why a streamed answer was not sent outside
 
 /** W1009 - the sentence for a refused streamed run: the server's status and reason, a field check (which answers a
  *  list) by its field. Every page that reads a streamed run says a refusal in it. */
@@ -221,13 +222,16 @@ function answersAgui(res: Response): boolean {
 export async function aguiPost<E>(
   url: string,
   body: object,
-  onFrame: (ev: E) => void,
+  toPage: (ev: E) => void,
   onDone: () => void,
   onError: (e: string) => void,
   opts: AguiOptions = {},
 ): Promise<void> {
   const { signal } = opts;
   if (signal?.aborted) return;                          // stopped before it was asked for: nothing is sent
+  const from = pageNow();
+  let said = false;
+  const onFrame = (ev: E): void => { said = heard(ev, 'POST', from, said) || said; toPage(ev); };
   const problem = opts.onProblem ?? onError;
   const retries = opts.retries ?? 5;
   const base = opts.backoffMs ?? 250;

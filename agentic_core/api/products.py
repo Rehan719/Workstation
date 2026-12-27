@@ -132,6 +132,11 @@ async def run_reactor_sim(domain: str = "general", params: Optional[dict] = None
             "is_external": bool(res.get("is_external")), "run_id": uuid.uuid4().hex[:12], **_gate2909(res)}
 
 
+def _why_stayed3544(made: dict) -> str:
+    """FU-3774 - the last frame's own reason, when the answer has one (reply_evidence): a stream dropped it."""
+    return f', "kept_on_platform": {json.dumps(made["kept_on_platform"])}' if made.get("kept_on_platform") else ""
+
+
 @router.post("/api/v1/reactor/run")
 async def reactor_run(req: ReactorRunRequest, request: Request = None,
                       user: dict | None = Depends(get_current_user)) -> StreamingResponse:
@@ -156,7 +161,7 @@ async def reactor_run(req: ReactorRunRequest, request: Request = None,
                 yield f'data: {{"token": {json.dumps(safe)}}}\n\n'
             duration_ms = int((time.perf_counter() - start) * 1000)
             yield (f'data: {{"done": true, "run_id": "{sim["run_id"]}", "duration_ms": {duration_ms}, '
-                   f'"served_by": {json.dumps(sim["served_by"])}, "is_external": {json.dumps(sim["is_external"])}}}\n\n')
+                   f'"served_by": {json.dumps(sim["served_by"])}, "is_external": {json.dumps(sim["is_external"])}{_why_stayed3544(sim)}}}\n\n')
         except Exception as exc:
             yield f'data: {{"error": {json.dumps(str(exc))}}}\n\n'
 
@@ -244,7 +249,7 @@ async def factory_produce(req: ProductionRequest, user: dict | None = Depends(ge
             output_id = uuid.uuid4().hex
             yield (f'data: {{"done": true, "run_id": "{prod["run_id"]}", "output_id": "{output_id}", '
                    f'"duration_ms": {duration_ms}, "served_by": {json.dumps(prod["served_by"])}, '
-                   f'"is_external": {json.dumps(prod["is_external"])}}}\n\n')
+                   f'"is_external": {json.dumps(prod["is_external"])}{_why_stayed3544(prod)}}}\n\n')
         except Exception as exc:
             yield f'data: {{"error": {json.dumps(str(exc))}}}\n\n'
 

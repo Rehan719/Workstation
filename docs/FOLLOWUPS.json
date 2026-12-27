@@ -59128,11 +59128,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
-      "note": "G181 review 1 (2026-12-27): the domain tools' form and the avatar's conversation show the sentence now; the entity's own chat, support, the swarm and the other pages that show an AI answer do not yet. G181's second commit (FU-3771, 27 December 2026): on a page with the tick box, a ticked request that stayed says why beside the box, and an unticked one says it was not ticked. Still to do: a page with no box, and a request made while no send is possible because the saved profile is kept. G181 review 2 (27 December 2026): this must be done before the outside model is turned on. Nothing in the running platform holds that: The Owner's pre-flight (scripts/organism_preflight.py --role runtime_small) is red while this row or FU-3770 is open, and docs/DEPLOYMENT.md asks for it before the machine's setting is made. Seen at the landing (27 December 2026, a phone of 320 by 640, the switch on by a stand-in in the browser): with its box the assistant's bar leaves the page about 100 of the 640 pixels.",
+      "status": "done",
+      "closed_by": "W3544",
+      "note": "G181 review 1 (2026-12-27): the domain tools' form and the avatar's conversation show the sentence now; the entity's own chat, support, the swarm and the other pages that show an AI answer do not yet. G181's second commit (FU-3771, 27 December 2026): on a page with the tick box, a ticked request that stayed says why beside the box, and an unticked one says it was not ticked. Still to do: a page with no box, and a request made while no send is possible because the saved profile is kept. G181 review 2 (27 December 2026): this must be done before the outside model is turned on. Nothing in the running platform holds that: The Owner's pre-flight (scripts/organism_preflight.py --role runtime_small) is red while this row or FU-3770 is open, and docs/DEPLOYMENT.md asks for it before the machine's setting is made.",
       "slot_source": "the item FU-2943 rides",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The app's shell says, under every page, why an answer was not sent outside, read from the replies themselves (lib/whyStayed.ts, components/WhyStayed.tsx), only while the switch is on, in a fixed plain sentence that holds no word of the person's. components/WhyStayed.test.tsx walks every page that shows what served a request. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3680",
@@ -59242,6 +59247,25 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the same slot as FU-3552, whose review found it",
+      "tier": 2
+    },
+    {
+      "id": "FU-3775",
+      "title": "On a small phone the tick box leaves the page about a sixth of the screen",
+      "why": "Seen at the landing on 27 December 2026, on a phone's size of 320 by 640 pixels, with the outside switch on by a stand-in in the browser only: the assistant's bar at the foot of every page, with its tick box and its words, leaves the page about 100 of the 640 pixels, in light and in dark. Nothing runs off the page. With the switch off, as it is, no box is shown. ACCEPT: with the box shown at that size the page keeps at least half of the screen, or the box and its words open from one line, and a rendered check holds it.",
+      "source": "the landing of G181 (W3536)",
+      "found": "2026-12-27",
+      "files": [
+        "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
+        "apps/workstation-superapp/src/components/SendOutside.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item FU-2943 rides",
       "tier": 2
     }
   ],

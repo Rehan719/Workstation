@@ -20,7 +20,9 @@ async def send_outside_state(user: dict | None = Depends(get_current_user)) -> D
     """Whether a tick could send anything now, to whom, and the doors that take one. The box is shown only when
     `possible` is true."""
     now = await persons_mark.possible(user if isinstance(user, dict) else None)
-    return {**now, "doors": persons_mark.tick_doors() if now["possible"] else [], "header": persons_mark.HEADER}
+    #  FU-3774 - `on`: the Owner's switch, read and never set. A page says why an answer stayed only while it is on
+    from agentic_core.ai.native import model_resource
+    return {**now, "on": bool(model_resource.external_allowed()), "doors": persons_mark.tick_doors() if now["possible"] else [], "header": persons_mark.HEADER}
 
 
 @router.get("/requests/{mark}")

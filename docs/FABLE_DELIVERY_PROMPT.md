@@ -8095,6 +8095,10 @@ PHASE P4 — THE OWNER'S HAND (Tier 4; delivered_by: owner-switch; pre-flights b
       firm's driver who failed a drugs test), and 53 of 80 ordinary ones were held. The tick stands behind the rule, so a miss
       is not by itself a leak. One author, an AI session, wrote all the texts; the stream and the avatar were not driven. Both
       measurements are put to the Owner, who decides; docs/DEPLOYMENT.md has the limits.
+      MENDED 2026-12-27 (W3544), after the second blind measurement of that day (docs/DEPLOYMENT.md): the two kinds of private
+      text it found past the rule stay on the platform, ticked or not: bank details and payment card numbers, and one person
+      among those the writer works with, with a matter of health, conduct, drugs or discipline. No rate is claimed for the
+      mended rule: that sample is spent, and the mend was checked only on its builder's own examples.
       OWNER RULING 2026-12-27 (in chat) (G181, FU-3771): asked "Should text that people type go to an outside AI only when
       they tick that request as OK to send?", the Owner said: "Yes, tick each request". It changes that part of the ruling
       of 2026-11-22 (W1242), under which a declared call went whether or not anybody asked; all else of that ruling, and

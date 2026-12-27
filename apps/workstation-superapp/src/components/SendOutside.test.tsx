@@ -89,7 +89,7 @@ describe('the one tick box', () => {
     render(<SendOutside doors={[RUN]} />);
     fireEvent.click(box() as HTMLInputElement);
     await run();
-    await waitFor(() => expect(after()).toBe('Nothing of that request left the platform, though you ticked it: it names a child.'), { timeout: 4000 });
+    await waitFor(() => expect(after()).toBe('Nothing of that request left the platform, though you ticked it: it names a child or a children\'s stage of education, and children\'s data is not sent outside.'), { timeout: 4000 });
     outcome = null;
     fireEvent.click(box() as HTMLInputElement);
     vi.useFakeTimers();
@@ -173,6 +173,7 @@ describe('the one tick box', () => {
     rerender(<SendOutside doors={[RUN]} short />);
     expect(words()).toContain('with your saved profile');
     expect(words()).toContain('only where the platform recognises them');
+    expect(words()).toContain('Bank details stay here even when ticked');
   });
 
   it('says what happens without the tick where the platform does not answer itself', () => {

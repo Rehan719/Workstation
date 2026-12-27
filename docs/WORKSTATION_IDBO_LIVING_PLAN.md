@@ -635,6 +635,10 @@ under a lockstep test, so the API dropped with it in the same commit.
 ---
 
 ## 8. Changelog (dated, append-only)
+- **2026-12-27 (W3544; P4.2; FU-3774 closed)** — Every page that shows what served a request now says why it stayed on the
+  platform, in plain words, while the outside switch is on. The two kinds of private text the second measurement found past
+  the screen, bank details and one of the people a writer works with beside a matter of health, conduct, drugs or
+  discipline, stay on the platform, ticked or not. No better rate is claimed: that sample is spent.
 - **2026-12-27 (G193, W3538, the half on restores; P4.2; FU-3552)** — A restore brought back single things a person had
   deleted. Each single delete is now journalled by the thing's own id, and taken out again after a restore, before the next
   request is answered. A store that nobody can read stays shut, unchanged, and is said to be: it held the whole platform

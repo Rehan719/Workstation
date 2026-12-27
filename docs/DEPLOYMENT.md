@@ -1170,6 +1170,13 @@ kept out of the repository and is spent: a later change to the rule needs a new 
 `3aa39bae39d39858c2eff455add357412867b69620aa6fdd71f6b0e50d6669ec`.
 Both measurements are put to the Owner, who decides; no answer is recorded here.
 
+**Two kinds mended after the second blind measurement (W3544, 2026-12-27).** What it found past the rule was a bank sort code
+and account number, and a firm's driver with a failed drugs test. The rule now keeps, ticked or not, bank details (a UK sort code, an account
+number by its words, an IBAN, a payment card number whose check digit is right) and "one of our drivers" and the like with a matter of
+health, conduct, drugs or discipline near it. No better rate is claimed: the sample is spent, and a new one is needed to measure
+again. Not caught: a sort code written with hyphens that could also be a date and stands with no account number and no word for
+either; a bare account number with no word for it. Each page now also says why an answer stayed (FU-3774), while the switch is on.
+
 **What must be closed first (G181 review 2, 2026-12-27).** Two rows of the register: FU-3770 (the figures above, put to the
 Owner; closed 2026-12-27) and FU-3774 (each page that shows an AI answer says why a request stayed on the platform). The
 pre-flight for the role that answers people (`python scripts/organism_preflight.py --role runtime_small`) is red while either is

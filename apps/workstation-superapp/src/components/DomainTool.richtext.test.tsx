@@ -5,7 +5,7 @@
 // in a <pre> as it came. It is rendered by components/RichText.tsx now. The one exception is an answer that held no
 // text field: the form shows the server's whole answer as JSON, which is data and stays in a <pre> as typed. The
 // answers here are made up; the reads around the form are served as DomainTool.test.tsx serves them.
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import axios from 'axios';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import captured from './DomainTool.fixture.json';
 import { DomainTool } from './DomainTool';
 import { RichText } from './RichText';
+import { setSendState } from '../lib/sendOutside';
 
 const ENDPOINT = '/api/v1/science/hypothesis';
 
@@ -74,7 +75,12 @@ describe('DomainTool, the answer rendered as formatted text', () => {
     const why = 'kept on the platform: what it sends speaks of a person (she)';
     serve({ hypotheses: 'Made up.', ai_provenance: { served_by: 'native', is_external: false, kept_on_platform: why } });
     ask('G181 made up: a question');
-    await waitFor(() => expect(screen.getByTestId('domain-kept-on-platform').textContent).toBe(`Not sent to an outside AI model — ${why}.`));
+    await waitFor(() => expect(screen.getByTestId('tool-result-text')).toBeTruthy());
+    expect(screen.queryByTestId('domain-kept-on-platform')).toBeNull();          // FU-3774: the outside switch is off
+    act(() => setSendState({ on: true }));
+    //  and in plain words: the word it was found by ("she") is the person's own, and is not shown
+    expect(screen.getByTestId('domain-kept-on-platform').textContent).toBe('Not sent to an outside AI model: it speaks of a person.');
+    act(() => setSendState(null));
   });
 
   it('shows an answer that held no text field as the server\'s JSON, as typed', async () => {
