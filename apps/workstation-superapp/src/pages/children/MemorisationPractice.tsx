@@ -49,7 +49,7 @@ export const MemorisationPractice: React.FC = () => {
           <p data-testid="memorisation-say" className="text-sm text-ink">{w[0]}</p>
           <p className="text-xs text-ink-muted">{w[1]}</p>
           <span className="sr-only" data-testid="arabic-label">{`${passageWords(p.ref)}: ${w[5]}`}</span>
-          <p data-testid="memorisation-shown" aria-hidden="true" lang="ar" dir="rtl" className="text-2xl text-white leading-verse font-arabic">
+          <p data-testid="memorisation-shown" aria-hidden="true" lang="ar" dir="rtl" className="text-2xl text-white leading-verse font-arabic verse-text">
             <VerseText text={whole ?? [p.shown, ...more].join(' ')} />
           </p>
           <div className="flex gap-2">

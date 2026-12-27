@@ -43,7 +43,7 @@ const Verses: React.FC<{ s: WalkStep; source: PalaceAnswer['source'] }> = ({ s, 
         <p className="text-xs text-ink-muted">{passageWords(v.ref)}</p>
         {v.text_arabic
           ? (<><ArabicLabel passage={passageWords(v.ref)} />
-            <p aria-hidden="true" lang="ar" dir="rtl" className="text-lg text-white leading-verse font-arabic"><VerseText text={v.text_arabic} /></p>
+            <p aria-hidden="true" lang="ar" dir="rtl" className="text-lg text-white leading-verse font-arabic verse-text"><VerseText text={v.text_arabic} /></p>
             <p data-testid="memory-palace-not-confirmed" className="text-xs text-warn">{v.confirmed || v.not_confirmed || NOT_CONFIRMED}</p></>)
           : <p className="text-xs text-ink-muted">{v.said}</p>}
       </div>

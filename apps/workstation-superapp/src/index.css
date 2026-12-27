@@ -9,6 +9,29 @@
 @tailwind components;
 @tailwind utilities;
 
+/* G191 (W3535, FU-3541) - THE FONT FOR THE QUR'AN'S TEXT, and for nothing else: Scheherazade New 4.500, regular, the maker's
+   own file, whole and unchanged, its licence beside it. From our own server only (the page's policy allows no other). Until it
+   has loaded a verse is not drawn in another font for up to three seconds (block); after that, or if it fails, the Arabic font
+   list draws it and the page's line says what a device may leave out (ScreenFontNote). The version is in the family's name, so
+   no other copy on a device answers to it. */
+@font-face {
+  font-family: "Scheherazade New 4.500";
+  src: url("./assets/fonts/ScheherazadeNew-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+/* The settings, measured over the whole text. The wider space keeps a pause sign off the word before it. cv78 is the font's own
+   switch for the sukun: as the font comes, the sukun and the sign of a silent letter have one outline; 2 opens the sukun to the
+   left (1 opens it down). Which form is right is the scholar's to say (FU-3621). No made-up bold or slant. */
+.verse-text {
+  font-family: "Scheherazade New 4.500", theme("fontFamily.arabic");
+  font-weight: 400;
+  font-feature-settings: "cv78" 2;
+  font-synthesis: none;
+  word-spacing: 0.3em;
+}
+
 @layer base {
   /* Review of G144 (P11.6, P11.14) - a field is never wider than the box it is in, and gives way beside its button: the page
      column cuts off what is wider than it (overflow-x-hidden), so a field at its own width pushed its button out of reach */

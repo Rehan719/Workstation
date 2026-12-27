@@ -58771,10 +58771,15 @@
       "severity": "high",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3535",
       "note": "G184 (2026-12-27): until a font is carried, every page that draws a verse says that the device may not draw every letter or mark, and so does the scholar's review page above the decision on the edition (components/qep/ScreenFontNote.tsx). The round that puts the font file into the build turns FONT_CARRIED true there; test_g184_the_font_line_ holds the two together. A scholar's confirmation does not remove the line.",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The Owner answered on 2026-12-27, in the coordinating session's conversation and passed on by it. Asked: \"May the platform carry the free font Scheherazade New for the Qur'an's text, unchanged and with its licence?\" Said: \"Yes, use this font\". G191 (W3535) carries the maker's own web file of 4.500, with its licence and register row (docs/SOURCES.json, sil-scheherazade-new-licence). A scholar's look at how it draws the signs is FU-3621, and no release comes before it. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3524",
@@ -58920,7 +58925,7 @@
     {
       "id": "FU-3620",
       "title": "At 200% text on a phone a long word of a verse is wider than its box, by up to 43 pixels",
-      "why": "Measured on 2026-12-27 in one browser at 375 by 667 pixels with the text at 200%: the reader's box is 181 pixels wide, since the margins of the page, the card and the box grow with the text, and in 14 of 40 verses (2:194 to 2:233) one word is wider than the line, by 4 to 43 pixels. The box scrolls sideways, so no letter is lost, but the reader has to scroll to see it. It was so before G191, which keeps a pause sign beside its word: that made one more verse too wide and added at most 9 pixels to three. ACCEPT: at 200% text on a 375-pixel phone no word of a verse is wider than its line in the reader, the memory palace and the verse card, with the font the Owner chooses (FU-3541); the margins give way first, and no word is broken.",
+      "why": "Measured on 2026-12-27 in one browser at 375 by 667 pixels with the text at 200%: the reader's box is 181 pixels wide, since the margins of the page, the card and the box grow with the text, and in 14 of 40 verses (2:194 to 2:233) one word is wider than the line, by 4 to 43 pixels. The box scrolls sideways, so no letter is lost, but the reader has to scroll to see it. It was so before G191, which keeps a pause sign beside its word: that made one more verse too wide and added at most 9 pixels to three. WITH THE FONT THE OWNER CHOSE (measured the same day, all 6,236 verses, 36-pixel letters in a line of 181): two verses, 4:75 and 4:127, by 2 pixels; the numbers above are a device's own font, drawn only when ours does not load. ACCEPT: at 200% text on a 375-pixel phone no word of a verse is wider than its line in the reader, the memory palace and the verse card, with the font the Owner chooses (FU-3541); the margins give way first, and no word is broken.",
       "source": "G191 (W3535), measured in a browser",
       "found": "2026-12-27",
       "files": [
@@ -58935,6 +58940,24 @@
       "note": "",
       "slot_source": "the reader and its verse text are P5.17 (the Quran platform pages), as FU-1923 and FU-1925 were",
       "tier": 2
+    },
+    {
+      "id": "FU-3621",
+      "title": "OWNER/scholar: does the font the platform carries draw the Qur'an's signs rightly, above all the sukun?",
+      "why": "THE QUESTION, to put to a scholar who looks at verses drawn on the pages, before any release: (1) is each sign the right shape for this reading, and does each sit on the right letter? (2) The sukun is drawn open to the left. Is that right, or should it open down? As the font comes, the sukun and the sign over a silent letter look the same, a small ring; either opening tells them apart. (3) Where two small signs stand close together, does the word still read rightly? Until a scholar answers, the text stays in preview as it is, and each page that draws a verse says that no scholar has looked at how it is drawn. BACKGROUND: the Owner said yes on 2026-12-27 to carrying the font Scheherazade New 4.500 (FU-3541); that is a yes to the font, not to a release. Measured on 2026-12-27 over all 6,236 verses: no sign is missing. Close signs to look at: 17:7, 30:10, 53:31; hard verses: 2:282, 42:15, 2:13, 22:5, 47:4, 7:46. In the platform's terms the sukun's form is the font's own switch cv78 (1 opens down, 2 opens left) in .verse-text of index.css; it changes neither the text nor the font's file. ACCEPT: the scholar's dated answer to each is recorded; the setting is as they say; the sentence in ScreenFontNote.tsx then says what is true.",
+      "source": "G191 (W3535)",
+      "found": "2026-12-27",
+      "files": [
+        "apps/workstation-superapp/src/index.css",
+        "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx"
+      ],
+      "severity": "high",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 1
     }
   ],
   "routes": [

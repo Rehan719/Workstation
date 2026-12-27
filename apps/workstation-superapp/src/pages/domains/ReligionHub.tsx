@@ -231,7 +231,7 @@ export const ReligionHub: React.FC = () => {
                           {r.arabic_text ? (
                             <>
                               <ArabicLabel passage={passageWords(String(r.reference ?? ''))} where={HUB_RECITATION_WHERE} />
-                              <p aria-hidden="true" dir="rtl" lang="ar" className="text-xl leading-verse font-arabic text-white bg-slate-950 border border-slate-900 rounded-xl p-4 whitespace-pre-wrap"><VerseText text={r.arabic_text} /></p>
+                              <p aria-hidden="true" dir="rtl" lang="ar" className="text-xl leading-verse font-arabic verse-text text-white bg-slate-950 border border-slate-900 rounded-xl p-4 whitespace-pre-wrap"><VerseText text={r.arabic_text} /></p>
                               <ScreenFontNote />
                             </>
                           ) : r.arabic_held ? (

@@ -45,7 +45,7 @@ const Passage: React.FC<{ p: Part; audio: boolean }> = ({ p, audio }) => {
       {ayah && (
         <>
           <ArabicLabel passage={passageWords(p.verse ?? '')} />
-          <p aria-hidden="true" lang="ar" dir="rtl" className="text-lg text-white leading-verse font-arabic"><VerseText text={ayah.text_arabic} /></p>
+          <p aria-hidden="true" lang="ar" dir="rtl" className="text-lg text-white leading-verse font-arabic verse-text"><VerseText text={ayah.text_arabic} /></p>
           {ayah.credit && <p className="text-xs text-ink-muted">{ayah.credit}</p>}
           <ScreenFontNote />
         </>

@@ -232,7 +232,7 @@ export const QuranCompanion: React.FC<{ signedIn: boolean; onOpenSurah?: (n: num
               {p.text_arabic !== undefined && (
                 <>
                   <ArabicLabel passage={passageWords(`${p.surah_number}:${p.ayah_number}`)} />
-                  <blockquote lang="ar" dir="rtl" className="leading-verse font-arabic text-slate-100"><VerseText text={p.text_arabic} /></blockquote>
+                  <blockquote aria-hidden="true" lang="ar" dir="rtl" className="leading-verse font-arabic verse-text text-slate-100"><VerseText text={p.text_arabic} /></blockquote>
                 </>
               )}
               {p.translation_text !== undefined && <blockquote className="text-ink-secondary">{p.translation_text}</blockquote>}

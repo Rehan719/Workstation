@@ -40,7 +40,7 @@ export const TeachingAids: React.FC = () => {
             {s.verses.map(v => (
               <li key={v.ref} data-testid="sheet-verse" className="text-xs text-ink-muted">
                 {v.ref} <span className="sr-only" data-testid="arabic-label">{`${passageWords(v.ref)}: ${said[4]}`}</span>
-                <span aria-hidden="true" lang="ar" dir="rtl" className="text-lg text-white leading-verse font-arabic"><VerseText text={v.text ?? v.shown} /></span>
+                <span aria-hidden="true" lang="ar" dir="rtl" className="text-lg text-white leading-verse font-arabic verse-text"><VerseText text={v.text ?? v.shown} /></span>
               </li>
             ))}
           </ol>

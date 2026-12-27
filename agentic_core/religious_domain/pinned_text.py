@@ -42,6 +42,12 @@ HELD = "The Arabic is here but is not shown until a scholar has confirmed this e
 HELD_OTHER = "This edition of the Arabic is not shown: no scholar has been asked to confirm it for this platform."
 REVIEW_KEY = "quran-edition:tanzil-uthmani"               # scholar_review.EDITION_PREFIX: decided only at /decide
 SURFACE = "quran-edition"
+#  G191 (W3535, FU-3621) - the scholar's other question, an item and a record of its own: how the carried font draws the signs
+SIGNS_KEY = "quran-edition:signs-drawn"
+FONT_ROW = "sil-scheherazade-new-licence"
+FONT_NOT_SERVED = "the font file kept with this platform is not the one its row in docs/SOURCES.json names"
+LOOK_AT = ("the sukun and the sign of a silent letter, 2:13; signs close together, 17:7, 30:10 and 53:31; the small meem, 47:4 "
+           "and 7:46; pause signs, 2:282, 22:5 and 42:15")
 NOT_SERVED = ("the file of the text kept with this platform did not pass its check, so nothing of it is shown and no other "
               "copy is shown in its place")
 NO_NAME = "the file of the text holds no chapter names, and no copy of them is kept here, so the chapters are shown by number"
@@ -100,6 +106,41 @@ def submit_for_review() -> Optional[Tuple[str, str]]:
     from agentic_core.api import scholar_review as _sr
     return REVIEW_KEY, str(_sr.submit_if_new(REVIEW_KEY, SURFACE, said, served_by="person",
                                              reference=f"{ROW}; {_row().get('page')}").get("state"))
+
+
+def signs_statement() -> Optional[str]:
+    """G191 - what a scholar is asked of the drawing: this font file, by its digest, with the form of the sukun the pages ask it
+    for. The file is read as the pages serve it and as the tree holds it, whichever is here; None while neither is, or one is
+    not the file the register row names. Another file is another statement, asked again."""
+    import hashlib
+    from agentic_core.ai import quran_arabic_gate as gate
+    from agentic_core.religious_domain import passages
+    font = ((passages.register_rows() or {}).get(FONT_ROW) or {}).get("font") or {}
+    carried = font.get("carried")
+    if not isinstance(carried, dict) or len(carried) != 1:
+        return None
+    ((path, digest),) = carried.items()
+    kept = gate.ROOT / path
+    built = (gate.ROOT / "apps/workstation-superapp/dist/assets").glob(f"{kept.stem}-*{kept.suffix}")
+    here = [p for p in (kept, *sorted(built)) if p.is_file()]
+    if not here or any(hashlib.sha256(p.read_bytes()).hexdigest() != digest for p in here):
+        return None
+    return (f"The letters and signs of the Qur'an's text are drawn rightly on this platform's pages by the font {font.get('name')} "
+            f"{font.get('version')} (file SHA-256 {digest}), with the sukun open to the left. If the sukun should open down, or "
+            f"any sign has the wrong shape or stands on the wrong letter, reject this and say which. Verses to look at: {LOOK_AT}.")
+
+
+def submit_signs_for_review() -> Optional[Tuple[str, str]]:
+    """The same command - (key, state) of the question on the drawing, or None where the register names no font. Approves
+    nothing, and its answer opens no text."""
+    from agentic_core.religious_domain import passages
+    if FONT_ROW not in (passages.register_rows() or {}):
+        return None
+    said = signs_statement()
+    if said is None:
+        return SIGNS_KEY, f"refused: {FONT_NOT_SERVED}"
+    from agentic_core.api import scholar_review as _sr
+    return SIGNS_KEY, str(_sr.submit_if_new(SIGNS_KEY, SURFACE, said, served_by="person", reference=FONT_ROW).get("state"))
 
 
 def confirmation() -> Optional[Dict[str, str]]:

@@ -186,6 +186,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("usage: python -m agentic_core.religious_domain.scholar_texts check | digest | submit")
         return 2
     rows = standing()
+    drawing_refused = 0
     if argv == ["submit"]:                  # G184 - the pinned edition is confirmed on this same record
         from agentic_core.religious_domain import pinned_text as _pt
         filed = _pt.submit_for_review()
@@ -193,9 +194,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"{filed[0]}: {filed[1]}")
             if filed[1].startswith("refused") or filed[1] == "not_queued":
                 return 1
+            signs = _pt.submit_signs_for_review()       # G191 (FU-3621) - how the font draws it, a question of its own
+            if signs:
+                print(f"{signs[0]}: {signs[1]}")          # a refusal here is said, and stops no other text
+                drawing_refused = int(signs[1].startswith("refused") or signs[1] == "not_queued")
     if not rows:
         print("no text is entered: every list of docs/SCHOLAR_TEXTS.json is empty")
-        return 0
+        return drawing_refused
     if argv == ["digest"]:
         for kind, key, rec, _wrong in rows:
             print(f"{key}: {digest(kind, rec) if isinstance(rec, dict) else 'not a record'}")
@@ -204,7 +209,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         got = submit_for_review()
         for key, state in got:
             print(f"{key}: {state}")
-        return 1 if any(s.startswith("refused") or s == "not_queued" for _k, s in got) else 0
+        return 1 if any(s.startswith("refused") or s == "not_queued" for _k, s in got) else drawing_refused
     for _kind, key, _rec, wrong in rows:
         print(f"{key}: {'; '.join(wrong) if wrong else 'nothing wrong; it waits for the sign-offs'}")
     return 1 if any(w for *_x, w in rows) else 0

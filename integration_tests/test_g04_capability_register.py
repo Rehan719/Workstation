@@ -161,6 +161,9 @@ def test_w2807_the_sbom_is_generated_from_the_locks_and_check_fails_on_drift(tmp
     assert [r["versions"] for r in rows3] == [r["versions"] for r in rows], "the hash plant changed a version"
     assert "supply_chain.sbom" in str(cc.supply_difference(rows3, sec3, held))
     sec3["sbom"] = held["supply_chain"]["sbom"]
+    #  G191 (W3535): the planted root is no git tree, so it lists no font; this leg is the hash's alone
+    assert sec3["licences"]["fonts"]["files"] == [] != held["supply_chain"]["licences"]["fonts"]["files"]
+    sec3["licences"]["fonts"] = held["supply_chain"]["licences"]["fonts"]
     assert "column 'hashes'" in str(cc.supply_difference(rows3, sec3, held)), cc.supply_difference(rows3, sec3, held)
     bom = cc.cyclonedx(rows)
     assert bom["bomFormat"] == "CycloneDX" and len(bom["components"]) == sections["sbom"]["components"]

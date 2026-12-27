@@ -13,10 +13,12 @@ import { ArabicLabel, passageWords } from '../../components/qep/ArabicLabel';   
 import { VerseText } from '../../components/qep/VerseText';
 import { useTab } from '../../lib/useTab';   // W1027 - the tab is in the address
 import { ScreenFontNote } from '../../components/qep/ScreenFontNote';   // G184
+import { useVerseFont } from '../../components/qep/verseFont';
 
 const QEP_TABS = ['coach', 'mem', 'comp', 'intel', 'lab', 'review'] as const;
 
 export const QEPReligionHub: React.FC = () => {
+  useVerseFont();   // G191: the verses' font is asked for as the page opens
   //  W1027 - the tab is in the address (it was kept in state only, so no link could open the scholar review)
   const [activeTab, setActiveTab] = useTab(QEP_TABS, 'coach');
 
@@ -185,13 +187,13 @@ const TajwidCoach = () => {
                     {/* W1826 (M40, P5.17 clause 6) - each node of sourced Arabic hidden from assistive technology, labelled */}
                     {ayah.basmala && ayah.basmala_separated && (<>
                       <ArabicLabel passage={passageWords(ayah.ref)} what="The Basmala separated from" where=" (both in the Quran studio, on this page's Memorization tab)" />
-                      <p aria-hidden="true" lang="ar" className="text-2xl text-slate-400 mb-6 leading-verse font-arabic" dir="rtl"
+                      <p aria-hidden="true" lang="ar" className="text-2xl text-slate-400 mb-6 leading-verse font-arabic verse-text" dir="rtl"
                          title={ayah.basmala_basis || undefined}>
                          <VerseText text={ayah.basmala} />
                       </p>
                     </>)}
                     <ArabicLabel passage={passageWords(ayah.ref)} where=" (both in the Quran studio, on this page's Memorization tab)" />
-                    <p aria-hidden="true" lang="ar" className="text-4xl text-white mb-4 leading-verse font-arabic" dir="rtl">
+                    <p aria-hidden="true" lang="ar" className="text-4xl text-white mb-4 leading-verse font-arabic verse-text" dir="rtl">
                        <VerseText text={ayah.text_arabic} />
                     </p>
                     {/* W1079 - the route's own sentence on whether a prefix was separated, whatever it found: it was

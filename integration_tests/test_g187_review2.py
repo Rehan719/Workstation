@@ -133,9 +133,12 @@ def test_g187r2_the_missing_font_is_the_owners_open_question_until_one_is_carrie
     carried = [p for p in (ROOT / "apps/workstation-superapp").rglob("*") if p.suffix.lower() in (".woff", ".woff2", ".ttf", ".otf")
                and "node_modules" not in p.parts and "dist" not in p.parts]
     row = next(r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"] if r["id"] == "FU-3541")
-    assert carried or (row["status"] == "open" and row["slot"] == "OWNER")
+    #  CHANGED ON PURPOSE (G191, W3535): the Owner answered on 2026-12-27 and a font is carried; an answered row leaves the
+    #  lists (w594), and the scholar's question on the drawing (FU-3621) stands there in its place
+    assert row["slot"] == "OWNER" and (row["status"] == "done") is bool(carried)
+    asked = "FU-3621 (G191" if carried else "FU-3541 (G187 review 2"
     for rel in ("docs/FABLE_DELIVERY_PROMPT.md", "docs/RESUME_ON_MY_MACHINE.md"):
-        assert "FU-3541 (G187 review 2" in (ROOT / rel).read_text(encoding="utf-8"), rel
+        assert asked in (ROOT / rel).read_text(encoding="utf-8"), rel
 
 
 def test_g187r2_a_verse_typed_without_its_marks_is_found_wherever_it_is_written(tmp_path):

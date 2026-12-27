@@ -586,10 +586,18 @@ def test_g184_only_a_scholars_own_dated_word_on_this_files_digest_opens_it_and_a
     stands, and every answer then says that a scholar confirmed it, and the day. L4 another digest closes it again, and so
     does the scholar's later rejection. L5 a file that fails its check is not queued."""
     from agentic_core.auth import loop_principals, owner_ids
-    from agentic_core.religious_domain import pinned_text as pt, scholar_texts as st
+    from agentic_core.religious_domain import passages, pinned_text as pt, scholar_texts as st
     sr = people.sr
     digest = next(iter(place.row()["dataset_pins"].values()))
-    assert st.main(["submit"]) == 0 and pt.REVIEW_KEY in capsys.readouterr().out
+    #  G191 (W3535): the same command asks how the carried font draws the signs. With no font file in this made-up tree that
+    #  question is refused in words and the edition is queued all the same; with the file here, both are queued
+    assert st.main(["submit"]) == 1
+    said = capsys.readouterr().out
+    assert f"{pt.REVIEW_KEY}: {sr.IN_REVIEW}" in said and f"{pt.SIGNS_KEY}: refused" in said
+    (font, _digest), = passages.register_rows()[pt.FONT_ROW]["font"]["carried"].items()
+    (place.root / font).parent.mkdir(parents=True)
+    (place.root / font).write_bytes((ROOT / font).read_bytes())
+    assert st.main(["submit"]) == 0 and f"{pt.SIGNS_KEY}: {sr.IN_REVIEW}" in capsys.readouterr().out
     rec = sr._load(sr._review_path())[pt.REVIEW_KEY]
     assert digest in rec["body"] and rec["state"] == sr.IN_REVIEW and pt.confirmation() is None
     shown = rec["body_hash"]
@@ -746,10 +754,11 @@ def test_g184_the_same_one_act_changes_the_words_beside_a_quote_and_in_the_memor
     assert seen() == (gate.NOT_CONFIRMED, None, False)
 
 
-def test_g184_the_font_line_stands_wherever_a_verse_is_drawn_until_the_platform_carries_a_font():
-    """F1 every page file that draws Arabic draws the line (FU-3541), or is named here with why it draws no verse. F2 the line is
-    drawn while the platform carries no font file, and only then; it takes nothing from an answer, so no confirmation removes
-    it. F3 the scholar's page says it, and what the act is of, above the buttons, for the key the server decides."""
+def test_g184_the_font_line_stands_wherever_a_verse_is_drawn():
+    """F1 every page file that draws Arabic draws the line (FU-3541), or is named here with why it draws no verse. F2 (changed on
+    purpose by G191, W3535: the platform carries a font now) the line is always drawn: until the browser says the font has loaded
+    it says what a device may leave out, then that no scholar has looked at how the signs are drawn (FU-3621); it takes nothing
+    from an answer, so no confirmation removes it. F3 the scholar's page says it, and what the act is of, above the buttons, for the key the server decides."""
     import re
     from agentic_core.api import scholar_review as sr
     app = ROOT / "apps/workstation-superapp"
@@ -764,7 +773,10 @@ def test_g184_the_font_line_stands_wherever_a_verse_is_drawn_until_the_platform_
     assert drawn["components/QEPStudio.tsx"].count("<ScreenFontNote />") == 3 and drawn["components/HifzPractice.tsx"].count("<ScreenFontNote />") == 2
     note = (app / "src/components/qep/ScreenFontNote.tsx").read_text(encoding="utf-8")
     carried = [p for p in [*(app / "src").rglob("*"), *(app / "public").rglob("*")] if p.suffix.lower() in (".woff", ".woff2", ".ttf", ".otf")]
-    assert ("export const FONT_CARRIED = false;" in note) is (not carried) and "ScreenFontNote: React.FC = () =>" in note
+    assert ("export const FONT_CARRIED = true;" in note) is bool(carried) and "ScreenFontNote: React.FC = () =>" in note
+    line = note[note.index("export const ScreenFontNote"):note.index("export const FontCredit")]
+    assert "{FONT_CARRIED && font === 'drawn' ? FONT_NOT_LOOKED_AT : FONT_NOTE}</span>" in line and "null" not in line
+    assert "No scholar has yet looked at how this screen draws the letters and marks" in note
     assert f"EDITION_KEY = '{sr.EDITION_PREFIX}';" in note
     panel = (app / "src/components/qep/ScholarReviewPanel.tsx").read_text(encoding="utf-8")
     at = panel.index("<EditionActNote contentKey={it.content_key} />")

@@ -39,7 +39,8 @@ import { AskAScholar } from './qep/AskAScholar';   // G51 (W1915; P6.7 cl 3) - A
 import { TranslatorWork } from './qep/TranslatorWork';   // G70 (FU-2894; P6.5 cl 4-5) - the translator's page (held, H60)
 import { Worship } from './qep/Worship';   // G50 (W1913, P6.6 cl 5-6) - prayer times on the device, the deeds log, duas and ayat, guidance (held)
 import { markListening } from '../lib/listening';   // W1918 review 2 - the articulation view closes while the learner records
-import { ScreenFontNote } from './qep/ScreenFontNote';   // G184
+import { FontCredit, ScreenFontNote } from './qep/ScreenFontNote';   // G184
+import { useVerseFont } from './qep/verseFont';
 const hearBusy = (busy: boolean) => markListening('studio-hear-yourself', busy);   // W1918 review 2 - one stable callback
 
 // W439 — the REAL Quran Education Platform surface (Owner directive: QEP lives in the Religion
@@ -83,6 +84,7 @@ const noKeptAnswer = (): null => null;
 const keptAnswerLapses = (): undefined => undefined;
 
 export const QEPStudio: React.FC = () => {
+  useVerseFont();   // G191: the verses' font is asked for as the page opens
   const [suwar, setSuwar] = useState<Surah[] | null>(null);
   const [surahNo, setSurahNo] = useState(1);
   const [ayaat, setAyaat] = useState<Ayah[] | null>(null);
@@ -507,12 +509,12 @@ export const QEPStudio: React.FC = () => {
                 {surahMeta?.basmala && (<>
                   <ArabicLabel passage={passageWords(String(readSurah))} what="The Basmala above" />
                   <p data-testid="reader-basmala" title={surahMeta.basmala_note || undefined} aria-hidden="true" lang="ar"
-                     className="text-base text-slate-400 leading-verse font-arabic mb-2" dir="rtl"><VerseText text={surahMeta.basmala} /></p>
+                     className="text-base text-slate-400 leading-verse font-arabic verse-text mb-2" dir="rtl"><VerseText text={surahMeta.basmala} /></p>
                 </>)}
                 {ayaat.map(a => (
                   <React.Fragment key={a.number_in_surah}>
                     <ArabicLabel passage={passageWords(`${readSurah}:${a.number_in_surah}`)} />
-                    <p aria-hidden="true" lang="ar" className="text-lg text-white leading-verse font-arabic mb-2" dir="rtl">
+                    <p aria-hidden="true" lang="ar" className="text-lg text-white leading-verse font-arabic verse-text mb-2" dir="rtl">
                       <VerseText text={a.text_arabic} /> <span className="text-xs text-accent">({a.number_in_surah})</span>
                     </p>
                   </React.Fragment>
@@ -628,7 +630,7 @@ export const QEPStudio: React.FC = () => {
               {/* W1826 (M40) - the verse hidden from assistive technology; its label names the passage, and the word the
                   recitation lights by its place in the verse (the reference, never a transliteration) */}
               <ArabicLabel passage={passageWords(reviewRef) + (litWord !== null ? `, word ${litWord + 1} of ${shownWords.length}, lit as the recitation plays,` : '')} />
-              <p aria-hidden="true" lang="ar" className="text-xl text-white leading-verse font-arabic mb-2" dir="rtl">
+              <p aria-hidden="true" lang="ar" className="text-xl text-white leading-verse font-arabic verse-text mb-2" dir="rtl">
                 {litWord !== null
                   ? <VerseWords words={shownWords} draw={(w, i) => <span data-testid={litWord === i ? 'listen-word-lit' : undefined} className={litWord === i ? 'text-accent' : undefined}>{w}{' '}</span>} />
                   : <VerseText text={reviewAyah.text_arabic} />}
@@ -766,7 +768,7 @@ export const QEPStudio: React.FC = () => {
               {lesson.lesson_plan != null && (lesson.example_passages ?? []).filter(p => p.byte_checked && p.text_arabic).map(p => (
                 <div key={p.passage_id} data-testid="qep-lesson-passage" className="mt-1.5">
                   <ArabicLabel passage={passageWords(p.ref)} />
-                  <p aria-hidden="true" dir="rtl" lang="ar" className="text-base text-white leading-verse font-arabic"><VerseText text={p.text_arabic} /></p>
+                  <p aria-hidden="true" dir="rtl" lang="ar" className="text-base text-white leading-verse font-arabic verse-text"><VerseText text={p.text_arabic} /></p>
                   <p className="text-xs text-ink-muted">{p.ref} · {p.credit}</p>
                   <ScreenFontNote />
                 </div>
@@ -815,6 +817,7 @@ export const QEPStudio: React.FC = () => {
       {uid && <HifzPractice uid={uid} keepsFacts={signedIn && !!consent?.opted_in} />}
       {uid && <MemorisationExtras uid={uid} />}
 
+      <FontCredit />
       <p className="text-xs text-ink-muted flex items-center gap-2">
         <Trophy size={11} className="text-ink-muted" />
         Recitation itself is never scored here — no phonetic model is provisioned, and a fabricated judgement about

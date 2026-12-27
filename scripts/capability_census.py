@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import hashlib
 import importlib.util
 import inspect
 import json
@@ -1425,8 +1426,24 @@ def _fonts(root: pathlib.Path) -> Dict[str, Any]:
     r = subprocess.run(["git", "ls-files", "-z"], cwd=str(root), capture_output=True, timeout=120)
     files = [f for f in r.stdout.decode("utf-8", "replace").split("\0")
              if f and not f.startswith("_archive/") and re.search(r"\.(woff2?|ttf|otf|eot)$", f, re.I)]
-    return {"files": files, "basis": ("no font file is tracked: the pages use the system font stack"
-                                      if not files else "each tracked font file, its licence read by a person")}
+    if not files:
+        return {"files": files, "basis": "no font file is tracked: the pages use the system font stack"}
+    #  G191 (W3535) - each file by its digest, with the register row that carries that digest; without one, "unknown"
+    try:
+        reg = json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8")).get("rows") or []
+    except (OSError, ValueError):
+        raise Refused("capability_census: REFUSED - docs/SOURCES.json could not be read") from None
+    rows = []
+    for f in sorted(files):
+        sha = hashlib.sha256((root / f).read_bytes()).hexdigest() if (root / f).is_file() else None
+        s = next((r for r in reg if sha and ((r.get("font") or {}).get("carried") or {}).get(f) == sha), None)
+        font = (s or {}).get("font") or {}
+        rows.append({"file": f, "sha256": sha, "name": font.get("name", "unknown"), "version": font.get("version", "unknown"),
+                     "licence_declared": s.get("licence", "unknown") if s else "unknown",
+                     "licence_files": sorted(font.get("licence_file") or {}), "notice": s.get("notice") if s else None,
+                     "source": f"docs/SOURCES.json#{s['id']}" if s else None})
+    return {"files": files, "rows": rows, "basis": "each tracked font file by its digest, its licence as the row of "
+                                                   "docs/SOURCES.json that carries the same digest records it"}
 
 
 def _datasets(root: pathlib.Path) -> List[Dict[str, Any]]:
@@ -1514,7 +1531,7 @@ def check_findings_raised(findings: List[Dict[str, Any]], root: pathlib.Path = R
             if f["title"] not in titles]
 
 
-def cyclonedx(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+def cyclonedx(rows: List[Dict[str, Any]], fonts: Any = ()) -> Dict[str, Any]:
     comps = []
     for r in rows:
         if r.get("kind") != "library":
@@ -1525,6 +1542,14 @@ def cyclonedx(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
             if r["licence_declared"] != "unknown":
                 c["licenses"] = [{"expression": r["licence_declared"]}]
             comps.append(c)
+    for f in fonts:                                 # G191 - a font the product carries, as a file by its digest
+        c = {"type": "file", "name": f["name"], "version": f["version"], "scope": "required",
+             "hashes": [{"alg": "SHA-256", "content": f["sha256"]}]}
+        if f["licence_declared"] != "unknown":
+            c["licenses"] = [{"license": {"id": f["licence_declared"]}}]
+        if f["notice"]:
+            c["copyright"] = f["notice"]
+        comps.append(c)
     return {"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1,
             "metadata": {"component": {"type": "application", "name": "workstation"}}, "components": comps}
 
@@ -1660,7 +1685,7 @@ def _supply_main(a) -> int:
     if a.sbom:
         out = pathlib.Path(a.sbom)
         out = out if out.is_absolute() else ROOT / out
-        out.write_bytes((json.dumps(cyclonedx(rows), indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
+        out.write_bytes((json.dumps(cyclonedx(rows, sections["licences"]["fonts"].get("rows") or ()), indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
         print(f"capability_census: wrote the SBOM export ({sum(len(r['versions']) for r in rows)} components)")
         if not a.check_supply:
             return 0
