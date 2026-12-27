@@ -124,7 +124,7 @@ export const KEPT_HERE: KeptItem[] = [
   },
   {
     "kind": "service_workers",
-    "key": "/sw.js",
+    "key": "offline-worker",
     "name": "The offline helper",
     "what": "A small program that shows the kept Quran text when you have no connection. Added only if you pressed Keep the text for offline use.",
     "goes": "Goes when you press Remove the offline copy, or clear it here."
