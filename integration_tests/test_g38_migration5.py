@@ -54,7 +54,9 @@ NEW_BUSINESS_PINS = {
         #  39a10a102233b0d2
         #  CHANGED ON PURPOSE (G165, FU-3443, landed W3516, 2026-12-26): a third prompt, the bill of materials', ends with the
         #  same rule on figures; its stages, guards and machinery are unchanged; was a0ae233ff1eda1af
-        "genesis_establish_stream": "bf536b063df4ba50", "journey_summary1825": "11aa0d368000c6e3"},
+        #  CHANGED ON PURPOSE (G193, FU-3781, W3545, 2026-12-27): the summary leaves a reversed sale and cost off the figures and
+        #  says how many; its stages and what it reads are unchanged; journey_summary1825 was 11aa0d368000c6e3
+        "genesis_establish_stream": "bf536b063df4ba50", "journey_summary1825": "b59a2af4a1376c62"},
     "agentic_core/api/vsb.py": {"_CONCEPT_TO_COMMERCIALISE_STAGES": "183a0fc842d14a4b"},
 }
 REAL_STAGES = ("intake", "research", "design", "build", "validate", "commercialise", "genome", "launch")

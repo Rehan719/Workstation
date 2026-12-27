@@ -3129,7 +3129,7 @@ def journey_summary1825(rec: Dict[str, Any], user: Any) -> Dict[str, Any]:
     if isinstance(ent, dict):
         from agentic_core.economy import revenue as _rv1825
         evs = [e for e in _rv1825._read_rows() if e.get("vsb_id") == vid]
-        gone = _rv1825.answered(evs)             # G193 (FU-3781) - what a reversal answered is not on the books
+        gone = _rv1825.answered(evs)             # G193 (W3545) - what a reversal answered is not on the books
         for e in evs:
             if e.get("source") == "marketplace_sale_cost" and e.get("id") not in gone:
                 cost_posted += float(e.get("amount_wst") or 0.0)
