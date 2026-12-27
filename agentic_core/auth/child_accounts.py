@@ -136,7 +136,7 @@ KEEP_BUILT = ("Built: a recording is scored on this platform's own machine. With
 #  "tell someone" message reaches the Owner. The lead's training is after build complete (FU-2076, open).
 SAFEGUARDING_LEAD = "the Owner"
 TELL_SOMEONE = ("If something online or offline has upset you or made you feel unsafe, you can tell someone here. "
-                "The grown-up who keeps children safe here can read it. Nobody else here can. We cannot say when they will.")
+                "Only the grown-up who keeps children safe here can read it. We cannot say when they will.")
 #  THE OWNER'S RULING of 27 December 2026 (FU-3740). Asked "When a child's worry or complaint is about the safeguarding lead, may
 #  another administrator read it instead?", the Owner answered "No, lead only". So the child is told before writing, beside every
 #  box the lead reads and not behind a press. Childline's cost and hours are not said: its page has not been read (FU-3520).

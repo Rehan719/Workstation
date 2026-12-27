@@ -15,7 +15,7 @@ DC, KID = "/api/v1/support/data-complaints", "/api/v1/child-mode"
 AX = "/api/v1/support/accessibility-reports"
 WORDS = "g194r2 made-up words of a child about the grown-up"
 HARD = "g194r2 made-up words the letters are small"
-TOLD = "g194r2 made-up words of a child about the grown-up who reads these"     # the Owner, 27 December 2026: "No, lead only"
+TOLD = "g194r2 told to someone, made up, about the lead"     # the Owner, 27 December 2026: "No, lead only"
 
 
 @pytest.fixture
@@ -58,7 +58,7 @@ def test_g194r2_every_route_of_a_childs_complaint_asked_by_everybody(family):
     """S1 only a child signed in uses the child's doors. S2 its words and its answer come to the lead, and to whoever holds the
     number and the code; another child, a guardian (theirs or not), a person, an administrator, a signed-out person get none, and
     change nothing. S3 a lead who is no longer the lead is another administrator from that moment, and the next one reads it."""
-    from agentic_core.auth import core
+    from agentic_core.auth import child_accounts as ca, core
     from agentic_core.support import data_complaints as dc
     F, c, H = family, family["c"], family["H"]
     everyone = ("c1", "c2", "g1", "g2", "user", "adm", "lead", "next", "out")
@@ -72,7 +72,8 @@ def test_g194r2_every_route_of_a_childs_complaint_asked_by_everybody(family):
     m, hard = _made(F)
     was = dc._path().read_bytes()
     act = f"{DC}/{m['number']}"
-    asks = [("GET", DC, None), ("GET", f"{DC}?show=finished", None), ("POST", f"{act}/look", {"turn": 1, "note": "made-up"}),
+    sg = next(x["id"] for x in map(json.loads, ca.queue_path().read_text(encoding="utf-8").splitlines()) if x.get("text") == TOLD)
+    asks = [("POST", f"{KID}/safeguarding/{sg}/open", None), ("GET", DC, None), ("GET", f"{DC}?show=finished", None), ("POST", f"{act}/look", {"turn": 1, "note": "made-up"}),
             ("POST", f"{act}/answer", {"turn": 1, "outcome": "agreed", "answer": "a made-up answer"}),
             ("POST", f"{act}/remove", {"confirm_reference": m["number"], "why": "made-up reason"}),
             ("GET", AX, None), ("POST", f"{AX}/{hard}/answered", {}), ("POST", f"{AX}/{hard}/answered", {"remove_words": hard}),
@@ -93,7 +94,8 @@ def test_g194r2_every_route_of_a_childs_complaint_asked_by_everybody(family):
         none_of_it(who)
     core._ATTEMPTS.clear()
     assert WORDS in c.get(DC, headers=H["lead"]).text and HARD in c.get(AX, headers=H["lead"]).text
-    assert TOLD in c.get(f"{KID}/safeguarding", headers=H["lead"]).text
+    seen = c.post(f"{KID}/safeguarding/{sg}/open", headers=H["lead"])
+    assert TOLD in seen.text, seen.text[:300]
     F["mp"].setenv("WORKSTATION_OWNER_ID", F["N"]["next"])
     none_of_it("lead")
     assert WORDS in c.get(DC, headers=H["next"]).text and m["number"] in c.get("/api/v1/waiting", headers=H["next"]).text

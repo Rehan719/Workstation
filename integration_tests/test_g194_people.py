@@ -181,7 +181,7 @@ def test_g194r1_the_child_is_told_before_writing_that_only_the_lead_reads_it_and
     monkeypatch.setenv("WORKSTATION_OWNER_ID", "g155-lead")
     said = ca.ABOUT_THE_READER
     assert [w in said for w in ("do not write it in this box", "grown-up you trust", "Childline on 0800 1111", "call 999", "anything else")] == [True] * 5
-    assert "Nobody else here" in cw.READ_BY and "Nobody else here" in ca.TELL_SOMEONE
+    assert "Nobody else here" in cw.READ_BY and "Only the grown-up who keeps children safe here can read it" in ca.TELL_SOMEONE
     #  what the platform has not read of Childline (FU-3520) is not said, to a child or a grown-up
     assert not re.search(r"free|any time|24|hours", said + ca.FROM_A_CHILD)
     assert max(len(s.split()) for s in re.split(r"[.?]", said)) <= 16
