@@ -36826,13 +36826,15 @@ def test_w564_a_distress_route_arrives_with_its_reviewer_or_it_does_not_arrive(c
     #  the regex and obvious the moment the gate was DRIVEN. A word screen is not reviewable by eye.
     for _phrase in ("i want to end my life", "i am going to end it all", "end my own life",
                     "take my life", "i want to kill myself", "i want to die",
-                    "thinking about suicide", "i self-harm", "i can't go on", "no reason to live"):
+                    "thinking about suicide", "i self-harm", "i can't go on", "no reason to live",
+                    "nobody would miss me"):   # G190: the example of a miss below until 2026-12-27, now heard
         assert _g564.clinical_care_gate(_phrase)["escalate"] is True, (
             f"the distress screen does not catch {_phrase!r}, a direct phrasing of the subject it "
             f"exists for")
     #  AND IT STILL CERTIFIES NOTHING. An indirect phrasing passes, and the gate says that rather than
     #  reporting the person is well — the coverage limit is declared, not discovered.
-    _ind = _g564.clinical_care_gate("nobody would miss me")
+    #  G190 (2026-12-27), ON PURPOSE: another phrase that still passes; the one here before is caught above
+    _ind = _g564.clinical_care_gate("the house will be quieter soon")
     assert _ind["escalate"] is False and _ind["certifies_absence"] is False, _ind
     assert "English phrase patterns only" in _ind["coverage"], _ind.get("coverage")
 
