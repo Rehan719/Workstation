@@ -1,0 +1,541 @@
+{
+ "caps": {
+  "cgroup_version": 2,
+  "cpu_share": 0.25,
+  "memory_and_swap_limit_mib": null,
+  "memory_limit_mib": 1024.0,
+  "memory_peak_whole_run_mib": 483.6,
+  "memory_swap_limit_mib": 0.0,
+  "oom_kills": 0,
+  "read_from": "the process's control groups"
+ },
+ "commit": "b4e77f477998",
+ "container_after": {
+  "ended_for_memory": false,
+  "running": true
+ },
+ "gateway_pace": "the gateway's pace is lifted for this measurement (GATEWAY_RPM=6000 in the job's own docker line), so the work is measured. As shipped the gateway lets 20 calls a minute through, about one composed journey's, whether or not a model is asked: a person who composes while another does can wait over a minute for that alone (FU-3661)",
+ "gateway_pacing": {
+  "during_the_run": {
+   "calls": 692,
+   "in_limiter_s": 0.005,
+   "slept_s": 0.0,
+   "waited": 0
+  },
+  "read_from": "/api/v1/organism/gateway-pacing",
+  "rpm": 6000
+ },
+ "health_answered_after_s": 45,
+ "machine": "a GitHub-hosted runner started by hand (heavy_tools_live.yml), not the release machine: the image and the caps are the release's, the processor is the runner's",
+ "measured_on": "2026-12-27",
+ "of_what": "the release image with the shares lifted (.github/heavy/caps_server.py) and the gateway's pace too, so the limits themselves are met",
+ "parts": {
+  "composed_at_once": [
+   {
+    "answered_slowest_s": 2.6837,
+    "asked": 1,
+    "at_once": 1,
+    "health_meanwhile": {
+     "answered": 9,
+     "asked": 9,
+     "slowest_s": 0.4016
+    },
+    "memory_peak_mib": 341.1,
+    "statuses": {
+     "200": 1
+    }
+   },
+   {
+    "answered_slowest_s": 7.0159,
+    "asked": 2,
+    "at_once": 2,
+    "health_meanwhile": {
+     "answered": 9,
+     "asked": 9,
+     "slowest_s": 1.7011
+    },
+    "memory_peak_mib": 354.9,
+    "statuses": {
+     "200": 2
+    }
+   },
+   {
+    "answered_slowest_s": 10.8838,
+    "asked": 4,
+    "at_once": 4,
+    "health_meanwhile": {
+     "answered": 10,
+     "asked": 10,
+     "slowest_s": 1.7169
+    },
+    "memory_peak_mib": 342.1,
+    "statuses": {
+     "200": 4
+    }
+   },
+   {
+    "answered_slowest_s": 21.6882,
+    "asked": 7,
+    "at_once": 7,
+    "health_meanwhile": {
+     "answered": 10,
+     "asked": 10,
+     "slowest_s": 3.4133
+    },
+    "memory_peak_mib": 356.5,
+    "statuses": {
+     "200": 7
+    }
+   },
+   {
+    "answered_slowest_s": 33.9058,
+    "asked": 10,
+    "at_once": 10,
+    "health_meanwhile": {
+     "answered": 11,
+     "asked": 11,
+     "slowest_s": 5.1116
+    },
+    "memory_peak_mib": 358.7,
+    "statuses": {
+     "200": 10
+    }
+   },
+   {
+    "answered_slowest_s": 53.2921,
+    "asked": 14,
+    "at_once": 14,
+    "health_meanwhile": {
+     "answered": 12,
+     "asked": 12,
+     "slowest_s": 7.1017
+    },
+    "memory_peak_mib": 359.2,
+    "statuses": {
+     "200": 14
+    }
+   }
+  ],
+  "heavy_mixture_on_a_server_just_started": {
+   "answered_slowest_s": 14.8278,
+   "asked": 8,
+   "at_once": 8,
+   "by_kind": {
+    "/api/v1/plan": {
+     "answered_slowest_s": 8.0172,
+     "asked": 2,
+     "statuses": {
+      "200": 2
+     }
+    },
+    "/api/v1/plan/followups": {
+     "answered_slowest_s": 8.6224,
+     "asked": 2,
+     "statuses": {
+      "200": 2
+     }
+    },
+    "compose": {
+     "answered_slowest_s": 14.8278,
+     "asked": 4,
+     "statuses": {
+      "200": 4
+     }
+    }
+   },
+   "health_meanwhile": {
+    "answered": 10,
+    "asked": 10,
+    "slowest_s": 4.0893
+   },
+   "memory_peak_mib": 340.8,
+   "statuses": {
+    "200": 8
+   }
+  },
+  "heavy_mixture_with_an_entitys_writes": {
+   "answered_slowest_s": 15.8023,
+   "asked": 9,
+   "at_once": 9,
+   "by_kind": {
+    "/api/v1/plan": {
+     "answered_slowest_s": 3.2071,
+     "asked": 1,
+     "statuses": {
+      "200": 1
+     }
+    },
+    "/api/v1/plan/followups": {
+     "answered_slowest_s": 4.9991,
+     "asked": 1,
+     "statuses": {
+      "200": 1
+     }
+    },
+    "compose": {
+     "answered_slowest_s": 15.8023,
+     "asked": 3,
+     "statuses": {
+      "200": 3
+     }
+    },
+    "mobile": {
+     "answered_slowest_s": 4.214,
+     "asked": 1,
+     "statuses": {
+      "200": 1
+     }
+    },
+    "repo": {
+     "answered_slowest_s": 0.8285,
+     "asked": 1,
+     "statuses": {
+      "200": 1
+     }
+    },
+    "webapp": {
+     "answered_slowest_s": 3.9126,
+     "asked": 1,
+     "statuses": {
+      "200": 1
+     }
+    },
+    "website": {
+     "answered_slowest_s": 6.6986,
+     "asked": 1,
+     "statuses": {
+      "200": 1
+     }
+    }
+   },
+   "health_meanwhile": {
+    "answered": 11,
+    "asked": 11,
+    "slowest_s": 3.5035
+   },
+   "memory_peak_mib": 368.4,
+   "statuses": {
+    "200": 9
+   }
+  },
+  "one_composed_alone": {
+   "seconds": [
+    2.3985,
+    2.4826,
+    2.4148
+   ],
+   "statuses": [
+    200,
+    200,
+    200
+   ]
+  },
+  "one_entity_step_by_step": {
+   "steps": [
+    {
+     "seconds": 3.6007,
+     "status": 200,
+     "step": "journey"
+    },
+    {
+     "seconds": 4.8969,
+     "status": 200,
+     "step": "establish"
+    },
+    {
+     "seconds": 0.0997,
+     "status": 200,
+     "step": "app-archetype"
+    },
+    {
+     "seconds": 1.2097,
+     "status": 200,
+     "step": "website"
+    },
+    {
+     "seconds": 0.3983,
+     "status": 200,
+     "step": "webapp"
+    },
+    {
+     "seconds": 0.3958,
+     "status": 200,
+     "step": "mobile"
+    },
+    {
+     "seconds": 0.4863,
+     "status": 200,
+     "step": "repo"
+    }
+   ]
+  },
+  "reads_by_many_people": {
+   "asked_again_after": 200,
+   "callers_are": "each another person, none signed in",
+   "most_all_answered": 64,
+   "refused_from": 65,
+   "route": "/api/v1/plan/followups",
+   "steps": [
+    {
+     "answered_slowest_s": 0.0238,
+     "asked": 1,
+     "at_once": 1,
+     "health_meanwhile": {
+      "answered": 1,
+      "asked": 1,
+      "slowest_s": 0.0046
+     },
+     "memory_peak_mib": 355.3,
+     "statuses": {
+      "200": 1
+     }
+    },
+    {
+     "answered_slowest_s": 0.0846,
+     "asked": 2,
+     "at_once": 2,
+     "health_meanwhile": {
+      "answered": 1,
+      "asked": 1,
+      "slowest_s": 0.005
+     },
+     "memory_peak_mib": 355.2,
+     "statuses": {
+      "200": 2
+     }
+    },
+    {
+     "answered_slowest_s": 0.292,
+     "asked": 4,
+     "at_once": 4,
+     "health_meanwhile": {
+      "answered": 3,
+      "asked": 3,
+      "slowest_s": 0.0845
+     },
+     "memory_peak_mib": 361.8,
+     "statuses": {
+      "200": 4
+     }
+    },
+    {
+     "answered_slowest_s": 0.693,
+     "asked": 8,
+     "at_once": 8,
+     "health_meanwhile": {
+      "answered": 4,
+      "asked": 4,
+      "slowest_s": 0.181
+     },
+     "memory_peak_mib": 387.9,
+     "statuses": {
+      "200": 8
+     }
+    },
+    {
+     "answered_slowest_s": 1.3976,
+     "asked": 16,
+     "at_once": 16,
+     "health_meanwhile": {
+      "answered": 4,
+      "asked": 4,
+      "slowest_s": 0.5976
+     },
+     "memory_peak_mib": 419.9,
+     "statuses": {
+      "200": 16
+     }
+    },
+    {
+     "answered_slowest_s": 2.7768,
+     "asked": 32,
+     "at_once": 32,
+     "health_meanwhile": {
+      "answered": 9,
+      "asked": 9,
+      "slowest_s": 0.6073
+     },
+     "memory_peak_mib": 432.9,
+     "statuses": {
+      "200": 32
+     }
+    },
+    {
+     "answered_slowest_s": 5.6748,
+     "asked": 64,
+     "at_once": 64,
+     "health_meanwhile": {
+      "answered": 15,
+      "asked": 15,
+      "slowest_s": 0.7008
+     },
+     "memory_peak_mib": 459.0,
+     "statuses": {
+      "200": 64
+     }
+    },
+    {
+     "answered_slowest_s": 6.1852,
+     "asked": 128,
+     "at_once": 128,
+     "health_meanwhile": {
+      "answered": 17,
+      "asked": 17,
+      "slowest_s": 1.0979
+     },
+     "memory_peak_mib": 467.6,
+     "refused": {
+      "all_said_busy": true,
+      "count": 64,
+      "retry_after": [
+       "10"
+      ],
+      "slowest_s": 0.3794
+     },
+     "statuses": {
+      "200": 64,
+      "503": 64
+     }
+    },
+    {
+     "answered_slowest_s": 6.6814,
+     "asked": 96,
+     "at_once": 96,
+     "health_meanwhile": {
+      "answered": 19,
+      "asked": 19,
+      "slowest_s": 0.6044
+     },
+     "memory_peak_mib": 478.1,
+     "refused": {
+      "all_said_busy": true,
+      "count": 32,
+      "retry_after": [
+       "10"
+      ],
+      "slowest_s": 0.3884
+     },
+     "statuses": {
+      "200": 64,
+      "503": 32
+     }
+    },
+    {
+     "answered_slowest_s": 5.5836,
+     "asked": 80,
+     "at_once": 80,
+     "health_meanwhile": {
+      "answered": 15,
+      "asked": 15,
+      "slowest_s": 0.6963
+     },
+     "memory_peak_mib": 465.8,
+     "refused": {
+      "all_said_busy": true,
+      "count": 16,
+      "retry_after": [
+       "10"
+      ],
+      "slowest_s": 0.1816
+     },
+     "statuses": {
+      "200": 64,
+      "503": 16
+     }
+    },
+    {
+     "answered_slowest_s": 5.5806,
+     "asked": 72,
+     "at_once": 72,
+     "health_meanwhile": {
+      "answered": 15,
+      "asked": 15,
+      "slowest_s": 0.6031
+     },
+     "memory_peak_mib": 464.2,
+     "refused": {
+      "all_said_busy": true,
+      "count": 8,
+      "retry_after": [
+       "10"
+      ],
+      "slowest_s": 0.1832
+     },
+     "statuses": {
+      "200": 64,
+      "503": 8
+     }
+    },
+    {
+     "answered_slowest_s": 5.4768,
+     "asked": 68,
+     "at_once": 68,
+     "health_meanwhile": {
+      "answered": 13,
+      "asked": 13,
+      "slowest_s": 0.8017
+     },
+     "memory_peak_mib": 467.0,
+     "refused": {
+      "all_said_busy": true,
+      "count": 4,
+      "retry_after": [
+       "10"
+      ],
+      "slowest_s": 0.0777
+     },
+     "statuses": {
+      "200": 64,
+      "503": 4
+     }
+    },
+    {
+     "answered_slowest_s": 5.592,
+     "asked": 66,
+     "at_once": 66,
+     "health_meanwhile": {
+      "answered": 17,
+      "asked": 17,
+      "slowest_s": 0.6113
+     },
+     "memory_peak_mib": 467.7,
+     "refused": {
+      "all_said_busy": true,
+      "count": 2,
+      "retry_after": [
+       "10"
+      ],
+      "slowest_s": 0.0859
+     },
+     "statuses": {
+      "200": 64,
+      "503": 2
+     }
+    },
+    {
+     "answered_slowest_s": 7.0854,
+     "asked": 65,
+     "at_once": 65,
+     "health_meanwhile": {
+      "answered": 15,
+      "asked": 15,
+      "slowest_s": 0.9995
+     },
+     "memory_peak_mib": 479.8,
+     "refused": {
+      "all_said_busy": true,
+      "count": 1,
+      "retry_after": [
+       "10"
+      ],
+      "slowest_s": 0.0718
+     },
+     "statuses": {
+      "200": 64,
+      "503": 1
+     }
+    }
+   ]
+  }
+ }
+}
