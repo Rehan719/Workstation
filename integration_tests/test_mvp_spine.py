@@ -189004,7 +189004,7 @@ W3201_FAIL_OPEN_ALLOW = {
     ("agentic_core/economy/governance.py", "_restore_locked", "except_pass"): (1, "a note on the change record after the give-back; it decides nothing"),
     ("agentic_core/economy/governance.py", "_withdraw", "except_pass"): (1, _W3201_LOG),
     ("agentic_core/economy/governance.py", "governed_cycle_sync", "except_pass"): (2, "settling a consume token after a cycle that raised (re-raised); an unsettled token is found by the stranded-consume pass"),
-    ("agentic_core/economy/owner_payments.py", "reconcile_missed", "except_assign_true"): (1, "`changed = True` after a failed retry: the row is kept pending with its attempt counted, nothing is paid"),
+    ("agentic_core/economy/owner_payments.py", "_reconcile_held", "except_assign_true"): (1, "the same line, under the claims' lock since G193: `changed = True` after a failed retry: the row is kept pending with its attempt counted, nothing is paid"),
 }
 
 
