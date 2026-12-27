@@ -4,7 +4,7 @@
 import { clearToken } from './auth';
 import { forgetGenesisAtSignOut } from './genesisIdea';
 import { KEPT_HERE, type KeptItem } from './keptHere.generated';
-import { offlineSupported } from './offlinePack';
+import { offlineSupported, OFFLINE_WORKER } from './offlinePack';
 
 const matches = (item: KeptItem, key: string): boolean =>
   item.key.endsWith('*') ? key.startsWith(item.key.slice(0, -1)) : key === item.key;
@@ -16,8 +16,9 @@ function keysOf(item: KeptItem): string[] {
 
 async function worker(item: KeptItem): Promise<ServiceWorkerRegistration | undefined> {
   if (!offlineSupported()) return undefined;
+  const script = item.key === 'offline-worker' ? OFFLINE_WORKER : item.key;
   const all = await navigator.serviceWorker.getRegistrations();
-  return all.find(r => String((r.active || r.waiting || r.installing)?.scriptURL ?? '').endsWith(item.key));
+  return all.find(r => String((r.active || r.waiting || r.installing)?.scriptURL ?? '').endsWith(script));
 }
 
 /** Whether this browser holds the item now; null when it cannot be read here (a cookie the page may not see). */

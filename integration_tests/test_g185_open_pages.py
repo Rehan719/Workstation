@@ -38,7 +38,10 @@ def test_fu3513_every_item_kept_has_words_and_the_page_draws_that_list(capsys):
     assert K.findings(facts) == [] and K.main(["--check"]) == 0
     page = _text(K.OUT)
     for kind, name in K.kept(facts):
-        assert json.dumps(name) in page, (kind, name)
+        #  review 2 - a worker is listed by what it is, never by its script, which lib/offlinePack.ts alone names (test_w1776)
+        key = K.WORKERS[name] if kind == "service_workers" else name
+        row = f'"kind": {json.dumps(kind)},\n    "key": {json.dumps(key)},\n    "name": {json.dumps(K.WORDS[(kind, name)][0])},'
+        assert row in page, (kind, name)
     for part, item in (("localStorage", {"key": "made:up", "written_by": ["x"]}), ("caches", {"name": "made-up", "opened_by": ["x"]})):
         more = copy.deepcopy(facts)
         more["facts"]["kept_in_the_browser"][part].append(item)
@@ -209,7 +212,8 @@ def test_fu3514_one_sender_cannot_use_up_everybodys_room(reports, monkeypatch):
     #  one customer's whole IPv6 range is one sender for the day, however many of its networks it writes from
     assert sum(tried(f"2001:db8:1:{n:x}::1") for n in range(30)) == AX.SENDER_A_DAY
     assert tried("198.51.100.7") == 1                               # and the next person is let in
-    assert not re.search(r"203\.0|2001|198\.51", json.dumps(AX._from)) and all(re.fullmatch(r"[0-9a-f]{32}", k) for k in AX._from)
+    #  review 2 - with its colon: a digest is random, and now and then holds the four figures 2001 by chance
+    assert not re.search(r"203\.0|2001:|198\.51", json.dumps(AX._from)) and all(re.fullmatch(r"[0-9a-f]{32}", k) for k in AX._from)
     #  the open room full: nobody not signed in, and still somebody signed in, who has their own count
     row = json.loads(AX.STORE.read_text(encoding="utf-8"))[0]
     AX.STORE.write_text(json.dumps([{**row, "id": f"AR-{i}"} for i in range(AX.PER_DAY - AX.FOR_SIGNED_IN)]), encoding="utf-8")

@@ -63,6 +63,19 @@ describe('what this browser keeps (G185, FU-3513)', () => {
     expect(screen.getByTestId('kept-clear')).toHaveFocus();
   });
 
+  it('takes away the offline helper by its own script, and no other worker (review 2)', async () => {
+    const gone: string[] = [];
+    let here = ['/sw.js', '/another-tool.js'];
+    const reg = (p: string) => ({ active: { scriptURL: `http://localhost${p}` }, unregister: async () => { gone.push(p); here = here.filter(x => x !== p); return true; } });
+    Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { getRegistrations: async () => here.map(reg) } });
+    vi.stubGlobal('caches', { has: async () => false, delete: async () => true });
+    try {
+      const { left } = await clearKept();
+      expect(gone).toEqual(['/sw.js']);
+      expect(left).toEqual([]);
+    } finally { Reflect.deleteProperty(navigator, 'serviceWorker'); }
+  });
+
   it('names an item that would not go, and never says it was cleared', async () => {
     localStorage.setItem('ws_tour_seen_v1', '1');
     const real = Storage.prototype.removeItem;
