@@ -58385,7 +58385,8 @@
       "slot": "P5.10",
       "status": "open",
       "closed_by": null,
-      "note": ""
+      "note": "",
+      "slot_source": "whether the refuter tells a false finding from a true one is FU-993's measure, which rides P5.10; the kits' false findings are what it is measured with"
     },
     {
       "id": "FU-3561",
