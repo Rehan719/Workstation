@@ -319,8 +319,8 @@ def _lock(mandate_id: str):
     return store_lock(_path(mandate_id))
 
 
-def _keep(mandate_id: str, kind: str, rec: Dict[str, Any]) -> None:
-    with _lock(mandate_id):
+def _keep(mandate_id: str, kind: str, rec: Dict[str, Any], by: Any) -> None:
+    with M.acting(mandate_id, Refused, lambda: _representative(mandate_id, by), by), _lock(mandate_id):      # G193 (FU-3580)
         doc = _read(mandate_id)
         doc[kind][rec["id"]] = rec
         _write(mandate_id, doc)
@@ -411,7 +411,7 @@ def run(mandate_id: str, profile: str, files: Dict[str, bytes], *, by: Any) -> D
     rec = {"id": "pr-" + uuid.uuid4().hex[:16], "profile": profile, "basis": p["fixture_basis"],
            "verified": p["verified"], "at": _now(), "by": _who(by)["user_id"], "data_class": "customer_import",
            "exports": exports, "unaccounted": sum(e["unaccounted"] for e in exports)}
-    _keep(mandate_id, "runs", rec)
+    _keep(mandate_id, "runs", rec, by)
     return rec
 
 
@@ -442,7 +442,7 @@ def run_uploads(mandate_id: str, profile: str, uploads: Any, *, by: Any) -> Dict
     rec = {"id": "pr-" + uuid.uuid4().hex[:16], "profile": profile, "basis": p["fixture_basis"],
            "verified": p["verified"], "at": _now(), "by": _who(by)["user_id"], "data_class": "customer_import",
            "exports": exports, "unaccounted": sum(e["unaccounted"] for e in exports)}
-    _keep(mandate_id, "runs", rec)
+    _keep(mandate_id, "runs", rec, by)
     return rec
 
 
@@ -598,7 +598,7 @@ def roundtrip(mandate_id: str, profile: str, recording: Dict[str, Any], *, by: A
            "unaccounted": sum(len(x["unaccounted"]) for x in exports),
            "said": "canonical forms compared after export, import and re-export through the bundle; nothing was "
                    "sent to the service and nothing was cut over"}
-    _keep(mandate_id, "roundtrips", out)
+    _keep(mandate_id, "roundtrips", out, by)
     if out["unaccounted"]:
         raise Unaccounted(out)
     return out

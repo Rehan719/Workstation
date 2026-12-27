@@ -227,7 +227,7 @@ def propose(mandate_id: str, function: str, disposition: str, capability: Option
     p.update({"status": "proposed", "proposed_by": str(name or "unnamed")[:80], "entered_by": who,
               "suggested_by": suggested_by.strip() if suggested_by else None, "at": _now(),
               "said": "a proposal: no row is decided until a person decides it"})
-    with _lock(mandate_id):
+    with M.acting(mandate_id, Refused, lambda: _authority_person(mandate_id, by), by), _lock(mandate_id):      # G193 (FU-3580)
         doc = _read(mandate_id)
         if len(doc["proposals"]) >= PROPOSALS_MOST:
             raise Refused(f"this mandate keeps at most {PROPOSALS_MOST} proposals; decide the rows first", 409)
@@ -260,7 +260,7 @@ def decide(mandate_id: str, function: str, disposition: str, capability: Optiona
                                                                                                          "none")}
     row.update({"status": "decided", "by": {"account_id": owner_ids.account_id_of(by) if auth_enabled() else None},
                 "at": _now()})
-    with _lock(mandate_id):
+    with M.acting(mandate_id, Refused, lambda: _authority_person(mandate_id, by), by), _lock(mandate_id):
         doc = _read(mandate_id)
         old = doc["rows"].get(function)
         row["history"] = (list(old.get("history") or []) + [{k: old.get(k) for k in ("disposition", "capability",

@@ -322,7 +322,7 @@ def batch(mandate_id: str, object_type: str, source_refs: Any, *, by: Any, vsb_i
     refused records (reference and reason, never a value) and the writes made. `crash_after` stops the batch after that
     many records, as a kill would (the rerun upserts by the crosswalk)."""
     from agentic_core.ai import data_class as DC
-    from agentic_core.migration import execute as X, staging as ST
+    from agentic_core.migration import blueprint as BP, execute as X, staging as ST
     if object_type not in OBJECT_TYPES:
         raise Refused(f"an object type is one of {', '.join(OBJECT_TYPES)}")
     if not isinstance(source_refs, list) or not all(isinstance(r, str) for r in source_refs) \
@@ -344,6 +344,8 @@ def batch(mandate_id: str, object_type: str, source_refs: Any, *, by: Any, vsb_i
         if not M.is_representative(by, rec) or not isinstance(me, dict) or me.get("revoked_at") \
                 or core.is_suspended(me) or core.access_revoked(me):
             return "the person this is written for no longer holds the mandate, or an account in standing"
+        if BP.approved(mandate_id) is None:             # G193 (FU-3580) - it was read once, at the import's start
+            return "no person's approval of the blueprint is in force now"
         return None
     cur: Dict[str, Any] = {"channel": None, "rows": []}     # the channel whose messages are pending, and them
 
@@ -351,7 +353,7 @@ def batch(mandate_id: str, object_type: str, source_refs: Any, *, by: Any, vsb_i
         nonlocal ended
         n = 0
         if cur["channel"]:
-            with X.held(mandate_id):
+            with X.held(mandate_id), BP._lock(mandate_id):
                 ended = ended or _ended()
                 if ended:
                     refused.extend({"source_ref": r["source_ref"], "why": ended} for r in cur["rows"])
@@ -392,7 +394,7 @@ def batch(mandate_id: str, object_type: str, source_refs: Any, *, by: Any, vsb_i
                                     "mandate_id": mandate_id})
                 continue
             try:
-                with X.held(mandate_id):
+                with X.held(mandate_id), BP._lock(mandate_id):
                     ended = _ended()
                     if ended:
                         refused.append({"source_ref": ref, "why": ended})

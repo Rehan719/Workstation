@@ -36,6 +36,7 @@ the latest of "exited" and "reopened" says what the business is now.
 Nothing here sets a switch, calls a model or deletes a file."""
 from __future__ import annotations
 
+import contextlib
 import datetime
 import hashlib
 import json
@@ -583,6 +584,30 @@ def put_back(mandate_id: Any) -> Optional[str]:
     except (witness.Broken, VersionRewritten, StoreUnavailable, OSError):
         return PUT_BACK
     return None
+
+
+ENDED = "the account of the person who asks is suspended, or its access was revoked: nothing was written"
+
+
+@contextlib.contextmanager
+def acting(mandate_id: str, refuse: Any, again: Any, by: Any):
+    """G193 (FU-3580) - one act of the representative's own, under the locks its permission ends under: the mandate's (a revocation, a
+    new representative) and the accounts' (a suspension, a revoked access). `again` reads the permission as the act read it at its
+    start, and the account is read again too; what is written inside is written while both stand. Taken before the act's own lock;
+    nothing long runs inside it. NOT held by staging.land, normalise, validate and state_charset, nor by cdc.land_changes: each
+    reads whole files, and only moves a copy between this mandate's own zones; nothing reaches the business until a release or an
+    import, and each of those reads the permission again. Nor by bundle.export and restore, which are as long: a bundle is of the
+    person's own records, and a restore writes a fresh folder only, never what is live."""
+    from agentic_core.auth import core, owner_ids
+    from agentic_core.config import store_lock
+    with store_lock(_file(mandate_id)), store_lock(core._USER_STORE):
+        again()
+        if core.auth_enabled() and isinstance(by, dict):
+            #  an erased account is no mandate's representative any more: `again` refuses it
+            acct = owner_ids.account_by_id(owner_ids.account_id_of(by))
+            if acct is not None and (core.access_revoked(acct) or core.is_suspended(acct)):
+                raise refuse(ENDED, 403)
+        yield
 
 
 def revoke(mandate_id: str, *, by: Any, reason: str) -> Dict[str, Any]:

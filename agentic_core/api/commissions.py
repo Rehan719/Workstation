@@ -838,7 +838,11 @@ def start_on_standing_order(scope: str, starts: List[Dict[str, Any]], jobs_now: 
         return ["the loop is stopped by the Owner, so no work starts"] * len(starts)
     now_terms = standing_order.terms()
     out: List[Any] = []
-    with store_lock(_store()), standing_order.held(scope):
+    with store_lock(_store()), standing_order.held(scope), store_lock(_ls145.record_path()):
+        #  G193 (FU-3580) - the loop's stop is read again under the lock it is written under. The switch auto_role_duties is a value of
+        #  the heartbeat's in memory, set by one assignment, with no lock to hold: a switch turned off is seen at the next read
+        if _ls145.stopped():
+            return ["the loop is stopped by the Owner, so no work starts"] * len(starts)
         order = standing_order.live(scope)              # review 1 of G180 - read again where the work is opened on it
         if order is None:
             return ["no standing order stands for this organisation"] * len(starts)

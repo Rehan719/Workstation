@@ -307,14 +307,17 @@ def land_changes(src: CdcSource, table: str) -> Dict[str, Any]:
 def resume(mandate_id: str, table: str, *, by: Any, reason: str) -> Dict[str, Any]:
     """A paused source resumed by a PERSON, the mandate's representative: the checkpoint is kept (never reset)."""
     from agentic_core.migration.spec import person_refusal
-    rec = M.current(mandate_id) if M.valid_id(mandate_id) else None
-    if rec is None or not M.is_representative(by, rec):
-        raise Refused("no such mandate", 404)
-    why = person_refusal(by)
-    if why:
-        raise Refused(why, 403)
+
+    def again() -> None:
+        rec = M.current(mandate_id) if M.valid_id(mandate_id) else None
+        if rec is None or not M.is_representative(by, rec):
+            raise Refused("no such mandate", 404)
+        why = person_refusal(by)
+        if why:
+            raise Refused(why, 403)
+    again()
     key = f"{CONNECTOR}|{table}"
-    with _cursors_lock(mandate_id):
+    with M.acting(mandate_id, Refused, again, by), _cursors_lock(mandate_id):       # G193 (FU-3580)
         d = _cursors_read(mandate_id)
         e = d.get(key)
         if not isinstance(e, dict) or not e.get("paused"):
