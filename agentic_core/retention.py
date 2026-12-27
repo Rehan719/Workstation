@@ -1565,8 +1565,8 @@ def older_copies_said() -> str:
         return f"whether an older copy on this disk still holds this person could not be told ({type(exc).__name__})"
     if not any(n.values()):
         return "no local snapshot and no older copy of a store is on this disk; a backup taken off it is not looked for"
-    return (f"{n['snapshots']} local snapshot(s) were taken before this and may hold this person: no erasure reaches one. The "
-            f"oldest goes when a new one is taken and more than {SN.keep_n()[0]} are held; with the daily snapshot off, they stay. A "
+    return (f"{n['snapshots']} local snapshot(s) were taken before this and may hold this person: no erasure reaches one. Each "
+            f"is removed {SN.KEEP_DAYS} days after it was taken, at the server's start or while its heartbeat runs (never while it is off). A "
             f"store restored from one is erased of this person again. {n['beside']} older copies beside a store (.before-restore- "
             f"or .from-backup- in the name) and {n['aside']} folders set aside (_pruned_ or quarantine) may hold them too, and "
             "nothing deletes those by itself: read each, then delete it")

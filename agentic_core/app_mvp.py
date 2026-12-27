@@ -1393,6 +1393,10 @@ async def _startup():
             _ep2114h.hold(f"the replay at the server's start raised {type(exc).__name__}")
         except Exception:             # noqa: BLE001 - said; the hold layer fails closed when it cannot ask
             logger.error("erasure journal: the hold could not be made")
+    #  G188 (FU-9906; the Owner's ruling MQ10) - a local snapshot older than 7 days is removed at the start, whether or not a new
+    #  one is taken (agentic_core/ops/snapshots.py); after the erasure journal, whose replay may still read one. Never raises.
+    from agentic_core.ops import snapshots as _snpmq10
+    logger.info("local snapshots past their 7 days: %s", _snpmq10.remove_old("the server's start"))
     #  G156 (FU-3453) - a marketplace purchase an earlier process was killed in is finished or given back, once, before a
     #  request is served; counts only are logged. Never raises.
     try:

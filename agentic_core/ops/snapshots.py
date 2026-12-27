@@ -17,8 +17,18 @@ preview, whose store is never snapshotted at all (NEVER_COPIED, owner_stores, re
 or a sandbox; never a customer's upload as received, the migration quarantine and raw zones' files, which no
 restore puts back (CUSTOMER_UPLOAD_SAID); never a file no register entry names); the chains; who took it. Refused,
 with nothing written, when the data volume's free space after the copy would fall below the readiness probe's floor
-(agentic_core/ops/probes.py floors). The newest KEEP (OPS_SNAPSHOTS_KEEP, recommended 7, the Owner's ruling MQ10 of 4
-Dec 2026) are kept; older ones are removed after a new one is taken. The folder and its files are made readable by the server's user only.
+(agentic_core/ops/probes.py floors). The folder and its files are made readable by the server's user only.
+
+KEPT 7 DAYS (remove_old(); the Owner's ruling MQ10 of 4 Dec 2026): a snapshot older than KEEP_DAYS is removed at the
+server's start and on the heartbeat, whether or not a new one is taken and whatever the switch of the daily one says; so
+with the daily one off none is left after 7 days, and listing() says so. At most KEEP (OPS_SNAPSHOTS_KEEP, 7) are held: over that,
+one that a later one of the same UK day follows goes first, so a busy day never takes the week's. A CLOCK SET WRONG does
+not take them all at once: when more than CLOCK_GAP has passed since the last look, or the clock went back, nothing is
+removed for its age until the clock has gone on for HOLD (LOOK, the record beside the snapshots); a snapshot dated after now, or before a
+look that did not see it, counts from when it was first seen. One being verified, restored from or read by a bundle
+(in_use()) is left for the next look. Each removal is a row of ops_observations.json (ids and counts, no person). WHAT A
+RESTORE KEPT BESIDE A STORE is no snapshot and is not held to the 7 days: it is the only copy of what was replaced, so nothing
+here removes it; a person reads it and deletes it (docs/DEPLOYMENT.md step 9).
 
 VERIFY (verify()): the snapshot restored into a temporary isolated root outside the data root: every file's sha256
 re-read against the manifest, every JSON store read whole by the strict reader, every JSON-lines store line by line,
@@ -50,6 +60,7 @@ id, time, counts, bytes and verification, never a path or a byte of a store.
 """
 from __future__ import annotations
 
+import contextlib
 import fnmatch
 import hashlib
 import json
@@ -70,6 +81,16 @@ MANIFEST = "MANIFEST.json"
 FORMAT = "workstation-store-snapshot/1"
 KEEP_SETTING = "OPS_SNAPSHOTS_KEEP"
 KEEP_DEFAULT = 7
+KEEP_DAYS = 7                                       # the Owner's ruling MQ10 of 4 Dec 2026: no setting moves it
+_HOUR = 3600 * 10 ** 9
+_DAY = 24 * _HOUR
+LOOK = "LAST_LOOK.json"
+CLOCK_GAP = 3 * _DAY
+HOLD = _DAY
+LOOK_EVERY_SECONDS = 3600
+NONE_LEFT = (f"no local snapshot is on this disk (each is removed {KEEP_DAYS} days after it was taken, and a new one is taken only while the "
+             "daily one is switched on, or by the command): a store that is damaged now is recovered from a backup alone "
+             "(docs/DEPLOYMENT.md steps 5 and 9)")
 VERIFY_PREFIX = "ws-ats-verify-"
 SAID = ("a local snapshot on the same disk: it protects against a store corrupted or written wrong, not against losing "
         "the disk; it is not a backup (the Owner's daily disk snapshot is, docs/DEPLOYMENT.md step 5; the live disk "
@@ -246,8 +267,7 @@ def keep_n() -> Tuple[int, str]:
     raw = (os.environ.get(KEEP_SETTING) or "").strip()
     if raw.isdigit() and 1 <= int(raw) <= 60:
         return int(raw), f"the server's setting {KEEP_SETTING}"
-    return KEEP_DEFAULT, (f"the recommended {KEEP_DEFAULT} (the Owner's ruling MQ10: local snapshots kept 7 days). That is 7 days "
-                          "while one is taken each day: the oldest goes only when a new one is taken")
+    return KEEP_DEFAULT, f"the recommended {KEEP_DEFAULT}: at most that many are held, each for {KEEP_DAYS} days at the longest"
 
 
 def _sha(p: pathlib.Path) -> str:
@@ -478,7 +498,7 @@ def take(by: str = "ats (ops.snapshot)", synthetic: bool = False) -> Dict[str, A
     except BaseException:
         shutil.rmtree(tmp, ignore_errors=True)
         raise
-    removed = _keep()
+    removed = _keep(sid)
     return {"snapshot": sid, "files": len(rows), "omitted": len(omitted), "chains": len(chain_rows), "bytes": need,
             "removed_older": removed, "said": SAID}
 
@@ -498,18 +518,159 @@ def _ids() -> List[str]:
     rows = []
     for d in base.iterdir():
         if d.is_dir() and _SNAP_ID.match(d.name) and (d / MANIFEST).exists():
-            m = manifest(d.name)
-            rows.append((int(m.get("taken_at_ns") or 0), m.get("taken_at") or "", d.name))
-    return [i for _, _, i in sorted(rows)]
+            rows.append((_taken_ns(d.name), d.name))
+    return [i for _, i in sorted(rows)]
 
 
-def _keep() -> List[str]:
-    n, _ = keep_n()
-    ids = _ids()
-    gone = ids[:-n] if len(ids) > n else []
-    for i in gone:
-        shutil.rmtree(folder() / i, ignore_errors=True)
-    return gone
+def _now_ns() -> int:
+    return time.time_ns()
+
+
+def _taken_ns(sid: str) -> int:
+    """When the snapshot was taken, by its manifest; by its file's own time where the manifest is not read whole (one such
+    stopped every listing and every removal)."""
+    try:
+        at = manifest(sid).get("taken_at_ns")
+        if isinstance(at, int) and not isinstance(at, bool) and at > 0:
+            return at
+    except Refused:
+        pass
+    try:
+        return (folder() / sid / MANIFEST).stat().st_mtime_ns
+    except OSError:
+        return 0
+
+
+@contextlib.contextmanager
+def in_use(sid: str):
+    """The snapshot held while it is verified, restored from or read whole, in this process and in any other, so that no removal
+    takes it away under the reader. Refused when it is gone, or held by another for too long."""
+    from agentic_core.config import store_lock
+    if not isinstance(sid, str) or not _SNAP_ID.match(sid) or not (folder() / sid).is_dir():
+        raise Refused(404, "no such snapshot")
+    lock = store_lock(folder() / sid)
+    try:
+        lock.__enter__()
+    except TimeoutError:
+        raise Refused(409, "refused: the snapshot is being verified, restored from or read by another; nothing was changed") from None
+    try:
+        if not (folder() / sid).is_dir():
+            raise Refused(404, "no such snapshot: it was removed (each is kept "
+                               f"{KEEP_DAYS} days); nothing was changed")
+        yield
+    finally:
+        lock.__exit__(None, None, None)
+
+
+def _take_away(sid: str) -> bool:
+    """One snapshot removed: out of its place in one step, then deleted, so that a removal cut short leaves no half of one under its
+    name. False when it is in use, or could not be moved."""
+    from agentic_core.config import store_lock
+    base = folder()
+    try:
+        with store_lock(base / sid, timeout=0.05):
+            os.replace(base / sid, base / f".{sid}.going")
+            shutil.rmtree(base / f".{sid}.going", ignore_errors=True)
+            try:
+                (base / f"{sid}.lock").unlink()         # a waiter that still has it open finds no snapshot and refuses
+            except OSError:
+                pass
+    except (TimeoutError, OSError):
+        return False
+    return True
+
+
+def _look(now: int, ids: List[str]) -> Dict[str, Any]:
+    """What this look knows of time: {"looked_ns", "held_since_ns" (None: ages are believed), "born": {id: when it was taken},
+    "ahead": {id: when one dated after now was first seen so}}. Neither of two clocks is known to be the right one, so a date is
+    never written over: one ahead of the clock counts from "ahead", and by its own date again once the clock has reached it."""
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        was = read_json_strict(folder() / LOOK, {}, expect=dict)
+    except StoreUnavailable:
+        was = {}
+    def ns(v):
+        return v if isinstance(v, int) and not isinstance(v, bool) and v > 0 else None
+    last, held = ns(was.get("looked_ns")), ns(was.get("held_since_ns"))
+    seen, was_ahead = (was.get(k) if isinstance(was.get(k), dict) else {} for k in ("born", "ahead"))
+    born, ahead = {}, {}
+    for i in ids:
+        at = ns(seen.get(i))
+        if at is None:
+            at = _taken_ns(i)
+            if last is not None and at < last:          # that look would have seen it: its date is wrong
+                at = now
+        born[i] = at
+        if at > now:
+            ahead[i] = min(ns(was_ahead.get(i)) or now, now)
+    before = last if last is not None else max((at for at in map(_taken_ns, ids) if at <= now), default=None)
+    if held is not None and 0 <= now - held <= (KEEP_DAYS + 1) * _DAY:
+        held = held if now - held < HOLD else None
+    elif held is not None or before is None or not 0 <= now - before <= CLOCK_GAP:
+        held = now
+    return {"looked_ns": now, "held_since_ns": held, "born": born, "ahead": ahead}
+
+
+def _remove(just: Optional[str] = None, via: str = "") -> Dict[str, Any]:
+    from agentic_core.config import atomic_write_json, store_lock
+    from agentic_core.ops import alerts, observations
+    base = folder()
+    if not base.is_dir():
+        return {"removed": [], "held": False}
+    with store_lock(base / LOOK):
+        now, ids = _now_ns(), _ids()
+        look = _look(now, ids)
+        born, held = {**look["born"], **look["ahead"]}, look["held_since_ns"] is not None
+        ids.sort(key=lambda i: (i == just, born[i], i))
+        old = [] if held else [i for i in ids if i != just and now - born[i] > KEEP_DAYS * _DAY]
+        left = [i for i in ids if i not in old]
+        over = max(0, len(left) - keep_n()[0])
+        day = [alerts.uk_day(born[i] / 1e9) for i in left]
+        first = [i for k, i in enumerate(left) if day[k] in day[k + 1:]]        # a later one of the same day follows it
+        many = [i for i in first + [i for i in left if i not in first] if i != just][:over]
+        gone = [i for i in old + many if _take_away(i)]
+        waits = [i for i in old + many if i not in gone]
+        for d in base.iterdir():                        # what a killed taking, or a removal cut short, left: no whole snapshot
+            half = d.name.startswith(".snp-") and d.name.endswith(".making") or _SNAP_ID.match(d.name) and not (d / MANIFEST).exists()
+            try:
+                if d.is_dir() and (d.name.startswith(".snp-") and d.name.endswith(".going")
+                                   or half and not held and now - d.stat().st_mtime_ns > _DAY):
+                    shutil.rmtree(d, ignore_errors=True)
+            except OSError:
+                continue
+        for k in ("born", "ahead"):
+            look[k] = {i: at for i, at in look[k].items() if i not in gone}
+        atomic_write_json(base / LOOK, look)
+        _owner_only(base / LOOK, 0o600)
+    if gone:
+        observations.record("snapshots_removed", {"via": via, "snapshots": gone, "past_their_days": len([i for i in gone if i in old]),
+                                                  "over_the_count": len([i for i in gone if i in many]), "left": len(ids) - len(gone)})
+    return {"removed": gone, "held": held, "in_use": waits}
+
+
+def _keep(just: Optional[str] = None) -> List[str]:
+    return _remove(just, "a new one was taken")["removed"]
+
+
+def remove_old(via: str) -> Dict[str, Any]:
+    """MQ10 - each snapshot older than KEEP_DAYS removed. Called at the server's start and on the heartbeat; it asks no switch and no
+    mode, for it is a rule of how long a person's records are kept and no act of ATS's. Never raises: what stopped it is said."""
+    try:
+        return _remove(None, via)
+    except Exception as exc:                            # noqa: BLE001 - said, never raised
+        return {"removed": [], "held": None, "why": f"{type(exc).__name__}: the old snapshots were not looked at"}
+
+
+def remove_old_on_beat() -> Optional[Dict[str, Any]]:
+    """remove_old(), once in LOOK_EVERY_SECONDS by the last look's own record; None when it is not yet time."""
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        last = read_json_strict(folder() / LOOK, {}, expect=dict).get("looked_ns")
+    except StoreUnavailable:
+        last = None
+    if isinstance(last, int) and 0 <= _now_ns() - last < LOOK_EVERY_SECONDS * 10 ** 9:
+        return None
+    return remove_old("the heartbeat")
 
 
 def manifest(sid: str) -> Dict[str, Any]:
@@ -584,6 +745,11 @@ def _verify_chain(kind: str, p: pathlib.Path) -> Optional[str]:
 def verify(sid: str, by: str = "ats (ops.snapshot)") -> Dict[str, Any]:
     """Restore the snapshot into a temporary isolated root and check it whole; the result is recorded on the manifest
     and the isolated root deleted, whatever happens."""
+    with in_use(sid):
+        return _verify(sid, by)
+
+
+def _verify(sid: str, by: str) -> Dict[str, Any]:
     m = manifest(sid)
     src = folder() / sid
     iso = pathlib.Path(tempfile.mkdtemp(prefix=VERIFY_PREFIX))
@@ -771,15 +937,17 @@ async def file_restore(sid: str, rel: str, principal: Optional[str], hours: int 
     """File the Change Control record a restore of one store needs (an exact, single-use approval for this snapshot,
     this file and its sha256). It is a request: nothing is restored until a person approves it."""
     from agentic_core.ops import approvals
-    m = manifest(sid)
-    args = _restore_args(m, rel)
+    with in_use(sid):
+        m = manifest(sid)
+        args = _restore_args(m, rel)
+        lost, back = _differ(folder() / m["id"] / "files" / rel, _root() / older_copies.norm(rel))
+        others = _others_moved(m, rel)
     env, _ = approvals.machine_environment()
     exp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(approvals._clock() + min(24, max(1, hours)) * 3600 - 60))
     payload = approvals.payload_for(ACTION, [_target(rel)], environment=env, expires_at=exp, args=args)
-    lost, back = _differ(folder() / m["id"] / "files" / rel, _root() / older_copies.norm(rel))
     return await approvals.file_approval(payload, principal,
                                          rationale="W2114: restore one store from a verified local snapshot. "
-                                                   + _lost_said(rel, lost, m.get("taken_at"), back, _others_moved(m, rel))
+                                                   + _lost_said(rel, lost, m.get("taken_at"), back, others)
                                                    + "; if the live store cannot be read, what a person ended in it since "
                                                      "cannot be told")
 
@@ -791,8 +959,8 @@ async def restore_store(sid: str, rel: str, approval_id: Optional[str], executor
     if not approval_id:
         raise Refused(403, "refused: restoring a store is a MEDIUM action; it needs its own Change Control record a "
                            "person approved (file_restore files the request). Nothing was changed")
-    m = manifest(sid)
-    args = _restore_args(m, rel)
+    with in_use(sid):
+        args = _restore_args(manifest(sid), rel)
     if not approvals._executor_keys(executor):
         #  review 1 - the executor is never the approver, decided by account id (W3101): an executor whose account id
         #  cannot be found (a name no account holds, a users store not read whole) cannot be told apart from the approver
@@ -806,8 +974,9 @@ async def restore_store(sid: str, rel: str, approval_id: Optional[str], executor
 
     def perform() -> Dict[str, Any]:
         try:
-            return _do_restore(sid, rel, args["sha256"], approval_id, args.get("entries_lost", _ANY),
-                               args.get("entries_back", _ANY), done)
+            with in_use(sid):
+                return _do_restore(sid, rel, args["sha256"], approval_id, args.get("entries_lost", _ANY),
+                                   args.get("entries_back", _ANY), done)
         except Refused as r:
             done["refused"] = r
             raise
@@ -906,8 +1075,12 @@ def _do_restore(sid: str, rel: str, sha: str, approval_id: str, approved_loss: A
 # ── reading ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def listing() -> Dict[str, Any]:
-    """Each snapshot's id, time, counts, bytes and verification; never a path or a byte of a store. Reads only."""
+    """Each snapshot's id, time, counts, bytes and verification, and when it goes; never a path or a byte of a store. Reads only."""
     rows = []
+    look = _look(_now_ns(), _ids()) if folder().is_dir() else {"born": {}, "ahead": {}, "held_since_ns": None}
+
+    def utc(ns):
+        return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ns / 1e9))
     for sid in reversed(_ids()):
         try:
             m = manifest(sid)
@@ -919,10 +1092,19 @@ def listing() -> Dict[str, Any]:
                      "omitted": len(m.get("omitted") or []), "chains": len(m.get("chains") or []),
                      "bytes": sum(r.get("bytes", 0) for r in m.get("files") or []),
                      "verification": {"state": v.get("state", "not verified"), "at": v.get("at")},
+                     "goes_after": utc({**look["born"], **look["ahead"]}.get(sid, _now_ns()) + KEEP_DAYS * _DAY),
                      "restorations": len(m.get("restorations") or []),
                      "made_up": bool((m.get("provenance") or {}).get("made_up"))})
     n, basis = keep_n()
-    return {"snapshots": rows, "keep": n, "keep_basis": basis, "said": SAID, "format": FORMAT}
+    out = {"snapshots": rows, "keep": n, "keep_days": KEEP_DAYS, "keep_basis": basis, "said": SAID, "format": FORMAT,
+           "kept_said": f"each is removed {KEEP_DAYS} days after it was taken, at the server's start or within about an hour while its "
+                        "heartbeat runs, whether or not a new one is taken; while the server is off nothing removes one"}
+    if not rows:
+        out["none_said"] = NONE_LEFT
+    elif look["held_since_ns"] is not None:
+        out["clock_said"] = ("the clock moved by more than 3 days since the snapshots were last looked at, or went back (the server "
+                             "was off, or its clock was set): none is removed for its age for a day. If the clock is wrong, set it right")
+    return out
 
 
 # ── the daily job (ops.snapshot) ───────────────────────────────────────────────────────────────────────────────────
@@ -930,15 +1112,9 @@ def listing() -> Dict[str, Any]:
 def due() -> bool:
     """Once a UK day: no snapshot taken yet this UK day."""
     from agentic_core.ops import alerts
-    today = alerts.uk_day(time.time())
-    for sid in _ids()[-1:]:
-        t = C.now_iso()
-        try:
-            t = manifest(sid).get("taken_at") or t
-        except Refused:
-            return True
-        return alerts.uk_day(alerts.epoch(t) or time.time()) != today
-    return True
+    today = alerts.uk_day(_now_ns() / 1e9)
+    #  any of them, not the last by date: one dated after now would be the last on every beat, and a new one taken on each
+    return not any(alerts.uk_day(_taken_ns(sid) / 1e9) == today for sid in _ids())
 
 
 def run_due() -> str:

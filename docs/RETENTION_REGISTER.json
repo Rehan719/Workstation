@@ -4809,7 +4809,7 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "kept": "kept by rule for the newest seven (OPS_SNAPSHOTS_KEEP; the Owner's ruling MQ10 of 4 Dec 2026: local snapshots kept 7 days, called not a backup), the older removed after each new one: a snapshot is a dated copy of the stores, and a person erased after it is erased again by the erasure journal's replay when any store is restored from it (W2114); its copies are never served by a route",
+   "kept": "kept by rule for 7 days (the Owner's ruling MQ10 of 4 Dec 2026: local snapshots kept 7 days, called not a backup), and at most seven at once (OPS_SNAPSHOTS_KEEP): one past its days is removed at the server's start and on the heartbeat, whether or not a new one is taken, and waits a day where the clock moved by more than 3 days or went back (LAST_LOOK.json: ids and instants only): a snapshot is a dated copy of the stores, and a person erased after it is erased again by the erasure journal's replay when any store is restored from it (W2114); its copies are never served by a route",
    "holds": "per snapshot (W2114, P8.13): a dated copy of every file the retention register names under the data root and of the two audit chains with their anchors, as the stores held them when it was taken, each readable by the server's user only; never a credential (a key, secret, token or password file is omitted and named in the manifest as omitted, and so are the users store and the second factor's store, which hold password and API key hashes and the second factors' secrets: review 1 of G06); never the Owner's own records, the K_local model-tag key and the model ids beside it, a link, or the Owner's local preview store, which is never snapshotted (review 2 of G06); never a customer's upload as received (the migration quarantine and raw zones' files): no restore puts migrations/ back, so a copy would only outlive a data subject's erasure (r12b)"
   },
   {
@@ -4819,7 +4819,9 @@
     "agentic_core/ops/snapshots.py:manifest",
     "agentic_core/ops/snapshots.py:_save_manifest",
     "agentic_core/ops/snapshots.py:take",
-    "agentic_core/ops/snapshots.py:_ids"
+    "agentic_core/ops/snapshots.py:_ids",
+    "agentic_core/ops/snapshots.py:_taken_ns",
+    "agentic_core/ops/snapshots.py:_remove"
    ],
    "lives": [
     "ops_snapshots/*/MANIFEST.json"
@@ -4832,8 +4834,30 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "kept": "kept with its snapshot (the newest seven, MQ10): the manifest says what the snapshot holds and how it was verified and restored; it goes when its snapshot goes",
+   "kept": "kept with its snapshot (7 days, MQ10): the manifest says what the snapshot holds and how it was verified and restored; it goes when its snapshot goes",
    "holds": "a snapshot's manifest (the ONE snapshot format, W2114, I8): each copied file's path under the data root (a workspace file's path carries its account's name, as the store's own does), its register entries, bytes, sha256 and record count; the files omitted with why; the chains; the verification's result; each restoration (a digest of the path, when, the Change Control id, the kept file's name, the journal's replay count); who took it"
+  },
+  {
+   "store": "LAST_LOOK.json",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/ops/snapshots.py:_look",
+    "agentic_core/ops/snapshots.py:_remove",
+    "agentic_core/ops/snapshots.py:remove_old_on_beat"
+   ],
+   "lives": [
+    "ops_snapshots/LAST_LOOK.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: no flow takes a snapshot, and nothing is written while there is no snapshot folder",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "no person is in it; written over at each look, and a removed snapshot's instants leave it with the snapshot",
+   "holds": "when the local snapshots were last looked at for their 7 days (MQ10), since when their ages wait because the clock moved, and per snapshot id when it was taken; ids and instants, no person"
   },
   {
    "store": "audit_model_tag.key",

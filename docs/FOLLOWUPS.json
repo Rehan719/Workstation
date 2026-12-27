@@ -58438,6 +58438,30 @@
       "note": "",
       "slot_source": "P4.2 is the retention register, what is kept of each store and what brings a copy of it back",
       "tier": 2
+    },
+    {
+      "id": "FU-9912",
+      "title": "Six books of money have no reversal: a wrong entry in one is settled by hand",
+      "why": "A local snapshot no longer goes back over a book in which money moved since (FU-9906), so a wrong entry is answered by a reversal. Postings in a business's books and allocations of the Capital Fund have one, and a transfer is answered by a transfer back. Six books have none: released pay runs (people/pay_runs.json), revenue events (revenue_events.json), owner payments (economy_owner_payments.json, with economy_owner_accruals_pending.json), the ventures portfolio (economy_ventures_portfolio.json), the learning trust's ledger (qep_trust/ledger.json) and the wallets (token_ledger_snapshot.json). Each was built to be added to only, as a record that is never repriced or removed, and no act was built that answers a wrong entry in it. The posting a pay run or an owner payment made can be reversed in the business's books, and then the two books disagree. The refusal says so (agentic_core/older_copies.py NO_REVERSAL). ACCEPT: for each of the six, either a reversal that names the entry it answers, held for a person's decision, applied once and carried to the other book that holds its other side, or a written reason why none is needed; REVERSED_BY names each one built; driven, with a blind.",
+      "source": "G188 (FU-9906), review 2 and its join",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/older_copies.py",
+        "agentic_core/api/people.py",
+        "agentic_core/economy/revenue.py",
+        "agentic_core/economy/owner_payments.py",
+        "agentic_core/economy/ventures.py",
+        "agentic_core/economy/qep_trust.py",
+        "agentic_core/commercial/token_ledger.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.9 is where a wrong posting is corrected by a reversal (clause 3, W1803)",
+      "tier": 2
     }
   ],
   "routes": [
