@@ -79,12 +79,12 @@ JOINED = ("erasure_journal.jsonl", "safeguarding_queue.jsonl")
 LOST_NOT_ENDED = ("child_consent.json", "child_facts.json", *JOINED)
 #  FU-9906 - the books of money: a copy may go back over a later entry only when a person was told how many it loses
 BOOKS = ("sole_trader_pack/*", "economy/*", "economy_*", "economy_funding/*", "economy_obligations/*", "qep_trust/*",
-         "capital_fund.json", "revenue_events.json", "people/pay_runs.json")
+         "capital_fund.json", "revenue_events.json", "people/pay_runs.json", "token_ledger_snapshot.json")
 #  review 1 of FU-9906 - the books that hold the two sides of one act (a pay run and its postings, a transfer and what it queued, an
 #  allocation): one of them from another day than the rest is two books that disagree
 JOINT = ("economy/*", "economy_invoices.json", "economy_owner_payments.json", "economy_owner_accruals_pending.json",
          "economy_pending_transfers.json", "economy_ventures_portfolio.json", "qep_trust/ledger.json", "capital_fund.json",
-         "revenue_events.json", "people/pay_runs.json")
+         "revenue_events.json", "people/pay_runs.json", "token_ledger_snapshot.json")
 #  a store of the platform's own, which no person's or business's bundle carries and none may bring
 PLATFORM_ALONE = ("scholar_*.json", "child_*.json", "ops_approvals.json", "organism_suspension.json", "lab/STOP",
                   "outside_signin.json", "care/reviewers.json", "teacher_vetting.json")
@@ -186,6 +186,9 @@ def moved_since(was: Any, now: Any) -> Optional[str]:
         was = was if isinstance(was, dict) else {}
         if now.get("status") in ("releasing", "released") and was.get("status") != now["status"]:
             return "a pay run was released"
+        #  the wallets: each charge and each credit moves this mark, and a refund lowers what was consumed again
+        if isinstance(now.get("last_tx_hash"), str) and was.get("last_tx_hash") != now["last_tx_hash"]:
+            return "a wallet was charged or credited"
         for k in _GROWS:
             if _number(now.get(k)) > _number(was.get(k)) + 0.004:
                 return "money was paid out or taken into a cycle"

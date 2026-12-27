@@ -77,6 +77,9 @@ SAID = ("a local snapshot on the same disk: it protects against a store corrupte
 ACTION = "snapshot.restore_store"
 #  never copied: a credential, a temporary file, a lock, a sandbox, the snapshots themselves
 CREDENTIAL = re.compile(r"(\.key$|\.pem$|secret|token|password|credential|(^|\.)env($|\.)|jwt)", re.IGNORECASE)
+#  review 2 of FU-9906 - and the one store that only sounds like one: the wallets (each account's virtual credits and the sales not yet
+#  closed). "token" in its name kept it out of every snapshot, as a credential; it holds a public key per wallet and no secret
+NO_CREDENTIAL = ("token_ledger_snapshot.json",)
 SKIP_DIRS = (FOLDER, "ops_sandbox", "sandbox", "__pycache__")
 #  W2114 review 1 - stores that HOLD credentials, though their names do not say so: never copied (the users store keeps
 #  each account's password hash and API key hashes; the second factor's store each secret, encrypted, and the recovery
@@ -368,7 +371,7 @@ def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[
             if rel in CREDENTIAL_STORES:
                 omitted.append({"path": rel, "why": CREDENTIAL_STORES[rel]})
                 continue
-            if CREDENTIAL.search(name):
+            if CREDENTIAL.search(name) and rel not in NO_CREDENTIAL:
                 omitted.append({"path": rel, "why": "a credential (a key, a secret, a token or password file): never "
                                                     "copied; a restore keeps the live one"})
                 continue

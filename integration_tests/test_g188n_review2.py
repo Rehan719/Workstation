@@ -8,6 +8,10 @@ import pathlib
 import subprocess
 import sys
 
+import pytest
+
+from test_g188_older_copies import root  # noqa: F401
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "integration_tests"))
@@ -147,6 +151,30 @@ def test_g188n_a_refused_book_of_money_says_the_way_out():
     for rel in ("people/pay_runs.json", "revenue_events.json", "qep_trust/ledger.json", "economy_owner_payments.json"):
         assert OC.way_out(rel) == OC.NO_REVERSAL, rel
     assert OC.way_out("memory.json") == ""
+
+
+def test_g188n_the_wallets_are_carried_and_no_restore_gives_spent_credits_back(root, monkeypatch):  # noqa: F811
+    """The wallets' store was left out of every snapshot as "a credential", for the "token" in its name."""
+    import hashlib
+    from agentic_core.commercial.token_ledger import TokenLedger
+    from agentic_core.ops import snapshots as SN
+    monkeypatch.setenv("DATA_DIR", str(root))
+    rel, live = SN.NO_CREDENTIAL[0], root / SN.NO_CREDENTIAL[0]
+    TokenLedger().credit_now("made-up-a", 5.0, "made up")
+    (root / "made_token.json").write_text("{}", encoding="utf-8")
+    take, left = SN._candidates()
+    assert rel in [r for _, r, _ in take], [x for x in left if x["path"] == rel]
+    assert "a credential" in next(x["why"] for x in left if x["path"] == "made_token.json")
+    text = live.read_text(encoding="utf-8")
+    assert "PRIVATE" not in text and "private" not in text
+    sid = SN.take(by="g188n wallets")["snapshot"]
+    copy = SN.folder() / sid / "files" / rel
+    assert SN._moved_since(rel, copy, live) is None
+    TokenLedger().consume_tokens("made-up-a", 3.0, "made up")
+    was = live.read_bytes()
+    with pytest.raises(SN.Refused, match="a wallet was charged or credited.*The way out: "):
+        SN._do_restore(sid, rel, hashlib.sha256(copy.read_bytes()).hexdigest(), "made-up")
+    assert live.read_bytes() == was
 
 
 def test_g188n_a_zone_named_quarantine_is_no_folder_set_aside():

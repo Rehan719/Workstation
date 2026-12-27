@@ -3339,6 +3339,8 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "holds": "per account name (with a digest of the account's id where a name was used before): a balance of virtual credits, what was consumed, the tier, two dates and a public key; and each sale not yet closed, with who paid",
+   "kept": "an erasure leaves it, and the account's name in it: a record of virtual money whose sales other people's receipts answer. Whether it is erased, and when, is not decided: the Owner's",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
