@@ -2,7 +2,7 @@
 the list of a person's kept questions, or the recall store. The words are the made-up file's of test_g184_pinned_quran.py."""
 from __future__ import annotations
 
-from test_g184_pinned_quran import KEPT, MINE, Q, _name, _publisher, client, people, place  # noqa: F401
+from test_g184_pinned_quran import KEPT, MINE, Q, ROUTES, _name, _publisher, client, people, place  # noqa: F401
 
 NO_STORE = "no-store"
 COMPOSED = "g184 words a model composed about the verse"
@@ -51,6 +51,14 @@ def test_g184r1_no_other_arabic_edition_answers_for_a_text_that_is_held(people, 
     place.row()["dataset_pins"] = {}
     place.write()
     assert KEPT in people.ask(None, "GET", urls[0]).text
+
+
+def test_g184r1_every_answer_with_a_verse_of_the_file_says_that_no_scholar_has_confirmed_it(people):
+    """L1 each route's answer that carries words of the file carries the sentence too (the written recall's did not)."""
+    from agentic_core.religious_domain import pinned_text as pt
+    for name, (method, url, body) in ROUTES.items():
+        r = people.ask("adult", method, url, body)
+        assert r.status_code == 200 and pt.NOT_CONFIRMED in r.text, (name, r.text[:200])
 
 
 def test_g184r1_the_confirmation_ends_with_the_scholars_role_and_does_not_come_back_with_it(people, place):

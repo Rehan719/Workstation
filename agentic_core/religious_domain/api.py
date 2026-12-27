@@ -2587,6 +2587,8 @@ async def tajweed_analyse(req: WrittenRecallRequest):
         "comparison": comparison,
         **source,
         "ayah_text": reference[:200],
+        #  G184 review 1 - the label goes with the verse's words here too
+        **({"edition_note": _pinned.note()} if source["reference_source"] == "fetched" and _from_file(PRACTICE_EDITION) else {}),
         "kind": "written_recall_check",
         "measures": RECALL_MEASURES,                    # W1727 - the server's words for what this measures
         "stored": False,                                # W1723 (FU-1960) - decision 10: shown, never stored
