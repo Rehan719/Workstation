@@ -68,8 +68,8 @@ BY_THE_DRIVER: Dict[str, str] = {
     "I": "the outward client is called for each refusal, with no address and no route between",
     "J": "the buyer's wallet is opened and the fixture balance set; the peer is listed, given its key and moved to approved by "
          "calls that stand for the terminal; its approval is a person's, through the routes",
-    "R": "the source ids are made by the fixture maker's own function; the REST source is read (no act of the product starts a "
-         "pull: FU-3530); what the named reader may see is read by the stores' own rule, since the channel and knowledge "
+    "R": "the source ids are made by the fixture maker's own function; a call puts the made-up credential and the operator's "
+         "word on whose it is into the process; what the named reader may see is read by the stores' own rule, since the channel and knowledge "
          "routes are held; the bundle is restored by the restore command's own function",
     "A10": "all of it: the rehearsal is the drill's own process",
     "N07": "the choosing rule and the filing are the exercise's own functions; the change is submitted by a request",
@@ -829,6 +829,7 @@ class Migration:
                "basis_of_authority": "the business's sole director (as stated)"}
         self.id = W.post(self.rep, "/api/v1/migrations", doc)["mandate_id"]
         self.source = src
+        self.pulled = pulled[0]["source_id"] if pulled else None
         self.items: Dict[str, str] = {}
 
     def url(self, path: str = "") -> str:
@@ -1061,8 +1062,8 @@ def _killed_at_the_order(W: World, act: Callable[[], Any]) -> None:
     raise AssertionError("the act was not killed")
 
 
-#  G166 (FU-3457) - THE PULLED SOURCE. No route or act of the product runs a pull, so the source class is asked here, in the
-#  driver's own process, as the worker would be; its switch is set for this one step and undone with it
+#  G166 (FU-3457) - THE PULLED SOURCE. CHANGED ON PURPOSE by G195 (2026-12-27, FU-3530): the representative's own act pulls
+#  it (POST .../sources/pull), where the source class was called here; the switch is set for this one step and undone with it
 PULL_ON = "MIGRATION_PULL_ENABLED"
 BOOKINGS = [{"id": f"BK-{i}", "made_on": f"2026-11-{i:02d}T09:00:00Z", "seats": i, "note": f"made-up booking {i}"}
             for i in range(1, 8)]
@@ -1129,62 +1130,52 @@ def _only(mp: Any, port: int) -> List[Any]:
 
 
 def _pulled(W: World, m: Migration) -> Dict[str, Any]:
-    """The REST source read from its loopback stand-in through the one pull gate, its records landed in the mandate's own
-    raw zone, staged and accounted in a ledger; every other connection refused. The SFTP and SQL server sources are asked
+    """The REST source read from its loopback stand-in by the representative's own act, through the one pull gate, its records
+    landed in the mandate's own raw zone, staged and accounted in a ledger; every other connection refused. The SFTP and SQL server sources are asked
     too: each is refused, since no driver is registered (FU-3042), and nothing stands in for a real server."""
-    import csv
-    import io
     from agentic_core.adapters import pull as G
-    from agentic_core.migration.sources import remote as R
     name, stand = "MIGRATION_SECRET_JOURNEY", _Bookings()
     try:
         with W.mp.context() as mp:
             config = {"url": stand.url("/v1/bookings"), "cursor": "made_on", "source": "bookings", "object": "bookings",
                       "credential_ref": name}
-            source = R.RestSource(m.id, config)
 
-            def refused(src: Any, why: str) -> None:
-                try:
-                    src.read_changes() if isinstance(src, R.RestSource) else src.discover()
-                except R.Refused as e:
-                    assert why in str(e), (why, str(e))
-                    return
-                raise AssertionError(f"not refused: {why}")
+            def refused(why: str, code: int, kind: str = "rest", obj: Any = None, **other: Any) -> None:
+                body = {"source_id": m.pulled, "kind": kind, "config": {**config, **other} if kind == "rest" else other}
+                said = str(m.post("sources/pull", {**body, "object": obj}, code).get("detail"))
+                assert why in said, (why, said)
             others = _only(mp, stand.port)
-            refused(source, G.OFF)                                          # as the machine stands: off
+            refused(G.OFF, 403)                                          # as the machine stands: off
             mp.setenv(PULL_ON, "true")
             mp.setenv("WS_CONTAINED", "1")                                  # the gate's own rule: loopback literals alone
             mp.setenv(name, stand.token)
-            refused(R.RestSource(m.id, {**config, "url": f"http://localhost:{stand.port}/v1/bookings"}), G.LOOPBACK_ONLY)
+            refused(G.NOT_ITS_CREDENTIAL, 403)                              # the operator has not said whose it is
+            mp.setenv(G.CREDENTIALS_FOR, f"{m.id}|127.0.0.1|{name}")
+            refused(G.OFF_LIST, 403, url=f"http://localhost:{stand.port}/v1/bookings")
             assert stand.asked == [] and others == [], "a refused pull opened something"
-            refused(R.RestSource(m.id, {**config, "url": stand.url("/v1/elsewhere"), "source": "elsewhere"}),
-                    "could not be reached")                                 # its next page is at another port
+            refused("could not be reached", 502, url=stand.url("/v1/elsewhere"), source="elsewhere")                                 # its next page is at another port
             assert others == [("127.0.0.1", stand.shut)], others
-            for src, kind in ((R.SftpSource(m.id, {"host": "127.0.0.1", "folder": "/exports", "source": "files"}), "sftp"),
-                              *((R.ServerSqlSource(m.id, {"dialect": d, "host": "127.0.0.1", "database": "shop",
-                                                          "source": "shop"}), d) for d in G.DIALECTS)):
-                refused(src, G.NO_DRIVER.format(kind=kind))
+            refused(G.NO_DRIVER.format(kind="sftp"), 503, "sftp", host="127.0.0.1", folder="/exports", source="files")
+            for d in G.DIALECTS:
+                refused(G.NO_DRIVER.format(kind=d), 503, "sql_server", "orders", dialect=d, host="127.0.0.1", database="shop",
+                        source="shop", cursors={"orders": "id"})
             del stand.asked[:]
-            got = source.read_changes()
-            source.checkpoint()
-            again = R.RestSource(m.id, config).read_changes()
+            act = {"source_id": m.pulled, "kind": "rest", "config": config}
+            got, again = m.post("sources/pull", act)["pull"], m.post("sources/pull", act)["pull"]
             assert len(others) == 1 and len(stand.asked) == 6, (others, stand.asked)
-        refused(R.RestSource(m.id, config), G.OFF)                          # and off again
+        refused(G.OFF, 403)                                                 # and off again
     finally:
         stand.httpd.shutdown()
         stand.httpd.server_close()
-    assert [r["values"] for r in got] == BOOKINGS and again == [], (len(got), len(again))
-    text = io.StringIO()
-    rows = csv.DictWriter(text, ["source_ref", *BOOKINGS[0]], lineterminator="\n")
-    rows.writeheader()
-    rows.writerows({"source_ref": r["source_ref"], **r["values"]} for r in got)
-    m.upload("bookings.csv", text.getvalue().encode())
-    m.stage(["bookings.csv"])
-    led = m.account("bookings.csv")
+    assert got["records"] == len(BOOKINGS) and got["item"]["zone"] == "raw" and got["checkpoint"] == "moved", got
+    assert again["records"] == 0 and again["item"] is None, again
+    m.items[got["file"]] = got["item"]["item_id"]
+    m.stage([got["file"]])
+    led = m.account(got["file"])
     assert led["count"] == led["dispositions"]["operational"]["count"] == len(BOOKINGS), led
     held = [p for p in W.data.rglob("*") if p.is_file() and stand.token.encode() in p.read_bytes()]
     assert not held, "the made-up credential was kept"
-    return {"records": len(got), "pages": 3, "in_the_ledger": led["count"], "new_on_a_second_read": len(again),
+    return {"records": got["records"], "pages": 3, "in_the_ledger": led["count"], "new_on_a_second_read": again["records"],
             "other_connections_refused": len(others), "no_driver": ["sftp", *G.DIALECTS]}
 
 
@@ -1194,9 +1185,8 @@ def _pulled(W: World, m: Migration) -> Dict[str, Any]:
           "assimilated", "readers_named", "routes_refused", "records_checked", "approval_never_widened", "cut_over_and_returned", "levels", "bundle", "restored",
           "exited"),
          "the SME, its files and its people are made up; the SQLite source is an uploaded file; the REST source is "
-         "read from a loopback stand-in this driver serves, in the driver's own process with MIGRATION_PULL_ENABLED set for "
-         "that step alone, since no route or act of the "
-         "product runs a pull (FU-3530), and its records are landed as one upload; every other connection is refused; the SFTP, "
+         "pulled by the representative's own act (FU-3530) from a loopback stand-in this driver serves, with "
+         "MIGRATION_PULL_ENABLED set for that step alone, and the act lands its records as one file; every other connection is refused; the SFTP, "
          "PostgreSQL and MySQL sources are asked and refused, since no driver is registered (FU-3042): no server stands in "
          "for them and they are not driven; nothing is a real record (P16.26)")
 def reference_migration(W: World) -> Dict[str, Any]:

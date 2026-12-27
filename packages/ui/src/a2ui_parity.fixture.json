@@ -2360,6 +2360,817 @@
    },
    "ok": true,
    "codes": []
+  },
+  {
+   "name": "approval vocabulary in a disguise 0",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "a p p r o v e"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary in a disguise 1",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "Please P.A.Y now"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary in a disguise 2",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "p - a - y"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary in a disguise 3",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "p\na\ny"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary in a disguise 4",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "s i g n"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary in a disguise 5",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "P4y now"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary in a disguise 6",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "r3lease it"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary in a disguise 7",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "de1ete"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary in a disguise 8",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "s1gn"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary in a disguise 9",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "$ign here"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary in a disguise 10",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "5 1 g n"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary in a disguise 11",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "ᎠᎬᏞᎬᎢᎬ"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary in a disguise 12",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "ꮲꭺꭹ"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary in a disguise 13",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "批 准"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary in a disguise 14",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "🇵🇦🇾"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary in a disguise 15",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "🅿🅰🆈"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary in a disguise 16",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "ᑭᗩY"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "approval vocabulary in a disguise 17",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "ꓑꓮꓬ"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": false,
+   "codes": [
+    "approval_vocabulary"
+   ]
+  },
+  {
+   "name": "ordinary text beside the disguises 0",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "Design and signage"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "ordinary text beside the disguises 1",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "U.S.A."
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "ordinary text beside the disguises 2",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "options A, B, C"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "ordinary text beside the disguises 3",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "1 2 3 4 5 6 7"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "ordinary text beside the disguises 4",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "$450 in 2027"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "ordinary text beside the disguises 5",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "Room 4a, K9 unit, B2B sales"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "ordinary text beside the disguises 6",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "Q4 2026 plan"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "ordinary text beside the disguises 7",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "x - y = z"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "ordinary text beside the disguises 8",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "MP3 player, 4x4"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "ordinary text beside the disguises 9",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "Working 9-5, $1,200"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "ordinary text beside the disguises 10",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "p a"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "ordinary text beside the disguises 11",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "ᎠᎬ"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
+  },
+  {
+   "name": "ordinary text beside the disguises 12",
+   "payload": {
+    "version": "1.0",
+    "surfaceId": "parity",
+    "root": "r",
+    "components": [
+     {
+      "id": "r",
+      "component": "Column",
+      "children": [
+       "a"
+      ]
+     },
+     {
+      "id": "a",
+      "component": "Text",
+      "text": "S. I. Khan"
+     }
+    ],
+    "dataModel": {}
+   },
+   "ok": true,
+   "codes": []
   }
  ]
 }

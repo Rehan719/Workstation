@@ -883,6 +883,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     and held). Default if you say nothing: the word-count floor serves and no page uses embeddings.
   - FU-3483 (G163): rule whether the transcriber's own file container may be used beside GGUF and safetensors. Default if
     you say nothing: it may not, so the transcriber's coverage row stays incomplete and it is held.
+  - FU-3531 (G195): rule on P17.34's words that nothing in the lab listens. One trial, run only at your command, starts a
+    listener on this machine's own address inside its own sandbox and ends it with the trial. Default if you say nothing:
+    the trial is not run and P17.34 is not marked.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about

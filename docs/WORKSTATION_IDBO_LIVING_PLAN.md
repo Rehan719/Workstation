@@ -636,6 +636,12 @@ under a lockstep test, so the API dropped with it in the same commit.
 ---
 
 ## 8. Changelog (dated, append-only)
+- **2026-12-27 (G195, W3540; P2.40, P16.27, P17.34; FU-3530 and FU-3600 closed)** — The bound on requests in hand holds
+  on the platform itself: they are counted as they arrive and started one at a time, and signing in has a lane of its own, so
+  help, health and safeguarding do not wait behind either. A business's representative may pull from one source their
+  mandate names, with a credential the operator has bound to it; the switch stays off. A refused word in a disguise is read
+  as what it shows, on the server and on the page alike. Open: FU-3436 and FU-3473 (until the run at the released size is kept), FU-3491
+  half built, FU-3660, FU-3661 and FU-3662 (reads that still hold everybody up).
 - **2026-12-27 (G191, W3535; P6.18 and P5.17; FU-3541 closed)** — Asked whether the platform may carry the free font
   Scheherazade New for the Qur'an's text, unchanged and with its licence, the Owner said: "Yes, use this font". It is the
   maker's own file, used for verses alone, with its licence beside it. A pause sign stays on its word's line, and on a phone

@@ -1435,6 +1435,13 @@ caller not signed in is counted by the connection's address: on this machine tha
 `FORWARDED_ALLOW_IPS` names the front alone; behind a proxy nobody named, all of them are one caller (FU-3472). A page sends
 a call answered so again by itself, at most twice, after the time the answer names, and says the sentence if it is still
 busy (src/lib/busy.ts).
+MET BY A DRIVE (G195, FU-3436), 2026-12-27: held to the caps, the platform refused nobody. Many of its reads work on the
+server's own loop, so each ended before the next was counted: 1,024 callers were all let in, and `/health` waited 10 s behind
+128. Requests are now counted as they arrive and started one at a time, so the callers past the limit are told within moments
+and `/health` waits for one request, never for the line. One request that works for 8 s still holds everybody for 8 s. Job
+`heavy-caps` now also finds where the image refuses, for one person, for many and for changes, with `/health` asked
+meanwhile; then a second container, its shares lifted (`.github/heavy/caps_server.py`), works several heavy requests together, what
+WRITES_AT_ONCE is to be set from. In both, `GATEWAY_RPM` is lifted, so the work is measured and not the gateway's pace.
 
 CAPACITY AS AN IVVA CHECK (G127, P18.17 clause 4; FU-3226, FU-3227), 2026-12-25: the capped run is now IVVA's check
 `capacity` (agentic_core/ivva/capacity.py; class E3, seat ivva_release_readiness), started only by the Owner
@@ -1626,6 +1633,11 @@ P16.27).
   only `127.0.0.1` or `::1` is opened.
 - A source names its credential only (`credential_ref`, of the form `MIGRATION_SECRET_<NAME>`); the value lives in the
   machine's secret store, is read at the call, is sent to the first host only, and is never kept or logged.
+- `MIGRATION_CREDENTIALS_FOR` (G195, FU-3530): unset, so no credential is sent. The operator says whose each one is with an
+  entry `<mandate id>|<host>|MIGRATION_SECRET_<NAME>` (comma-separated); any other mandate or host naming it is refused.
+- The representative starts a pull with `POST /api/v1/migrations/{mandate_id}/sources/pull` (`source_id`, `kind`, `config`,
+  and `object` for a database table only: a folder or an address is read whole). What came is landed in the mandate's raw zone as one file, each record
+  with its own reference; the checkpoint moves only once that file is there. No page offers it yet (FU-3660).
 - The SFTP client and the PostgreSQL and MySQL/MariaDB drivers are not in the product's image, venv or lock: each
   would run in its own environment behind the worker runner, installed at a Sitting (FU-3042). Until then those pulls
   are refused after admission, saying so.

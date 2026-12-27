@@ -293,6 +293,12 @@ PROCESS_MEMORY = {
     "agentic_core/adapters/pull.py:_DRIVERS": _pm(False, "the pull gate's registered driver factories, one per "
                                                          "kind (none registered in this tree; a test's stand-in "
                                                          "only); no person's data"),
+    "agentic_core/ai/answer_figures.py:_LATELY": _pm(True, "G195 - per account: the figures marked as made up within the "
+                                                           "hour, each a digest of the account's name, the figure and the "
+                                                           "four words before it; no words kept, and no route serves it"),
+    "agentic_core/migration/sources/remote.py:_PULLING": _pm(True, "G195 - per scope (the mandate): the source its representative is "
+                                                                   "pulling now, by name, only while it is read; no "
+                                                                   "route serves it"),
     "agentic_core/ai/ceo/autonomy_pipelines.py:autonomy_pipelines": _pm(False, "the platform's autonomy pipelines' "
                                                                               "introspection; no person's words"),
     "agentic_core/ai/ceo/memory_v01.py:meeting_log": _pm(True, "per owner and per scope (W1713: each entry carries "

@@ -46,6 +46,10 @@ MIGRATION_SECRET_<NAME> (credential_name); the value is read from the machine's 
 machine's secret store fills it at boot, never the tree), sent in one header to the first host only, and never kept,
 logged, put in a record, an answer, a refusal or a bundle. A missing value refuses the pull (NO_CREDENTIAL) and says
 the name only.
+WHOSE A CREDENTIAL IS (G195, FU-3530). A representative names the host and the credential, so a name alone would let one
+customer have another's secret sent to a machine of their own. The operator who puts a secret on the machine says whose it is:
+MIGRATION_CREDENTIALS_FOR (a protected setting, unset by default, read at each call), entries "<mandate id>|<host>|<name>"
+separated by commas. All three must match, or nothing is sent (NOT_ITS_CREDENTIAL), whether or not the name is set.
 
 THE DRIVERS. HTTP is the standard library's http.client (no added library). SFTP and the PostgreSQL and MySQL/MariaDB
 drivers are libraries the product's lock never holds (P16.17 clause 3: the product's lock is byte-identical): each
@@ -69,6 +73,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 SETTING = "MIGRATION_PULL_ENABLED"
 OWN_NETWORKS = "MIGRATION_OWN_NETWORKS"          # G149 (FU-3073) - the operator's allowances of private addresses
+CREDENTIALS_FOR = "MIGRATION_CREDENTIALS_FOR"     # G195 (FU-3530) - the operator's word on whose each credential is
 LOOPBACK_LITERALS = ("127.0.0.1", "::1")
 REDIRECTS_MOST = 3
 BODY_MOST = 4 * 1024 * 1024
@@ -94,6 +99,8 @@ REDIRECT_SCHEME = "the source redirected to another kind of address, so the redi
 REDIRECTS_TOO_MANY = f"the source redirected more than {REDIRECTS_MOST} times, so the pull stopped"
 NOT_HTTP = "a REST source names an http or https address with no user part"
 NO_CREDENTIAL = "the credential {name} is not set on this machine, so nothing was sent"
+NOT_ITS_CREDENTIAL = ("this server's operator has not given that credential to this mandate and host "
+                      "(MIGRATION_CREDENTIALS_FOR), so nothing was sent")
 BAD_CREDENTIAL_NAME = "a credential is named only, as MIGRATION_SECRET_<NAME>"
 NO_DRIVER = ("the {kind} driver runs only in its own environment behind the worker runner, and none is registered on "
              "this machine (FU-3042): nothing was opened")
@@ -255,11 +262,14 @@ def credential_name(ref: Any) -> Optional[str]:
     return ref
 
 
-def _credential(ref: Optional[str]) -> Optional[str]:
-    """The value of a named credential, read at the call; never kept by the caller."""
+def _credential(ref: Optional[str], mandate_id: Any, host: str) -> Optional[str]:
+    """The value of a named credential given to this mandate and host, read at the call; never kept by the caller."""
     name = credential_name(ref)
     if name is None:
         return None
+    given = [[x.strip() for x in e.split("|")] for e in (os.environ.get(CREDENTIALS_FOR) or "").split(",")]
+    if not any(len(g) == 3 and g[0] and g[0] == mandate_id and g[1].lower() == host.lower() and g[2] == name for g in given):
+        raise Refused(NOT_ITS_CREDENTIAL)
     v = os.environ.get(name)
     if not v:
         raise Refused(NO_CREDENTIAL.format(name=name))
@@ -305,7 +315,7 @@ def http_get(mandate_id: Any, url: Any, *, credential_ref: Optional[str] = None,
     scheme, host, port, path = _split(url)
     admit(mandate_id, host)
     first = (scheme, host.lower(), port)
-    secret = _credential(credential_ref)
+    secret = _credential(credential_ref, mandate_id, host)
     here = url
     for hop in range(REDIRECTS_MOST + 1):
         headers = {"Accept": "application/json", "User-Agent": "workstation-migration-pull"}
@@ -382,7 +392,7 @@ def _driver(kind: str, mandate_id: Any, host: Any, port: Any, credential_ref: An
     if not (port is None or (isinstance(port, int) and not isinstance(port, bool) and 0 < port < 65536)):
         raise Refused("a port is a whole number from 1 to 65535", 422)
     address = pinned_address(mandate_id, host, port)       # G99 (FU-3043): the driver looks nothing up again
-    secret = _credential(credential_ref)
+    secret = _credential(credential_ref, mandate_id, host)
     factory = _DRIVERS.get(kind)
     if factory is None:
         raise Refused(NO_DRIVER.format(kind=kind), 503)

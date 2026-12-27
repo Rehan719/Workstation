@@ -248,6 +248,70 @@ def test_g165r2_the_rule_marks_what_it_must_and_leaves_what_was_given():
     assert AF.check(plain, "Which oven?", ("Which oven?",)) == (plain, None)
 
 
+def test_g195_fu3491_a_figure_cut_from_its_mark_is_made_up_still(monkeypatch):
+    """FU-3491's second half: a step that takes the first so many characters of an earlier answer cannot part a figure from
+    its mark. Whole, streamed and inside a document; the person's own words still give it."""
+    from agentic_core.ai import answer_figures as AF
+    from agentic_core.ai.forecast_rule import NO_FIGURES
+    ask = "Plan it." + NO_FIGURES
+    line = "A good start. The fee for the stall is \u00a349 a month. The oven will cost you about \u00a3950 in all."
+    answer = "Keep \u00a349 for the stall and \u00a3950 for the oven."
+    piece = "Earlier step: " + line[:line.index(" a month")]
+    monkeypatch.setattr(AF, "_LATELY", {})
+    #  with nothing marked before, a figure in the prompt is given
+    assert AF.check(answer, piece + "\n" + ask, ("a bakery",))[1]["marked"] == 1
+    for made in ("whole", "stream", "document"):
+        monkeypatch.setattr(AF, "_LATELY", {})
+        if made == "whole":
+            shown = AF.check(line, ask, ("a bakery",))[0]
+        elif made == "stream":
+            r = AF.Reader(ask, ("a bakery",))
+            shown = "".join(r.feed(line[i:i + 7]) for i in range(0, len(line), 7)) + r.close()
+        else:
+            shown = json.loads(AF.check(json.dumps({"a": "Words.", "b": line}), ask, ("a bakery",))[0])["b"]
+        assert shown.count("not in what you gave") == 2, (made, shown)
+        assert not any(isinstance(k, str) or b"stall" in k for k in AF._LATELY), "the words were kept"
+        for fig in ("\u00a349", "\u00a3950"):                              # cut straight after each figure, before its mark
+            cut = "Earlier step: " + shown[:shown.index(fig) + len(fig)]
+            assert not cut.endswith("]")
+            out, did = AF.check(f"Keep {fig} for it.", cut + "\n" + ask, ("a bakery",))
+            assert did and did["marked"] == 1, (made, fig, out)
+            assert AF.check(f"Keep {fig} for it.", cut + "\n" + ask, (f"I have {fig}",))[1] is None, (made, fig)
+        #  the same sum said elsewhere, with other words before it, is given; and a mark is forgotten in time
+        assert AF.check(own := "Keep \u00a349 for it.", "The owner wrote rent of \u00a349\n" + ask, ("a bakery",)) == (own, None)
+        old = {k: v - AF.MARKED_FOR - 1 for k, v in AF._LATELY.items()}
+        monkeypatch.setattr(AF, "_LATELY", old)
+        assert AF.check(own, "Earlier step: A good start. The fee for the stall is \u00a349\n" + ask, ("a bakery",)) == (own, None)
+    monkeypatch.setattr(AF, "_LATELY", {})
+    monkeypatch.setattr(AF, "MARKED_MOST", 3)
+    for i in range(9):
+        AF._remember("one two three four", str(100 + i))
+    assert len(AF._LATELY) == 3
+
+
+def test_g195r1_one_persons_made_up_figure_never_marks_anothers_own(monkeypatch):
+    from agentic_core.ai import answer_figures as AF
+    from agentic_core.ai.forecast_rule import NO_FIGURES
+    from agentic_core.api import _ai_provenance as P
+    from agentic_core.auth import core
+    monkeypatch.setattr(AF, "_LATELY", {})
+    monkeypatch.setattr(core, "auth_enabled", lambda: True)
+    line, own = "A good start. The fee for the stall is \u00a349 a month.", "Keep \u00a349 for it."
+    kept = "Their plan: the fee for the stall is \u00a349\n" + NO_FIGURES
+    token = P._REQUEST_USER.set("made-up-a")
+    try:
+        assert AF.check(line, "Plan it." + NO_FIGURES, ("a bakery",))[1]["marked"] == 1
+        assert AF.check(own, kept, ("my plan",))[1]["marked"] == 1
+        P.set_request_user("made-up-b")
+        assert AF.check(own, kept, ("my plan",)) == (own, None), "another person's own figure was called made up"
+        P.set_request_user("")
+        AF._LATELY.clear()
+        AF.check(line, "Plan it." + NO_FIGURES, ("a bakery",))
+        assert AF._LATELY == {}, "remembered for nobody known"
+    finally:
+        P._REQUEST_USER.reset(token)
+
+
 def test_g165r2_a_figure_marked_at_one_step_is_not_given_to_the_next():
     from agentic_core.ai import answer_figures as AF
     from agentic_core.ai.forecast_rule import NO_FIGURES

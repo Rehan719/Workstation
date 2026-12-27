@@ -38,6 +38,13 @@ invented past figure or public rule; a price to charge, a share's price or a gra
 word of business; an illustration that is a forecast in disguise; a sum spelled out in a language whose
 number words it does not hold; business said only in words it does not hold, in English. It is a net, not a proof.
 
+A MARK CUT OFF (G195, FU-3491): a step that hands on the first part of an earlier answer can cut a figure from its mark. Each
+figure marked here is remembered for an hour, as a digest of it and the four words before it (no text is kept), and one met
+again in a later prompt with those words is made up still, mark or no mark, unless the person's own words give it. It is remembered
+for the person signed in, never for another (review 1); with sign-in on and nobody known, it is not remembered. This
+process's memory only: after a restart, or with fewer than four words before the figure, a cut piece reads as given. A person
+who takes the mark off a kept document within the hour is told of the figure again.
+
 ITS TIME IS BOUNDED (G162): each pattern reads a piece of at most PIECE characters, and one answer's reading at most
 READING_LIMIT seconds of the processor. Past that an answer about a business is cut short and says so; it is never shown unread.
 
@@ -47,6 +54,7 @@ An answer that is JSON stays JSON: the text inside its strings is read, and a ba
 null. Nothing here connects anywhere or asks a model."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import time
@@ -386,6 +394,49 @@ def _cut(text: str, at: int = 0) -> int:
     return end
 
 
+MARKED_FOR = 3600.0                      # the seconds a marked figure is remembered, and how many are
+MARKED_MOST = 5000
+_LATELY: Dict[bytes, float] = {}
+
+
+def _met(before: str, figure: str) -> Optional[bytes]:
+    """The digest of a person, a figure and the four words before it, or None where fewer stand there or nobody is known."""
+    from agentic_core.api._ai_provenance import request_user
+    from agentic_core.auth.core import auth_enabled
+    who = request_user()
+    if not who and auth_enabled():
+        return None
+    words = re.findall(r"[^\W\d_]+", re.sub(r"\[[^\]\n]{0,120}\]", " ", before[-400:]).casefold())[-4:]
+    n = re.search(r"\d[\d.,]*", _digits(figure))
+    if len(words) < 4 or not n:
+        return None
+    return hashlib.sha256(f"{who}|{' '.join(words)}|{n.group().rstrip('.,').replace(',', '')}".encode("utf-8", "replace")).digest()
+
+
+def _remember(before: str, figure: str) -> None:
+    key, now = _met(_plain(before), _plain(figure)), time.monotonic()
+    if key:
+        _LATELY.pop(key, None)
+        _LATELY[key] = now
+        for k in list(_LATELY)[:max(0, len(_LATELY) - MARKED_MOST)]:
+            _LATELY.pop(k, None)
+
+
+def _made_lately(text: str, clock: "_Clock") -> set:
+    """The values of the figures in a prompt that were marked as made up within the hour, their marks cut off or not."""
+    out: set = set()
+    if not _LATELY:
+        return out
+    for rx in (_PLAIN, _MONEY):
+        for m in rx.finditer(text):
+            if clock.over():
+                return out
+            at = _LATELY.get(_met(text[max(0, m.start() - 400):m.start()], m.group()) or b"")
+            if at is not None and time.monotonic() - at <= MARKED_FOR:
+                out.add(number(m.group("n"), m.group("s") or "") if rx is _PLAIN else _money_value(m))
+    return out - {None}
+
+
 class Given:
     """What the call was given: the sums of money and the numbers in its prompt and the person's words."""
 
@@ -398,6 +449,7 @@ class Given:
             made = {number(m.group("n"), m.group("s") or "") for f in _MARKED.finditer(own) for m in _PLAIN.finditer(
                 re.sub("[" + _SYM + "]", " ", f.group("f")))} | {_money_value(m) for f in _MARKED.finditer(own) for m in _MONEY.finditer(f.group("f"))}
             own = _MARKED.sub(" ", own)
+        made |= _made_lately(own, self.clock)
         text = own + "\n" + self.said
         self.text = text.casefold()
         self.money, self.all, shares, own = set(), set(), set(), set()
@@ -761,6 +813,8 @@ class Reader:
         out, at = "", 0
         for s, e, t in sorted(cuts):
             if s >= at:
+                if t.endswith((MARK, MARK_AGAIN)):
+                    _remember(f"{self.seen} {shown}{text[:s]}", text[s:e])
                 out, at = out + text[at:s] + t, e
         return out + text[at:]
 

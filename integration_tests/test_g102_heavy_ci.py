@@ -73,8 +73,14 @@ def _agent_fetches() -> dict:
 #  docker lines are exactly these (the run's flags are release_image.yml's own with the processor's share added)
 CAPS_JOB = "heavy-caps"
 CAPS_RUN = ("docker run --detach --name workstation-ci --publish=127.0.0.1:8000:8000 --log-opt max-size=10m --log-opt "
-            "max-file=3 --memory=1g --memory-swap=1g --cpus=0.25 -e AI_DISABLE_LOCAL=1 workstation:ci > /dev/null")
-CAPS_DOCKER = {"docker build --quiet --tag workstation:ci .", CAPS_RUN,
+            "max-file=3 --memory=1g --memory-swap=1g --cpus=0.25 -e AI_DISABLE_LOCAL=1 -e GATEWAY_RPM=6000 "
+            "-e \"FORWARDED_ALLOW_IPS=*\" "
+            "workstation:ci > /dev/null")
+#  CHANGED ON PURPOSE by G195 (2026-12-27; FU-3436, FU-3473): the server believes the front's word for who is asking, and a
+#  second container of the same image, held the same, starts from the job's own caps_server.py once the first is removed
+CAPS_AGAIN = ("docker rm --force workstation-ci > /dev/null && " + CAPS_RUN.replace("workstation:ci > /dev/null", (
+    "-v \"$PWD/.github/heavy/caps_server.py:/caps_server.py:ro\" workstation:ci python /caps_server.py > /dev/null")))
+CAPS_DOCKER = {"docker build --quiet --tag workstation:ci .", CAPS_RUN, CAPS_AGAIN,
                "docker rm --force workstation-ci > /dev/null 2>&1 || true",
                "docker image rm --force workstation:ci > /dev/null 2>&1 || true"}
 #  G151 (FU-2977): the one line that hands the broker's own consumer to the change log's reader (nothing printed)
@@ -261,7 +267,7 @@ def workflow_refusals(text: str) -> list:
         if re.search(r"--upgrade|pip install [a-z]", allrun.replace("pip install --", "")):
             out.append(f"H5 {jn}: an unpinned install (an upgrade, or a package named bare)")
         #  H2 and H5: the containers
-        held = allrun if jn != CAPS_JOB else "\n".join(ln for ln in allrun.splitlines() if ln.strip() != CAPS_RUN)
+        held = allrun if jn != CAPS_JOB else "\n".join(ln for ln in allrun.splitlines() if ln.strip() not in (CAPS_RUN, CAPS_AGAIN))
         if re.search(r"docker (run|create|container run)|--publish|\s-p \d|(?<![\d.])0\.0\.0\.0(?![\d/])|"
                      r"--network[ =]host", held):
             out.append(f"H2 {jn}: a container is started or a port published outside the compose files")
@@ -294,7 +300,8 @@ def workflow_refusals(text: str) -> list:
             out.append(f"H2 {jn}: a container started in a job that runs none")
         if jn == CAPS_JOB:                              # G151: held to the caps, after the egress block, measured, removed
             at = [next((i for i, r in enumerate(runs) if w in r), -1) for w in
-                  ("docker build ", "DOCKER-USER", CAPS_RUN, "python3 scripts/heavy_ci.py caps", "docker rm --force")]
+                  ("docker build ", "DOCKER-USER", CAPS_RUN, "python3 scripts/heavy_ci.py caps", CAPS_AGAIN,
+                   "python3 scripts/heavy_ci.py caps-together", "docker image rm --force")]
             if -1 in at or at != sorted(at) or any("if" in s or s.get("continue-on-error") for s in steps[:-1]):
                 out.append(f"H2 {jn}: not built, kept in, started under the caps, measured and removed, in that order")
         if jn in SDK_JOBS:                              # G44b: pinned, then run with the loopback alone, nothing skipped
@@ -499,7 +506,9 @@ def _tika(line: str):
     (lambda t: t.replace(" --cpus=0.25", ""), "H2 heavy-caps"),
     (lambda t: t.replace("--memory=1g --memory-swap=1g --cpus", "--memory=2g --memory-swap=2g --cpus"), "H2 heavy-caps"),
     (lambda t: t.replace("--publish=127.0.0.1:8000:8000", "--publish=8000:8000"), "H2 heavy-caps"),
-    (lambda t: t.replace("run: python3 scripts/heavy_ci.py caps", "run: echo no"), "H2 heavy-caps: not built"),
+    (lambda t: t.replace("run: python3 scripts/heavy_ci.py caps\n", "run: echo no\n"), "H2 heavy-caps: not built"),
+    (lambda t: t.replace("run: python3 scripts/heavy_ci.py caps-together", "run: echo no"), "H2 heavy-caps: not built"),
+    (lambda t: t.replace("caps_server.py:/caps_server.py:ro", "caps_server.py:/caps_server.py"), "H2 heavy-caps"),
     (lambda t: t.replace("changes_service.py' > /dev/null 2>&1", "changes_service.py'"), "H4 heavy-cdc"),
     (lambda t: t.replace("on:\n  workflow_dispatch:\n", "on:\n  workflow_dispatch:\n    inputs:\n      x:\n        type: string\n"),
      "H1 a trigger"),

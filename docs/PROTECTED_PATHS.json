@@ -1316,6 +1316,10 @@
    "why": "which private addresses a migration pull may open: one mandate, one host and one private block an entry, the operator's own word beside the customer's (unset: none; G149, FU-3073)"
   },
   {
+   "name": "MIGRATION_CREDENTIALS_FOR",
+   "why": "whose each pull credential is: one mandate, one host and one credential's name an entry, the operator's own word, so no representative can have another customer's secret sent anywhere (unset: none is sent; G195, FU-3530)"
+  },
+  {
    "name": "INTEROP_WITNESS_DIR",
    "why": "the folder on another disk where the length and last hash of the ledger's append-only records are witnessed, so a rollback of the data disk is refused after a restart too (unset: seen only while the platform runs; G149, FU-3074)"
   },

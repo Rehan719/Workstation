@@ -122766,7 +122766,8 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
               #  CHANGED ON PURPOSE (G151, 2026-12-26; FU-3045, FU-3072): act 8's and the heavy tools' limits by this rule
               #  over their own runs on GitHub (docs/ci_live_runs_2026-12-26.json; test_g151_records_ computes each)
               "act8-live": 20, "heavy-tika": 5, "heavy-cdc": 10, "heavy-pm4py": 5, "heavy-docling": 15,
-              "heavy-openlineage": 5, "heavy-duckdb": 5, "heavy-caps": 15,
+              "heavy-openlineage": 5, "heavy-duckdb": 5,
+              "heavy-caps": 40,          # G195: a second container and two measurements more, not yet run (test_g151_records_)
               #  G157 (2026-12-26): run 51914570323 took the document reader 384 s and the release image 315 s (10 -> 15)
               "heavy-agents": 5}
     limits.update({"heavy-a2a": 5, "heavy-ap2": 5})                #  W3498: the same rule, over the same record's runs
