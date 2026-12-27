@@ -31,6 +31,7 @@ STORE = "data_complaints.json"
 WORDS_LEAST, WORDS_MOST = 10, 3000
 CONTACT_MOST = 200
 NOTE_MOST = 2000
+WHY_LEAST, WHY_MOST = 5, 300
 #  how many complaints wait at once. The store is rewritten whole at each step, so a bound that no stranger can move keeps
 #  it readable; one that is answered or removed does not count, so answering opens room and an old answer never has to be
 #  destroyed for it. The last KEPT_FOR_ACCOUNTS places are for people who are signed in: accounts are an administrator's to
@@ -61,6 +62,12 @@ class Refused(Exception):
         self.status, self.why = status, why
         super().__init__(why)
 
+
+#  G194 (FU-3594) - A CHILD'S COMPLAINT, made from child mode, may hold what a child would tell nobody else, so its words follow
+#  a child's rules and not the ordinary ones: the safeguarding lead reads, answers and removes it, and nobody else; another
+#  administrator sees that it waits. The row says that a child made it (never which), and the callers say who the lead is.
+FOR_THE_LEAD = ("A child made this complaint, so only the safeguarding lead reads and answers it. While no lead is known, "
+                "nobody can: the Safeguarding page says how to name one.")
 
 UNREAD = "The complaints could not be read whole, so nothing was shown or changed."
 FULL = ("This page cannot take another complaint now: the number it can keep has been reached. Nothing you typed was "
@@ -141,9 +148,9 @@ def typed(words: Any, contact: Any = None) -> tuple:
     return clean(words, "Your complaint", WORDS_LEAST, WORDS_MOST), clean(contact, "The way to reach you", 0, CONTACT_MOST)
 
 
-def make(words: Any, contact: Any = None, signed_in: bool = False) -> Dict[str, str]:
+def make(words: Any, contact: Any = None, signed_in: bool = False, from_a_child: bool = False) -> Dict[str, str]:
     """Keep one complaint. The key is in this answer only: the store holds its SHA-256. `signed_in` chooses the bound and
-    is not kept."""
+    is not kept. `from_a_child` is kept: it decides who may read the words."""
     from agentic_core.auth import invite
     text, reach = typed(words, contact)
     most = KEPT_MOST if signed_in else KEPT_MOST - KEPT_FOR_ACCOUNTS
@@ -158,7 +165,7 @@ def make(words: Any, contact: Any = None, signed_in: bool = False) -> Dict[str, 
             ref = _new_reference()
         first = _step(RECEIVED, "the person who complained")
         rows.append({"reference": ref, "key_sha256": invite._digest(key), "received_at": first["at"], "words": text,
-                     "contact": reach or None, "state": RECEIVED, "steps": [first], "answers": []})
+                     "contact": reach or None, "state": RECEIVED, "steps": [first], "answers": [], "from_a_child": from_a_child is True})
         return {"reference": ref, "received_at": first["at"]}
     return {**_change(add), "key": key}
 
@@ -189,24 +196,34 @@ def read_by_key(reference: Any, key: Any) -> Optional[Dict[str, Any]]:
     if r is None:
         return None
     return {"reference": r["reference"], "received_at": r["received_at"], "state": r["state"],
-            "steps": [{"did": s.get("did"), "at": s.get("at")} for s in r.get("steps") or []],
+            "steps": [{"did": s.get("did"), "at": s.get("at"), **({"why": s["why"]} if s.get("why") else {})} for s in r.get("steps") or []],
             "answers": [{"at": a.get("at"), "outcome": OUTCOMES.get(a.get("outcome"), ""), "answer": a.get("answer")}
                         for a in r.get("answers") or []]}
 
 
-def _shown(r: Dict[str, Any]) -> Dict[str, Any]:
-    """An administrator's view: everything but the key's hash. `turn` is what a step must name to be taken."""
-    return {**{k: v for k, v in r.items() if k != "key_sha256"}, "turn": len(r.get("steps") or [])}
+def _shown(r: Dict[str, Any], lead: bool = False) -> Dict[str, Any]:
+    """An administrator's view: everything but the key's hash. `turn` is what a step must name to be taken. Of a child's,
+    to anyone but the safeguarding lead, that it is there and what stands, and no word of it."""
+    out = {**{k: v for k, v in r.items() if k != "key_sha256"}, "turn": len(r.get("steps") or [])}
+    if r.get("from_a_child") and not lead:
+        out.update(words=None, contact=None, answers=[], for_the_lead=FOR_THE_LEAD,
+                   steps=[{k: v for k, v in s.items() if k not in ("note", "why")} for s in r.get("steps") or []])
+    return out
 
 
-def listed(show: str = "waiting", offset: int = 0, most: int = 50) -> Dict[str, Any]:
+def _may_act(r: Dict[str, Any], lead: bool) -> None:
+    if r.get("from_a_child") and not lead:
+        raise Refused(403, FOR_THE_LEAD + " Nothing was changed.")
+
+
+def listed(show: str = "waiting", offset: int = 0, most: int = 50, lead: bool = False) -> Dict[str, Any]:
     """An administrator's list. Waiting ones come oldest first, so later ones never push an older one out of sight."""
     rows = _read()
     waiting = [r for r in rows if r.get("state") in (RECEIVED, LOOKING)]
     done = [r for r in rows if r.get("state") not in (RECEIVED, LOOKING)][::-1]
     chosen = waiting if show == "waiting" else done
     offset = max(0, offset)
-    return {"complaints": [_shown(r) for r in chosen[offset:offset + most]], "waiting": len(waiting),
+    return {"complaints": [_shown(r, lead) for r in chosen[offset:offset + most]], "waiting": len(waiting),
             "finished": len(done), "more_not_shown": max(0, len(chosen) - offset - most), "offset": offset,
             "kept_most": KEPT_MOST, "kept": sum(1 for r in rows if r.get("state") != REMOVED)}
 
@@ -214,7 +231,7 @@ def listed(show: str = "waiting", offset: int = 0, most: int = 50) -> Dict[str, 
 def waiting() -> List[Dict[str, str]]:
     """The references and dates of what waits on an administrator (agentic_core/api/waiting.py): never the words."""
     return [{"reference": str(r.get("reference")), "since": str((r.get("steps") or [{}])[-1].get("at") or ""),
-             "state": str(r.get("state"))} for r in _read() if r.get("state") in (RECEIVED, LOOKING)]
+             "state": str(r.get("state")), "from_a_child": r.get("from_a_child") is True} for r in _read() if r.get("state") in (RECEIVED, LOOKING)]
 
 
 def _one(rows, reference: str) -> Dict[str, Any]:
@@ -231,22 +248,24 @@ def _at_turn(r: Dict[str, Any], turn: Any) -> None:
         raise Refused(409, MOVED)
 
 
-def look(reference: str, turn: int, note: Any, by: str, by_id: Optional[str]) -> Dict[str, Any]:
+def look(reference: str, turn: int, note: Any, by: str, by_id: Optional[str], lead: bool = False) -> Dict[str, Any]:
     """An administrator says they are looking into it, with what they looked at (theirs, never the person's to read)."""
     text = clean(note, "The note", 0, NOTE_MOST)
 
     def run(rows):
         r = _one(rows, reference)
+        _may_act(r, lead)
         _at_turn(r, turn)
         if r["state"] == ANSWERED:
             raise Refused(409, "This complaint is answered. To put the answer right, record another answer.")
         r["steps"].append({**_step(LOOKING, by, by_id), **({"note": text} if text else {})})
         r["state"] = LOOKING
-        return _shown(r)
+        return _shown(r, lead)
     return _change(run)
 
 
-def answer(reference: str, turn: int, outcome: Any, words: Any, by: str, by_id: Optional[str]) -> Dict[str, Any]:
+def answer(reference: str, turn: int, outcome: Any, words: Any, by: str, by_id: Optional[str],
+           lead: bool = False) -> Dict[str, Any]:
     """The outcome and the answer the person reads. A second one puts the first right; the first is kept and shown."""
     if not isinstance(outcome, str) or outcome not in OUTCOMES:
         raise Refused(422, "The outcome is one of: " + ", ".join(OUTCOMES) + ". Nothing was changed.")
@@ -254,35 +273,39 @@ def answer(reference: str, turn: int, outcome: Any, words: Any, by: str, by_id: 
 
     def run(rows):
         r = _one(rows, reference)
+        _may_act(r, lead)
         _at_turn(r, turn)
         step = _step(ANSWERED, by, by_id)
         r["steps"].append(step)
         r["answers"].append({"at": step["at"], "outcome": outcome, "answer": text, "by": by,
                              **({"by_account_id": by_id} if by_id else {})})
         r["state"] = ANSWERED
-        return _shown(r)
+        return _shown(r, lead)
     return _change(run)
 
 
-def _take_out(r: Dict[str, Any], by: str, by_id: Optional[str]) -> None:
+def _take_out(r: Dict[str, Any], by: str, by_id: Optional[str], why: str = "") -> None:
     r["words"], r["contact"], r["answers"] = None, None, []
     for s in r["steps"]:
         s.pop("note", None)
-    r["steps"].append(_step(REMOVED, by, by_id))
+    r["steps"].append({**_step(REMOVED, by, by_id), **({"why": why} if why else {})})
     r["state"] = REMOVED
 
 
-def remove(reference: str, typed: Any, by: str, by_id: Optional[str]) -> Dict[str, Any]:
-    """Take out what the complaint said. It cannot be undone, so the reference is typed again."""
+def remove(reference: str, typed: Any, by: str, by_id: Optional[str], why: Any = None, lead: bool = False) -> Dict[str, Any]:
+    """Take out what the complaint said. It cannot be undone, so the reference is typed again. G194 (FU-3593): and why is
+    said; it stays with the step, and the person who complained reads it."""
     if typed != reference:
         raise Refused(409, "Type the complaint's reference again, exactly, to remove what it said. Nothing was changed.")
+    said = clean(why, "Why it is removed", WHY_LEAST, WHY_MOST)
 
     def run(rows):
         r = _one(rows, reference)
+        _may_act(r, lead)
         if r.get("state") == REMOVED:
             raise Refused(409, GONE)
-        _take_out(r, by, by_id)
-        return _shown(r)
+        _take_out(r, by, by_id, said)
+        return _shown(r, lead)
     out = _change(run)
     from agentic_core.auth import erase_person
     out["journal"] = erase_person.journal_self_deleted(STORE, reference, reference, "complaint")

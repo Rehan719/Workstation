@@ -216,9 +216,10 @@ def test_fu3475_an_administrator_is_told_without_opening_a_list_that_no_lead_is_
     ca.tell(CHILD, WORDS, "/p")
     before = ca.queue_path().read_bytes()
     cid = ca.queue()[0]["id"]
-    assert me("adm") == {"lead": False, "said": f"{ca.WAITS} {ca.LEAD_MISSING}"} and me("one") is None
+    waits = f"{ca.WAITS} It has been waiting less than a minute."      # G194 (FU-3477): and for how long
+    assert me("adm") == {"lead": False, "said": f"{waits} {ca.LEAD_MISSING}"} and me("one") is None
     r = c.get(Q, headers=H["adm"])
-    assert _got(r)["messages"] == [] and r.json()["waits"] == ca.WAITS and r.headers["cache-control"] == "no-store"
+    assert _got(r)["messages"] == [] and r.json()["waits"] == waits and r.headers["cache-control"] == "no-store"
     assert not [x for x in (*NAMED, cid) if x in r.text]
     for who in ("adm", "one", "ai", "rev", "lead"):         # the lead's own account too, until it is known as the lead's
         if who in H:
@@ -228,7 +229,7 @@ def test_fu3475_an_administrator_is_told_without_opening_a_list_that_no_lead_is_
     assert ca.queue_path().read_bytes() == before
     #  the Owner's own account, once named, is the lead at once: it reads, and is told on every page that one waits
     monkeypatch.setenv("WORKSTATION_OWNER_ID", "g155-lead")
-    assert me("lead") == {"lead": True, "said": ca.WAITS} and me("adm") is None
+    assert me("lead") == {"lead": True, "said": waits} and me("adm") is None
     assert c.get(Q, headers=H["adm"]).status_code == 403 and c.post(f"{Q}/{cid}/open", headers=H["adm"]).status_code == 403
     #  who read it is said by account and never by name (a reading by an account that is the lead no longer stays)
     ca._append({"act": ca.OPENED, "of": cid, "at": THEN, "by": "g155-adm-id-0001"})

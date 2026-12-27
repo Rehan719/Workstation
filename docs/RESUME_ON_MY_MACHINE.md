@@ -710,10 +710,19 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     three to five people who use the web differently to do three real tasks each, and pay them for their time. A page now
     says what is known to be hard and takes a report from anyone. Default if you say nothing: the page says that no trial
     is recorded, and the row stays open.
-  - FU-3561 (G185, 27 Dec 2026): a signed-in child sees child mode in place of every page, so cannot open the page that
-    takes a report of what is hard to use, nor the one that says what is kept in the browser. Before the children's hold
-    opens, say how a child, or their guardian for them, does both; G176 asks the same of the data complaint page. Default
-    if you say nothing: child mode stays as it is, the children's tools stay held, and the row stays open.
+  - FU-3561 (G185, G194, 27 Dec 2026): a signed-in child can now, on their own screens and in a child's words, complain about
+    what is known of them, say what is hard to use, and read what the device remembers, with the ways to get help first.
+    Only the safeguarding lead reads what a child writes there, never another administrator. Before the children's hold
+    opens, say whether that is how you want it. Default if you say nothing: it stays as built, the lead alone reads it,
+    the children's tools stay held, and the row stays open.
+  - FU-3477 (G162, G194, 27 Dec 2026): the safeguarding lead is told above every page that a concern waits and for how
+    long, but a lead who is not signed in is told nothing, however long it waits. Say whether anything is sent to them
+    away from the platform (an email, a text message or a call), and through which service. Default if you say nothing:
+    nothing is sent, and the row stays open.
+  - FU-3593 (G176, G194, 27 Dec 2026): a removal of a complaint now says why, and the person who complained reads it. Name
+    the second person who must agree when the complaint is about the administrator who answers it (FU-3590 asks who that
+    is). Default if you say nothing: any administrator answers and removes, dated, named and with a reason, and the row
+    stays open.
   - FU-3486 (G170, 26 Dec 2026): confirming the drafted fields takes 96 confirmations, one at a time. A quicker way is
     proposed, not built: each different wording shown once with the rows it stands on, and a dated record kept for
     each field. Say yes or no. Default if you say nothing: you confirm one at a time, as now.

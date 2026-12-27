@@ -7,6 +7,7 @@ import { TeachingAids } from './TeachingAids';
 import { PrivateReflection } from './PrivateReflection';
 import { SelfCheckIn } from './SelfCheckIn';
 import { ChildRecitation, type RecorderWords } from './ChildRecitation';   // G158 (FU-2938)
+import { ChildWay, WAY_IDS, type Ways } from './ChildWays';                // G194 (FU-3594, FU-3561)
 
 // W1958 (P6.19; W1958 and W1959 as one round) - CHILD MODE: WHAT A MADE-UP CHILD'S REVIEW ACCOUNT SEES, in place of the
 // adult app (App.tsx draws this instead of the shell when /api/v1/auth/me says child mode). Its own small set of
@@ -24,6 +25,7 @@ export interface Home {
   tools: { id: string; path: string; name: string }[];
   learning: Feature[];
   tell_someone: Tell;
+  ways?: Ways;             // G194 - what the child may say about the platform itself
   no_ranking: string; privacy: string;
   theme?: string;          // G47 (W1920) - the guardian's choice of theme for child mode
 }
@@ -208,6 +210,7 @@ export const ChildMode: React.FC = () => {
   if (!home) return <div data-testid="child-mode" className="p-[24px]"><HelpFirst /></div>;
   const tool = home.tools.find(t => t.id === view);
   const feature = home.learning.find(f => f.id === view);
+  const way = WAY_IDS.find(id => id === view);
   const Screen = tool ? TOOL_SCREENS[tool.id] : null;
   return (
     //  G47 (W1920) - the theme the guardian chose (light unless the guardian chose dark); the child cannot change it
@@ -237,8 +240,19 @@ export const ChildMode: React.FC = () => {
               </button>
             ))}
           </div>
+          {home.ways && (
+            <>
+              <h2 className="text-lg font-bold text-ink-secondary">About this place</h2>
+              <div className="space-y-2">
+                {WAY_IDS.map(id => (
+                  <button key={id} type="button" data-testid="child-mode-way" onClick={() => setView(id)} className={big}>{home.ways![id].name}</button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       )}
+      {way && home.ways && <ChildWay key={way} id={way} ways={home.ways} />}
       {Screen && <div data-testid="child-mode-tool-screen"><Screen /></div>}
       {feature && <div className="mt-3"><FeatureScreen f={feature} /></div>}
       <TellSomeone home={home} page={view} />

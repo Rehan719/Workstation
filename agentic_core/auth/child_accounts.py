@@ -701,6 +701,11 @@ def tell_someone_said() -> dict:
             "kept_only": KEPT_ONLY, "may_not_be_kept": MAY_NOT_BE_KEPT}
 
 
+def _ways_said() -> dict:
+    from agentic_core.auth import child_ways
+    return child_ways.said(can_be_read())
+
+
 def home(acct: dict) -> dict:
     """What the child's own screen shows."""
     from agentic_core import holds
@@ -711,6 +716,7 @@ def home(acct: dict) -> dict:
             "tools": [{"id": t["id"], "path": TOOL_PAGES[t["id"]][0], "name": TOOL_PAGES[t["id"]][1]}
                       for t in ap.CHILDREN_TOOLS if t["id"] in TOOL_PAGES],
             "learning": [_feature_now(acct, f) for f in FEATURES],
+            "ways": _ways_said(),                       # G194 - the two things a child may say about the platform itself
             "tell_someone": {**tell_someone_said(), "saw_here": moderation.child_reads_first(acct)},
             "no_ranking": NO_RANKING, "privacy": PRIVACY,
             "theme": child_theme(acct)}        # G47 (W1920) - the theme the guardian chose; the child cannot change it
@@ -914,12 +920,24 @@ def may_be_told(user) -> bool:
 
 
 def waits_said() -> str:
-    """That a concern waits, or may, in words that say nothing else; "" when none does."""
+    """That a concern waits, or may, and for how long the one sent first has, in words that say nothing else; "" when none does."""
     try:
         rows, unread = read_queue()
     except OSError:
         return MAY_WAIT
-    return WAITS if any(c["waiting"] for c in rows) else MAY_WAIT if unread else ""
+    sent = [c.get("at") for c in rows if c["waiting"]]
+    if sent:
+        return f"{WAITS} {waited_said(sent)}"
+    return MAY_WAIT if unread else ""
+
+
+def waited_said(sent: list) -> str:
+    """FU-3477 - how long, from the times the concerns were sent: the longest. A time that cannot be read is never a short one."""
+    from agentic_core.api import _waiting_people as _wp
+    times = [_wp._when(s) for s in sent]
+    if None in times:
+        return "How long it has waited is not known."
+    return f"It has been {_wp.waited(min(times).isoformat())}."
 
 
 def _line(raw: str):

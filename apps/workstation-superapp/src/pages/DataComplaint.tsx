@@ -22,7 +22,7 @@ type Made = {
   regulator: Regulator;
 };
 type Read = {
-  reference: string; state: string; steps: { did: string; at: string }[];
+  reference: string; state: string; steps: { did: string; at: string; why?: string }[];
   answers: { at: string; outcome: string; answer: string }[]; no_date: string; regulator: Regulator;
 };
 
@@ -233,7 +233,7 @@ export const DataComplaint: React.FC = () => {
           <div data-testid="data-complaint-read" className="space-y-3">
             <h3 ref={readAt} tabIndex={-1} className="text-sm font-black text-ink break-words">{read.reference}: {read.state}</h3>
             <ol className="text-sm text-ink-secondary space-y-1">
-              {read.steps.map((s, i) => <li key={i}>{day(s.at)}: {s.did}</li>)}
+              {read.steps.map((s, i) => <li key={i}>{day(s.at)}: {s.did}{s.why ? `. Why: ${s.why}` : ''}</li>)}
             </ol>
             {read.answers.map((a, i) => (
               <div key={i} data-testid="data-complaint-answer" className="border-t border-subtle pt-3 space-y-1">

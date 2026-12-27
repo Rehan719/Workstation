@@ -79,7 +79,7 @@ def test_g176_open_to_anyone_with_an_account_or_without(client, fresh, monkeypat
     _make(client, headers=H["au"])
     rows = json.loads(fresh._path().read_text(encoding="utf-8"))
     assert len(rows) == 3 and all(set(r) == {"reference", "key_sha256", "received_at", "words", "contact", "state",
-                                             "steps", "answers"} for r in rows)
+                                             "steps", "answers", "from_a_child"} for r in rows)
     #  the account of a person who was signed in is not kept, nor the address it came from
     assert N["au"] not in json.dumps(rows) and "testclient" not in json.dumps(rows)
 
@@ -148,7 +148,7 @@ def test_g176_bounds_on_size_and_rate(client, fresh, monkeypatch, tmp_path):
     assert (r.status_code, r.json()["detail"]) == (503, fresh.FULL) and len(fresh._read()) == kept
     ref = fresh._read()[0]["reference"]
     H = _w1905_setup(client, monkeypatch, tmp_path)[2]
-    assert client.post(f"{AT}/{ref}/remove", json={"confirm_reference": ref}, headers=H["adm"]).status_code == 200
+    assert client.post(f"{AT}/{ref}/remove", json={"confirm_reference": ref, "why": "made-up: asked for"}, headers=H["adm"]).status_code == 200
     assert client.post(AT, json={"words": WORDS}).status_code == 200
 
 
@@ -232,7 +232,7 @@ def test_g176_removal_and_erasure_take_the_words_out_and_keep_them_out(client, f
     before = fresh._path().read_bytes()
     r = client.post(f"{AT}/{m['reference']}/remove", json={"confirm_reference": "yes"}, headers=H["adm"])
     assert r.status_code == 409 and fresh._path().read_bytes() == before
-    r = client.post(f"{AT}/{m['reference']}/remove", json={"confirm_reference": m["reference"]}, headers=H["adm"])
+    r = client.post(f"{AT}/{m['reference']}/remove", json={"confirm_reference": m["reference"], "why": "made-up: asked for"}, headers=H["adm"])
     assert r.status_code == 200 and r.json()["journal"].startswith("journalled"), r.text[:300]
     for held in ("g176 made-up words", REACH):
         assert held not in fresh._path().read_text(encoding="utf-8")
@@ -268,7 +268,7 @@ def test_g176_sign_in_off_shows_and_changes_nothing(client, fresh):
     before = fresh._path().read_bytes()
     for method, tail, body in (("GET", "", None), ("POST", f"/{m['reference']}/look", {"turn": 1}),
                                ("POST", f"/{m['reference']}/answer", {"turn": 1, "outcome": "agreed", "answer": "a made-up answer"}),
-                               ("POST", f"/{m['reference']}/remove", {"confirm_reference": m["reference"]})):
+                               ("POST", f"/{m['reference']}/remove", {"confirm_reference": m["reference"], "why": "made-up: asked for"})):
         r = client.request(method, AT + tail, json=body)
         assert (r.status_code, r.json()["detail"]) == (409, api.SIGN_IN_OFF), (tail, r.text[:200])
     assert fresh._path().read_bytes() == before

@@ -114,7 +114,7 @@ def test_fu3444_a_safeguarding_queue_not_read_or_a_lead_not_known_is_said_never_
     monkeypatch.setenv("WORKSTATION_OWNER_ID", "")
     none = _list(people, "adm")["safeguarding_said"]
     ca.tell(CHILD, WORDS, "/children/made-up-page")
-    assert none == WP.LEAD_NOT_KNOWN and _list(people, "adm")["safeguarding_said"] == f"{ca.WAITS} {none}"
+    assert none == WP.LEAD_NOT_KNOWN and _list(people, "adm")["safeguarding_said"] == f"{ca.waits_said()} {none}"
     assert "safeguarding_said" not in _list(people, "one")
     assert not [i for i in _list(people, "adm")["items"] if i.get("kind") == "safeguarding"]
 
