@@ -37,6 +37,10 @@ def biz(client, monkeypatch):  # noqa: F811
     v = f"vsb-g193-{tag}"
     V._save_vsb({"vsb_id": v, "name": f"G193 made-up {tag}", "owner_id": N["own"]})
 
+    #  the account is a registered entity's: a simulation's share is never paid (the Owner's ruling)
+    accrue = OP.accrue
+    monkeypatch.setattr(OP, "accrue", lambda *a, **k: accrue(*a, **{**k, "simulated": False}))
+
     def ask(book, eid, status=200, who="own", vid=v):
         r = client.post(f"/api/v1/economy/{vid}/books/{book}/{eid}/reverse", headers=H[who], json=WHY)
         assert r.status_code == status, (book, eid, r.status_code, r.text[:400])
@@ -323,7 +327,7 @@ def test_g193_an_act_is_not_written_when_its_permission_ended_after_its_check(ri
     bp = _blueprint(r.mid)
     acts = [(AU, lambda i: AU.register(i, "supplier", by=by)), (AU, lambda i: AU.plan_function(i, "payroll", ["person"], by=by)),
             (r.X, lambda i: r.X.plan(i, [{"step_id": "s1", "autonomy": "A0"}], by=by)), (BP, lambda i: BP.propose(i, bp, by=by)),
-            (F, lambda i: F._keep(i, {"import_id": "fin-1"}, by)), (PR, lambda i: PR._keep(i, "runs", {"run_id": "r-1"}, by))]
+            (F, lambda i: F._keep(i, {"import_id": "fin-1"}, by)), (PR, lambda i: PR._keep(i, "runs", {"id": "r-1"}, by))]
 
     def ends(mandate_id, *a):
         if gone == "the account":
