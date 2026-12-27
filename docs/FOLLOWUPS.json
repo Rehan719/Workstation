@@ -58369,6 +58369,25 @@
       "closed_by": null,
       "note": "",
       "tier": 2
+    },
+    {
+      "id": "FU-3541",
+      "title": "OWNER: which font may the platform carry for the Qur'an's text? Without one, a device can leave a letter of a verse out",
+      "why": "THE QUESTION: which font may we put into the platform for the Qur'an's text, and will a scholar look at verses drawn with it? Today the pages use whatever font a person's device has. On a machine without a suitable one, a verse can lose a letter on the screen, with nothing to say so, though the text behind it is right. RECOMMENDED: a font made for the Qur'an's text whose licence lets us carry it, chosen by you, its licence read first; until then no release of the pages that draw this text. BACKGROUND: found by G187's second review on 2026-12-27, in a browser on Linux: the memory palace drew 112:4 from the pinned file without its last letter; the machine's usual font lacks one of the signs beside it (U+06E2, which stands 510 times in the file), and with another font on the same machine the letter was there. The font list (docs/DESIGN_TOKENS.json, type.fonts.arabic) names fonts and the platform carries none. Not known: what Windows, a phone or a Mac draws. The reader's and the practice pages use the same list. The text itself is never changed to suit a font. ACCEPT: the Owner's dated choice, and the font's licence row; the font is in the build and used wherever the text is drawn; a browser check on a machine with no Arabic font of its own finds a drawn sign for every character the file uses; a scholar has looked at drawn verses before any release.",
+      "source": "G187 review 2 (W3527; P6.18, 2026-12-27), seen in a browser",
+      "found": "2026-12-27",
+      "files": [
+        "docs/DESIGN_TOKENS.json",
+        "apps/workstation-superapp/src/components/qep/QuotedText.tsx",
+        "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+      ],
+      "severity": "high",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 1
     }
   ],
   "routes": [

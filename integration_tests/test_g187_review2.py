@@ -125,3 +125,14 @@ def test_g187r2_the_question_for_the_scholar_opens_in_plain_words():
     assert plain.startswith("THE QUESTION") and all(f"({n})" in plain for n in (1, 2, 3))
     for jargon in ("byte", "digest", "SHA", "1:1", "gate", "OPENING", "pinned"):
         assert jargon not in plain, jargon
+
+
+def test_g187r2_the_missing_font_is_the_owners_open_question_until_one_is_carried():
+    """A device's own font drew a verse without its last letter (FU-3541). While the platform carries no font file, the row
+    stays open and both lists for the Owner name it."""
+    carried = [p for p in (ROOT / "apps/workstation-superapp").rglob("*") if p.suffix.lower() in (".woff", ".woff2", ".ttf", ".otf")
+               and "node_modules" not in p.parts and "dist" not in p.parts]
+    row = next(r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"] if r["id"] == "FU-3541")
+    assert carried or (row["status"] == "open" and row["slot"] == "OWNER")
+    for rel in ("docs/FABLE_DELIVERY_PROMPT.md", "docs/RESUME_ON_MY_MACHINE.md"):
+        assert "FU-3541 (G187 review 2" in (ROOT / rel).read_text(encoding="utf-8"), rel

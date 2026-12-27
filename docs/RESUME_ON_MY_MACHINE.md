@@ -804,6 +804,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     for prostration): may each be counted with the word beside it, and never as a word? (3) Is this edition, Tanzil's
     Uthmani text, version 1.1, the right one to show people? Default if you say nothing: such a quote stays withheld and
     says why, and no visitor is shown the text from the file.
+  - FU-3541 (G187 review 2, 27 Dec 2026): the platform carries no font for the Qur'an's text and uses the device's own.
+    On one machine a verse was drawn without its last letter, though the text behind it is right. Which font may the
+    platform carry, and will a scholar look at verses drawn with it? Recommended: a font made for this text whose
+    licence lets us carry it. Default if you say nothing: none is added, and the pages that draw this text wait.
   - FU-2861 (G46, W1922): a launch from an institution's learning platform signs no one in; rule whether it may (a
     link only by the account's holder signed in). Default if you say nothing: a launch signs no one in.
   - FU-2863 (G46, W1901): a teacher's onboarding is a second command after naming the circle's educator; rule whether
