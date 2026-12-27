@@ -48,6 +48,18 @@ describe('G190 review 1, the line on every page', () => {
     expect(document.activeElement).toBe(screen.getByTestId('help-line-open'));
   });
 
+  it('takes focus from the control a real browser focuses as a dialog opens', () => {
+    answer(200, WAYS);
+    const show = vi.fn(function (this: HTMLDialogElement) { this.setAttribute('open', ''); this.querySelector('button')?.focus(); });
+    Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value: show });
+    try {
+      render(<HelpLine />);
+      fireEvent.click(screen.getByTestId('help-line-open'));
+      expect(show).toHaveBeenCalled();
+      expect(document.activeElement).toBe(screen.getByTestId('help-line-999'));
+    } finally { delete (HTMLDialogElement.prototype as { showModal?: unknown }).showModal; }
+  });
+
   it('says 999 when the routes do not come, and asks again the next time', async () => {
     const asked = answer(503, { detail: 'busy' });
     render(<HelpLine />);
