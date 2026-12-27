@@ -195606,7 +195606,9 @@ def test_w2114_a_snapshot_is_verified_by_a_restore_and_an_erased_person_stays_er
     assert EP.replay(via="the server's start")["full"] is False and seen == []
     ssrc = (root / "agentic_core/ops/snapshots.py").read_text(encoding="utf-8")
     body2114 = ssrc[ssrc.index("def _do_restore"):]
-    assert body2114.index("restore_begun(") < body2114.index("os.replace(live, kept)") < body2114.index(
+    #  review 1 of FU-9906 - the live file is kept under a second name first, and is never away
+    assert "os.replace(live, kept)" not in body2114
+    assert body2114.index("restore_begun(") < body2114.index("_keep_beside(live, kept)") < body2114.index("os.replace(tmp, live)") < body2114.index(
         "replay(via=\"snapshot restore\", full=True)"), "L5: the order of a restore"
     src = (root / "agentic_core/app_mvp.py").read_text(encoding="utf-8")
     start = src[src.index("async def _startup"):]

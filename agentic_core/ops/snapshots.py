@@ -621,7 +621,8 @@ def _nothing_ended(rel: str, copy: pathlib.Path) -> None:
     """FU-3551 - a store on no list, held against the live one by the rule a bundle's restore has: a copy that holds in force
     what a person ended, withdrew, refused or decided since is refused. A live store that is not there or cannot be read whole
     is what a restore is for: then nothing can tell, and the person who approves decides (file_restore says so)."""
-    why = ended_since(copy, _root() / owner_stores.as_on_disk(rel))
+    live = _root() / owner_stores.as_on_disk(rel)
+    why = ended_since(copy, live) or _moved_since(rel, copy, live)
     if why:
         raise Refused(409, f"refused: {why} after this snapshot was taken, and restoring the store would undo that; nothing was "
                            "changed")
@@ -630,20 +631,47 @@ def _nothing_ended(rel: str, copy: pathlib.Path) -> None:
 def lost_since(copy: pathlib.Path, live: pathlib.Path) -> Optional[int]:
     """How many entries or fields of the live store the copy does not hold; None when that cannot be told: the live store is
     not there, not read whole or emptied, or is no JSON store."""
+    return _differ(copy, live)[0]
+
+
+def _differ(copy: pathlib.Path, live: pathlib.Path) -> Tuple[Optional[int], Optional[int]]:
+    """(what the live store holds and the copy does not, what the copy holds and the live store does not any more)."""
     if live.suffix != ".json" or not live.is_file():
-        return None
+        return None, None
     from agentic_core.config import StoreUnavailable, read_json_strict
     try:
         was, now = read_json_strict(copy, None), read_json_strict(live, None)
-        return older_copies.lost_by(was, now) if now or not was else None      # an emptied store says nothing of what was in it
     except StoreUnavailable:
-        return None
+        return None, None
+    if was and not now:                                 # an emptied store says nothing of what was in it
+        return None, None
+    return older_copies.lost_by(was, now), older_copies.lost_by(now, was)
 
 
-def _lost_said(rel: str, n: Optional[int], taken: Any) -> str:
-    return (f"how much was added or changed in the live store since the copy of {taken} cannot be told, for it is not there or "
-            "cannot be read: every such entry is lost") if n is None else (
-        f"{n} entries or fields of the live store were added or changed since the copy of {taken}, and are lost by this")
+def _lost_said(rel: str, n: Optional[int], taken: Any, back: Optional[int] = None, others: Any = ()) -> str:
+    said = (f"how much was added or changed in the live store since the copy of {taken} cannot be told, for it is not there, is "
+            "empty or cannot be read: every such entry is lost, and whatever was taken out of it or ended in it since stands again"
+            ) if n is None else (
+        f"{n} entries or fields of the live store were added or changed since the copy of {taken}, and are lost by this"
+        + (f"; {back} that it does not hold now, or holds otherwise, come back" if back else ""))
+    if others:
+        said += (f". MONEY: {len(others)} other books that share entries with this one have changed since the copy and are not put "
+                 f"back ({', '.join(others[:6])}{', and more' if len(others) > 6 else ''}), so they and this one can disagree, and "
+                 "money already spent or counted there can be spent or counted again from this one: compare them before either is used")
+    return said
+
+
+def _others_moved(m: Dict[str, Any], rel: str) -> List[str]:
+    """Review 1 of FU-9906 - the other books that hold the other side of this one's entries and are not as they were when the snapshot
+    was taken: changed, gone, or begun since."""
+    if not older_copies.is_joint(rel):
+        return []
+    here, root = older_copies.norm(rel).casefold(), _root()
+    then = {r["path"]: r["sha256"] for r in m.get("files") or [] if older_copies.is_joint(r["path"])}
+    now = {p.relative_to(root).as_posix() for at in (root, root / "economy", root / "people", root / "qep_trust") if at.is_dir()
+           for p in at.iterdir() if p.is_file() and not passing(p.name) and older_copies.is_joint(p.relative_to(root).as_posix())}
+    return [r for r in sorted(now | set(then)) if r.casefold() != here
+            and (r not in then or not (root / r).is_file() or _sha(root / r) != then[r])]
 
 
 def ended_since(copy: pathlib.Path, live: pathlib.Path) -> Optional[str]:
@@ -653,7 +681,21 @@ def ended_since(copy: pathlib.Path, live: pathlib.Path) -> Optional[str]:
     from agentic_core.migration.restore import _ended_in
     try:
         #  "status" too: a pay run held in the copy and released or rejected since is not held again (FU-9906)
-        return _ended_in(read_json_strict(copy, None), read_json_strict(live, None), waits=("state", "status"))
+        was, now = read_json_strict(copy, None), read_json_strict(live, None)
+        return _ended_in(was, now, waits=("state", "status")) or (older_copies.held_again(was, now) if live.name == "seats.json" else None)
+    except StoreUnavailable:
+        return None
+
+
+def _moved_since(rel: str, copy: pathlib.Path, live: pathlib.Path) -> Optional[str]:
+    """Review 1 of FU-9906 - a joint book whose live copy reads whole and says money moved since is not put back, as the spend ledger is
+    not (NEVER_RESTORED_COUNTS): the copy would hold the money again. One that is gone or damaged is what a restore is for."""
+    if not older_copies.is_joint(rel) or not live.is_file() or not copy.is_file():
+        return None
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        now = read_json_strict(live, None)
+        return older_copies.moved_since(read_json_strict(copy, None), now) if now else None        # an emptied one is a lost one
     except StoreUnavailable:
         return None
 
@@ -671,7 +713,7 @@ def _restore_args(m: Dict[str, Any], rel: str) -> Dict[str, Any]:
     if older_copies.is_book(rel):
         #  FU-9906 - money: how many later entries are lost is a part of what the person approves, so a book that took one
         #  more since is not restored under that approval
-        args["entries_lost"] = lost_since(folder() / m["id"] / "files" / rel, _root() / older_copies.norm(rel))
+        args["entries_lost"], args["entries_back"] = _differ(folder() / m["id"] / "files" / rel, _root() / older_copies.norm(rel))
     return args
 
 
@@ -684,10 +726,10 @@ async def file_restore(sid: str, rel: str, principal: Optional[str], hours: int 
     env, _ = approvals.machine_environment()
     exp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(approvals._clock() + min(24, max(1, hours)) * 3600 - 60))
     payload = approvals.payload_for(ACTION, [_target(rel)], environment=env, expires_at=exp, args=args)
+    lost, back = _differ(folder() / m["id"] / "files" / rel, _root() / older_copies.norm(rel))
     return await approvals.file_approval(payload, principal,
                                          rationale="W2114: restore one store from a verified local snapshot. "
-                                                   + _lost_said(rel, lost_since(folder() / m["id"] / "files" / rel, _root() / older_copies.norm(rel)),
-                                                                m.get("taken_at"))
+                                                   + _lost_said(rel, lost, m.get("taken_at"), back, _others_moved(m, rel))
                                                    + "; if the live store cannot be read, what a person ended in it since "
                                                      "cannot be told")
 
@@ -710,15 +752,27 @@ async def restore_store(sid: str, rel: str, approval_id: Optional[str], executor
     targets = [_target(rel)]
     dig = approvals.execution_digest(ACTION, targets, args, env)
 
+    done: Dict[str, Any] = {}
+
     def perform() -> Dict[str, Any]:
-        return _do_restore(sid, rel, args["sha256"], approval_id, args.get("entries_lost", _ANY))
+        try:
+            return _do_restore(sid, rel, args["sha256"], approval_id, args.get("entries_lost", _ANY),
+                               args.get("entries_back", _ANY), done)
+        except Refused as r:
+            done["refused"] = r
+            raise
     try:
         out = await approvals.execute(ACTION, targets, args, approval_id=approval_id, digest_=dig, executor=executor,
                                       perform=perform)
     except approvals.Refused as r:
         raise Refused(r.status, f"refused: {r.reason}; nothing was changed") from None
     if not out.get("ok"):
-        raise Refused(500, f"the restore failed ({out.get('error')}); the live store was kept beside it")
+        if "refused" in done:
+            raise Refused(done["refused"].status, f"{done['refused'].detail}. The approval is used up: file the restore again")
+        raise Refused(500, f"the restore failed ({out.get('error')}); " + (
+            "the store WAS put back" + (f", the live one is kept beside it as {done['kept']}" if done.get("kept") else "")
+            + ", but what follows did not finish: start the server again before anything is used, so that the erasures are "
+              "replayed first" if done.get("swapped") else "nothing was changed: the live store is as it was"))
     return out["result"]
 
 
@@ -727,11 +781,23 @@ _ANY = object()
 
 def _as_approved(lost: Optional[int], approved: Any) -> None:
     if approved is not _ANY and lost != approved:
-        raise Refused(409, "refused: this book of money took an entry after its restore was approved, and the approval names "
-                           "how many are lost; file the restore again. Nothing was changed")
+        raise Refused(409, "refused: this book of money took an entry, or lost one, after its restore was approved, and the "
+                           "approval names how many; file the restore again. Nothing was changed")
 
 
-def _do_restore(sid: str, rel: str, sha: str, approval_id: str, approved_loss: Any = _ANY) -> Dict[str, Any]:
+def _keep_beside(live: pathlib.Path, kept: pathlib.Path) -> None:
+    """Review 1 of FU-9906 - the live file under a second name, before the copy takes its first one in one step. It was moved away, and
+    a crash then left no store at all, which a book of money reads as a new, empty one."""
+    try:
+        os.link(live, kept)
+    except OSError:                                     # a disk with no second names
+        part = kept.with_name(f".{kept.name}.tmp")
+        shutil.copy2(live, part)
+        os.replace(part, kept)
+
+
+def _do_restore(sid: str, rel: str, sha: str, approval_id: str, approved_loss: Any = _ANY, approved_back: Any = _ANY,
+                done: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     from agentic_core.auth import erase_person
     from agentic_core.config import store_lock
     src = folder() / sid / "files" / rel
@@ -747,27 +813,44 @@ def _do_restore(sid: str, rel: str, sha: str, approval_id: str, approved_loss: A
     #  W2114 review 1 - THE ORDER: (1) the journal's "restore begun" line, fsynced, before the live file is touched (it
     #  cannot be written: nothing is restored); (2) the swap, the live file kept beside it; (3) a FULL replay, which closes
     #  the line. A crash between (2) and (3) leaves the line open, and the server's start replays in full before serving.
-    _as_approved(lost_since(src, live), approved_loss)
+    lost, back = _differ(src, live)
+    _as_approved(lost, approved_loss)
+    _as_approved(back, approved_back)
+    others = _others_moved(manifest(sid), rel)
+    done = {} if done is None else done
     erase_person.restore_begun(f"snapshot {sid}")
     with store_lock(live):
-        lost = lost_since(src, live)
-        _as_approved(lost, approved_loss)                    # read again under the lock: an entry may have come in between
-        if live.exists():
-            kept = live.with_name(f"{live.name}.before-restore-{stamp}")
-            os.replace(live, kept)
+        #  read again under the lock: an entry, or a person's no, may have come in between
+        _nothing_ended(rel, src)
+        lost, back = _differ(src, live)
+        _as_approved(lost, approved_loss)
+        _as_approved(back, approved_back)
         live.parent.mkdir(parents=True, exist_ok=True)
         tmp = live.with_name(f".{live.name}.restoring")
         shutil.copyfile(src, tmp)
+        if _sha(tmp) != sha:
+            tmp.unlink()
+            raise RuntimeError("the snapshot's copy was not read whole")
+        with open(tmp, "rb+") as f:
+            os.fsync(f.fileno())
+        if live.exists():
+            kept, n = live.with_name(f"{live.name}.before-restore-{stamp}"), 1
+            while kept.exists():                        # a second restore in the same second
+                n += 1
+                kept = live.with_name(f"{live.name}.before-restore-{stamp}-{n}")
+            _keep_beside(live, kept)
         os.replace(tmp, live)
+        done.update(swapped=True, kept=kept.name if kept else None)
     replay = erase_person.replay(via="snapshot restore", full=True)
     m = manifest(sid)
     rec = {"path_sha256": hashlib.sha256(rel.encode()).hexdigest()[:16], "at": C.now_iso(), "approval": approval_id,
            "kept_beside": kept.name if kept else None, "journal_replayed": replay.get("replayed"),
-           "journal_said": replay.get("said") or replay.get("stopped"), "entries_lost": lost}
+           "journal_said": replay.get("said") or replay.get("stopped"), "entries_lost": lost,
+           "entries_back": back, "other_books_changed": len(others)}
     m.setdefault("restorations", []).append(rec)
     _save_manifest(sid, m)
     return {"restored": True, "snapshot": sid, "kept_beside": rec["kept_beside"], "replay": replay,
-            "entries_lost": lost, "said": _lost_said(rel, lost, m.get("taken_at"))}
+            "entries_lost": lost, "entries_back": back, "said": _lost_said(rel, lost, m.get("taken_at"), back, others)}
 
 
 # ── reading ────────────────────────────────────────────────────────────────────────────────────────────────────────

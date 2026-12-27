@@ -169,6 +169,15 @@ def _deleted(rel: str, live: Path) -> bool:
     return least is not None and len(parts) >= least and (live / parts[0]).is_dir()
 
 
+def _entries(p: Path):
+    """How many entries a book the archive does not hold has, or None when it does not read whole."""
+    try:
+        d = read_json_strict(p, None)
+    except (StoreUnavailable, OSError):
+        return None
+    return OC.lost_by(type(d)(), d) if isinstance(d, (dict, list)) else None
+
+
 def _files(root: Path, into: Path) -> list:
     """Every file of the live folder. A folder that cannot be read raises: what was ended in it would go unseen."""
     def cannot(exc):
@@ -196,12 +205,15 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
     {"live": [...], "aside": [...], "alone": [...], "reopened": [...], "child": whether child mode is closed, "marker": whether
     the file that closes it has to stay, "from": the live folder or "", "stale": bool, "recordings": children's recordings left
     in the live folder, "erased": how many erased accounts are on record (None: not told), "holding": {a file put aside: how
-    many of them it still names}, "books": [[path, how many], ...]}."""
+    many of them it still names}, "books": [[path, how many], ...], "two_days": [book, ...]}.
+    Review 1 of FU-9906 - the books that share entries (OC.JOINT) are taken from one place: where a pay run or another of them ended
+    since is the live folder's, so are the rest that read whole there; "two_days" names each that is not. A book the live folder
+    alone holds is named too."""
     names = OS.names()
     stamp = BS.FROM_BACKUP + ("".join(c for c in str(manifest.get("made_at") or "") if c.isalnum())[:20] or "unknown-time")
     root, proven = _live_folder(root, manifest, into)
     out = {"live": [], "aside": [], "alone": [], "reopened": [], "child": False, "marker": False,
-           "from": str(root) if root else "", "stale": False, "recordings": 0, "erased": None, "holding": {}, "books": []}
+           "from": str(root) if root else "", "stale": False, "recordings": 0, "erased": None, "holding": {}, "books": [], "two_days": []}
     unsure = False
 
     def held(rel):
@@ -256,7 +268,9 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
                 out["alone" if lacked is None else "live"].append(rel)
                 unsure = True
         #  a users store's keys are names, and an account named "closed" is not a closed one
-        elif there and (rel != "users.json" and SN.ended_since(p, live) and not (old and SN.ended_since(live, p))
+        #  a joint book of a folder no account proves to be this installation's stays the archive's, with the rest of them
+        elif there and (rel != "users.json" and (proven or not OC.is_joint(rel)) and SN.ended_since(p, live)
+                        and not (old and SN.ended_since(live, p))
                         or mine and not old and _whole(live, rel) and (not opened or rel == "users.json")):
             aside(rel, p)
             bring(rel)
@@ -277,6 +291,23 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
                     and (not out["stale"] or rel in ENDS + STOPS):
                 differs = True
                 bring(rel)
+            elif rel not in have and OC.is_book(rel) and not SN.passing(q.name) and q.is_file():
+                differs = True                          # a book begun since the backup: named, never passed over
+                out["books"].append([rel, _entries(q) if proven else None])
+    if any(OC.is_joint(rel) for rel in out["live"]):
+        at = {OC.norm(e["path"]): e for e in manifest["files"]}
+        for rel, n in list(out["books"]):
+            if not OC.is_joint(rel):
+                continue
+            q, e = root.joinpath(*rel.split("/")), at.get(rel)
+            t = (e or {}).get("mtime_ns")
+            if proven and q.is_file() and _whole(q, rel) and not (isinstance(t, int) and q.stat().st_mtime_ns < t):
+                if e:
+                    aside(rel, written[e["path"]])
+                bring(rel)
+                out["books"].remove([rel, n])
+            else:
+                out["two_days"].append(rel)
     listed = {OC.norm(e["path"]).casefold() for e in manifest["files"]}
     if differs and listed & {"users.json", "child_consent.json"}:
         EP.restore_begun_in(into, "a backup")
