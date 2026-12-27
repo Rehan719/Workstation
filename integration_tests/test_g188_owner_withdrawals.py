@@ -328,7 +328,11 @@ def test_g188_r1_an_archive_whose_names_hide_a_store_puts_each_aside(root, tmp_p
     ways = [w for w in _ways(n) if ".." not in w and not w.startswith("C:")] + [n.upper(), n + ".", n + " ", f".{n}.a1.tmp", n + "/x"]
     for i, way in enumerate(ways):
         into = tmp_path / f"back{i}"
-        assert BS.restore(_archive(tmp_path / f"{i}.zip", {way: was, "plain.json": b"[1]"}), into) == 0, way
+        at = _archive(tmp_path / f"{i}.zip", {way: was, "plain.json": b"[1]"})
+        if way.endswith("/"):                           # a member that is a folder: the archive is refused whole
+            assert BS.restore(at, into) == 1 and "a member that is a folder" in capsys.readouterr().out and not into.exists(), way
+            continue
+        assert BS.restore(at, into) == 0, way
         said = capsys.readouterr().out
         assert "PUT ASIDE: 1 file(s)" in said and "(instrument-clearance)" in said, (way, said)
         assert (into / "plain.json").read_bytes() == b"[1]"
