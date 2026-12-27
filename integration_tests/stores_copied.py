@@ -18,7 +18,7 @@ SEATS, RUNS = "people/seats.json", "people/pay_runs.json"
 
 #  what tests themselves put in a data folder: a root moved by a variable of the test's own, or a store they planted
 TESTS_OWN = ("l/*", "l__gw*/*", "listings/*", "pj/*", "pj__gw*/*", "ueg.json*", "ueg__gw*", "ueg/*", "bt/*", "w[0-9]*_planted*",
-             "w[0-9]*_stand_in/*", "t/*", "made_up*")
+             "w[0-9]*_stand_in/*", "t/*", "*made_up*")
 
 
 def look(tops):

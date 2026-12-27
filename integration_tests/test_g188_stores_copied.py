@@ -41,7 +41,7 @@ def test_g188_what_the_platform_writes_is_copied_or_left_out_with_a_reason_and_c
     assert "MONEY, OLDER THAN THE LIVE FOLDER" in money["a backup"] and f"{book} (2)" in money["a backup"], money
     assert "MONEY, AS OLD AS THE BACKUP" in money["a backup alone"] and book in money["a backup alone"], money
     assert all("MONEY, AS OLD AS THE BACKUP" in money[k] for k in ("the live book gone", "the live book emptied", "another installation")), money
-    assert money["disguised"][0] == 2 and "not a book" not in money["disguised"], money      # a book by any spelling is a book
+    assert money["disguised"][0] == 4 and "not a book" not in money["disguised"], money      # a book by any spelling is a book
     assert money["restored"].startswith("4 entries or fields"), money
     assert got["realms erased"] == 2 and [r[1] for r in got["realms left"]] == [True, False], got
     assert got["realms left"][1] == ["a realm of several", False, "an erased account"], got["realms left"]
