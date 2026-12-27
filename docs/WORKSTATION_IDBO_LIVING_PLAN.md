@@ -650,7 +650,7 @@ under a lockstep test, so the API dropped with it in the same commit.
   maker's own file, used for verses alone, with its licence beside it. A pause sign stays on its word's line, and on a phone
   at 200% text no letter of a verse is cut off in the two chapters measured. Until the font has loaded a line says that the
   device may not draw every letter; after, that no scholar has yet looked at how it is drawn (FU-3621, for the Owner to ask
-  one, before any release). Measured in one browser only. Open: FU-3620 (long words on the pages not measured).
+  one, before any release). Measured in one browser only. FU-3620 closed too: the other pages were measured at 375 pixels.
 - **2026-12-27 (W3544; P4.2; FU-3774 closed)** — Every page that shows what served a request now says why it stayed on the
   platform, in plain words, while the outside switch is on. The two kinds of private text the second measurement found past
   the screen, bank details and one of the people a writer works with beside a matter of health, conduct, drugs or

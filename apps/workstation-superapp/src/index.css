@@ -156,14 +156,17 @@
 /* G191 review 1 (FU-3620) - A PHONE AT LARGE TEXT LOSES NO LETTER OF A VERSE. Margins grow with the reader's text: at 200% on a phone
    of 375 the reader's line was 131 pixels, and a long word (183 in 4:75) ran out to the left, where a page that reads from
    left to right cannot be scrolled, so its last letters were cut off and nothing said so. The margins give way first; a word that
-   is still wider than its line can be scrolled to, in the verse itself. No word is broken. (16em is 512 pixels at 200%.) */
+   is still wider than its line can be scrolled to, in the verse itself. No word is broken. (16em is 512 pixels at 200%.)
+   The card round the verse's box gives way too, and the verse's own margin: on the tafsir page they left the verse 17 pixels. */
 @media (max-width: 16em) {
   .ws-short-scrolls > main,
+  *:not(ol):has(> * > .verse-text),
   *:has(> .verse-text) {
     padding-inline: 0.25rem;
   }
   .verse-text {
     display: block;
+    padding-inline: 0;
     overflow-x: auto;
     padding-block: 0.5em;
   }

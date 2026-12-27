@@ -59296,11 +59296,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3535",
       "note": "",
       "slot_source": "the reader and its verse text are P5.17 (the Quran platform pages), as FU-1923 and FU-1925 were",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Measured in a browser on 2026-12-27 at 375 by 667 pixels with the text at 200%, every word of chapters 2 and 4, in the reader, the palace, the verse card, a lesson's passage, the hidden verse, similar verses, the review card, the companion's search, the tafsir page and the children's practice and sheet (also in child mode); the held pages by answering their routes in the browser with the pinned file's verses. No letter is out of reach (what is left is under one pixel, from the browser's rounding of a scroll). Mended: on the tafsir page the margins left the verse 17 pixels; now 193. Not measured: a phone narrower than 375, which the row's ACCEPT does not ask. Learned: a verse's own margin counts as well as the box round it: the tafsir page left the verse 17 pixels of 375",
+      "closed_on": "2026-12-27",
+      "learned": "a verse's own margin counts as well as the box round it: the tafsir page left the verse 17 pixels of 375"
     },
     {
       "id": "FU-3621",
