@@ -5164,7 +5164,7 @@
   },
   {
    "id": "law",
-   "routes": 48,
+   "routes": 49,
    "pages": 0
   },
   {
@@ -5234,7 +5234,7 @@
   }
  ],
  "census": {
-  "routes": 1363,
+  "routes": 1364,
   "pages": 76,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5256,7 +5256,7 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1363,
+   "route": 1364,
    "route_group": 150,
    "step": 29,
    "store": 290,

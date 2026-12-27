@@ -705,6 +705,7 @@ app.include_router(support_claims_api.router, dependencies=[_Depends(_get_curren
 #  legal help is, and how to complain about an answer. Links and the platform's own words only
 from agentic_core.api import where_help as where_help_api
 app.include_router(where_help_api.router, dependencies=[_Depends(_get_current_user)])
+app.include_router(where_help_api.open_router)   # G190 review 1 - the ways to get help, for a person not signed in too
 from agentic_core.api import board as board_api
 #  W2005 (P7.6) - a loop principal is refused the Board by the rule's name (it never ratifies), before the admin check
 app.include_router(board_api.router, dependencies=[_Depends(cca_api.loop_principal_refused),

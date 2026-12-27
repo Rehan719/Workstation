@@ -11092,6 +11092,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/support/help-now",
+   "kind": "route",
+   "owner": "agentic_core.api.where_help",
+   "sources": [
+    "agentic_core/api/where_help.py#GET /api/v1/support/help-now",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/support/help-now",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/support/knowledge",
    "kind": "route",
    "owner": "agentic_core.api.support",
@@ -43555,7 +43574,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 442 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 443 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43610,6 +43629,7 @@
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
     "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
     "apps/workstation-superapp/src/components/HelpFirst.test.tsx",
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
@@ -52516,7 +52536,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 768 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 770 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52607,6 +52627,8 @@
     "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
     "apps/workstation-superapp/src/components/HelpFirst.test.tsx",
     "apps/workstation-superapp/src/components/HelpFirst.tsx",
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx",
+    "apps/workstation-superapp/src/components/HelpLine.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
@@ -56195,7 +56217,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 461 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 462 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56254,6 +56276,7 @@
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
     "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
     "apps/workstation-superapp/src/components/HelpFirst.test.tsx",
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
@@ -77641,7 +77664,7 @@
    "id": "route_group:agentic_core/api/where_help.py",
    "kind": "route_group",
    "owner": "agentic_core.api.where_help",
-   "what": "1 route path(s) whose handlers are written in agentic_core/api/where_help.py",
+   "what": "2 route path(s) whose handlers are written in agentic_core/api/where_help.py",
    "sources": [
     "agentic_core/api/where_help.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -77653,6 +77676,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/help_first.py",
      "module:agentic_core/legal/directory.py",
      "module:agentic_core/legal/urgent.py"
     ],
@@ -83951,6 +83975,7 @@
     "file": "agentic_core/api/where_help.py",
     "is": "route_group:agentic_core/api/where_help.py",
     "imports": [
+     "agentic_core/help_first.py",
      "agentic_core/legal/directory.py",
      "agentic_core/legal/urgent.py"
     ],
