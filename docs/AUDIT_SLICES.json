@@ -281,7 +281,7 @@
   },
   {
    "id": "support",
-   "holds": "support and claims, and ATS's stop and mode (W2101), and anyone's complaint about how their data is used (G176)",
+   "holds": "support and claims, and ATS's stop and mode (W2101), and anyone's complaint about how their data is used (G176; its page, /data-complaint, is among the platform slice's)",
    "modules": [
     "agentic_core.api.accessibility",
     "agentic_core.api.support",

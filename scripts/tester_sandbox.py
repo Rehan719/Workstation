@@ -100,7 +100,8 @@ CODE_PATHS = (
     ("apps/workstation-superapp/src", "the pages: the act command's page map reads them; no server reads them"),
     ("requirements.txt", "named so a copy says what it was built against; nothing imports it"),
 )
-NEVER_COPIED = ("_archive", "integration_tests")
+#  the last: the tests of the audit's own workflow, which say how a calibration is put together (G196 review 1)
+NEVER_COPIED = ("_archive", "integration_tests", "apps/workstation-superapp/src/audit")
 #  W2800 (V01, P13.1) - THE ANSWER FILES: left out of EVERY code copy (pathspecs), so no calibration or audit sandbox
 #  (audit, tester, review-cell) holds an answer key. One tuple, read by audit_calibration.py and tester_passes.py. No
 #  server reads any of them (the app's own reads stay in: HOLDS_REGISTER, SOURCES, RETENTION_REGISTER and the
@@ -339,7 +340,7 @@ def code_copy(commit: str, into: Path, repo: Path = REPO) -> None:
             parts = Path(m.name).parts
             if m.issym() or m.islnk() or ".." in parts or Path(m.name).is_absolute():
                 continue
-            if parts and parts[0] in NEVER_COPIED:
+            if any(parts[:len(x)] == x for x in (tuple(n.split("/")) for n in NEVER_COPIED)):
                 continue
             tar.extract(m, into)
 
