@@ -12,12 +12,13 @@ request as OK to send?", the Owner said: "Yes, tick each request". It changes th
   * WHAT GIVES IT: one header on the request, HEADER, whose value names this request alone. Nothing else can: no body
     field, no saved profile, no setting, no administrator. With sign-in on it counts only from a grown-up signed in at
     their own session (owner_ids.person_refusal): not an issued key, a loop principal, a service or a child's account.
-  * HOW LONG IT LASTS: until the last byte of that request's answer is sent, or the person's connection closes. Work the
-    request left running, a job, a schedule and a start-up carry none. The same mark sent a second time (a retry, a
+  * HOW LONG IT LASTS: until the last byte of that request's answer is sent, or, for an answer being streamed, until the
+    person's connection closes. Work the request left running, a job, a schedule and a start-up carry none. The same mark sent a second time (a retry, a
     replay) counts for nothing.
-  * WHAT IT DOES NOT COVER: another account's record read while answering (others_words), a tool a model chose to call
-    (not_carried), what earlier requests said (leave_off: recall and an earlier conversation are taken out of what an
-    outside model is sent), and a door this platform offers no tick at (outside_doors.json).
+  * WHAT IT DOES NOT COVER: another account's record read while answering, by the request or by a tool it called
+    (others_words), a tool a model chose to call (not_carried), what earlier requests said and what the platform kept of
+    somebody else's (leave_off: recall, an earlier conversation, earlier directives and an earlier run's notes are taken
+    out of what an outside model is sent), and a door this platform offers no tick at (outside_doors.json).
 
 With no mark nothing fails: the platform answers from inside, and says so (data_class.provenance; the ANSWER header)."""
 from __future__ import annotations
@@ -66,11 +67,12 @@ def tick_doors() -> List[str]:
 
 class Asked:
     """One request being answered: its door, whether it carries a mark that counts, and what became of it."""
-    __slots__ = ("scope", "mark", "why", "over", "to", "stayed", "off", "whose")
+    __slots__ = ("scope", "mark", "why", "over", "to", "stayed", "off", "whose", "outer")
 
     def __init__(self, scope: Any = None, mark: Optional[str] = None, why: str = NO_TICK, whose: Any = None) -> None:
         self.scope, self.mark, self.why, self.whose = scope, mark, why, whose
         self.over = False
+        self.outer: Optional["Asked"] = None    # the request this one is made inside (not_carried)
         self.to: List[str] = []                 # each outside provider something was sent to
         self.stayed: Optional[str] = None       # why the latest call that asked for one was not sent
         self.off: List[str] = []                # what earlier requests said, taken out of what leaves
@@ -117,11 +119,25 @@ def missing() -> Optional[str]:
     return None
 
 
-def others_words() -> None:
-    """Called where a record another account owns is let into this request (auth/core.user_can_access)."""
+def _whole() -> Iterator[Asked]:
+    """The call being made, and each request it is made inside: what a tool read is handed back to the one that called it."""
     a = _ASKED.get()
-    if a is not None and a.mark is not None:
-        a.refuse(OTHERS)
+    while a is not None:
+        yield a
+        a = a.outer
+
+
+def carried() -> bool:
+    """Whether a tick is on this request, or on the one it is made inside."""
+    return any(a.mark is not None and not a.over for a in _whole())
+
+
+def others_words() -> None:
+    """Called where a record another account owns is let into this request (auth/core.user_can_access; the owner checks of
+    auth/owner_ids.py). A tool's read counts for the request that called it: its answer goes into that one's prompt."""
+    for a in _whole():
+        if a.mark is not None:
+            a.refuse(OTHERS)
 
 
 @contextlib.contextmanager
@@ -130,6 +146,7 @@ def not_carried(why: str = A_TOOL) -> Iterator[None]:
     a = _ASKED.get()
     inner = Asked(a.scope if a else None, None, why)
     if a is not None:
+        inner.outer = a
         inner.to, inner.off = a.to, a.off               # what is sent, and what is left off, is still this request's
     token = _ASKED.set(inner)
     try:
@@ -139,8 +156,9 @@ def not_carried(why: str = A_TOOL) -> Iterator[None]:
 
 
 def leave_off(text: Any) -> None:
-    """`text` came from earlier requests (recall, an earlier conversation): this request's tick was not given for it, so
-    it is taken out of what an outside model is sent. The platform's own model still reads it."""
+    """`text` came from earlier requests (recall, an earlier conversation, an earlier directive), or from a record the
+    platform keeps for somebody else: this request's tick was not given for it, so it is taken out of what an outside
+    model is sent. The platform's own model still reads it. Hand it over exactly as the prompt holds it."""
     a = _ASKED.get()
     if a is not None and str(text or ""):
         a.off.append(str(text))

@@ -814,6 +814,8 @@ async def cascade_orchestration(req: CascadeRequest,
     except StoreUnavailable as _e:
         _tier_ident, _tier_stores_error = {}, (_tier_stores_error or str(_e))
     tier_identity_applied: dict = {}
+    from agentic_core.ai import persons_mark as _pm181
+    from agentic_core.auth.core import auth_enabled
 
     def _dev_for(appraisal_key: str, manager_label: str) -> str:
         rec = _prior_dev.get(appraisal_key) or {}
@@ -830,6 +832,8 @@ async def cascade_orchestration(req: CascadeRequest,
             id_txt = (f"\n\nYOUR TIER IDENTITY (persistent — you have served {ident['runs']} cascade "
                       f"runs; your managing tier's last appraisal of your work): "
                       f"{str(ident.get('last_appraisal', ''))[:220]}")
+        #  OWNER RULING 2026-12-27 - written about an earlier run, whoever asked for it: not sent outside on this tick
+        _pm181.leave_off(dev_txt + id_txt)
         return dev_txt + id_txt
 
     _served_by_agent: dict = {}
@@ -892,6 +896,10 @@ async def cascade_orchestration(req: CascadeRequest,
                          + "Direct the organisation to ADVANCE this plan — cite objectives where relevant.\n")
     except Exception:
         _plan_ctx = ""
+    #  OWNER RULING 2026-12-27 - the platform's own plan, or one of no entity, is the administrators': it is not sent
+    #  outside on anybody else's tick
+    if _gated_vsb is None and auth_enabled() and not (isinstance(user, dict) and user.get("role") == "admin"):
+        _pm181.leave_off(_plan_ctx)
 
     # §5 (W281) — the cascade's Chief reasons AS the founder's lived record, not a generic twin.
     try:

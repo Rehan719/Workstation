@@ -327,6 +327,7 @@ def founder_profile(scope: "str | None" = None, owner: "str | None" = None) -> s
     #  W661 (ledger v15 FU-708) - THE SCOPE THE CHIEF IS ACTING FOR. This called founder_model() bare, so the
     #  text a VSB's Chief was prompted with carried every scope's instructions while the page showing that
     #  Chief's model counted only its own.
+    from agentic_core.ai import persons_mark as _pm181
     m = founder_model(scope, owner)
     head = ("FOUNDER MODEL (the Owner's lived record — reason AS this person)"
             if m["is_modelled_twin"] else
@@ -336,11 +337,15 @@ def founder_profile(scope: "str | None" = None, owner: "str | None" = None) -> s
     if m["instructions"]["count"]:
         hist = "\n".join(f"- ({str(i.get('at') or '?')[:10]}) {i.get('instruction')}"
                           for i in m["instructions"]["recent"])
-        out += f"The Owner's recent instructions (remember them; stay consistent):\n{hist}\n"
+        _said181 = f"The Owner's recent instructions (remember them; stay consistent):\n{hist}\n"
+        out += _said181
+        _pm181.leave_off(_said181)          # OWNER RULING 2026-12-27 - typed in earlier requests: not sent outside
     if m["decisions"]["count"]:
         dec = "\n".join(f"- ({str(d.get('at') or '?')[:10]}) {d.get('decision')}: {d.get('title')}"
                          for d in m["decisions"]["recent"])
-        out += f"The Owner's recorded decisions (ratified or refused - stay consistent):\n{dec}\n"
+        _said181 = f"The Owner's recorded decisions (ratified or refused - stay consistent):\n{dec}\n"
+        out += _said181
+        _pm181.leave_off(_said181)
     out += f"BASIS: {m['basis']}\n"
     return out
 
@@ -383,6 +388,8 @@ def _live_intelligence(scope: str) -> str:
         for p in prior:
             lines.append(f"- Prior directive {p.get('directive_id', p.get('topic', '?'))}: "
                          f"{str(p.get('instruction') or p.get('topic') or '')[:100]}")
+            from agentic_core.ai import persons_mark as _pm181
+            _pm181.leave_off(lines[-1])     # OWNER RULING 2026-12-27 - typed in an earlier request: not sent outside
     except Exception:
         pass
     if not lines:

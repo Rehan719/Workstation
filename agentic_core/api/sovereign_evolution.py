@@ -354,6 +354,8 @@ async def run_cycle(req: CycleRequest):
                      + ("; ".join(f"{s.get('title')} - {s.get('status_now')}"
                                   for s in previous_cycle["submissions"] if s.get("cca_id")) or "none")
                      + ".\n")
+        from agentic_core.ai import persons_mark as _pm181
+        _pm181.leave_off(_prior828)         # OWNER RULING 2026-12-27 - an earlier request's cycle: not sent outside
 
     # 2. CEO triage — frame prioritised directives across the four self-* functions
     ceo_prompt = (

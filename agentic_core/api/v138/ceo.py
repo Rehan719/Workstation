@@ -811,6 +811,12 @@ def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: boo
             _labelled.append(f"{_head[3:].strip()}:\n{_rest}" if _rest else f"{_head[3:].strip()}:")
         else:
             _labelled.append(_demote_embedded_headings(_p))
+        #  OWNER RULING 2026-12-27 - the Board's directives are earlier requests' words, and the platform's own plan is the
+        #  administrators': neither is sent outside on this person's tick (ai/persons_mark.py)
+        if (facts["directives"] and _p.startswith("## Board directives")) or (
+                scope == "workstation" and _auth_on1713() and not unowned and _p.startswith("## Business plan")):
+            from agentic_core.ai import persons_mark as _pm181
+            _pm181.leave_off(_labelled[-1])
     return "\n\n".join(_labelled), facts
 
 
