@@ -395,8 +395,10 @@ def _hub_counts(who: Who) -> int:
 def erase_proposals(name: str, acct: Any) -> int:
     """evolution_proposals.json: a proposal composed from the person's own context goes; one an administrator has decided or sent to
     Change Control stays as that fact, its words and its maker taken out."""
-    who = Who(name, acct)
+    return _proposals(_root() / "evolution_proposals.json", Who(name, acct))
 
+
+def _proposals(p: pathlib.Path, who: Who) -> int:
     def fn(doc: Any) -> Tuple[int, Any]:
         rows, n = [], 0
         for r in doc if isinstance(doc, list) else []:
@@ -409,7 +411,6 @@ def erase_proposals(name: str, acct: Any) -> int:
                 r["maker_account_id"] = ERASED
             rows.append(r)
         return n, rows
-    p = _root() / "evolution_proposals.json"
     return _changed(p, fn) if p.exists() else 0
 
 
@@ -417,8 +418,13 @@ def erase_integration(name: str, acct: Any) -> int:
     """integration/: the person's activity and preferences files; a security report they sent stays as the platform's record that
     one was received, without their words or name."""
     from agentic_core.api import integration_surface as surface
-    who, n = Who(name, acct), 0
-    for p in sorted(pathlib.Path(surface._DATA).glob("*.json")):
+    who = Who(name, acct)
+    return sum(_integration(p, who) for p in sorted(pathlib.Path(surface._DATA).glob("*.json")))
+
+
+def _integration(p: pathlib.Path, who: Who) -> int:
+    n = 0
+    if p.exists():
         kind, _, whose = p.stem.partition("_")
         if kind in ("activity", "prefs"):
             #  a row written since says whose it is; a file of an earlier version is the person's its name says
@@ -441,21 +447,23 @@ def erase_listings(name: str, acct: Any) -> int:
     """marketplace/: a listing the person made for no business goes when nothing was sold; one that was sold, or a business's own,
     stays for the receipts and the books that name it, its maker taken out and no longer for sale where no business sells it."""
     from agentic_core.api import marketplace as mk
-    who, n = Who(name, acct), 0
-    for p in sorted(pathlib.Path(mk._LISTINGS_DIR).glob("*.json")):
-        def fn(doc: Any) -> Tuple[int, Any]:
-            if not isinstance(doc, dict) or not who.owns(doc, ("creator_id",)):
-                return 0, doc
-            if _no_business(doc) and not doc.get("sales_count"):
-                return 1, None
-            doc.update(creator_id=ERASED, author=ERASED)
-            if _no_business(doc):
-                doc.update(name=WORDS, description=WORDS, tags=[], category="", status="draft")
-            for k in who.oi.KEYS:
-                doc.pop(k, None)
-            return 1, doc
-        n += _changed(p, fn)
-    return n
+    who = Who(name, acct)
+    return sum(_listing(p, who) for p in sorted(pathlib.Path(mk._LISTINGS_DIR).glob("*.json")))
+
+
+def _listing(p: pathlib.Path, who: Who) -> int:
+    def fn(doc: Any) -> Tuple[int, Any]:
+        if not isinstance(doc, dict) or not who.owns(doc, ("creator_id",)):
+            return 0, doc
+        if _no_business(doc) and not doc.get("sales_count"):
+            return 1, None
+        doc.update(creator_id=ERASED, author=ERASED)
+        if _no_business(doc):
+            doc.update(name=WORDS, description=WORDS, tags=[], category="", status="draft")
+        for k in who.oi.KEYS:
+            doc.pop(k, None)
+        return 1, doc
+    return _changed(p, fn)
 
 
 def wallet_keys(ledgers: Any, who: Who) -> List[str]:
@@ -471,7 +479,10 @@ def erase_wallet(name: str, acct: Any) -> int:
     if not p.exists():
         return 0
     settle_sales()
+    return _wallet(p, who)
 
+
+def _wallet(p: pathlib.Path, who: Who) -> int:
     def fn(doc: Any) -> Tuple[int, Any]:
         if not isinstance(doc, dict):
             return 0, doc
@@ -492,6 +503,19 @@ def erase_wallet(name: str, acct: Any) -> int:
             doc.pop("open_sales", None)
         return n, doc
     return _changed(p, fn)
+
+
+def _entity_actions(p: pathlib.Path, who: Who) -> int:
+    from agentic_core.ops.actions import _AN_ACCOUNT
+
+    def typed(r: dict) -> list:
+        return ["for"] if r.get("for") and not _AN_ACCOUNT.match(str(r["for"])) else []
+    return _changed(p, lambda doc: (denamed(doc, who, (("by", typed), *((k, ()) for k in ("for", "offered_by", "accepted_by", "applied_by")))), doc))
+
+
+#  the stores with a rule of their own, by the file: the same rule is run on a copy set aside
+OWN_RULES = {"evolution_proposals.json": _proposals, "integration/*.json": _integration, "marketplace/*.json": _listing,
+             "token_ledger_snapshot.json": _wallet, "ops_entity_actions.json": _entity_actions}
 
 
 def erase_seat_owners(name: str, acct: Any) -> int:
@@ -519,6 +543,9 @@ def erase_set_aside(name: str, acct: Any) -> int:
     from agentic_core.migration import bundle as B
     who, n = Who(name, acct), 0
     keys = B._keys_of(who.uid or "-", [name])
+    from agentic_core.ai import logger
+    for db in sorted({p for pat in SET_ASIDE for d in _root().glob(pat) for p in d.rglob("interactions.db")}):
+        n += logger.erase_owner(name, db)               # the log's own rule, over a copy of it
     for d, p in set_aside():
         rel = p.relative_to(d).as_posix()
 
@@ -529,7 +556,9 @@ def erase_set_aside(name: str, acct: Any) -> int:
         if rel == "manifest.json":                      # what a script took out of one record, kept in its own list
             n += _changed(p, lambda doc: (denamed(doc, who, DENAMED["operations_outcomes.json"][1]), doc))
         n += sum(_take(s, p, who) for s in took) + sum(_dename(s, p, who) for s in named)
-        for pat, at, by, _fields in B.PERSON_STORES if not took and not named else ():
+        own = [r for pat, r in OWN_RULES.items() if fits(pat)]
+        n += sum(r(p, who) for r in own)
+        for pat, at, by, _fields in B.PERSON_STORES if not took and not named and not own else ():
             if not fits(pat):
                 continue
             made, stays = p.stat().st_mtime if "*" in pat else None, WITH_A_BUSINESS.get(pat)

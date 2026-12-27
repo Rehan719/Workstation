@@ -111,6 +111,14 @@ def put(data, more):
         p.write_text(json.dumps(doc), encoding="utf-8")
 
 
+def _a_row(db, name, said):
+    import sqlite3
+    c = sqlite3.connect(db)
+    c.execute("INSERT INTO logs (user_query, ai_response, owner_id) VALUES (?, ?, ?)", (said, "made up", name))
+    c.commit()
+    c.close()
+
+
 def main(to):
     import shutil
     import zipfile
@@ -150,6 +158,11 @@ def main(to):
         "quarantine/20261201T000000Z/memory.json": [{"text": f"zq{w}zq asked", "metadata": {"owner_id": NAMES[w], "made_at": T}} for w in NAMES]})
     (data / "quarantine" / "20261201T000000Z" / "chroma").mkdir()
     (data / "quarantine" / "20261201T000000Z" / "chroma" / "index.bin").write_bytes(b"\x00")
+    from agentic_core.ai import logger
+    log = data / "quarantine" / "20261201T000000Z" / "interactions.db"
+    shutil.copyfile(logger.interaction_logger.db_path, log)
+    for w in NAMES:
+        _a_row(log, NAMES[w], f"zq{w}zq asked")
     #  a sale cut off half way: one of a business, one of nobody's; and a purchase of bobby's
     snap = data / "token_ledger_snapshot.json"
     out["before"] = {k: [x[0] for x in v] for k, v in left(data, NAMES["alice"], UID["alice"], ["zqalicezq"]).items()}
@@ -207,6 +220,7 @@ def test_g186_step5_nothing_of_an_erased_person_is_left_on_the_disk_but_what_the
     for rel in drove["stands"]:
         assert not [w for w in WHOLE if w in rel], (rel, "a person's own record stands")
     assert sorted(drove["files"]["users.json"]) == ["admin", NAMES["bobby"]]
+    assert "quarantine/20261201T000000Z/interactions.db" in drove["before"] and "quarantine/20261201T000000Z/interactions.db" in drove["bobby after"]
     #  and nobody else's: every value of the other person's is where it was
     assert drove["bobby after"] == drove["bobby before"]
 

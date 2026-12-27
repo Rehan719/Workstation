@@ -317,7 +317,7 @@ def not_entered(rel: str) -> Optional[str]:
 def outlive_an_erasure() -> Dict[str, int]:
     """What on this disk may hold a person past their erasure, in counts: the local snapshots, the older copies a restore
     kept beside a store, and the folders an Owner's command set aside. No erasure reaches the first two; it takes the person's
-    rows out of the JSON files of the third (person_rows.erase_set_aside), and "unread" counts the files there of another kind."""
+    rows out of the JSON files and the logs of the third (person_rows.erase_set_aside), and "unread" counts the files there of another kind."""
     root = _root()
     beside = 0
     for _, dirs, files in os.walk(root):
@@ -325,7 +325,8 @@ def outlive_an_erasure() -> Dict[str, int]:
         beside += sum(1 for f in files if ".before-restore-" in f or ".from-backup-" in f)
     folders = [d for d in root.iterdir() if d.is_dir() and any(fnmatch.fnmatchcase(d.name, p) for p in SET_ASIDE)] \
         if root.is_dir() else []
-    unread = sum(1 for d in folders for f in d.rglob("*") if f.is_file() and f.suffix not in (".json", ".lock"))
+    unread = sum(1 for d in folders for f in d.rglob("*") if f.is_file() and f.suffix not in (".json", ".lock")
+                 and f.name != "interactions.db")
     return {"snapshots": len(_ids()), "beside": beside, "aside": len(folders), "unread": unread}
 
 
