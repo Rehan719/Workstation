@@ -112,3 +112,16 @@ def where_help_is():
     """W953 (P5.20 clause 6) - how to find a qualified scholar, where regulated and free legal help is, and how to
     complain about an answer. Links and this platform's own words only; nothing is composed, read or recorded."""
     return page()
+
+
+#  G190 review 1 - apart from the router above, which asks who is calling: a person at the sign-in page may need it, so it is
+#  public on purpose (docs/PUBLIC_ROUTES.json). It takes nothing and is the same for everyone
+open_router = APIRouter(prefix="/api/v1/support", tags=["where-help-is"])
+
+
+@open_router.get("/help-now")
+def help_now():
+    """G190 review 1 (FU-3610) - the ways to get help that the line on every page opens: 999, then the reviewed routes for a
+    crisis, for danger from a person and for somebody seriously ill. The same for everyone; nothing is composed or recorded."""
+    from agentic_core import help_first
+    return help_first.always()
