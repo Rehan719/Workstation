@@ -213,7 +213,7 @@ async def _read(raw: str, scope: Any) -> Asked:
             return Asked(scope, None, NOT_A_PERSON)
     except Exception:                                   # noqa: BLE001 - who gave it is not known: it counts for nothing
         return Asked(scope, None, NOT_A_PERSON)
-    whose = user.get("username") if isinstance(user, dict) else None
+    whose = owner_ids.account_id_of(user)               # the account, not its name: a name can be given to another
     a = Asked(scope, m.group(1), NO_TICK, whose)
     with _LOCK:
         if _digest(m.group(1)) in _SEEN:

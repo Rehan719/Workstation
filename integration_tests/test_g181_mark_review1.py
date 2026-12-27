@@ -213,6 +213,23 @@ def test_g181r1_the_assistant_panel_names_its_earlier_turns_and_they_stay(outsid
     assert "earlier: earlierTurns(history)" in panel and "const turns = earlierTurns(history);" in panel
 
 
+def test_g181r1_what_became_of_a_request_is_read_by_the_account_and_not_by_its_name(outside, monkeypatch):  # noqa: F811
+    """A name let go by one account and taken by another reads nothing of the first one's requests."""
+    from agentic_core.api import send_outside as so
+    from agentic_core.auth import core, owner_ids
+
+    async def person(*_a, **_k):
+        return dict(PERSON)
+    monkeypatch.setattr(core, "get_current_user", person)
+    monkeypatch.setattr(owner_ids, "person_refusal", lambda *_a, **_k: None)
+    scope = {"type": "http", "method": "POST", "path": "/", "query_string": b"", "headers": []}
+    monkeypatch.setattr(pm, "_SEEN", type(pm._SEEN)())      # this test's own table: the request here is never answered
+    n = "ab" * 32
+    asyncio.run(pm._read(f"this-request {n}", scope))
+    assert asyncio.run(so.send_outside_request(n, user=dict(PERSON)))["known"] is True
+    assert asyncio.run(so.send_outside_request(n, user={**PERSON, "user_id": "uid-made-up-later"}))["known"] is False
+
+
 def test_g181r1_a_ticked_pages_header_is_the_only_way_in_and_a_link_cannot_send_it(outside):  # noqa: F811
     """A page of another site cannot put the header on: it needs the browser's CORS check, which only the platform's own
     origins pass; and the sign-in is a bearer header, never a cookie, so no link or form carries it."""
