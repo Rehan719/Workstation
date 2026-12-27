@@ -326,3 +326,69 @@ def test_g186_r2_the_runs_in_no_download_stand_as_an_open_row():
     rows = {x["id"]: x for x in json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
     row = rows["FU-9910"]
     assert row["status"] == "open" and "ACCEPT:" in row["why"] and "business" in row["title"]
+
+
+def test_g186_r2_a_setting_is_an_administrators_to_change_by_every_door_and_a_typed_value_theirs_to_read(monkeypatch, tmp_path):
+    import copy
+    from fastapi import FastAPI, HTTPException
+    from fastapi.testclient import TestClient
+    from agentic_core.api import change_control as CC
+    from agentic_core.organism import reconfiguration as R
+    monkeypatch.setattr(R, "_CONFIG_STORE", tmp_path / "organism_config.json")
+    monkeypatch.setattr(R, "_CONFIG_HISTORY", tmp_path / "organism_config_history.json")
+    monkeypatch.setattr(R, "_ueg_log", lambda e: None)
+    app, who = FastAPI(), {}
+    app.include_router(R.router)
+    app.dependency_overrides[R.get_current_user] = lambda: who.get("user")
+    c, URL = TestClient(app), "/api/v1/organism/config"
+    admin, person = {"username": "made-up-admin", "role": "admin"}, {"username": "made-up-customer", "role": "user"}
+
+    def change(user, section, key, value, signed="true"):
+        monkeypatch.setenv("AUTH_ENABLED", signed)
+        who["user"] = user
+        return c.post(URL + "/update", json={"section": section, "key": key, "value": value}).status_code
+    ungoverned = [(s, k, v) for s, held in R._DEFAULT_CONFIG.items() if isinstance(held, dict)
+                  for k, v in held.items() if (s, k) not in R._GOVERNED_KEYS]
+    assert len(ungoverned) > 10
+    for user in (person, None):
+        assert {change(user, *row) for row in (*ungoverned, ("features", "Marigold's own", True))} == {403}
+        assert {change(user, s, k, 1) for s, k in R._GOVERNED_KEYS} == {409}
+    assert not R._CONFIG_STORE.exists() and not R._CONFIG_HISTORY.exists(), "a refusal writes nothing"
+    assert change(admin, "gateway", "max_tokens", 4097) == 200 and change(None, "gateway", "max_tokens", 4098, "false") == 200
+    assert {change(admin, s, k, 1) for s, k in R._GOVERNED_KEYS} == {409}
+    #  the other door: an approved change that carries a setting nothing reads
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    row = {"cca_id": "made-up", "title": "made up", "status": "approved", "change_type": "config_minor", "impact_tier": "LOW",
+           "audit_trail": [], "config_change": {"section": "gateway", "key": "max_tokens", "value": 5000}}
+    monkeypatch.setattr(CC, "_load_change", lambda _id: copy.deepcopy(row))
+    monkeypatch.setattr(CC, "_save_change", lambda c: None)
+    monkeypatch.setattr(CC, "awaiting_board_ratification", lambda c: False)
+    monkeypatch.setattr(CC, "refuse_changed_body", lambda c, act: None)
+    with pytest.raises(HTTPException) as refused:
+        CC._implement_locked("made-up", False, "made-up-customer", True, False)
+    assert refused.value.status_code == 403 and R._load_config()["gateway"]["max_tokens"] == 4098
+    assert CC._implement_locked("made-up", False, "made-up-admin", True, True)["applied"]["new_value"] == 5000
+    #  what a person typed into a setting: an administrator's to read; the rest stays everyone's
+    for sec, key, val in (("gateway", "preferred_provider", "ask for Marigold"), ("features", "Marigold's own", True)):
+        assert change(admin, sec, key, val) == 200
+    asked = []
+
+    async def answer(prompt, **k):
+        asked.append(prompt)
+        return {"output": "", "served_by": "native", "is_external": False}
+    monkeypatch.setattr(R.gateway, "query_meta", answer)
+    for user, signed, whole in ((admin, "true", True), (None, "false", True), (person, "true", False)):
+        monkeypatch.setenv("AUTH_ENABLED", signed)
+        who["user"] = user
+        got = c.get(URL)
+        body = got.json()
+        assert body["may_change"] is whole and body["change_rule"].startswith(R.CHANGE_RULE)
+        assert (R.OFF_RULE in body["change_rule"]) is (signed == "false")
+        assert ("Marigold" in got.text) is whole and body["config"]["gateway"]["max_tokens"] == 5000
+        assert body["config"]["domains"] == R._DEFAULT_CONFIG["domains"]
+        assert {f"{w['section']}.{w['key']}" for w in body["key_wiring"]} >= {f"{s}.{k}" for s, k, _ in ungoverned}
+        assert c.post(URL + "/ai-suggest", json={}).status_code == 200 and ("Marigold" in asked[-1]) is whole
+    assert body["config"]["gateway"]["preferred_provider"] == body["config"]["features"][R.TYPED_NAME] == R.TYPED_VALUE
+    #  and by no other page: the organism's status, and what a prompt is told of the organism
+    from agentic_core.organism import biobus as BB
+    assert "Marigold" not in json.dumps(BB._get_reconfig()) and BB._get_reconfig()["gateway"]["max_tokens"] == 5000

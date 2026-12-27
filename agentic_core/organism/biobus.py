@@ -150,10 +150,11 @@ def _circadian_cycle() -> str:
 
 
 def _get_reconfig():
-    """Read runtime config from reconfiguration engine."""
+    """Read runtime config from reconfiguration engine. What it feeds is read by every signed-in person (the organism's
+    status) and by prompts, so a setting a person typed as free text is taken out here (G186)."""
     try:
-        from agentic_core.organism.reconfiguration import _load_config
-        return _load_config()
+        from agentic_core.organism.reconfiguration import _config_read_by, _load_config
+        return _config_read_by(_load_config(), False)
     except Exception:
         return {}
 

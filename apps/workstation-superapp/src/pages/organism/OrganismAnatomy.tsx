@@ -42,6 +42,7 @@ interface Genome {
 }
 interface ConfigPayload {
   config: Record<string, any>; governed_keys: string[]; note: string; store_unreadable?: string | null;
+  may_change?: boolean; change_rule?: string;     // G186 - as the server says: whether this reader may change a setting
   key_wiring: { section: string; key: string; wired: boolean; consumer: string; governed: boolean; consumer_can_act?: boolean; consumer_can_act_basis?: string }[];
 }
 interface Suggestion { section: string; key: string; suggested_value: string; coerced_value: any; valid: boolean; invalid_reason?: string; rationale: string; wired: boolean; consumer: string; governed: boolean }
@@ -531,6 +532,7 @@ export const OrganismAnatomy: React.FC = () => {
             switch can never pass as a control. The four live levers are <span className="text-accent-2">CCA-governed</span> —
             proposing one submits an audited change request (review + apply happen on the Change Control surface, arms-length).
           </p>
+          {config.change_rule && <p data-testid="config-change-rule" className="text-xs text-ink-secondary mb-3">{config.change_rule}</p>}
           {config.store_unreadable && <p data-testid="config-store-unreadable" className="text-xs text-danger font-bold mb-3">{config.store_unreadable}</p>}
           <div className="grid grid-cols-1 @[640px]:grid-cols-2 gap-1.5 mb-3">
             {config.key_wiring.map(k => {
@@ -551,7 +553,7 @@ export const OrganismAnatomy: React.FC = () => {
                     {k.governed ? (
                       <button type="button" onClick={() => setProposal({ section: k.section, key: k.key, value: editText(val) })}
                         className="text-xs font-black uppercase px-1.5 py-0.5 rounded border border-accent-2/40 text-accent-2 hover:bg-accent-2/10">propose</button>
-                    ) : (
+                    ) : config.may_change === false ? null : (
                       /* W444 — ungoverned keys take the DIRECT path by design; only governed
                          levers must go through the CCA. The stored-only chip keeps this honest. */
                       <button type="button" onClick={() => { setDirectErr(''); setDirectEdit({ section: k.section, key: k.key, value: editText(val), nested: !isPlainValue(val) }); }}
@@ -600,10 +602,10 @@ export const OrganismAnatomy: React.FC = () => {
           {/* W444 — the reset guard, visible: this route's only honest behaviour is the 409
               pointing at Change Control (a reset flips every wired lever at once). */}
           <div className="flex items-center gap-2 mb-3 flex-wrap">
-            <button type="button" onClick={tryReset} disabled={busy === 'reset'}
+            {config.may_change !== false && <button type="button" onClick={tryReset} disabled={busy === 'reset'}
               className="text-xs font-black uppercase px-2 py-1 rounded border border-subtle text-ink-muted hover:bg-surface-raised">
               Reset to defaults
-            </button>
+            </button>}
             <button type="button" onClick={toggleHistory}
               className="text-xs font-black uppercase px-2 py-1 rounded border border-subtle text-ink-muted hover:bg-surface-raised">
               {showHistory ? 'hide change history' : 'Change history'}
