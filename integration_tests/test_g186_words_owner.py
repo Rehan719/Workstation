@@ -279,3 +279,50 @@ def test_g186_r2_what_a_persons_download_leaves_out_is_said_in_no_rounds_number(
     B.person_said(out)
     said = [w for o in out.values() if "bundle" not in o["path"] for w in (o["path"], o["why"])]
     assert B.OLD_RUNS_SAID in said and not [w for w in said if re.search(r"\b(?:G\d{2,3}|W\d{3,4}|FU-\d+)\b", w)]
+
+
+def test_g186_r2_who_changed_a_setting_and_why_is_an_administrators_to_read(monkeypatch, tmp_path):
+    """Through the routes, sign-in on: an administrator reads the whole history; anyone else which setting changed, when and
+    to what, with one line that says so, and no name, reason, value before or typed text by any way in."""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from agentic_core.organism import reconfiguration as R
+    monkeypatch.setattr(R, "_CONFIG_STORE", tmp_path / "organism_config.json")
+    monkeypatch.setattr(R, "_CONFIG_HISTORY", tmp_path / "organism_config_history.json")
+    monkeypatch.setattr(R, "_ueg_log", lambda e: None)
+    for sec, key, val in (("gateway", "max_tokens", 4097), ("gateway", "preferred_provider", "ask for Marigold"),
+                          ("domains", "care", {"enabled": False, "priority": "low"}),
+                          ("domains", "law", {"enabled": True, "Marigold's note": "low"}),
+                          ("features", "Marigold's own", True)):
+        R.apply_config_change(sec, key, val, reason="Marigold asked for it", updated_by="made-up-changer")
+    R.apply_config_reset(reason="Marigold again", updated_by="made-up-changer")
+    app, who = FastAPI(), {}
+    app.include_router(R.router)
+    app.dependency_overrides[R.get_current_user] = lambda: who.get("user")
+    c = TestClient(app)
+
+    def read(user, signed="true"):
+        monkeypatch.setenv("AUTH_ENABLED", signed)
+        who["user"] = user
+        return c.get("/api/v1/organism/config/history"), c.get("/api/v1/organism/config")
+    for user, signed in (({"username": "made-up-admin", "role": "admin"}, "true"), (None, "false")):
+        h, cfg = read(user, signed)
+        rows = h.json()["history"]
+        assert len(rows) == 6 and all(r["updated_by"] == "made-up-changer" and "Marigold" in r["reason"] for r in rows)
+        assert "left_out" not in h.json() and cfg.json()["config"]["updated_by"] == "made-up-changer"
+    for user in ({"username": "made-up-customer", "role": "user"}, None):
+        h, cfg = read(user)
+        rows = h.json()["history"]
+        assert h.json()["left_out"] == R.HISTORY_SAID and h.json()["total"] == 6 and all(r["applied_at"] for r in rows)
+        assert [(r["section"], r["key"], r["new_value"]) for r in reversed(rows)] == [
+            ("gateway", "max_tokens", 4097), ("gateway", "preferred_provider", R.TYPED_VALUE),
+            ("domains", "care", {"enabled": False, "priority": "low"}), ("domains", "law", R.TYPED_VALUE),
+            ("features", R.TYPED_NAME, R.TYPED_VALUE), ("all", "reset", "defaults")]
+        assert not any(k in r for r in rows for k in ("updated_by", "reason", "old_value"))
+        assert "Marigold" not in h.text and "made-up-changer" not in h.text + cfg.text
+
+
+def test_g186_r2_the_runs_in_no_download_stand_as_an_open_row():
+    rows = {x["id"]: x for x in json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
+    row = rows["FU-9910"]
+    assert row["status"] == "open" and "ACCEPT:" in row["why"] and "business" in row["title"]

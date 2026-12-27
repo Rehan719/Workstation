@@ -92486,10 +92486,11 @@ def test_w1093_fu1271_a_cascade_run_for_an_entity_is_curated_listed_and_attribut
         assert hid.status_code == 404 and hid.text == none.text.replace(f"w1093-no-run-{tag}", f"{run}2")
         body = {k: seen(k, "/api/v1/swarm/cascade/runs", "runs")[0] for k in ("own", "two", "adm")}
         assert body["own"]["total"] == body["two"]["total"] + 1 and body["adm"]["total"] >= body["own"]["total"]
-        assert body["two"]["total_basis"].endswith("for the platform or for an entity of yours"), body["two"]
+        #  CHANGED ON PURPOSE (G186 review 2): the basis says too that a run kept with no asker is an administrator's
+        yours186 = "for the platform or for an entity of yours; one kept before a run named its asker is an administrator's"
+        assert body["two"]["total_basis"].endswith(yours186), body["two"]
         assert body["adm"]["total_basis"] == "every run persisted in the cascade history", body["adm"]["total_basis"]
-        assert seen("two", "/api/v1/swarm/catalogue/proposed", "proposed")[0]["listing_basis"].endswith(
-            "for the platform or for an entity of yours")
+        assert seen("two", "/api/v1/swarm/catalogue/proposed", "proposed")[0]["listing_basis"].endswith(yours186)
 
         #  with sign-in off nothing changes: every run is listed, and the one person curates with the name they give
         monkeypatch.setenv("AUTH_ENABLED", "false")
