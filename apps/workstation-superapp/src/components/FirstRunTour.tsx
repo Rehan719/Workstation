@@ -40,7 +40,10 @@ const narrowNow = (): boolean => {
 
 //  G176 (FU-3489) - a stranger who comes to complain about their data, and is shown a key once, meets no welcome card over
 //  it. The tour is not marked seen: another page still starts it.
-export const noTourHere = (): boolean => window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/data-complaint';
+//  review 2: nor on the sign-in page, where a stranger is sent first: on a phone the card lay over the link to that page.
+const plain = (at: string): string => at.replace(/\/+$/, '').toLowerCase();
+export const atDataComplaint = (at: string): boolean => plain(at) === '/data-complaint';
+export const noTourHere = (): boolean => atDataComplaint(window.location.pathname) || plain(window.location.pathname) === '/login';
 
 export const FirstRunTour: React.FC<{ steps: Step[] }> = ({ steps }) => {
   const [run, setRun] = useState(false);

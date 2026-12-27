@@ -11,7 +11,7 @@ const WORDS = '<script>alert(1)</script> you kept my address';
 const ONE = { reference: REFERENCE, received_at: '2026-12-26T10:00:00Z', words: WORDS, contact: null, state: 'received', turn: 1,
   steps: [{ did: 'received', at: '2026-12-26T10:00:00Z', by: 'the person who complained' }], answers: [] };
 const LIST = { complaints: [ONE], waiting: 1, finished: 0, more_not_shown: 0, offset: 0, kept: 1, kept_most: 1000,
-  outcomes: { agreed: 'We agree with your complaint.' } };
+  outcomes: { agreed: 'We agree with your complaint.' }, first: ['If anyone is in immediate danger, call 999 now.', 'Whose it is.'] };
 
 function serve(list: { status: number; body: unknown } = { status: 200, body: LIST }, done: object = ONE) {
   const calls: { url: string; body: any }[] = [];
@@ -32,6 +32,9 @@ describe('the administrators\' side of a data complaint', () => {
     render(<DataComplaintsInbox />);
     await waitFor(() => expect(screen.getByTestId('data-complaint-item-words').textContent).toBe(WORDS));
     expect(document.querySelector('script')).toBeNull();
+    const first = screen.getByTestId('data-complaints-first');
+    expect(first.textContent).toContain('call 999 now');
+    expect(first.compareDocumentPosition(screen.getByTestId('data-complaint-item')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('answers only with an outcome and words, at the turn it was read at', async () => {
@@ -43,6 +46,7 @@ describe('the administrators\' side of a data complaint', () => {
     fireEvent.change(screen.getByLabelText(/^Answer/), { target: { value: 'We removed it.' } });
     fireEvent.click(go);
     await waitFor(() => expect(calls).toEqual([{ url: `${AT}/${REFERENCE}/answer`, body: { turn: 1, outcome: 'agreed', answer: 'We removed it.' } }]));
+    await waitFor(() => expect(document.activeElement?.textContent).toBe(`${REFERENCE}: answered. The person reads it with their reference and key.`));
   });
 
   it('removes only once the reference is typed back', async () => {

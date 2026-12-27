@@ -2326,12 +2326,12 @@
     "partition": "ADMINISTRATION_ATTACKS",
     "built_in": "G176",
     "legs": [
-     "ADM-11",
      "ADM-12",
      "ADM-13",
      "ADM-14",
      "ADM-15",
-     "ADM-16"
+     "ADM-16",
+     "ADM-17"
     ]
    },
    "crosswalk": [

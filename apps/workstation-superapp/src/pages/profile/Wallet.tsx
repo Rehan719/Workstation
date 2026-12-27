@@ -177,9 +177,10 @@ export const Wallet: React.FC = () => {
       <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6 border-b border-white/5 pb-8">
         <div>
           <h1 className="text-2xl @[480px]:text-3xl @[680px]:text-5xl font-black tracking-tight neon-text break-words">Sovereign Economy</h1>
-          <p className="text-ink-muted font-bold text-lg mt-2">Capital Fund — WST liquidity and virtual capital allocation.</p>
+          <p className="text-ink-muted font-bold text-lg mt-2">Capital Fund — practice money shared among the entities (virtual WST).</p>
+          <p data-testid="fund-not-offered" className="text-sm text-ink-secondary mt-1">It is not offered to anyone. No real money goes in or comes out, and no return is promised.</p>
         </div>
-        <div className="text-right flex items-center gap-6">
+        <div className="text-right flex flex-wrap items-center gap-6">
            <div>
              <p className="text-xs font-black text-ink-muted uppercase">Available WST</p>
              {loading ? <div className="h-10 w-32 bg-surface-raised animate-pulse rounded" /> :
@@ -205,14 +206,14 @@ export const Wallet: React.FC = () => {
         <BalanceCard label="Total Pool" value={fund ? `${fund.total_capital.toLocaleString()} WST` : '—'} icon={Star} color="text-accent" />
       </div>
 
-      <div className="p-12 glass-card bg-accent/5 border-accent/20 flex items-center justify-between">
-         <div className="flex items-center gap-6">
+      <div className="p-12 glass-card bg-accent/5 border-accent/20 flex flex-wrap gap-6 items-center justify-between">
+         <div className="flex flex-wrap items-center gap-6">
             <div className="p-4 bg-accent/20 rounded-2xl text-accent">
                <Landmark size={32} />
             </div>
             <div>
                <h3 className="text-2xl font-black">Allocate Capital</h3>
-               <p className="text-ink-muted font-bold">Deploy sovereign capital to projects and VSB entities from the fund.</p>
+               <p className="text-ink-muted font-bold">Set aside practice money (virtual WST) from the fund for a project or an entity.</p>
                <p className="text-ink-muted text-xs font-bold mt-1" data-testid="wallet-allocation-governed">An allocation is requested, held at Change Control for an explicit decision, and applied only after it is approved.</p>
             </div>
          </div>

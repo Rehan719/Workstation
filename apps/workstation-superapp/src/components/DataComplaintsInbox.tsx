@@ -3,7 +3,7 @@
 // are looking into it (with a note that stays theirs), records an outcome and the answer the person reads, or, when the
 // person asks, removes what the complaint said: its reference typed again, and it cannot be undone. Every step is the
 // server's, kept with who took it and when. A complaint's words are a stranger's: drawn as text and nothing else.
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AskPerson } from './AskPerson';
 import { apiJson, errorMessage } from '../lib/api';
 
@@ -15,7 +15,7 @@ type Complaint = {
 };
 type Listed = {
   complaints: Complaint[]; waiting: number; finished: number; more_not_shown: number; offset: number; kept: number;
-  kept_most: number; outcomes: Record<string, string>;
+  kept_most: number; outcomes: Record<string, string>; first: string[];
 };
 
 const field = 'block w-full mt-1 rounded bg-surface border border-subtle p-2 text-sm text-ink font-normal';
@@ -107,6 +107,7 @@ export const DataComplaintsInbox: React.FC = () => {
   const [listed, setListed] = useState<Listed | null>(null);
   const [failed, setFailed] = useState('');
   const [said, setSaid] = useState('');
+  const saidAt = useRef<HTMLParagraphElement>(null);   // review 2: a step redraws the list, so the focus goes to what was done
   const read = useCallback(() => {
     apiJson<Listed>(`${COMPLAINTS}?show=${show}&offset=${offset}`)
       .then(r => { setListed(r); setFailed(''); })
@@ -126,17 +127,20 @@ export const DataComplaintsInbox: React.FC = () => {
           <option value="finished">answered or removed, newest first</option>
         </select>
       </label>
-      <p role="status" className="text-xs text-ink-secondary">{said}</p>
+      <p role="status" ref={saidAt} tabIndex={-1} className="text-xs text-ink-secondary">{said}</p>
       {failed && <p role="alert" data-testid="data-complaints-failed" className="text-sm text-danger font-bold">The complaints could not be read: {failed}</p>}
       {listed && (
         <>
+          <div data-testid="data-complaints-first" className="text-sm text-ink space-y-1 break-words">
+            {listed.first.map((s, i) => <p key={s} className={i === 0 ? 'font-bold text-danger' : ''}>{s}</p>)}
+          </div>
           <p data-testid="data-complaints-counts" className="text-xs text-ink-secondary">
             Waiting: {listed.waiting}. Answered or removed: {listed.finished}. Kept: {listed.kept}. At most {listed.kept_most} can wait
             at once; near that number the page takes no more until some are answered or removed.
           </p>
           {listed.complaints.length === 0 && <p className="text-sm text-ink-muted">None here.</p>}
           {listed.complaints.map(c => (
-            <One key={`${c.reference}:${c.turn}`} c={c} outcomes={listed.outcomes} done={s => { setSaid(s); read(); }} />
+            <One key={`${c.reference}:${c.turn}`} c={c} outcomes={listed.outcomes} done={s => { setSaid(s); saidAt.current?.focus(); read(); }} />
           ))}
           <div className="flex gap-2 flex-wrap">
             {offset > 0 && <button type="button" className={button} onClick={() => setOffset(Math.max(0, offset - 50))}>Earlier in the list</button>}

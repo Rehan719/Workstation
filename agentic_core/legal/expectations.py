@@ -40,7 +40,7 @@ EXPECTATIONS: tuple = (
      "made_true_by": ["agentic_core.api._review_tier:review_statement", "agentic_core.legal.own_case:own_case_route"]},
     {"id": "redress", "expectation": "access to redress", "state": "partly",
      "how": ("The help list says how to complain to the Owner of this platform, and that no ombudsman or regulator "
-             "handles complaints about it, because it is not a regulated provider."),
+             "handles complaints about its answers, because it is not a regulated provider."),
      "made_true_by": ["agentic_core.api.law:help_from_a_person"]},
     {"id": "personal_data", "expectation": "protection of personal data", "state": "partly",
      "how": ("While the external switch is off, no question leaves this machine; a person's words reach the model "
