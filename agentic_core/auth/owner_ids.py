@@ -936,6 +936,10 @@ def given_back_stores(old_id: Any, new_id: Any) -> int:
     moved = 0
     for key, kind, where, field in STORES:
         p0 = _store_path(where)
+        if key == "made_files":                       # G186 step 4 - after any adoption that read the project before it moved
+            from agentic_core import made_files
+            with made_files.lock():
+                pass
         if p0 is None or not p0.exists():
             continue
         if kind == "dir":

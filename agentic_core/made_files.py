@@ -42,6 +42,23 @@ class Unread(Exception):
     """A record that says whose a file is could not be read whole: nothing is decided about any file."""
 
 
+class Ended(Exception):
+    """The account that asked has ended while its document was being written: nothing of it is kept."""
+
+
+def asker_ended() -> bool:
+    """Whether the account whose request this runs in has ended since it asked (words_owner's own reading)."""
+    from agentic_core.ai import words_owner
+    return words_owner.of().basis == words_owner.ENDED
+
+
+def lock():
+    """Held while whose each document is, is read and written: an erasure, a give-back and the Owner's deletion each wait
+    for an adoption that began before them, so none is written back behind them."""
+    from agentic_core.config import store_lock
+    return store_lock(_folder())
+
+
 def _folder() -> pathlib.Path:
     from agentic_core.config import data_path
     return pathlib.Path(data_path("made_files"))
@@ -56,6 +73,14 @@ def _path(output_id: str) -> pathlib.Path:
 def record(output_id: str, name: str, owner_id: Optional[str], binding: Dict[str, Any], *, kind: str,
            project_id: Optional[str] = None, title: str = "", from_accounts: Any = (), made_at: Optional[str] = None) -> None:
     """Whose the file about to be written is. Raises when it cannot be kept: no document is written without it."""
+    if asker_ended():
+        raise Ended("the account that asked has ended, so nothing was kept")
+    _record(output_id, name, owner_id, binding, kind=kind, project_id=project_id, title=title, from_accounts=from_accounts,
+            made_at=made_at)
+
+
+def _record(output_id: str, name: str, owner_id: Optional[str], binding: Dict[str, Any], *, kind: str,
+            project_id: Optional[str] = None, title: str = "", from_accounts: Any = (), made_at: Optional[str] = None) -> None:
     from agentic_core.config import atomic_write_json
     from agentic_core.ops.contracts import now_iso
     p = _path(output_id)
@@ -126,9 +151,20 @@ def adopt() -> int:
     written; Unread (and nothing more is written) when one of those records cannot be read whole."""
     from agentic_core.auth import owner_ids as oi
     try:
-        return oi._walk(_adopt)
+        with lock():
+            return oi._walk(_adopt)
     except oi.Unread:
         raise Unread("the users store or the names' history could not be read whole") from None
+
+
+def _named_by(projects: Dict[str, Dict[str, Any]]) -> Dict[str, List[str]]:
+    """{a document's id: the projects whose list names it}."""
+    out: Dict[str, List[str]] = {}
+    for pid, rec in projects.items():
+        for o in rec.get("outputs") or ():
+            if isinstance(o, dict) and o.get("output_id"):
+                out.setdefault(str(o["output_id"]), []).append(pid)
+    return out
 
 
 def _adopt() -> int:
@@ -136,12 +172,17 @@ def _adopt() -> int:
     from agentic_core.config import atomic_write_json, store_lock
     projects_at, proposals_at, journeys_at, bills_at = _stores()
     projects, journeys, have, n = _records(projects_at), _records(journeys_at), _records(_folder()), 0
+    named = _named_by(projects)
     for pid, rec in projects.items():
         for o in rec.get("outputs") or ():
             oid = str(o.get("output_id") or "") if isinstance(o, dict) else ""
-            if oid in have or not files_of(oid):
+            if oid in have and (_named(have[oid]) or not _named(rec)) or not files_of(oid):
                 continue
-            record(oid, files_of(oid)[0].name, None, _keys(rec, projects_at / f"{pid}.json", "projects"), kind="project",
+            keys = _keys(rec, projects_at / f"{pid}.json", "projects")
+            if any(_keys(projects[x], projects_at / f"{x}.json", "projects").get(oi.ENTITY_ACCOUNT) != keys.get(oi.ENTITY_ACCOUNT)
+                   for x in named[oid]):
+                continue                                  # two people's projects name it: nobody is guessed
+            _record(oid, files_of(oid)[0].name, None, keys, kind="project",
                    project_id=pid, title=str(rec.get("title") or ""), made_at=oi._iso(o.get("created_at")))
             n += 1
 
@@ -177,14 +218,18 @@ def left_behind() -> Dict[str, List[pathlib.Path]]:
     """{kind: its files} of what names nobody and whose project or journey is gone. Unread when that cannot be told."""
     adopt()
     projects_at, proposals_at, journeys_at, bills_at = _stores()
+    #  the files are listed BEFORE the records are read: each record is written before its file, so one made meanwhile is
+    #  never met without it
+    files = [p for d in folders() if d.is_dir() for p in sorted(d.iterdir()) if p.is_file() and _ID.match(p.stem)]
+    proposals, bills = _records(proposals_at), _records(bills_at)
     projects, journeys, have = _records(projects_at), _records(journeys_at), _records(_folder())
+    named = _named_by(projects)
 
     def gone(rec: Optional[Dict[str, Any]]) -> bool:
         return rec is None or not _named(rec) and str(rec.get("project_id") or "") not in projects
-    return {"documents": [p for d in folders() if d.is_dir() for p in sorted(d.iterdir())
-                          if p.is_file() and _ID.match(p.stem) and gone(have.get(p.stem))],
-            "proposals": [proposals_at / f"{s}.json" for s, r in _records(proposals_at).items() if gone(r)],
-            "bills": [bills_at / f"{s}.json" for s, r in _records(bills_at).items() if not _named(r) and s not in journeys]}
+    return {"documents": [p for p in files if gone(have.get(p.stem)) and p.stem not in named],
+            "proposals": [proposals_at / f"{s}.json" for s, r in proposals.items() if gone(r)],
+            "bills": [bills_at / f"{s}.json" for s, r in bills.items() if not _named(r) and s not in journeys]}
 
 
 def left_said() -> str:
@@ -193,21 +238,29 @@ def left_said() -> str:
     return ("; ".join(f"{n} {KINDS[k]}" for k, n in got.items()) + ": " + LEFT_SAID) if got else ""
 
 
-def delete_left_behind() -> Dict[str, int]:
-    """Every one of them deleted, each judged again as it goes. The Owner's act (main): no route and no sweep calls it."""
-    out = {}
-    for kind, paths in left_behind().items():
-        for p in paths:
-            p.unlink(missing_ok=True)
-            if kind == "documents":
-                _path(p.stem).unlink(missing_ok=True)
-        out[kind] = len(paths)
-    return out
+def delete_left_behind(counted: Dict[str, List[pathlib.Path]]) -> Dict[str, int]:
+    """Those the Owner counted, deleted, when they are still exactly what is left behind; Unread, and nothing deleted, when
+    they are not. The Owner's act (main): no route and no sweep calls it."""
+    with lock():
+        now = left_behind()
+        if now != counted:
+            raise Unread("what is left behind changed while the count was typed; count again")
+        for kind, paths in now.items():
+            for p in paths:
+                p.unlink(missing_ok=True)
+                if kind == "documents":
+                    _path(p.stem).unlink(missing_ok=True)
+    return {k: len(v) for k, v in now.items()}
 
 
 def erase_texts(owned, account_id: Optional[str]) -> int:
     """retention.erase: the text of each document that is the person's, and of one composed for somebody else from a file
     this person sent (its record stays that asker's, and says the text went)."""
+    with lock():                                          # after any adoption that began before it
+        return _erase_texts(owned, account_id)
+
+
+def _erase_texts(owned, account_id: Optional[str]) -> int:
     from agentic_core.config import atomic_write_json
     n = 0
     for oid, rec in _records(_folder()).items():
@@ -245,7 +298,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if typed.strip() != str(n):
             print("  not deleted: the count was not typed back")
             return 1
-        print("  deleted: " + ", ".join(f"{v} {k}" for k, v in delete_left_behind().items()))
+        print("  deleted: " + ", ".join(f"{v} {k}" for k, v in delete_left_behind(got).items()))
         return 0
     except (Unread, OSError) as exc:
         print(f"  refused: {exc if isinstance(exc, Unread) else type(exc).__name__}. Nothing more was changed", file=sys.stderr)

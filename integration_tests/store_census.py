@@ -143,7 +143,9 @@ def wrong(root=None, register=None) -> list:
                 or any(fnmatch.fnmatchcase(p, q) for q in other):
             continue
         out.append(f"{p}: joined to the data folder in {sorted(files)[0]}, and nothing says whose it is")
-    return out
+    #  review 1 - and what is opened by a path no walk for data_path() sees
+    from integration_tests import store_census_ways
+    return out + store_census_ways.ways(root, [*lives, *names, *other, *nobodys, *opened, *carried])
 
 
 if __name__ == "__main__":

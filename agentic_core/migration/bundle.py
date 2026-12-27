@@ -1743,7 +1743,8 @@ def file_parts(root: pathlib.Path, account_id: str, keys: Dict[str, Optional[str
         if not p.is_file() or p.is_symlink():
             if kind == DOCUMENTS:
                 omit(omissions, f"{kind}: a file of yours", FILE_NOT_FOUND_SAID)
-                yield {"kept_in": kind, "as": who, "record": {"name": name, "not_in_this_file": FILE_NOT_FOUND_SAID}}
+                yield {"kept_in": kind, "as": who, "record": {
+                    "name": None if secret_in(name, (), shapes) else name, "not_in_this_file": FILE_NOT_FOUND_SAID}}
             continue
         if p.stat().st_size > min(left, FILE_READ_MAX):
             yield not_here(FILE_TOO_LARGE_SAID)

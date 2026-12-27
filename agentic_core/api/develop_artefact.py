@@ -165,6 +165,9 @@ def record(journey_id: str, text: str, floor_served: bool, owner_id: Optional[st
     try:
         p = _path(journey_id)
         p.parent.mkdir(parents=True, exist_ok=True)
+        from agentic_core import made_files
+        if made_files.asker_ended():
+            raise made_files.Ended("the account that asked has ended")
         with store_lock(p):
             atomic_write_json(p, {**artefact, "owner_id": owner_id, **owner_ids.binding(owner_id)})
         artefact["stored_at"] = str(p.name)

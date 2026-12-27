@@ -1914,6 +1914,9 @@ def _record_journey(journey_id: str, stage_5: Any, stage_verifications: Any, pro
     the signed-in person with sign-in on, the configured single-user owner with it off."""
     try:
         from agentic_core.config import atomic_write_json
+        from agentic_core import made_files
+        if made_files.asker_ended():               # G186 step 4 - erased while the journey ran: it is not written back
+            return
         s5 = stage_5 if isinstance(stage_5, dict) else {}
         atomic_write_json(_journey_store() / f"{journey_id}.json", {
             "journey_id": journey_id,

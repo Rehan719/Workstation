@@ -135,7 +135,7 @@ class SynthesisManager:
                         skipped.append(f"{entry['filename']} ({entry.get('status') or 'NOT_EXTRACTED'})")
                         break
                     if user and not _oi186.is_mine(user, entry):
-                        senders186.append(entry.get("owner_account_id") or "no account")
+                        senders186.append(_oi186.owned_by(entry) or "no account")
                     parts.append(f"[Source: {entry['filename']}]\n{text}")
                     topic_candidates.append(
                         entry["filename"].rsplit(".", 1)[0].replace("_", " ").replace("-", " ").title()
