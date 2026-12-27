@@ -15,8 +15,8 @@
   "scan_only_no_open_clause": 32,
   "pages": 315,
   "rendered_test_files": 441,
-  "testids_declared": 3017,
-  "testids_exercised": 2179,
+  "testids_declared": 3019,
+  "testids_exercised": 2181,
   "testids_not_exercised": 838,
   "testid_templates": 204,
   "testid_templates_exercised": 142
@@ -7331,8 +7331,8 @@
    "unclassified": 1,
    "driving_a_route": 2,
    "rendered_tests": 1,
-   "testids": 16,
-   "testids_exercised": 13
+   "testids": 17,
+   "testids_exercised": 14
   },
   "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx": {
    "tests": 1,
@@ -7921,8 +7921,8 @@
    "unclassified": 0,
    "driving_a_route": 1,
    "rendered_tests": 1,
-   "testids": 6,
-   "testids_exercised": 5
+   "testids": 7,
+   "testids_exercised": 6
   },
   "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx": {
    "tests": 3,
@@ -37722,6 +37722,15 @@
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
    ]
   },
+  "memory-palace-not-confirmed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
+   ]
+  },
   "memory-palace-place": {
    "pages": [
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
@@ -42896,6 +42905,15 @@
    "queried_by": []
   },
   "qep-quote-arabic": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/QuotedText.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/QuotedText.test.tsx"
+   ]
+  },
+  "qep-quote-not-confirmed": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/QuotedText.tsx"
    ],

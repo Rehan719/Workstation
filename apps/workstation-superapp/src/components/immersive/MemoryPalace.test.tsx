@@ -66,7 +66,8 @@ describe('MemoryPalace: a private memory aid, ids only, its verses the dataset b
     expect(ar?.getAttribute('aria-hidden')).toBe('true');
     expect(verse.querySelector('[data-testid="arabic-label"]')).toBeTruthy();
     //  G187 review 1 - the words are said to be confirmed by no scholar, just after them
-    expect(ar?.nextElementSibling?.textContent).toBe('No scholar has confirmed this text for this platform yet.');
+    expect(screen.getByTestId('memory-palace-not-confirmed').textContent).toBe('No scholar has confirmed this text for this platform yet.');
+    expect(ar?.nextElementSibling).toBe(screen.getByTestId('memory-palace-not-confirmed'));
     fireEvent.click(screen.getByTestId('memory-palace-next'));
     await waitFor(() => expect(screen.getByTestId('memory-palace-place').textContent).toContain('Place 2'));
     fireEvent.change(screen.getByTestId('palace-surah'), { target: { value: '2' } });
