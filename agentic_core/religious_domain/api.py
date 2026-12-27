@@ -224,8 +224,8 @@ def answer_fault(path: str, doc) -> str | None:
 
 
 def _not_here(exc: TextNotHere) -> HTTPException:
-    if exc.why == _pinned.HELD:                                  # G184 - a hold's answer, its own sentence and nothing else
-        return HTTPException(status_code=423, detail=_pinned.HELD, headers={"Cache-Control": "no-store"})
+    if exc.why in (_pinned.HELD, _pinned.HELD_OTHER):            # G184 - a hold's answer, its own sentence and nothing else
+        return HTTPException(status_code=423, detail=exc.why, headers={"Cache-Control": "no-store"})
     return HTTPException(status_code=503, detail=(
         f"This text is not available here yet: {exc.why}. Nothing was composed in its place."))
 
@@ -289,6 +289,10 @@ async def publisher_text(name: str, path: str, timeout: float = 10.0, check=None
         if held is None:
             raise TextNotHere(_pinned.why())
         return held, None
+    #  G184 review 1 - nor the words of any other Arabic edition, for whoever the text is held from: the simple editions' kept
+    #  copies answered a visitor, and a child, with the same verses at the same address with one word changed
+    if path.rsplit("/", 1)[-1] in _ALLOWED_EDITIONS and _pinned.held():
+        raise TextNotHere(_pinned.HELD_OTHER)
     held = _kept(name, path)
     if held:
         return held["data"], held.get("fetched_at")
@@ -1075,8 +1079,7 @@ async def list_suwar(response: _Kept184 = None):
 @router.get("/surah/{number}")
 async def get_surah(number: int, edition: str = "quran-uthmani", response: _Kept184 = None):
     """Get complete surah text. number: 1-114. Source: alquran.cloud — NOT AI-generated."""
-    if _from_file(edition):
-        _pinned.keep_nothing(response)                                         # G184 review 1
+    _pinned.keep_nothing(response)                                             # G184 review 1
     if not 1 <= number <= 114:
         raise HTTPException(status_code=400, detail="Surah number must be 1-114.")
     if edition not in _ALLOWED_EDITIONS:
@@ -1125,8 +1128,7 @@ async def get_surah(number: int, edition: str = "quran-uthmani", response: _Kept
 @router.get("/ayah/{surah_number}/{ayah_number}")
 async def get_ayah(surah_number: int, ayah_number: int, edition: str = "quran-uthmani", response: _Kept184 = None):
     """Get a single ayah. Source: alquran.cloud."""
-    if _from_file(edition):
-        _pinned.keep_nothing(response)                                         # G184 review 1
+    _pinned.keep_nothing(response)                                             # G184 review 1
     if not 1 <= surah_number <= 114:
         raise HTTPException(status_code=400, detail="Surah number must be 1-114.")
     # refuter catch: an out-of-bounds ayah used to hit the upstream 404 and come back rebranded
@@ -2137,7 +2139,7 @@ OFFLINE_SAID = ("Keep the text for offline use: the Arabic text you read is kept
 #  nothing is ever sent from the device, and no change is queued.
 #  G184 review 1 - a text no scholar has confirmed is shown to its preview's readers only, and a device's copy is read by
 #  whoever uses the device next: its answers are marked no-store, and the worker keeps none (public/sw.js)
-OFFLINE_NOT_YET = " Until a scholar has confirmed this edition, the Uthmani text is not kept on this device."
+OFFLINE_NOT_YET = " Until a scholar has confirmed the text kept with this platform, no Arabic text is kept on this device."
 DEVICE_STORAGE_PERMIT = "bundle verbatim copies in an application on those conditions"
 SYNC_SAID = ("Background sync: while an offline copy is kept, your own record is read again from this platform when "
              "your browser comes back online, and kept again on this device, encrypted, for your account only. Nothing "

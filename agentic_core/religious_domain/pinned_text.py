@@ -17,9 +17,9 @@ searches that edition shows this one source. This module reads; it never writes,
   text) already opens for: the Owner and the install's own accounts it is delivered to for review, the review accounts, and
   the one person with sign-in off; never a child's account, never the public, never a production deployment with sign-in off
   (holds.is_open, H23's one check: no switch and no hold of its own; a release of H23 to the public does not open the text).
-  Everybody else is told HELD, and no kept copy, other edition or request stands in. verses() is the one door, and it asks
+  Everybody else is told HELD (HELD_OTHER where another Arabic edition is asked for), and no kept copy, other edition or request stands in. verses() is the one door, and it asks
   opens() first.
-- WHAT IS KEPT OF IT: while no scholar has confirmed the file, an answer that carries its words or says that they are held is
+- WHAT IS KEPT OF IT: while no scholar has confirmed the file, an answer that carries Arabic words or says that they are held is
   marked no-store (keep_nothing), so no browser and no offline copy (public/sw.js) keeps it for the next person there.
 - WHO CONFIRMS IT: a scholar, on the scholar review's own record and route. `python -m
   agentic_core.religious_domain.scholar_texts submit` queues statement(), which names the file's digest; the approval opens
@@ -39,6 +39,7 @@ SOURCE = "the Tanzil Project's text, from the file kept with this platform"
 NOT_CONFIRMED = "A scholar has yet to confirm this edition for this platform."
 CONFIRMED = "A scholar confirmed this edition for this platform on {on}{footing}."
 HELD = "The Arabic is here but is not shown until a scholar has confirmed this edition."
+HELD_OTHER = "This edition of the Arabic is not shown until a scholar has confirmed the text kept with this platform."
 REVIEW_KEY = "quran-edition:tanzil-uthmani"               # scholar_review.EDITION_PREFIX: decided only at /decide
 SURFACE = "quran-edition"
 NOT_SERVED = ("the file of the text kept with this platform did not pass its check, so nothing of it is shown and no other "

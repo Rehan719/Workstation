@@ -10,17 +10,16 @@ COMPOSED = "g184 words a model composed about the verse"
 
 def test_g184r1_no_answer_with_the_text_may_be_kept_until_a_scholar_confirms_it(people, place):
     """L1 every answer that public/sw.js would keep, for a reader the text is open to and for one refused, is marked no-store
-    while no scholar has confirmed the file, and the offer says that this text is not kept. L2 the simple edition's kept
-    copy, which is not this text, is not marked. L3 once confirmed the text may be kept, as before."""
+    while no scholar has confirmed the file, and the offer says that no text is kept. L2 once confirmed the text may be
+    kept, as before."""
     from agentic_core.religious_domain import api as rd, pinned_text as pt
     place.keep("suwar_index", _publisher("/surah"))
-    place.keep("ayah_full_112_2_quran-simple", _publisher("/ayah/112:2/quran-simple"))
-    urls = (f"{Q}/surah/112", f"{Q}/ayah/112/2", f"{Q}/ayah/112/2?edition=quran-uthmani", f"{Q}/suwar")
+    place.keep("ayah_full_112_2_quran-simple", _publisher("/ayah/112:2/quran-simple", KEPT))
+    urls = (f"{Q}/surah/112", f"{Q}/ayah/112/2", f"{Q}/ayah/112/2?edition=quran-uthmani", f"{Q}/ayah/112/2?edition=quran-simple",
+            f"{Q}/suwar")
     for who in ("owner", "signed_up", None):
         for url in urls:
             assert people.ask(who, "GET", url).headers.get("cache-control") == NO_STORE, (who, url)
-    simple = people.ask("owner", "GET", f"{Q}/ayah/112/2?edition=quran-simple")
-    assert simple.status_code == 200 and "cache-control" not in simple.headers
     assert rd._offline_said() == rd.OFFLINE_SAID + rd.OFFLINE_NOT_YET
     people.sr.add_scholar("g184-scholar", "Made-up scholar", "made up", "the Owner")
     pt.submit_for_review()
@@ -29,6 +28,29 @@ def test_g184r1_no_answer_with_the_text_may_be_kept_until_a_scholar_confirms_it(
         r = people.ask("signed_up", "GET", url)
         assert r.status_code == 200 and "cache-control" not in r.headers, url
     assert rd._offline_said() == rd.OFFLINE_SAID
+
+
+def test_g184r1_no_other_arabic_edition_answers_for_a_text_that_is_held(people, place):
+    """L1 with whole older copies of the simple editions kept and the setting that would ask for them on, a reader the text is
+    held from gets no verse of them, only a sentence that is true of that edition, and nobody is asked. L2 the preview's
+    readers have them as before, and a translation of the meanings is not held. L3 with no file pinned, as before."""
+    from agentic_core.religious_domain import pinned_text as pt
+    for ed in ("quran-simple", "quran-simple-enhanced"):
+        place.keep(f"surah_112_{ed}", _publisher(f"/surah/112/{ed}", KEPT))
+        place.keep(f"ayah_full_112_2_{ed}", _publisher(f"/ayah/112:2/{ed}", KEPT))
+    urls = [f"{Q}/{what}?edition={ed}" for what in ("surah/112", "ayah/112/2") for ed in ("quran-simple", "quran-simple-enhanced")]
+    for who in ("signed_up", "tester", "revoked", "child", None):
+        for url in urls:
+            r = people.ask(who, "GET", url)
+            assert (r.status_code, r.json()) == (423, {"detail": pt.HELD_OTHER}), (who, url, r.text[:200])
+    assert place.asked == []
+    for url in urls:
+        assert KEPT in people.ask("owner", "GET", url).text, url
+    people.ask(None, "GET", f"{Q}/translation/112/2")
+    assert place.asked and "/en." in place.asked[-1], place.asked
+    place.row()["dataset_pins"] = {}
+    place.write()
+    assert KEPT in people.ask(None, "GET", urls[0]).text
 
 
 def test_g184r1_the_confirmation_ends_with_the_scholars_role_and_does_not_come_back_with_it(people, place):
