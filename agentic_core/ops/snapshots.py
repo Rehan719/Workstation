@@ -41,7 +41,8 @@ finished whole, so nothing is served between them, nor after a replay that stopp
 erasure that stopped) until the Owner repairs it. The erasure journal, the names' history and the MCP grant ledger
 (review 2: an older copy would bring back a revoked grant) are never restored
 (NEVER_RESTORED), nor are the Owner's own records, which a snapshot made before W3528 may still hold
-(agentic_core/owner_stores.py); the stores that hold credentials (CREDENTIAL_STORES: the users store, the second factor's) are never
+(agentic_core/owner_stores.py), nor a store whose later record is somebody's no (agentic_core/older_copies.py: a returned
+approval, a withdrawn consent); every other JSON store is held against the live one first; the stores that hold credentials (CREDENTIAL_STORES: the users store, the second factor's) are never
 copied at all.
 
 NOTHING IN THE SNAPSHOT FOLDER IS SERVED: no route reads a file of it; GET /api/v1/ops/snapshots lists each snapshot's
@@ -60,7 +61,7 @@ import tempfile
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
-from agentic_core import owner_stores
+from agentic_core import older_copies, owner_stores
 from agentic_core.ops import contracts as C
 
 FOLDER = "ops_snapshots"
@@ -568,6 +569,38 @@ def _restorable(rel: str) -> None:
         raise Refused(409, f"refused: {NEVER_RESTORED_MIGRATIONS}; nothing was changed")
     if rel.split("/", 1)[0] in ("org", "notifications"):
         raise Refused(409, f"refused: {NEVER_RESTORED_PEOPLE}; nothing was changed")
+    if older_copies.said(rel):
+        raise Refused(409, f"refused: {older_copies.said(rel)}; nothing was changed")
+
+
+def never_put_back(rel: str) -> bool:
+    """Whether an older copy of this store is never put over the live one (what _restorable refuses)."""
+    try:
+        _restorable(rel)
+    except Refused:
+        return True
+    return False
+
+
+def _nothing_ended(rel: str, copy: pathlib.Path) -> None:
+    """FU-3551 - a store on no list, held against the live one by the rule a bundle's restore has: a copy that holds in force
+    what a person ended, withdrew, refused or decided since is refused. A live store that is not there or cannot be read whole
+    is what a restore is for: then nothing can tell, and the person who approves decides (file_restore says so)."""
+    why = ended_since(copy, _root() / rel)
+    if why:
+        raise Refused(409, f"refused: {why} after this snapshot was taken, and restoring the store would undo that; nothing was "
+                           "changed")
+
+
+def ended_since(copy: pathlib.Path, live: pathlib.Path) -> Optional[str]:
+    if live.suffix != ".json" or not live.is_file() or not copy.is_file():
+        return None
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    from agentic_core.migration.restore import _ended_in
+    try:
+        return _ended_in(read_json_strict(copy, None), read_json_strict(live, None))
+    except StoreUnavailable:
+        return None
 
 
 def _restore_args(m: Dict[str, Any], rel: str) -> Dict[str, Any]:
@@ -578,6 +611,7 @@ def _restore_args(m: Dict[str, Any], rel: str) -> Dict[str, Any]:
     row = next((r for r in m["files"] if r["path"] == rel), None)
     if row is None:
         raise Refused(404, "the snapshot holds no such store; nothing was changed")
+    _nothing_ended(rel, folder() / m["id"] / "files" / rel)
     return {"snapshot": m["id"], "path": rel, "sha256": row["sha256"]}
 
 
@@ -591,7 +625,9 @@ async def file_restore(sid: str, rel: str, principal: Optional[str], hours: int 
     exp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(approvals._clock() + min(24, max(1, hours)) * 3600 - 60))
     payload = approvals.payload_for(ACTION, [_target(rel)], environment=env, expires_at=exp, args=args)
     return await approvals.file_approval(payload, principal,
-                                         rationale="W2114: restore one store from a verified local snapshot")
+                                         rationale="W2114: restore one store from a verified local snapshot. What was "
+                                                   "added, changed or deleted in it since is lost; if the live store cannot "
+                                                   "be read, what a person ended in it since cannot be told")
 
 
 async def restore_store(sid: str, rel: str, approval_id: Optional[str], executor: Any) -> Dict[str, Any]:
@@ -634,6 +670,7 @@ def _do_restore(sid: str, rel: str, sha: str, approval_id: str) -> Dict[str, Any
     if pathlib.Path(_root()).resolve() not in live.resolve().parents:
         raise RuntimeError("the path leaves the data root")
     _restorable(rel)
+    _nothing_ended(rel, src)
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     kept = None
     #  W2114 review 1 - THE ORDER: (1) the journal's "restore begun" line, fsynced, before the live file is touched (it
