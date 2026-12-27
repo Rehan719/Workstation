@@ -16,6 +16,7 @@ import { newerForSameAccount } from './sameSignIn';   // W1700 - a token another
 //  W1750 (FU-2031) - the sign-in this page load acts for, and whether a call is an act it may not send now
 import { installPageSignIn, refusesAct, PAGE_SIGN_IN_CHANGED_ACT } from './pageSignIn';
 
+import { HELP_KEY, noteHelp, noteResponse } from './helpFirst';   // G190 (FU-3610) - help first, from every answer
 import { BUSY_TRIES, busyBody, saysBusy, waitItsTurn } from './busy';   // G155 review 2 - a busy answer is tried again
 
 const KEY = 'workstation_token';
@@ -277,11 +278,18 @@ export function installAuth(): void {
     cfg._g155Busy = tried + 1;
     return axios.request(cfg);
   };
+  //  G190 (FU-3610) - help first: an answer that carries it is drawn by the one component, and the page is handed the rest
+  const helpOf = (r: AxiosResponse | undefined) => {
+    if (!r?.data || typeof r.data !== 'object' || !(HELP_KEY in r.data)) return;
+    noteHelp(r.data, String(r.config?.method ?? 'get').toUpperCase() === 'GET');
+    delete r.data[HELP_KEY];
+  };
   axios.interceptors.response.use(
     async r => {
       const url = String(r?.config?.url ?? '');
       const turn = await patiently(r, r?.config as InternalAxiosRequestConfig & Sent);
       if (turn) return turn;
+      helpOf(r);
       if (r?.status !== 401 || !url.startsWith('/api')) return r;
       const cfg = r.config as InternalAxiosRequestConfig & Sent;
       const second = await again(cfg, url);
@@ -293,6 +301,7 @@ export function installAuth(): void {
       const url = String(err?.config?.url ?? '');
       const turn = await patiently(err?.response, err?.config);
       if (turn) return turn;
+      helpOf(err?.response);
       if (err?.response?.status === 401 && url.startsWith('/api')) {
         const cfg = err.config as InternalAxiosRequestConfig & Sent;
         const second = await again(cfg, url);
@@ -314,7 +323,7 @@ export function installAuth(): void {
     }
     for (let tried = 0; ; tried += 1) {
       const spare = asRequest && tried < BUSY_TRIES ? (input as Request).clone() : input;
-      const res = await rawFetch(input, init);
+      const res = noteResponse(await rawFetch(input, init), init?.method ?? (asRequest ? (input as Request).method : 'GET'), url);
       const busy = tried < BUSY_TRIES ? await busyBody(res) : null;
       if (!busy || !await waitItsTurn(busy, init?.signal ?? (asRequest ? (input as Request).signal : null))) return res;
       if (refusesAct(init?.method ?? (asRequest ? (input as Request).method : 'GET'), url)) return res;

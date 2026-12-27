@@ -787,11 +787,22 @@ def reserved_refusal(template_id: Any, where: str, kind: Dict[str, str], act: st
             f"{reserved_reason()}")
 
 
+def _help_first(*pairs: Any) -> None:
+    """G190 (FU-3610) - a document door: nothing is made of words in which the writer says they are in distress or danger
+    now; the refusal is the help itself (agentic_core/help_first.py)."""
+    from agentic_core import help_first as _hf3610
+    got = _hf3610.withheld(*pairs)
+    if got:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=409, detail=_hf3610.in_words(got))
+
+
 def refuse_reserved(subject: Any, fields: Any, door: str, act: str = "generated", kept: str = "composed") -> None:
     """W1195b - raise 409 when the screen reads an explicit ask to prepare a reserved document in one of a route's
     free fields, given as (where, words) pairs and read in order (the first that asks is the refusal's); return None
     otherwise, which is NOT a clearance. `door` is a key of RESERVED_DOOR_SAID. Raised as an HTTPException, as
     refuse_faith_ruling is, so a route places it before anything is composed, saved or streamed."""
+    _help_first(*fields)
     for where, words in fields:
         m = reserved_match(words) if words is not None else None
         if m:
@@ -866,6 +877,7 @@ def refuse_at_door(subject: Any, door: str, *pairs: Tuple[str, Any], act: str = 
                    kept: str = "composed or stored") -> None:
     """W1744 - a document door: 409 with the door's own sentence (RESERVED_DOOR_SAID[door]) when the screen reads an
     ask in its fields, each on its own and together; None otherwise, which is NOT a clearance."""
+    _help_first(*pairs)
     for where, words in door_fields(*pairs):
         m = _door_match(where, words)
         if m:
@@ -901,6 +913,11 @@ def reserved_help(*pairs: Tuple[str, Any]) -> Optional[Dict[str, Any]]:
     """W1744 - a conversational door: when the screen reads an ask in its fields (each on its own and together), the
     answer to give in the route's own shape (`said` in its reply field, `provenance` beside it); None otherwise,
     which is NOT a clearance. Nothing is composed, sent to a model, written to memory or kept of the turn."""
+    #  G190 (FU-3610) - before that: words of distress or danger are answered with help, at every one of these doors
+    from agentic_core import help_first as _hf3610
+    _help3610 = _hf3610.door_answer(*pairs)
+    if _help3610:
+        return _help3610
     for where, words in door_fields(*pairs):
         m = _door_match(where, words)
         if m:
@@ -921,7 +938,7 @@ def reserved_help_answer(help_: Dict[str, Any], reply: str, **shape: Any) -> Dic
     _level = {k: help_["provenance"][k] for k in ("evidence_level", "evidence_level_number", "evidence_basis")}
     if help_.get("refusal"):                       # G99 (FU-3037) - a forecast figure asked for: refused, by its own rule
         return {**shape, **_level, **help_["refusal"], reply: help_["said"], "served_by": "none", "is_external": False,
-                "composed": False, "routed_by": "forecast_rule", "ai_provenance": help_["provenance"]}
+                "composed": False, "routed_by": help_["provenance"]["routed_by"], "ai_provenance": help_["provenance"]}
     return {**shape, **_level, reply: help_["said"], "served_by": "none", "is_external": False, "composed": False,
             "routed_by": "reserved_screen", "ai_provenance": help_["provenance"],
             "reserved_screen": {"read": help_["kind"], "where": help_["where"], "words": help_["words"]}}

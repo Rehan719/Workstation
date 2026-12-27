@@ -157,7 +157,12 @@ class Dispatcher:
                 return wire.error(f.id, "unknown_tool")
             except BadArguments:
                 return wire.error(f.id, "invalid_params")
-            return wire.result(f.id, self._complete(version, {"content": [{"type": "text", "text": text}],
+            #  G190 (FU-3610) - words of distress or danger in what the tool was given: the platform's help is the first
+            #  thing in the answer, for the person behind the program that called it (agentic_core/help_first.py)
+            from agentic_core import help_first
+            said = help_first.beside_text(args)[0]
+            return wire.result(f.id, self._complete(version, {"content": [
+                *([{"type": "text", "text": said}] if said else []), {"type": "text", "text": text}],
                                                               "isError": False}, cacheable=False))
         if m == "resources/read":
             uri = p.get("uri")

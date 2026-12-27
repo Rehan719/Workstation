@@ -254,6 +254,13 @@ class _ErasureHold2114:
 app.add_middleware(_ErasureHold2114)
 
 
+#  G190 (FU-3610) - HELP FIRST: the words of every request are read for distress or danger before its route runs, and the
+#  platform's reviewed help is put first in the answer (one place: agentic_core/help_first.py). Inside the bounded queue, so
+#  no body is read past its limits; outside every route, so no door can be mounted without it. It keeps nothing.
+from agentic_core.help_first import HelpFirst as _HelpFirst3610  # noqa: E402
+app.add_middleware(_HelpFirst3610)
+
+
 #  G155 (FU-3436) - THE BOUNDED QUEUE: past its limits (one place, with their basis: agentic_core/overload.py) a caller is
 #  told the platform is busy, 503 with Retry-After, and nothing of the request is started. Getting help, signing out, the
 #  stops, the health checks and the pages are always answered. Inside the two observers below, so a refusal has its

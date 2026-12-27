@@ -25,6 +25,7 @@
 // so a feed that drops is said (onError), never resumed. It is fetch, not EventSource, so the sign-in's own fetch
 // wrapper (lib/auth.ts) carries the bearer, which EventSource never could.
 import { axiosDetail, bodyOrNull, errorMessage } from './api';
+import { noteComment } from './helpFirst';   // G190 (FU-3610)
 import { silenceIsRight } from '../components/ReadFailures';
 
 /** W1009 - the sentence for a refused streamed run: the server's status and reason, a field check (which answers a
@@ -172,7 +173,7 @@ async function readEvents(res: Response, dispatch: Dispatch, signal?: AbortSigna
       id = null; data = [];
       return;
     }
-    if (ln.startsWith(':')) return;                    // a comment: the server's keep-alive
+    if (ln.startsWith(':')) { noteComment(ln); return; }   // a comment: the server's keep-alive, or help first (G190)
     const c = ln.indexOf(':');
     const field = c < 0 ? ln : ln.slice(0, c);
     let value = c < 0 ? '' : ln.slice(c + 1);

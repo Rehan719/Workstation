@@ -373,12 +373,21 @@ async def run_job(job: Dict[str, Any], check: Any) -> str:
                 raise PermissionError(TOOLS_REFUSED)
             ADM.run(adm, lambda: L.append(owner, rid, kind, **fields), presented_peer=peer_id)
 
-        def say(text: str) -> None:
-            mid = rid + "-answer"
+        def say(text: str, part: str = "-answer") -> None:
+            mid = rid + part
             write("TEXT_MESSAGE_START", messageId=mid, role="assistant")
             write("TEXT_MESSAGE_CONTENT", messageId=mid, delta=text)
             write("TEXT_MESSAGE_END", messageId=mid)
 
+        #  G190 (FU-3610) - help first, for the person behind the peer (agentic_core/help_first.py): the platform's own
+        #  reviewed words, nothing made from the peer's; where they say it plainly, nothing else is asked or answered
+        from agentic_core import help_first
+        helped, only = help_first.beside_text(str(msg.get("content") or ""))
+        if helped:
+            say(helped, "-help")
+        if only:
+            write("RUN_FINISHED", threadId=h["thread_id"], runId=rid, outcome={"type": "success"})
+            return f"{rid}: answered"
         check(tool_calls=1)
         out = await TK.ask_gateway(adm, str(msg.get("content") or ""), JOB_KIND)
         check(tool_calls=1)
