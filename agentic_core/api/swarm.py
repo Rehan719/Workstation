@@ -399,7 +399,7 @@ def _entity_notes(rows, vsb_id: str) -> tuple:
             continue
         for key, text in (r.get("appraisals") or {}).items():
             if _action_of(text) and not floor_served(served.get(key)):
-                dev[key] = {"action": _action_of(text), "run_id": r.get("run_id")}
+                dev[key] = {"action": _action_of(text), "run_id": r.get("run_id"), "served_by": served.get(key)}
             ident[key] = {"runs": ident.get(key, {}).get("runs", 0) + 1, "last_appraisal": str(text)[:300]}
     return dev, ident
 
