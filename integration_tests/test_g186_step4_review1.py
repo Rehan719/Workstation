@@ -74,9 +74,23 @@ def test_review1_a_document_written_while_they_are_counted_is_not_taken_for_a_na
 
 
 def test_review1_a_document_a_project_still_names_is_not_left_behind(at):
-    at("projects", "p1", {**_project("a", OID + "4"), "owner_id": None, "owner_account_id": None})
+    at("projects", "p1", _project("a", OID + "4"))
+    at("projects", "p2", _project("b", OID + "4"))         # whose it is cannot be told, and its projects are not gone
     at("texts", OID + "4", "a project's")
-    assert MF.left_behind()["documents"] == []
+    assert MF.left_behind()["documents"] == [] and MF.read(OID + "4") is None
+
+
+def test_review1_an_account_made_again_under_a_deleted_ones_name_is_given_none_of_its_documents(at, monkeypatch):
+    from agentic_core.auth import owner_ids as oi
+    monkeypatch.setattr(oi, "_users", lambda: {"name-a": {"user_id": "id-second", "created_at": "2026-06-01T00:00:00Z"}})
+    for pid, oid, day in (("p1", OID + "4", "2026-01-01T00:00:00Z"), ("p2", OID + "5", "2026-07-01T00:00:00Z")):
+        at("projects", pid, {"title": "t", "owner_id": "name-a", "created_at": day, "outputs": [{"output_id": oid}]})
+        at("proposals", pid, {"id": pid, "project_id": pid})
+        at("texts", oid, "words")
+    MF.adopt()
+    assert MF.read(OID + "4")["owner_id"] == "name-a" and _whose(OID + "4") is None and _whose(OID + "5") == "id-second"
+    held = [json.loads((at.root / "proposals" / f"{p}.json").read_text(encoding="utf-8")).get("owner_account_id") for p in ("p1", "p2")]
+    assert held == [None, "id-second"]
 
 
 def test_review1_adoption_gives_no_ones_document_to_another(at):
