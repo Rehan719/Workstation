@@ -726,7 +726,7 @@ def restore_begun_in(root, what: str) -> None:
     """FU-3551 - the same line in a folder a backup was restored into, not served yet: its first start replays the journal in
     full before it serves, so a person erased since the backup is erased again."""
     import pathlib
-    _append({"event": "restore_begun", "what": str(what)[:80]}, [pathlib.Path(root) / JOURNAL_NAME])
+    _append({"event": "restore_begun", "what": str(what)[:80]}, [pathlib.Path(root) / journal_paths()[0].name])
 
 
 def _pending_restores(lines) -> list:

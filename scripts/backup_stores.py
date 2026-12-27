@@ -79,30 +79,10 @@ def _say(text: str) -> None:
 
 def _roots():
     """The data root as the stores resolve it: agentic_core.config.data_path and agentic_core/store_paths.py."""
-    if _LIVE:
-        return _LIVE[0]
     sys.path.insert(0, str(REPO))
     from agentic_core.config import data_path
     from agentic_core.store_paths import DATA_DIR
     return Path(data_path()).resolve(), Path(DATA_DIR).resolve()
-
-
-_LIVE: list = []                                      # the roots, once _apart has turned the platform elsewhere
-
-
-def _apart(made: str) -> None:
-    """Review 1 of G188 - a restore asks the platform's own rules, and loading the platform opens the stores of its data
-    folder and makes the ones it lacks (the log of prompts, a sign-in key). A live folder is damaged when a restore is wanted: a
-    log that is no database stopped it. So this command, once it knows the live folder, loads the platform on an empty folder
-    of its own, and the live one is only read."""
-    import dataclasses
-    import importlib
-    _LIVE.append(_roots())
-    from agentic_core import config, store_paths
-    os.environ.update(DATA_DIR=made, WORKSTATION_DATA_DIR=made, WORKSTATION_UEG_PATH=str(Path(made) / "ueg.json"),
-                      PROJECTS_DIR=str(Path(made) / "projects"), LISTINGS_DIR=str(Path(made) / "listings"))
-    config.settings = dataclasses.replace(config.settings, data_dir=made)
-    importlib.reload(store_paths)                       # its paths are worked out as it loads
 
 
 def _inside(child: Path, parent: Path) -> bool:
@@ -388,6 +368,7 @@ def _set_times(rows, zipped: dict, into: Path, at=None):
 
 
 FROM_BACKUP = ".from-backup-"
+UNFINISHED = "unfinished"                             # in the folder restored into, until what was ended is looked at
 
 
 def _put_aside(manifest: dict):
@@ -417,165 +398,26 @@ def _put_aside(manifest: dict):
     return out
 
 
-#  what only ever closes, a line at a time: the archive's lines and the live folder's are both kept
-ENDS = ("erasure_journal.jsonl", "interop/peer_revocations.jsonl", "mcp/grants.ends.jsonl")
-STOPS = ("lab/STOP", "organism_suspension.json")
-#  a store that never empties by itself: an empty one was damaged
-NEVER_EMPTY = ("users.json", "names_history.json")
-
-
-def _whole(p: Path, rel: str = "") -> bool:
-    """Whether a live store reads whole: one that does not says nothing of what was ended in it."""
-    from agentic_core.config import StoreUnavailable, read_json_strict
-    try:
-        if p.suffix == ".json":
-            return bool(read_json_strict(p, None)) or rel.casefold() not in NEVER_EMPTY
-        if p.suffix == ".jsonl":
-            for ln in p.read_text(encoding="utf-8").splitlines():
-                if ln.strip():
-                    json.loads(ln)
-        return True
-    except (StoreUnavailable, OSError, ValueError):
-        return False
-
-
-def _ids(p: Path) -> set:
-    """The account ids of a users store; empty when it is not there, not whole, or holds none."""
-    from agentic_core.config import StoreUnavailable, read_json_strict
-    try:
-        d = read_json_strict(p, None)
-    except (StoreUnavailable, OSError):
-        return set()
-    return {str(a["user_id"]) for a in d.values() if isinstance(a, dict) and a.get("user_id")} if isinstance(d, dict) else set()
-
-
-def _live_folder(manifest: dict, into: Path):
-    """(the live data folder, whether its accounts prove it): the folder in use (DATA_DIR), or the one the archive was made
-    from, that holds an account of the archive's. A folder holding only other accounts is another installation's (a machine set
-    up again at the same path): it says nothing of these people. Where no account can tell, the path the archive names is
-    taken, and nothing missing from it is read as deleted. (None, False) when there is none."""
+def _older(manifest: dict, written: dict, into: Path) -> dict:
+    """FU-3551 - what a restore does for a person's no since the backup: scripts/backup_older.py, in a process of its own whose
+    data folder is a new empty one, because the modules that know the stores make files where the data is as they load. Raises
+    RuntimeError when it did not finish: the folder is then not to be used."""
+    import subprocess
+    import tempfile
     root, _ = _roots()
-    try:
-        named = Path(str(manifest.get("data_root"))).resolve()
-    except (OSError, ValueError, RuntimeError):
-        named = None
-    was, unknown = _ids(into / "users.json"), None
-    for p in dict.fromkeys(x for x in (root, named) if x is not None):
-        try:
-            if p == into or not p.is_dir() or not any(p.iterdir()):
-                continue
-        except OSError:
-            continue
-        now = _ids(p / "users.json")
-        if was & now:
-            return p, True
-        if p == named and not (was and now):
-            unknown = p
-    return unknown, False
-
-
-def _both(copy: Path, live: Path) -> bool:
-    """The archive's lines the live store lacks, then the live store's, written over the restored copy. True when every live
-    line was read; a damaged one is left out."""
-    def lines(p):
-        out, whole = [], True
-        for ln in p.read_text(encoding="utf-8", errors="replace").splitlines():
-            if ln.strip():
-                try:
-                    json.loads(ln)
-                    out.append(ln)
-                except ValueError:
-                    whole = False
-        return out, whole
-    (was, _), (now, whole) = lines(copy), lines(live)
-    seen = set(now)
-    copy.write_text("".join(ln + "\n" for ln in [x for x in was if x not in seen] + now), encoding="utf-8", newline="\n")
-    return whole
-
-
-def _deleted(rel: str, live: Path) -> bool:
-    """Whether a file missing from the live folder is one a person's act deletes: one file for each thing (a business, a
-    recording, a change), in a folder that is still there. A store that is one file for everybody is never deleted."""
-    parts = rel.split("/")
-    least = {"org": 3, "migrations": 3, "notifications": 2, "qep_circle_recordings": 2, "change_control": 2}.get(parts[0])
-    return least is not None and len(parts) >= least and (live / parts[0]).is_dir()
-
-
-def _older(manifest: dict, written: dict, into: Path):
-    """FU-3551 - what the archive would undo of a person's no since the backup (agentic_core/older_copies.py): a withdrawn
-    consent, a returned approval, an ended account, a revoked key, an erased person. The folder is restored already, each file
-    checked. Where the live data folder is still there (_live_folder), the live copy of such a store is put in its place and
-    the archive's is kept beside it under another name, and so is any other JSON store in which something was ended since.
-    Review 1 of G188: a live store that is missing, damaged or OLDER than the archive's (the folder was itself put back from
-    an older copy) never takes the place of the archive's, which may hold the no; what only ever closes is kept from both.
-    {"live": [...], "aside": [...], "alone": [...], "child": bool, "from": the live folder or None, "stale": bool}."""
-    import shutil
-    from agentic_core import older_copies as OC, owner_stores as OS
-    from agentic_core.ops import snapshots as SN
-    names = OS.names()
-    stamp = FROM_BACKUP + ("".join(c for c in str(manifest.get("made_at") or "") if c.isalnum())[:20] or "unknown-time")
-    root, proven = _live_folder(manifest, into)
-    out = {"live": [], "aside": [], "alone": [], "child": False, "from": root, "stale": False}
-
-    def held(rel):
-        base = rel.rsplit("/", 1)[-1]
-        if OS.is_one(rel, names) or base.endswith((".lock", ".tmp")) or base.startswith(".") or FROM_BACKUP in base:
-            return False
-        return SN.never_put_back(rel) or bool(SN.CREDENTIAL.search(base))
-
-    def aside(rel, p):
-        os.replace(p, p.with_name(p.name + stamp))
-        out["aside"].append(rel + stamp)
-
-    def bring(rel):
-        p = into.joinpath(*rel.split("/"))
-        p.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(root.joinpath(*rel.split("/")), p)
-        out["live"].append(rel)
-    differs = root is None
-    for e in manifest["files"]:
-        p, rel = written[e["path"]], OC.norm(e["path"])
-        live = root.joinpath(*rel.split("/")) if root else None
-        there = live is not None and live.is_file()
-        if there and _sha256(live) == e["sha256"]:
-            continue
-        differs = True
-        if FROM_BACKUP in p.name:
-            continue
-        mine, t = held(rel), e.get("mtime_ns")
-        old = there and isinstance(t, int) and live.stat().st_mtime_ns < t
-        out["stale"] = out["stale"] or (mine and old)
-        if there and rel in ENDS:
-            out["live"].append(rel)
-            if not _both(p, live):
-                out["alone"].append(rel)
-        #  a users store's keys are names, and an account named "closed" is not a closed one
-        elif there and (rel != "users.json" and SN.ended_since(p, live) and not (old and SN.ended_since(live, p))
-                        or mine and not old and _whole(live, rel)):
-            aside(rel, p)
-            bring(rel)
-        elif mine and ((OC.row(rel) or ("", ""))[1] == OC.CLOSED or proven and not there and _deleted(rel, root)):
-            aside(rel, p)
-        elif mine:
-            out["alone"].append(rel)
-    if root:
-        have = {OC.norm(e["path"]) for e in manifest["files"]}
-        for q in sorted(root.rglob("*")):
-            rel = q.relative_to(root).as_posix()
-            #  an older live folder may still hold what was ended before the backup: only what closes is taken from it
-            if rel not in have and LEFT_OUT not in rel.split("/") and "ops_snapshots" not in rel.split("/") \
-                    and not _inside(q, into) and q.is_file() and not q.is_symlink() and held(rel) and _whole(q, rel) \
-                    and (not out["stale"] or rel in ENDS + STOPS):
-                differs = True
-                bring(rel)
-    listed = {OC.norm(e["path"]).casefold() for e in manifest["files"]}
-    if differs and listed & {"users.json", "child_consent.json"}:
-        from agentic_core.auth import child_accounts as CA, erase_person as EP
-        EP.restore_begun_in(into, "a backup")
-        if not root or out["stale"] or CA.CONSENT_NAME in out["alone"]:
-            (into / CA.OLDER_COPY).write_text(CA.OLDER_COPY_SAID, encoding="utf-8")
-            out["child"] = True
-    return out
+    with tempfile.TemporaryDirectory(prefix="ws-backup-older-", ignore_cleanup_errors=True) as t:
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONPATH": str(REPO), "AI_DISABLE_LOCAL": "1"}
+        env.update({k: str(Path(t) / v) for k, v in (("DATA_DIR", "data"), ("WORKSTATION_DATA_DIR", "data"), (
+            "WORKSTATION_UEG_PATH", "data/ueg.json"), ("PROJECTS_DIR", "data/projects"), ("LISTINGS_DIR", "data/listings"))})
+        (Path(t) / "data").mkdir()
+        ask, answer = Path(t) / "ask.json", Path(t) / "answer.json"
+        ask.write_bytes(json.dumps({"root": str(root), "into": str(into), "manifest": manifest,
+                                   "written": {k: str(v) for k, v in written.items()}}).encode("utf-8"))
+        r = subprocess.run([sys.executable, str(REPO / "scripts" / "backup_older.py"), str(ask), str(answer)], cwd=str(REPO),
+                           env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode != 0 or not answer.is_file():
+            raise RuntimeError((r.stderr.strip().splitlines() or ["no reason given"])[-1][:300])
+        return json.loads(answer.read_text(encoding="utf-8"))
 
 
 def _some(names) -> str:
@@ -600,9 +442,8 @@ def _say_older(o: dict, into: Path) -> None:
              "the erasing by itself at the first start. If the data folder used until now is on this machine, set DATA_DIR to it "
              "and restore again into a new folder: its copies are then taken.")
     if o["child"]:
-        from agentic_core.auth.child_accounts import OLDER_COPY
         _say(f"CHILD MODE IS CLOSED: a guardian may have withdrawn consent since the backup. Ask each guardian, record what "
-             f"they say, then take away {into / OLDER_COPY}.")
+             f"they say, then take away {into / o['child']}.")
 
 
 def restore(archive: Path, into: Path) -> int:
@@ -626,11 +467,13 @@ def restore(archive: Path, into: Path) -> int:
                 _say(f"REFUSED: where the Owner's own records are kept could not be told ({type(exc).__name__}: {exc}), so an "
                      f"older copy of one could undo a withdrawal. Nothing was written.")
                 return 2
-            at = {e["path"]: into.joinpath(*(aside[e["path"]][0] if e["path"] in aside else e["path"]).split("/"))
+            #  review 1 of G188: a restore that is stopped, killed or fails leaves nothing where a server would look for it
+            work = into / UNFINISHED
+            at = {e["path"]: work.joinpath(*(aside[e["path"]][0] if e["path"] in aside else e["path"]).split("/"))
                   for e in manifest["files"]}
             for e in manifest["files"]:
                 target = at[e["path"]]
-                if not _inside(target.resolve(), into):
+                if not _inside(target.resolve(), work):
                     _say(f"FAILED: {e['path']} would be written outside {into}, so nothing more was restored.")
                     return 1
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -656,10 +499,15 @@ def restore(archive: Path, into: Path) -> int:
     for r in refused:
         _say(f"NOT SET: the time of {r}: a page that orders by it may list it out of its order. Its bytes are whole.")
     try:
-        older = _older(manifest, at, into)
-    except Exception as exc:                            # noqa: BLE001 - half done, the folder may bring back what was ended
-        _say(f"FAILED: what was ended since the backup could not be kept ended ({type(exc).__name__}: {exc}). Do not use {into}: "
-             f"restore again into a new folder.")
+        older = _older(manifest, at, work)
+        for p in sorted(work.iterdir(), key=lambda p: (p.name.casefold() == "users.json", p.name)):
+            os.replace(p, into / p.name)                # the accounts last: without them nobody signs in
+        work.rmdir()
+    except Exception as exc:                            # noqa: BLE001 - whatever stopped it, the folder is not to be used
+        _say(f"FAILED: what was ended since the backup could not be looked at, or its files not put in place ({exc}). DO NOT USE "
+             f"{into}: a withdrawn consent, an ended account or a revoked key could stand again in it. Nothing in the data folder "
+             "used until now was changed. If the reason above names a file or a full disk, see to that first. Then restore again "
+             f"into a new folder; {into} may be deleted, since the archive holds all of it.")
         return 1
     _say(f"restored {manifest['file_count']} files ({manifest['total_bytes']} bytes) into {into}, each checked against "
          f"the manifest. To use them, stop the backend, set DATA_DIR to {into}, and start it again.")
@@ -706,10 +554,7 @@ def main(argv=None) -> int:
         return find_recordings(a.folder)
     if a.cmd == "restore-bundle":
         return restore_bundle(a.bundle, a.into, a.person, a.entity)
-    import tempfile
-    with tempfile.TemporaryDirectory(prefix="ws-restore-", ignore_cleanup_errors=True) as made:
-        _apart(made)
-        return restore(a.archive, a.into)
+    return restore(a.archive, a.into)
 
 
 def restore_bundle(bundle: Path, into: Path, person: str, entity) -> int:
