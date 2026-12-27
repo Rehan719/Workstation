@@ -59307,11 +59307,11 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P16.15",
+      "slot": "P5.9",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the slot of QEP's own ledger and its published books",
+      "slot_source": "the slot FU-3554 rode, the reversals it was found on; P16.15, QEP's own ledger, is done",
       "tier": 2
     },
     {
@@ -59518,6 +59518,7 @@
       "status": "open",
       "closed_by": null,
       "note": "",
+      "slot_source": "P5.20 is the open item on what a named scholar and a published commentary are for; the rule sends a reader to both",
       "tier": 2
     },
     {

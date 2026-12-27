@@ -86,7 +86,9 @@ describe('W1958 child mode', () => {
     const ways = { my_information: box('Say it was wrong'), hard_to_use: box('Say it is hard'), kept_here: { name: 'Kept here', about: ['Made up.'] } };
     const calls = network(url => (url === '/api/v1/child-mode/home' ? [200, { ...HOME, hello, tools: [], learning: [], ways }] : childNet(url)));
     render(<MemoryRouter><ChildMode /></MemoryRouter>);
-    expect((await screen.findByTestId('child-mode-home')).textContent).toBe(hello);
+    //  the message, G194's one heading with its three buttons, and not a word more
+    expect((await screen.findByTestId('child-mode-home')).textContent).toBe(
+      `${hello}About this place${ways.my_information.name}${ways.hard_to_use.name}${ways.kept_here.name}`);
     expect(screen.getByTestId('child-mode').textContent?.startsWith(IN_DANGER)).toBe(true);
     expect(screen.getByTestId('tell-someone-urgent').textContent).toContain('999');
     expect(calls.every(c => c.url.startsWith('/api/v1/child-mode/'))).toBe(true);
