@@ -1,8 +1,8 @@
-"""FU-3621 - the person's own tick, for a test that drives an outside call through a stand-in."""
+"""FU-3771 - the person's own tick, for a test that drives an outside call through a stand-in."""
 
 
 def ticked(monkeypatch):
-    """THE OWNER'S RULING OF 27 DECEMBER 2026 (FU-3621). Asked "Should text that people type go to an outside AI only when
+    """THE OWNER'S RULING OF 27 DECEMBER 2026 (FU-3771). Asked "Should text that people type go to an outside AI only when
     they tick that request as OK to send?", the Owner said "Yes, tick each request". A test written before it, that drives
     an outside call through a stand-in, takes the person's own tick here: every POST through the test's client carries a
     fresh mark, as a page sends one for a request the person ticked, and a call made with no request round it is made as

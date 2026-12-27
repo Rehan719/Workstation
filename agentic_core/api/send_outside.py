@@ -1,4 +1,4 @@
-"""G181 (FU-3621) - WHAT A PAGE READS FOR THE ONE TICK BOX (the Owner's ruling of 27 December 2026: "Yes, tick each request").
+"""G181 (FU-3771) - WHAT A PAGE READS FOR THE ONE TICK BOX (the Owner's ruling of 27 December 2026: "Yes, tick each request").
 
 Two reads. Neither sets anything, and neither is a mark: the mark is a header on the request it is given for
 (agentic_core/ai/persons_mark.py)."""

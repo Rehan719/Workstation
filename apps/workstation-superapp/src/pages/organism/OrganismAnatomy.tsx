@@ -1,4 +1,4 @@
-import { SendOutside } from '../../components/SendOutside';   // FU-3621 - the person's own tick, for this one request
+import { SendOutside } from '../../components/SendOutside';   // FU-3771 - the person's own tick, for this one request
 import React, { useEffect, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { Dna, Loader2, Settings2, ShieldCheck, Waves, Play, GitMerge, Sparkles, Send } from 'lucide-react';

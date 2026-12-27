@@ -59,7 +59,7 @@ def test_g83_p73_a_balance_in_another_currency_than_the_price_row_is_refused_wit
     #  L2 - through the gateway: the client is never built and nothing is sent
     built, seen = [], []
     _w2002_clients(monkeypatch, seen)
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, "Yes, tick each request", FU-3621): the person's tick is given,
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, "Yes, tick each request", FU-3771): the person's tick is given,
     #  so what refuses this call is the money
     _g181_ticked(monkeypatch)
     for name in ("anthropic", "openai"):

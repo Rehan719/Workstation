@@ -1,4 +1,4 @@
-"""G181 (FU-3621), the second review of the person's tick on each request: what the box and the answers tell the person is so.
+"""G181 (FU-3771), the second review of the person's tick on each request: what the box and the answers tell the person is so.
 The switch is turned on by a stand-in in these tests alone; nothing real is called and no key is set."""
 import asyncio
 import json
@@ -62,7 +62,7 @@ def test_g181mr2_a_section_not_composed_says_what_the_founder_can_do():
 
 def test_g181mr2_the_owners_preflight_is_red_for_the_role_that_answers_people_until_the_rows_are_closed(tmp_path, monkeypatch):
     from scripts import organism_preflight as pf
-    assert pf.CLOSED_FIRST["runtime_small"] == ("FU-3620", "FU-3624")
+    assert pf.CLOSED_FIRST["runtime_small"] == ("FU-3770", "FU-3774")
     real = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
     got = pf.run("runtime_small")
     for i in pf.CLOSED_FIRST["runtime_small"]:
@@ -81,7 +81,7 @@ def test_g181mr2_the_owners_preflight_is_red_for_the_role_that_answers_people_un
         for bad in ([{**r, "status": "open"}], [{**r, "status": "dropped"}], []):
             assert unmet([*done[:n], *bad, *done[n + 1:]]) == [f"rows.{r['id']}"]
     guide = (ROOT / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
-    ask = "First, while `python scripts/organism_preflight.py --role runtime_small` names FU-3620 or FU-3624 as unmet"
+    ask = "First, while `python scripts/organism_preflight.py --role runtime_small` names FU-3770 or FU-3774 as unmet"
     assert guide.count(ask) == 1 and guide.index(ask) < guide.index("ai-allow-external=true\n")
 
 

@@ -1047,7 +1047,7 @@ Compute Engine", "fetches the credentials of the _service account_ associated wi
 cloud-platform is one of the scopes that page gives for Docker [ar-access]: the reader role on the repository and
 that scope are all the pull needs. NOT READ HERE: whether the platform's container reaches the metadata server.
 
-First, while `python scripts/organism_preflight.py --role runtime_small` names FU-3620 or FU-3624 as unmet, the external model is
+First, while `python scripts/organism_preflight.py --role runtime_small` names FU-3770 or FU-3774 as unmet, the external model is
 not turned on.
 
 Then the three metadata keys, PROVIDER being anthropic or openai and SECRET_ID the secret's name, never the key (a
@@ -1153,7 +1153,7 @@ query, its stream and the avatar with a stand-in for the outside client: 8 of 10
 the word lists alone), and 50 of 100 ordinary ones were kept in. What left was short and plain ("positive test", "fired today",
 a late period, a drink-driving arrest). It is a small sample by an AI session, not by people.
 
-**Measured again on the rule with the tick box, on a new sample (FU-3620, 2026-12-27).** Another AI session, which had built and reviewed
+**Measured again on the rule with the tick box, on a new sample (FU-3770, 2026-12-27).** Another AI session, which had built and reviewed
 none of it, wrote 80 private and 80 ordinary made-up texts as people in the UK might type them, and sealed them before it opened the
 rule, its lists or any earlier sample. Each went through the general query's own code with the switch off, no key set and nothing sent, and
 the check that both places ask before an outside client is built was asked about the finished prompt.
@@ -1170,8 +1170,8 @@ kept out of the repository and is spent: a later change to the rule needs a new 
 `3aa39bae39d39858c2eff455add357412867b69620aa6fdd71f6b0e50d6669ec`.
 Both measurements are put to the Owner, who decides; no answer is recorded here.
 
-**What must be closed first (G181 review 2, 2026-12-27).** Two rows of the register: FU-3620 (the figures above, put to the
-Owner; closed 2026-12-27) and FU-3624 (each page that shows an AI answer says why a request stayed on the platform). The
+**What must be closed first (G181 review 2, 2026-12-27).** Two rows of the register: FU-3770 (the figures above, put to the
+Owner; closed 2026-12-27) and FU-3774 (each page that shows an AI answer says why a request stayed on the platform). The
 pre-flight for the role that answers people (`python scripts/organism_preflight.py --role runtime_small`) is red while either is
 open. It is a check for whoever turns the model on: the running platform does not read it, so it stops nothing by itself.
 
@@ -1334,7 +1334,7 @@ order, the role's model named (said as named, never by its name), the effort, th
 with a ceiling, an unexpired balance and the role bound to an entered row, the ledger readable (read only, nothing
 repaired), the permitted-use and provider-feature registers read whole with the role's use permitted and its quoted
 terms read within the sources' review window, for the role that answers people the two rows of the register to close first
-(FU-3620 and FU-3624, G181), and the stop proved on a copy of the suspension record. It then prints
+(FU-3770 and FU-3774, G181), and the stop proved on a copy of the suspension record. It then prints
 the steps only the Console shows, which it cannot check. Any check unmet: it says REFUSED, exits 1 and sets nothing.
 It connects to nothing.
 

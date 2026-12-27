@@ -1,4 +1,4 @@
-import { fromBox } from '../lib/sendOutside';   // FU-3621 - which box's tick this request may carry
+import { fromBox } from '../lib/sendOutside';   // FU-3771 - which box's tick this request may carry
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { describeReadFailure, silenceIsRight } from '../components/ReadFailures';   // W931
 import { useLocation } from 'react-router-dom';

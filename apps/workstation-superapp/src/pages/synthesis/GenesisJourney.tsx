@@ -25,7 +25,7 @@ import { RichText, plainAnswer } from '../../components/RichText';   // W1255 - 
 import { getPrefs } from '../../lib/userPrefs';
 import { JourneySummary } from '../../components/JourneySummary';   // W1825 (M45) - the journey's summary, stage by stage
 import { PendingSections } from '../../components/PendingSections';   // W1767 (M31) - the establishment's pending sections
-import { SendOutside } from '../../components/SendOutside';   // FU-3621 - the person's own tick, for this one request
+import { SendOutside } from '../../components/SendOutside';   // FU-3771 - the person's own tick, for this one request
 import { AdultLearnersConfirm } from '../../components/AdultLearnersConfirm';   // W1261 (the Owner's ruling 4 of 2026-11-27)
 import { GenesisIdeas } from '../../components/GenesisIdeas';   // W2704 - the person's ideas so far, with their plan, documents and website
 import { DecisionCard } from '../../components/DecisionCard';
@@ -235,7 +235,7 @@ const DOMAINS: string[] = [...CANON_DOMAINS];
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-//  FU-3621 - the two requests of this page that take the person's own tick, and the domains the Owner keeps on the
+//  FU-3771 - the two requests of this page that take the person's own tick, and the domains the Owner keeps on the
 //  platform whatever is ticked (ruling 4 of 27 November 2026), where no box is offered
 const JOURNEY_DOOR = ['/api/v1/genesis/journey'];
 const ESTABLISH_DOOR = ['/api/v1/genesis/establish/stream'];

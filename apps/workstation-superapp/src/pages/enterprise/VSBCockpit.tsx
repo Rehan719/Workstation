@@ -1,5 +1,5 @@
-import { fromBox } from '../../lib/sendOutside';   // FU-3621 - which box's tick this request may carry
-import { SendOutside } from '../../components/SendOutside';   // FU-3621 - the person's own tick, for this one request
+import { fromBox } from '../../lib/sendOutside';   // FU-3771 - which box's tick this request may carry
+import { SendOutside } from '../../components/SendOutside';   // FU-3771 - the person's own tick, for this one request
 import React, { useEffect, useRef, useState } from 'react';
 import { errorMessage } from '../../lib/api';   // W1015 - a caught failure, said as what it was
 import { useTab } from '../../lib/useTab';   // W1027 - the tab is in the address

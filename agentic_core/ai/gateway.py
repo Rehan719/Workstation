@@ -645,7 +645,7 @@ class ModelGateway:
     ordinary (ai/placed_text.py: it speaks of a person, or holds a word no list of ours knows) is not sent. The rulings
     above are kept: the order, and that no caller need ask, are as they were; fewer calls may leave.
 
-    OWNER RULING 2026-12-27 (FU-3621): asked "Should text that people type go to an outside AI only when they tick that
+    OWNER RULING 2026-12-27 (FU-3771): asked "Should text that people type go to an outside AI only when they tick that
     request as OK to send?", the Owner said "Yes, tick each request". It changes that part of the ruling of 2026-11-22
     above: a declared call, whether or not anybody typed in it, is sent only when that very request carries the person's own
     tick (ai/persons_mark.py), read last by the same check. Without it the platform answers from inside. All else of the

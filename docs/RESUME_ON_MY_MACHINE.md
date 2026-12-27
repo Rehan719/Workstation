@@ -980,7 +980,7 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   (about 17:00 and 17:20 UTC), W3403 closed FU-2720 and FU-2716 as already satisfied, and W3404 removed chromadb from the
   dependencies (FU-2502, closed), declaring websockets and jsonschema at the versions already locked.
 - **Settled on 2026-12-27:** whether a typed text goes to an outside AI model only when the person marks that one request
-  (FU-3621, closed W3536). Asked "Should text that people type go to an outside AI only when they tick that request as OK
+  (FU-3771, closed W3536). Asked "Should text that people type go to an outside AI only when they tick that request as OK
   to send?", you said: "Yes, tick each request". It is built, the outside model stays off until you turn it on, and
   docs/DEPLOYMENT.md says what the box does.
 

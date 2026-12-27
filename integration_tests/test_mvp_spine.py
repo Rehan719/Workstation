@@ -71400,7 +71400,7 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  CHANGED ON PURPOSE (G181, 2026-12-26)
         "scripts/own_sentences.py": "gathers the platform's own fixed prompt lines from the code; its check names a line no "
                                     "longer there, and the file it writes is held not empty by test_g181_",
-        #  CHANGED ON PURPOSE (G181, FU-3621, the Owner's ruling of 2026-12-27)
+        #  CHANGED ON PURPOSE (G181, FU-3771, the Owner's ruling of 2026-12-27)
         "scripts/outside_doors.py": "lists the doors that can reach a model and whether each takes the person's tick; what "
                                     "it finds is held not empty by test_g181m_every_door_to_a_model_is_decided_",
         #  CHANGED ON PURPOSE (merged round G07, W2011 and W2012, 2026-12-12): the replay's command (the refusal of
@@ -71828,7 +71828,7 @@ def test_w755_fu1124_a_stream_reaches_an_external_only_when_asked(monkeypatch):
     #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
     #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
     _w2002_stand_in(monkeypatch, order="anthropic,openai")
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _tick181 = _g181_ticked(monkeypatch)
     import asyncio
@@ -71938,7 +71938,7 @@ def test_w757_fu1123_the_immune_sensor_hears_a_streamed_model_serve(monkeypatch)
     #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
     #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
     _w2002_stand_in(monkeypatch, order="anthropic,openai")
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _g181_ticked(monkeypatch)
     import asyncio
@@ -76986,7 +76986,7 @@ def test_w869_a_stream_served_externally_counts_against_the_hourly_external_cap(
     #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
     #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
     _w2002_stand_in(monkeypatch, order="anthropic,openai")
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _g181_ticked(monkeypatch)
     import asyncio as _aio869
@@ -77092,7 +77092,7 @@ def test_w870_an_external_answer_is_counted_from_the_usage_its_server_reports(cl
     #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
     #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
     _w2002_stand_in(monkeypatch, order="anthropic,openai")
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _g181_ticked(monkeypatch)
     import asyncio as _aio870
@@ -79027,7 +79027,7 @@ def test_w899_fu610_an_external_call_declares_what_it_carries_and_a_barred_class
     #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
     #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
     _w2002_stand_in(monkeypatch, order="anthropic,openai")
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _g181_ticked(monkeypatch)
     import ast
@@ -111654,7 +111654,7 @@ def test_w1239_with_no_model_connected_the_ceo_says_so_instead_of_showing_the_fl
     #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
     #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
     _w2002_stand_in(monkeypatch, order="anthropic,openai")
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _g181_ticked(monkeypatch)
     import asyncio
@@ -112123,7 +112123,7 @@ def test_w1241_the_ceo_asks_for_an_external_model_and_declares_its_class_and_not
     #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
     #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
     _w2002_stand_in(monkeypatch, order="anthropic,openai")
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _g181_ticked(monkeypatch)
     import json
@@ -112363,7 +112363,7 @@ def test_w1242_with_the_switch_on_and_no_in_house_model_a_declared_call_tries_th
        and a journey every call of which was floor-served says, in plain words, that no model answered, what was
        saved and how a model is added; the routes' decorator and the establish stream's wrapper put the class in
        force where the calls run;
-       CHANGED ON PURPOSE by the Owner's ruling of 27 December 2026 ("Yes, tick each request", FU-3621), which amends
+       CHANGED ON PURPOSE by the Owner's ruling of 27 December 2026 ("Yes, tick each request", FU-3771), which amends
        this one: in 2, 3 and 4 the declared calls that go out carry the person's own tick, and the same calls and the
        same journey without it stay on the platform, say why, and the journey is answered all the same;
     5. the dated OWNER RULING 2026-11-22 notes are where the 2026-11-06 ruling is recorded, the old words kept, and
@@ -112371,7 +112371,7 @@ def test_w1242_with_the_switch_on_and_no_in_house_model_a_declared_call_tries_th
     #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
     #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
     _w2002_stand_in(monkeypatch, order="anthropic,openai")
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _tick181 = _g181_ticked(monkeypatch)
     import asyncio
@@ -112783,7 +112783,7 @@ def test_w1242c_religious_content_stays_in_under_any_domain_and_the_status_says_
     #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
     #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
     _w2002_stand_in(monkeypatch, order="anthropic,openai")
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _g181_ticked(monkeypatch)
     import asyncio
@@ -115784,7 +115784,7 @@ def test_w1261_education_leaves_only_on_the_persons_confirmation_and_religion_an
     #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
     #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
     _w2002_stand_in(monkeypatch, order="anthropic,openai")
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _g181_ticked(monkeypatch)
     import asyncio
@@ -117964,7 +117964,7 @@ def test_w1507_an_in_house_model_that_is_up_serves_first_whatever_the_caller_ask
     #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
     #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
     _w2002_stand_in(monkeypatch, order="anthropic,openai")
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _g181_ticked(monkeypatch)
     import asyncio
@@ -118278,7 +118278,7 @@ def test_w1508_every_journey_declares_by_one_per_domain_rule_and_religion_care_c
     #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
     #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
     _w2002_stand_in(monkeypatch, order="anthropic,openai")
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _g181_ticked(monkeypatch)
     import ast
@@ -121322,7 +121322,7 @@ def test_w1682_the_saved_profile_and_the_fabric_console_and_ceo_calls_are_read_b
     #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
     #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
     _w2002_stand_in(monkeypatch, order="anthropic,openai")
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _g181_ticked(monkeypatch)
     import ast
@@ -127459,7 +127459,7 @@ def test_w1697_the_genesis_journey_and_the_ticked_education_forms_read_the_whole
     #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
     #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
     _w2002_stand_in(monkeypatch, order="anthropic,openai")
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _g181_ticked(monkeypatch)
     import ast
@@ -130303,7 +130303,7 @@ def test_w1702_a_child_or_a_care_matter_named_in_ordinary_uk_english_is_read_by_
     #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
     #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
     _w2002_stand_in(monkeypatch, order="anthropic,openai")
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _g181_ticked(monkeypatch)
     import importlib
@@ -133070,7 +133070,7 @@ def test_w1708_a_care_plan_asked_for_in_a_refine_goes_to_the_care_page_and_a_sav
     #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
     #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
     _w2002_stand_in(monkeypatch, order="anthropic,openai")
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _g181_ticked(monkeypatch)
     import asyncio
@@ -149299,7 +149299,7 @@ def test_w1719_every_route_keyed_on_a_record_id_answers_a_second_person_as_for_n
         "ticket_id": (lambda: j(client.post("/api/v1/support/ask", headers=H["a"], json={
             "query": f"how do I export {can}"})).get("ticket_id"),
             None, lambda i: row(data_path("support_tickets.json"), "id", i)),
-        #  CHANGED ON PURPOSE (FU-3621, 2026-12-27): the tick A gave on one request, and what became of it, read as B
+        #  CHANGED ON PURPOSE (FU-3771, 2026-12-27): the tick A gave on one request, and what became of it, read as B
         "mark": (lambda: client.post("/api/v1/native-ai/complete", json={"prompt": f"w1719 {can}"}, headers={
             **H["a"], "X-Workstation-Send-Outside": "this-request " + "a1b2c3d4" * 8}).status_code == 200
             and "a1b2c3d4" * 8, None, None),     # what A reads of it holds no word: test_g181m_the_page_is_told_
@@ -156247,7 +156247,7 @@ def _m27_switch_on(mp, planted=None):
     #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
     #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
     _w2002_stand_in(mp, order="anthropic,openai")
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _g181_ticked(mp)
     assert _connect is not None
@@ -162844,7 +162844,7 @@ def test_w1784_an_entitys_model_work_is_tallied_by_month_and_past_its_allowance_
     #  CHANGED ON PURPOSE (W2002, merged round N02, P7.2/P7.3, 2026-12-05): an outside call is admitted only with a model named
     #  for the runtime role and in money (W2002/W2003): the stand-in admission names one, with made-up figures
     _w2002_stand_in(monkeypatch, order="anthropic,openai")
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _g181_ticked(monkeypatch)
     import ast
@@ -172807,7 +172807,7 @@ def _dl1825_sha(did):
 #  No model id is typed here: a stand-in model's name is built from parts, and is no provider's id.
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 def _g181_ticked(monkeypatch):
-    """The Owner's ruling of 27 December 2026 ("Yes, tick each request", FU-3621): integration_tests/g181_tick.py says it."""
+    """The Owner's ruling of 27 December 2026 ("Yes, tick each request", FU-3771): integration_tests/g181_tick.py says it."""
     from integration_tests.g181_tick import ticked
     return ticked(monkeypatch)
 
@@ -173218,7 +173218,7 @@ def test_w2002_no_tracked_file_names_a_model_and_an_unnamed_role_makes_no_outsid
     #  L2 - the switch on, a key held, no model named: nothing reaches a client
     seen = []
     _w2002_clients(monkeypatch, seen)
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _g181_ticked(monkeypatch)
     monkeypatch.setenv("AI_ALLOW_" + "EXTERNAL", "true")     # the switch, in this test's process only
@@ -173439,7 +173439,7 @@ def test_w2003_an_outside_call_is_reserved_in_money_before_it_is_sent_and_the_lo
     assert sl.prices()["ok"] is True and sl.price_row("p1/runtime_small.anthropic")["ok"] is False
     seen = []
     _w2002_clients(monkeypatch, seen)
-    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3621: "Yes, tick each request"): words a person
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, FU-3771: "Yes, tick each request"): words a person
     #  typed leave only with their tick on that request, so this test gives it; all else it holds is unchanged
     _g181_ticked(monkeypatch)
     monkeypatch.setenv("AI_ALLOW_" + "EXTERNAL", "true")     # the switch, in this test's process only

@@ -67,7 +67,7 @@ describe('VSBCockpit\'s Converse box keeps what was being written across a sign-
     expect((await input()).value).toBe(MSG);
     fireEvent.click(screen.getByRole('button', { name: /^Send$/ }));
     expect(await screen.findByText('structured floor — not model analysis')).toBeTruthy();
-    //  CHANGED ON PURPOSE (FU-3621, 27 December 2026): and which box's tick it may carry (lib/auth.ts takes this off again)
+    //  CHANGED ON PURPOSE (FU-3771, 27 December 2026): and which box's tick it may carry (lib/auth.ts takes this off again)
     expect(post).toHaveBeenCalledWith('/api/v1/avatar/chat', { ...captured.ask, message: MSG }, { headers: { 'X-Workstation-Send-From': 'cockpit-converse' } });
     expect(sessionStorage.getItem(KEPT)).toBeNull();
     expect(screen.queryByTestId('cockpit-draft-restored')).toBeNull();

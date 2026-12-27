@@ -57,7 +57,7 @@ describe('VSBCockpit\'s chat tab, rendered against its routes\' own answers', ()
     mount();
     await say(captured.ask.message);
     expect(await screen.findByText('structured floor — not model analysis')).toBeTruthy();
-    //  CHANGED ON PURPOSE (FU-3621, 27 December 2026): and which box's tick it may carry (lib/auth.ts takes this off again)
+    //  CHANGED ON PURPOSE (FU-3771, 27 December 2026): and which box's tick it may carry (lib/auth.ts takes this off again)
     expect(post).toHaveBeenCalledWith('/api/v1/avatar/chat', captured.ask, { headers: { 'X-Workstation-Send-From': 'cockpit-converse' } });
     expect(screen.queryByTestId('cockpit-chat-error')).toBeNull();
   });

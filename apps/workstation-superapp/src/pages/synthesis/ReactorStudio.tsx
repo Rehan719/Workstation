@@ -1,4 +1,4 @@
-import { SendOutside } from '../../components/SendOutside';   // FU-3621 - the person's own tick, for this one request
+import { SendOutside } from '../../components/SendOutside';   // FU-3771 - the person's own tick, for this one request
 import React, { useState } from 'react';
 import { axiosDetail, bodyOrNull, complianceChip, errorMessage, provenanceMapBadge, qmsChip } from '../../lib/api';
 import { Card, Button } from '@workstation/ui';

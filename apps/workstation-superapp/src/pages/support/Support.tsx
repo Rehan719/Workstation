@@ -1,4 +1,4 @@
-import { SendOutside } from '../../components/SendOutside';   // FU-3621 - the person's own tick, for this one request
+import { SendOutside } from '../../components/SendOutside';   // FU-3771 - the person's own tick, for this one request
 import React, { useEffect, useState } from 'react';
 import { RecoveryActions } from './RecoveryActions';
 import axios from 'axios';
@@ -43,7 +43,8 @@ interface Provenance {
 }
 
 interface AskResponse {
-  ticket_id: string;
+  //  null, with `ledger`, where the answer is where help is (G190, W1744): no ticket was opened and nothing was recorded
+  ticket_id: string | null;
   answer: string | null;
   answered: boolean;
   provenance: Provenance;
@@ -51,7 +52,7 @@ interface AskResponse {
   resolved_basis: string;
   next_step: string;
   escalated: boolean;
-  ledger: { recorded: boolean; ledger_entry: string | null; basis: string };
+  ledger: { recorded: boolean; ledger_entry: string | null; basis: string } | null;
   state?: string;
   state_words?: string | null;
   staffing?: string;
@@ -268,7 +269,7 @@ export const Support: React.FC = () => {
   //  whether it resolved anything and nothing on the page said it was not recorded
   const [confirmErr, setConfirmErr] = useState('');
   const confirm = (resolved: boolean) => {
-    if (!ans) return;
+    if (!ans?.ticket_id) return;
     setConfirmErr('');
     axios.post('/api/v1/support/confirm',
       { ticket_id: ans.ticket_id, resolved, by: '' }, { validateStatus: () => true })
@@ -314,7 +315,17 @@ export const Support: React.FC = () => {
         <p data-testid="support-staffing" className="text-warn text-sm font-bold">{staffing}</p>
       </section>
 
-      {ans && (
+      {/* WHERE HELP IS, and no ticket: there is no ledger line, no measured time and nothing to say was resolved. The card
+          below read the ledger's sentence off an answer that has none, and the whole page fell to its error screen for
+          the person who had just been shown the help (found on the served build, 27 December 2026). */}
+      {ans && !ans.ticket_id && (
+        <section data-testid="support-help-answer" className="space-y-4 border border-subtle rounded-2xl p-6 bg-surface/40">
+          {ans.answer && <div className="text-ink-secondary leading-relaxed space-y-1"><RichText text={ans.answer} /></div>}
+          <p className="text-ink-muted text-sm font-bold">No ticket was opened and nothing was sent to support.</p>
+        </section>
+      )}
+
+      {ans?.ticket_id && (
         <section className="space-y-4 border border-subtle rounded-2xl p-6 bg-surface/40">
           {/* A failed call is a failure on screen. Rendering `answer ?? ''` would make it an empty answer. */}
           {ans.answered && ans.answer ? (
@@ -337,7 +348,7 @@ export const Support: React.FC = () => {
                   itself is a second place the truth can drift, and the drift always favours the happy one.
                   It also matters here because the attestation is an UNSIGNED digest when no key is
                   configured, and only the backend knows which of those two it just produced. */}
-              <span className="text-ink-muted text-xs font-bold">{ans.ledger.basis}</span>
+              <span className="text-ink-muted text-xs font-bold">{ans.ledger?.basis}</span>
             </div>
           )}
 

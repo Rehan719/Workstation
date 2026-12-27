@@ -1,4 +1,4 @@
-// FU-3621 - THE ONE TICK BOX AND THE REQUEST THAT CARRIES IT. The Owner's ruling of 27 December 2026: asked "Should text
+// FU-3771 - THE ONE TICK BOX AND THE REQUEST THAT CARRIES IT. The Owner's ruling of 27 December 2026: asked "Should text
 // that people type go to an outside AI only when they tick that request as OK to send?", they said "Yes, tick each request".
 // The real wrappers of lib/auth.ts are installed over a made-up network, so what is read here is what would be sent.
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';

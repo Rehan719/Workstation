@@ -300,7 +300,7 @@ PROCESS_MEMORY = {
     "agentic_core/ai/gateway.py:_LIVE_TOKENS": _pm(False, "W2909 - the opaque tokens of the orchestrator runs the "
                                                           "gateway admitted, each held only while its run is; no "
                                                           "person's words"),
-    #  FU-3621 (the Owner's ruling of 27 December 2026) - the ticks this process has read, so that each counts once
+    #  FU-3771 (the Owner's ruling of 27 December 2026) - the ticks this process has read, so that each counts once
     "agentic_core/ai/persons_mark.py:_SEEN": _pm(True, "per account: the digest of each tick a person gave on one "
                                                        "request -> their username, the outside provider it was sent to "
                                                        "or why it stayed; no word of the request; the latest 20,000; "

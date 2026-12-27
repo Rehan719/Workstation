@@ -1,4 +1,4 @@
-import { SendOutside } from '../SendOutside';   // FU-3621 - the person's own tick, for this one request
+import { SendOutside } from '../SendOutside';   // FU-3771 - the person's own tick, for this one request
 import React, { useState, useEffect, useRef } from 'react';
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W931
 import { qmsChip, provenanceMapBadge, complianceChip, errorMessage, layerTitle, axiosDetail, immuneReading, bodyOrNull, bodyDetail } from '../../lib/api';

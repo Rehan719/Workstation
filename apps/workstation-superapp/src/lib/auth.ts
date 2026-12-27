@@ -18,7 +18,7 @@ import { installPageSignIn, refusesAct, PAGE_SIGN_IN_CHANGED_ACT } from './pageS
 import { thisTabChangedSignIn } from './pageSignIn';   // G185 (review 2)
 
 import { HELP_KEY, noteHeader, noteHelp, noteResponse } from './helpFirst';   // G190 (FU-3610) - help first, from every answer
-import { FROM_HEADER, SEND_HEADER, takeTick } from './sendOutside';   // FU-3621 - the person's own tick
+import { FROM_HEADER, SEND_HEADER, takeTick } from './sendOutside';   // FU-3771 - the person's own tick
 import { BUSY_TRIES, busyBody, saysBusy, waitItsTurn } from './busy';   // G155 review 2 - a busy answer is tried again
 
 const KEY = 'workstation_token';
@@ -268,7 +268,7 @@ export function installAuth(): void {
       cfg.headers = cfg.headers ?? {};
       (cfg.headers as Record<string, string>)['Authorization'] = `Bearer ${t}`;
     }
-    //  FU-3621 - the person's own tick, when the form that sends this has one (lib/sendOutside.ts). Asked once for each
+    //  FU-3771 - the person's own tick, when the form that sends this has one (lib/sendOutside.ts). Asked once for each
     //  call: one sent again keeps the mark it has, and never takes another
     const c = cfg as typeof cfg & Sent;
     if (!c._g181Asked && (cfg.url ?? '').startsWith('/api')) {
@@ -368,7 +368,7 @@ export function installAuth(): void {
       init = init ?? {};
       init.headers = { ...(init.headers as Record<string, string> ?? {}), Authorization: `Bearer ${t}` };
     }
-    //  FU-3621 - the person's own tick, taken once here; the sends below that try again carry the same mark
+    //  FU-3771 - the person's own tick, taken once here; the sends below that try again carry the same mark
     if (url.startsWith('/api')) {
       const { [FROM_HEADER]: from, ...rest } = (init?.headers ?? {}) as Record<string, string>;
       const mark = takeTick(method, url, from);

@@ -1,4 +1,4 @@
-import { SendOutside } from '../SendOutside';   // FU-3621 - the person's own tick, for this one request
+import { SendOutside } from '../SendOutside';   // FU-3771 - the person's own tick, for this one request
 import React, { useRef } from 'react';
 import { useT } from '../../lib/i18n';
 import { ArrowUp, ImagePlus, Trash2, Volume2, VolumeX } from 'lucide-react';

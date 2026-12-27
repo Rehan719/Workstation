@@ -676,7 +676,7 @@ def preflight(provider: str, data_class: Optional[str] = None, *, sends: Any = N
     if _unfit:
         return {"provider": provider, "declared": cls, "send": False, "barred_class": None,
                 "why": f"not sent: what it sends {_unfit}, and {NOT_PLACED_CLAUSE}"}
-    #  OWNER RULING 2026-12-27 (FU-3621) - THE PERSON'S OWN TICK, READ LAST: everything above holds whether or not it is
+    #  OWNER RULING 2026-12-27 (FU-3771) - THE PERSON'S OWN TICK, READ LAST: everything above holds whether or not it is
     #  there. Every class needs it, a class a request names itself included, and (the coordinator's decision of that day)
     #  so does a prompt nobody typed anything in. ai/persons_mark.py says what gives a tick and how long it lasts
     if sends is not None or provider in OUTSIDE_MODELS:

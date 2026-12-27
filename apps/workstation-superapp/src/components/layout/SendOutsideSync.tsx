@@ -1,4 +1,4 @@
-// FU-3621 - reads, for the one tick box (components/SendOutside.tsx), whether an outside AI is turned on and a tick could
+// FU-3771 - reads, for the one tick box (components/SendOutside.tsx), whether an outside AI is turned on and a tick could
 // send anything now (GET /api/v1/send-outside). Asked for a signed-in person only, or with sign-in off: at boot, at each
 // change of who is signed in, and again after a minute when the person comes back to the page or opens another.
 import { useEffect, useRef } from 'react';

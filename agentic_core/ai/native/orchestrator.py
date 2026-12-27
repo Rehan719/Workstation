@@ -325,7 +325,7 @@ def _external_before_floor(order: List[str]) -> List[str]:
     runtime not answering with a model) or every listed one's breaker is open - the externals move to just before the
     floor. With one reachable the order stands: the in-house model is tried first and the floor answers when it
     fails. The class check (W899) and the hourly cap (W335) still run on every external attempt, in _run_model.
-    OWNER RULING 2026-12-27 (FU-3621) - and so does the person's own tick for this request: without it the attempt is
+    OWNER RULING 2026-12-27 (FU-3771) - and so does the person's own tick for this request: without it the attempt is
     passed over with why, and the floor answers (ai/persons_mark.py)."""
     ext = [n for n in order if n in ("anthropic", "openai")]
     if not ext or "native" not in order:

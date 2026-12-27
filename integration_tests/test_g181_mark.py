@@ -1,4 +1,4 @@
-"""G181 (FU-3621) - words a person typed go to an outside model only when that very request carries the person's own tick.
+"""G181 (FU-3771) - words a person typed go to an outside model only when that very request carries the person's own tick.
 
 The Owner's ruling of 27 December 2026. Asked "Should text that people type go to an outside AI only when they tick that
 request as OK to send?", they said "Yes, tick each request". The switch is read through a stand-in and never set; the
@@ -417,7 +417,7 @@ def test_g181m_the_ruling_is_recorded_in_its_own_words_where_the_earlier_ones_ar
     p43 = plan[plan.index("P4.3 ✅"):plan.index("P4.4 ✅")]
     assert "OWNER RULING 2026-12-27" in p43 and all(s in p43 for s in said)
     rows = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
-    assert rows["FU-3621"]["status"] == "done" and "Yes, tick each request" in rows["FU-3621"]["close_note"]
+    assert rows["FU-3771"]["status"] == "done" and "Yes, tick each request" in rows["FU-3771"]["close_note"]
     switch = "AI_ALLOW_" + "EXTERNAL"
     mine = pathlib.Path(__file__).read_text(encoding="utf-8")
     assert switch not in mine and "set" + 'env("AI_ALLOW' not in mine

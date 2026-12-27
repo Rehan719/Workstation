@@ -1,4 +1,4 @@
-// G181 (FU-3621) - THE PERSON'S OWN TICK, FOR ONE REQUEST. The Owner's ruling of 27 December 2026: asked "Should text that
+// G181 (FU-3771) - THE PERSON'S OWN TICK, FOR ONE REQUEST. The Owner's ruling of 27 December 2026: asked "Should text that
 // people type go to an outside AI only when they tick that request as OK to send?", they said "Yes, tick each request".
 //
 // The rule is the server's (agentic_core/ai/persons_mark.py): this file only carries a tick the person has just given to

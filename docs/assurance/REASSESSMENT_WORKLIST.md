@@ -11,7 +11,7 @@ AI rows first by the item they hold, then the Owner's, a professional's and hard
 | # | Row | Item | Who acts | Size | What |
 |---:|---|---|---|---|---|
 | 1 | FU-3094 | P18.19 | AI | none | P18.19: The records pass for Phase 18's IVVA items - not yet delivered |
-| 2 | FU-3623 | P18.19 | AI | 0.25 days | The licence pack for the solicitor does not list the WordNet words the platform now ships |
+| 2 | FU-3773 | P18.19 | AI | 0.25 days | The licence pack for the solicitor does not list the WordNet words the platform now ships |
 | 3 | FU-3247 | P13.18 | AI | 1 day | P13.18's dossiers fill from the audit's record: deficiencies, retest and the Owner briefing of each dossier, the decision it waits for and its deadline |
 | 4 | FU-3466 | P5.22 | AI | 0.5 days | Before the first calibration: the launcher's key signed by the Owner, a person's sign-in for the auditors' session, and both seen on the dry pass 0 |
 | 5 | FU-3102 | OWNER | the Owner | none | A local Python scan of 24 Dec 2026 names 158 advisories in 19 pinned packages, 18 of them in the release image |
@@ -25,7 +25,7 @@ A clause is held when a guard the suite holds drives it and a blind is on record
 
 ### P18.19 The records pass for phase 18's ivva items
 
-Open rows: FU-3094, FU-3623.
+Open rows: FU-3094, FU-3773.
 - (1) a mark without a guard and a blind is refused: held: `test_g131_fu3257_` (G131's blinds note).
 - (2) the gate guard is green with P18.1-P18.21 closed: guarded, no blind on record: `test_g106_the_audit_gate_refuses_while_any_p18_item_is_open_`.
 - not built: clause 2 can be met only once every other Phase 18 item is marked.

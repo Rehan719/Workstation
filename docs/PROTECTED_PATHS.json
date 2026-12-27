@@ -99,7 +99,7 @@
   },
   {
    "glob": "agentic_core/ai/persons_mark.py",
-   "why": "G181 (FU-3621): the person's own tick, without which nothing they typed leaves (the Owner's ruling of 2026-12-27)"
+   "why": "G181 (FU-3771): the person's own tick, without which nothing they typed leaves (the Owner's ruling of 2026-12-27)"
   },
   {
    "glob": "agentic_core/ai/outside_doors.json",

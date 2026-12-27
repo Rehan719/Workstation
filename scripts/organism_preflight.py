@@ -53,9 +53,9 @@ SETTINGS = (SWITCH, KEY_VAR, "WS_PROVIDER_ORDER")
 _KEY_SHAPE = re.compile("^" + re.escape("sk-" + "ant-") + r"[A-Za-z0-9_\-]{32,256}$")
 #  each role's use class in docs/PERMITTED_USE.json: the first live run is replay cases only (P7.15 clause 3)
 USE_FOR_ROLE = {"development_principal": "replay_calibration", "runtime_small": "runtime_answer_for_a_person"}
-#  G181 (FU-3621) - the register's rows to close before the role that answers people is used: the screen's figures put to the
+#  G181 (FU-3771) - the register's rows to close before the role that answers people is used: the screen's figures put to the
 #  Owner, and each page that shows an AI answer saying why a request stayed. The development role sends no person's words
-CLOSED_FIRST = {"runtime_small": ("FU-3620", "FU-3624"), "development_principal": ()}
+CLOSED_FIRST = {"runtime_small": ("FU-3770", "FU-3774"), "development_principal": ()}
 TERMS_MAX_AGE_DAYS_FROM = "docs/SOURCES.json review_days"
 #  what only the provider's Console shows: printed, never checked (no API reads them, S/api_claims_verified.md 4a)
 CONSOLE_ONLY = (

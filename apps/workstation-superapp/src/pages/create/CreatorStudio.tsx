@@ -1,4 +1,4 @@
-import { SendOutside } from '../../components/SendOutside';   // FU-3621 - the person's own tick, for this one request
+import { SendOutside } from '../../components/SendOutside';   // FU-3771 - the person's own tick, for this one request
 import React, { useState, useCallback, useRef } from 'react';
 import { errorMessage } from '../../lib/api';   // W1015 - a caught failure, said as what it was
 import { REALMS as CANON_REALMS } from '../../lib/taxonomy';

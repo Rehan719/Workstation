@@ -1,4 +1,4 @@
-import { SendOutside } from '../../components/SendOutside';   // FU-3621 - the person's own tick, for this one request
+import { SendOutside } from '../../components/SendOutside';   // FU-3771 - the person's own tick, for this one request
 import { provenanceMapBadge, apiJson, errorMessage } from '../../lib/api';
 import { refusalOf } from '../../lib/agui';   // W1025 - a refused instruction by its reason
 import { LocalVoiceButton } from '../../components/LocalVoiceButton';   // FU-2918 (G71) - the Chief's instruction by the local voice

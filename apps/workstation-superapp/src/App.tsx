@@ -134,7 +134,7 @@ import { OutsideSignInCallback } from './pages/OutsideSignInCallback';   // G58 
 import { TrustedPayment } from './pages/payments/TrustedPayment';   // merged round G36 (W3329) - the trusted payment surface (never A2UI)
 import { installAuth, sendSignedOutToLogin } from './lib/auth';
 import { WorkspaceSync } from './components/layout/WorkspaceSync';   // W1687 - the server workspace, once per sign-in
-import { SendOutsideSync } from './components/layout/SendOutsideSync';   // FU-3621 - what the one tick box reads
+import { SendOutsideSync } from './components/layout/SendOutsideSync';   // FU-3771 - what the one tick box reads
 import { PageSignInShell } from './components/PageSignInShell';   // W1750 - a page left open across another tab's sign-in
 import { HelpFirst } from './components/HelpFirst';   // G190 (FU-3610) - the platform's reviewed help, before any answer
 import { ChildModeGate } from './components/ChildModeGate';   // W1958 - a child's account sees child mode, not the app

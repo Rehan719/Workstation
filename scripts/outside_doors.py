@@ -1,4 +1,4 @@
-"""FU-3621 - EVERY DOOR THAT CAN REACH AN AI MODEL, FOUND FROM THE CODE (the Owner's ruling of 27 December 2026: "Yes, tick
+"""FU-3771 - EVERY DOOR THAT CAN REACH AN AI MODEL, FOUND FROM THE CODE (the Owner's ruling of 27 December 2026: "Yes, tick
 each request").
 
     python scripts/outside_doors.py list      each route whose code can reach a model call, and how it gets there

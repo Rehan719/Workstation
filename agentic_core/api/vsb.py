@@ -2886,7 +2886,7 @@ def composer1767(vsb: dict) -> dict:
     elif outside:
         who, said = OUTSIDE_MODEL, (f"A pending section would be composed by {OUTSIDE_MODEL}: this entity's material "
                                     f"may leave the platform by the one rule (declared {cls['data_class']}), for a "
-                                    "press you tick as OK to send.")     # OWNER RULING 2026-12-27 (FU-3621)
+                                    "press you tick as OK to send.")     # OWNER RULING 2026-12-27 (FU-3771)
     else:
         who = None
         why = ("no model is running on this server" + (

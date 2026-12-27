@@ -1358,7 +1358,7 @@ async def on_beat(phase: str, switch_on: Callable[[str], bool], workers: Dict[st
                 if j is None:
                     break
                 out["claimed"].append({"id": j["id"], "kind": j["kind"]})
-                with persons_mark.not_carried(persons_mark.NO_REQUEST):     # FU-3621 - a job carries nobody's tick
+                with persons_mark.not_carried(persons_mark.NO_REQUEST):     # FU-3771 - a job carries nobody's tick
                     t = asyncio.ensure_future(run(j))
                 workers[j["id"]] = t
                 t.add_done_callback(lambda _t, _id=j["id"]: workers.pop(_id, None))

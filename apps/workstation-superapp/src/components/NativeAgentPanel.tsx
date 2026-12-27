@@ -19,8 +19,8 @@
  *   • Failures surface as failures via ApiError — never as an assistant message.
  */
 
-import { fromBox } from '../lib/sendOutside';   // FU-3621 - which box's tick this request may carry
-import { SendOutside } from './SendOutside';   // FU-3621 - the person's own tick, for this one request
+import { fromBox } from '../lib/sendOutside';   // FU-3771 - which box's tick this request may carry
+import { SendOutside } from './SendOutside';   // FU-3771 - the person's own tick, for this one request
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Send, Loader2, Trash2, AlertTriangle } from 'lucide-react';
 import { apiJson, errorMessage } from '../lib/api';
@@ -112,7 +112,7 @@ export const NativeAgentPanel: React.FC = () => {
         '/api/v1/native-ai/complete',
         {
           method: 'POST',
-          //  FU-3621 - the earlier turns are named: a tick is for this message, and they are not sent outside with it
+          //  FU-3771 - the earlier turns are named: a tick is for this message, and they are not sent outside with it
           body: { prompt: buildPrompt(history, text), earlier: earlierTurns(history), agent: AGENT, model: tier, timeout: 120 },
           headers: fromBox('agents-panel'),
         },

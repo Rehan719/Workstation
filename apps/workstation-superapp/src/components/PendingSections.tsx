@@ -10,7 +10,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { HoldMark } from './HoldMark';   // G81 - this section names its hold
 import { bodyOrNull } from '../lib/api';
-import { SendOutside } from './SendOutside';   // FU-3621 - the one tick, for each press
+import { SendOutside } from './SendOutside';   // FU-3771 - the one tick, for each press
 
 type Row = { section: string; state: string; said: string; offers: string[]; waits_on: string | null };
 type Offer = { vsb_id: string; composer: { serves: boolean; who: string | null; said: string }; basis: string; sections: Row[] };

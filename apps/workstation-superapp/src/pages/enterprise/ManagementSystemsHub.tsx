@@ -1,4 +1,4 @@
-import { SendOutside } from '../../components/SendOutside';   // FU-3621 - the person's own tick, for this one request
+import { SendOutside } from '../../components/SendOutside';   // FU-3771 - the person's own tick, for this one request
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 //  W1028 - a failed generation is said through errorMessage: axiosDetail's fallback said a refusal that gave no

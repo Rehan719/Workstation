@@ -1,4 +1,4 @@
-"""G181 (FU-3621) - THE PERSON'S OWN MARK ON ONE REQUEST. Words a person typed go to an outside model only when the very
+"""G181 (FU-3771) - THE PERSON'S OWN MARK ON ONE REQUEST. Words a person typed go to an outside model only when the very
 request that carries them carries the person's own tick, given for it.
 
 THE OWNER'S RULING OF 27 DECEMBER 2026. Asked "Should text that people type go to an outside AI only when they tick that

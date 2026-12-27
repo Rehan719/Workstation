@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { dropBox, holdBox, outcomeOf, providerName, toWhom, useSendState, type Box } from '../lib/sendOutside';
 
-// G181 (FU-3621) - THE ONE TICK BOX. The Owner's ruling of 27 December 2026: asked "Should text that people type go to an
+// G181 (FU-3771) - THE ONE TICK BOX. The Owner's ruling of 27 December 2026: asked "Should text that people type go to an
 // outside AI only when they tick that request as OK to send?", they said "Yes, tick each request".
 //
 // It stands beside the button that sends the request. It is not there at all unless an outside AI is turned on and a tick

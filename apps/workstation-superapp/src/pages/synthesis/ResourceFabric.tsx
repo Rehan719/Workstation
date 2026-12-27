@@ -1,5 +1,5 @@
-import { fromBox } from '../../lib/sendOutside';   // FU-3621 - which box's tick this request may carry
-import { SendOutside } from '../../components/SendOutside';   // FU-3621 - the person's own tick, for this one request
+import { fromBox } from '../../lib/sendOutside';   // FU-3771 - which box's tick this request may carry
+import { SendOutside } from '../../components/SendOutside';   // FU-3771 - the person's own tick, for this one request
 import React, { useState, useEffect } from 'react';
 import { provenanceBadge, qmsChip, provenanceMapBadge, provenanceMapFromTrace, complianceChip, immuneReading, apiJson, bodyDetail } from '../../lib/api';
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W929
