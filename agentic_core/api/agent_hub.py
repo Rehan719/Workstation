@@ -1102,6 +1102,8 @@ def erase_hook(name, acct) -> int:
                 for k in _oi.KEYS:
                     rec.pop(k, None)
                 rec["registered_by"] = ERASED
+                if rec.get("capability_tags"):
+                    rec["capability_tags"] = []          # FU-9911 - words the person typed of their agent
                 if not _retired(rec):
                     rec["retired_at"], rec["retired_by"] = _iso_now(), ERASED
                 changed = True

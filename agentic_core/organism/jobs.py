@@ -1303,7 +1303,9 @@ async def run(job: Dict[str, Any], holder: Optional[Dict[str, Any]] = None) -> D
         #  spend ledger, so it is held within that delegation's budget (none: refused), under the Owner's own ceilings
         from agentic_core.ai import spend_ledger as _sl3065
         from agentic_core.auth import entity_service as _es111
-        with _sl3065.commissioned(job.get("commission_id")), \
+        from agentic_core.ai import words_owner as _wo186      # G186 (FU-3517) - a queued job is the platform's work
+        with _wo186.platform_work(f"a queued job ({job['kind']})"), \
+                _sl3065.commissioned(job.get("commission_id")), \
                 (_es111.running_as(as_identity) if as_identity else contextlib.nullcontext()):
             result = await asyncio.wait_for(runner(job, check), timeout=job["limits"].get("seconds") or 0)
         check()                                       # the tokens and the stop once more, after it returned

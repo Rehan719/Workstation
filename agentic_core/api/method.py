@@ -344,6 +344,12 @@ def _register_statuses() -> Optional[Dict[str, str]]:
         return None
 
 
+def _filed_by(user: Any) -> Dict[str, str]:
+    """FU-9911 - whose words a kept amendment or breach is, for their erasure and their file; {} with sign-in off."""
+    from agentic_core.auth.core import auth_enabled
+    return {"filed_by": user["username"]} if auth_enabled() and isinstance(user, dict) and user.get("username") else {}
+
+
 def closed_row_faults(lessons: List[Any]) -> List[str]:
     """Every proposed lesson that names no closed register row, each named with the row it names."""
     faults: List[str] = []
@@ -451,6 +457,7 @@ async def file_amendment(req: AmendmentRequest, user: dict | None = Depends(get_
             _a827[str(cca.get("cca_id"))] = {
                 "kind": "record_of_a_ruling" if ruled else "proposal", "lesson_ids": [l.id for l in req.lessons],
                 "ruled_by": ruled or None, "title": req.title.strip()[:200],
+                **_filed_by(user),
                 "filed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
             atomic_write_json(_amendments_path(), _a827)
     except Exception as e:                           # noqa: BLE001 - said in the answer, never silent
@@ -1251,7 +1258,7 @@ def breach_counts() -> Dict[str, int]:
 
 
 async def record_breach(lesson_id: str, round_id: str, what_happened: str,
-                        row_id: Optional[str] = None, submit: bool = True) -> Dict[str, Any]:
+                        row_id: Optional[str] = None, submit: bool = True, user: Any = None) -> Dict[str, Any]:
     """Record that a written rule was broken again, and escalate on the COUNT.
 
     M-LEARN-02: a rule broken after being written needs a TOOL, not a reminder. So the count is what acts,
@@ -1276,7 +1283,7 @@ async def record_breach(lesson_id: str, round_id: str, what_happened: str,
     # has already cost this repository three separate incidents
     with store_lock(str(path)):
         led = _load_breaches()
-        led.setdefault(lesson_id, []).append(entry)
+        led.setdefault(lesson_id, []).append({**entry, **_filed_by(user)})
         count = len(led[lesson_id])
         atomic_write_json(path, led)
 
@@ -1329,7 +1336,7 @@ async def record_breach(lesson_id: str, round_id: str, what_happened: str,
 async def record_a_breach(req: BreachRequest, user: dict | None = Depends(get_current_user)):
     """Record that a written rule was broken again. The third breach of an unenforced rule raises a change."""
     return await record_breach(req.lesson_id, req.round_id, req.what_happened,
-                               req.row_id, req.submit_to_change_control)
+                               req.row_id, req.submit_to_change_control, user)
 
 
 def _method_currency(method: Dict[str, Any]) -> Dict[str, Any]:

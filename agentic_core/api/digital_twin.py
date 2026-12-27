@@ -106,6 +106,9 @@ def _require_twin_access(model_id, user) -> dict:
     from agentic_core.auth import owner_ids as _oi2707      # W2707 - a twin's owner is its account id
     if not isinstance(m, dict) or not _oi2707.may_reach(user, m, "owner_id", _twin_path(model_id)):
         raise _not_found(model_id)
+    from agentic_core.ai import words_owner as _wo186          # G186 review 1 - whose words the twin holds
+    _wo186.reads_anothers(user, lambda: _oi2707.is_mine(user, m, "owner_id", _twin_path(model_id)), f"the twin {model_id}",
+                          m.get("system_name"), m.get("system_description"))
     return m
 
 
@@ -121,8 +124,12 @@ def _save_twin(model: dict) -> None:
     #  W1517 (FU-1914) - WRITTEN WHOLE BY REPLACE: a temporary file in the same folder, flushed and fsynced, then
     #  os.replace (atomic_write_json). write_text emptied the file before writing it, so a kill or a crash mid-write
     #  left the twin truncated; a write that fails now leaves the old twin whole.
-    from agentic_core.config import atomic_write_json
-    atomic_write_json(_twin_path(model["model_id"]), model)
+    from agentic_core import made_files
+    from agentic_core.auth import owner_ids
+    from agentic_core.config import atomic_write_json, store_lock
+    with store_lock(_TWIN_STORE):
+        made_files.refuse_ended()                     # FU-9911 - under the lock their erasure takes: nothing comes back after it
+        atomic_write_json(_twin_path(model["model_id"]), owner_ids.as_it_stands(_twin_path(model["model_id"]), model))
 
 
 def _own_twins(user, mine_only: bool = False) -> list:

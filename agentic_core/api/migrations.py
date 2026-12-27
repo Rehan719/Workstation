@@ -895,7 +895,7 @@ async def bundle_terms(user: dict | None = Depends(get_current_user)) -> dict:
         raise HTTPException(status_code=403, detail=why)
     _centre_hold(user)
     return {"api": M.API, "statement": B.STATEMENT,
-            "omissions": [B.CREDENTIAL_FIELD_SAID, B.OTHER_BUSINESS_SAID, B.OTHER_PERSON_SAID,
+            "omissions": [B.CREDENTIAL_FIELD_SAID, B.OTHER_BUSINESS_SAID, B.OTHERS_IN_YOURS_SAID,
                           B.ERASED_SAID.replace("{date}", "its date")],
             "exit": "kept: every record of the entity stays (decision 19); nothing is deleted",
             "restore": RESTORE_SAID, "sentence": SENTENCE}

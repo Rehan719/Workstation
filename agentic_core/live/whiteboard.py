@@ -18,6 +18,7 @@ PROCESS MEMORY: _BOARDS (agentic_core/retention.py PROCESS_MEMORY names it).
 """
 from __future__ import annotations
 
+import json
 import math
 import re
 import threading
@@ -153,6 +154,21 @@ def materials(key: Tuple[str, str], account: str) -> List[Dict[str, Any]]:
     _me(key, account)
     with _LOCK:
         return [dict(m) for m in (_BOARDS.get(key) or {}).get("materials", [])]
+
+
+def drawn_by(account: str) -> List[Dict[str, Any]]:
+    """What this person drew, wrote or shared on every board of this process they are at now: what _forget would take
+    (G186 review 2)."""
+    with _LOCK:
+        keys = list(_BOARDS)
+    out = []
+    for key in keys:
+        pid = rooms.peer_of(key, account)
+        with _LOCK:
+            b = _BOARDS.get(key) or {}
+            out += [{k: v for k, v in x.items() if k not in ("by", "seq")} for part in [*b.get("pages", ()), b.get("materials", ())]
+                    for x in part if pid and x.get("by") == pid]
+    return json.loads(json.dumps(out))
 
 
 def _forget(key: Tuple[str, str], peer_id: str) -> None:

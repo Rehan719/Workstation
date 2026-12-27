@@ -1339,7 +1339,8 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
     #  It sits HERE, after `_floor` is defined, and not beside the Develop call above: the first draft put
     #  it there and the stage raised UnboundLocalError on `_floor` at request time, which the guard caught.
     _develop_artefact, _develop_verified = _develop.record(
-        journey_id, develop, floor_served=bool(_blocked) or _floor("genesis_develop"))
+        journey_id, develop, floor_served=bool(_blocked) or _floor("genesis_develop"),
+        owner_id=entity_owner_stamp(user if isinstance(user, dict) else None, "")["owner_id"])      # G186 step 4
 
     stage_verifications = {
         "concept": _verify_stage(concept, list(_facts1830.CONCEPT_SECTIONS), floor_served=_floor("genesis_concept")),   # W1830
@@ -1913,6 +1914,9 @@ def _record_journey(journey_id: str, stage_5: Any, stage_verifications: Any, pro
     the signed-in person with sign-in on, the configured single-user owner with it off."""
     try:
         from agentic_core.config import atomic_write_json
+        from agentic_core import made_files
+        if made_files.asker_ended():               # G186 step 4 - erased while the journey ran: it is not written back
+            return
         s5 = stage_5 if isinstance(stage_5, dict) else {}
         atomic_write_json(_journey_store() / f"{journey_id}.json", {
             "journey_id": journey_id,

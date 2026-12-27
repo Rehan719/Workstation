@@ -582,6 +582,10 @@ STORES = (
     ("agreement_parties.json", "list", "agreement_parties.json", "owner"),
     ("assets.json", "list", "assets.json", "owner"),
     ("care/holds.json", "list", "care/holds.json", "owner"),
+    #  G186 step 4 (FU-9909) - after the projects and the journeys, whose owner an earlier version's take (made_files.adopt)
+    ("made_files", "dir", "made_files", "owner_id"),
+    ("proposals", "dir", ("agentic_core.projects.api", "_PROPOSALS_DIR"), "owner_id"),
+    ("journey_artefacts", "dir", "journey_artefacts", "owner_id"),
 )
 
 
@@ -826,6 +830,24 @@ def keys_of(obj: Any) -> dict:
     return {k: getattr(obj, k, None) for k in KEYS} if is_bound(obj) else {}
 
 
+class Gone(RuntimeError):
+    """The record was erased or deleted after it was read, so what was read of it is not written back."""
+
+
+def as_it_stands(path: Any, record: dict, field: str = "owner_id", kept: bool = False) -> dict:
+    """RECORD with the owner its file gives now (FU-9911): a run that read it before a give-back does not write the old account
+    back. Called with the lock given_back_stores takes on the store's folder; a file that cannot be read is not written over.
+    KEPT: the record was read from its file. One that has none since, or whose maker an erasure has taken out since, is refused
+    (Gone), whoever is writing it: a buyer or an administrator does not bring an erased person's record back."""
+    p = pathlib.Path(path)
+    now = json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+    if kept and (now is None or isinstance(now, dict) and now.get(field) == "an erased account" != record.get(field)):
+        raise Gone("the record was erased or deleted after it was read, so nothing was written back")
+    if isinstance(now, dict) and ENTITY_ACCOUNT in now:
+        record.update({k: now.get(k) for k in (field, *KEYS)})
+    return record
+
+
 def _store_path(where: Any) -> Optional[pathlib.Path]:
     try:
         if isinstance(where, tuple):
@@ -863,6 +885,12 @@ def _migrate_stores(confirm: bool = False) -> dict:
     from agentic_core.config import atomic_write_json, store_lock
     out = {}
     for key, kind, where, field in STORES:
+        if key == "made_files" and confirm:
+            from agentic_core import made_files
+            try:
+                made_files.adopt()
+            except (made_files.Unread, OSError) as exc:        # said; the next start, erasure or bundle tries again
+                __import__("logging").getLogger(__name__).warning("the documents of an earlier version: %s", type(exc).__name__)
         said = {"examined": 0, "bound_to_an_account": 0, "administrators_only": 0, "written": 0, "not_read": 0,
                 "changed_while_read": 0}
         out[key] = said
@@ -938,18 +966,23 @@ def given_back_stores(old_id: Any, new_id: Any) -> int:
     moved = 0
     for key, kind, where, field in STORES:
         p0 = _store_path(where)
+        if key == "made_files":                       # G186 step 4 - after any adoption that read the project before it moved
+            from agentic_core import made_files
+            with made_files.lock():
+                pass
         if p0 is None or not p0.exists():
             continue
         if kind == "dir":
-            for p in sorted(p0.glob("*.json")):
-                try:
-                    rec = json.loads(p.read_text(encoding="utf-8"))
-                except (OSError, ValueError):
-                    continue
-                if isinstance(rec, dict) and rec.get(ENTITY_ACCOUNT) == old_id:
-                    rec[ENTITY_ACCOUNT], rec[ENTITY_BASIS], rec[ENTITY_BOUND_AT] = new_id, GIVEN_BACK, _stamp()
-                    atomic_write_json(p, rec)
-                    moved += 1
+            with store_lock(p0):                     # FU-9911 - no writer's old copy lands between the read and the write
+                for p in sorted(p0.glob("*.json")):
+                    try:
+                        rec = json.loads(p.read_text(encoding="utf-8"))
+                    except (OSError, ValueError):
+                        continue
+                    if isinstance(rec, dict) and rec.get(ENTITY_ACCOUNT) == old_id:
+                        rec[ENTITY_ACCOUNT], rec[ENTITY_BASIS], rec[ENTITY_BOUND_AT] = new_id, GIVEN_BACK, _stamp()
+                        atomic_write_json(p, rec)
+                        moved += 1
             continue
         with store_lock(p0):
             try:
@@ -1125,6 +1158,9 @@ CUSTOMER_STORES = {
     "agreement_parties.json": "concerns_entity",
     "assets.json": "concerns_entity",
     "care/holds.json": "vsb_id",
+    "made_files": "vsb_id",
+    "proposals": "vsb_id",
+    "journey_artefacts": "established_vsb",
 }
 _VSB = re.compile(r"^vsb-[0-9a-f]{10}\Z")
 READ_METHODS = ("GET", "HEAD", "OPTIONS")

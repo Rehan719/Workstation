@@ -456,7 +456,7 @@ class AdaptationRequest(BaseModel):
 
 
 @router.get("/adaptation/registry")
-async def adaptation_registry():
+async def adaptation_registry(user: dict | None = Depends(get_current_user)):
     #  W1712 (FU-1905) - a read writes nothing: the seeded and migrated registry is answered from memory (the store is
     #  written whole by atomic_write_json, so it is read without the lock, which would leave its lock file); the
     #  registry's own write (POST /adaptation/execute) saves the migrated form
@@ -464,8 +464,18 @@ async def adaptation_registry():
     registry = _load(_REGISTRY, None)
     if not isinstance(registry, list):
         registry = copy.deepcopy(_DEFAULT_ADAPTATIONS)
-    registry = _migrate_registry(registry)
+    registry = _registry_for(_migrate_registry(registry), user if isinstance(user, dict) else None)
     return {"adaptations": registry, "count": len(registry)}
+
+
+def _registry_for(registry: list, user: dict | None) -> list:
+    """G186 (FU-3517), review 1 - the platform's own seeded patterns for everyone; what a person typed as a pattern for that
+    person and an administrator (it was listed to every person). One kept before, with no name on it, is an administrator's:
+    whose it is is not guessed. With sign-in off, as before. The account's id is never answered."""
+    from agentic_core.auth import owner_ids as _oi186
+    seeded = {a["id"] for a in _DEFAULT_ADAPTATIONS}
+    return [{k: v for k, v in a.items() if k not in _oi186.KEYS and k != "owner_id"} for a in registry
+            if isinstance(a, dict) and (a.get("id") in seeded or _oi186.may_reach(user, a))]
 
 
 def _parse_fidelity(blueprint: str):
@@ -510,6 +520,7 @@ async def adaptation_execute(req: AdaptationRequest,
         f"Domain: {req.target_domain}\n\n"
         "## Adapted Mechanism\n## Key Adjustments\n## Expected Fidelity (0-1)"
     )
+    _owner_id = user.get("username") if isinstance(user, dict) else None
     # W439 audit catch: gateway.query dropped served_by (a floor scaffold was indistinguishable
     # from a model blueprint), the entry claimed status "active" and the response "executed" when
     # nothing was adapted, activated, or installed anywhere.
@@ -547,7 +558,8 @@ async def adaptation_execute(req: AdaptationRequest,
         "fidelity": _parse_fidelity(blueprint),
         "ts": time.time(),
         }
-        registry.append(entry)
+        from agentic_core.auth import owner_ids as _oi186       # G186 review 1 - whose pattern it is (_registry_for)
+        registry.append({**entry, **({"owner_id": _owner_id, **_oi186.binding(_owner_id, user)} if _owner_id else {})})
         _save(_REGISTRY, registry)
     return {"adaptation": entry, "blueprint": blueprint, "status": _bp_status,
             "status_note": (("the native floor served this: a structured frame was recorded, NOT a blueprint — "

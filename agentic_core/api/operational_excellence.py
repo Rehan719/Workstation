@@ -352,6 +352,7 @@ def record_outcome(kind: str, resource: str, *, served_by: str = "native",
         #  W847 (FU-1121) - whether this run's seconds reached the work budget, or the run around it spent them
         "budget": _spend,
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        **_typed_by(resource),
     }
     #  W757 (FU-1104) - the writer reads STRICTLY and under the store's lock (W728's rule): an unreadable store is
     #  not empty, so it is kept byte for byte and this outcome is not written, rather than replaced by one row
@@ -372,7 +373,8 @@ def record_outcome(kind: str, resource: str, *, served_by: str = "native",
     #  observer. `model_attempt` is deliberately NOT observed — see membrane.NOT_OBSERVED_KINDS.
     try:
         from agentic_core.horizon import membrane as _membrane
-        _membrane.observe_outcome(kind, resource, served_by=served_by, success=_produced)
+        #  FU-9911 - the seam's record names nobody, so a label a person typed is said there as every reader is shown it
+        _membrane.observe_outcome(kind, _shown_as(resource), served_by=served_by, success=_produced)
     except Exception:                            # noqa: BLE001 — guards the import; the seam counts its own
         pass
     return outcome
@@ -631,7 +633,45 @@ def _not_anothers(rows: List[Dict[str, Any]], user: dict | None) -> List[Dict[st
     outcomes from this; the rankings and the summary counted every entity's rows for whoever asked."""
     from agentic_core.api.vsb import names_anothers_entity
     theirs = {v for v in {r.get("vsb_id") for r in rows} if v and names_anothers_entity(v, user)}
-    return [r for r in rows if r.get("vsb_id") not in theirs] if theirs else rows
+    rows = [r for r in rows if r.get("vsb_id") not in theirs] if theirs else rows
+    rows = [{k: v for k, v in r.items() if k != "named_by"} if "named_by" in r else r for r in rows]
+    from agentic_core.ai.words_owner import platform_records_open
+    if platform_records_open(user):                      # an administrator, by the one rule; and with sign-in off
+        return rows
+    said = {x: _shown_as(x) for x in {str(r.get("resource") or "") for r in rows}}
+    return [r if said[str(r.get("resource") or "")] == str(r.get("resource") or "") else
+            {**r, "resource": said[str(r.get("resource") or "")]} for r in rows]
+
+
+def _typed_by(resource: Any) -> Dict[str, str]:
+    """FU-9911 - WHOSE WORDS A TYPED LABEL IS: the signed-in person whose request this is, kept on the row and answered to nobody,
+    so their erasure takes the words out (agentic_core/person_rows.py); {} for a name of the platform's own, for its own
+    work and with sign-in off."""
+    from agentic_core.api import _ai_provenance as _ap
+    from agentic_core.auth.core import auth_enabled
+    try:
+        who = _ap.request_user() if auth_enabled() and _shown_as(str(resource)) != str(resource) else ""
+    except Exception:                                    # noqa: BLE001 - recording never breaks a run
+        return {}
+    return {"named_by": str(who)} if who else {}
+
+
+def _shown_as(resource: str) -> str:
+    """G186 (FU-3517), review 1 - a resource as every signed-in person is shown it. Some resources are recorded under words
+    a person typed (a Centre of Excellence they asked for, a type of document, the name of a composition or a swarm, an
+    avatar's context), and the rankings and the outcomes listed them to everyone. A name of the platform's own is shown;
+    a typed one is said to be one, its words left to an administrator."""
+    from agentic_core.api.deliverables import _TYPES
+    from agentic_core.api.swarm import _AGENTS
+    from agentic_core.avatars.api import DOMAIN_PROMPTS
+    roles = {k.lower() for k in _AGENTS}
+    for start, known in (("agent:cascade_coe_", roles), ("agent:swarm_", roles),
+                         ("deliverable:", set(_TYPES)), ("agent:deliverable:", set(_TYPES)),
+                         ("stream:deliverable:", set(_TYPES)), ("composition:", set()), ("swarm:", set()),
+                         ("agent:avatar:", set(DOMAIN_PROMPTS)), ("stream:avatar:", set(DOMAIN_PROMPTS))):
+        if resource.startswith(start) and resource[len(start):] not in known and resource[len(start):].lower() not in known:
+            return start + "(named by a person)"
+    return resource
 
 
 @router.get("/outcomes")
@@ -641,10 +681,7 @@ async def outcomes(resource: Optional[str] = None, vsb_id: Optional[str] = None,
     rows = _load()
     #  W1075 - an outcome recorded against another person's entity is not listed: every entity's were listed to
     #  whoever asked, and to whoever named the entity's id. Each entity named is read once.
-    from agentic_core.api.vsb import names_anothers_entity
-    _theirs = {v for v in {r.get("vsb_id") for r in rows} if v and names_anothers_entity(v, user)}
-    if _theirs:
-        rows = [r for r in rows if r.get("vsb_id") not in _theirs]
+    rows = _not_anothers(rows, user)
     if kind:
         rows = [r for r in rows if r.get("kind") == kind]
     else:

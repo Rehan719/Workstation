@@ -97,8 +97,10 @@ class VectorMemory:
         meta.setdefault("owner_id", owner_id or (self.PLATFORM_NS if platform else self.UNATTRIBUTED_NS))
         # G58 (FU-2425) - an entry carries its writer's account id (owner_ids.binding over the owner's name) and the
         # time it was made, so the kept-questions pages count and forget only the caller's own by the account-id rule
-        if owner_id and not platform:
+        #  G186 (FU-3517) - and an entry with no owner carries the time too, so the retention rule can age it out
+        if not platform:
             meta.setdefault("made_at", __import__("time").strftime("%Y-%m-%dT%H:%M:%SZ", __import__("time").gmtime()))
+        if owner_id and not platform:
             try:
                 from agentic_core.auth import owner_ids as _oi2425
                 for _k, _v in _oi2425.binding(owner_id).items():
@@ -149,6 +151,8 @@ class VectorMemory:
             _md = m.get("metadata") or {}
             if _md.get("owner_id", self.PLATFORM_NS) not in allowed:
                 continue
+            if _md.get("owner_read_from_request"):       # G186 (FU-3517) - its caller named no owner: never recalled,
+                continue                                 # as before; it is the person's to be given and erased
             # a completion written with no account id: recorded, never recalled (legacy rows carry
             # `agent` from the gateway and the platform namespace — that pair is the marker)
             if (_md.get("owner_id") == self.PLATFORM_NS and _md.get("agent")

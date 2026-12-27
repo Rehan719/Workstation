@@ -590,9 +590,9 @@ REVIEWER_REFUSED = (
     ("change the platform's settings or switches", (
         ("POST", "/api/v1/organism/config/update"),
         ("POST", "/api/v1/organism/config/reset"),
-        #  review 1 - implementing an approved change applies the configuration it carries: a key no live consumer
-        #  reads is any account's to implement, and a LOW change is approved at its filing once the health gate can
-        #  decide, so this was the same act as config/update by another door
+        #  review 1 - implementing an approved change applies the configuration it carries, and a LOW change is approved at
+        #  its filing once the health gate can decide, so this was the same act as config/update by another door. Both ask
+        #  for an administrator for every setting since G186; a reviewer is refused here first, whatever the change carries
         ("POST", "/api/v1/cca/{cca_id}/implement"),
         #  review 1 - "Owner-invoked" by its own words: it changes which models the platform routes everyone's calls to
         ("POST", "/api/v1/operations/model-health/rebaseline"),
@@ -1358,7 +1358,7 @@ def _note_loop_acting(user) -> None:
 async def require_admin(user: dict | None = Depends(get_current_user)) -> dict:
     if not auth_enabled():
         return {"username": "admin", "role": "admin"}
-    if not user or user.get("role") != "admin":
+    if not isinstance(user, dict) or user.get("role") != "admin":
         raise HTTPException(status_code=403, detail="Admin access required.")
     return user
 

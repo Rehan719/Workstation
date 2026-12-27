@@ -120,8 +120,22 @@ def is_floor_served(served_by: Any) -> bool:
 _REQUEST_USER: "contextvars.ContextVar[str]" = contextvars.ContextVar("ws_request_user", default="")
 
 
+_REQUEST_ACCOUNT: "contextvars.ContextVar[str]" = contextvars.ContextVar("ws_request_account", default="")
+
+
 def set_request_user(username: str) -> None:
     _REQUEST_USER.set(str(username or "").strip())
+    _REQUEST_ACCOUNT.set("")
+
+
+def set_request_account(account_id: Any) -> None:
+    """G186 (FU-3517) - the id of the account just set, so work that outlives the account is never kept under a later
+    account of the same name (agentic_core/ai/words_owner.py)."""
+    _REQUEST_ACCOUNT.set(str(account_id or ""))
+
+
+def request_account_id() -> str:
+    return _REQUEST_ACCOUNT.get()
 
 
 def request_user() -> str:

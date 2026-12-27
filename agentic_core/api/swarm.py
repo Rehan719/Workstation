@@ -51,8 +51,10 @@ def _load_runs() -> list[dict]:
 def _save_run(run: dict) -> None:
     """W1094 (FU-1273) - one delegation appended atomically, under the store's lock. A store that cannot be read
     whole is refused (StoreUnavailable), so what it held is never written over (W472)."""
+    from agentic_core import made_files
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
     with store_lock(_RUNS_STORE):
+        made_files.refuse_ended()                     # FU-9911 - under the lock their erasure takes: nothing comes back after it
         runs = read_json_strict(_RUNS_STORE, [], expect=list)
         runs.append(run)
         atomic_write_json(_RUNS_STORE, runs[-50:])
@@ -359,6 +361,18 @@ def _run_is_theirs(scope, user, made_without=False) -> bool:
     return user_can_access(user, owner) and _oi2644.listed(user, s)
 
 
+def _row_is_theirs(row: dict, scope, user) -> bool:
+    """G186 (FU-3517), review 1 - _run_is_theirs, and of a run for the platform: its mission is the words of the person who
+    asked, and an administrator's run answers from the Board's and the plan's, yet it was listed to every signed-in person.
+    A run kept since says whose it is and is read by that person and an administrator; one that says nobody (kept before,
+    with sign-in off, or by the platform's own work) is an administrator's: no asker is guessed. With sign-in off, as
+    before."""
+    if _auth1752() and ((scope is not None and str(scope) in ("", "workstation")) or (scope is None and row.get("owner_id"))):
+        from agentic_core.auth import owner_ids as _oi186
+        return _oi186.may_reach(user, row)
+    return _run_is_theirs(scope, user)
+
+
 def _run_scopes() -> tuple:
     """Each persisted cascade run's scope by its id, read tolerantly, why the history was not read whole (None when it
     was; a run it does not hold is not found), and the ids of the runs made without the platform's own records."""
@@ -481,14 +495,19 @@ async def curate_proposed_item(run_id: str, req: CurateProposalRequest,
             f"Authored by the curator; cascade {run_id} did not propose it"),
         author=req.curator, category="Product", price_wst=max(0.0, float(req.price_wst)),
         creator_id=req.curator, vsb_id=req.vsb_id), user)   # W1093 (FU-1271): W311's check reads the curator
-    prop.setdefault("curated" if _is_proposed else "owner_authored", []).append({
-        "item": req.item, "listing_id": listing.get("id"),
-        "by": request_owner_id(user, req.curator),   # W1093 (FU-1271) - with sign-in on, the person signed in
-        "compliance_overall": screen["overall"],
-        "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
-    if _is_proposed:                       # a row whose cascade proposed nothing is never called curated
-        prop["status"] = "curated"
-    _awj(store, rows)
+    from agentic_core.config import store_lock as _lock186
+    with _lock186(store):                  # FU-9911 - as the store stands now: a row erased since the read stays erased
+        rows = _rjs(store, list, expect=list)
+        prop = next((p for p in rows if p.get("run_id") == run_id), None)
+        if prop is not None:
+            prop.setdefault("curated" if _is_proposed else "owner_authored", []).append({
+                "item": req.item, "listing_id": listing.get("id"),
+                "by": request_owner_id(user, req.curator),   # W1093 (FU-1271) - with sign-in on, the person signed in
+                "compliance_overall": screen["overall"],
+                "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+            if _is_proposed:               # a row whose cascade proposed nothing is never called curated
+                prop["status"] = "curated"
+            _awj(store, rows)
     try:
         from agentic_core.gaas.v5 import UEGLogger
         UEGLogger().log({"type": "catalogue.curated", "run_id": run_id, "item": req.item[:80],
@@ -549,9 +568,8 @@ async def proposed_catalogue(limit: int = 10, user: dict | None = Depends(get_cu
     #  W1093 (FU-1271) - a cascade run for an entity proposed for that entity: listed only for a person whose it is
     if user is not None and not isinstance(user, dict):
         user = None
-    _scopes, _runs_why, _without = _run_scopes()
-    rows = [r for r in rows if isinstance(r, dict)
-            and _run_is_theirs(_scopes.get(r.get("run_id")), user, r.get("run_id") in _without)]
+    _scopes, _runs_why = _run_scopes()
+    rows = [r for r in rows if isinstance(r, dict) and _row_is_theirs(r, _scopes.get(r.get("run_id")), user)]
     if _runs_why and _scoped(user):
         _why = _why or (f"the cascade run history could not be read whole ({_runs_why}), so a proposal whose run "
                         f"it does not hold is listed only for an administrator")
@@ -563,9 +581,8 @@ async def proposed_catalogue(limit: int = 10, user: dict | None = Depends(get_cu
             "listing_is_incomplete": bool(_why),
             "listing_basis": ("the proposals this store could not be read whole are MISSING from this "
                               "list, so the cascade proposed at least these and possibly more"
-                              if _why else ("every proposal the cascade has persisted that you may read: made "
-                                            "without the Owner's record for the platform or for an "
-                                            "entity of yours" if _scoped(user) else
+                              if _why else ("every proposal of a cascade you asked for, for the platform or for an "
+                                            "entity of yours; one kept before a run named its asker is an administrator's" if _scoped(user) else
                                             "every proposal the cascade has persisted"))}
 
 
@@ -580,17 +597,15 @@ async def cascade_runs(limit: int = 10, user: dict | None = Depends(get_current_
     #  W1093 (FU-1271) - a run for an entity is its owner's: listed and counted only for them
     if user is not None and not isinstance(user, dict):
         user = None
-    rows = [r for r in rows if isinstance(r, dict) and _run_is_theirs(
-        str(r.get("business_plan_scope") or ""), user, r.get("withheld"))]
+    rows = [r for r in rows if isinstance(r, dict) and _row_is_theirs(r, str(r.get("business_plan_scope") or ""), user)]
     return {"runs": _with_acceptance(list(reversed(rows[-max(1, min(limit, 50)):]))), "total": len(rows),
             # W577 (FU-298) — `total` is the figure a reader takes as "how many cascades have run".
             "store_incomplete": _why,
             "total_is_incomplete": bool(_why),
             "total_basis": ("the runs this store could not be read whole are MISSING from this total, "
                             "so at least this many have run and possibly more"
-                            if _why else ("every run persisted in the cascade history that you may read: made "
-                                          "without the Owner's record for the platform or for an "
-                                          "entity of yours" if _scoped(user) else
+                            if _why else ("every run you asked for in the cascade history, for the platform or for an "
+                                          "entity of yours; one kept before a run named its asker is an administrator's" if _scoped(user) else
                                           "every run persisted in the cascade history"))}
 
 
@@ -634,6 +649,8 @@ async def accept_delivery(run_id: str, req: AcceptDeliveryRequest,
     if run is None:
         raise HTTPException(status_code=404, detail=f"no cascade run {run_id}")
     scope = str(run.get("business_plan_scope") or "")
+    if not _row_is_theirs(run, scope, user if isinstance(user, dict) else None):      # G186 - nor one with no asker's name
+        raise HTTPException(status_code=404, detail=f"no cascade run {run_id}")
     if not scope or scope == "workstation":
         raise HTTPException(status_code=409, detail=(
             "this run was scoped to the platform itself, not delivered to an entity, so there is nothing to accept"))
@@ -832,9 +849,12 @@ async def cascade_orchestration(req: CascadeRequest,
     #  a cascade reads and leaves notes only among those who may read what it was told. The two stores are the platform's
     #  own: the Owner's and administrators' (and, with sign-in off, the one person's). An entity's cascade reads its own
     #  earlier runs. Anybody else's cascade of the platform starts fresh and leaves nothing.
-    from agentic_core.api.business_plan import platform_kept_from as _kept_from181
-    _person181 = user if isinstance(user, dict) else _CASCADE_FOR1752.get()
-    _withheld181 = _kept_from181(_person181, req.scope) if _gated_vsb is None else None
+    #  One rule says who may read the platform's records (G186, words_owner.platform_records_open): the person a run in code is for
+    #  is asked for as the route's own is, and the platform's own work, on no person's behalf, reads its own
+    from agentic_core.ai import words_owner as _wo186
+    from agentic_core.api.business_plan import PLATFORM_KEPT as _kept181
+    _person181 = user if isinstance(user, dict) else _CASCADE_FOR1752.get() or _wo186.asker()
+    _withheld181 = _kept181 if _gated_vsb is None and not _wo186.platform_records_open(_person181) else None
     _notes3542 = "none" if _withheld181 else "entity" if _gated_vsb is not None and _auth1752() else "platform"
     _DEV_STORE = data_path("tier_development.json")
     _tier_stores_error: str | None = None
@@ -866,6 +886,11 @@ async def cascade_orchestration(req: CascadeRequest,
         _tier_ident, _tier_stores_error = {}, (_tier_stores_error or str(_e))
     tier_identity_applied: dict = {}
     from agentic_core.ai import persons_mark as _pm181
+    #  whose the run's kept rows are, where no entity's record says it (_row_is_theirs)
+    _whose186: dict = {}
+    if _auth1752() and _notes3542 == "platform":         # G186 review 1 - only a row that says it is the platform's own is read
+        _prior_dev = {k: v for k, v in _prior_dev.items() if isinstance(v, dict) and v.get("of") == "platform"}
+        _tier_ident = {k: v for k, v in _tier_ident.items() if isinstance(v, dict) and v.get("of") == "platform"}
 
     def _dev_for(appraisal_key: str, manager_label: str) -> str:
         rec = _prior_dev.get(appraisal_key) or {}
@@ -1227,17 +1252,21 @@ async def cascade_orchestration(req: CascadeRequest,
         _cat_floor = _floor615(_served_by_agent.get("cascade_catalogue"))
         if _cat_floor:
             catalogue_items = []
+        from agentic_core import made_files
+        from agentic_core.config import store_lock as _lock186
         _cat_store = data_path("proposed_catalogue.json")
-        _cat = read_json_strict(_cat_store, list, expect=list)      # W472 (FU-053) — refused, never replaced
-        _cat.append({"run_id": run_id, "mission": req.mission[:160], "domain": req.domain,
-                     "status": ("not_proposed_floor_served" if _cat_floor else "proposed"),
-                     "items": catalogue_items,
-                     "items_basis": (("the deterministic floor served the catalogue tier, so its bullets are "
-                                      "generic steps and are NOT filed as offerings") if _cat_floor else
-                                     "item names parsed from the served model's catalogue"),
-                     "raw": products_services_catalogue[:2000],
-                     "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
-        atomic_write_json(_cat_store, _cat[-50:])
+        with _lock186(_cat_store):
+            made_files.refuse_ended()                 # FU-9911 - under the lock their erasure takes
+            _cat = read_json_strict(_cat_store, list, expect=list)      # W472 (FU-053) — refused, never replaced
+            _cat.append({"run_id": run_id, "mission": req.mission[:160], "domain": req.domain, **_whose186,
+                         "status": ("not_proposed_floor_served" if _cat_floor else "proposed"),
+                         "items": catalogue_items,
+                         "items_basis": (("the deterministic floor served the catalogue tier, so its bullets are "
+                                          "generic steps and are NOT filed as offerings") if _cat_floor else
+                                         "item names parsed from the served model's catalogue"),
+                         "raw": products_services_catalogue[:2000],
+                         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+            atomic_write_json(_cat_store, _cat[-50:])
         _persistence["proposed_catalogue"] = {"persisted": True}
     except Exception as _pe:
         # W472 (refutation) — what did not get filed is SAID; a swallowed NameError used to file nothing silently
@@ -1370,6 +1399,7 @@ async def cascade_orchestration(req: CascadeRequest,
     #  written, all inside the one critical section. A store that cannot be read whole is not written, as before.
     _dev_changes1761: dict = {}
     _ident_changes1761: dict = {}
+    _of186 = {"of": "platform"} if _auth1752() and _notes3542 == "platform" else {}
     try:
         for _k, _text in appraisals.items():
             _action = _action_of(_text)
@@ -1380,11 +1410,11 @@ async def cascade_orchestration(req: CascadeRequest,
             from agentic_core.vbs.quality import floor_served as _floor615
             _dev_sb = _served_by_agent.get(f"appraise_{_k}")
             if _action and not _floor615(_dev_sb):
-                _dev_changes1761[_k] = {**_reply_evidence(_dev_sb), "action": _action, "run_id": run_id,
+                _dev_changes1761[_k] = {**_reply_evidence(_dev_sb), "action": _action, "run_id": run_id, **_of186,
                                         "served_by": _dev_sb, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
             # §5 (W281) — accumulate the tier's persistent identity from this run's REAL appraisal (the run count is
             # added under the lock, to the count the store holds then: W1761)
-            _ident_changes1761[_k] = {"last_appraisal": str(_text)[:300],
+            _ident_changes1761[_k] = {"last_appraisal": str(_text)[:300], **_of186,
                                       "last_run_id": run_id,
                                       "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
         if _notes3542 != "platform":
@@ -1581,8 +1611,10 @@ async def cascade_orchestration(req: CascadeRequest,
     if req.objective_id:
         plan_binding = {"objective_id": req.objective_id, "scope": req.scope, "advanced": False}
         try:
+            if _withheld181:
+                raise PermissionError("the platform's plan is an administrator's, so nothing was written to it")
             from agentic_core.api.business_plan import _load as _bp_load2, _save as _bp_save2
-            _fresh = {"objectives": []} if _withheld181 else _bp_load2(req.scope)      # as one not found; nothing is written
+            _fresh = _bp_load2(req.scope)
             _tgt = next((o for o in _fresh.get("objectives", []) if o.get("id") == req.objective_id), None)
             if _tgt is None:
                 plan_binding["result"] = "objective_not_found"
@@ -1603,6 +1635,8 @@ async def cascade_orchestration(req: CascadeRequest,
                 _bp_save2(_fresh)
                 plan_binding.update({"advanced": True, "result": "review_written",
                                      "status": _tgt.get("status")})
+        except PermissionError as exc:                          # G186 - refused, and said as that: no error happened
+            plan_binding["result"] = str(exc)
         except Exception as exc:
             plan_binding["result"] = f"error: {exc}"[:120]
 
@@ -1662,34 +1696,38 @@ async def cascade_orchestration(req: CascadeRequest,
     # their appraisals and Development Actions — evaporated at response time). Compact + capped + atomic;
     # a non-colliding store (swarm_cascades.json holds fabric cascade DEFINITIONS, not runs).
     try:
+        from agentic_core import made_files
+        from agentic_core.config import store_lock as _lock186
         _runs_store = data_path("org_cascade_runs.json")
-        _runs = read_json_strict(_runs_store, list, expect=list)    # W472 (FU-053) — refused, never replaced
-        _runs.append({**_reply_evidence(provenance['served_by']), 
-            "run_id": run_id, "mission": req.mission[:200], "domain": req.domain,
-            "delivery_sha256": delivery_sha256,          # W851 (FU-1049) - the version a person may accept
-            "csuite_engaged": selected, "appraisals": appraisals,
-            #  W3542 - what this run was made without, which is who may read it (_run_is_theirs); and, for an entity whose
-            #  notes are kept apart, who served each appraisal, which is what its next cascade reads (_entity_notes)
-            "withheld": _withheld181,
-            **({"appraisals_served_by": {k: _served_by_agent.get(f"appraise_{k}") for k in appraisals}}
-               if _notes3542 == "entity" else {}),
-            "csuite_requested": _roles_requested, "csuite_not_run": _roles_not_run,       # W660 (FU-715)
-            "quality": {**{k: quality.get(k) for k in ("qms_gate_passed", "qms_basis", "delivery_coverage",
-                                                       "qms_non_conformance_rate", "stub_found",
-                                                       "proxies_basis")},   # W633 (FU-566): the record says why
-                        # §11 (W287) — the persisted run record carries the compliance verdict
-                        "compliance_overall": (quality.get("compliance") or {}).get("overall")},
-            "governance": governance.get("status"), "ueg_hash": ueg_hash,
-            "served_by": provenance["served_by"], "any_external": provenance["any_external"],
-            "fabric_requisitions": [{"resource": f["resource"], "kind": f.get("kind"),
-                                     "outcome": f.get("outcome"), "error": f.get("error"),
-                                     "endpoint": f.get("endpoint"),
-                                     "match_hits": f["match_hits"]} for f in fabric_requisitions],
-            "plan_binding": plan_binding, "business_plan_scope": req.scope,
-            "duration_ms": duration_ms,
-            "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        })
-        atomic_write_json(_runs_store, _runs[-100:])
+        with _lock186(_runs_store):
+            made_files.refuse_ended()                 # FU-9911 - under the lock their erasure takes
+            _runs = read_json_strict(_runs_store, list, expect=list)    # W472 (FU-053) — refused, never replaced
+            _runs.append({**_reply_evidence(provenance['served_by']), 
+                "run_id": run_id, "mission": req.mission[:200], "domain": req.domain, **_whose186,
+                "delivery_sha256": delivery_sha256,          # W851 (FU-1049) - the version a person may accept
+                "csuite_engaged": selected, "appraisals": appraisals,
+                #  W3542 - what this run was made without, said on its record; and, for an entity whose
+                #  notes are kept apart, who served each appraisal, which is what its next cascade reads (_entity_notes)
+                "withheld": _withheld181,
+                **({"appraisals_served_by": {k: _served_by_agent.get(f"appraise_{k}") for k in appraisals}}
+                   if _notes3542 == "entity" else {}),
+                "csuite_requested": _roles_requested, "csuite_not_run": _roles_not_run,       # W660 (FU-715)
+                "quality": {**{k: quality.get(k) for k in ("qms_gate_passed", "qms_basis", "delivery_coverage",
+                                                           "qms_non_conformance_rate", "stub_found",
+                                                           "proxies_basis")},   # W633 (FU-566): the record says why
+                            # §11 (W287) — the persisted run record carries the compliance verdict
+                            "compliance_overall": (quality.get("compliance") or {}).get("overall")},
+                "governance": governance.get("status"), "ueg_hash": ueg_hash,
+                "served_by": provenance["served_by"], "any_external": provenance["any_external"],
+                "fabric_requisitions": [{"resource": f["resource"], "kind": f.get("kind"),
+                                         "outcome": f.get("outcome"), "error": f.get("error"),
+                                         "endpoint": f.get("endpoint"),
+                                         "match_hits": f["match_hits"]} for f in fabric_requisitions],
+                "plan_binding": plan_binding, "business_plan_scope": req.scope,
+                "duration_ms": duration_ms,
+                "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            })
+            atomic_write_json(_runs_store, _runs[-100:])
         _persistence["org_cascade_runs"] = {"persisted": True}
     except Exception as _pe:
         _persistence["org_cascade_runs"] = {"persisted": False,

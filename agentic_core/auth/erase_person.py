@@ -66,7 +66,8 @@ def main(argv=None) -> int:
                       f"{' (removed before; its records stayed under the name)' if removed_before else ''}. Its "
                       "access ends first; then every store the retention register gives an erasure is erased of "
                       "this person, what the rules keep is listed, and so are the stores the register names that "
-                      "this erasure does not reach (M12 review 2). Type its name again to erase it: ")
+                      "this erasure does not reach (M12 review 2): older prompt rows with nobody's name, or under "
+                      "another person's, may hold this person's words and are not erased (G186). Type its name again to erase it: ")
     except (EOFError, KeyboardInterrupt):
         return _ra._refuse("the name was not typed again")
     if typed != username:
@@ -714,7 +715,10 @@ def journal_erased(name: str, acct, report) -> dict:
     """retention.erase's last step: the completed erasure's key and counts, one line."""
     done = {d["store"]: d["removed"] for d in ((report or {}).get("done") or []) + ((report or {}).get("hooks") or [])}
     return _append({"event": "erased", "name": str(name), "user_id": (acct or {}).get("user_id"), "counts": done,
-                    "access_log": access_log_note(name, acct)})
+                    "access_log": access_log_note(name, acct),
+                    #  G186 - what this erasure could not reach, in its own record: never read later as "all is erased"
+                    "not_reached": [s for s in ((report or {}).get("unowned"), (report or {}).get("left_behind"),
+                                              (report or {}).get("not_reached")) if s]})
 
 
 def access_log_note(name: str, acct) -> dict:

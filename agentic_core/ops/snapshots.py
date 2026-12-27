@@ -102,6 +102,10 @@ CREDENTIAL = re.compile(r"(\.key$|\.pem$|secret|token|password|credential|(^|\.)
 #  closed). "token" in its name kept it out of every snapshot, as a credential; it holds a public key per wallet and no secret
 NO_CREDENTIAL = ("token_ledger_snapshot.json",)
 SKIP_DIRS = (FOLDER, "ops_sandbox", "sandbox", "__pycache__")
+#  G186 review 2 - folders whose files are named by an account's name, never by what they hold: an account called
+#  "secretary" or "passwordless" had its own records taken for a credential, so no snapshot and no bundle held them
+NAMED_AFTER_PEOPLE = ("user_workspace", "hifz_progress", "qep_gamification", "qep_consent", "qep_plan_imports",
+                      "qep_lesson_completions", "qep_explanation_requests")
 #  W2114 review 1 - stores that HOLD credentials, though their names do not say so: never copied (the users store keeps
 #  each account's password hash and API key hashes; the second factor's store each secret, encrypted, and the recovery
 #  codes' hashes). An older copy would also bring back a revoked key, an ended sign-in or a changed password, so who may
@@ -332,15 +336,18 @@ def not_entered(rel: str) -> Optional[str]:
 
 def outlive_an_erasure() -> Dict[str, int]:
     """What on this disk may hold a person past their erasure, in counts: the local snapshots, the older copies a restore
-    kept beside a store, and the folders an Owner's command set aside. No erasure reaches one of them."""
+    kept beside a store, and the folders an Owner's command set aside. No erasure reaches the first two; it takes the person's
+    rows out of the JSON files and the logs of the third (person_rows.erase_set_aside), and "unread" counts the files there of another kind."""
     root = _root()
     beside = 0
     for _, dirs, files in os.walk(root):
         dirs[:] = [d for d in dirs if d != FOLDER]
         beside += sum(1 for f in files if ".before-restore-" in f or ".from-backup-" in f)
-    aside = sum(1 for d in root.iterdir() if d.is_dir() and any(fnmatch.fnmatchcase(d.name, p) for p in SET_ASIDE)) \
-        if root.is_dir() else 0
-    return {"snapshots": len(_ids()), "beside": beside, "aside": aside}
+    folders = [d for d in root.iterdir() if d.is_dir() and any(fnmatch.fnmatchcase(d.name, p) for p in SET_ASIDE)] \
+        if root.is_dir() else []
+    unread = sum(1 for d in folders for f in d.rglob("*") if f.is_file() and f.suffix not in (".json", ".lock")
+                 and f.name != "interactions.db")
+    return {"snapshots": len(_ids()), "beside": beside, "aside": len(folders), "unread": unread}
 
 
 def _owners():
@@ -391,7 +398,8 @@ def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[
             if rel in CREDENTIAL_STORES:
                 omitted.append({"path": rel, "why": CREDENTIAL_STORES[rel]})
                 continue
-            if CREDENTIAL.search(name) and rel not in NO_CREDENTIAL:
+            if CREDENTIAL.search(name) and rel not in NO_CREDENTIAL and not (
+                    rel_dir.as_posix() in NAMED_AFTER_PEOPLE and name.endswith(".json")):
                 omitted.append({"path": rel, "why": "a credential (a key, a secret, a token or password file): never "
                                                     "copied; a restore keeps the live one"})
                 continue

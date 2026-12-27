@@ -662,6 +662,20 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     around them are the platform's own, and each says it is a draft. Ask a qualified person to read them, and to say
     whether it is right that a conversation then gives help and nothing else; the row has every sentence. Default if you
     say nothing: they stay as built, marked as a draft.
+    FU-9905 (G186, 26 Dec 2026): how long to keep an older prompt with nobody's name on it. Every prompt is now kept under
+    the name of the person who sent it, and an erasure reaches it; what was kept before with no name may hold anyone's
+    words, so an erasure cannot reach it, and says so. Give the number of days. Recommended: 30, as an AG-UI run (the
+    same kind of record) is kept. Default if you say nothing: nothing ages them out, and every erasure and every
+    person's own file goes on saying that they may hold the person's words.
+    FU-9907 (G186, 26 Dec 2026): what a person takes once they are no longer a child. While they are one, their records
+    go to their own guardian alone, and that ends with the guardian's link. Nothing on the platform turns a child's
+    account into an adult's yet, so nobody waits on this. Say whether the grown person takes their own old records.
+    Recommended: yes. Default if you say nothing: those records are in nobody's file. (Settled 27 Dec 2026, as recommended:
+    a guardian's file says recordings the child chose to keep are never in it, and not whether there are any.)
+    FU-3497 (G164, 26 Dec 2026): you ruled "Both must agree" for a customer's final switch-over and going live. A third
+    HIGH act of the same kind, putting right an identity, finance, legal, staff or regulated record while a customer
+    moves in, was not in the question and stays as built: only a representative who is an administrator can have one
+    approved. Does the same rule cover it? Default if you say nothing: as built, so an ordinary representative has none.
     FU-3449 (W3498, G44b's review 1): one command at your own terminal takes the made-up person's name, e-mail addresses
     and telephone number out of the published commerce schema kept here (scripts/protocol_register.py vendor --rule); the
     exact command is in the row. Or rule that a publisher's own samples may stay.
@@ -2133,8 +2147,6 @@ Open 166 (76 scheduled, 4 high · 0 unscheduled · 90 awaiting the Owner) · don
     FU-2350 [medium] [p 2.2] P15.18: Agpl and gpl components as separate services, switches off - not yet delivered — Phase 15 item P15.18, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-07a, OS-07b, OS-07c, OS-07d (W3016, W3017, W3018, W3019) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: no service code is imported, linked or copied (static guards); every adapter runs on synthetic data only; each switch is off by default and a protected setting. (found W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered)
   P15.19 — MERGING, DISTILLATION AND TRAINING MECHANISMS ON SMALL LOCAL MODELS
     FU-2351 [medium] [p 2.2] P15.19: Merging, distillation and training mechanisms on small local models - not yet delivered — Phase 15 item P15.19, chartered by W3024 (2026-12-11) so that the item is measured: this row is its open work and closes when OS-08a, OS-08b, OS-08c, OS-08d (W3020, W3021, W3022, W3023) lands the item with every ACCEPT clause driven red by its guard and a blind driven red. ACCEPT: outside-model output is refused by the training-data gate; no test downloads a model; a derived model is a lead, never in use without a person's promotion. (found W3024 (the Phases 14-16 charter, 2026-12-11), from the item as chartered)
-  P16.21 — THE BUNDLE, FOR AN ENTITY AND FOR A PERSON
-    FU-3516 [medium] [p 6.8] A person's bundle does not yet carry everything the erasure reaches beyond safety, security and administration records — Found by G159's third review: the erasure (retention.ERASERS, erase_person.HOOKS) reaches records that a person's own bundle names and does not carry. OWNER RULING 2026-12-26 (in chat, recorded as the coordinator passed it on), asked "May a person's download leave out safety, security and administration records, as long as it names each kind and says why?": "Yes". That is the only exception, and P16.21's clause (4) now says so. Still not carried and none of the three: a person's files (uploads as sent, circle recordings); a child's records, to their guardian; the person's own AG-UI runs; their place in a seat, an institution's members and a trust's gifts where no part is ruled; who chose a price, asked a fund, entered assurance evidence, screened another's science review or started an IVVA run; treaty drafts. ACCEPT: each store in the erasure's own table is carried, by a rule for the person's part, or is on the one list of safety, security and administration kinds, shown by what it holds and not by its name; a child's records go to whom the children's rules give them (a guardian), never wider; a guard compares the erasure's table with the bundle's rules and that list, and a new store in neither is red. (found G159's third review (P16.21, P16.25: the bundle, 2026-12-26))
   P18.19 — THE RECORDS PASS FOR PHASE 18'S IVVA ITEMS
     FU-3773 [low] [p 12.3] The licence pack for the solicitor does not list the WordNet words the platform now ships — G181 ships an extract of WordNet (Princeton's own licence, which asks that its notice go with every copy) in agentic_core/ai/kept_vocabulary.json; the notice is in that file. The licence pack (docs/IP_LICENCE_PACK.json, scripts/ip_licence_pack.py) lists vendored files from the protocol register only, so it does not name this one. ACCEPT: the pack lists each file the platform ships that was taken from an outside word list or data set, with its licence and source, and a guard holds that this one is there. (found G181's second review)
     FU-3094 [medium] [p 2.2] P18.19: The records pass for Phase 18's IVVA items - not yet delivered — Phase 18 item P18.19, chartered by G106 (2026-12-24) so that the item is measured: this row is its open work and closes when G131 lands the item with every ACCEPT clause driven red by its guard and a blind driven red; the item holds the final audit while open (AUDIT_GATE_ITEMS' key P18, the Owner's ruling of 2026-12-24). ACCEPT: (1) a mark without a guard and a blind is refused; (2) the plan's gate guard is green with P18.1-P18.21 closed. (found G106 (the Phase 18 charter, 2026-12-24), from the item as chartered)
@@ -15688,7 +15700,7 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       is unaccounted and refuses the round trip. The imported records are offered as injection-safe CSV and XLSX
       (screens.export_csv, export_xlsx). Erased through the one journal (SUBJECT_HOOKS migrations/products). Held by
       test_w3117_; blinds red.
- P16.21 THE BUNDLE, FOR AN ENTITY AND FOR A PERSON.
+ P16.21 ✅ DONE W3119 THE BUNDLE, FOR AN ENTITY AND FOR A PERSON.
       [chartered W3024 · W3119, BM-18 · the BMAF v3.0 design of 6 Dec 2026]
       STATEMENT: migration/bundle.py: manifest, authority (never credentials), sources, partitions, organisation,
       mappings, security ids, the fidelity summary and recovery; digests per partition and manifest; explicit
@@ -15709,6 +15721,44 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       OPEN AGAIN (2026-12-26, at G159's join; it was marked done by W3119): clause (4) is not met as reworded. The erasure also
       reaches records that are none of the three kinds and that the bundle names and does not carry: FU-3516 lists them.
       Clauses (1) to (3) stand, held by test_w3119_.
+      MARKED AGAIN (2026-12-26, G186; FU-3516 done): clause (4) is met as reworded. A person's file now carries their own
+      files as sent, the runs streamed to them, a child's records to the child's own guardian as the guardian's page
+      gives them, and their own part of every record the erasure reaches; a record of theirs that names someone else is
+      carried without that person's part. What it leaves out is one list of safety, security and administration records, each
+      shown by what it holds, with why and how to ask. A recording a child chose to keep "only for you" goes to
+      nobody's file; the guardian's says so, and not whether there are any, for it was promised to the child alone. No act
+      of the platform turns a child's account into an adult's; what a grown child takes is asked in FU-9907. A guardian's
+      file ends with the link: one being made, held or restored after it is refused. A guard compares the erasure's own
+      table with the bundle's rules and that list, and the marks drive erases made-up people and holds every value the
+      erasure took against their own finished file. Held by test_g186_ and test_g159_review3_no_byte.
+      REVIEW 2 OF G186 (2026-12-27): words an erasure takes were still missing and are carried now: a business's
+      development path, a circle's events, questions and answers, a dispute's notes, a check's note and a failure on an
+      assignment, a mentor's expertise, the lines typed in a room open now, and the account's own name and address; a
+      person whose name reads like a credential, and one whose rows stand after a store's first 200,000, lost records
+      unsaid. Clause (4) speaks of what the erasure reaches; stores that keep a person's words and that no erasure
+      reaches are FU-9909.
+      MARKED, WITH ITS CLAUSES (2026-12-27, G186's fourth step; FU-9909 done): (1) a secret-shaped string is refused, (2) an
+      omission without a reason is refused and (3) a resume after a kill gives the same digests: held by test_w3119_ and
+      test_g159_. (4) The documents the platform writes for a person, their projects' proposals and their journeys' bills of
+      materials are now erased with their records and carried in their file, each kept with whose it is where it is
+      written; what holds another person's words is left out and said. Whose the ones left by earlier erasures were
+      can no longer be told: 3 kinds, an administrator's alone, counted on the erasure's report, deleted by nothing but
+      the Owner's command. A guard reads every store the code writes and is red for one that no erasure, no reason and
+      no rule of the bundle names. Naming them all found twelve more that hold a person's words or account and that the
+      erasure does not reach yet: FU-9911 (P4.2), to be done before a real person is erased. Clause (4) is of what
+      the erasure reaches, so they are not in the file either. Held by test_g186_step4_ and store_census.py.
+      TAKEN BACK TO OPEN AND FINISHED (2026-12-27, G186's fifth step; FU-9911 done): the mark did not stand beside the twelve.
+      Each is now erased with its person's records and carried in their file, its writer keeping whose it is. Where a record is
+      a business's or somebody else's as well (a directive, an acceptance, a quality defect, an invoice, a contract, a
+      specialist's sign-off, a transformation run), the fact stays, naming "an erased account", without that person's own words.
+      The wallet goes with the account: its virtual balance ends, and an open sale keeps a business's half, naming nobody. The
+      rows an Owner's script set aside in quarantine/ and _pruned_*/ are looked through too. The retention register says of each
+      store what is left and why ("leaves", "kept"): the document chain (dcms_ledger.jsonl) and the evidence chains keep what
+      they hold, for a line taken out breaks every one after it; how long is the Owner's.
+      MARKED, WITH ITS CLAUSES: (1), (2) and (3) as above, held by test_w3119_ and test_g159_; (4) held by test_g186_ and by
+      a reading of the whole disk after each made-up person's erasure (integration_tests/erasure_marks.py): nothing of them
+      is left but what the register names. Snapshots, older copies and backups are older copies: said on the erasure's report,
+      with a file set aside that is not JSON. Periods stay the Owner's (FU-3517).
  P16.22 ✅ DONE W3120 RESTORE, ROUND TRIP AND EXIT, WITH NO DELETE.
       [chartered W3024 · W3120, BM-19 · the BMAF v3.0 design of 6 Dec 2026]
       STATEMENT: Restore into a fresh data root; a round trip equal on canonical forms; exit is a bundle plus an
@@ -15874,10 +15924,16 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       business's file for another's mark (bundle_marks_drive.py) found one leak: a prompt the platform composed about a
       business was carried as its asker's, with that business's words and its owner's name; it is left out and said. Most
       composers keep a person's words with nobody's name on them, so neither the bundle nor the erasure finds those
-      (FU-3517, open). P16.21's clause (4) is NOT met, as the Owner's
-      word of 2026-12-26 has it either: the erasure also reaches files, children's records and stores with no rule,
-      which the bundle says and does not carry (FU-3516, open). Held by
+      (FU-3517). P16.21's clause (4) was NOT met then, as the Owner's
+      word of 2026-12-26 has it either: the erasure also reached files, children's records and stores with no rule,
+      which the bundle said and did not carry (FU-3516). Held by
       test_g159_review3_.
+      G186 (2026-12-26): both are built; FU-3517 stays open until the Owner gives the period (FU-9905). Whose words a call carries is read once, where the gateway keeps them, so every
+      signed-in person's prompt is under their name (FU-3517); the Board's directives and the platform's plan, which
+      the AI chief executive and a cascade put into every signed-in person's prompt, are read for an administrator alone. A
+      person's file carries what the erasure reaches, but for the one named exception (FU-3516, done; P16.21). Older prompts
+      with nobody's name, or under another person's, may still hold a person's words: the erasure's report, its journal
+      line and the person's file each say so, and the period after which the unnamed ones go is the Owner's (FU-9905).
       WHETHER THE MARK STANDS WHILE P16.21 IS OPEN (2026-12-26), READ: yes. The plan marks an item on its own ACCEPT
       clauses and on no open row riding it; none of this item's three names the bundle's reach. DEPENDS says what is
       built first, and BM-18 is built; it is no clause, as P16.22, which depends on P16.21 by name, is marked on its own.
