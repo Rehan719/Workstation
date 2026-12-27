@@ -5259,7 +5259,7 @@
    "route": 1363,
    "route_group": 150,
    "step": 29,
-   "store": 290,
+   "store": 291,
    "volume": 1
   }
  },
@@ -5286,7 +5286,7 @@
   }
  },
  "retention": {
-  "rows": 290,
+  "rows": 291,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",

@@ -132,12 +132,15 @@ def check_bom(parsed: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def record(journey_id: str, text: str, floor_served: bool) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+def record(journey_id: str, text: str, floor_served: bool, owner_id: Optional[str] = None
+           ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """Produce, store and check the develop artefact. Returns (artefact, verification).
 
     THE ARTEFACT IS STORED so clause (2) can be satisfied by its EXISTENCE rather than by the stage having
     run — the item is explicit that those are different things.
+    G186 step 4 (FU-9909) - the file names its owner, the journey's, so it is erased and carried with the journey.
     """
+    from agentic_core.auth import owner_ids
     from agentic_core.config import atomic_write_json, store_lock
     if floor_served:
         verification = {
@@ -163,7 +166,7 @@ def record(journey_id: str, text: str, floor_served: bool) -> Tuple[Dict[str, An
         p = _path(journey_id)
         p.parent.mkdir(parents=True, exist_ok=True)
         with store_lock(p):
-            atomic_write_json(p, artefact)
+            atomic_write_json(p, {**artefact, "owner_id": owner_id, **owner_ids.binding(owner_id)})
         artefact["stored_at"] = str(p.name)
     except Exception as e:                           # noqa: BLE001 — a storage fault is SAID, not hidden
         artefact["stored_at"] = None

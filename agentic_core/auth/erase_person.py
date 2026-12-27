@@ -620,7 +620,8 @@ def journal_erased(name: str, acct, report) -> dict:
     return _append({"event": "erased", "name": str(name), "user_id": (acct or {}).get("user_id"), "counts": done,
                     "access_log": access_log_note(name, acct),
                     #  G186 - what this erasure could not reach, in its own record: never read later as "all is erased"
-                    "not_reached": [s for s in ((report or {}).get("unowned"), (report or {}).get("not_reached")) if s]})
+                    "not_reached": [s for s in ((report or {}).get("unowned"), (report or {}).get("left_behind"),
+                                              (report or {}).get("not_reached")) if s]})
 
 
 def access_log_note(name: str, acct) -> dict:

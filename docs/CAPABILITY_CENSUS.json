@@ -68525,6 +68525,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:made_files",
+   "kind": "store",
+   "owner": "agentic_core/made_files.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#made_files"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/made_files.py:_folder"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:marketplace",
    "kind": "store",
    "owner": "agentic_core/api/marketplace.py",
@@ -78580,6 +78611,7 @@
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/made_files.py",
      "module:agentic_core/org/meetings.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/organism/host_observation.py",
@@ -79194,6 +79226,7 @@
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/design_tokens.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/made_files.py",
      "module:agentic_core/religious_domain/composed_text.py",
      "module:agentic_core/store_paths.py",
      "module:agentic_core/synthesis/inert_page.py",
@@ -82259,6 +82292,7 @@
     "file": "agentic_core/api/develop_artefact.py",
     "is": null,
     "imports": [
+     "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py"
     ],
     "stores": [
@@ -84437,6 +84471,7 @@
      "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/names.py",
      "agentic_core/config.py",
+     "agentic_core/made_files.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/org/membership.py"
     ],
@@ -87928,6 +87963,22 @@
     "stores": []
    },
    {
+    "file": "agentic_core/made_files.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/develop_artefact.py",
+     "agentic_core/api/genesis.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
+     "agentic_core/ops/contracts.py",
+     "agentic_core/projects/api.py",
+     "agentic_core/synthesis/api.py"
+    ],
+    "stores": [
+     "store:made_files"
+    ]
+   },
+   {
     "file": "agentic_core/mcp/__init__.py",
     "is": null,
     "imports": [],
@@ -88376,6 +88427,7 @@
      "agentic_core/interop/agui/log.py",
      "agentic_core/live/captions.py",
      "agentic_core/live/whiteboard.py",
+     "agentic_core/made_files.py",
      "agentic_core/migration/crosswalk.py",
      "agentic_core/migration/execute.py",
      "agentic_core/migration/fidelity.py",
@@ -90305,6 +90357,7 @@
      "agentic_core/config.py",
      "agentic_core/interop/agui/adapter.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/made_files.py",
      "agentic_core/org/meetings.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/host_observation.py",
@@ -91694,6 +91747,7 @@
      "agentic_core/economy/usage.py",
      "agentic_core/ingestion/api.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/made_files.py",
      "agentic_core/mcp/grants.py",
      "agentic_core/migration/crosswalk.py",
      "agentic_core/migration/mandate.py",
@@ -91713,7 +91767,8 @@
      "agentic_core/religious_domain/memorisation_extras/plans.py",
      "agentic_core/science/evidence.py",
      "agentic_core/science/gmp_signoff.py",
-     "agentic_core/store_paths.py"
+     "agentic_core/store_paths.py",
+     "agentic_core/synthesis/api.py"
     ],
     "stores": []
    },
@@ -92457,6 +92512,7 @@
      "agentic_core/ingestion/api.py",
      "agentic_core/interop/agui/adapter.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/made_files.py",
      "agentic_core/religious_domain/composed_text.py",
      "agentic_core/store_paths.py",
      "agentic_core/synthesis/inert_page.py"

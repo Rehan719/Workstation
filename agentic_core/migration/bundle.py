@@ -159,7 +159,7 @@ ENTITY_STORES = ("business_plans/*.json", "entity_profiles/*.json", "economy/*.j
 #  ... and those whose rows a person makes and owns: carried where that person is the business's owner
 MADE_BY = ("deliverables.json", "projects/*.json", "marketplace/*.json", "genesis_journeys/*.json",
            "resource_compositions.json", "composition_runs.json", "assembly_specifications.json", "swarm_cascades.json",
-           "agreements.json", "agreement_parties.json", "assets.json")
+           "agreements.json", "agreement_parties.json", "assets.json", "journey_artefacts/*.json")
 #  the fields that say which business a row is (never one that only mentions it)
 ENTITY_FIELDS = ("vsb_id", "concerns_entity", "scope", "established_vsb", "issuer_vsb", "payer_vsb", "client_vsb",
                  "provider_vsb")
@@ -198,8 +198,8 @@ DECISIONS_SAID = ("the platform's record of what was done or decided, whether or
                   "a person's own bundle. Your own part, where a rule names it, is in own_parts. " + ASK)
 SHARED_SAID = ("each holds other people's words or accounts beside a person's own, whether or not one names you: not included. "
                "Your own part, where a rule names it, is in own_parts. " + ASK)
-FILES_SAID = ("a file you uploaded or recorded is in own_parts, as sent; a file the platform made is not a record under your "
-              "name: it is downloaded on its own page. " + ASK)
+FILES_SAID = ("a file you uploaded or recorded, and a document the platform wrote for you, are in own_parts, as they are; one the "
+              "platform made that names nobody is not included. " + ASK)
 EXCHANGES_SAID = ("they hold other buyers' and other systems' records together, and copies of answers the pages already show: not "
                   "included. Your own part, where a rule names it, is in own_parts. " + ASK)
 OWNERS_SAID = "written by the platform's Owner alone, about the platform: not included. " + ASK
@@ -263,6 +263,13 @@ PERSON_STORES = (
     ("genesis_journeys/*.json", None, ("owner_id",),
         ("journey_id", "recorded_at", "candidates", "tie", "candidates_distinct", "selection_basis",
         "stage_verifications", "ai_provenance", "established_vsb", "vsb_id")),
+    #  G186 step 4 (FU-9909) - whole, as the erasure takes each whole; the documents' own text is in own_parts (file_parts)
+    ("made_files/*.json", None, ("owner_id",),
+        ALL),
+    ("proposals/*.json", None, ("owner_id",),
+        ALL),
+    ("journey_artefacts/*.json", None, ("owner_id",),
+        ALL),
     ("forge_runs.json", None, ("owner_id",),
         ("run_id", "name", "objective", "domain", "realm", "usage_area", "pipeline", "pipeline_source",
         "pipeline_basis", "ceo_framing", "ceo_served_by", "stage_outputs", "integrated_deliverable",
@@ -494,7 +501,7 @@ COMPOSED = ("org/*/knowledge.json", "org/*/ai_roles.json", "org/*/assignments.js
 #  named as its rows name it, with the store it is of
 A_CHILDS_CONSENT, A_CHILDS_DAYS = "a child's consent record", "a child's days, limits and theme"      # its guardian's alone
 IN_A_ROOM = "a live room open now"                      # kept in this process while the room is open, and in no store
-PERSON_READ = {"uploads/*": "files", "qep_circle_recordings/*": "files", "agui/*": "runs", A_CHILDS_CONSENT: "guardian", A_CHILDS_DAYS: "guardian",
+PERSON_READ = {"uploads/*": "files", "synthesis_outputs/*": "files", "qep_circle_recordings/*": "files", "agui/*": "runs", A_CHILDS_CONSENT: "guardian", A_CHILDS_DAYS: "guardian",
                "treaty drafts": "live", "users.json": "live", IN_A_ROOM: "live", "commissions.json: bd_plans": "plan",
                "qep_circle.json: what a circle's teacher set": "circle", "org/*/meetings.json: minutes adopted": "minutes"}
 #  G186 (FU-3516; the Owner's ruling of 2026-12-26: a person's download may leave out safety, security and administration
@@ -520,6 +527,10 @@ FILE_TOO_LARGE_SAID = ("your files are more than one bundle carries: this one is
                        "no page gives it back yet. " + ASK)
 FILE_ELSEWHERE_SAID = ("the name kept for it points outside the folder of files people sent, so it is not opened: it could be somebody "
                        "else's file. " + ASK)
+DOCUMENTS = "synthesis_outputs/*"                        # what the platform wrote for a person (made_files says whose each is)
+FILE_ANOTHERS_SAID = ("written from another person's file, or holding words of another person's or business's record: this document is "
+                      "named in own_parts and not in it. " + ASK)
+FILE_NOT_FOUND_SAID = ("this document is not in the copy your file is made from: it is named in own_parts and not in it. " + ASK)
 FILE_SECRET_SAID = ("your file holds words shaped like a password, a token or a key, which never travel in a bundle: it is named in "
                     "own_parts and not in it. It stays here, and no page gives it back yet. " + ASK)
 #  every register store with no rule, by kind: (the kind as a person's bundle says it, why, why a business's bundle does
@@ -568,7 +579,7 @@ LEFT_OUT = {
         "economy_waterfall_overrides.json", "evolution_proposals.json", "science/gmp_*.json", "qms_state_*.json",
         "qms_state_vbs.json", "computed:agentic_core/vbs/qms.py:_load_state", "logs/*", "meta/gaas_v5_ueg.json",
         "meta/genome_ledger.json", "meta/ueg_graph.json", "method_amendments.json", "method_breaches.json",
-        "operations_outcomes.json", "proposals/*", "qep_intel/recommendation_model.json",
+        "operations_outcomes.json", "qep_intel/recommendation_model.json",
         "transformation_runs/*", "ueg_audit.log", "ueg_native_ai.log", "review_misses.json",
         "review_calibration_runs.json", "review_tier_records.json", "quran_arabic_blocks.jsonl", "spend/ledger.jsonl",
         "spend/balance_record.json", "spend/ledger.lock", "spend/ledger.torn-*.jsonl", "spend/reconciliations.jsonl",
@@ -591,7 +602,7 @@ LEFT_OUT = {
         "qep_community.json", "qep_translations.json", "qep_count_permissions.json", "qep_trust/ledger.json",
         "qep_trust/interest.json", "qep_trust/governance.json")),
     "files": ("files (an upload as sent, a drawing, a document, a recording)", FILES_SAID, ELSEWHERE_SAID,
-        ("uploads/*", "synthesis_outputs/*", "journey_artefacts/*", "render-*.py", "anim_*.py", "draft_*.md",
+        ("uploads/*", "synthesis_outputs/*", "render-*.py", "anim_*.py", "draft_*.md",
         "draft-*.md", "qep_circle_recordings/*", "horizon/inbox/*", "horizon/asset_index.json")),
     "exchanges": ("orders, and exchanges with other systems", EXCHANGES_SAID, COMMERCE_SAID,
         ("interop/commerce/records.json", "interop/a2a_tasks.json", "interop/a2a_push.json", "agui/*")),
@@ -1680,9 +1691,10 @@ def run_parts(root: pathlib.Path, account_id: str, anothers: Any) -> Iterator[Di
         yield {"kept_in": "agui/*", "as": ["the person who asked"], "record": {"run": p.stem, "rows": rows}}
 
 
-def file_parts(root: pathlib.Path, account_id: str, keys: Dict[str, Optional[str]], omissions: Dict[str, Dict[str, Any]]
-               ) -> Iterator[Dict[str, Any]]:
-    """The bytes the person sent: each upload their registry row names, and each recording they shared, as sent."""
+def file_parts(root: pathlib.Path, account_id: str, keys: Dict[str, Optional[str]], omissions: Dict[str, Dict[str, Any]],
+               anothers: Any = None) -> Iterator[Dict[str, Any]]:
+    """The bytes the person sent: each upload their registry row names, and each recording they shared, as sent. And each
+    document the platform wrote for them (G186 step 4), but for one that holds another person's words: named, and said."""
     import base64
     held = []
     for r in person_rows(root, "ingestion_registry.json", account_id, keys):
@@ -1692,21 +1704,46 @@ def file_parts(root: pathlib.Path, account_id: str, keys: Dict[str, Optional[str
     for r in person_rows(root, "qep_circle.json", account_id, keys):
         held += [("qep_circle_recordings/*", s.get("kind"), f"qep_circle_recordings/{s.get('id')}.bin")
                  for s in r["record"] if r["key"] == "shares" and s.get("what") == "recording"]
+    typed: Dict[str, Optional[List[str]]] = {}              # {a document: what its owner typed for it; None: others' words}
+    own = _typed(root, account_id, keys) if (root / "made_files").is_dir() else []
+    for f in _files(root):
+        for r in person_rows(root, f, account_id, keys) if f.startswith("made_files/") else ():
+            rec = r["record"]
+            if not rec.get("file") or rec.get("text"):      # its text was erased with the person whose file it came from
+                continue
+            at = f"projects/{rec.get('project_id')}.json"
+            of = _whole(root, at) if rec.get("project_id") and (root / at).is_file() else {}
+            held.append((DOCUMENTS, rec.get("title"), f"synthesis_outputs/{rec['file']}"))
+            typed[held[-1][2]] = None if rec.get("from_accounts") else own + sorted((str(x) for x in (
+                rec.get("title"), of.get("title"), of.get("description"), of.get("first_description"))
+                if len(str(x or "")) >= WORDS_LONG), key=len, reverse=True)
     left, shapes = FILES_MOST, _shapes()
     held = list(dict.fromkeys(held))                        # a row may name one file in both ways
 
+    def another_in(rel: str, raw: bytes) -> bool:
+        if typed.get(rel, []) is None:
+            return True
+        words = raw.decode("utf-8", "replace")
+        for x in typed[rel]:
+            words = words.replace(x, " ")
+        return bool(anothers and anothers(words))
+
     def not_here(why: str) -> Dict[str, Any]:               # named, so that the person knows which one to ask for
         omit(omissions, f"{kind}: a file of yours", why)
-        return {"kept_in": kind, "as": ["the person who sent it"], "record": {
+        return {"kept_in": kind, "as": who, "record": {
             "name": None if secret_in(name, (), shapes) else name, "bytes": p.stat().st_size, "not_in_this_file": why}}
     for kind, name, rel in held:
+        who = ["the person it was written for" if kind == DOCUMENTS else "the person who sent it"]
         p = root.joinpath(*rel.split("/"))
         if rel.count("/") != 1 or "\x00" in rel or p.parent != p.parent.parent / kind[:-2] or p.name in (".", ".."):
             omit(omissions, f"{kind}: a file of yours", FILE_ELSEWHERE_SAID)     # said, never opened: ingestion/api.py stored_path
-            yield {"kept_in": kind, "as": ["the person who sent it"], "record": {
+            yield {"kept_in": kind, "as": who, "record": {
                 "name": None if secret_in(name, (), shapes) else name, "not_in_this_file": FILE_ELSEWHERE_SAID}}
             continue
         if not p.is_file() or p.is_symlink():
+            if kind == DOCUMENTS:
+                omit(omissions, f"{kind}: a file of yours", FILE_NOT_FOUND_SAID)
+                yield {"kept_in": kind, "as": who, "record": {"name": name, "not_in_this_file": FILE_NOT_FOUND_SAID}}
             continue
         if p.stat().st_size > min(left, FILE_READ_MAX):
             yield not_here(FILE_TOO_LARGE_SAID)
@@ -1715,8 +1752,11 @@ def file_parts(root: pathlib.Path, account_id: str, keys: Dict[str, Optional[str
         if secret_in(raw.decode("utf-8", "replace"), [install_key()], shapes):
             yield not_here(FILE_SECRET_SAID)
             continue
+        if kind == DOCUMENTS and another_in(rel, raw):
+            yield not_here(FILE_ANOTHERS_SAID)
+            continue
         left -= len(raw)
-        yield {"kept_in": kind, "as": ["the person who sent it"], "record": {
+        yield {"kept_in": kind, "as": who, "record": {
             "name": name, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
             "base64": base64.b64encode(raw).decode("ascii")}}
 
@@ -1783,7 +1823,8 @@ def person_said(omissions: Dict[str, Dict[str, Any]]) -> None:
         omit(omissions, f"{kind}: {what}", f"{kind} records: {why}. {ASK}", 0)
     omit(omissions, "in a record of any store: another person, and a business the person does not own", OTHERS_IN_YOURS_SAID, 0)
     omit(omissions, ASKS_WHAT, ASKS_SAID, 0)
-    omit(omissions, "org_cascade_runs.json, proposed_catalogue.json, swarm_runs.json: a run with nobody's name on it",
+    omit(omissions, "org_cascade_runs.json, proposed_catalogue.json, swarm_runs.json, synthesis_outputs, proposals, journey_artefacts: "
+         "a record with nobody's name on it",
          OLD_RUNS_SAID, 0)
     omit(omissions, RUNS_WHAT, RUNS_SAID, 0)
     omit(omissions, "interactions.db, memory.json: an older prompt with nobody's name, or another person's, on it", UNOWNED_SAID, 0)
@@ -1806,8 +1847,8 @@ RUNS_WHAT = "org_cascade_runs.json, proposed_catalogue.json: a run of the AI org
 RUNS_SAID = ("a run asked for a business is that business's, whoever asked. Its owner reads it on the business's own page; it is "
              "in no person's file, and in no business's yet. " + ASK)
 #  a run asked for before its asker was recorded (G186): shown to an administrator alone, guessed to be nobody's
-OLD_RUNS_SAID = ("runs of the AI organisation's teams kept by an earlier version have nobody's name on them. Such older runs may exist "
-                 "and cannot be told to be yours, so none is included. " + ASK)
+OLD_RUNS_SAID = ("an earlier version kept runs of the AI organisation's teams, and documents and proposals of a project that is gone, "
+                 "with nobody's name on them. Any left cannot be told to be yours, so none is included. " + ASK)
 #  G186 - the fields of a PERSON_PARTS row, and of a Board directive, that hold what its writer wrote; a prompt is known to
 #  carry them by their first WORDS_LONG characters (a shorter text is never told apart from a common phrase)
 WORDS = ("title", "description", "rationale", "rollback_plan", "body", "words", "objective", "expertise", "text", "label",
@@ -2133,7 +2174,7 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
                       run_parts(root, account_id, anothers)):
             for row in owner_ids._walk(lambda: list(rows_)):
                 yield {**row, "record": sifted(row["record"])}
-        yield from file_parts(root, account_id, keys, omissions)
+        yield from file_parts(root, account_id, keys, omissions, not_theirs)
         for row in meta.get("live") or []:
             yield from part([row]) if row["kept_in"] in NOT_IN_A_SNAPSHOT else [row]
 
@@ -2303,6 +2344,12 @@ def export(scope: Dict[str, Any], *, by: Any, resume: Optional[str] = None,
         #  while the snapshot is taken or verified (its rows perhaps caught half erased) is one "since" the snapshot
         known, own_deletes = erasure_ids(), self_deletes(scope.get("person"))
         work.mkdir(parents=True)
+        from agentic_core import made_files
+        try:
+            made_files.adopt()                                  # G186 step 4: whose an earlier version's documents are
+        except (made_files.Unread, OSError):
+            shutil.rmtree(work, ignore_errors=True)
+            raise Refused("whose each document is could not be read whole; no bundle is made", 503) from None
         try:
             snap = SN.take(by=f"bundle {bid}")["snapshot"]
             v = SN.verify(snap, by=f"bundle {bid}")

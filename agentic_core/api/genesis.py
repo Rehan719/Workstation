@@ -1339,7 +1339,8 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
     #  It sits HERE, after `_floor` is defined, and not beside the Develop call above: the first draft put
     #  it there and the stage raised UnboundLocalError on `_floor` at request time, which the guard caught.
     _develop_artefact, _develop_verified = _develop.record(
-        journey_id, develop, floor_served=bool(_blocked) or _floor("genesis_develop"))
+        journey_id, develop, floor_served=bool(_blocked) or _floor("genesis_develop"),
+        owner_id=entity_owner_stamp(user if isinstance(user, dict) else None, "")["owner_id"])      # G186 step 4
 
     stage_verifications = {
         "concept": _verify_stage(concept, list(_facts1830.CONCEPT_SECTIONS), floor_served=_floor("genesis_concept")),   # W1830

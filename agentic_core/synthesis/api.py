@@ -29,6 +29,16 @@ def _owner887(user) -> Optional[str]:
     return request_owner_id(user if isinstance(user, dict) else None)
 
 
+def _keep_whose186(output_id: str, name: str, user, title: str, senders: List[str]) -> None:
+    """G186 step 4 (FU-9909) - whose the file about to be written is, kept beside it: the history that said so was this
+    process's memory. Raises when it cannot be kept, and then nothing is written."""
+    from agentic_core import made_files
+    from agentic_core.auth import owner_ids
+    owner = _owner887(user)
+    made_files.record(output_id, name, owner, owner_ids.binding(owner, user if isinstance(user, dict) else None),
+                      kind="studio", title=title, from_accounts=senders)
+
+
 REGISTRY_PREVIEW_CHARS886 = 1000      # what the upload registry keeps of each file's text (ingestion/api.py)
 
 
@@ -109,6 +119,7 @@ class SynthesisManager:
         # nothing to a prompt, and the skipped ones are named rather than silently thinning the context.
         skipped: List[str] = []
         not_found: List[str] = []
+        senders186: List[str] = []             # G186 step 4 - the accounts of others whose file is composed from
         for cid in content_ids:
             for entry in ingestion_manager.registry:
                 if entry["file_id"] == cid:
@@ -123,6 +134,8 @@ class SynthesisManager:
                     if entry.get("status") != "EXTRACTED" or not text:
                         skipped.append(f"{entry['filename']} ({entry.get('status') or 'NOT_EXTRACTED'})")
                         break
+                    if user and not _oi186.is_mine(user, entry):
+                        senders186.append(entry.get("owner_account_id") or "no account")
                     parts.append(f"[Source: {entry['filename']}]\n{text}")
                     topic_candidates.append(
                         entry["filename"].rsplit(".", 1)[0].replace("_", " ").replace("-", " ").title()
@@ -130,6 +143,7 @@ class SynthesisManager:
                     break
         self._last_context_skipped = skipped
         self._last_context_not_found = not_found                 # W886 (FU-1061)
+        self._last_senders186 = senders186
         self._last_context_at_limit = [e["filename"] for cid in content_ids for e in ingestion_manager.registry
                                        if e.get("file_id") == cid and e.get("status") == "EXTRACTED"
                                        and cid not in not_found
@@ -233,6 +247,7 @@ class SynthesisManager:
                 f"{', '.join(sorted(_GENERATED_OUTPUT_TYPES))}. Nothing was generated or saved."))
 
         context, inferred_topic = self._resolve_context(request.content_ids, user)
+        senders186 = self._last_senders186                       # read before anything is awaited
         instructions = request.instructions.strip()
         topic = instructions or inferred_topic
 
@@ -479,6 +494,7 @@ class SynthesisManager:
         # W490 (refutation) — the DOWNLOADED file is served straight off disk, so a provenance line
         # rendered in the browser never reaches it. The file now carries what composed it, in the same
         # words as everywhere else; a JSON output carries it as a field rather than a comment.
+        _keep_whose186(output_id, output_path.name, user, str(metadata.get("title") or ""), senders186)
         with open(output_path, "w", encoding="utf-8") as fh:
             fh.write(self._with_provenance(content, ext))
 
@@ -553,6 +569,7 @@ async def stream_synthesis(request: SynthesisRequest, user: dict | None = Depend
             "asks the model for its structure and says when none came back. Nothing was generated or saved."))
     context, inferred_topic = synthesis_manager._resolve_context(request.content_ids,
                                                                  user if isinstance(user, dict) else None)
+    senders186 = synthesis_manager._last_senders186
     instructions = request.instructions.strip()
     topic = instructions or inferred_topic
     ctx_block, _kb886 = _knowledge_base886(context, synthesis_manager._last_context_at_limit)   # W886 (FU-995)
@@ -623,6 +640,7 @@ async def stream_synthesis(request: SynthesisRequest, user: dict | None = Depend
         # done frame already reports, so the downloaded copy says what the screen said.
         synthesis_manager._last_served_by = fin.get("served_by") or None
         synthesis_manager._last_is_external = bool(fin.get("is_external"))
+        _keep_whose186(output_id, output_path.name, user, topic, senders186)
         output_path.write_text(synthesis_manager._with_provenance(content, ext), encoding="utf-8")
         synthesis_manager.history.append({**_reply_evidence(fin.get('served_by') or None), 
             "output_id": output_id,
@@ -669,9 +687,12 @@ async def get_synthesis_history(user: dict | None = Depends(get_current_user)):
 @router.get("/download/{output_id}")
 async def download_output(output_id: str, user: dict | None = Depends(get_current_user)):
     """Downloads a synthesized output file. Protected against path traversal. W887 - another person's output is not
-    found; a file with no history row has no owner to match, so under sign-in it is an administrator's."""
+    found; whose it is is kept beside it (made_files); a file that names nobody is an administrator's under sign-in."""
     clean_id = os.path.basename(output_id)
     _row887 = next((r for r in synthesis_manager.history if r.get("output_id") == clean_id), None)
+    if _row887 is None:                                   # G186 step 4 - a project's output, or one made before a restart
+        from agentic_core import made_files
+        _row887 = made_files.read(clean_id)
     if not __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(user if isinstance(user, dict) else None, _row887):   # W2707 - by id
         raise HTTPException(status_code=404, detail="Output file not found")
     files = list(synthesis_manager.output_dir.glob(f"{clean_id}.*"))

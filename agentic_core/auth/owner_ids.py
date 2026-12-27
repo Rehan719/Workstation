@@ -572,6 +572,10 @@ STORES = (
     ("agreement_parties.json", "list", "agreement_parties.json", "owner"),
     ("assets.json", "list", "assets.json", "owner"),
     ("care/holds.json", "list", "care/holds.json", "owner"),
+    #  G186 step 4 (FU-9909) - after the projects and the journeys, whose owner an earlier version's take (made_files.adopt)
+    ("made_files", "dir", "made_files", "owner_id"),
+    ("proposals", "dir", ("agentic_core.projects.api", "_PROPOSALS_DIR"), "owner_id"),
+    ("journey_artefacts", "dir", "journey_artefacts", "owner_id"),
 )
 
 
@@ -851,6 +855,12 @@ def _migrate_stores(confirm: bool = False) -> dict:
     from agentic_core.config import atomic_write_json, store_lock
     out = {}
     for key, kind, where, field in STORES:
+        if key == "made_files" and confirm:
+            from agentic_core import made_files
+            try:
+                made_files.adopt()
+            except (made_files.Unread, OSError) as exc:        # said; the next start, erasure or bundle tries again
+                __import__("logging").getLogger(__name__).warning("the documents of an earlier version: %s", type(exc).__name__)
         said = {"examined": 0, "bound_to_an_account": 0, "administrators_only": 0, "written": 0, "not_read": 0,
                 "changed_while_read": 0}
         out[key] = said
@@ -1113,6 +1123,9 @@ CUSTOMER_STORES = {
     "agreement_parties.json": "concerns_entity",
     "assets.json": "concerns_entity",
     "care/holds.json": "vsb_id",
+    "made_files": "vsb_id",
+    "proposals": "vsb_id",
+    "journey_artefacts": "established_vsb",
 }
 _VSB = re.compile(r"^vsb-[0-9a-f]{10}\Z")
 READ_METHODS = ("GET", "HEAD", "OPTIONS")

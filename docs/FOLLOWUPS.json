@@ -58299,7 +58299,7 @@
       "slot": "P4.2",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "Still open (2026-12-27). Two of its three parts are met: every signed-in person's prompt is kept under their name, read once from the request (G186's first step); and the marks drive finds no row holding a mark with no owner (622 routes, 401 answered, 224 not; 352 stores read; none unowned). The third is not: the rule that ages out the older rows with no name is built and removes nothing until the Owner gives its period (FU-9905). It closes with that word.",
       "tier": 1,
       "slot_source": "P4.2: the erasure's own item; rows it cannot reach because they carry no owner"
     },
@@ -58434,11 +58434,16 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3525",
       "note": "",
       "slot_source": "P4.2: the erasure's own item; placeholder id, renumbered at the landing",
-      "tier": 1
+      "tier": 1,
+      "closed_on": "2026-12-27",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "learned": "whose a file is has to be kept where it is written: the three were found because their writers knew no owner, and a search for owner fields would have passed them",
+      "close_note": "Built by G186's fourth step, whose own number is given at its landing. Each document the platform writes now has a record of whose it is, written before it (agentic_core/made_files.py); a proposal and a bill of materials name their owner in their own record. All three are erased with their owner's records and carried in their file; a document written from another person's file, or holding another's words, is named and left out, and the bill of a journey that founded a business is kept with it and is in the business's file. What an earlier version left takes the owner its project or journey still names. Where those are gone, 3 kinds (documents, proposals, bills) name nobody: administrators alone reach them, the erasure's report counts them, nothing deletes them by itself, and the Owner can (python -m agentic_core.made_files --delete-left-behind). The guard is integration_tests/store_census.py: every store the code writes is erased, kept with a reason, carried by a rule, or named there. Naming every store found 12 more that hold a person's words or account and that no erasure reaches: FU-9911. Held by integration_tests/test_g186_step4.py Learned: the three were found because their writers knew no owner"
     },
     {
       "id": "FU-9910",
@@ -58458,6 +58463,27 @@
       "note": "Numbered after FU-9909, which another part of the same round holds.",
       "tier": 2,
       "slot_source": "P4.2, beside FU-9909: no clause of P16.21 asks it (clause 4 is a person's bundle against what an erasure reaches, and an erasure leaves a business's runs)"
+    },
+    {
+      "id": "FU-9911",
+      "title": "Twelve more stores hold a person's words or account, and neither the erasure nor the person's own file reaches them",
+      "why": "Found by G186's fourth step, when its guard (integration_tests/store_census.py, table OPEN) asked of every store the code writes whose it is. handoffs/* (who filed a task, and the task's words); agent_messages/* (who posted, and the text); evolution_proposals.json (the account that made a proposal); qms_state*.json (a defect a person reported: owner and description; read and written from three places, so three of the twelve); meeting_log.json (a debate, under its asker's name); board_directives.json (who instructed, and the instruction); delivery_acceptances.json (who accepted); avatars/ratifications.json (a learner's account, as signatory); horizon/intent.json (what a person typed to be observed); integration/activity_*.json (a person's activity). Each stood in the retention register as not reached by its test drive, with no method. Also to be judged: who raised an invoice (economy_invoices.json), who acted in the document chain (dcms_ledger.jsonl), and the folders three clean-up scripts move whole stores into (quarantine/, _pruned_*/), which no erasure looks in. ACCEPT: each is erased with its person's records and carried in their file, or named in the register as kept, with why; the OPEN table of the guard is empty; each is driven for two made-up people.",
+      "source": "G186 step 4 (P16.21, 2026-12-27)",
+      "found": "2026-12-27",
+      "files": [
+        "integration_tests/store_census.py",
+        "agentic_core/retention.py",
+        "agentic_core/migration/bundle.py",
+        "docs/RETENTION_REGISTER.json"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2: the erasure's own item, and it must be done before a real person is erased; placeholder id, renumbered at the landing",
+      "tier": 1
     },
     {
       "id": "FU-3518",

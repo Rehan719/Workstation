@@ -8,6 +8,9 @@ from __future__ import annotations
 
 ERASED_AND_CARRIED = {
     "user_workspace": ("user_workspace/*.json",), "projects": ("projects/*.json",),
+    #  G186 step 4 (FU-9909)
+    "synthesis_outputs": ("synthesis_outputs/*",), "made_files": ("made_files/*.json",), "proposals": ("proposals/*.json",),
+    "journey_artefacts": ("journey_artefacts/*.json",),
     "support_tickets.json": ("support_tickets.json",), "user_satisfaction.json": ("user_satisfaction.json",),
     "support_claims.json": ("support_claims.json",), "feedback.json": ("feedback.json",),
     "ingestion_registry.json": ("ingestion_registry.json", "uploads/*"), "memory.json": ("memory.json",),

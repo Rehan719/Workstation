@@ -661,6 +661,37 @@ def _erase_projects(name, acct):
     return n
 
 
+def _erase_owned_files(where):
+    """G186 step 4 (FU-9909) - a one-file-a-record store's records the person owns, by their account's id. One that names the
+    business it founded (established_vsb) is that business's founding record and is kept with it (decision 19)."""
+    def run(name, acct):
+        from agentic_core.auth import owner_ids as oi
+        n = 0
+        root = oi._store_path(next(s[2] for s in oi.STORES if s[0] == where))
+        for p in sorted(root.glob("*.json")) if root is not None and root.is_dir() else ():
+            doc = _strict(p, {}, dict)
+            if _theirs(name, acct, "owner_id", p)(doc) and not doc.get("established_vsb"):
+                p.unlink()
+                n += 1
+        return n
+    return run
+
+
+def _erase_documents(name, acct):
+    """G186 step 4 (FU-9909) - the text of each document the platform wrote for the person, and of one composed for somebody
+    else from a file this person sent; the records that say whose they are go after them (made_files)."""
+    from agentic_core import made_files
+    from agentic_core.auth import owner_ids as oi
+    from agentic_core.synthesis.api import synthesis_manager
+    try:
+        n = made_files.erase_texts(lambda r, p: _theirs(name, acct, "owner_id", p)(r), oi.person_id(name, acct))
+    except made_files.Unread as exc:
+        raise Refused(str(exc)) from None
+    mine = _theirs(name, acct)
+    synthesis_manager.history[:] = [r for r in synthesis_manager.history if not mine(r)]
+    return n
+
+
 def _erase_uploads(name, acct):
     from agentic_core.config import atomic_write_json, store_lock
     from agentic_core.ingestion import api as ia
@@ -1341,6 +1372,15 @@ REVIEWER_KEY = ("the account's id (account_id or reviewer_account_id beside the 
 ERASERS = {
     "user_workspace": ("the workspace and the profile (one file per account)", WORKSPACE_KEY, _erase_workspace),
     "projects": ("the person's projects", BY_ID, _erase_projects),
+    #  G186 step 4 (FU-9909) - what the platform wrote of a project, in the studio and on a journey
+    "synthesis_outputs": ("the documents the platform wrote for the person, of their projects and in the studio, and the text "
+                          "of any composed for somebody else from a file they sent (G186)", BY_ID, _erase_documents),
+    "made_files": ("the records that say whose each such document is (G186)", BY_ID, _erase_owned_files("made_files")),
+    "proposals": ("the proposals to move the person's projects to their next stage (G186)", BY_ID,
+                  _erase_owned_files("proposals")),
+    "journey_artefacts": ("the bills of materials of the person's Genesis journeys that established no entity (G186); one of "
+                          "a journey that did is that entity's founding record and is kept with it (decision 19)", BY_ID,
+                          _erase_owned_files("journey_artefacts")),
     "support_tickets.json": ("support tickets", "the account's name (user_id)", _erase_rows("support_tickets.json",
                                                                                             "user_id")),
     "user_satisfaction.json": ("support ratings", "the account's name (given_by)",
@@ -1764,6 +1804,14 @@ def erase(name: str, journal: bool = True) -> dict:
         except Refused as exc:                                 # its own store stops the erasure at its own step, below
             report["unowned"] = f"the records under nobody's name could not be counted: {exc}"
         report["access"] = (None if already else _end_access(name, acct))
+        #  G186 step 4 (FU-9909) - before a project or a journey goes: what it made takes its owner from it, and what an
+        #  earlier erasure left behind is counted
+        from agentic_core import made_files as _mf186
+        try:
+            report["left_behind"] = _mf186.left_said()
+        except (_mf186.Unread, OSError) as exc:
+            raise Refused(f"whose each document is could not be read: {exc if isinstance(exc, _mf186.Unread) else type(exc).__name__}"
+                          ) from None
     except Refused as exc:
         report["stopped"] = {"store": "the users store", "why": str(exc)}
         return report
@@ -1881,6 +1929,8 @@ def report_text(report: dict) -> str:
         lines.append(f"  NOT REACHED  {report['not_reached']}")
     if report.get("unowned"):                                                    # G186 (FU-3517)
         lines.append(f"  NOT REACHED  {report['unowned']}")
+    if report.get("left_behind"):                                                # G186 step 4 (FU-9909)
+        lines.append(f"  NOT REACHED  {report['left_behind']}")
     if report.get("external_calls"):
         lines.append(f"  external calls: {report['external_calls']}")
     if report.get("journal"):                                                    # W2114
