@@ -30,6 +30,26 @@
    }
   },
   {
+   "store": "accessibility_reports.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/api/accessibility.py:<module>"
+   ],
+   "lives": [
+    "accessibility_reports.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: a report holds no account (it may be sent with none), and the drive's people send none; driven by test_fu3514_",
+   "holds": "per report: its number, what it is about (a barrier, or another format asked for), the person's words, the page they name, a way to reply when they gave one, when it was left, and whether a person has answered it or its words were removed; no account and no address, whoever sends it",
+   "kept": "kept by rule: a report is the platform's record of a barrier, and holds no account an erasure could find it by; the way to reply, the one part made to reach a person, is removed when an administrator marks the report answered; its words and the page it names are removed when an administrator types its number back (a person who quotes their report's number can ask for that), and the number, the kind and the times stay",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
    "store": "agent_hub_retention.json",
    "kind": "beside_a_store",
    "writer": [
@@ -396,7 +416,8 @@
    "store": "child_consent.json",
    "kind": "beside_a_store",
    "writer": [
-    "agentic_core/auth/child_accounts.py:consent_path"
+    "agentic_core/auth/child_accounts.py:consent_path",
+    "agentic_core/auth/child_accounts.py:close_child_mode"
    ],
    "lives": [
     "child_consent.json"
@@ -855,6 +876,29 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    }
+  },
+  {
+   "store": "data_complaints.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/support/data_complaints.py:_path"
+   ],
+   "lives": [
+    "data_complaints.json"
+   ],
+   "reached": false,
+   "erasure": {
+    "method": "agentic_core.auth.erase_person.HOOKS: data_complaints.json",
+    "key": "the way to reach the person, when they typed this account's name or an address that holds its email address. A complaint that gave no way to be reached names no account: an administrator removes it when the person asks and gives its reference (POST /api/v1/support/data-complaints/{complaint_reference}/remove)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "per complaint: a random reference, the SHA-256 of its key, the words typed, a way to reach the person only when they gave one, when it came, its state, each step with when and which administrator (the account's name and id), the administrators' notes and the answers. Never the account of a person who was signed in, or a network address. Removed, only the reference, the key's hash and the dated steps stay; an erased administrator's name and id are taken off the steps they recorded",
+   "why_not_reached": "not reached by the drive: none of the drive's flows makes a complaint about how a person's data is used (its writer is named above); test_g176_removal_and_erasure_ makes them on its own store and erases them"
   },
   {
    "store": "dcms_ledger.anchor.json",

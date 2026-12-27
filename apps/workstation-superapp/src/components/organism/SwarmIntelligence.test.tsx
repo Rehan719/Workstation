@@ -246,4 +246,19 @@ describe('SwarmIntelligence, rendered against its routes\' own answers', () => {
       `[--:--:--] UNREADABLE: the swarm run list could not be read (Failed (HTTP 500): ${captured.runs_failed.body.detail})`
       + ' — whether any run exists is unknown.'));
   });
+
+  it('G168 a role asked for that did not run is named with its reason, and an acceptance not read offers no button', async () => {
+    const run = { ...RUN, acceptance: null, acceptance_basis: 'the acceptance record could not be read (JSONDecodeError)' };
+    serve({ history: [{ status: 200, body: { ...captured.cascade_runs_after.body, runs: [run] } }] });
+    const roster = { ...DELIVERY.csuite_roster, not_run: [{ role: 'CFO', why: 'made-up: not in the roster' }], basis: 'made-up: one role did not run.' };
+    const served = globalThis.fetch;
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => (url === CASCADE
+      ? { ok: true, status: 200, json: async () => ({ ...DELIVERY, csuite_roster: roster }) } as unknown as Response : served(url, init))));
+    mount();
+    await waitFor(() => expect(screen.getByTestId('cascade-run-acceptance-unread').textContent).toBe(run.acceptance_basis));
+    expect(screen.queryByTestId('cascade-run-accept')).toBeNull();
+    fireEvent.change(screen.getByPlaceholderText('Describe the mission for the agent swarm...'), { target: { value: captured.mission } });
+    fireEvent.click(screen.getByRole('button', { name: 'Cascade' }));
+    await waitFor(() => expect(screen.getByTestId('cascade-roles-not-run').textContent).toBe('made-up: one role did not run. CFO: made-up: not in the roster'));
+  });
 });

@@ -73,6 +73,8 @@ globalThis.STUBS = { useCallback: f => f, useEffect: () => {}, useRef, useState:
   axiosDetail: (e, d) => d, errorMessage: String, getPrefs: () => ({ dictationLanguage: 'en-US' }), signInNow: () => held,
   stillSignedIn: h => h === held, CONVERSATION_WORDS: '', voiceable: t => ({ text: t }), arabicDictation: l => /^ar/.test(l),
   heardArabic: t => /[\u0600-\u06ff]/.test(t), VOICE_ROUTE: '/api/v1/describe/voice',
+  //  G185: whether replies are read aloud beside this page, and the browser's voice, are no part of what is driven here
+  useClosedBesideThePage: () => false, browserReads: () => false, READ_NOT_HERE: '', readAloud: () => {}, stopReading: () => {},
   blobToWav: async b => new Blob(['WAV of ' + await b.text()], { type: 'audio/wav' }) };
 const mod = await import(pathToFileURL(out).href);
 const hook = () => { at = 0; return mod.useAvatarSession(false); };

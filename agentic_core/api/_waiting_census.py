@@ -39,6 +39,7 @@ READ: Dict[str, str] = {
     "scholar_pack_decisions.json": "_reviews",
     "scholar_review.json": "_reviews",
     "scholar_roster.json": "_reviews",
+    "data_complaints.json": "_data_complaints",
     "support_tickets.json": "_tickets",
     "vsb_contracts.json": "_contracts",
     "vsb_entities": "_entities",
@@ -75,6 +76,9 @@ READ_KINDS: Dict[str, Tuple[str, Tuple[str, ...]]] = {
     "a migration's held upload, mapping exception or proposed match": ("_migrations", ("migrations",)),
     "a commission delivered or held, waiting for a person to end it": ("_commissions", ("commissions.json",)),
     "an operator's alert or incident waiting for a person": ("_operations", ("ops_alerts.json", "ops_incidents.json",)),
+    #  G185 (FU-3514) - what anyone, with or without an account, tells the Owner is hard to use
+    "a barrier reported, or another format asked for, waiting for an administrator":
+        ("_accessibility", ("accessibility_reports.json",)),
     "an outside agent's task or paused run waiting for a decision":
         ("_changes", ("computed:agentic_core/interop/a2a/tasks.py:store_path",
                       "computed:agentic_core/interop/agui/log.py:root",)),

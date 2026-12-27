@@ -1,10 +1,13 @@
 import { silenceIsRight } from './ReadFailures';   // W961 (FU-1181)
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Mic, Loader2 } from 'lucide-react';
+import { browserHears, HEARD_ELSEWHERE, NO_BROWSER_VOICE, openRecogniser, useClosedToBrowserVoice } from '../lib/browserSpeech';
 import { holdsArabicScript } from '../lib/arabicVoice';   // F02 (W1971) - the voice's own ranges, never a second copy
 
 // E6 — voice input (§9 multimodal). A mic button that dictates speech into a text field using the browser's
-// native Web Speech API (in-house: runs in the browser, no server). FEATURE-DETECTED — if the API is
+// own speech recognition, opened by lib/browserSpeech.ts. G185 (FU-3512): that is NOT this platform's and may not be
+// on this device - a browser may send the voice to its maker - so the button says so beside itself, before it is
+// pressed, and is closed on the pages of faith, health and law and to a child. FEATURE-DETECTED — if the API is
 // unavailable, it renders nothing (honest: no fake mic). On a final transcript it calls onTranscript(text);
 // the caller appends it into its field.
 
@@ -47,26 +50,29 @@ export const arabicDictation = (lang: string): boolean => {
   return ARABIC_SCRIPT_LANGUAGES.includes(tag.split(/[-_]/)[0].toLowerCase()) || likelyScript(tag) === 'Arab';
 };
 
-type SpeechRecognitionCtor = new () => any;
-function getSR(): SpeechRecognitionCtor | null {
-  if (typeof window === 'undefined') return null;
-  return (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition || null;
-}
-
 interface DictateButtonProps {
   onTranscript: (text: string) => void;
   lang?: string;
+  /** The domain the words are about, where the page knows it: faith, care and law close the button (G185). */
+  subject?: string | null;
 }
 
-export const DictateButton: React.FC<DictateButtonProps> = ({ onTranscript, lang = 'en-US' }) => {
-  const SR = getSR();
+export const DictateButton: React.FC<DictateButtonProps> = ({ onTranscript, lang = 'en-US', subject }) => {
+  const closed = useClosedToBrowserVoice(subject);
+  const noteId = useId();
   const [listening, setListening] = useState(false);
   const [err, setErr] = useState('');
   const recRef = useRef<any>(null);
 
   useEffect(() => () => { try { recRef.current?.abort?.(); } catch { silenceIsRight('the browser speech recognition may already have stopped when the button unmounts')(); } }, []);
 
-  if (!SR) return null; // honest: no Web Speech support → no button
+  //  G185 - a listening still open when the page or the subject becomes a closed one is stopped, and its words dropped
+  useEffect(() => {
+    if (closed) { try { recRef.current?.abort?.(); } catch { silenceIsRight('the browser speech recognition may already have stopped when the subject closes')(); } }
+  }, [closed]);
+
+  if (!browserHears()) return null; // honest: no Web Speech support → no button
+  if (closed) return <span data-testid="dictate-closed" className="text-xs text-ink-muted max-w-xs">{NO_BROWSER_VOICE}</span>;
   //  F02 (W1971) - Arabic is never taken by voice: no listening at all while the language is written in Arabic script
   if (arabicDictation(lang)) return <span data-testid="dictate-not-for-arabic" className="text-xs text-ink-muted">{NOT_FOR_ARABIC}</span>;
 
@@ -74,8 +80,7 @@ export const DictateButton: React.FC<DictateButtonProps> = ({ onTranscript, lang
     if (listening) { try { recRef.current?.stop?.(); } catch { silenceIsRight('the browser speech recognition may already have stopped when it is stopped again')(); } return; }
     setErr('');
     try {
-      const rec = new SR();
-      rec.lang = lang;
+      const rec = openRecogniser(lang);
       rec.continuous = false;
       rec.interimResults = false;
       rec.onresult = (e: any) => {
@@ -95,12 +100,13 @@ export const DictateButton: React.FC<DictateButtonProps> = ({ onTranscript, lang
     <div className="inline-flex flex-col gap-1">
       <button type="button" onClick={toggle}
         {...({ 'aria-pressed': listening ? 'true' : 'false' } as { 'aria-pressed': 'true' | 'false' })}
-        aria-label={listening ? 'Stop dictation' : 'Dictate by voice'} title={listening ? 'Listening — click to stop' : 'Dictate by voice'}
-        className={`text-xs font-semibold px-3 py-1.5 rounded-lg border flex items-center gap-1.5 transition-all ${
+        aria-label={listening ? 'Stop dictation' : 'Dictate by voice'} aria-describedby={noteId} title={listening ? 'Listening — click to stop' : 'Dictate by voice'}
+        className={`self-start text-xs font-semibold px-3 py-1.5 rounded-lg border flex items-center gap-1.5 transition-all ${
           listening ? 'bg-accent/15 border-accent/40 text-accent' : 'bg-surface border-subtle text-ink-muted hover:text-ink'
         }`}>
         {listening ? <Loader2 size={11} className="animate-spin" /> : <Mic size={11} />} {listening ? 'Listening…' : 'Dictate'}
       </button>
+      <span id={noteId} data-testid="dictate-where" className="text-xs text-ink-muted max-w-xs">{HEARD_ELSEWHERE}</span>
       {err && <span data-testid="dictate-said" className="text-xs text-warn font-bold">{err}</span>}
     </div>
   );

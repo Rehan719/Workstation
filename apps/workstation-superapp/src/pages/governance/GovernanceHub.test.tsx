@@ -5,7 +5,7 @@
 // store (GovernanceHub.fixture.json, captured by w990_capture.py: one change filed, so the ledger holds its event; no
 // proposal), and has the server refuse each read. One refused read does not hide the other, and an unread list of
 // proposals is not a list of none.
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axios from 'axios';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -113,5 +113,27 @@ describe('GovernanceHub (audit), rendered against the ledger and proposal routes
     await waitFor(() => expect(screen.getByTestId('proposals-unread').textContent?.trim()).toBe(
       'The proposals could not be read (Failed (HTTP 503): the proposals store could not be read), so this is not a list of none.'));
     expect(screen.queryByText('No proposals yet.')).toBeNull();
+  });
+
+  it('G168 the chain figure says what the check found, and an audit that could not run says why', async () => {
+    serve();
+    mount();
+    await screen.findByText(eventRow);
+    expect(screen.getByTestId('chain-verified-figure').textContent).toBe(captured.verify.anchor_checked ? '100%' : 'hashes only');
+    serve({ [VERIFY]: refused(503, 'made-up: the ledger is locked') });
+    fireEvent.click(screen.getByRole('button', { name: /Run Manual Audit/ }));
+    await waitFor(() => expect(screen.getByTestId('audit-error').textContent).toBe('Failed (HTTP 503): made-up: the ledger is locked'));
+  });
+
+  it('G168 a held change says its amount and why it is held before anyone decides it, and a refused decision is said', async () => {
+    serve({ '/api/v1/cca/queue': ok({ queue: [{ cca_id: 'cca-made-up', title: 'A made-up change', status: 'submitted', impact_tier: 'CRITICAL',
+      change_type: 'economy', hold_reason: 'material_amount', est_distributable_wst: 120, follows_rejection: 'cca-earlier' }] }) });
+    render(<MemoryRouter initialEntries={['/governance?tab=sanctum']}><GovernanceHub /></MemoryRouter>);
+    if (!screen.queryByTestId('sanctum-hold-detail')) fireEvent.click(await screen.findByText('The Sanctum'));
+    await waitFor(() => expect(screen.getByTestId('sanctum-hold-detail').textContent).toBe(
+      'Amount: 120 WST (virtual) — approving releases one action of at most this amount; rejecting refuses exactly this action'
+      + ' · Held: material amount · Follows the rejection of cca-earlier'));
+    fireEvent.click(screen.getByRole('button', { name: 'Sovereign Approve' }));
+    await waitFor(() => expect(screen.getByTestId('sanctum-error').textContent).toContain('not served in this test: /api/v1/cca/cca-made-up/review'));
   });
 });

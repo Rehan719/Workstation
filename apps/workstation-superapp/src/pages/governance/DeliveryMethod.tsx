@@ -387,11 +387,13 @@ export const DeliveryMethod: React.FC = () => {
                 {(pace.cost_of_a_round.components ?? []).join(' · ')}. {pace.cost_of_a_round.wall_clock_is_not_work}
               </p>
             )}
-            {Object.keys(pace.blocked_by_ruling?.items ?? {}).length > 0 && (
+            {Object.keys(pace.blocked_by_ruling?.items_the_ruling_named ?? {}).length > 0 && (
               <p className="text-xs text-info mt-2 leading-relaxed" data-testid="pace-blocked">
                 <span className="font-black uppercase tracking-widest">Blocked by ruling · </span>
-                {Object.entries(pace.blocked_by_ruling.items).map(([k, v]) => `${k} behind ${v}`).join(' · ')}.
+                {/* G168 - the route names them items_the_ruling_named; this read `items`, so the line was never drawn */}
+                {Object.entries(pace.blocked_by_ruling.items_the_ruling_named).map(([k, v]) => `${k} behind ${v}`).join(' · ')}.
                 {' '}{pace.blocked_by_ruling.consequence}
+                <span className="block text-ink-muted">Whose list this is: {pace.blocked_by_ruling.basis}</span>
               </p>
             )}
             <p className="text-xs text-ink-muted mt-2 leading-relaxed" data-testid="pace-limit">{pace.limits}</p>

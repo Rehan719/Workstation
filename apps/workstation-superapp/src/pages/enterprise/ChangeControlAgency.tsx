@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { ImmuneDayList, LeverRollback } from './ImmuneDayList';
 import { RegulatoryFields } from './RegulatoryFields';
+import { PutRightRequest } from './PutRightRequest';
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W931
 import axios from 'axios';
 import { axiosDetail, errorMessage } from '../../lib/api';   // W1011 - a refusal's detail as text, whatever its shape
@@ -460,7 +461,13 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                     {awaitingWords(entry.decision_source)} (ratify or refuse it on the Board page)
                   </a>
                 )}
-                {entry.status === 'approved' && entry.change_type !== 'economy_material' && !entry.awaiting_board_ratification && (
+                {/* G180 review 2: a customer's migration act is carried out on the Command Centre; marking it implemented here
+                    applied nothing and used the agreement up */}
+                {entry.status === 'approved' && entry.change_type.startsWith('migration_') && !entry.awaiting_board_ratification && (
+                  <span className="text-xs text-ink-secondary" data-testid="cca-migration-note">
+                    agreed: it is carried out on the Command Centre by the customer&rsquo;s representative, never here</span>
+                )}
+                {entry.status === 'approved' && entry.change_type !== 'economy_material' && !entry.change_type.startsWith('migration_') && !entry.awaiting_board_ratification && (
                   <button
                     onClick={e => { e.stopPropagation(); onImplement(entry.cca_id); }}
                     disabled={refreshing === entry.cca_id}
@@ -799,6 +806,7 @@ export const ChangeControlAgency: React.FC = () => {
       <ImmuneDayList />
       <RegulatoryFields />
       <LeverRollback />
+      <PutRightRequest onFiled={load} />
 
       {/* Stats row */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">

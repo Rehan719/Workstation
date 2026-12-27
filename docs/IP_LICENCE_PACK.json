@@ -6633,6 +6633,21 @@
  },
  "vendored": {
   "source": "docs/PROTOCOL_REGISTER.json (its own check: scripts/protocol_register.py check)",
+  "texts": [
+   {
+    "row": "tanzil-text-licence",
+    "path": "docs/quran/tanzil-uthmani-v1.1.txt",
+    "sha256": "7f30c647331a61100ebf24a80507dc0fcdd9f2df97f1312b5b2dfcb982a7f326",
+    "licence": "Creative Commons Attribution 3.0, with Tanzil's stricter terms",
+    "commercial_use": "not settled",
+    "duties": [
+     "name the Tanzil Project",
+     "link to tanzil.net",
+     "keep its copyright notice"
+    ]
+   }
+  ],
+  "texts_basis": "the rows of docs/SOURCES.json that pin a file, each with that row's own words",
   "basis": "the licence is the register's word for the protocol; no licence is read again here",
   "files": [
    {

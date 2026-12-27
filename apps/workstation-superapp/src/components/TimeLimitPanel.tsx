@@ -83,7 +83,7 @@ const TimeLimitPanel: React.FC = () => {
           </select>
           <input className={field} type="date" value={date} onChange={e => setDate(e.target.value)} aria-label="The date it runs from" />
           <button type="button" disabled={busy || !nation || !rule || (!unlisted && !date)} onClick={work}
-                  className="px-3 py-1 rounded-lg bg-accent text-accent-ink text-xs font-semibold disabled:opacity-40">
+                  className="px-3 py-1 rounded-lg bg-accent text-accent-ink text-xs font-semibold disabled:cursor-not-allowed disabled:bg-surface-raised disabled:text-ink-muted">
             {busy ? 'Reading the provision…' : 'Work it out'}
           </button>
         </div>

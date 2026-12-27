@@ -236,12 +236,14 @@
    "rounds": [
     "W1956",
     "W1957",
-    "G158"
+    "G158",
+    "G187"
    ],
    "round_guards": [
-    "test_g158_"
+    "test_g158_",
+    "test_g187_"
    ],
-   "state": "built and held (H34, H23); model-written Arabic is withheld until the licensed text file is pinned (FU-2164, the Owner's), which one command does (G158)"
+   "state": "built and held (H34, H23): the Owner's text file is in the tree and pinned, and an exact quote of it passes (G187); a quote that holds the Basmala a surah's verse 1 opens with is withheld until a scholar says how it is named (FU-3540)"
   },
   "P6.19": {
    "title": "Child accounts",

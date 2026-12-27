@@ -129,3 +129,19 @@
   transform: translateY(0);
   transition: opacity 800ms, transform 800ms cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+/* G185 (review 2; FU-3514) - A SHORT WINDOW SCROLLS AS ONE PAGE. On a narrow screen the header, the menu row and the composer
+   stay put and only the page between them scrolls. In a window that is short as well (a laptop's page enlarged to 200% or
+   400%, a phone on its side) they left a strip for the page: 32 pixels of 256 at 400%. There the whole of it scrolls. */
+@media (max-height: 560px) {
+  .ws-short-scrolls {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+  .ws-short-scrolls > main {
+    flex: none;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+}

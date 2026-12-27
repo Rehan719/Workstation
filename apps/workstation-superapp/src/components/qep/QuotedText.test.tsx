@@ -7,7 +7,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { BLOCKED, NOT_SHOWN, QuotedText, withoutArabic } from './QuotedText';
+import { BLOCKED, NOT_CONFIRMED, NOT_SHOWN, QuotedText, withoutArabic } from './QuotedText';
 import { holdsArabicScript } from '../../lib/arabicVoice';
 
 const AR = (n: number) => String.fromCharCode(0x0628 + (n % 4), 0x062A, 0x062B);   // made-up abjad letters
@@ -49,17 +49,26 @@ describe('QuotedText: the Arabic drawn is the dataset\'s, never the model\'s (W1
     const node = screen.getByTestId('qep-quote-arabic');
     expect(node.getAttribute('aria-hidden')).toBe('true');
     expect(node.getAttribute('lang')).toBe('ar');
+    expect(node.className).toContain('text-lg');   // G187 review 2: it was drawn at 12 pixels, too small for its marks
     expect(node.previousElementSibling?.getAttribute('data-testid')).toBe('arabic-label');
     expect(node.previousElementSibling?.textContent).toContain('surah 1, ayah 1 (words 1 to 2)');
     expect(voiced(container).filter(holdsArabicScript)).toEqual([]);
     await waitFor(() => expect(screen.getByTestId('qep-quote-source').textContent).toContain('A made-up notice line · A second made-up notice line'));
+    //  G187 review 2 - the file's notice asks for a link to its publisher, and an address written as words is none
+    const link = screen.getByTestId('qep-quote-source').querySelector('a');
+    expect(link?.getAttribute('href')).toBe('https://example.com/made-up-licence-page');
+    expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
     expect(container.textContent).not.toContain('{{quran:');
+    //  G187 review 1 - and that no scholar has confirmed the text, beside it, though this answer does not carry the sentence
+    expect(screen.getByTestId('qep-quote-not-confirmed').textContent).toContain(NOT_CONFIRMED);
+    expect(node.nextElementSibling?.getAttribute('data-testid')).toBe('qep-quote-not-confirmed');
   });
 
   it('draws the route\'s sentence while no dataset is pinned, and no Arabic', async () => {
     serve(200, quote(null, NO_DATASET));
     const { container } = render(<QuotedText text={'See {{quran:1:1:1-2}}.'} />);
     await waitFor(() => expect(screen.getByTestId('qep-quote-withheld').textContent).toContain(NO_DATASET));
+    expect(screen.queryByTestId('qep-quote-not-confirmed')).toBeNull();
     expect(holdsArabicScript(container.textContent ?? '')).toBe(false);
   });
 

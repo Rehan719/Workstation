@@ -3,7 +3,7 @@
 // w1729_capture_consent.py with sign-in on for one made-up account; the Quran cache planted with made-up placeholders
 // and the recitation publisher stood in, so no Quran text, surah name or real address is kept). Every line is the
 // answer's own words. Kept in its own file so W1073's nine cases stay as test_w1073 counts them.
-// Capture (W1769): QEPStudio.consent.fixture.json - its capture script is not kept; how it was captured: W1729
+// Capture (W1769): QEPStudio.consent.fixture.json - captured again by g168_capture.py; how it was first captured: W1729
 // (merged round M14): QEPStudio.consent.fixture.json captured from the app's own routes on the built tree, as W1073
 // and W1723 captured the studio's (usage: w1729_capture_consent.py TREE OUT). Its script (w1729_capture_consent.py)
 // is not kept in the tree: it imports the Quran content provider's module, which only the religious-domain API may
@@ -84,5 +84,12 @@ describe('QEPStudio: consent first, the player says so first (W1729, W1746, W177
     expect(audio.paused).toBe(true);
     const notice = screen.getByTestId('listen-play-notice');
     expect(notice.compareDocumentPosition(audio) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('G168 a record that could not be downloaded says so beside its button', async () => {
+    serve(true);
+    render(<QEPStudio />);
+    fireEvent.click(await screen.findByTestId('hifz-export'));
+    await waitFor(() => expect(screen.getByTestId('hifz-record-message').textContent).toContain(`not served here: /api/v1/qep/learner/${UID}/export`));
   });
 });

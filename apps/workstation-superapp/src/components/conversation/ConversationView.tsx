@@ -33,15 +33,17 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
 }) => {
   const { messages, sending, notice, sendError } = avatar;
   const navigate = useNavigate();
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView?.({ behavior: 'smooth' });
+    //  G185 (review 2) - only the list is moved to its newest words. scrollIntoView moved every scroller round it too, so a
+    //  short window, which scrolls as one page, opened every page at its foot
+    listRef.current?.scrollTo?.({ top: listRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, sending]);
 
   return (
     <div className="h-full w-full flex flex-col min-h-0 min-w-0" data-testid={rest['data-testid']}>
-      <div className={`flex-1 overflow-y-auto custom-scrollbar min-h-0 ${listClassName}`}>
+      <div ref={listRef} className={`flex-1 overflow-y-auto custom-scrollbar min-h-0 ${listClassName}`}>
         {messages.length === 0 && !sending && empty}
         {messages.map((m, i) => (
             <div key={i} className={`flex flex-col gap-1 ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
@@ -155,7 +157,6 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
             <Loader2 size={12} className="animate-spin" /> {thinking}
           </div>
         )}
-        <div ref={messagesEndRef} />
       </div>
 
       {notice && (

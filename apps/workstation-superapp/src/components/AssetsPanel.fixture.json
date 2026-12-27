@@ -1,5 +1,5 @@
 {
- "captured_on": "2026-11-15",
+ "captured_on": "2026-12-26",
  "list_off": {
   "status": 200,
   "body": {
@@ -14,30 +14,30 @@
   "body": {
    "parties": [
     {
-     "id": "pty-6ead417fa1",
+     "id": "pty-ccbf1a0518",
      "kind": "person",
      "name": "Eve W1083-Madeup",
      "registered_on": null,
      "registered_number": null,
-     "read_from": "the made-up lease's signature block",
-     "read_on": "2026-11-14",
+     "read_from": "a made-up register (W1083)",
+     "read_on": "2026-12-25",
      "entered_by": "w1083-made-up-person",
-     "entered_at": "2026-11-15T14:36:57Z",
+     "entered_at": "2026-12-26T12:25:07Z",
      "checked_by_this_platform": false,
-     "basis": "As entered by w1083-made-up-person, read from the made-up lease's signature block on 2026-11-14. This platform did not check it against any register or document."
+     "basis": "As entered by w1083-made-up-person, read from a made-up register (W1083) on 2026-12-25. This platform did not check it against any register or document."
     },
     {
-     "id": "pty-8436a12a4f",
+     "id": "pty-c32d8591d5",
      "kind": "registered_body",
      "name": "W1083 Made-up Robot Leasing Ltd",
-     "registered_on": "a made-up register (W1083)",
-     "registered_number": "W1083-0001",
-     "read_from": "the made-up register's page for it",
-     "read_on": "2026-11-14",
+     "registered_on": "a made-up register",
+     "registered_number": "W1083-1",
+     "read_from": "a made-up register (W1083)",
+     "read_on": "2026-12-25",
      "entered_by": "w1083-made-up-person",
-     "entered_at": "2026-11-15T14:36:57Z",
+     "entered_at": "2026-12-26T12:25:07Z",
      "checked_by_this_platform": false,
-     "basis": "As entered by w1083-made-up-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+     "basis": "As entered by w1083-made-up-person, read from a made-up register (W1083) on 2026-12-25. This platform did not check it against any register or document."
     }
    ],
    "kept": true,
@@ -50,10 +50,10 @@
   "body": {
    "agreements": [
     {
-     "id": "agr-5f059a77c0",
+     "id": "agr-a58d42d1f3",
      "title": "W1083 Made-up Robot Lease",
      "version": 1,
-     "hash": "sha256:0b711329ba7a3019d2f3ba543869b79848ca6639d819cdf54aeff5f6e35b0d74",
+     "hash": "sha256:a642fce8e9db2fee45f9f9d971a9ae0e92c764ba4277511751c1c1c456fe470a",
      "parties": [
       {
        "role": "lessor",
@@ -64,12 +64,13 @@
        "name": "Eve W1083-Madeup"
       }
      ],
+     "concerns_entity": null,
      "facts": [
       {
        "state": "drafted",
        "recorded": true,
        "by": "w1083-made-up-person",
-       "at": "2026-11-15T14:36:57Z"
+       "at": "2026-12-26T12:25:07Z"
       },
       {
        "state": "reviewed",
@@ -125,26 +126,27 @@
  "asset": {
   "status": 200,
   "body": {
-   "id": "ast-5a72c6bf92",
+   "id": "ast-e23938d9a8",
    "what": "a made-up delivery robot, serial W1083-1",
    "kind": "robot",
+   "concerns_entity": null,
    "owned_by": {
-    "party_id": "pty-8436a12a4f",
+    "party_id": "pty-c32d8591d5",
     "name": "W1083 Made-up Robot Leasing Ltd",
     "kind": "registered_body"
    },
    "possessed_by": {
-    "party_id": "pty-6ead417fa1",
+    "party_id": "pty-ccbf1a0518",
     "name": "Eve W1083-Madeup",
     "kind": "person"
    },
    "held_under": {
-    "agreement_id": "agr-5f059a77c0",
+    "agreement_id": "agr-a58d42d1f3",
     "title": "W1083 Made-up Robot Lease",
     "basis": "The agreement it is held under is recorded as stated. It is not, of itself, evidence of the right to use it or of any place's permission to use it there."
    },
    "entered_by": "w1083-made-up-person",
-   "entered_at": "2026-11-15T14:36:57Z",
+   "entered_at": "2026-12-26T12:25:07Z",
    "rules": {
     "use": null,
     "use_name": null,
@@ -195,7 +197,8 @@
    ],
    "controlled": false,
    "controlled_basis": "Nothing here connects to it, sends it a command or takes in anything from it: it is a record, and no twin or simulation is evidence of its safety.",
-   "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six."
+   "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six.",
+   "arrangements": []
   }
  },
  "list_one": {
@@ -203,26 +206,27 @@
   "body": {
    "assets": [
     {
-     "id": "ast-5a72c6bf92",
+     "id": "ast-e23938d9a8",
      "what": "a made-up delivery robot, serial W1083-1",
      "kind": "robot",
+     "concerns_entity": null,
      "owned_by": {
-      "party_id": "pty-8436a12a4f",
+      "party_id": "pty-c32d8591d5",
       "name": "W1083 Made-up Robot Leasing Ltd",
       "kind": "registered_body"
      },
      "possessed_by": {
-      "party_id": "pty-6ead417fa1",
+      "party_id": "pty-ccbf1a0518",
       "name": "Eve W1083-Madeup",
       "kind": "person"
      },
      "held_under": {
-      "agreement_id": "agr-5f059a77c0",
+      "agreement_id": "agr-a58d42d1f3",
       "title": "W1083 Made-up Robot Lease",
       "basis": "The agreement it is held under is recorded as stated. It is not, of itself, evidence of the right to use it or of any place's permission to use it there."
      },
      "entered_by": "w1083-made-up-person",
-     "entered_at": "2026-11-15T14:36:57Z",
+     "entered_at": "2026-12-26T12:25:07Z",
      "rules": {
       "use": null,
       "use_name": null,
@@ -273,7 +277,8 @@
      ],
      "controlled": false,
      "controlled_basis": "Nothing here connects to it, sends it a command or takes in anything from it: it is a record, and no twin or simulation is evidence of its safety.",
-     "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six."
+     "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six.",
+     "arrangements": []
     }
    ],
    "kept": true,
@@ -291,26 +296,27 @@
  "ev_right": {
   "status": 200,
   "body": {
-   "id": "ast-5a72c6bf92",
+   "id": "ast-e23938d9a8",
    "what": "a made-up delivery robot, serial W1083-1",
    "kind": "robot",
+   "concerns_entity": null,
    "owned_by": {
-    "party_id": "pty-8436a12a4f",
+    "party_id": "pty-c32d8591d5",
     "name": "W1083 Made-up Robot Leasing Ltd",
     "kind": "registered_body"
    },
    "possessed_by": {
-    "party_id": "pty-6ead417fa1",
+    "party_id": "pty-ccbf1a0518",
     "name": "Eve W1083-Madeup",
     "kind": "person"
    },
    "held_under": {
-    "agreement_id": "agr-5f059a77c0",
+    "agreement_id": "agr-a58d42d1f3",
     "title": "W1083 Made-up Robot Lease",
     "basis": "The agreement it is held under is recorded as stated. It is not, of itself, evidence of the right to use it or of any place's permission to use it there."
    },
    "entered_by": "w1083-made-up-person",
-   "entered_at": "2026-11-15T14:36:57Z",
+   "entered_at": "2026-12-26T12:25:07Z",
    "rules": {
     "use": null,
     "use_name": null,
@@ -327,12 +333,12 @@
      "name": "the right to use it",
      "evidence": [
       {
-       "id": "evd-58337d6aa4",
+       "id": "evd-e3472d5ba1",
        "fact": "right_to_use",
        "evidence": "the made-up lease, clause 2, as stated",
-       "lapses_on": "2027-12-20",
+       "lapses_on": "2028-01-30",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "current"
       }
      ]
@@ -370,32 +376,34 @@
    ],
    "controlled": false,
    "controlled_basis": "Nothing here connects to it, sends it a command or takes in anything from it: it is a record, and no twin or simulation is evidence of its safety.",
-   "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six."
+   "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six.",
+   "arrangements": []
   }
  },
  "ev_conformity": {
   "status": 200,
   "body": {
-   "id": "ast-5a72c6bf92",
+   "id": "ast-e23938d9a8",
    "what": "a made-up delivery robot, serial W1083-1",
    "kind": "robot",
+   "concerns_entity": null,
    "owned_by": {
-    "party_id": "pty-8436a12a4f",
+    "party_id": "pty-c32d8591d5",
     "name": "W1083 Made-up Robot Leasing Ltd",
     "kind": "registered_body"
    },
    "possessed_by": {
-    "party_id": "pty-6ead417fa1",
+    "party_id": "pty-ccbf1a0518",
     "name": "Eve W1083-Madeup",
     "kind": "person"
    },
    "held_under": {
-    "agreement_id": "agr-5f059a77c0",
+    "agreement_id": "agr-a58d42d1f3",
     "title": "W1083 Made-up Robot Lease",
     "basis": "The agreement it is held under is recorded as stated. It is not, of itself, evidence of the right to use it or of any place's permission to use it there."
    },
    "entered_by": "w1083-made-up-person",
-   "entered_at": "2026-11-15T14:36:57Z",
+   "entered_at": "2026-12-26T12:25:07Z",
    "rules": {
     "use": null,
     "use_name": null,
@@ -412,12 +420,12 @@
      "name": "the right to use it",
      "evidence": [
       {
-       "id": "evd-58337d6aa4",
+       "id": "evd-e3472d5ba1",
        "fact": "right_to_use",
        "evidence": "the made-up lease, clause 2, as stated",
-       "lapses_on": "2027-12-20",
+       "lapses_on": "2028-01-30",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "current"
       }
      ]
@@ -433,12 +441,12 @@
      "name": "the maker's evidence of conformity",
      "evidence": [
       {
-       "id": "evd-8a2e65834a",
+       "id": "evd-9af6ae5c44",
        "fact": "maker_conformity",
        "evidence": "the maker's made-up declaration of conformity, as stated",
-       "lapses_on": "2027-12-20",
+       "lapses_on": "2028-01-30",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "current"
       }
      ]
@@ -464,32 +472,34 @@
    ],
    "controlled": false,
    "controlled_basis": "Nothing here connects to it, sends it a command or takes in anything from it: it is a record, and no twin or simulation is evidence of its safety.",
-   "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six."
+   "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six.",
+   "arrangements": []
   }
  },
  "ev_safety": {
   "status": 200,
   "body": {
-   "id": "ast-5a72c6bf92",
+   "id": "ast-e23938d9a8",
    "what": "a made-up delivery robot, serial W1083-1",
    "kind": "robot",
+   "concerns_entity": null,
    "owned_by": {
-    "party_id": "pty-8436a12a4f",
+    "party_id": "pty-c32d8591d5",
     "name": "W1083 Made-up Robot Leasing Ltd",
     "kind": "registered_body"
    },
    "possessed_by": {
-    "party_id": "pty-6ead417fa1",
+    "party_id": "pty-ccbf1a0518",
     "name": "Eve W1083-Madeup",
     "kind": "person"
    },
    "held_under": {
-    "agreement_id": "agr-5f059a77c0",
+    "agreement_id": "agr-a58d42d1f3",
     "title": "W1083 Made-up Robot Lease",
     "basis": "The agreement it is held under is recorded as stated. It is not, of itself, evidence of the right to use it or of any place's permission to use it there."
    },
    "entered_by": "w1083-made-up-person",
-   "entered_at": "2026-11-15T14:36:57Z",
+   "entered_at": "2026-12-26T12:25:07Z",
    "rules": {
     "use": null,
     "use_name": null,
@@ -506,12 +516,12 @@
      "name": "the right to use it",
      "evidence": [
       {
-       "id": "evd-58337d6aa4",
+       "id": "evd-e3472d5ba1",
        "fact": "right_to_use",
        "evidence": "the made-up lease, clause 2, as stated",
-       "lapses_on": "2027-12-20",
+       "lapses_on": "2028-01-30",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "current"
       }
      ]
@@ -527,12 +537,12 @@
      "name": "the maker's evidence of conformity",
      "evidence": [
       {
-       "id": "evd-8a2e65834a",
+       "id": "evd-9af6ae5c44",
        "fact": "maker_conformity",
        "evidence": "the maker's made-up declaration of conformity, as stated",
-       "lapses_on": "2027-12-20",
+       "lapses_on": "2028-01-30",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "current"
       }
      ]
@@ -542,12 +552,12 @@
      "name": "the user's own safety evidence (assessment, training, inspection and maintenance)",
      "evidence": [
       {
-       "id": "evd-45aeca51ae",
+       "id": "evd-45d87d4c41",
        "fact": "user_safety",
        "evidence": "a made-up risk assessment, as stated",
-       "lapses_on": "2026-11-25",
+       "lapses_on": "2027-01-05",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "current"
       }
      ]
@@ -567,32 +577,34 @@
    ],
    "controlled": false,
    "controlled_basis": "Nothing here connects to it, sends it a command or takes in anything from it: it is a record, and no twin or simulation is evidence of its safety.",
-   "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six."
+   "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six.",
+   "arrangements": []
   }
  },
  "ev_insurance": {
   "status": 200,
   "body": {
-   "id": "ast-5a72c6bf92",
+   "id": "ast-e23938d9a8",
    "what": "a made-up delivery robot, serial W1083-1",
    "kind": "robot",
+   "concerns_entity": null,
    "owned_by": {
-    "party_id": "pty-8436a12a4f",
+    "party_id": "pty-c32d8591d5",
     "name": "W1083 Made-up Robot Leasing Ltd",
     "kind": "registered_body"
    },
    "possessed_by": {
-    "party_id": "pty-6ead417fa1",
+    "party_id": "pty-ccbf1a0518",
     "name": "Eve W1083-Madeup",
     "kind": "person"
    },
    "held_under": {
-    "agreement_id": "agr-5f059a77c0",
+    "agreement_id": "agr-a58d42d1f3",
     "title": "W1083 Made-up Robot Lease",
     "basis": "The agreement it is held under is recorded as stated. It is not, of itself, evidence of the right to use it or of any place's permission to use it there."
    },
    "entered_by": "w1083-made-up-person",
-   "entered_at": "2026-11-15T14:36:57Z",
+   "entered_at": "2026-12-26T12:25:07Z",
    "rules": {
     "use": null,
     "use_name": null,
@@ -609,12 +621,12 @@
      "name": "the right to use it",
      "evidence": [
       {
-       "id": "evd-58337d6aa4",
+       "id": "evd-e3472d5ba1",
        "fact": "right_to_use",
        "evidence": "the made-up lease, clause 2, as stated",
-       "lapses_on": "2027-12-20",
+       "lapses_on": "2028-01-30",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "current"
       }
      ]
@@ -630,12 +642,12 @@
      "name": "the maker's evidence of conformity",
      "evidence": [
       {
-       "id": "evd-8a2e65834a",
+       "id": "evd-9af6ae5c44",
        "fact": "maker_conformity",
        "evidence": "the maker's made-up declaration of conformity, as stated",
-       "lapses_on": "2027-12-20",
+       "lapses_on": "2028-01-30",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "current"
       }
      ]
@@ -645,12 +657,12 @@
      "name": "the user's own safety evidence (assessment, training, inspection and maintenance)",
      "evidence": [
       {
-       "id": "evd-45aeca51ae",
+       "id": "evd-45d87d4c41",
        "fact": "user_safety",
        "evidence": "a made-up risk assessment, as stated",
-       "lapses_on": "2026-11-25",
+       "lapses_on": "2027-01-05",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "current"
       }
      ]
@@ -660,12 +672,12 @@
      "name": "insurance",
      "evidence": [
       {
-       "id": "evd-5c186692ef",
+       "id": "evd-93cf499707",
        "fact": "insurance",
        "evidence": "a made-up policy that ended yesterday, as stated",
-       "lapses_on": "2026-11-14",
+       "lapses_on": "2026-12-25",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "lapsed"
       }
      ]
@@ -679,32 +691,34 @@
    ],
    "controlled": false,
    "controlled_basis": "Nothing here connects to it, sends it a command or takes in anything from it: it is a record, and no twin or simulation is evidence of its safety.",
-   "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six."
+   "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six.",
+   "arrangements": []
   }
  },
  "ev_ready": {
   "status": 200,
   "body": {
-   "id": "ast-5a72c6bf92",
+   "id": "ast-e23938d9a8",
    "what": "a made-up delivery robot, serial W1083-1",
    "kind": "robot",
+   "concerns_entity": null,
    "owned_by": {
-    "party_id": "pty-8436a12a4f",
+    "party_id": "pty-c32d8591d5",
     "name": "W1083 Made-up Robot Leasing Ltd",
     "kind": "registered_body"
    },
    "possessed_by": {
-    "party_id": "pty-6ead417fa1",
+    "party_id": "pty-ccbf1a0518",
     "name": "Eve W1083-Madeup",
     "kind": "person"
    },
    "held_under": {
-    "agreement_id": "agr-5f059a77c0",
+    "agreement_id": "agr-a58d42d1f3",
     "title": "W1083 Made-up Robot Lease",
     "basis": "The agreement it is held under is recorded as stated. It is not, of itself, evidence of the right to use it or of any place's permission to use it there."
    },
    "entered_by": "w1083-made-up-person",
-   "entered_at": "2026-11-15T14:36:57Z",
+   "entered_at": "2026-12-26T12:25:07Z",
    "rules": {
     "use": null,
     "use_name": null,
@@ -721,12 +735,12 @@
      "name": "the right to use it",
      "evidence": [
       {
-       "id": "evd-58337d6aa4",
+       "id": "evd-e3472d5ba1",
        "fact": "right_to_use",
        "evidence": "the made-up lease, clause 2, as stated",
-       "lapses_on": "2027-12-20",
+       "lapses_on": "2028-01-30",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "current"
       }
      ]
@@ -742,12 +756,12 @@
      "name": "the maker's evidence of conformity",
      "evidence": [
       {
-       "id": "evd-8a2e65834a",
+       "id": "evd-9af6ae5c44",
        "fact": "maker_conformity",
        "evidence": "the maker's made-up declaration of conformity, as stated",
-       "lapses_on": "2027-12-20",
+       "lapses_on": "2028-01-30",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "current"
       }
      ]
@@ -757,12 +771,12 @@
      "name": "the user's own safety evidence (assessment, training, inspection and maintenance)",
      "evidence": [
       {
-       "id": "evd-45aeca51ae",
+       "id": "evd-45d87d4c41",
        "fact": "user_safety",
        "evidence": "a made-up risk assessment, as stated",
-       "lapses_on": "2026-11-25",
+       "lapses_on": "2027-01-05",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "current"
       }
      ]
@@ -772,12 +786,12 @@
      "name": "insurance",
      "evidence": [
       {
-       "id": "evd-5c186692ef",
+       "id": "evd-93cf499707",
        "fact": "insurance",
        "evidence": "a made-up policy that ended yesterday, as stated",
-       "lapses_on": "2026-11-14",
+       "lapses_on": "2026-12-25",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "lapsed"
       }
      ]
@@ -787,17 +801,17 @@
      "name": "a named person's declaration that it is ready",
      "evidence": [
       {
-       "id": "evd-cd2bda035f",
+       "id": "evd-036752db25",
        "fact": "readiness",
        "evidence": "a made-up declaration, as stated",
-       "lapses_on": "2027-12-20",
+       "lapses_on": "2028-01-30",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "named_person": "Dee W1083-Madeup, as named",
        "rests_on": [
-        "evd-58337d6aa4",
-        "evd-8a2e65834a",
-        "evd-45aeca51ae"
+        "evd-e3472d5ba1",
+        "evd-9af6ae5c44",
+        "evd-45d87d4c41"
        ],
        "state": "current"
       }
@@ -806,32 +820,34 @@
    ],
    "controlled": false,
    "controlled_basis": "Nothing here connects to it, sends it a command or takes in anything from it: it is a record, and no twin or simulation is evidence of its safety.",
-   "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six."
+   "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six.",
+   "arrangements": []
   }
  },
  "asset_workplace": {
   "status": 200,
   "body": {
-   "id": "ast-c0494deb8e",
+   "id": "ast-473b4a451a",
    "what": "a made-up workshop robot, serial W1083-2",
    "kind": "robot",
+   "concerns_entity": null,
    "owned_by": {
-    "party_id": "pty-8436a12a4f",
+    "party_id": "pty-c32d8591d5",
     "name": "W1083 Made-up Robot Leasing Ltd",
     "kind": "registered_body"
    },
    "possessed_by": {
-    "party_id": "pty-6ead417fa1",
+    "party_id": "pty-ccbf1a0518",
     "name": "Eve W1083-Madeup",
     "kind": "person"
    },
    "held_under": {
-    "agreement_id": "agr-5f059a77c0",
+    "agreement_id": "agr-a58d42d1f3",
     "title": "W1083 Made-up Robot Lease",
     "basis": "The agreement it is held under is recorded as stated. It is not, of itself, evidence of the right to use it or of any place's permission to use it there."
    },
    "entered_by": "w1083-made-up-person",
-   "entered_at": "2026-11-15T14:36:57Z",
+   "entered_at": "2026-12-26T12:25:07Z",
    "rules": {
     "use": "workplace",
     "use_name": "in a workplace",
@@ -847,10 +863,10 @@
        "Great Britain"
       ],
       "page": "https://www.hse.gov.uk/work-equipment-machinery/puwer-overview.htm",
-      "read_on": "2026-10-13",
-      "read_by": "a research reader of round W711, through a fetch that summarises the page; NOT re-read by a second reader",
-      "says": "Shown as updated 21 November 2024. Duties fall on those who own, operate or have control over work equipment, whether owned by them or not; those who provide equipment for others are covered.",
-      "not_read": "the Regulations themselves; the approved code of practice; the lifting regulations",
+      "read_on": "2026-11-20",
+      "read_by": "round W1177, the HSE's own page read whole on 2026-11-20, not through a summary; first entered by a research reader of round W711 through a fetch that summarised the page",
+      "says": "Shown as updated 21 November 2024. The HSE's overview says PUWER places duties on people and companies who own, operate or have control over work equipment, and responsibilities on businesses and organisations whose employees use work equipment, whether owned by them or not; a business or organisation that uses work equipment, or is involved in providing it for others to use (for hire, for example), must manage the risks from that equipment. Lifting equipment must also meet LOLER.",
+      "not_read": "the Regulations themselves; the approved code of practice; the lifting regulations (LOLER), which the page names only.",
       "stands": "current",
       "recently_checked": true
      },
@@ -866,17 +882,17 @@
        "Northern Ireland"
       ],
       "page": "https://www.legislation.gov.uk/uksi/2026/867/introduction/made",
-      "read_on": "2026-10-13",
-      "read_by": "a research reader of round W711, through a fetch that summarises the page; NOT re-read by a second reader",
-      "says": "Made 22 July 2026, in force 20 January 2027; Part 2 applies to Great Britain and Part 3 to Northern Ireland. It amends the supply-side rules for machinery.",
-      "not_read": "what it changes for a robot; the 2008 Regulations; the EU machinery regulation's own text and date (the publisher's page could not be opened)",
+      "read_on": "2026-11-20",
+      "read_by": "round W1148, the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary: Part 1, and regulation 2 to the new regulation 12A(3); first entered by a research reader of round W711 through a fetch that summarised the page",
+      "says": "Made 22 July 2026, in force 20 January 2027; Part 2 applies to Great Britain and Part 3 to Northern Ireland. It amends the supply-side rules for machinery. In Great Britain it amends the Supply of Machinery (Safety) Regulations 2008 so that a responsible person who meets the obligations of the EU Machinery Regulation, Regulation (EU) 2023/1230 (its essential health and safety requirements, technical documentation in English kept for ten years, its conformity assessment, an EU declaration of conformity, the information and instructions it requires in English, and CE marking), is treated as meeting the requirements of regulation 7(2) of the 2008 Regulations (new reg.12A). The instrument does not mention robots.",
+      "not_read": "the rest of the new regulation 12A, and Part 3; the 2008 Regulations themselves; the EU machinery regulation's own text (its date of application, 20 January 2027, is on its own row, eu-machinery-regulation-2023-1230, read on 2026-12-22)",
       "stands": "current",
       "recently_checked": true
      }
     ],
     "basis": "These are the rows of the register of sources for this use, each as it was read: what it says, on what date, by whom, and what was not read. Nothing here says whether the law permits this use, and no row is a permission.",
     "entered_by": "w1083-made-up-person",
-    "entered_at": "2026-11-15T14:36:57Z",
+    "entered_at": "2026-12-26T12:25:07Z",
     "history": []
    },
    "facts": [
@@ -919,32 +935,34 @@
    ],
    "controlled": false,
    "controlled_basis": "Nothing here connects to it, sends it a command or takes in anything from it: it is a record, and no twin or simulation is evidence of its safety.",
-   "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six."
+   "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six.",
+   "arrangements": []
   }
  },
  "use_footway": {
   "status": 200,
   "body": {
-   "id": "ast-5a72c6bf92",
+   "id": "ast-e23938d9a8",
    "what": "a made-up delivery robot, serial W1083-1",
    "kind": "robot",
+   "concerns_entity": null,
    "owned_by": {
-    "party_id": "pty-8436a12a4f",
+    "party_id": "pty-c32d8591d5",
     "name": "W1083 Made-up Robot Leasing Ltd",
     "kind": "registered_body"
    },
    "possessed_by": {
-    "party_id": "pty-6ead417fa1",
+    "party_id": "pty-ccbf1a0518",
     "name": "Eve W1083-Madeup",
     "kind": "person"
    },
    "held_under": {
-    "agreement_id": "agr-5f059a77c0",
+    "agreement_id": "agr-a58d42d1f3",
     "title": "W1083 Made-up Robot Lease",
     "basis": "The agreement it is held under is recorded as stated. It is not, of itself, evidence of the right to use it or of any place's permission to use it there."
    },
    "entered_by": "w1083-made-up-person",
-   "entered_at": "2026-11-15T14:36:57Z",
+   "entered_at": "2026-12-26T12:25:07Z",
    "rules": {
     "use": "footway",
     "use_name": "on a public footway",
@@ -952,7 +970,7 @@
     "basis": "These are the rows of the register of sources for this use, each as it was read: what it says, on what date, by whom, and what was not read. Nothing here says whether the law permits this use, and no row is a permission.",
     "said": "No source permitting this use was found.",
     "entered_by": "w1083-made-up-person",
-    "entered_at": "2026-11-15T14:36:57Z",
+    "entered_at": "2026-12-26T12:25:07Z",
     "history": []
    },
    "facts": [
@@ -961,12 +979,12 @@
      "name": "the right to use it",
      "evidence": [
       {
-       "id": "evd-58337d6aa4",
+       "id": "evd-e3472d5ba1",
        "fact": "right_to_use",
        "evidence": "the made-up lease, clause 2, as stated",
-       "lapses_on": "2027-12-20",
+       "lapses_on": "2028-01-30",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "current"
       }
      ]
@@ -982,12 +1000,12 @@
      "name": "the maker's evidence of conformity",
      "evidence": [
       {
-       "id": "evd-8a2e65834a",
+       "id": "evd-9af6ae5c44",
        "fact": "maker_conformity",
        "evidence": "the maker's made-up declaration of conformity, as stated",
-       "lapses_on": "2027-12-20",
+       "lapses_on": "2028-01-30",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "current"
       }
      ]
@@ -997,12 +1015,12 @@
      "name": "the user's own safety evidence (assessment, training, inspection and maintenance)",
      "evidence": [
       {
-       "id": "evd-45aeca51ae",
+       "id": "evd-45d87d4c41",
        "fact": "user_safety",
        "evidence": "a made-up risk assessment, as stated",
-       "lapses_on": "2026-11-25",
+       "lapses_on": "2027-01-05",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "current"
       }
      ]
@@ -1012,12 +1030,12 @@
      "name": "insurance",
      "evidence": [
       {
-       "id": "evd-5c186692ef",
+       "id": "evd-93cf499707",
        "fact": "insurance",
        "evidence": "a made-up policy that ended yesterday, as stated",
-       "lapses_on": "2026-11-14",
+       "lapses_on": "2026-12-25",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "lapsed"
       }
      ]
@@ -1027,17 +1045,17 @@
      "name": "a named person's declaration that it is ready",
      "evidence": [
       {
-       "id": "evd-cd2bda035f",
+       "id": "evd-036752db25",
        "fact": "readiness",
        "evidence": "a made-up declaration, as stated",
-       "lapses_on": "2027-12-20",
+       "lapses_on": "2028-01-30",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "named_person": "Dee W1083-Madeup, as named",
        "rests_on": [
-        "evd-58337d6aa4",
-        "evd-8a2e65834a",
-        "evd-45aeca51ae"
+        "evd-e3472d5ba1",
+        "evd-9af6ae5c44",
+        "evd-45d87d4c41"
        ],
        "state": "current"
       }
@@ -1046,7 +1064,8 @@
    ],
    "controlled": false,
    "controlled_basis": "Nothing here connects to it, sends it a command or takes in anything from it: it is a record, and no twin or simulation is evidence of its safety.",
-   "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six."
+   "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six.",
+   "arrangements": []
   }
  },
  "list_two": {
@@ -1054,26 +1073,27 @@
   "body": {
    "assets": [
     {
-     "id": "ast-c0494deb8e",
+     "id": "ast-473b4a451a",
      "what": "a made-up workshop robot, serial W1083-2",
      "kind": "robot",
+     "concerns_entity": null,
      "owned_by": {
-      "party_id": "pty-8436a12a4f",
+      "party_id": "pty-c32d8591d5",
       "name": "W1083 Made-up Robot Leasing Ltd",
       "kind": "registered_body"
      },
      "possessed_by": {
-      "party_id": "pty-6ead417fa1",
+      "party_id": "pty-ccbf1a0518",
       "name": "Eve W1083-Madeup",
       "kind": "person"
      },
      "held_under": {
-      "agreement_id": "agr-5f059a77c0",
+      "agreement_id": "agr-a58d42d1f3",
       "title": "W1083 Made-up Robot Lease",
       "basis": "The agreement it is held under is recorded as stated. It is not, of itself, evidence of the right to use it or of any place's permission to use it there."
      },
      "entered_by": "w1083-made-up-person",
-     "entered_at": "2026-11-15T14:36:57Z",
+     "entered_at": "2026-12-26T12:25:07Z",
      "rules": {
       "use": "workplace",
       "use_name": "in a workplace",
@@ -1089,10 +1109,10 @@
          "Great Britain"
         ],
         "page": "https://www.hse.gov.uk/work-equipment-machinery/puwer-overview.htm",
-        "read_on": "2026-10-13",
-        "read_by": "a research reader of round W711, through a fetch that summarises the page; NOT re-read by a second reader",
-        "says": "Shown as updated 21 November 2024. Duties fall on those who own, operate or have control over work equipment, whether owned by them or not; those who provide equipment for others are covered.",
-        "not_read": "the Regulations themselves; the approved code of practice; the lifting regulations",
+        "read_on": "2026-11-20",
+        "read_by": "round W1177, the HSE's own page read whole on 2026-11-20, not through a summary; first entered by a research reader of round W711 through a fetch that summarised the page",
+        "says": "Shown as updated 21 November 2024. The HSE's overview says PUWER places duties on people and companies who own, operate or have control over work equipment, and responsibilities on businesses and organisations whose employees use work equipment, whether owned by them or not; a business or organisation that uses work equipment, or is involved in providing it for others to use (for hire, for example), must manage the risks from that equipment. Lifting equipment must also meet LOLER.",
+        "not_read": "the Regulations themselves; the approved code of practice; the lifting regulations (LOLER), which the page names only.",
         "stands": "current",
         "recently_checked": true
        },
@@ -1108,17 +1128,17 @@
          "Northern Ireland"
         ],
         "page": "https://www.legislation.gov.uk/uksi/2026/867/introduction/made",
-        "read_on": "2026-10-13",
-        "read_by": "a research reader of round W711, through a fetch that summarises the page; NOT re-read by a second reader",
-        "says": "Made 22 July 2026, in force 20 January 2027; Part 2 applies to Great Britain and Part 3 to Northern Ireland. It amends the supply-side rules for machinery.",
-        "not_read": "what it changes for a robot; the 2008 Regulations; the EU machinery regulation's own text and date (the publisher's page could not be opened)",
+        "read_on": "2026-11-20",
+        "read_by": "round W1148, the publisher's own text read whole (its data file at legislation.gov.uk), not through a summary: Part 1, and regulation 2 to the new regulation 12A(3); first entered by a research reader of round W711 through a fetch that summarised the page",
+        "says": "Made 22 July 2026, in force 20 January 2027; Part 2 applies to Great Britain and Part 3 to Northern Ireland. It amends the supply-side rules for machinery. In Great Britain it amends the Supply of Machinery (Safety) Regulations 2008 so that a responsible person who meets the obligations of the EU Machinery Regulation, Regulation (EU) 2023/1230 (its essential health and safety requirements, technical documentation in English kept for ten years, its conformity assessment, an EU declaration of conformity, the information and instructions it requires in English, and CE marking), is treated as meeting the requirements of regulation 7(2) of the 2008 Regulations (new reg.12A). The instrument does not mention robots.",
+        "not_read": "the rest of the new regulation 12A, and Part 3; the 2008 Regulations themselves; the EU machinery regulation's own text (its date of application, 20 January 2027, is on its own row, eu-machinery-regulation-2023-1230, read on 2026-12-22)",
         "stands": "current",
         "recently_checked": true
        }
       ],
       "basis": "These are the rows of the register of sources for this use, each as it was read: what it says, on what date, by whom, and what was not read. Nothing here says whether the law permits this use, and no row is a permission.",
       "entered_by": "w1083-made-up-person",
-      "entered_at": "2026-11-15T14:36:57Z",
+      "entered_at": "2026-12-26T12:25:07Z",
       "history": []
      },
      "facts": [
@@ -1161,29 +1181,31 @@
      ],
      "controlled": false,
      "controlled_basis": "Nothing here connects to it, sends it a command or takes in anything from it: it is a record, and no twin or simulation is evidence of its safety.",
-     "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six."
+     "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six.",
+     "arrangements": []
     },
     {
-     "id": "ast-5a72c6bf92",
+     "id": "ast-e23938d9a8",
      "what": "a made-up delivery robot, serial W1083-1",
      "kind": "robot",
+     "concerns_entity": null,
      "owned_by": {
-      "party_id": "pty-8436a12a4f",
+      "party_id": "pty-c32d8591d5",
       "name": "W1083 Made-up Robot Leasing Ltd",
       "kind": "registered_body"
      },
      "possessed_by": {
-      "party_id": "pty-6ead417fa1",
+      "party_id": "pty-ccbf1a0518",
       "name": "Eve W1083-Madeup",
       "kind": "person"
      },
      "held_under": {
-      "agreement_id": "agr-5f059a77c0",
+      "agreement_id": "agr-a58d42d1f3",
       "title": "W1083 Made-up Robot Lease",
       "basis": "The agreement it is held under is recorded as stated. It is not, of itself, evidence of the right to use it or of any place's permission to use it there."
      },
      "entered_by": "w1083-made-up-person",
-     "entered_at": "2026-11-15T14:36:57Z",
+     "entered_at": "2026-12-26T12:25:07Z",
      "rules": {
       "use": "footway",
       "use_name": "on a public footway",
@@ -1191,7 +1213,7 @@
       "basis": "These are the rows of the register of sources for this use, each as it was read: what it says, on what date, by whom, and what was not read. Nothing here says whether the law permits this use, and no row is a permission.",
       "said": "No source permitting this use was found.",
       "entered_by": "w1083-made-up-person",
-      "entered_at": "2026-11-15T14:36:57Z",
+      "entered_at": "2026-12-26T12:25:07Z",
       "history": []
      },
      "facts": [
@@ -1200,12 +1222,12 @@
        "name": "the right to use it",
        "evidence": [
         {
-         "id": "evd-58337d6aa4",
+         "id": "evd-e3472d5ba1",
          "fact": "right_to_use",
          "evidence": "the made-up lease, clause 2, as stated",
-         "lapses_on": "2027-12-20",
+         "lapses_on": "2028-01-30",
          "attached_by": "w1083-made-up-person",
-         "attached_at": "2026-11-15T14:36:57Z",
+         "attached_at": "2026-12-26T12:25:07Z",
          "state": "current"
         }
        ]
@@ -1221,12 +1243,12 @@
        "name": "the maker's evidence of conformity",
        "evidence": [
         {
-         "id": "evd-8a2e65834a",
+         "id": "evd-9af6ae5c44",
          "fact": "maker_conformity",
          "evidence": "the maker's made-up declaration of conformity, as stated",
-         "lapses_on": "2027-12-20",
+         "lapses_on": "2028-01-30",
          "attached_by": "w1083-made-up-person",
-         "attached_at": "2026-11-15T14:36:57Z",
+         "attached_at": "2026-12-26T12:25:07Z",
          "state": "current"
         }
        ]
@@ -1236,12 +1258,12 @@
        "name": "the user's own safety evidence (assessment, training, inspection and maintenance)",
        "evidence": [
         {
-         "id": "evd-45aeca51ae",
+         "id": "evd-45d87d4c41",
          "fact": "user_safety",
          "evidence": "a made-up risk assessment, as stated",
-         "lapses_on": "2026-11-25",
+         "lapses_on": "2027-01-05",
          "attached_by": "w1083-made-up-person",
-         "attached_at": "2026-11-15T14:36:57Z",
+         "attached_at": "2026-12-26T12:25:07Z",
          "state": "current"
         }
        ]
@@ -1251,12 +1273,12 @@
        "name": "insurance",
        "evidence": [
         {
-         "id": "evd-5c186692ef",
+         "id": "evd-93cf499707",
          "fact": "insurance",
          "evidence": "a made-up policy that ended yesterday, as stated",
-         "lapses_on": "2026-11-14",
+         "lapses_on": "2026-12-25",
          "attached_by": "w1083-made-up-person",
-         "attached_at": "2026-11-15T14:36:57Z",
+         "attached_at": "2026-12-26T12:25:07Z",
          "state": "lapsed"
         }
        ]
@@ -1266,17 +1288,17 @@
        "name": "a named person's declaration that it is ready",
        "evidence": [
         {
-         "id": "evd-cd2bda035f",
+         "id": "evd-036752db25",
          "fact": "readiness",
          "evidence": "a made-up declaration, as stated",
-         "lapses_on": "2027-12-20",
+         "lapses_on": "2028-01-30",
          "attached_by": "w1083-made-up-person",
-         "attached_at": "2026-11-15T14:36:57Z",
+         "attached_at": "2026-12-26T12:25:07Z",
          "named_person": "Dee W1083-Madeup, as named",
          "rests_on": [
-          "evd-58337d6aa4",
-          "evd-8a2e65834a",
-          "evd-45aeca51ae"
+          "evd-e3472d5ba1",
+          "evd-9af6ae5c44",
+          "evd-45d87d4c41"
          ],
          "state": "current"
         }
@@ -1285,7 +1307,8 @@
      ],
      "controlled": false,
      "controlled_basis": "Nothing here connects to it, sends it a command or takes in anything from it: it is a record, and no twin or simulation is evidence of its safety.",
-     "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six."
+     "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six.",
+     "arrangements": []
     }
    ],
    "kept": true,
@@ -1297,26 +1320,27 @@
  "read_withdrawn": {
   "status": 200,
   "body": {
-   "id": "ast-5a72c6bf92",
+   "id": "ast-e23938d9a8",
    "what": "a made-up delivery robot, serial W1083-1",
    "kind": "robot",
+   "concerns_entity": null,
    "owned_by": {
-    "party_id": "pty-8436a12a4f",
+    "party_id": "pty-c32d8591d5",
     "name": "W1083 Made-up Robot Leasing Ltd",
     "kind": "registered_body"
    },
    "possessed_by": {
-    "party_id": "pty-6ead417fa1",
+    "party_id": "pty-ccbf1a0518",
     "name": "Eve W1083-Madeup",
     "kind": "person"
    },
    "held_under": {
-    "agreement_id": "agr-5f059a77c0",
+    "agreement_id": "agr-a58d42d1f3",
     "title": "W1083 Made-up Robot Lease",
     "basis": "The agreement it is held under is recorded as stated. It is not, of itself, evidence of the right to use it or of any place's permission to use it there."
    },
    "entered_by": "w1083-made-up-person",
-   "entered_at": "2026-11-15T14:36:57Z",
+   "entered_at": "2026-12-26T12:25:07Z",
    "rules": {
     "use": "footway",
     "use_name": "on a public footway",
@@ -1324,7 +1348,7 @@
     "basis": "These are the rows of the register of sources for this use, each as it was read: what it says, on what date, by whom, and what was not read. Nothing here says whether the law permits this use, and no row is a permission.",
     "said": "No source permitting this use was found.",
     "entered_by": "w1083-made-up-person",
-    "entered_at": "2026-11-15T14:36:57Z",
+    "entered_at": "2026-12-26T12:25:07Z",
     "history": []
    },
    "facts": [
@@ -1333,12 +1357,12 @@
      "name": "the right to use it",
      "evidence": [
       {
-       "id": "evd-58337d6aa4",
+       "id": "evd-e3472d5ba1",
        "fact": "right_to_use",
        "evidence": "the made-up lease, clause 2, as stated",
-       "lapses_on": "2027-12-20",
+       "lapses_on": "2028-01-30",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "current"
       }
      ]
@@ -1354,12 +1378,12 @@
      "name": "the maker's evidence of conformity",
      "evidence": [
       {
-       "id": "evd-8a2e65834a",
+       "id": "evd-9af6ae5c44",
        "fact": "maker_conformity",
        "evidence": "the maker's made-up declaration of conformity, as stated",
-       "lapses_on": "2027-12-20",
+       "lapses_on": "2028-01-30",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "current"
       }
      ]
@@ -1369,12 +1393,12 @@
      "name": "the user's own safety evidence (assessment, training, inspection and maintenance)",
      "evidence": [
       {
-       "id": "evd-45aeca51ae",
+       "id": "evd-45d87d4c41",
        "fact": "user_safety",
        "evidence": "a made-up risk assessment, as stated",
-       "lapses_on": "2026-11-25",
+       "lapses_on": "2027-01-05",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "lapsed"
       }
      ]
@@ -1384,12 +1408,12 @@
      "name": "insurance",
      "evidence": [
       {
-       "id": "evd-5c186692ef",
+       "id": "evd-93cf499707",
        "fact": "insurance",
        "evidence": "a made-up policy that ended yesterday, as stated",
-       "lapses_on": "2026-11-14",
+       "lapses_on": "2026-12-25",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "state": "lapsed"
       }
      ]
@@ -1399,27 +1423,28 @@
      "name": "a named person's declaration that it is ready",
      "evidence": [
       {
-       "id": "evd-cd2bda035f",
+       "id": "evd-036752db25",
        "fact": "readiness",
        "evidence": "a made-up declaration, as stated",
-       "lapses_on": "2027-12-20",
+       "lapses_on": "2028-01-30",
        "attached_by": "w1083-made-up-person",
-       "attached_at": "2026-11-15T14:36:57Z",
+       "attached_at": "2026-12-26T12:25:07Z",
        "named_person": "Dee W1083-Madeup, as named",
        "rests_on": [
-        "evd-58337d6aa4",
-        "evd-8a2e65834a",
-        "evd-45aeca51ae"
+        "evd-e3472d5ba1",
+        "evd-9af6ae5c44",
+        "evd-45d87d4c41"
        ],
        "state": "withdrawn",
-       "withdrawn_because": "it rests on evidence that has lapsed: the user's own safety evidence (assessment, training, inspection and maintenance) (a made-up risk assessment, as stated), lapsed on 2026-11-25. It stays withdrawn until a person declares again."
+       "withdrawn_because": "it rests on evidence that has lapsed: the user's own safety evidence (assessment, training, inspection and maintenance) (a made-up risk assessment, as stated), lapsed on 2027-01-05. It stays withdrawn until a person declares again."
       }
      ]
     }
    ],
    "controlled": false,
    "controlled_basis": "Nothing here connects to it, sends it a command or takes in anything from it: it is a record, and no twin or simulation is evidence of its safety.",
-   "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six."
+   "judged_basis": "Each piece of evidence is recorded as the person attached it; this platform judges none of it, and computes no score and no single word of readiness from the six.",
+   "arrangements": []
   }
  },
  "list_unread": {

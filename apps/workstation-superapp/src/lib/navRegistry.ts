@@ -207,6 +207,11 @@ export const NAV: NavEntry[] = [
   page('settings',       '/settings',     'Settings',           'settings', Settings),
   detail('support',      '/support',      'Support',            'settings', LifeBuoy,
     FINDER + 'floor answers, and its own words: "There is no support team"'),
+  //  G185 (FU-3513, FU-3514) - the two pages anyone may read without an account (lib/auth.ts OPEN_PAGES)
+  detail('accessibility', '/accessibility', 'Accessibility',     'settings', Eye,
+    FINDER + 'what is hard to use, and how to report a barrier or ask for another format', { reachedFrom: ['/login', '/support', '/settings'] }),
+  detail('kept-here',    '/kept-in-your-browser', 'What this browser keeps', 'settings', FileText,
+    FINDER + 'every item kept in this browser, and one button that clears it', { reachedFrom: ['/login', '/settings'] }),
   detail('contribute',   '/contribute',   'Contribute',         'settings', Plus,
     'not built yet: its own words, "Nothing here is wired to a public contribution process yet"',
     { planned: 'Not built yet: no public contribution process is wired; the registry and RFC feed are not connected.' }),
@@ -252,6 +257,9 @@ export const NAV: NavEntry[] = [
     { kind: 'sign-in' }),
   detail('set-password', '/set-password', 'Set a password',     'settings', KeyRound, "reached from an invitation's link",
     { kind: 'sign-in' }),
+  //  G176 (FU-3489) - open to anyone, with an account or without
+  detail('data-complaint', '/data-complaint', 'Complain about how your data is used', 'settings', ShieldAlert,
+    'reached from Settings, Support and the sign-in page', { reachedFrom: ['/settings', '/support', '/login'] }),
   //  G58 (FU-2862) - where an outside provider sends the browser back (held: H10, its switch off)
   detail('outside-signin-callback', '/signin/outside/callback', 'Outside sign-in', 'settings', LogIn,
     'reached from an outside provider only, once outside sign-in is open (hold H10)', { kind: 'sign-in' }),

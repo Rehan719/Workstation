@@ -819,7 +819,8 @@
    "jurisdiction": "UK",
    "obligation_class": "company law: incorporation and its filings at trigger 1 (an entity's operating milestone, decision D1)",
    "sources": [
-    "companies-act-2006-business-names"
+    "companies-act-2006-business-names",
+    "companies-act-2006-forming-a-company"
    ],
    "professional": "a solicitor, when the trigger is reached",
    "status": "unresolved",
@@ -836,7 +837,7 @@
    "every": false,
    "surfaces": [],
    "basis": "every paid feature",
-   "note": "Read so far: the business names chapter (sole trader); incorporation itself is not read. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (the sole-trader pack, every paid feature and forming a company stay switched off at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
+   "note": "Read so far: the business names chapter (sole trader); and on 2026-12-26, by the Owner's laptop session, the provisions on forming and registering a company, as far as registration (companies-act-2006-forming-a-company, whose not_read says what was not). It opens nothing and is not legal advice. Recorded by G101 (W3426) on 2026-12-23, the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A17): this release opens nothing it touches (the sole-trader pack, every paid feature and forming a company stay switched off at launch). The status stays unresolved until a professional answers; the row's release item stays open for the Owner's sign-off.",
    "release_item": "the applicability row uk-incorporation-trigger-1 resolved by a professional's answer",
    "intended_purpose": {
     "value": "to run the business as a sole trader, and to form a company when the first agreed milestone (trigger 1) is reached; both are switched off at launch",
@@ -1040,7 +1041,7 @@
     "privacy:device-and-marketing"
    ],
    "touches": "every hold: any person's browser",
-   "note": "Read from the tree on 2026-12-26 (docs/PRIVACY_FACTS.json and the page code): fifteen kinds of item in the browser's storage, one offline store and one encrypted store kept only on the person's own press, one short sign-in cookie of a switched-off sign-in, no advertising, no visit counting and no sender of marketing messages. No page tells a person what is kept. Whether each item is necessary for what the person asked is the solicitor's question. Added by round G178 (FU-3485) under the Owner's standing ruling to go with the recommendations; drafted, and the Owner has confirmed none of it.",
+   "note": "Read from the tree on 2026-12-26 (docs/PRIVACY_FACTS.json and the page code): fifteen kinds of item in the browser's storage, one offline store and one encrypted store kept only on the person's own press, one short sign-in cookie of a switched-off sign-in, no advertising, no visit counting and no sender of marketing messages. A page anyone can open lists each item in plain words and clears them (/kept-in-your-browser, G185). Whether each item is necessary for what the person asked is the solicitor's question. Added by round G178 (FU-3485) under the Owner's standing ruling to go with the recommendations; drafted, and the Owner has confirmed none of it.",
    "release_item": "the applicability row uk-device-storage-and-marketing resolved by a professional's answer",
    "holds": [],
    "every": true,
@@ -1144,7 +1145,7 @@
     "equality:services"
    ],
    "touches": "every hold: any part offered to the public",
-   "note": "The page read covers Great Britain; Northern Ireland's own law was not read. Read from the tree on 2026-12-26: a rule engine and a contrast check look at the pages for barriers before a release (scripts/a11y_axe.mjs), and their findings are no verdict; no record shows a disabled person having tried the platform, and no page says how to report a barrier or ask for another format. Added by round G178 (FU-3485) under the Owner's standing ruling to go with the recommendations; drafted, and the Owner has confirmed none of it.",
+   "note": "The page read covers Great Britain; Northern Ireland's own law was not read. Read from the tree on 2026-12-26: a rule engine and a contrast check look at the pages for barriers before a release (scripts/a11y_axe.mjs), and their findings are no verdict; no record shows a disabled person having tried the platform; a page anyone can open says what is known to be hard to use and takes a report or a request for another format (/accessibility, G185). Added by round G178 (FU-3485) under the Owner's standing ruling to go with the recommendations; drafted, and the Owner has confirmed none of it.",
    "release_item": "the applicability row uk-equality-accessibility resolved by a professional's answer",
    "holds": [],
    "every": true,

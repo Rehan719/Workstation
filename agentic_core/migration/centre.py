@@ -92,6 +92,29 @@ BASIS = {
     #  G164 (FU-3454; the Owner's ruling of 26 Dec 2026, "Both must agree")
     "approval_change_both": "change {id} of kind {id} waits for you: both must agree, so say yes here with its digest "
                             "typed back, and then the Board, another person, confirms it",
+    #  G180 (FU-3497): what putting a sensitive record right would do, to a reader of this mandate only
+    "right_filer": "change {id} of kind {id} waits: you filed it, so another person says yes or no to it",
+    "right_join": "it joins the source record shown here to the existing record {id}, which settles exception {id}",
+    #  G180 review 2: what cannot be taken back, what a no does, and what is ready once both agreed
+    "right_join_final": "once it is joined it cannot be undone here: the source record and the existing one stay one record",
+    "right_reseal_final": "a seal once made is not taken off; no other field changes",
+    "right_step_final": "what the step changes is said in the plan; the earlier version of each record is kept",
+    "right_no": "if either of you says no nothing changes, this request ends, and a new one can be asked for",
+    "right_until": "a yes cannot be taken back on this page; unused, it lapses at {id}",
+    "approval_change_agreed": "change {id} of kind {id}: both agreed, you for the customer and the Board; nothing is done "
+                              "until you carry it out, before {id}",
+    "right_reseal": "it seals {n} crosswalk entry(ies) made before seals were kept, and changes no other field",
+    "right_step": "it runs step {id} of the plan",
+    #  review 1 of G180: who asks for a person's record to be joined here, on this platform as it stands now
+    "join_ask": "only one administrator can confirm for the Board here, so you ask for the join of a person's record "
+                "yourself and say yes to it, and that administrator, another person, confirms it",
+    "join_other": "joining a person's record: an administrator files it (tell them the exception's id and the existing "
+                  "record's id), you say yes to it here, and another administrator confirms it for the Board",
+    "join_nobody": "a person's record cannot be joined now: nobody but you is an administrator, and one person never "
+                   "stands for both sides. What you can do: name a second administrator, another person, or have another "
+                   "person made this mandate's representative; until then leave it open, or decide it as a new id",
+    "join_unread": "who could confirm a person's record joined here could not be read, so nothing is asked for now",
+    "right_none": "what it names is not open here now, so there is nothing to say yes to",
     "approval_change_half": "change {id} of kind {id}: you said yes; it waits for the Board, another person, to confirm "
                             "it, and nothing is done until then",
     "approval_change_board": "change {id} of kind {id} waits in Change Control: a HIGH step a person approves and "
@@ -114,6 +137,7 @@ BASIS = {
     #  G99 (FU-3041): records held because their file's charset was guessed
     "charset_waiting": "{n} record(s) read under a guessed charset wait for a person to state it",
     "exceptions_basis": "the crosswalk's open exceptions and the staging zones' exceptions, each for a person",
+    "register_empty": "no object type is in the register, so no function can be planned yet",
     "authority_basis": "a person moves authority; no machine cuts over, and the source is never decommissioned",
     "unreadable": "{id} could not be read whole, so it is not shown",
 }
@@ -126,7 +150,7 @@ WORDS = frozenset(
                      "passed", "refused", "held", "quarantine", "raw", "normalised", "validated", "imported",
                      "inspected", "not inspected", "source", "workstation", "federated", "forward", "revert",
                      "rest", "sftp", "sql_server", "sqlite",
-                     "blueprint", "step", "staging", "crosswalk", "change", "medium", "high"])
+                     "blueprint", "step", "staging", "crosswalk", "change", "medium", "high", "half", "agreed"])
 _ID = re.compile(r"^(?:[0-9a-f-]{36}|vsb-[0-9a-f]{10}|(?:fl|xw|xe|up|bp|st)-[0-9a-f]{6,32}|[a-z][a-z0-9_.:-]{0,63}"
                  r"|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z|[0-9a-f]{16,64}|[A-Z][A-Z_]{1,31})\Z")
 #  the percentage check: "%" anywhere, or a ratio/progress word as a key or a value
@@ -274,7 +298,7 @@ def status(mandate_id: str, user: Any) -> Dict[str, Any]:
     for sid, s in sorted((ex.get("steps") or {}).items()):
         if isinstance(s, dict) and s.get("state") == "blocked":
             waiting.append({"kind": "step", "id": sid, "basis": _basis("approval_step", id_=sid)})
-    waiting.extend(read(lambda: pending(mandate_id), "change_control", []))
+    waiting.extend(read(lambda: pending(mandate_id, user), "change_control", []))
     by_disp: Dict[str, int] = {d: 0 for d in FI.DISPOSITIONS}
     for lg in ledgers:
         for d in FI.DISPOSITIONS:
@@ -293,7 +317,10 @@ def status(mandate_id: str, user: Any) -> Dict[str, Any]:
     paused = _paused(mandate_id, read) if M.is_representative(user, rec_raw) else None       # G99 (FU-3044)
     exceptions = [{"exception_id": x.get("exception_id"), "object_type": x.get("object_type"),
                    "source": fenced(x.get("source")), "source_id": fenced(x.get("source_id")),
-                   "candidates": len(x.get("candidates") or []), "state": x.get("state")} for x in xw_open]
+                   #  both reviews of G180: the ids too (ids only); a join is asked for by one of them, and no page told
+                   #  anyone what they are; and whether both must agree to it
+                   "candidates": len(x.get("candidates") or []), "candidate_ids": list(x.get("candidates") or []),
+                   "needs_both": x.get("object_type") in XW.PEOPLE, "state": x.get("state")} for x in xw_open]
     out = {
         "api": API, "mandate_id": mandate_id,
         "entry": {"kind": kind, "word": ENTRY[kind]},
@@ -308,14 +335,18 @@ def status(mandate_id: str, user: Any) -> Dict[str, Any]:
                                                                    else "paused_basis")},
         "ledger": {"by_disposition": by_disp, "ledgers": len(ledgers), "basis": _basis("ledger_basis", n=len(ledgers))},
         "exceptions": {"crosswalk": exceptions, "staging": int(staging.get("exceptions") or 0),
-                       "basis": _basis("exceptions_basis")},
+                       "basis": _basis("exceptions_basis"),
+                       **({"join": _join(user)} if M.is_representative(user, rec_raw) else {})},
         #  a function's and an object type's names are the representative's own words: fenced, never a text here
-        "authority": {"functions": [{"function": fenced(f.get("function")), "state": f.get("state"),
+        "authority": {"objects": [{"object_type": fenced(o.get("object_type")), "fence": o.get("fence"),       # G180
+                                   "system_of_record": o.get("system_of_record")} for o in auth.get("objects") or []],
+                      "functions": [{"function": fenced(f.get("function")), "state": f.get("state"),
                                      "object_types": [fenced(o) for o in f.get("object_types") or []]}
                                     for f in auth.get("functions") or []],
                       "cutovers": [{"function": fenced(c.get("function")), "direction": c.get("direction"),
                                     "at": c.get("at")} for c in auth.get("cutovers") or []],
-                      "basis": _basis("authority_basis")},
+                      "basis": _basis("authority_basis"),
+                      **({} if auth.get("objects") else {"empty": _basis("register_empty")})},
         "equivalence": {"rows": [{"function": r.get("function"), "status": r.get("status"),
                                   "disposition": r.get("disposition"), "proposals": r.get("proposals")}
                                  for r in matrix],
@@ -344,13 +375,64 @@ def _paused(mandate_id: str, read) -> List[Dict[str, Any]]:
             for r in read(lambda: RS.paused(mandate_id), "sources", [])]
 
 
-def pending(mandate_id: str) -> List[Dict[str, Any]]:
+def _join(user: Any) -> Dict[str, Any]:
+    """Review 1 of G180: whether this representative asks for a person's record to be joined here themselves, and the way
+    that is open, or that there is none (execute.board_besides). A sentence, never a count or a name."""
+    from agentic_core.auth import owner_ids
+    from agentic_core.migration import execute as X
+    board = X.board_besides(owner_ids.account_id_of(user) if isinstance(user, dict) else None)
+    key = "join_unread" if board is None else {0: "join_nobody", 1: "join_ask"}.get(len(board), "join_other")
+    #  ids: whether the way is to give the three ids to an administrator, who files it (the page shows them only then)
+    return {"ask": key == "join_ask", "ids": key == "join_other", "basis": BASIS[key]}
+
+
+def _put_right(mandate_id: str, args: Any, user: Any) -> Dict[str, Any]:
+    """G180 (FU-3497): what one waiting migration.remediate_sensitive would do, in this page's sentences; a source's own
+    names fenced as the exception's row shows them, and only the reader crosswalk.reach admits gets any of it."""
+    from agentic_core.migration import crosswalk as XW
+    try:
+        r = XW.to_put_right(mandate_id, args, user)
+    except Exception as e:                              # noqa: BLE001 - review 1: said, never a failure of the whole list
+        if getattr(e, "status", None) == 404:
+            raise
+        return {"open": False, "basis": _basis("unreadable", id_="crosswalk")}
+    if r is None:
+        return {"open": False, "basis": _basis("right_none")}
+    no = _basis("right_no")
+    if "join" in r:
+        x = r["join"]
+        return {"open": True, "exception_id": x.get("exception_id"), "ws_id": r["ws_id"],
+                "object_type": x.get("object_type"), "source": fenced(x.get("source")),
+                "source_id": fenced(x.get("source_id")), "no": no, "final": _basis("right_join_final"),
+                #  G180 review 2: the records of this mandate that are the existing one now, their names fenced
+                "existing": [{"source": fenced(e.get("source")), "source_id": fenced(e.get("source_id"))}
+                             for e in r["existing"]],
+                "basis": BASIS["right_join"].replace("{id}", r["ws_id"], 1).replace("{id}", str(x.get("exception_id")), 1)}
+    if "reseal" in r:
+        return {"open": True, "no": no, "final": _basis("right_reseal_final"), "basis": _basis("right_reseal", n=r["reseal"])}
+    return {"open": True, "no": no, "final": _basis("right_step_final"), "basis": _basis("right_step", id_=r["step"])}
+
+
+def pending(mandate_id: str, user: Any = None) -> List[Dict[str, Any]]:
     """G87 (FU-2973): each Change Control migration approval bound to this mandate and not yet decided (read through
-    Change Control's own listing), with its id, its kind, its tier word, its payload's digest and its basis."""
+    Change Control's own listing), with its id, its kind, its tier word, its payload's digest and its basis. G180: for a
+    record put right, with what it would do (user, a reader of this mandate); whoever filed one is offered no yes."""
     from agentic_core.api import change_control as CC
+    from agentic_core.auth import owner_ids
     from agentic_core.migration import execute as X
     out = []
     for r in CC.migration_pending(mandate_id):
+        if r["kind"] in X.FILED_APART:
+            uid = owner_ids.account_id_of(user) if isinstance(user, dict) else None
+            #  review 1: the representative's own request is theirs to say yes to where one person alone could confirm it
+            theirs = uid is not None and r["filed_by"] == uid and not X.representative_may_ask(mandate_id, uid)
+            out.append({"kind": "change", "id": r["cca_id"], "action": r["kind"], "tier": r["tier"],
+                        "payload_sha256": r["payload_sha256"], "yours": not theirs, "asked_by_you": uid is not None and r["filed_by"] == uid,
+                        **({"what": _put_right(mandate_id, r["args"], user)} if user is not None else {}),
+                        **({"until": _basis("right_until", id_=r["expires_at"])} if r["expires_at"] else {}),
+                        "basis": BASIS["right_filer" if theirs else "approval_change_both"].replace(
+                            "{id}", r["cca_id"], 1).replace("{id}", r["kind"], 1)})
+            continue
         key = "approval_change_both" if r["kind"] in X.AGREED_KINDS else "approval_change_rep" if r["tier"] == "medium" else "approval_change_board" if r["tier"] == "high" \
             else "approval_change"
         out.append({"kind": "change", "id": r["cca_id"], "action": r["kind"], "tier": r["tier"],
@@ -359,7 +441,16 @@ def pending(mandate_id: str) -> List[Dict[str, Any]]:
                     "basis": BASIS[key].replace("{id}", r["cca_id"], 1).replace("{id}", r["kind"], 1)})
     for r in CC.migration_pending(mandate_id, half_agreed=True):
         out.append({"kind": "half", "id": r["cca_id"], "action": r["kind"], "tier": r["tier"], "yours": False,
+                    **({"what": _put_right(mandate_id, r["args"], user)} if r["kind"] in X.FILED_APART and user is not None else {}),
                     "basis": BASIS["approval_change_half"].replace("{id}", r["cca_id"], 1).replace("{id}", r["kind"], 1)})
+    #  G180 review 2: a record put right that both agreed to and that is still open to be carried out: until now it left
+    #  this list the moment the Board confirmed it, and only its id, noted down by hand, led back to it
+    for r in CC.migration_pending(mandate_id, agreed=True) if user is not None else []:
+        what = _put_right(mandate_id, r["args"], user) if r["kind"] in X.FILED_APART else {}
+        if what.get("ws_id"):                                # a join: the one such act this page carries out
+            out.append({"kind": "agreed", "id": r["cca_id"], "action": r["kind"], "tier": r["tier"], "yours": False,
+                        "what": what, "basis": BASIS["approval_change_agreed"].replace("{id}", r["cca_id"], 1).replace(
+                            "{id}", r["kind"], 1).replace("{id}", str(r["expires_at"]), 1)})
     return out
 
 

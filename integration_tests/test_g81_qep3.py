@@ -530,10 +530,18 @@ def test_g81_fu2926_a_learners_delete_survives_a_restore_and_what_they_kept_sinc
     line = json.loads(jr.read_text().splitlines()[-1])
     assert (line["event"], line["store"], line["user_id"]) == ("self_deleted", "qep_learner", who["user_id"])
     assert not f.exists()
-    for p in (f, ci._path()):
-        rel = p.relative_to(S._root()).as_posix()
-        out = S._do_restore(t["snapshot"], rel, rows[rel]["sha256"], "g81-restore")
-        assert out["restored"] is True and EP.held() is None, out
+    rel = f.relative_to(S._root()).as_posix()
+    out = S._do_restore(t["snapshot"], rel, rows[rel]["sha256"], "g81-restore")
+    assert out["restored"] is True and EP.held() is None, out
+    #  G188 - no restore of a snapshot puts the circle's store back; a restore of the disk or of a backup does, and the replay follows
+    rel = ci._path().relative_to(S._root()).as_posix()
+    with pytest.raises(S.Refused, match="nothing was changed"):
+        S._do_restore(t["snapshot"], rel, rows[rel]["sha256"], "g81-restore")
+    older = (S.folder() / t["snapshot"] / "files" / rel).read_bytes()
+    assert N["A"].encode() in older, "the older copy holds nothing of theirs to bring back"
+    EP.restore_begun("g81 a restore of the disk")
+    ci._path().write_bytes(older)
+    assert EP.replay(via="g81 a restore of the disk", full=True)["stopped"] is None and EP.held() is None
     assert not f.exists(), "the deleted memorisation record came back with the restore"
     doc = ci._read()
     assert [x["learner"] for x in doc["spot_checks"]] == [N["B"]], "the deleted circle record came back"

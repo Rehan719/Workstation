@@ -55,7 +55,8 @@ export type ArticulationAnswer = {
   figure: { placeholder: boolean; said: string | null; row: string };
 };
 
-export type Verse = { ref: string; passage_id: string; text_arabic: string | null; sha256: string | null; said: string };
+export type Verse = { ref: string; passage_id: string; text_arabic: string | null; sha256: string | null; said: string;
+  not_confirmed?: string | null };   // G187 review 1 - drawn with the Arabic
 export type WalkStep = {
   step: number; locus_id: string; name: string; room: string; room_name: string; flat: Flat; at: Vec3;
   passage: { surah: number; ayah_from: number; ayah_to: number; said: string } | null;
@@ -65,6 +66,7 @@ export type PalaceAnswer = {
   palace: { palace_id: string; made_at?: string } | null;
   rooms: { id: string; name: string; flat: { x: number; y: number; w: number; h: number } }[];
   walk: WalkStep[]; said: string; basis?: string;
+  source?: { row: string; notice: string; page: string } | null;   // G187 review 2 - whom the verses' text credits
 };
 
 /** A letter's glyph, built from its code point (no Arabic is typed in the app's source). */

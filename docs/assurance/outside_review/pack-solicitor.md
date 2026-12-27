@@ -329,6 +329,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 |---|---|---|
 | E0 | docs/REGULATORY_APPLICABILITY.json#uk-incorporation-trigger-1 | the register states the activity, the jurisdiction and the obligation class to be asked about, and its status: unresolved |
 | E0 | docs/SOURCES.json#companies-act-2006-business-names | a primary source read in-house on 2026-11-28 |
+| E0 | docs/SOURCES.json#companies-act-2006-forming-a-company | a primary source read in-house on 2026-12-26 |
 | E1 | docs/TOUCH_CENSUS.json#uk-incorporation-trigger-1 | it touches 4 hold(s), by the holds' census facts (money:charging, money:real, money:sale) (scripts/touch_census.py, checked) |
 | E1 | docs/HOLD_READINESS.json | the touched holds' highest evidence held: 4 at E1 |
 

@@ -39,6 +39,7 @@ order whose giver is erased opens nothing.
 """
 from __future__ import annotations
 
+import contextlib
 import datetime
 import hashlib
 import hmac
@@ -272,6 +273,18 @@ def run_refusal(vsb_id: str, run: Dict[str, Any], from_duty: Any) -> Optional[st
     if o.get("by") != run.get("opened_by") or not covers(o, from_duty, terms()):
         return "the standing order does not cover this duty as its record reads now"
     return None
+
+
+@contextlib.contextmanager
+def held(vsb_id: str):
+    """Review 1 of G180 - the locks a standing order ends under, held together: its own (withdrawn, replaced) and the
+    accounts' (its giver suspended, their access revoked). What is written on the order is read again and written inside."""
+    from agentic_core.auth import core
+    from agentic_core.config import store_lock
+    path = _path(vsb_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with store_lock(path), store_lock(core._USER_STORE):
+        yield
 
 
 def shown(vsb_id: str) -> Dict[str, Any]:

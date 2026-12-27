@@ -111,4 +111,25 @@ describe('StudyCompanion: quotes by reference, the named rendering, approved exp
     const { container } = render(<StudyCompanion signedIn={false} />);
     expect(container.innerHTML).toBe('');
   });
+
+  it('G168 says why a passage\'s words are not quoted, and a refused question in the server\'s words', async () => {
+    const why = 'made-up: this passage is not quoted, as its text could not be checked';
+    serve(false, { ...THEME, passages: [{ ...passage('1:2', []), quote: null, quote_withheld: why }] });
+    render(<StudyCompanion signedIn />);
+    fireEvent.change(await screen.findByTestId('study-companion-question'), { target: { value: 'made-up theme' } });
+    fireEvent.click(screen.getByTestId('study-companion-ask'));
+    await waitFor(() => expect(screen.getByTestId('study-companion-quote-withheld').textContent).toBe(why));
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503, statusText: '',
+      json: async () => ({ detail: 'made-up: the companion could not be asked' }) }) as unknown as Response));
+    fireEvent.click(screen.getByTestId('study-companion-ask'));
+    await waitFor(() => expect(screen.getByTestId('study-companion-msg').textContent).toBe('made-up: the companion could not be asked'));
+  });
+
+  it('G168 what the selection found is said above the passages', async () => {
+    serve(false, THEME);
+    render(<StudyCompanion signedIn />);
+    fireEvent.change(await screen.findByTestId('study-companion-question'), { target: { value: 'patience' } });
+    fireEvent.click(screen.getByTestId('study-companion-ask'));
+    await waitFor(() => expect(screen.getByTestId('study-companion-said').textContent).toBe('made-up: passages selected'));
+  });
 });

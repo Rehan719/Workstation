@@ -3,13 +3,21 @@
 navigator() answers the sourced reference set (docs/instruments/cus/scales.json) as the page draws it: each scale with
 its value in its unit, its log10 for the axis, its dimension, how the source gives it (exact by definition, nominal by
 resolution, or computed here from two such values, the computation said), and its SOURCE: the docs/SOURCES.json row,
-its status and its licence. A value is SHOWN only when its source row is read and current and names a licence (and,
-for a computed value, every value it is computed from is shown too); otherwise it is WITHHELD with the reason, never
+its status and its licence. A value is SHOWN only when its source row is read and current, names a licence and
+holds the publisher's permission (and, for a computed value, every value it is computed from is shown too); otherwise it is WITHHELD with the reason, never
 guessed. Scales are grouped by dimension (length, time) and each stands alone: the answer carries the claim ledger's
 wording that nothing joins them, and no line, ratio or fit between scales is computed. gate() first: before the Owner's
-clearance nothing is read."""
+clearance nothing is read.
+
+G174 review 2 (FU-3522; the coordinator's decision of 2026-12-26: silence is not permission) - words ABOUT a licence are
+not a licence. The IAU's two files carry no licence words and its site does not say whether its licence covers them, so
+their values are withheld, cleared or not. A row opens only by its `permission`: the publisher's own words of permission
+({"kind": "words"}) or a recorded answer from the publisher ({"kind": "answer"}), with the day; and PERMITTED below pins
+that permission with the row's page, date and licence line, so a line put into docs/SOURCES.json, or one changed there,
+opens nothing. The Owner's clearance is needed as well and is never enough."""
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import pathlib
@@ -22,7 +30,32 @@ DIMENSIONS = ("length", "time")
 NO_CONTINUITY = "Each scale is shown as its own sourced value; nothing joins them."
 NOT_READ = "withheld: its source row ({row}) is not read and current, so its value is not shown"
 NO_LICENCE = "withheld: its source row ({row}) names no licence, so its value is not shown"
+NO_PERMISSION = ("withheld: its source row ({row}) holds no words of permission from its publisher and no recorded answer, "
+                 "so its value is not shown")
+CHANGED = "withheld: its source row ({row}) is not as it was when its permission was read, so its value is not shown"
 NO_ROW = "withheld: its source row ({row}) is not in docs/SOURCES.json"
+
+PERMISSION_KINDS = ("words", "answer")
+#  the lines of a row that its values are shown on: a change to any one of them is refused
+PINNED = ("status", "page", "text_read", "page_date", "read_on", "licence_says", "permission")
+#  each source whose permission was read, with the digest of those lines (pin()). The IAU's two rows are NOT here
+PERMITTED: Dict[str, str] = {
+    "bipm-si-brochure-9": "574e71b8fdf480e3cdf26fda0bc13699b046eaa33d5d1cd86d6e1461977a096e",
+}
+
+
+def pin(row: Dict[str, Any]) -> str:
+    return hashlib.sha256(json.dumps({k: row.get(k) for k in PINNED}, sort_keys=True, ensure_ascii=False)
+                          .encode("utf-8")).hexdigest()
+
+
+def permission_of(row: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """The row's permission, when it holds the publisher's words or a recorded answer, dated; else None."""
+    p = row.get("permission")
+    if isinstance(p, dict) and p.get("kind") in PERMISSION_KINDS and all(
+            isinstance(p.get(k), str) and p[k].strip() for k in ("words", "on", "notice")):
+        return p
+    return None
 
 
 def _rows() -> Dict[str, Dict[str, Any]]:
@@ -50,7 +83,12 @@ def _source(rows: Dict[str, Dict[str, Any]], rid: str) -> Dict[str, Any]:
         return {**out, "shown": False, "why": NOT_READ.format(row=rid)}
     if not out["licence"]:
         return {**out, "shown": False, "why": NO_LICENCE.format(row=rid)}
-    return {**out, "shown": True, "why": None}
+    held = permission_of(r)
+    if held is None or rid not in PERMITTED:
+        return {**out, "shown": False, "why": NO_PERMISSION.format(row=rid)}
+    if pin(r) != PERMITTED[rid]:
+        return {**out, "shown": False, "why": CHANGED.format(row=rid)}
+    return {**out, "page": r.get("page"), "notice": held["notice"], "shown": True, "why": None}
 
 
 def check(doc: Dict[str, Any]) -> List[str]:

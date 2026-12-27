@@ -47,6 +47,21 @@ describe('ChangeControlAgency: a promise and its outcome, and why a record carri
     expect(v.within_commitment).toBe(true);
   });
 
+  it('G168 review: a change whose details could not be read says so and why, and is not left loading or called empty', async () => {
+    serve();
+    const read = vi.mocked(axios.get).getMockImplementation()!;
+    const id = c.medium.body.cca_id;
+    vi.mocked(axios.get).mockImplementation(async (url: string) => {
+      if (url === `/api/v1/cca/${id}`) throw axiosRefusal(503, { detail: 'made-up: the change store is torn' });
+      return read(url);
+    });
+    const { container } = render(<ChangeControlAgency />);
+    fireEvent.click(await card(c.medium.request.title));
+    await waitFor(() => expect(container.textContent).toMatch(/the change's details.*made-up: the change store is torn/));
+    expect(container.textContent).not.toContain('Loading details');
+    expect(container.textContent).not.toContain('No description recorded.');
+  });
+
   it('a MEDIUM change, opened, says why it carries no pre-validation verdict, in its record\'s words', async () => {
     serve();
     render(<ChangeControlAgency />);

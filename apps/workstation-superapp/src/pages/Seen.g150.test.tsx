@@ -198,4 +198,19 @@ describe('what a person sees where an answer was withheld, changed or approved (
     render(<MemoryRouter initialEntries={['/my-work?item=not-there']}><MyWork /></MemoryRouter>);
     await waitFor(() => expect(screen.getByTestId('mywork-asked').textContent).toContain('The result you were sent here for is not in My Work.'));
   });
+
+  it('G168 a project made before its first words were kept says they were not', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
+    const p = c.project.body;
+    vi.spyOn(axios, 'get').mockImplementation(async (url: string) => {
+      if (url === '/api/v1/projects/') return { status: 200, data: JSON.parse(JSON.stringify(c.projects.body), (k, v) => (k === 'first_description' ? null : v)) };
+      if (url === `/api/v1/projects/${p.id}`) return { status: 200, data: { ...p, first_description: null } };
+      throw Object.assign(new Error('404'), { isAxiosError: true, response: { status: 404, data: { detail: 'none' } } });
+    });
+    serve({});
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter><ProjectsHub /></MemoryRouter></QueryClientProvider>);
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(`^${p.title}`) }));
+    await waitFor(() => expect(screen.getByTestId('project-first-words-not-kept').textContent).toContain('were not kept: it was made before they were recorded.'));
+  });
 });

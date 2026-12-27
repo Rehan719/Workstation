@@ -635,9 +635,6 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2727 (G15, W2319): the appraisal tools' terms (RoB 2, ROBINS-I, AMSTAR 2) are not read, so no appraisal form
     opens; read each tool's terms and enter its docs/SOURCES.json row (page, date, reader, permits), or allow its
     publisher's host for one session of a round. Default if you say nothing: the forms stay shut and say why.
-  - FU-2737 (G33, W2325): the Scale Navigator's three source rows (SI Brochure, IAU 2012 B2, IAU 2015 B3) are not
-    read; read each page, check the values of docs/instruments/cus/scales.json and enter the rows. Default if you say
-    nothing: every value stays withheld.
   - FU-2738 (G33, W2322): the second providers answer only from a copy you obtain outside the platform and record
     (owner_records science-held-source); read each provider's terms and enter its docs/SOURCES.json row. Default if
     you say nothing: none is admitted, and a held abstract is never stored.
@@ -677,14 +674,19 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2869, FU-3450 (G160): one block of commands at your own terminal stores the commerce release's seven published files
     and AP2's published files, and does FU-3449's command with them (docs/OWNER_SITTINGS.md, "The published schemas, one
     act"; about 5 minutes). Nothing waits for it to run: until then those files read as pending and nothing uses them.
-  - FU-3438, FU-3439, FU-3440 (G152, your reading sitting of 26 Dec 2026): the Tanzil Project was asked on 26 December,
+  - FU-3438 and FU-3439 (G152, your reading sitting of 26 Dec 2026): the Tanzil Project was asked on 26 December,
     as the laptop session reports, whether its Quran text may be used where a platform also charges; send its answer when it
     comes (until then the text stays in the free tools, and a price is refused to typed text found to carry it; the check
     does not see fewer than five words with no sign or credit of the source, a verse this platform holds no copy of, words
     mixed with others, or text in a picture or a recording, so those are for a person to keep out). May Europe PMC's metadata be
-    kept: for the solicitor or the provider (until then it is shown with credit and not kept). And the Companies Act 2006's
-    provisions on forming a company, to be read in your own session before trigger 1. Default if you
-    say nothing: all three stay as they are said here.
+    kept: for the solicitor or the provider (until then it is shown with credit and not kept).
+    Default if you say nothing: both stay as they are said here.
+  - FU-3522 (G174): the IAU's two resolution files carry no licence words and its site does not say whether its licence
+    covers them, so the five scale values that rest on them are withheld, cleared or not. Ask the IAU, and keep its answer.
+    Default if you say nothing: they stay withheld.
+  - FU-3523 (G174): the rest of the Companies Act a new company meets (its name, its yearly statement, its register of who
+    controls it, directors' duties) is not read; read it at a sitting before trigger 1. Default if you say nothing: it
+    stays unread and says so.
   - FU-3115 (G133, 24 Dec 2026): 31 archived files flagged as personal or confidential, by path only, in
     docs/ARCHIVE_CLASSIFICATION.md; say of each whether it stays or goes to your private store
     (`scripts/move_to_private_store.py`). Default if you say nothing: each stays where it is.
@@ -704,9 +706,21 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     person's device and marketing messages, data sent abroad, EU rules for an EU audience, reporting sellers to the
     tax authority, gifts, accessibility). Under your standing ruling all six are now drafted as rows, none confirmed.
     Say if any should go or be split. Default if you say nothing: they stay as drafts, and the row stays open.
+  - FU-3560 (G185, 26 Dec 2026): no trial of the platform by disabled people is recorded. Before the public release, ask
+    three to five people who use the web differently to do three real tasks each, and pay them for their time. A page now
+    says what is known to be hard and takes a report from anyone. Default if you say nothing: the page says that no trial
+    is recorded, and the row stays open.
+  - FU-3561 (G185, 27 Dec 2026): a signed-in child sees child mode in place of every page, so cannot open the page that
+    takes a report of what is hard to use, nor the one that says what is kept in the browser. Before the children's hold
+    opens, say how a child, or their guardian for them, does both; G176 asks the same of the data complaint page. Default
+    if you say nothing: child mode stays as it is, the children's tools stay held, and the row stays open.
   - FU-3486 (G170, 26 Dec 2026): confirming the drafted fields takes 96 confirmations, one at a time. A quicker way is
     proposed, not built: each different wording shown once with the rows it stands on, and a dated record kept for
     each field. Say yes or no. Default if you say nothing: you confirm one at a time, as now.
+  - FU-3590 (G176, 26 Dec 2026): anyone can now complain about how their data is used (/data-complaint). Say how long
+    a complaint and its answer are kept; who answers one that is about you, when you are the only administrator; and
+    ask the solicitor whether a receipt or an outcome is due within a time. Default if you say nothing: all are kept,
+    any administrator answers, the page says no day is set, and the row stays open.
   - From G146 (26 Dec 2026): with sign-in on, an account written into the users store by hand, or made before that
     round, other than admin, a review account or the configured owner's name, may use none of the platform's tools
     while the core's gate refuses. Name your own with the owner-own-accounts command the refusal prints. Default if
@@ -724,10 +738,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     around them are the platform's own, and each says it is a draft. Ask a qualified person to read them, and to say
     whether it is right that a conversation then gives help and nothing else; the row has every sentence. Default if you
     say nothing: they stay as built, marked as a draft.
-  - FU-3497 (G164, 26 Dec 2026): you ruled "Both must agree" for a customer's final switch-over and going live. A third
-    HIGH act of the same kind, putting right an identity, finance, legal, staff or regulated record while a customer
-    moves in, was not in the question and stays as built: only a representative who is an administrator can have one
-    approved. Does the same rule cover it? Default if you say nothing: as built, so an ordinary representative has none.
+  - FU-3497 (G164, G180, 26 Dec 2026): you ruled "Both must agree" for a customer's final switch-over and going live. The
+    same rule is now built for a third act, putting right a customer's identity, finance, legal, staff or regulated
+    record: the customer's representative and the Board both agree. That was the coordinator's decision, not your words.
+    Is it your ruling too? Default if you say nothing: as built, and the row stays open for your answer.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.
@@ -802,6 +816,17 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     check is built now, or may you or someone on the team label them, as P6.17's own words leave open? Recommended:
     independent people, as built now; sentences you or the team label may help in development, and never let an answer
     type be shown. Default if you say nothing: it waits for independent people and no answer type is shown.
+  - FU-3540 (G187, 26 Dec 2026): in the Qur'an text file you put in, the Basmala (the words said before a chapter)
+    stands on the same line as verse 1 in 112 chapters. Ask a scholar three things and give us the answers with the date.
+    (1) When someone quotes those words there, are they called verse 1, and does counting the verse's words start with
+    them or after them? (2) The file has small signs that stand alone between words (for pausing, for a quarter of a part,
+    for prostration): may each be counted with the word beside it, and never as a word? (3) Is this edition, Tanzil's
+    Uthmani text, version 1.1, the right one to show people? Default if you say nothing: such a quote stays withheld and
+    says why, and no visitor is shown the text from the file.
+  - FU-3541 (G187 review 2, 27 Dec 2026): the platform carries no font for the Qur'an's text and uses the device's own.
+    On one machine a verse was drawn without its last letter, though the text behind it is right. Which font may the
+    platform carry, and will a scholar look at verses drawn with it? Recommended: a font made for this text whose
+    licence lets us carry it. Default if you say nothing: none is added, and the pages that draw this text wait.
   - FU-2861 (G46, W1922): a launch from an institution's learning platform signs no one in; rule whether it may (a
     link only by the account's holder signed in). Default if you say nothing: a launch signs no one in.
   - FU-2863 (G46, W1901): a teacher's onboarding is a second command after naming the circle's educator; rule whether
@@ -888,6 +913,7 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
         sudo apt-get install -y nodejs npm && python -m pytest integration_tests/test_g72_mcp_sandbox.py -k fu2622 -rs
 
     Wanted: 2 passed, none skipped.
+    (Done on 26 December 2026, as the laptop session reports: 2 passed, none skipped; kept here for a later run.)
   - (Done on 26 December 2026: it finished in 94.6 seconds of its 120, one run; kept here for a later measurement.)
     AE02 measured once on the slot it timed out on (FU-3423, G153), in PowerShell, on the development worker. The lab
     sends only what you signed, and your signature is in the data folder of the clone you signed in

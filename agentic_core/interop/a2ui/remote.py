@@ -11,7 +11,8 @@ validate.validate() reads the composed result with the trusted-surface guard, as
 messages as they came against the vendored schema. WHILE THAT SCHEMA IS NOT VENDORED EVERY ARRIVAL IS REFUSED (schema).
 
 THE SANDBOX (MCP-D01's page, agentic_core/mcp/apps.py: a fixed template, a policy of default-src 'none', no script).
-A surface that passes is drawn HERE as inert HTML, every string escaped, and handed to the page as text for an iframe
+A surface that passes is drawn HERE as inert HTML, every string escaped, under a band that stays in sight and says whose
+words they are, and handed to the page as text for an iframe
 whose `sandbox` attribute is EMPTY (SANDBOX): no script, no form, no top navigation, and an origin of its own, so it
 has no access to the page's session: no cookie, no storage, no token, no parent document. The page is made from the
 surface alone: nothing of the person, the session or the task is in it. Fields are drawn disabled and buttons as words;
@@ -25,10 +26,11 @@ from __future__ import annotations
 import html
 import json
 import os
+import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from agentic_core.interop.a2ui import schema
-from agentic_core.interop.a2ui.validate import is_binding, resolve, rules, validate
+from agentic_core.interop.a2ui.validate import composed_texts, is_binding, resolve, rules, validate
 
 #  the media types an A2UI part may carry: written from the published description, confirmed when the release is read
 MIMES = ("application/json+a2ui", "application/a2ui+json")
@@ -39,6 +41,13 @@ MEMBERS = {"createSurface": ("surfaceId", "catalogId"), "updateDataModel": ("sur
 MOST_MESSAGES = 32
 SANDBOX = ""                                    # the iframe's sandbox attribute: no token is ever added
 A2A_SWITCH = "A2A_LISTEN"
+#  review of G168: characters of all the words a view would draw. Every place that reads one long value is checked
+#  and drawn anew, so a message of 60 KB held the one server for minutes; past this nothing of it is checked
+MOST_WORDS = 64 * 1024
+#  review of G168: the marks that turn letters round (overrides, embeddings, isolates). The checks read a text with them
+#  taken out, and the frame would draw it turned: "evorppa" read by a person as the word the guard refuses
+TURNS = re.compile("[\u202a-\u202e\u2066-\u2069]")
+BAND = "Words from an outside party, not this platform's"
 SAID = "Sent by an outside party, checked by this platform's rules. It is not the platform's own view."
 
 
@@ -165,13 +174,25 @@ def page(surface: Dict[str, Any], label: Any) -> str:
     return ("<!doctype html><html><head><meta charset=\"utf-8\">"
             f"<meta http-equiv=\"Content-Security-Policy\" content=\"{CSP}\"><title>An outside view</title>"
             "<style>:root{color-scheme:light dark}body{font:14px system-ui,sans-serif;margin:16px;"
-            f"background:Canvas;color:CanvasText}}</style></head><body>{body}</body></html>")
+            "background:Canvas;color:CanvasText;overflow-wrap:anywhere}ul,ol{padding-inline-start:16px}li li ul,li li ol{padding-inline-start:4px}"
+            "input,select{max-width:100%}#band{position:sticky;top:0;z-index:1;margin:-16px -16px 16px;padding:6px 16px;"
+            f"background:Canvas;border-bottom:2px solid;font-weight:700}}</style></head><body><p id=\"band\">{html.escape(BAND)}</p>"
+            f"<main>{body}</main></body></html>")
 
 
 # ── the two ways in ───────────────────────────────────────────────────────────────────────────────────────────────
 def _refused(source: str, code: str, why: str) -> Dict[str, Any]:
     return {"ok": False, "source": source, "refusals": [{"code": code, "why": why}], "sandbox": None, "actions": [],
             "said": rules()["fallback"]["said"]}
+
+
+def _words(surface: Dict[str, Any]) -> int:
+    """How many characters the surface would draw, before anything of it is checked (one not read here is validate's to
+    refuse)."""
+    try:
+        return sum(len(text) for _at, text in composed_texts(surface))
+    except (ValueError, TypeError):
+        return 0
 
 
 def arrival(messages: Any, source: str) -> Dict[str, Any]:
@@ -181,10 +202,14 @@ def arrival(messages: Any, source: str) -> Dict[str, Any]:
     acts = act.names() if source == "a2a" else ()
     try:
         surface = assemble(messages)
+        if _words(surface) > MOST_WORDS:
+            return _refused(source, "limit_words", f"a view draws at most {MOST_WORDS} characters of words")
         verdict = validate(surface, outside={"messages": messages, "acts": acts})
         if not verdict["ok"]:
             return {**_refused(source, "", ""), "refusals": [{"code": r["code"], "why": r["why"]}
                                                              for r in verdict["refusals"]]}
+        if any(TURNS.search(text) for _at, text in composed_texts(surface)):
+            return _refused(source, "direction", "a mark that turns letters round is never taken from outside")
 
         def label(a: str) -> str:
             return act.ACTS[a]["label"] if a in acts else rules()["actions"][a]["label"]

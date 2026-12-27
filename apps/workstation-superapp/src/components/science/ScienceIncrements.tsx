@@ -15,7 +15,7 @@ export const NAVIGATOR_URL = '/api/v1/science/instruments/navigator';
 export const PATTERNS_URL = '/api/v1/science/instruments/patterns';
 
 interface Scale { id: string; quantity: string; value: number; unit: string; log10: number; basis: string;
-  source: { row: string; licence: string | null } }
+  source: { row: string; licence: string | null; notice?: string } }
 interface Navigator { groups: Record<string, Scale[]>; withheld: Array<{ id: string; quantity: string; why: string }>;
   no_continuity: string; axis: string }
 interface Case { id: string; title: string; relationship: string; assumptions: string[]; domain_of_validity: string;
@@ -73,6 +73,8 @@ export const ScienceIncrements: React.FC = () => {
               <ul className="text-xs text-ink-secondary list-disc pl-4">
                 {rows.map(r => <li key={r.id} data-testid="scale-row">{r.quantity}: {r.value.toPrecision(10)} {r.unit} ({r.basis}; source {r.source.row}, licence {r.source.licence})</li>)}
               </ul>
+              {[...new Set(rows.flatMap(r => r.source.notice ? [r.source.notice] : []))].map(n =>
+                <p key={n} data-testid="scale-notice" className="text-xs text-ink-muted">{n}</p>)}
             </div>
           ))}
           {nav.data.withheld.length > 0 && (

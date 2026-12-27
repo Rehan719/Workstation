@@ -100,4 +100,12 @@ describe('ArchiveSearchPanel, the archive search, rendered', () => {
     expect(screen.queryByTestId('archive-search-counts')).toBeNull();
     expect(screen.queryByTestId('archive-search-passages')).toBeNull();
   });
+
+  it('G168 a passage that cannot be cited is listed as such, with why', async () => {
+    const one = { path: 'made-up.txt', why: 'made-up: its line numbers were not kept' };
+    serve({ [captured.found.url]: { status: 200, body: { ...(captured.found.body as object), not_citable: [one] } } });
+    render(<ArchiveSearchPanel />);
+    search('orchard');
+    await waitFor(() => expect(screen.getByTestId('archive-search-not-citable').textContent).toBe(`NOT CITABLE: ${one.path} — ${one.why}`));
+  });
 });

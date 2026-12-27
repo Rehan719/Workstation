@@ -15,12 +15,14 @@ import { Panel, PanelGroup, PanelResizeHandle, type ImperativePanelGroupHandle, 
 import { AvatarWidget } from '../avatar/AvatarWidget';
 import { VoiceVisualizer } from '../avatar/VoiceVisualizer';
 import { ConversationPanel } from '../avatar/ConversationPanel';
+import { atDataComplaint } from '../FirstRunTour';   // G176 review 2
 import { ClearConversationButton } from '../avatar/ClearConversationButton';   // G58 (FU-2703) - asked by its words
 import { ConversationView } from '../conversation/ConversationView';   // W2404 (P11.8) - the Output column's conversation
 import { Dialog } from '../ui/Dialog';   // W2405 (P11.9) - the phone's menu drawer and Output sheet trap and return focus
 import { ReviewBand } from '../ReviewBand';                                 // W1950 - a review account's band
 import { HelpLine } from '../HelpLine';                                     // G190 review 1 - the way to help, on every page
 import { SafeguardingLeadNotice } from '../SafeguardingLeadNotice';         // G162 (FU-3475) - no safeguarding lead is known
+import { PageFoot } from './PageFoot';                                     // G185 review 2 - the two open pages, linked from every page
 import { PreviewBanner } from '../PreviewBanner';                           // W3400 - the Owner's local preview's banner
 import { useAvatarSession } from '../../hooks/useAvatarSession';
 import { heightClass, footerStep, FOOTER_MIN_HEIGHT_PX, FOOTER_MAX_HEIGHT_PX } from '../../lib/progressWidth';
@@ -149,6 +151,9 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
   //  the A2UI rules' static list) carries the shell marker no A2UI component can draw, so a surface placed inside it
   //  refuses to draw (A2UISurface's runtime check)
   const trustedShell = isTrustedPage(location.pathname) ? '' : undefined;
+  //  G176 review 2 - no AI box under the page a complaint about data is typed on: on a small phone it covered a quarter
+  //  of the page, and words typed there went to the avatar and to no administrator
+  const noComposer = atDataComplaint(location.pathname);
   const entity = new URLSearchParams(location.search).get('vsb') ?? '';
   const readKey = `${signIn}|${entity}`;
 
@@ -257,7 +262,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
   // the avatar conversation keeps a fixed touch-friendly footer (no mouse-only drag).
   if (isMobile) {
     return (
-      <div className="font-inter flex flex-col h-screen overflow-hidden bg-sovereign text-white">
+      <div className="ws-short-scrolls font-inter flex flex-col h-screen overflow-hidden bg-sovereign text-white">
         <CommandPalette open={commandOpen} setOpen={setCommandOpen} setActiveTab={setActiveTab} />
         <Header avatar={avatar} />
         <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-slate-800/60 bg-sovereign/80 shrink-0">
@@ -277,11 +282,12 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
             <ReviewBand />
             <SafeguardingLeadNotice identity={identity} />
             {children(activeTab)}
+            <PageFoot />
           </div>
         </main>
-        <div className="shrink-0 min-h-24 border-t border-slate-800/60 bg-sovereign/60 backdrop-blur-sm flex items-center @container">
+        {!noComposer && <div className="shrink-0 min-h-24 border-t border-slate-800/60 bg-sovereign/60 backdrop-blur-sm flex items-center @container">
           <ConversationPanel avatar={avatar} />
-        </div>
+        </div>}
         {/* W2405 (merged round D03, P11.9) - the menu is a drawer at the reading start (left; right in Arabic and Urdu) and
             the Output a bottom sheet, each the shared Dialog: focus moves in and stays in, Escape or a click on the shade
             closes it, and focus goes back to the button that opened it */}
@@ -340,6 +346,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
                 <ReviewBand />
                 <SafeguardingLeadNotice identity={identity} />
                 {children(activeTab)}
+                <PageFoot />
               </div>
             </main>
           </div>
@@ -362,7 +369,9 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
           {/* Footer — the composer and the avatar (the vitals moved into the dock's expert view) */}
           <div className={`flex ${heightClass(footerHeightPx)} shrink-0 border-t border-slate-800/60 bg-sovereign/60 backdrop-blur-sm`}>
             <div className="flex-1 h-full flex items-center justify-center @container min-w-0">
-              <ConversationPanel avatar={avatar} />
+              {noComposer
+                ? <p data-testid="no-composer-here" className="px-4 text-xs text-ink-muted">The assistant is not on this page. Type your complaint in the form above.</p>
+                : <ConversationPanel avatar={avatar} />}
             </div>
 
             <div className="w-44 h-full shrink-0 flex items-center justify-center gap-3 px-3 border-s border-slate-800/40 min-w-0 overflow-hidden">

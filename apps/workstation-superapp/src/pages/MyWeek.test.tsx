@@ -63,4 +63,14 @@ describe('My week, rendered against its routes\' own answers (a made-up week)', 
     await waitFor(() => expect(screen.getByTestId('myweek-entry').textContent).toContain('shared with m18-made-up-friend'));
     expect(asked).toContain(`POST /api/v1/wellbeing/entries/${id}/share {"account_id":"m18-made-up-friend"}`);
   });
+
+  it('G168 a week the server refuses to keep is said in its words, and no week is said to be kept', async () => {
+    serve({ 'GET /api/v1/wellbeing/entries': [C.empty], 'GET /api/v1/wellbeing/shared-with-me': [C.shared_none],
+      'POST /api/v1/wellbeing/entries': [{ status: 422, body: { detail: 'made-up: a week is at most 2000 characters' } }] });
+    render(<MyWeek />);
+    fireEvent.change(await screen.findByTestId('myweek-text'), { target: { value: 'A made-up week.' } });
+    fireEvent.click(screen.getByTestId('myweek-save'));
+    await waitFor(() => expect(screen.getByTestId('myweek-act-failed').textContent).toBe('Failed (HTTP 422): made-up: a week is at most 2000 characters'));
+    expect(screen.queryByTestId('myweek-said')).toBeNull();
+  });
 });
