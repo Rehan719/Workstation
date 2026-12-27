@@ -681,6 +681,11 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     account into an adult's yet, so nobody waits on this. Say whether the grown person takes their own old records.
     Recommended: yes. Default if you say nothing: those records are in nobody's file. (Settled 27 Dec 2026, as recommended:
     a guardian's file says recordings the child chose to keep are never in it, and not whether there are any.)
+    FU-3830 (27 Dec 2026): whether the words of a change request a person filed go when that person is erased. Today
+    their name and account are taken off it and the title, reasons and plan they typed stay; the erasure, the register
+    and the person's own file say so. Recommended: take the words out of a request that was refused or still waits,
+    and keep those of one that was approved for as long as the change it made is in use. Default: the words stay, and
+    each place goes on saying so.
     FU-3449 (W3498, G44b's review 1): one command at your own terminal takes the made-up person's name, e-mail addresses
     and telephone number out of the published commerce schema kept here (scripts/protocol_register.py vendor --rule); the
     exact command is in the row. Or rule that a publisher's own samples may stay.
