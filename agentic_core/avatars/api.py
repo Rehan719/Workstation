@@ -945,14 +945,14 @@ async def transcribe(request: _Request3100):
         raise HTTPException(status_code=503, detail=(
             "External voice transcription is unavailable: requires a configured OPENAI_API_KEY "
             "AND AI_ALLOW_EXTERNAL=true (Owner-gated). This platform's local transcriber is the "
-            "in-house path where one is installed. Nothing was sent."))
+            "in-house path where one is installed; nothing was sent externally."))
     #  W1508 - and W899's preflight, as for every external call: the recording declares no class, so it is not sent
     from agentic_core.ai import data_class as _dc1508
     _pf1508t = _dc1508.preflight("openai")
     if not _pf1508t["send"]:
         raise HTTPException(status_code=503, detail=(
             "External voice transcription was not used and the recording was not sent: " + str(_pf1508t["why"])
-            + ". This platform's local transcriber is the in-house path where one is installed."))
+            + ". This platform's local transcriber is the in-house path where one is installed; nothing was sent externally."))
     #  W2002/W2003 (review 1) - after the class, the call admitted in money before its client is built: the runtime
     #  role's model as the Owner names it, and an audio clip, whose cost its bytes do not bound, is refused: not sent
     from agentic_core.ai import spend_ledger as _sl2003t
@@ -960,7 +960,7 @@ async def transcribe(request: _Request3100):
     if not _adm2003t["send"]:
         raise HTTPException(status_code=503, detail=(
             "External voice transcription was not used and the recording was not sent: " + str(_adm2003t["why"])
-            + ". This platform's local transcriber is the in-house path where one is installed."))
+            + ". This platform's local transcriber is the in-house path where one is installed; nothing was sent externally."))
     from agentic_core.body_cap import AVATAR_TRANSCRIBE_CAP as _cap3100
     try:
         form = await request.form(max_files=1, max_fields=8)
@@ -1012,7 +1012,7 @@ async def speak(request: SpeakRequest):
     if not openai_key or not external_allowed():
         raise HTTPException(status_code=503, detail=(
             "External voice output is unavailable: requires a configured OPENAI_API_KEY AND "
-            "AI_ALLOW_EXTERNAL=true (Owner-gated). Nothing was sent. The page reads "
+            "AI_ALLOW_EXTERNAL=true (Owner-gated); nothing was sent externally. The page reads "
             "replies with the browser's own voice where the browser has one."))
     #  W1508 - and W899's preflight, as for every external call: the text to speak declares no class, so it is not sent
     from agentic_core.ai import data_class as _dc1508
@@ -1020,7 +1020,7 @@ async def speak(request: SpeakRequest):
     if not _pf1508s["send"]:
         raise HTTPException(status_code=503, detail=(
             "External voice output was not used and the text was not sent: " + str(_pf1508s["why"])
-            + ". The page reads replies with the browser's own voice where the browser has one."))
+            + ". The page reads replies with the browser's own voice where the browser has one; nothing was sent externally."))
     #  W2002/W2003 (review 1) - after the class, the call admitted in money before its client is built: the runtime
     #  role's model as the Owner names it, and spoken audio, whose cost no token bound covers, is refused: not sent
     from agentic_core.ai import spend_ledger as _sl2003s
@@ -1028,7 +1028,7 @@ async def speak(request: SpeakRequest):
     if not _adm2003s["send"]:
         raise HTTPException(status_code=503, detail=(
             "External voice output was not used and the text was not sent: " + str(_adm2003s["why"])
-            + ". The page reads replies with the browser's own voice where the browser has one."))
+            + ". The page reads replies with the browser's own voice where the browser has one; nothing was sent externally."))
     try:
         from openai import AsyncOpenAI
         client = AsyncOpenAI(api_key=openai_key)
