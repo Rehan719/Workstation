@@ -719,6 +719,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     no rows. The QuickBooks Online profile is known not to match (its export is an Excel file with other column names),
     and Sage's probably does not. Default if you say nothing: the profiles stay marked unchecked, and none is relied on
     for a real customer.
+  - FU-3497 (G164, G180, 26 Dec 2026): you ruled "Both must agree" for a customer's final switch-over and going live. The
+    same rule is now built for a third act, putting right a customer's identity, finance, legal, staff or regulated
+    record: the customer's representative and the Board both agree. That was the coordinator's decision, not your words.
+    Is it your ruling too? Default if you say nothing: as built, and the row stays open for your answer.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.

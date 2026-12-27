@@ -58127,8 +58127,8 @@
     },
     {
       "id": "FU-3497",
-      "title": "OWNER: does \"Both must agree\" cover putting right a customer's identity, finance, legal, staff or regulated record too?",
-      "why": "G164 built the Owner's ruling of 26 Dec 2026 (\"Both must agree\") for the two acts the question named: a customer's final switch-over (migration.cutover) and going live (migration.activate). A third kind filed the same way, migration.remediate_sensitive (HIGH: joining or putting right an identity, finance, legal, HR or regulated record in a migration), was not in the question, so it stays as built: its approver must be the mandate's representative and an administrator, and the Board ratifies, so an ordinary representative can never have one approved. A QUESTION FOR THE OWNER: does the same rule cover it? ACCEPT: the Owner's dated answer; if yes, the kind joins execute.AGREED_KINDS, the page offers its yes, and test_g164_p1610_ drives it.",
+      "title": "OWNER: \"Both must agree\" is built for putting right a customer's identity, finance, legal, staff or regulated record too: is that your ruling?",
+      "why": "G164 built the Owner's ruling of 26 Dec 2026 (\"Both must agree\") for the two acts the question named: a customer's final switch-over (migration.cutover) and going live (migration.activate). A third kind filed the same way, migration.remediate_sensitive (HIGH: joining or putting right an identity, finance, legal, HR or regulated record in a migration), was not in the question. WHAT IS BUILT NOW (G180, W3530): the same rule holds for it, by the coordinator's decision of 26 December 2026 under the Owner's standing ruling: the customer's representative and the Board both agree, and whoever filed it decides neither side. A QUESTION FOR THE OWNER: is that the Owner's ruling too? ACCEPT: the Owner's dated answer; if no, the kind leaves execute.AGREED_KINDS and what an ordinary representative may do is decided with it.",
       "source": "G164 (the Owner's rulings of 26 December 2026)",
       "found": "2026-12-26",
       "files": [
@@ -58138,16 +58138,11 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "done",
-      "closed_by": "W3530",
-      "note": "Review 1 of G180 (2026-12-26, on the coordinator's instruction; not the Owner's words): with exactly one administrator who is not the representative, the representative asks and says yes for their own side and that administrator confirms, two people as before; where the representative is the only administrator, it is said that nobody can confirm it. Held by test_g180r1_.",
+      "status": "open",
+      "closed_by": null,
+      "note": "Open again at the landing of G180 (2026-12-27): it was closed without the Owner's answer, which its ACCEPT asks for. G180 (2026-12-26): THE COORDINATOR'S DECISION, yes, made on 26 December 2026 under the Owner's standing ruling to go with the recommendation, and told to the Owner the same day; these are not the Owner's words. migration.remediate_sensitive joins execute.AGREED_KINDS: the mandate's representative, an ordinary account, says yes on the Command Centre with the digest typed back and what it would do shown, and the Board, another person, confirms; neither alone, and whoever filed it decides neither side (execute.FILED_APART), however many administrators there are. test_g180_fu9180_ drives an ordinary representative to a person's record joined. Review 1 of G180 (2026-12-26, on the coordinator's instruction; not the Owner's words): with exactly one administrator who is not the representative, the representative asks and says yes for their own side and that administrator confirms, two people as before; where the representative is the only administrator, it is said that nobody can confirm it. Held by test_g180r1_.",
       "slot_source": "the ruling's reach is the Owner's; placeholder id, renumbered at the landing",
-      "tier": 3,
-      "because": "built",
-      "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G180 (2026-12-26): THE COORDINATOR'S DECISION, yes, made on 26 December 2026 under the Owner's standing ruling to go with the recommendation, and told to the Owner the same day; these are not the Owner's words. migration.remediate_sensitive joins execute.AGREED_KINDS: the mandate's representative, an ordinary account, says yes on the Command Centre with the digest typed back and what it would do shown, and the Board, another person, confirms; neither alone, and whoever filed it decides neither side (execute.FILED_APART), however many administrators there are. test_g180_fu9180_ drives an ordinary representative to a person's record joined. W3530 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
-      "closed_on": "2026-12-26",
-      "learned": "nothing new was learned"
+      "tier": 3
     },
     {
       "id": "FU-3498",
