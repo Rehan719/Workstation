@@ -189,8 +189,9 @@ SAFETY_SAID = ("they say who was named, vetted, reported or judged fit, and who 
                "named to keep them show yours to you, never a person's own bundle. " + ASK)
 CREDENTIALS_SAID = ("they hold secrets or decide who may reach what (a password's hash, a second factor, a sign-in link, a "
                     "grant): a copy in a file could open your account, so never in a bundle. " + ASK)
-CHILDREN_SAID = ("a child's records go to the child's own guardian alone, as the guardian's page shows them (own_parts). A "
-                 "recording kept was promised to the child only, and codes and sittings' keys sign in: in no bundle. " + ASK)
+CHILDREN_SAID = ("a child's records go to their own guardian alone (own_parts). Recordings the child chose to keep are never in "
+                 "it, and it never says whether there are any: they were promised to the child alone. Codes sign in: in no "
+                 "bundle. " + ASK)
 BUSINESS_SAID = ("the business's records, not one person's: its owner takes them in the business's own "
                  "bundle. Your own part, where a rule names it, is in own_parts. " + ASK)
 DECISIONS_SAID = ("the platform's record of what was done or decided, whether or not one names who did it: kept whole, never in "
@@ -401,7 +402,7 @@ PERSON_PARTS = (
     ("org/*/meetings.json", ("organiser",), ("title", "kind", "starts_at", "state")),
     ("org/*/meetings.json", ("invitees[]", "note_taker"), ("kind", "starts_at", "state")),
     ("org/*/meetings.json", ("rsvp{}", "joined{}"), ("starts_at",)),
-    ("org/*/meetings.json", ("by", "adopted_by"), ("text", "title", *DID)),
+    ("org/*/meetings.json", ("by",), ("text", "title", *DID)),
     ("org/*/meeting_records.json", ("participant",), ("label", "text", *DID)),
     ("org/*/meeting_records.json", ("consents{}",), ("kind",)),
     ("org/*/knowledge.json", ("author", "by"), ("title", "body", "at", "created_at", "state", "version")),
@@ -461,12 +462,13 @@ PERSON_PARTS = (
 #  stores a snapshot does not copy: the person's part is read from the live store as the bundle begins (live_parts)
 NOT_IN_A_SNAPSHOT = ("people/seats.json",)
 COMPOSED = ("org/*/knowledge.json", "org/*/ai_roles.json", "org/*/assignments.json")
-#  G186 (FU-3516) - what own_parts reads by its own code (live_parts, circle_words, plan_words, file_parts, run_parts), each
+#  G186 (FU-3516) - what own_parts reads by its own code (live_parts, circle_words, plan_words, minutes_words, file_parts,
+#  run_parts), each
 #  named as its rows name it, with the store it is of
 A_CHILDS_CONSENT, A_CHILDS_DAYS = "a child's consent record", "a child's days, limits and theme"      # its guardian's alone
 PERSON_READ = {"uploads/*": "files", "qep_circle_recordings/*": "files", "agui/*": "runs", A_CHILDS_CONSENT: "guardian", A_CHILDS_DAYS: "guardian",
                "treaty drafts": "live", "users.json": "live", "commissions.json: bd_plans": "plan",
-               "qep_circle.json: what a circle's teacher set": "circle"}
+               "qep_circle.json: what a circle's teacher set": "circle", "org/*/meetings.json: minutes adopted": "minutes"}
 #  G186 (FU-3516; the Owner's ruling of 2026-12-26: a person's download may leave out safety, security and administration
 #  records, as long as it names each kind and says why) - THE ONE EXCEPTION, each kind by what it holds. Which row of the
 #  erasure's own table is of which kind, and which of these rules carries every other, is held by
@@ -779,9 +781,9 @@ def _load(root: pathlib.Path, rel: str) -> Any:
         return None
 
 
-def _lines(root: pathlib.Path, rel: str) -> List[Any]:
+def _lines(root: pathlib.Path, rel: str, whole: bool = False) -> List[Any]:
     p = root.joinpath(*rel.split("/"))
-    if not p.is_file() or p.is_symlink() or p.stat().st_size > FILE_READ_MAX:
+    if not p.is_file() or p.is_symlink() or p.stat().st_size > FILE_READ_MAX and not whole:
         return []
     out = []
     for ln in p.read_bytes().decode("utf-8", errors="replace").split("\n"):
@@ -838,6 +840,19 @@ def _entities_in(v: Any) -> List[str]:
     return list(dict.fromkeys(_VSB_ANY.findall(json.dumps(v, ensure_ascii=False, default=str))))
 
 
+#  how a store writes an account's name or id after a word of its own (api/support.py, science/review.py, interop)
+_BEFORE_A_NAME = ("account:", "entered by ", "user:")
+
+
+def _bare(v: str) -> str:
+    return next((v[len(b):] for b in _BEFORE_A_NAME if v.startswith(b)), v)
+
+
+def _anothers_key(k: Any, ids: set, names: set) -> bool:
+    """Whether a key is another account's: its id, alone or with more (a day), or its name."""
+    return isinstance(k, str) and (k in ids or _bare(k) in names or not ids.isdisjoint(_WORD.findall(k)))
+
+
 def _names_another(rec: Any, ids: set, names: set) -> bool:
     """Whether a record names another person's account: its id anywhere (a key, a value, or inside words), or its name as
     a key or a whole value of a field that holds names."""
@@ -846,11 +861,12 @@ def _names_another(rec: Any, ids: set, names: set) -> bool:
         k, v = stack.pop()
         if isinstance(v, dict):
             stack.extend(v.items())
-            stack.extend(("", x) for x in v if x in names or x in ids)
+            if any(_anothers_key(x, ids, names) for x in v):
+                return True
         elif isinstance(v, list):
             stack.extend((k, x) for x in v)
         elif isinstance(v, str) and v:
-            if v in ids or (v in names and k not in _NOT_A_NAME) or not ids.isdisjoint(_WORD.findall(v)):
+            if v in ids or (_bare(v) in names and k not in _NOT_A_NAME) or not ids.isdisjoint(_WORD.findall(v)):
                 return True
     return False
 
@@ -1397,6 +1413,26 @@ def whose(value: Any, rec: Any, path: Any, account_id: str, keys: Dict[str, Opti
         raise Refused("the users store or the names' history could not be read whole; no person's bundle is made", 503) from None
 
 
+def _still_blind(doc: Any, me: str) -> Any:
+    """A person's evidence file while a review of theirs is screened blind: as its page (science/review.py view), it does not
+    say that another screener has decided on a record until every one named has. Read again once restored, where the
+    screeners' names are gone, the same file is the same."""
+    from agentic_core.science import review as RV
+    revs = doc.get("reviews") if isinstance(doc, dict) else None
+    for r in revs.values() if isinstance(revs, dict) else ():
+        if not isinstance(r, dict) or NOT_YOU in (r.get("screeners") or []):
+            continue
+        for v in r.get("versions") or []:
+            for sid in RV.hidden(v, r):
+                mine = [d for d in v["screening"].pop(sid, []) if d.get("account") == me]
+                v["screening"].update({sid: mine} if mine else {})
+                v["resolutions"].pop(sid, None)
+                for sug in v["suggestions"].values():       # the same words whether or not anybody applied it
+                    if sug.get("source_id") == sid and sug.get("applied_by") != me:
+                        sug["applied_by"] = RV.HIDDEN_SAID
+    return doc
+
+
 def person_rows(root: pathlib.Path, rel: str, account_id: str, keys: Dict[str, Optional[str]]) -> Iterator[Dict[str, Any]]:
     """One store's rows that are this person's, each with the fields its rule names. A row again is the same row."""
     from agentic_core.auth import owner_ids
@@ -1427,7 +1463,7 @@ def person_rows(root: pathlib.Path, rel: str, account_id: str, keys: Dict[str, O
             if rel == "care/holds.json" and out.get("state") != "released":     # care/hold.py shown(): nobody sees it held
                 out.pop("score", None)
                 out.pop("note", None) if out.get("state") != "declined" else None
-            return out
+            return _still_blind(out, account_id) if rel.startswith("science/evidence/") else out
         if rel.endswith((".db", ".sqlite")):
             n: Dict[str, int] = {}
             for row in _sqlite_rows(p, rel, set(), True):   # its place among the rows carried, never among everybody's
@@ -1465,8 +1501,7 @@ def person_parts(root: pathlib.Path, rel: str, account_id: str, keys: Dict[str, 
         return                                              # their own file: carried whole by its own rule
 
     def is_me(v: Any, row: Dict[str, Any]) -> bool:
-        for before in ("account:", "entered by "):
-            v = v[len(before):] if isinstance(v, str) and v.startswith(before) else v
+        v = _bare(v) if isinstance(v, str) else v
         return isinstance(v, str) and (keys.get(v, "") is None or whose(v, row, None, account_id, keys))
 
     def me(row: Dict[str, Any], f: str) -> bool:
@@ -1529,6 +1564,30 @@ def plan_words(root: pathlib.Path, keys: Dict[str, Optional[str]]) -> Iterator[D
                 yield {"kept_in": "commissions.json", "as": ["the person who typed it"], "record": row}
 
 
+def minutes_words(root: pathlib.Path, keys: Dict[str, Optional[str]], anothers: Any) -> Iterator[Dict[str, Any]]:
+    """The minutes a person adopted (org/meetings.py adopt): an AI drafts them from the typed notes, so they are the
+    adopter's words only where the notes are theirs, or where they wrote them afresh; else words say so."""
+    def mine(v: Any) -> bool:
+        return keys.get(v, "") is None
+
+    def flat(v: Any) -> str:
+        return " ".join(str(v or "").split())
+    for f in _files(root):
+        d = _load(root, f) if fnmatch.fnmatchcase(f, "org/*/meetings.json") and f.count("/") == 2 else None
+        for m in (d.get("meetings") or []) if isinstance(d, dict) else ():
+            mins = m.get("minutes") if isinstance(m, dict) else None
+            if not isinstance(mins, dict) or not mine(mins.get("adopted_by")) or not mins.get("text"):
+                continue
+            text = flat(mins["text"])
+            theirs = [flat(n.get("text")) for it in m.get("agenda") or [] if isinstance(it, dict)
+                      for n in it.get("notes") or [] if isinstance(n, dict) and not mine(n.get("by"))]
+            as_drafted = any(isinstance(x, dict) and x.get("draft_id") == mins.get("from_draft") and flat(x.get("text")) == text
+                             for x in m.get("drafts") or [])
+            gone = bool(theirs) and (as_drafted or any(len(x) > 3 and x in text for x in theirs)) or anothers(mins["text"])
+            yield {"kept_in": "org/*/meetings.json", "as": ["adopted_by"], "record": {
+                "text": NOT_YOUR_WORDS if gone else mins["text"]}}
+
+
 def run_parts(root: pathlib.Path, account_id: str, anothers: Any) -> Iterator[Dict[str, Any]]:
     """The person's own AG-UI runs, whole: what a page streamed to them (their folder is named by their account's digest)."""
     from agentic_core.interop.agui import log
@@ -1578,13 +1637,17 @@ def children_in(rows: Any) -> List[List[str]]:
                   if isinstance(r, dict) and r.get("kept_in") in (A_CHILDS_CONSENT, A_CHILDS_DAYS))
 
 
+def _children_changed(prog: Dict[str, Any], person: Any) -> bool:
+    return children_in(prog["live"]) != children_in(live_parts(person))
+
+
 CHILD_ENDED_SAID = "what a child's own rules give you changed (a consent withdrawn, or a child who is no longer yours to read)"
 
 
 def live_parts(account_id: str) -> List[Dict[str, Any]]:
     """What no snapshot holds or what a page works out as it is read, taken once when the bundle is begun: the person's
-    treaty drafts (this process's memory), and for a child's own guardian the child's record exactly as the guardian's page
-    gives it now (auth/child_accounts.py children_of, record_of and view, each asking its own rule: the guardian's account,
+    treaty drafts (this process's memory), and for a child's own guardian the child's record as the guardian's page
+    gives it now, less what it says of kept recordings (auth/child_accounts.py children_of, record_of and file_view, each asking its own rule: the guardian's account,
     the consent standing, hold H17). A child's records reach nobody else, and nothing the page does not show."""
     from agentic_core.api.v250 import treaties
     from agentic_core.auth import child_accounts as CA, core, owner_ids
@@ -1606,7 +1669,7 @@ def live_parts(account_id: str) -> List[Dict[str, Any]]:
         for kid in CA.children_of(me):
             out.append({"kept_in": A_CHILDS_CONSENT, "as": ["the child's guardian"], "record": CA.record_of(kid)})
             try:
-                out.append({"kept_in": A_CHILDS_DAYS, "as": ["the child's guardian"], "record": CA.view(me, kid["username"])})
+                out.append({"kept_in": A_CHILDS_DAYS, "as": ["the child's guardian"], "record": CA.file_view(me, kid["username"])})
             except CA.NotChildMode:                         # its page refuses it now: so does the bundle
                 continue
     except CA.NotChildMode:                                 # not a guardian
@@ -1712,7 +1775,7 @@ def without_others(rec: Any, ids: set, names: set, strange: Any, anothers: Any =
     takes, removes a line from another person's file unseen; words that hold another's account id, or that `anothers`
     knows as another's, become NOT_YOUR_WORDS; a business this person does not own becomes NOT_YOUR_BUSINESS. Read again, the same record is the same."""
     def named(k: Any, v: Any) -> bool:
-        return isinstance(v, str) and (v in ids or v in names and k not in _NOT_A_NAME)
+        return isinstance(v, str) and (v in ids or _bare(v) in ids or _bare(v) in names and k not in _NOT_A_NAME)
 
     def text(v: str) -> str:
         if v not in ids and not ids.isdisjoint(_WORD.findall(v)):
@@ -1726,11 +1789,11 @@ def without_others(rec: Any, ids: set, names: set, strange: Any, anothers: Any =
 
     def walk(k: Any, v: Any, top: bool = False) -> Any:
         if isinstance(v, dict):
-            if not top and any(named(a, b) or a in ids or a in names for a, b in v.items()):
+            if not top and any(named(a, b) or _anothers_key(a, ids, names) for a, b in v.items()):
                 return dict(LEFT_THERE)
             out = {}
             for a, b in v.items():
-                if a in ids or a in names:
+                if _anothers_key(a, ids, names):
                     a, b = NOT_YOU, None if b is None else dict(LEFT_THERE)
                 for x in {x for x in _VSB_ANY.findall(str(a)) if strange(x)}:      # what they did there, not where
                     a = a.replace(x, NOT_YOUR_BUSINESS)
@@ -1823,7 +1886,8 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
     def own_parts():
         for f in sorted(set(_files(root)) | {x for x in NEVER_WALKED if root.joinpath(*x.split("/")).is_file()}):
             yield from part(owner_ids._walk(lambda: list(person_parts(root, f, account_id, keys))))
-        for rows_ in (circle_words(root, account_id, keys), plan_words(root, keys), run_parts(root, account_id, anothers)):
+        for rows_ in (circle_words(root, account_id, keys), plan_words(root, keys), minutes_words(root, keys, anothers),
+                      run_parts(root, account_id, anothers)):
             for row in owner_ids._walk(lambda: list(rows_)):
                 yield {**row, "record": sifted(row["record"])}
         yield from file_parts(root, account_id, keys, omissions)
@@ -1833,8 +1897,8 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
     def security():
         for ln in _lines(root, "access_grant_log.jsonl"):
             if isinstance(ln, dict) and ln.get("grantee") == account_id:
-                yield {"access": {k: ln.get(k) for k in ("at", "grant", "basis", "entity", "grantee", "kind", "op",
-                                                         "outcome")}}
+                yield sifted({"access": {k: ln.get(k) for k in ("at", "grant", "basis", "entity", "grantee", "kind", "op",
+                                                                "outcome")}})
 
     def none(what, why):
         omit(omissions, what, why)
@@ -2061,13 +2125,18 @@ def export(scope: Dict[str, Any], *, by: Any, resume: Optional[str] = None,
             raise Refused("an erasure was journalled while this bundle was made: its records could hold an erased "
                           "person; make a new bundle", 409)
         #  G186: a consent withdrawn, or a guardian's link ended, while the bundle was made or before its resume
-        if "person" in scope and children_in(prog["live"]) != children_in(live_parts(scope["person"])):
+        if "person" in scope and _children_changed(prog, scope["person"]):
             raise Refused(f"{CHILD_ENDED_SAID} while this bundle was made: make a new bundle", 409)
         if self_deletes(scope.get("person")) != (prog.get("self_deletes_known") or []):    # G159 review 3
             raise Refused("you deleted records of your own while this bundle was made: make a new bundle", 409)
         man = _manifest(work, prog, scope, meta, omissions, before, C, SN)
         out = folder() / f"{bid}.zip"
         _zip(work, out)
+        #  G186 step 3 review 1: a large file is long in the packing, and a link or an account may end meanwhile
+        if _erasure_since(prog.get("erasures_known") or []) or "person" in scope and _children_changed(prog, scope["person"]):
+            out.unlink(missing_ok=True)
+            raise Refused("an erasure, or a change to what a child's own rules give you, was made while this bundle was packed: "
+                          "make a new bundle", 409)
         shutil.rmtree(work, ignore_errors=True)
         return {"bundle_id": bid, "path": out, "manifest": man}
     except Refused as r:
@@ -2197,16 +2266,23 @@ def rows_of(scope: Dict[str, Any], root: pathlib.Path) -> Dict[str, List[Any]]:
         else:
             for _ in parts[name]:
                 pass
-            out[name] = _lines(root, f"migration_bundle/{name}.jsonl") if kept.is_dir() else []
+            #  whole: a person's own files may be larger together than one store is read (the restore bounded them)
+            out[name] = _lines(root, f"migration_bundle/{name}.jsonl", whole=True) if kept.is_dir() else []
     return out
 
 
 # ── erasure: every bundle held on the server goes (rows of the one erasure journal's table) ──────────────────────
 
 def _erase_all() -> int:
+    """Every bundle held, and what a restore kept of one beside the stores (restore.py, migration_bundle/): a root made by a
+    restore and served from held a person's files, and a child's records, past their erasure (G186 step 3, review 1)."""
+    from agentic_core.config import data_path
+    return _empty(folder()) + _empty(pathlib.Path(data_path(NOT_EXPORTED_DIRS[0])))
+
+
+def _empty(base: pathlib.Path) -> int:
     n = 0
-    base = folder()
-    if not base.is_dir():
+    if not base.is_dir() or base.is_symlink():
         return 0
     for p in sorted(base.iterdir()):
         if p.is_dir() and not p.is_symlink():

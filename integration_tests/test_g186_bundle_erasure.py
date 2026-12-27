@@ -125,7 +125,9 @@ def test_g186_a_childs_records_are_in_its_own_guardians_file_as_the_page_shows_t
     got = _childs(z)
     assert set(got) == {(CONSENT, N["c1"]), (DAYS, N["c1"])}
     page = client.get(f"/api/v1/child-mode/guardian/{N['c1']}/view", headers=hd["g1"]).json()
-    assert got[DAYS, N["c1"]] == page and page["days"], "wider or narrower than the guardian's page"
+    #  CHANGED ON PURPOSE (step 3 review 1; FU-9907, the Owner's word): the page, less what it says of kept recordings
+    assert any(d.pop("recorded") for d in page["days"]) and "reading(s) kept" in page["digest"].pop()
+    assert got[DAYS, N["c1"]] == {**page, "recordings": CA.KEPT_NEVER_IN_A_FILE} and page["days"], "wider or narrower than the page"
     kid = next(k for k in client.get("/api/v1/child-mode/guardian", headers=hd["g1"]).json()["children"] if k["child"] == N["c1"])
     assert got[CONSENT, N["c1"]] == {k: v for k, v in kid.items() if k != "notice"}
     #  another guardian has their own child and no other; the made-up names are of a fixed list, so accounts tell them apart
