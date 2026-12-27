@@ -95306,9 +95306,7 @@ def test_w1133o_fu1802_a_server_a_guard_starts_chooses_its_own_port_and_names_it
             name = m.group(1) if m else "<module>"
             if name == "_serving_on_its_own_port":
                 continue
-            #  CHANGED ON PURPOSE (G195, 2026-12-27): a server run in the guard's own process on port 0 is asked, once it has
-            #  started, for the port its own listening socket holds; the socket stays open, so nobody can take the port
-            if sock_name in chunk.replace("server.servers[0].sockets[0]" + sock_name, ""):
+            if sock_name in chunk:
                 out.append(f"{fname}::{name} reads a socket's name to hand a port on")
             if starts in chunk and any(s in chunk for s in servers):
                 out.append(f"{fname}::{name} starts a server process itself")
