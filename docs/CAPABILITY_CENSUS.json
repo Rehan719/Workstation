@@ -81573,6 +81573,7 @@
     "file": "agentic_core/ai/words_owner.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/native/engine.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/business_plan.py",
      "agentic_core/auth/core.py",
@@ -88339,7 +88340,8 @@
     "file": "agentic_core/migration/bundle.py",
     "is": null,
     "imports": [
-     "agentic_core/ai/native/engine.py",
+     "agentic_core/ai/words_owner.py",
+     "agentic_core/api/business_plan.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/erase_person.py",

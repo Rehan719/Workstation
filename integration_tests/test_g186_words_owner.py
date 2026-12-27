@@ -251,3 +251,22 @@ def test_g186_r2_a_download_is_not_refused_for_a_long_path_and_says_what_is_carr
     with pytest.raises(B.Refused):
         B.omit(out, "a record", "y" * 301)
     assert "what you typed is carried where it was kept apart" in B.ASKS_SAID and len(B.ASKS_SAID) <= 300
+
+
+def test_g186_r2_the_platforms_plan_is_no_other_persons_words_in_an_administrators_file(monkeypatch, tmp_path):
+    """The plan bears no name, so the administrator who wrote it had every answer that quoted it taken out of their file."""
+    from agentic_core.auth import owner_ids
+    from agentic_core.migration import bundle as B
+    (tmp_path / "business_plans").mkdir()
+    (tmp_path / "business_plans" / "workstation.json").write_text(json.dumps({"mission": "Every trade honest and every ledger open"}),
+                                                                 encoding="utf-8")
+    (tmp_path / "board_directives.json").write_text(json.dumps([
+        {"topic": "Should the platform open a second bakery", "business_plan_scope": "workstation"},
+        {"owner": "adama", "instruction": "Raise the reserve to six months", "business_plan_scope": "workstation"}]), encoding="utf-8")
+    monkeypatch.setenv("AUTH_ENABLED", "true")
+    monkeypatch.setattr(owner_ids, "account_by_id", lambda uid: {"id-adama": {"role": "admin"}, "id-hana": {"role": "admin"}}.get(
+        uid, {"role": "user"}))
+    asks = ("so: Every trade honest and every ledger open", "so: Should the platform open a second bakery",
+            "so: Raise the reserve to six months")
+    got = {w: [B._anothers_words(tmp_path, f"id-{w}", {w: None})(a) for a in asks] for w in ("adama", "hana", "alice")}
+    assert got == {"adama": [False] * 3, "hana": [False, False, True], "alice": [True] * 3}

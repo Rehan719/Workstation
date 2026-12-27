@@ -1486,13 +1486,25 @@ def _anothers_words(root: pathlib.Path, account_id: str, keys: Dict[str, Optiona
                 (mine if his else begun).add(x[:WORDS_LONG])
             elif board and not his and len(x) >= 3:
                 short.add(x)
+    #  review 2 - the platform's plan, and a deliberation kept with no name, bear nobody's: to an administrator, whose own
+    #  records they are to write and read, they are no other person's words, so what the AI CEO answered them is theirs. A
+    #  directive bears its giver's name and is another's to every one but them
+    from agentic_core.api.business_plan import caller_may_reach
+    from agentic_core.auth import owner_ids
+    acct = owner_ids.account_by_id(account_id)
+    platforms_keeper = acct is not None and caller_may_reach(acct, "workstation")
     rows = _load(root, "board_directives.json") if (root / "board_directives.json").is_file() else []
     for r in rows if isinstance(rows, list) else []:
         if isinstance(r, dict):
             his = r.get("owner") in keys or businesses.get(r.get("business_plan_scope") or r.get("scope")) is True
+            if platforms_keeper and not r.get("owner") and (r.get("business_plan_scope") or r.get("scope")
+                                                            or "workstation") == "workstation":
+                continue
             put((_uncarried(r.get(w)) for w in BOARD_WORDS), his, board=True)
     for f in _files(root):
         if f.startswith("business_plans/") and f.count("/") == 1 and f.endswith(".json"):
+            if platforms_keeper and f == "business_plans/workstation.json":
+                continue
             plan = _load(root, f)
             if isinstance(plan, dict):
                 at = [plan] + [o for o in plan.get("objectives") or [] if isinstance(o, dict)]
