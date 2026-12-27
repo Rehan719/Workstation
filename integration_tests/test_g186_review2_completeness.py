@@ -124,8 +124,10 @@ def test_g186_review2_a_store_too_large_or_not_read_whole_never_drops_a_persons_
     whole = _whole(_person(biz)[0])
     assert "MINE late prompt" in whole and "MINE feedback" in whole
     (data / "feedback.json").write_text("{not json", encoding="utf-8")
-    with pytest.raises(B.Refused) as e:
+    with pytest.raises(B.Refused):                          # the snapshot refuses it first; the read behind it does too
         _person(biz)
+    with pytest.raises(B.Refused) as e:
+        B._whole(data, "feedback.json")
     assert e.value.status == 503
 
 

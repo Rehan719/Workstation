@@ -360,9 +360,9 @@ def test_g186_a_seat_is_in_its_holders_file_when_it_stands_and_when_it_ended(biz
 def test_g186_an_ask_is_kept_with_what_its_asker_typed_when_the_answer_carries_anothers_words():
     from agentic_core.migration import bundle as B
     row = {"record": {"user_query": "MY-QUESTION", "ai_response": "THEIR-WORDS", "said": "MY-QUESTION", "task_type": "chat"}}
-    kept = B._ask_kept(row, lambda v: v.startswith("THEIR-"))["record"]
-    assert kept == {**row["record"], "ai_response": B.NOT_YOUR_WORDS}
-    assert B._ask_kept(row, lambda v: False) is row
+    kept, out = B._ask_kept(row, lambda v: v.startswith("THEIR-"), [])          # step 1's rule, at the join of the two
+    assert out and kept["record"] == {**row["record"], "ai_response": B.ASK_LEFT_OUT}
+    assert B._ask_kept(row, lambda v: False, []) == (row, False)
 
 
 def test_g186_nothing_another_writes_or_is_called_takes_a_row_from_a_persons_file_unseen(biz):  # noqa: F811

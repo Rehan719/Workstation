@@ -377,9 +377,9 @@ PERSON_FIELDS_OUT = (
     ("a question to a scholar: the answer composed", "a safety record: no answer is shown before a scholar approves "
      "its words; the page shows an approved one. " + ASK),
     ("a rating of our support not given signed in", "anyone could have typed your name on it. " + ASK),
-    ("your wellbeing entries: who one is shared with", "another person's account. " + ASK),
-    ("a meeting: the minutes an AI drafted from everybody's notes", "other people's words are in them; your notes are here. " + ASK),
-    ("a learning circle: the educator, the other learners and what they wrote", "other people's records. " + ASK),
+    ("your wellbeing entries, meetings and learning circles: who the other people are, the minutes an AI drafted from everybody's "
+     "notes, and what others wrote that was not to you", "other people's records. What you wrote, and what a teacher wrote to you, "
+     "is here. " + ASK),
     ("your business's record: its figures and settings", "the words its founder typed are here; the rest is in the "
      "business's own bundle, which its owner asks for. " + ASK))
 #  G159 review 3 (P16.21 clause 4) - A PERSON'S OWN PART OF A RECORD THAT IS NOT THEIRS. The platform, a business or a group
