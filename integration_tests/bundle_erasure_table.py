@@ -90,6 +90,9 @@ LEFT_OUT_OF = {
     **dict.fromkeys(("capability_decisions.json", "model_lifecycle.json", "ops_approvals.json", "review_misses.json",
                      "avatars/balance_objectives.json", "organism_config.json", "organism_config_history.json",
                      "organism_suspension.json", "ops_briefs.json"), "an administrator's acts"),
+    #  G176, in bundle.LEFT_OUT by its own reason (COMPLAINTS_SAID): it is kept without its maker's account, so a file that
+    #  carried one would say who complained; the erasure finds one by the contact typed in it
+    "data_complaints.json": "complaints about how data is used",
 }
 
 
@@ -102,8 +105,10 @@ def wrong(erasers=None, hooks=None) -> list:
     carried, left = set(ERASED_AND_CARRIED), set(LEFT_OUT_OF)
     rules = {r[0] for r in B.PERSON_STORES} | {r[0] for r in B.PERSON_PARTS} | set(B.PERSON_READ)
     kinds = [what for _kind, what, _why in B.THE_EXCEPTION]
+    by_name = {s: what for what, *_why, stores in B.LEFT_OUT.values() for s in stores}      # left out by name, its reason said there
     return ([f"{k}: the erasure takes it, and the person's file neither carries it nor says why not" for k in sorted(erased - carried - left)]
             + [f"{k}: said twice" for k in sorted(carried & left)] + [f"{k}: no eraser" for k in sorted((carried | left) - erased)]
             + [f"{k}: no rule reads {p}" for k, ps in ERASED_AND_CARRIED.items() for p in ps if p not in rules]
-            + [f"{k}: of no kind the file says" for k, w in LEFT_OUT_OF.items() if sum(what.startswith(w) for what in kinds) != 1]
+            + [f"{k}: of no kind the file says" for k, w in LEFT_OUT_OF.items()
+               if by_name.get(k) != w and sum(what.startswith(w) for what in kinds) != 1]
             + [f"{k}: not one of the three kinds" for k, *_rest in B.THE_EXCEPTION if k not in ("safety", "security", "administration")])

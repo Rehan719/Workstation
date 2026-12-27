@@ -92491,7 +92491,7 @@ def test_w1093_fu1271_a_cascade_run_for_an_entity_is_curated_listed_and_attribut
     - the owner curating their own run reaches the entity's gate, and once it is met the listing is theirs: its
       creator is the person signed in, and the curated record names them;
     - the run history and the proposed catalogue list an entity's run only for its owner and an administrator, a run
-      for the platform that names no asker only for an administrator (G186), and a catalogue whose run is not found only for an administrator; the total
+      for the platform that names no asker only for an administrator (W3547), and a catalogue whose run is not found only for an administrator; the total
       counts what is listed, and the basis says the listing is narrowed;
     - with sign-in off nothing changes.
     The stores are shared with the suite's other tests: this test keeps their bytes and puts them back."""
@@ -92539,13 +92539,13 @@ def test_w1093_fu1271_a_cascade_run_for_an_entity_is_curated_listed_and_attribut
                        encoding="utf-8")
         rr = read_json_strict(runs, missing=[], expect=list)
         #  run 4 names the owner's entity by a path that steps out of the entities' folder and back: not an entity id
-        scope = {1: vid, 2: "workstation", 4: f"../{_vs._VSB_STORE.name}/{vid}", 5: "workstation"}
+        scope = {1: vid, 2: "workstation", 4: f"../{_vs._VSB_STORE.name}/{vid}"}
         rr += [{"run_id": f"{run}{n}", "mission": f"a made-up mission {n}", "created_at": now,
-                "business_plan_scope": s, **({"withheld": "made up"} if n == 2 else {})} for n, s in scope.items()]
+                "business_plan_scope": s} for n, s in scope.items()]
         atomic_write_json(runs, rr)
         rows = read_json_strict(cat, missing=[], expect=list)
         rows += [{"run_id": f"{run}{n}", "mission": f"a made-up mission {n}", "domain": "w1093", "status": "proposed",
-                  "items": [offering], "items_basis": "made up", "raw": "made up", "created_at": now} for n in (1, 2, 3, 4, 5)]
+                  "items": [offering], "items_basis": "made up", "raw": "made up", "created_at": now} for n in (1, 2, 3, 4)]
         atomic_write_json(cat, rows)
 
         #  another person's run is answered as one that does not exist; another person's entity, as one that does not
@@ -92572,7 +92572,7 @@ def test_w1093_fu1271_a_cascade_run_for_an_entity_is_curated_listed_and_attribut
         assert (lst.get("vsb_id"), lst.get("creator_id")) == (vid, who["own"]), lst
         assert row(1)["status"] == "curated" and row(1)["curated"][0]["by"] == who["own"], row(1)
 
-        #  CHANGED ON PURPOSE (G186 review 1, FU-3517; decided the safe way): a run for the platform that names no asker was
+        #  CHANGED ON PURPOSE (W3547, FU-3680; as G186 has it): a run for the platform that names no asker was
         #  listed for everyone, its mission another person's words; it is an administrator's, and no asker is guessed
         #  an entity's run is listed for its owner and an administrator; the platform's for an administrator; one not found,
         #  or one whose scope is not an entity id, for an administrator
@@ -92580,22 +92580,22 @@ def test_w1093_fu1271_a_cascade_run_for_an_entity_is_curated_listed_and_attribut
                                 ("/api/v1/swarm/catalogue/proposed", "proposed", ({1}, set(), {1, 2, 3, 4}))):
             got = {k: seen(k, path, key) for k in ("own", "two", "adm")}
             assert [got[k][1] for k in ("own", "two", "adm")] == [{f"{run}{n}" for n in w} for w in want], (path, got)
-        #  CHANGED ON PURPOSE (G186 review 1): opened by its id, one with no asker's name answers as none
+        #  CHANGED ON PURPOSE (W3547): opened by its id, one with no asker's name answers as none
         none = client.post(f"/api/v1/swarm/cascade/runs/w1093-no-run-{tag}/accept", headers=H["two"], json={"delivery_sha256": "0"})
         hid = client.post(f"/api/v1/swarm/cascade/runs/{run}2/accept", headers=H["two"], json={"delivery_sha256": "0"})
         assert hid.status_code == 404 and hid.text == none.text.replace(f"w1093-no-run-{tag}", f"{run}2")
         body = {k: seen(k, "/api/v1/swarm/cascade/runs", "runs")[0] for k in ("own", "two", "adm")}
         assert body["own"]["total"] == body["two"]["total"] + 1 and body["adm"]["total"] >= body["own"]["total"]
-        #  CHANGED ON PURPOSE (G186 review 2): the basis says too that a run kept with no asker is an administrator's
-        yours186 = "for the platform or for an entity of yours; one kept before a run named its asker is an administrator's"
-        assert body["two"]["total_basis"].endswith(yours186), body["two"]
+        #  CHANGED ON PURPOSE (W3547): the basis says too that a run kept with no asker is an administrator's
+        yours3547 = "for the platform or for an entity of yours; one kept before a run named its asker is an administrator's"
+        assert body["two"]["total_basis"].endswith(yours3547), body["two"]
         assert body["adm"]["total_basis"] == "every run persisted in the cascade history", body["adm"]["total_basis"]
-        assert seen("two", "/api/v1/swarm/catalogue/proposed", "proposed")[0]["listing_basis"].endswith(yours186)
+        assert seen("two", "/api/v1/swarm/catalogue/proposed", "proposed")[0]["listing_basis"].endswith(yours3547)
 
         #  with sign-in off nothing changes: every run is listed, and the one person curates with the name they give
         monkeypatch.setenv("AUTH_ENABLED", "false")
-        assert seen(None, "/api/v1/swarm/catalogue/proposed", "proposed")[1] == {f"{run}{n}" for n in (1, 2, 3, 4, 5)}
-        assert seen(None, "/api/v1/swarm/cascade/runs", "runs")[1] == {f"{run}{n}" for n in (1, 2, 4, 5)}
+        assert seen(None, "/api/v1/swarm/catalogue/proposed", "proposed")[1] == {f"{run}{n}" for n in (1, 2, 3, 4)}
+        assert seen(None, "/api/v1/swarm/cascade/runs", "runs")[1] == {f"{run}{n}" for n in (1, 2, 4)}
         off = curate(None, 3)
         assert off.status_code == 200 and row(3)["curated"][0]["by"] == "owner", off.text[:300]
     finally:

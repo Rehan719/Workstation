@@ -334,17 +334,16 @@ CURATE_ONLY_PROPOSED_ITEMS = True
 #  the run, with the sales attributed to whatever entity the request named, and its run and its proposed catalogue
 #  were listed to every signed-in person. A run for an entity is now read, listed and curated only by a person whose
 #  entity it is (an administrator reads every one), and the others are answered as for a run that does not exist.
-def _run_is_theirs(scope, user, made_without=False) -> bool:
+def _run_is_theirs(scope, user) -> bool:
     """Whether a cascade run's records are this person's. A run for the platform, or one that names no scope, is
-    anyone's only when its record says it was made without the Owner's record and the platform's plan (`made_without`,
-    its `withheld` sentence): its appraisals are written from what it was told, so any other, or one that does not say,
-    is the Owner's and administrators' (W3542; the coordinator's decision of 2026-12-27). A run for an entity is its owner's, and an administrator's when the
+    the Owner's and administrators' here; the person who asked for it is read from its record (_row_is_theirs, W3547).
+    A run for an entity is its owner's, and an administrator's when the
     entity has no owner or is not found (user_can_access). A scope of None is a run that is not found, so whose it
     is cannot be said: an administrator's. With sign-in off every run is the one person's."""
     from agentic_core.auth.core import user_can_access
     if scope is not None and str(scope) in ("", "workstation"):
         from agentic_core.api.business_plan import platform_kept_from
-        return bool(made_without) or platform_kept_from(user, "workstation") is None
+        return platform_kept_from(user, "workstation") is None
     owner = None
     s = str(scope or "")
     if s and not any(c in s for c in ("/", "\\", "..")):
@@ -362,25 +361,22 @@ def _run_is_theirs(scope, user, made_without=False) -> bool:
 
 
 def _row_is_theirs(row: dict, scope, user) -> bool:
-    """G186 (FU-3517), review 1 - _run_is_theirs, and of a run for the platform: its mission is the words of the person who
-    asked, and an administrator's run answers from the Board's and the plan's, yet it was listed to every signed-in person.
-    A run kept since says whose it is and is read by that person and an administrator; one that says nobody (kept before,
-    with sign-in off, or by the platform's own work) is an administrator's: no asker is guessed. With sign-in off, as
-    before."""
-    if _auth1752() and ((scope is not None and str(scope) in ("", "workstation")) or (scope is None and row.get("owner_id"))):
-        from agentic_core.auth import owner_ids as _oi186
-        return _oi186.may_reach(user, row)
+    """W3547 (FU-3680) - whether a kept run, or the offerings it proposed, is this person's: a run of the platform carries
+    the account id of the person who asked for it, and is that person's and an administrator's. One that carries none
+    (an older run, or a job's) and a run for an entity are judged by their scope (_run_is_theirs)."""
+    from agentic_core.auth import owner_ids as _oi3547
+    if isinstance(user, dict) and row.get(_oi3547.ENTITY_ACCOUNT) and _oi3547.may_reach(user, row):
+        return True
     return _run_is_theirs(scope, user)
 
 
 def _run_scopes() -> tuple:
-    """Each persisted cascade run's scope by its id, read tolerantly, why the history was not read whole (None when it
-    was; a run it does not hold is not found), and the ids of the runs made without the platform's own records."""
+    """Each persisted cascade run's scope by its id, read tolerantly, and why the history was not read whole (None when
+    it was; a run it does not hold is not found)."""
     from agentic_core.config import read_json_reported
     rows, why = read_json_reported(data_path("org_cascade_runs.json"), [])
     rows = [r for r in (rows if isinstance(rows, list) else []) if isinstance(r, dict)]
-    return ({r.get("run_id"): str(r.get("business_plan_scope") or "") for r in rows}, why,
-            {r.get("run_id") for r in rows if r.get("withheld")})
+    return {r.get("run_id"): str(r.get("business_plan_scope") or "") for r in rows}, why
 
 
 def _action_of(text) -> str:
@@ -403,7 +399,7 @@ def _entity_notes(rows, vsb_id: str) -> tuple:
             continue
         for key, text in (r.get("appraisals") or {}).items():
             if _action_of(text) and not floor_served(served.get(key)):
-                dev[key] = {"action": _action_of(text), "run_id": r.get("run_id"), "served_by": served.get(key)}
+                dev[key] = {"action": _action_of(text), "run_id": r.get("run_id")}
             ident[key] = {"runs": ident.get(key, {}).get("runs", 0) + 1, "last_appraisal": str(text)[:300]}
     return dev, ident
 
@@ -649,13 +645,11 @@ async def accept_delivery(run_id: str, req: AcceptDeliveryRequest,
     if run is None:
         raise HTTPException(status_code=404, detail=f"no cascade run {run_id}")
     scope = str(run.get("business_plan_scope") or "")
-    if not _row_is_theirs(run, scope, user if isinstance(user, dict) else None):      # G186 - nor one with no asker's name
+    if not _row_is_theirs(run, scope, user):          # F04 (W1974); W3547 - asked first: another's run answers as no run
         raise HTTPException(status_code=404, detail=f"no cascade run {run_id}")
     if not scope or scope == "workstation":
         raise HTTPException(status_code=409, detail=(
             "this run was scoped to the platform itself, not delivered to an entity, so there is nothing to accept"))
-    if not _run_is_theirs(scope, user):               # F04 (W1974) - another's run answers as no run, naming nothing
-        raise HTTPException(status_code=404, detail=f"no cascade run {run_id}")
     from agentic_core.api.economy import _require_economy_access
     _require_economy_access(scope, user)              # the entity's owner, under sign-in; 404 for anyone else
     if not run.get("delivery_sha256"):
@@ -855,6 +849,12 @@ async def cascade_orchestration(req: CascadeRequest,
     from agentic_core.api.business_plan import PLATFORM_KEPT as _kept181
     _person181 = user if isinstance(user, dict) else _CASCADE_FOR1752.get() or _wo186.asker()
     _withheld181 = _kept181 if _gated_vsb is None and not _wo186.platform_records_open(_person181) else None
+    #  W3547 (FU-3680) - WHOSE RUN IT IS: a run for no entity keeps the account id of the person who asked (no name), on
+    #  its record and on its proposed offerings; a job's run, an entity's, and one with sign-in off carry nothing
+    _whose3547: dict = {}
+    if _auth1752() and _gated_vsb is None and isinstance(_person181, dict):
+        from agentic_core.auth import owner_ids as _oi3547
+        _whose3547 = _oi3547.binding(_person181.get("username"), _person181)
     _notes3542 = "none" if _withheld181 else "entity" if _gated_vsb is not None and _auth1752() else "platform"
     _DEV_STORE = data_path("tier_development.json")
     _tier_stores_error: str | None = None
@@ -886,8 +886,6 @@ async def cascade_orchestration(req: CascadeRequest,
         _tier_ident, _tier_stores_error = {}, (_tier_stores_error or str(_e))
     tier_identity_applied: dict = {}
     from agentic_core.ai import persons_mark as _pm181
-    #  whose the run's kept rows are, where no entity's record says it (_row_is_theirs)
-    _whose186: dict = {}
     if _auth1752() and _notes3542 == "platform":         # G186 review 1 - only a row that says it is the platform's own is read
         _prior_dev = {k: v for k, v in _prior_dev.items() if isinstance(v, dict) and v.get("of") == "platform"}
         _tier_ident = {k: v for k, v in _tier_ident.items() if isinstance(v, dict) and v.get("of") == "platform"}
@@ -1258,7 +1256,7 @@ async def cascade_orchestration(req: CascadeRequest,
         with _lock186(_cat_store):
             made_files.refuse_ended()                 # FU-9911 - under the lock their erasure takes
             _cat = read_json_strict(_cat_store, list, expect=list)      # W472 (FU-053) — refused, never replaced
-            _cat.append({"run_id": run_id, "mission": req.mission[:160], "domain": req.domain, **_whose186,
+            _cat.append({"run_id": run_id, "mission": req.mission[:160], "domain": req.domain, **_whose3547,
                          "status": ("not_proposed_floor_served" if _cat_floor else "proposed"),
                          "items": catalogue_items,
                          "items_basis": (("the deterministic floor served the catalogue tier, so its bullets are "
@@ -1703,7 +1701,7 @@ async def cascade_orchestration(req: CascadeRequest,
             made_files.refuse_ended()                 # FU-9911 - under the lock their erasure takes
             _runs = read_json_strict(_runs_store, list, expect=list)    # W472 (FU-053) — refused, never replaced
             _runs.append({**_reply_evidence(provenance['served_by']), 
-                "run_id": run_id, "mission": req.mission[:200], "domain": req.domain, **_whose186,
+                "run_id": run_id, "mission": req.mission[:200], "domain": req.domain, **_whose3547,
                 "delivery_sha256": delivery_sha256,          # W851 (FU-1049) - the version a person may accept
                 "csuite_engaged": selected, "appraisals": appraisals,
                 #  W3542 - what this run was made without, said on its record; and, for an entity whose

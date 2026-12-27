@@ -44,7 +44,7 @@ NOBODYS = {
 ELSEWHERE = {
     "a tracked file, a checked repository or a lab's own folder, read and not a store": (
         "Dockerfile", "agentic_core", "agentic_core/*", "docs", "docs/*", "scripts", "scripts/*", "models", "manifest.json", "pj", "lab_e3_result.json",
-        "lab_protocol_result.json", "l", "rows", "ueg.json", "made_up_store.json", ".*.making", ".marker_key", "genome"),
+        "lab_protocol_result.json", "l", "rows", "ueg.json", "made_up_store.json", ".*.making", ".*.going", ".marker_key", "genome"),
     "the data folder itself, and the AI memory's file in it": ("data", "data/memory.json"),
     "a folder named between two entities (the register's org_between/*)": ("*__*",),
     "inside a mandate's folder (the register's migrations/**)": ("mandates", "mandates/*.json", "keys/bundle_signing.key", "customer_entities.json", "step_jobs.json", "synthetic",

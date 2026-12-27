@@ -474,15 +474,19 @@ async def file_amendment(req: AmendmentRequest, user: dict | None = Depends(get_
 
 
 @router.get("/amendments")
-async def list_amendments():
+async def list_amendments(user: dict | None = Depends(get_current_user)):
     """W827 (FU-908) - each filed amendment, its change record's decision, and whether the method carries it out.
 
     Read from both artefacts; nothing is written. A batch is carried out when every lesson it named is in the method
     with a `ratified` field that names its change record (a record of a ruling: that carries the ruling, which was
-    checked when it was filed)."""
-    from agentic_core.api.change_control import _load_change
+    checked when it was filed).
+    W3547 - an amendment's title is what its filer typed: listed to whoever may read its change record (Change Control's
+    rule), and one whose change record is not held, to an administrator."""
+    from agentic_core.api.change_control import _caller_may_see_change, _load_change
+    from agentic_core.auth.core import user_can_access
     from agentic_core.config import StoreUnavailable
     try:
+        user = user if isinstance(user, dict) else None        # a call in code is no person's
         recs = _amendments_read()
     except StoreUnavailable as e:
         raise HTTPException(status_code=503, detail=f"{e}") from e
@@ -492,6 +496,8 @@ async def list_amendments():
     for cca_id, a in sorted(recs.items(), key=lambda kv: str((kv[1] or {}).get("filed_at") or "")):
         a = a if isinstance(a, dict) else {}
         c = _load_change(str(cca_id)) or {}
+        if not (_caller_may_see_change(c, user) if c else user_can_access(user, None)):
+            continue
         ruled = str(a.get("ruled_by") or "")
         lessons = []
         for lid in a.get("lesson_ids") or []:
@@ -516,7 +522,7 @@ async def list_amendments():
                 "not decided": "its change record is not decided, so nothing is to be carried out yet",
             }[carried]})
     return {"amendments": out, "count": len(out),
-            "basis": ("each amendment filed through POST /api/v1/method/amendment since W827, read against the "
+            "basis": ("each amendment you may read that was filed through POST /api/v1/method/amendment since W827, read against the "
                       "method document and its change record. A batch filed before then was not kept, so it is "
                       "not listed here")}
 

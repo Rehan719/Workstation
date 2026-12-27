@@ -218,7 +218,7 @@ EARLIER_SAID = ("a record that states no time, under a name an earlier account a
 #  fields carried with those). The account's id decides; a name decides only for the time its account held it (whose()).
 #  KEY and FILE read whose a row is from its key or its file's name; "field|user:" a name written after that word and
 #  stamped by the server as the signed-in account (field_verified: api/support.py's own rule); ALL carries an entry kept
-#  under the person's own key whole (a map keyed by days or ids: it has no fixed fields)
+#  under the person's own key whole (a map keyed by days or ids: it has no fixed fields), or a row whole
 KEY, FILE, ALL = "<key>", "<file>", None
 PERSON_STORES = (
     ("user_workspace/*.json", None, ("owner_id",),
@@ -282,9 +282,9 @@ PERSON_STORES = (
         "integration_served_by", "governance", "ai_provenance", "reusable", "rerunnable", "duration_ms", "created_at",
         "next", "rerun_of", "config_carried", "config_carried_by_position", "rerun_basis")),
     #  G186 review 1 - what the person asked the AI organisation's teams; a run for a business is that business's
-    ("org_cascade_runs.json", None, ("owner_id",),              # G186, the join: whole, as the erasure takes the row whole
+    ("org_cascade_runs.json", None, ("owner_account_id",),              # G186, the join: whole, as the erasure takes the row whole
         ALL),
-    ("proposed_catalogue.json", None, ("owner_id",),
+    ("proposed_catalogue.json", None, ("owner_account_id",),
         ALL),
     ("swarm_runs.json", None, ("owner_id",),
         ALL),

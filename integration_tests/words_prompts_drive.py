@@ -70,7 +70,7 @@ def main(to):
     p.write_text(json.dumps(rows), encoding="utf-8")
     for who in ("alice", "bobby", "carol", "david", "paren", "adama"):
         r = ask("ceo", who, "POST", "/api/v138/ceo/chat", {"message": d.word(who, "what has the Board directed?")})
-        out["answers"][f"said {who}"] = "an administrator's to read" in r.text
+        out["answers"][f"said {who}"] = "which are for the Owner and administrators" in r.text
     ask("ceo-own", "alice", "POST", "/api/v138/ceo/chat", {"message": d.word("alice", "and my own?"), "scope": ea})
     ask("ceo-other", "carol", "POST", "/api/v138/ceo/chat", {"message": d.word("carol", "and theirs?"), "scope": ea})
     r = ask("cascade", "alice", "POST", "/api/v1/swarm/cascade", {"mission": d.word("alice", "mission"), "csuite_roles": ["CTO"],

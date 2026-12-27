@@ -238,9 +238,11 @@ def test_g186_r2_what_was_kept_with_sign_in_off_is_never_aged_out_and_an_erasure
 
 def test_g186_r2_the_ceos_notice_withholds_what_it_withheld_and_not_everything():
     """The living plan's open items are still handed and quoted under the notice, which said "nothing it can hand you"."""
+    from agentic_core.api.business_plan import PLATFORM_KEPT
     from agentic_core.api.v138 import ceo as C
-    said = C._no_model_notice({"scope": "workstation", "not_yours": C.NOT_YOURS186}, False)
-    assert "no directive and no objective it can hand you here: " + C.NOT_YOURS186 in said
+    said = C._no_model_notice({"scope": "workstation", "withheld": PLATFORM_KEPT}, False)
+    #  CHANGED ON PURPOSE (the join with W3542): one sentence for one rule
+    assert "not the platform's own plan or the Owner's directives" in said and "for the Owner and administrators" in said
 
 
 def test_g186_r2_a_download_is_not_refused_for_a_long_path_and_says_what_is_carried():

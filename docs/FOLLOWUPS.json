@@ -59325,10 +59325,33 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.2",
+      "status": "done",
+      "closed_by": "W3547",
+      "note": "",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "A run of the platform that a signed-in person asks for keeps their account's id (no name), on the run and on its proposed offerings. Both lists show it to that person and administrators; accepting another's run answers as for a run that does not exist; an older run that names nobody is an administrator's. Erasing the account removes both, and the person's download carries them. Held by integration_tests/test_g181_mark_review1.py. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3681",
+      "title": "An evolution proposal kept before W3104 does not say whether a person's own context made it",
+      "why": "With sign-in on, GET /api/v191/evolution/proposals and /history list a proposal that names no maker to every signed-in person, as made from the platform's reading alone. Since W3104 one made with a person's context names that person. One made before it does not, so a title or rationale written from a person's own words may still be listed to others. ACCEPT: a proposal that states neither a maker nor that it was made without anybody's context is listed to administrators only.",
+      "source": "G181's mark, W3547 (the same question asked of the other lists)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/api/v191/evolution.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the item FU-2943 rides",
+      "slot_source": "the item FU-3680 rides",
       "tier": 2
     },
     {
