@@ -729,3 +729,26 @@ def test_g28_registers_the_files_the_stores_and_the_switches():
         assert not re.search(rb"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", raw), (rel, "an address")
         assert not re.search(rb"[\w.]+@[\w-]+\.[a-z]{2,}", raw), (rel, "an email")
         assert not re.search(rb"/ho" + rb"me/|C:\\\\Users|claude-[a-z]+-\d", raw), (rel, "a home path or model id")
+
+
+def test_the_release_image_carries_every_file_the_pages_read_from_outside_their_folder():
+    """The image's build type-checks the pages and their tests with only what the Dockerfile copies, so a file imported from
+    outside the app and not copied stops the image from being built, which no other test sees (2026-12-27, W3544's page test)."""
+    import pathlib
+    import re
+    root = pathlib.Path(__file__).resolve().parents[1]
+    app = root / "apps" / "workstation-superapp"
+    #  the pages' own stage alone: what a later stage copies is not there when they are built
+    pages = re.split(r"(?m)^FROM ", (root / "Dockerfile").read_text(encoding="utf-8"))[1]
+    assert " AS pages\n" in pages and "npm run build" in pages, pages[:80]
+    copied = set(re.findall(r"(?m)^COPY (\S+) \./\S+$", pages))
+    read = set()
+    for f in [*(app / "src").rglob("*.ts"), *(app / "src").rglob("*.tsx")]:
+        #  a ?raw import is any text to the type check, and only a test's own run opens it
+        for ref in re.findall(r"""(?:from|import)\s*\(?\s*['"](\.\./[^'"?]+)['"]""", f.read_text(encoding="utf-8")):
+            at = (f.parent / ref).resolve()
+            if not at.is_relative_to(app):
+                read.add(at.relative_to(root).as_posix())
+    assert {"docs/MODELS.json", "agentic_core/ai/outside_doors.json"} <= read, ("the reading found less than there is", read)
+    missing = {r for r in read if not any(r == c or r.startswith(c.rstrip("/") + "/") for c in copied)}
+    assert not missing, ("the pages read a file the release image's build is not given: add a COPY line to the Dockerfile", missing)
