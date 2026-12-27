@@ -563,6 +563,21 @@ def _ceo_call_class(domains: List[Any], *texts: Any) -> Dict[str, Any]:
                       "screen can flag, never clear")}
 
 
+def _ceo_stays(now: Dict[str, Any], prof: Optional[str], minutes: Any, domains: List[Any], text: str) -> tuple:
+    """(what this call declares, why it stays where only the minutes keep it, else None). NOW is the class of all the call
+    carries. The minutes are handed only while no external model is counted, so with the switch on they are not there: the
+    rest is read again without them. A reason found there holds in both states, and is the one given."""
+    def _with_profile(c):
+        #  W1682 - (FU-1941) the saved profile the gateway puts before this prompt is read by the same rule
+        return {"data_class": None, "kept": prof,
+                "basis": f"nothing is declared, so no external provider is sent this call: {prof}"} \
+            if prof and c["data_class"] is not None else c
+    if now["data_class"] is not None or not minutes or str(minutes) not in text:
+        return _with_profile(now), None
+    rest = _with_profile(_ceo_call_class(domains, text.replace(str(minutes), "")))
+    return (rest, None) if rest["data_class"] is None else (now, now["kept"])
+
+
 def _model_for_this_call() -> dict:
     """W1239 - whether a model can answer this chat, read before the call with the helpers the gateway's rules rest on.
 
@@ -602,14 +617,16 @@ def _model_for_this_call() -> dict:
 
 
 def _no_model_notice(facts: dict, recited: bool, kept: Optional[str] = None, slow: bool = False,
-                     unticked: Optional[str] = None) -> str:
+                     unticked: Optional[str] = None, minutes: Optional[str] = None) -> str:
     """W1239 - WHAT THE CHAT SAYS WHEN NO MODEL CAN ANSWER: a fixed notice in plain words, in place of the structured
     floor's frame. On a server with no model the floor filled "## Assessment / ## Priorities / ## Next actions" with
     the request's most frequent words and said "WITHHELD — no domain was declared": a frame that answered nothing that
     was asked. The notice says no model is connected, so this is not an answer; what the CEO holds from its records;
     and how a model is added, which is the Owner's decision either way. When the message carried what stays on the
     platform (kept, from _ceo_call_class), it says no model here can answer this message, since an external model may
-    be connected and is not sent it, and it ends with why the message stays."""
+    be connected and is not sent it, and it ends with why the message stays. minutes: why it stays where only the minutes of
+    earlier meetings keep it. They are read with no message that may go out, so the notice says what holds now and what would
+    hold with the switch on (_ceo_stays)."""
     d, o = int(facts.get("directives") or 0), int(facts.get("objectives") or 0)
     unread = [str(u) for u in facts.get("_unread") or []]
     if unread:
@@ -642,6 +659,10 @@ def _no_model_notice(facts: dict, recited: bool, kept: Optional[str] = None, slo
     #  W1239 - a message that carries what stays on the platform says so, whatever the switch says (ruling 4)
     return said + (f"\nThis message stays on the platform whatever the external-AI switch says, so no external "
                    f"model is sent it: {kept}.\n" if kept else
+                   f"\nThis message stays on the platform now: the minutes of earlier C-Suite meetings are read with it, and "
+                   f"{minutes}. No minutes are read with a message that may go to an external model: with the external-AI "
+                   "switch on and the Owner's key set, this message could be sent to one without them, if you tick it as OK "
+                   "to send.\n" if minutes else
                    #  OWNER RULING 2026-12-27 - "Yes, tick each request"
                    f"\nNo external model was sent this message: {unticked}. An external model is asked only for a "
                    "message you tick as OK to send.\n" if unticked else "")
@@ -822,6 +843,8 @@ def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: boo
             _labelled.append(f"{_head[3:].strip()}:\n{_rest}" if _rest else f"{_head[3:].strip()}:")
         else:
             _labelled.append(_demote_embedded_headings(_p))
+        if debate and _p.startswith("## Recent C-Suite debate"):
+            facts["_minutes"] = _labelled[-1]           # read apart by _ceo_stays: no call that may go out carries them
         #  OWNER RULING 2026-12-27 - the Board's directives are earlier requests' words: not sent outside on this
         #  person's tick (ai/persons_mark.py)
         if facts["directives"] and _p.startswith("## Board directives"):
@@ -910,9 +933,8 @@ async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str], 
     #  W1682 - (FU-1941) AND THE SAVED PROFILE THE GATEWAY PUTS BEFORE THIS PROMPT, read by the same rule (above, before
     #  the meeting): a call whose profile it flags declares nothing, so the chat holds the floor's frame and its notice
     #  says why, naming no word of the profile (the gateway keeps the call on the platform either way)
-    if _prof1682 and _class1239["data_class"] is not None:
-        _class1239 = {"data_class": None, "kept": _prof1682,
-                      "basis": f"nothing is declared, so no external provider is sent this call: {_prof1682}"}
+    _class1239, _minutes1239 = _ceo_stays(_class1239, _prof1682, facts.pop("_minutes", None),
+                                          list(facts.get("_domains") or []) + [_scope_domain(scope)], full_prompt)
     _CEO_DATA_CLASS = _class1239["data_class"]
     #  OWNER RULING 2026-12-27 (ai/persons_mark.py) - and only when the person ticked this message: without the tick an
     #  external model is not counted for this call, and the notice says so
@@ -948,7 +970,8 @@ async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str], 
                 if _notice1239:
                     import time as _t2708
                     from agentic_core.ai.native import model_resource as _mr2708
-                    _said1239 = _no_model_notice(facts, recited=bool(_recital801), kept=_class1239["kept"], unticked=_unticked181,
+                    _said1239 = _no_model_notice(facts, recited=bool(_recital801), unticked=_unticked181,
+                                                 kept=None if _minutes1239 else _class1239["kept"], minutes=_minutes1239,
                                                  slow=_mr2708.local_slow_since(_t2708.monotonic() - 120.0))   # W2708
                     _answer = [_said1239]
                     yield f"data: {json.dumps({'content': _said1239, 'done': False})}\n\n"
