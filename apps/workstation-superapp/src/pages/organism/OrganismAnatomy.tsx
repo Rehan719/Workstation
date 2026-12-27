@@ -1,3 +1,4 @@
+import { SendOutside } from '../../components/SendOutside';   // FU-9752 - the person's own tick, for this one request
 import React, { useEffect, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { Dna, Loader2, Settings2, ShieldCheck, Waves, Play, GitMerge, Sparkles, Send } from 'lucide-react';
@@ -404,6 +405,7 @@ export const OrganismAnatomy: React.FC = () => {
             {entGenomes.basis}
           </p>
         )}
+        <div className="mb-3 empty:hidden"><SendOutside doors={['/api/v1/organism/genome/encode']} /></div>
         <div className="flex items-center gap-2 flex-wrap mb-3">
           <input value={encName} onChange={e => setEncName(e.target.value)}
             className="flex-1 min-w-48 text-xs bg-overlay border border-subtle rounded-lg p-2 text-ink-secondary" placeholder="Entity to encode…" />

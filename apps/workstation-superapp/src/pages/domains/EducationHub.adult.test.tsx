@@ -6,6 +6,10 @@
 // unticked when the person moves to another form. Nothing of it is kept. The route's answer says whether the request
 // could leave and why, and the form prints that sentence. This mounts the real hub against its reads' captured answers
 // (EducationHub.fixture.json) and answers each form's POST itself.
+//
+// CHANGED ON PURPOSE by the Owner's ruling of 27 December 2026 ("Yes, tick each request"): the confirmation is part of the
+// one tick box a request needs (components/SendOutside.tsx), shown only when an outside AI is turned on and a tick could
+// send something. These tests say so to the page (setSendState), as the server would; the last says what is shown without.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axios from 'axios';
 import React from 'react';
@@ -14,6 +18,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AdaptiveUIProvider } from '../../components/AdaptiveUIProvider';
 import { ADULT_LEARNERS_CONFIRMATION } from '../../components/AdultLearnersConfirm';
+import { setSendState } from '../../lib/sendOutside';
 import captured from './EducationHub.fixture.json';
 import { EducationHub } from './EducationHub';
 //  AdultLearnersConfirm builds its ids from the testId the page passes ('adult-learners'), so they are built here too
@@ -22,7 +27,10 @@ const ADULT = 'adult-learners';
 const KEPT_IN = 'Answered on this platform only. Education material may carry children\'s data, so this request is not sent '
   + `to an external AI model unless you tick "${ADULT_LEARNERS_CONFIRMATION}" before you send it, and only when that is true.`;
 
-function serve() {
+const DOORS = ['lesson-plan', 'curriculum', 'assessment', 'feedback'].map(x => `POST /api/v1/education/${x}`);
+
+function serve(possible = true) {
+  setSendState(possible ? { possible, to: 'anthropic', doors: DOORS } : null);
   vi.stubGlobal('fetch', vi.fn(async (url: string) => {
     const body = url === '/api/v1/education/frameworks' ? captured.frameworks
       : url === '/api/v1/education/tools' ? captured.tools
@@ -46,7 +54,7 @@ function mount() {
   );
 }
 
-const box = () => screen.getByRole('checkbox', { name: ADULT_LEARNERS_CONFIRMATION }) as HTMLInputElement;
+const box = () => screen.getByRole('checkbox', { name: (n: string) => n.includes(ADULT_LEARNERS_CONFIRMATION) }) as HTMLInputElement;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const sent = (post: any, i: number) => post.mock.calls[i][1] as Record<string, unknown>;
 
@@ -54,6 +62,7 @@ describe('the Education forms\' confirmation that the learners are adults, rende
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+    setSendState(null);
   });
 
   it('is unticked when a form opens, sent with one request only, and unticked again as that request goes', async () => {
@@ -87,12 +96,21 @@ describe('the Education forms\' confirmation that the learners are adults, rende
     for (const tab of ['Curriculum', 'Assessment', 'Marking', 'Lessons']) {
       fireEvent.click(screen.getByRole('button', { name: tab }));
       await waitFor(() => expect(box().checked).toBe(false));
-      expect(screen.getAllByRole('checkbox', { name: ADULT_LEARNERS_CONFIRMATION })).toHaveLength(1);
+      expect(screen.getAllByRole('checkbox', { name: (n: string) => n.includes(ADULT_LEARNERS_CONFIRMATION) })).toHaveLength(1);
     }
     fireEvent.click(screen.getByRole('button', { name: 'Curriculum' }));
     fireEvent.click(screen.getByText('Design curriculum'));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post.mock.calls[0][0]).toBe('/api/v1/education/curriculum');
+    expect(sent(post, 0).adult_learners_confirmed).toBe(false);
+  });
+  it('is not shown when no send is possible, and the form then says the learners are not confirmed', async () => {
+    const post = serve(false);
+    mount();
+    expect(screen.queryAllByRole('checkbox', { name: (n: string) => n.includes(ADULT_LEARNERS_CONFIRMATION) })).toHaveLength(0);
+    fireEvent.change(screen.getByLabelText('Topic'), { target: { value: 'w1261 photosynthesis' } });
+    fireEvent.click(screen.getByText('Generate lesson plan'));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(sent(post, 0).adult_learners_confirmed).toBe(false);
   });
 });

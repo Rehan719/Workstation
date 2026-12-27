@@ -101,7 +101,9 @@ def test_g181_a_word_the_platform_cut_short_is_read_as_its_own_and_a_name_is_not
 
 # ═══ (2) the seam: the whole prompt that would leave is read where the client would be built ═══
 def test_g181_both_places_an_outside_client_is_built_hand_over_the_whole_prompt():
-    for f, var in (("agentic_core/ai/gateway.py", "augmented"), ("agentic_core/ai/native/orchestrator.py", "prompt")):
+    #  CHANGED ON PURPOSE (the Owner's ruling of 27 December 2026, "Yes, tick each request"): what is read is what is sent,
+    #  the whole prompt without what earlier requests said (persons_mark.outside_text)
+    for f, var in (("agentic_core/ai/gateway.py", "outside"), ("agentic_core/ai/native/orchestrator.py", "prompt")):
         calls = [n for n in ast.walk(ast.parse((ROOT / f).read_text(encoding="utf-8")))
                  if isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "preflight"]
         assert calls, f
@@ -166,6 +168,8 @@ def outside(monkeypatch):
     monkeypatch.setenv("WS_PROVIDER_ORDER", "anthropic")
     monkeypatch.setattr(sl, "close_call", lambda *a, **k: None)
     monkeypatch.setattr(roles, "provider_order", lambda *_a, **_k: {"ok": True, "order": ["anthropic"], "why": ""})
+    from integration_tests.g181_tick import ticked
+    ticked(monkeypatch)             # the Owner's ruling of 27 December 2026: the tick each request needs is given here
     return sent
 
 
@@ -204,7 +208,8 @@ def test_g181_a_screen_that_cannot_run_keeps_the_text(monkeypatch):
     try:
         assert not _goes("Compare two lease offers for a workshop")
         assert dc.care_health_named("Compare two lease offers for a workshop") == pt.UNREAD
-        assert dc.preflight("made-up", "person_entered", sends="Compare two lease offers for a workshop")["send"] is False
+        got = dc.preflight("made-up", "person_entered", sends="Compare two lease offers for a workshop")
+        assert got["send"] is False and "names care or health material" in got["why"], got       # by the screen, not for want of a tick
     finally:
         pt._vocabulary.cache_clear()
 

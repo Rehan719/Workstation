@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import captured from './ConversationPanel.fixture.json';
 import { ConversationPanel } from './ConversationPanel';
 import { useAvatarSession } from '../../hooks/useAvatarSession';
+import { setSendState } from '../../lib/sendOutside';
 import { clearPrefs, setPrefs } from '../../lib/userPrefs';
 
 type Answer = { status: number; body: any; request?: any };
@@ -157,5 +158,18 @@ describe('ConversationPanel, what each reply could not do, rendered against the 
     await waitFor(() => expect(said('profile-unreadable')).toBe(`profile: NOT applied — ${c.body.profile_basis}.`));
     expect(c.body.profile_state).toBe('unreadable');
     expect(screen.queryByTestId('profile-not-usable')).toBeNull();
+  });
+
+  //  OWNER RULING 2026-12-27 - the box is there only when a send is possible: on a domain's page the server keeps every
+  //  message to the companion in, so none is drawn; on another page it is
+  it('offers no tick on a domain page, where every message is kept, and offers one elsewhere', () => {
+    serve(cases.floor.reply);
+    setSendState({ possible: true, to: 'anthropic', doors: ['POST /api/v1/avatar/chat'] });
+    for (const [at, there] of [['/education', false], ['/law', false], ['/employment', true]] as const) {
+      const { unmount } = render(<MemoryRouter initialEntries={[at]}><Footer /></MemoryRouter>);
+      expect(screen.queryByTestId('send-outside-avatar-box') !== null).toBe(there);
+      unmount();
+    }
+    setSendState(null);
   });
 });

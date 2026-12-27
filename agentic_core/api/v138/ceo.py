@@ -316,14 +316,18 @@ class ToolRegistry:
     async def call_tool(self, tool_name: str, **kwargs):
         """v0.6: Tool execution with logging and feedback loops."""
         if tool_name in self.tools:
-            result = await self.tools[tool_name](**kwargs)
+            from agentic_core.ai import persons_mark as _pm181
+            with _pm181.not_carried():                  # OWNER RULING 2026-12-27 - a tool carries nobody's tick
+                result = await self.tools[tool_name](**kwargs)
             # v0.6: Autonomous Feedback Loop
             ueg.log_event("CEO", "ToolRegistry", "TOOL_EXECUTED", {"tool": tool_name, "success": "error" not in result})
             return result
 
         if tool_name == "domain_weaver":
+             from agentic_core.ai import persons_mark as _pm181
              from agentic_core.reactor.domains.weaver import domain_weaver
-             return await domain_weaver.synthesize(kwargs.get("query", ""), kwargs.get("domains", ["science", "law"]))
+             with _pm181.not_carried():
+                 return await domain_weaver.synthesize(kwargs.get("query", ""), kwargs.get("domains", ["science", "law"]))
         return {"error": f"Tool {tool_name} not found."}
 
 tool_registry = ToolRegistry()
@@ -479,6 +483,7 @@ def _plan_items_recited(plan: Optional[Dict[str, Any]]) -> Optional[int]:
 #  W1241 - IT ASKS (OWNER RULING 2026-11-22: an external small model, with the Owner's own key and a spend cap set at
 #  the provider). It changes nothing until the Owner acts: the switch is off by default, and no provider's key is set
 #  by this repository. What the call carries is declared below (_CEO_DATA_CLASS, W1239).
+#  OWNER RULING 2026-12-27 - and only for a message the person ticked as OK to send (_unticked181, below).
 _CEO_PREFERS_EXTERNAL = True
 #  W1239 - WHAT THE CHAT'S CALLS CARRY, DECLARED: the question typed (or the meeting's agenda), with the platform's
 #  instructions and records composed around it, which is person_entered (agentic_core/ai/data_class.py), a class that
@@ -596,7 +601,8 @@ def _model_for_this_call() -> dict:
     return {"local": local, "external": bool(external), "basis": f"{_lw}; {_ew}"}
 
 
-def _no_model_notice(facts: dict, recited: bool, kept: Optional[str] = None, slow: bool = False) -> str:
+def _no_model_notice(facts: dict, recited: bool, kept: Optional[str] = None, slow: bool = False,
+                     unticked: Optional[str] = None) -> str:
     """W1239 - WHAT THE CHAT SAYS WHEN NO MODEL CAN ANSWER: a fixed notice in plain words, in place of the structured
     floor's frame. On a server with no model the floor filled "## Assessment / ## Priorities / ## Next actions" with
     the request's most frequent words and said "WITHHELD — no domain was declared": a frame that answered nothing that
@@ -620,7 +626,7 @@ def _no_model_notice(facts: dict, recited: bool, kept: Optional[str] = None, slo
     #  W2708 (an adviser demo's laptop dry run) - a local model that was there but did not answer in time is said as that,
     #  never as "no AI model is connected"
     said = (("No AI model on this server can answer this message, so this is not an answer to your question.\n\n"
-             if kept else
+             if kept or unticked else
              "The local AI model on this server did not answer in time (it is busy or slow here), so this is not an "
              "answer to your question.\n\n" if slow else
              "No AI model is connected on this server, so this is not an answer to your question.\n\n")
@@ -632,7 +638,10 @@ def _no_model_notice(facts: dict, recited: bool, kept: Optional[str] = None, slo
             "on.\n")
     #  W1239 - a message that carries what stays on the platform says so, whatever the switch says (ruling 4)
     return said + (f"\nThis message stays on the platform whatever the external-AI switch says, so no external "
-                   f"model is sent it: {kept}.\n" if kept else "")
+                   f"model is sent it: {kept}.\n" if kept else
+                   #  OWNER RULING 2026-12-27 - "Yes, tick each request"
+                   f"\nNo external model was sent this message: {unticked}. An external model is asked only for a "
+                   "message you tick as OK to send.\n" if unticked else "")
 
 
 def _ungrounded_sections(answer: str, facts: dict) -> list:
@@ -889,14 +898,19 @@ async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str], 
         _class1239 = {"data_class": None, "kept": _prof1682,
                       "basis": f"nothing is declared, so no external provider is sent this call: {_prof1682}"}
     _CEO_DATA_CLASS = _class1239["data_class"]
-    _hold1239 = not (_model1239["local"] or (_model1239["external"] and _CEO_DATA_CLASS is not None))
+    #  OWNER RULING 2026-12-27 (ai/persons_mark.py) - and only when the person ticked this message: without the tick an
+    #  external model is not counted for this call, and the notice says so
+    from agentic_core.ai import persons_mark as _pm181
+    _unticked181 = _pm181.missing() if _model1239["external"] and _CEO_DATA_CLASS is not None else None
+    _may_go181 = _model1239["external"] and _CEO_DATA_CLASS is not None and _unticked181 is None
+    _hold1239 = not (_model1239["local"] or _may_go181)
     _held1239: list = []
     #  W1241 - NO RECALL ON A CALL THAT MAY GO OUT (W1241's review). With recall on, the gateway puts the person's
     #  recalled interactions before the prompt (gateway._augment), and what it recalls was stored from earlier calls,
     #  a kept one's prompt among them (a call the floor served is stored as "User: <its prompt>"). The class above is
     #  read from this call's own records and text alone, so the chat recalls only while its call cannot go to an
     #  external model: the switch off, no provider's key set, or nothing declared.
-    _recall1241 = not (_model1239["external"] and _CEO_DATA_CLASS is not None)
+    _recall1241 = not _may_go181
     try:
         async for ev in gateway.stream_meta(full_prompt, agent="ai-ceo", owner_id=owner_id, augment=_recall1241,
                                             user_text=(prompt or None),     # W640 - the question typed
@@ -918,7 +932,7 @@ async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str], 
                 if _notice1239:
                     import time as _t2708
                     from agentic_core.ai.native import model_resource as _mr2708
-                    _said1239 = _no_model_notice(facts, recited=bool(_recital801), kept=_class1239["kept"],
+                    _said1239 = _no_model_notice(facts, recited=bool(_recital801), kept=_class1239["kept"], unticked=_unticked181,
                                                  slow=_mr2708.local_slow_since(_t2708.monotonic() - 120.0))   # W2708
                     _answer = [_said1239]
                     yield f"data: {json.dumps({'content': _said1239, 'done': False})}\n\n"

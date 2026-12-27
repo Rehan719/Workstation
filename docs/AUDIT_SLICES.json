@@ -340,6 +340,7 @@
    "holds": "the owned models and their tools",
    "modules": [
     "agentic_core.api.native_ai",
+    "agentic_core.api.send_outside",
     "agentic_core.api.tools"
    ],
    "pages": [],

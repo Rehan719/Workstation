@@ -25,6 +25,7 @@ import { RichText, plainAnswer } from '../../components/RichText';   // W1255 - 
 import { getPrefs } from '../../lib/userPrefs';
 import { JourneySummary } from '../../components/JourneySummary';   // W1825 (M45) - the journey's summary, stage by stage
 import { PendingSections } from '../../components/PendingSections';   // W1767 (M31) - the establishment's pending sections
+import { SendOutside } from '../../components/SendOutside';   // FU-9752 - the person's own tick, for this one request
 import { AdultLearnersConfirm } from '../../components/AdultLearnersConfirm';   // W1261 (the Owner's ruling 4 of 2026-11-27)
 import { GenesisIdeas } from '../../components/GenesisIdeas';   // W2704 - the person's ideas so far, with their plan, documents and website
 import { DecisionCard } from '../../components/DecisionCard';
@@ -234,6 +235,12 @@ const DOMAINS: string[] = [...CANON_DOMAINS];
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
+//  FU-9752 - the two requests of this page that take the person's own tick, and the domains the Owner keeps on the
+//  platform whatever is ticked (ruling 4 of 27 November 2026), where no box is offered
+const JOURNEY_DOOR = ['/api/v1/genesis/journey'];
+const ESTABLISH_DOOR = ['/api/v1/genesis/establish/stream'];
+const KEPT_DOMAINS = ['religion', 'care'];
+
 export const GenesisJourney: React.FC = () => {
   const { failures: readFailures, note: noteRead, clear: clearRead } = useReadFailures();   // W928 - a read that fails is said
   const navigate = useNavigate();
@@ -340,6 +347,8 @@ export const GenesisJourney: React.FC = () => {
   //  without (409). `floorConfirmedFor` is the id of the journey the tick was given for, so the next journey asks
   //  again. Never kept.
   const [floorConfirmedFor, setFloorConfirmedFor] = useState<string | null>(null);
+  //  the establishment is a request of its own, so it has a tick of its own (the Owner's ruling of 27 December 2026)
+  const [establishAdult, setEstablishAdult] = useState(false);
   useEffect(() => { setAdultLearners(false); setJourneyAdult(null); }, [domain]);
 
   useEffect(() => {
@@ -627,7 +636,7 @@ export const GenesisJourney: React.FC = () => {
       ai_provenance: (result as any)?.ai_provenance ?? {},
       //  W1261 - the confirmation the journey was sent with, for its own establishment of the same idea; never a later
       //  journey's, and not once the idea on the page has been changed
-      adult_learners_confirmed: domain === 'education' && journeyAdult !== null && journeyAdult === problem,
+      adult_learners_confirmed: domain === 'education' && (establishAdult || (journeyAdult !== null && journeyAdult === problem)),
       //  W1504 - the second confirmation, given for this journey; true only when every call was served by the fallback
       floor_served_confirmed: floorConfirmed,
       ...(enterpriseName.trim() ? { name: enterpriseName.trim() } : {}),
@@ -1047,8 +1056,9 @@ export const GenesisJourney: React.FC = () => {
         </div>
         {/* W1261 - for an education journey only: the person's confirmation, unticked until they tick it */}
         {domain === 'education' && (
-          <AdultLearnersConfirm checked={adultLearners} onChange={setAdultLearners} what="journey" testId="adult-learners" />
+          <AdultLearnersConfirm checked={adultLearners} onChange={setAdultLearners} doors={JOURNEY_DOOR} what="journey" testId="adult-learners" />
         )}
+        {!['education', ...KEPT_DOMAINS].includes(domain) && <SendOutside key={domain} doors={JOURNEY_DOOR} />}
         <div>
           <label className="text-xs font-black uppercase tracking-[0.25em] text-ink-muted mb-2 block">Product (optional)</label>
           <div className="flex flex-wrap gap-2" data-testid="genesis-product-picker">
@@ -1675,6 +1685,10 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                     </div>
                   )}
                   {!vsb && <RunKept />}
+                  {domain === 'education' && (
+                    <AdultLearnersConfirm checked={establishAdult} onChange={setEstablishAdult} doors={ESTABLISH_DOOR} testId="establish-adult-learners" />
+                  )}
+                  {!['education', ...KEPT_DOMAINS].includes(domain) && <SendOutside key={domain} doors={ESTABLISH_DOOR} testId="send-outside-establish" />}
                   <Button onClick={establish}
                     disabled={establishing || result.status === 'blocked_by_screen' || !enterpriseName.trim() || floorUnconfirmed}
                     title={result.status === 'blocked_by_screen'

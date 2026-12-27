@@ -1,3 +1,4 @@
+import { fromBox } from '../lib/sendOutside';   // FU-9752 - which box's tick this request may carry
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { describeReadFailure, silenceIsRight } from '../components/ReadFailures';   // W931
 import { useLocation } from 'react-router-dom';
@@ -347,7 +348,7 @@ export function useAvatarSession(asks: boolean = true) {
         image_base64: imageBase64,
         vsb_id: groundedIn,
         language: prefLanguageName(),
-      });
+      }, { headers: fromBox('avatar-panel') });
       //  W1076 - an answer for a conversation cleared while it was on its way is dropped, and a session it opened
       //  is closed: it was said in the new conversation under no question, and the next message continued it
       if (asked !== conversation.current) {

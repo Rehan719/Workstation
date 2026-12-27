@@ -1,3 +1,5 @@
+import { fromBox } from '../../lib/sendOutside';   // FU-9752 - which box's tick this request may carry
+import { SendOutside } from '../../components/SendOutside';   // FU-9752 - the person's own tick, for this one request
 import React, { useState, useEffect } from 'react';
 import { provenanceBadge, qmsChip, provenanceMapBadge, provenanceMapFromTrace, complianceChip, immuneReading, apiJson, bodyDetail } from '../../lib/api';
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W929
@@ -360,7 +362,7 @@ export const ResourceFabric: React.FC = () => {
     setRunningComp(true); setRunResult(null);
     try {
       const r = await fetch(`/api/v1/resources/compositions/${cid}/run`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...fromBox('fabric-run') },
         body: JSON.stringify({ objective: runObjective || undefined, params: cleanRunParams() }),
       });
       if (!r.ok) { setActErr(await refusalOf(r)); setRunningComp(false); return; }   // W917 - e.g. expired (409)
@@ -885,6 +887,7 @@ export const ResourceFabric: React.FC = () => {
               {runCompId === c.id && (
                 <div className="mt-4 p-4 rounded-2xl bg-overlay border border-subtle space-y-3">
                   <p className="text-xs font-semibold text-accent-2">Run on the native swarm (§6)</p>
+                  <SendOutside doors={['/api/v1/resources/compositions/{cid}/run']} name="fabric-run" />
                   <div className="flex flex-wrap items-center gap-2">
                     <input value={runObjective} onChange={e => setRunObjective(e.target.value)}
                       placeholder="Objective for this run (blank = default)…"

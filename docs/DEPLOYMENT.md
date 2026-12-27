@@ -15,7 +15,7 @@ The platform runs on its **own native AI fabric** (`agentic_core/ai/native/`): a
 native structured-reasoning engine (the floor), plus a self-hosted local model (Ollama) when
 present. **The backend boots and fully serves with no AI key at all.** External providers
 (Anthropic/OpenAI) are *optional accelerants*, used only when `AI_ALLOW_EXTERNAL=true` **and** a key
-is configured. Provenance (`served_by`, `is_external`) is reported throughout, and the Operational
+is configured, and, for words a person typed, only when they ticked that request as OK to send. Provenance (`served_by`, `is_external`) is reported throughout, and the Operational
 Excellence page (`/operations`) surfaces the in-house rate.
 
 ## The AI CEO on the release machine: its model and its records (the Owner's rulings of 2026-11-22)
@@ -48,6 +48,9 @@ until the Owner acts:
   metadata does (W1258, below). Turning it on is the Owner's act, as setting the key, choosing the model and
   setting the spend cap at the provider are. This platform does not read the provider's cap; it keeps its own
   hourly cap on external calls (W869), which is not the Owner's spend cap.
+- Since the Owner's ruling of 27 December 2026 ("Yes, tick each request", below) a message goes to the external model only
+  when the person ticked that message as OK to send. A message with no tick is answered on the platform.
+  The six officers of the C-Suite meeting are work the person did not see, so their calls stay on the platform.
 - Until then the chat answers with its notice, and says the Owner has chosen this way.
 - BUILT IN W1258: `deploy/gcp/startup.sh` turns the switch on, and passes the provider's key, only when the
   machine's own metadata turns the external model on and the key is read at boot from Secret Manager; otherwise
@@ -1122,6 +1125,19 @@ and 100 ordinary made-up texts before opening the rule, its lists or the builder
 query, its stream and the avatar with a stand-in for the outside client: 8 of 100 private texts would have left (73 of 100 past
 the word lists alone), and 50 of 100 ordinary ones were kept in. What left was short and plain ("positive test", "fired today",
 a late period, a drink-driving arrest). It is a small sample by an AI session, not by people. The Owner has still to be shown it.
+
+**Each request is ticked by the person who types it (OWNER RULING 2026-12-27).** Asked "Should text that people type go to an
+outside AI only when they tick that request as OK to send?", the Owner said: "Yes, tick each request". It changes that part of
+the ruling of 2026-11-22; all else of it stands. With the switch on, a page whose request could go to the outside model
+shows one box beside the button, unticked each time, that says what would be sent and to whom, and that the platform
+answers without it. The box is not shown when no send is possible, and a child's account is never offered it. After the
+answer the page says whether anything left. A caller of the API gives the tick as one header on that request,
+`X-Workstation-Send-Outside: this-request` and a new id of 32 to 64 hexadecimal characters; an id counts once. An issued key
+cannot give it. Without it the API answers from inside, never with an error for want of a tick, and each such answer says in the header
+`X-Workstation-Outside` whether anything left, and why not. (Composing an entity's pending section never
+keeps the built-in frame, so there, as before, the answer is 409 and says that no model was asked.) A tick is never enough by itself: everything above still
+holds. The ids already used are kept in the running process, not on disk: the platform runs as one process, and a restart
+forgets them.
 
 ## The release machine's settings, as the code reads them (W1755)
 

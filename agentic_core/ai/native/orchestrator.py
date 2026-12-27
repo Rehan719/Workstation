@@ -17,6 +17,7 @@ from typing import Any, Dict, List, Optional
 from agentic_core.ai.native.engine import native_engine
 from agentic_core.ai.native.model_resource import registry
 from agentic_core.ai.native.homeostasis import homeostasis
+from agentic_core.ai import persons_mark as _pm181    # OWNER RULING 2026-12-27 - the person's own tick, per request
 from agentic_core.ai import data_class as _dc899      # W899 (FU-610) - the class of what an external call carries
 
 
@@ -50,7 +51,8 @@ class DataClassRefused(ResourceSkipped):
 
 def _dc_send899(provider: str, prompt: str) -> None:
     """W899 (FU-610) - refuse before the provider's client is built when the call's material may not leave.
-    G181 (FU-2943) - and the whole prompt that would leave is read: one the platform cannot place as ordinary stays."""
+    G181 (FU-2943) - and the whole prompt that would leave is read: one the platform cannot place as ordinary stays.
+    OWNER RULING 2026-12-27 - and words a person typed stay without that person's own tick on this request."""
     _pf = _dc899.preflight(provider, sends=prompt)
     if not _pf["send"]:
         raise DataClassRefused(provider, _pf["why"])
@@ -322,7 +324,9 @@ def _external_before_floor(order: List[str]) -> List[str]:
     never reached one. When no in-house model is reachable for this call - none is listed (local disabled, or the
     runtime not answering with a model) or every listed one's breaker is open - the externals move to just before the
     floor. With one reachable the order stands: the in-house model is tried first and the floor answers when it
-    fails. The class check (W899) and the hourly cap (W335) still run on every external attempt, in _run_model."""
+    fails. The class check (W899) and the hourly cap (W335) still run on every external attempt, in _run_model.
+    OWNER RULING 2026-12-27 (FU-9752) - and so does the person's own tick for this request: without it the attempt is
+    passed over with why, and the floor answers (ai/persons_mark.py)."""
     ext = [n for n in order if n in ("anthropic", "openai")]
     if not ext or "native" not in order:
         return order
@@ -387,10 +391,11 @@ def _external_ask(prefer: str, order: List[str]) -> Dict[str, Any]:
     elif reach:
         why = (f"an in-house model is reachable ({', '.join(reach)}), so it is tried first whatever the call asks; "
                + (f"the external model it asked for ({', '.join(ext)}) comes after it and before the floor, for a call "
-                  "that declares a class that may leave" if ext else f"{none_may}, so the floor follows it"))
+                  "that declares a class that may leave and that the person ticked as OK to send" if ext else f"{none_may}, so the floor follows it"))
     elif ext:
         why = (f"no in-house model is reachable, so the external model it asked for ({', '.join(ext)}) is tried before "
-               "the floor, for a call that declares a class that may leave (W1242, the Owner's ruling of 2026-11-22)")
+               "the floor, for a call that declares a class that may leave (W1242, the Owner's ruling of 2026-11-22) and "
+               "that the person ticked as OK to send (the Owner's ruling of 27 December 2026)")
     else:
         why = f"no in-house model is reachable and {none_may}, so the floor answers"
     return {"asked": True, "order": list(order), "in_house_reachable": bool(reach),
@@ -430,8 +435,9 @@ def next_to_serve(order: Optional[List[str]] = None) -> Dict[str, Any]:
     d, u = _first(declared_order, True), _first(ordered, False)
     if d in ("anthropic", "openai"):
         d_why = (f"{d} is tried first: the Owner's external-AI switch is on, its key is set and no in-house model is "
-                 "reachable (W1242, the Owner's ruling of 2026-11-22), inside the hourly cap on external calls; the "
-                 "deterministic floor answers if it fails")
+                 "reachable (W1242, the Owner's ruling of 2026-11-22), inside the hourly cap on external calls, "
+                 "and only for a request the person ticked as OK to send (the Owner's ruling of 27 December 2026); the "
+                 "deterministic floor answers every other request, and this one if it fails")
     elif d == "native":
         d_why = ("the deterministic floor serves it: no in-house model is reachable, and no external provider may be "
                  "used now (the switch is off, no key is set, its breaker is open or the hourly cap is full)")
@@ -633,8 +639,9 @@ class NativeOrchestrator:
                                 "it; null, never 0")
                 if out and out.strip():
                     if name in ("anthropic", "openai") and _dc_checks is not None:   # W899 (FU-610) - what was sent
-                        _pf899 = _dc899.preflight(name, sends=prompt)
-                        _dc_checks.append({"provider": name, "send": _pf899["send"], "why": _pf899["why"]})
+                        #  it was sent, so its checks had passed (_dc_send899, before the client was built)
+                        _dc_checks.append({"provider": name, "send": True,
+                                           "why": f"sent: the call declared {_dc899.current()}, which is not barred"})
                     _record_model(name, True, _t, tokens=_mt)    # learned: this model performed
                     _organism_report(name, True)         # §6×§8 (W278) — breaker heals on success
                     _fire("motor", f"native.{agent}", f"served by {name}", 0.5)
@@ -644,6 +651,8 @@ class NativeOrchestrator:
                 _record_model(name, False, _t, tokens=_mt)   # empty output = failure; its count was still spent
                 _organism_report(name, False)            # §6×§8 (W278) — raises immune + breaker
             except ResourceSkipped as sk:
+                if name in _dc899.OUTSIDE_MODELS:
+                    _pm181.stayed(sk.reason)             # what the page says of an ask that was not sent
                 # W458 — not attempted ≠ failed: annotate like the circuit-open skip, record NOTHING
                 tried[-1] = f"{name} ({sk.reason}, skipped)"
                 if isinstance(sk, DataClassRefused) and _dc_checks is not None:      # W899 (FU-610)
@@ -842,6 +851,7 @@ class NativeOrchestrator:
         (spend_ledger.admit_call, before the client is built: a refusal is a skip, the floor serves); then the hourly
         cap (W335; a refusal releases the reservation). Sent, it is settled from the usage its server reports (uncertain
         without one), and the call evidence (model_roles.note) says each step. No model is named in this file."""
+        prompt = _pm181.outside_text(prompt)             # OWNER RULING 2026-12-27 - without what earlier requests said
         _dc_send899(name, prompt)                        # W899 (FU-610) - the class of what it carries, first
         from agentic_core.ai import model_roles as _mr2002, spend_ledger as _sl2003
         max_out = int(os.getenv("GATEWAY_MAX_TOKENS", "4096"))
@@ -860,6 +870,7 @@ class NativeOrchestrator:
                 import anthropic
                 client = anthropic.AsyncAnthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
                 sent = True
+                _pm181.went(name)
                 msg = await client.messages.create(model=adm["model"], max_tokens=max_out,
                                                    messages=[{"role": "user", "content": prompt}])
                 text, usage, reported = msg.content[0].text, getattr(msg, "usage", None), getattr(msg, "model", None)
@@ -867,6 +878,7 @@ class NativeOrchestrator:
                 from openai import AsyncOpenAI
                 client = AsyncOpenAI(api_key=os.getenv("OPENAI_API_KEY"))
                 sent = True
+                _pm181.went(name)
                 comp = await client.chat.completions.create(model=adm["model"], timeout=25, max_tokens=max_out,
                                                             messages=[{"role": "user", "content": prompt}])
                 text = comp.choices[0].message.content or ""

@@ -98,6 +98,14 @@
    "why": "G181: the lines that rule reads past; a line added here is not read"
   },
   {
+   "glob": "agentic_core/ai/persons_mark.py",
+   "why": "G181 (FU-9752): the person's own tick, without which nothing they typed leaves (the Owner's ruling of 2026-12-27)"
+  },
+  {
+   "glob": "agentic_core/ai/outside_doors.json",
+   "why": "G181: which doors take that tick; a door added here can send"
+  },
+  {
    "glob": "agentic_core/ai/data_class.py",
    "why": "which data may leave the platform"
   },

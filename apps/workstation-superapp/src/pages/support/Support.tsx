@@ -1,3 +1,4 @@
+import { SendOutside } from '../../components/SendOutside';   // FU-9752 - the person's own tick, for this one request
 import React, { useEffect, useState } from 'react';
 import { RecoveryActions } from './RecoveryActions';
 import axios from 'axios';
@@ -300,6 +301,7 @@ export const Support: React.FC = () => {
           placeholder="What is going wrong?"
           className="w-full bg-surface/60 border border-subtle rounded-xl p-4 text-ink-secondary font-medium"
         />
+        <SendOutside doors={['/api/v1/support/ask']} />
         <button
           type="button" onClick={ask} disabled={asking || !query.trim()}
           className="px-6 py-3 rounded-xl bg-accent/20 text-accent font-semibold disabled:opacity-40"

@@ -764,9 +764,6 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     yet (QURAN_TEXT_FETCH). On this laptop too: set it to true in the laptop's own environment, and for the run of
     scripts/demo_backend.py prepare. Default if you say nothing: it is off; the texts already kept are shown, and the
     page says that any other is not available here yet. A fresh installation keeps none, so it shows none of the Qur'an.
-  - FU-9752 (G181): whether a typed text goes to an outside AI model only when the person marks that one request as fit to
-    go (recommended: yes). Default if you say nothing: your ruling of 22 Nov 2026 stands (no mark is asked), and the
-    outside model stays off, so nothing goes.
   - FU-2856 (G50, W1912 and W1913): the reflection prompts, the Fitrah aid's aspect list (from a named scholar), the
     topics of ayat and the guidance texts are empty; name the sources and the scholar. Default if you say nothing:
     each list says it is empty.
@@ -955,6 +952,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   always-on emergency-access notice (FU-2711, P9.5). Later that day, on your word "go with your recommendations"
   (about 17:00 and 17:20 UTC), W3403 closed FU-2720 and FU-2716 as already satisfied, and W3404 removed chromadb from the
   dependencies (FU-2502, closed), declaring websockets and jsonschema at the versions already locked.
+- **Settled on 2026-12-27:** whether a typed text goes to an outside AI model only when the person marks that one request
+  (FU-9752, closed W3581). Asked "Should text that people type go to an outside AI only when they tick that request as OK
+  to send?", you said: "Yes, tick each request". It is built, the outside model stays off until you turn it on, and
+  docs/DEPLOYMENT.md says what the box does.
 
 ---
 

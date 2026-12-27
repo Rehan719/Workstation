@@ -1,0 +1,570 @@
+{
+ "about": "Every door that can reach an AI model, found from the code by scripts/outside_doors.py (check). tick: it takes the person's own tick for that one request (the Owner's ruling of 27 December 2026), and the pages that offer it; none listed means no page offers it, and a caller of the API may give it. stays: it takes none, so nothing a person typed leaves by it, and why.",
+ "doors": {
+  "POST /api/ai/query": {
+   "tick": []
+  },
+  "POST /api/ceo/delegate": {
+   "tick": []
+  },
+  "POST /api/civilization/assistant/query": {
+   "tick": []
+  },
+  "POST /api/v1/a2ui/surface": {
+   "stays": "made by the platform's own model only (merged round G22)"
+  },
+  "POST /api/v1/ai/completion": {
+   "tick": []
+  },
+  "POST /api/v1/ai/query": {
+   "tick": [
+    "pages/SolutionsPlatform.tsx"
+   ]
+  },
+  "POST /api/v1/avatar/chat": {
+   "tick": [
+    "components/avatar/ConversationPanel.tsx",
+    "pages/enterprise/VSBCockpit.tsx"
+   ]
+  },
+  "POST /api/v1/avatar/speak": {
+   "stays": "a voice is somebody's own: nothing of it is declared, so nothing of it is sent"
+  },
+  "POST /api/v1/avatar/transcribe": {
+   "stays": "a voice is somebody's own: nothing of it is declared, so nothing of it is sent"
+  },
+  "POST /api/v1/board/chief/instruct": {
+   "tick": [
+    "pages/enterprise/BoardOfDirectors.tsx"
+   ]
+  },
+  "POST /api/v1/board/directive": {
+   "tick": [
+    "pages/enterprise/BoardOfDirectors.tsx"
+   ]
+  },
+  "POST /api/v1/bto/build": {
+   "tick": [
+    "pages/BTOCatalog.tsx"
+   ]
+  },
+  "POST /api/v1/business-plan/generate": {
+   "tick": [
+    "pages/enterprise/BusinessPlan.tsx"
+   ]
+  },
+  "POST /api/v1/business-plan/objective/{oid}/orchestrate": {
+   "stays": "one press on a saved record: what it would send is not in front of the person when they press"
+  },
+  "POST /api/v1/care/care-plan": {
+   "stays": "the Owner's ruling 4 of 27 November 2026 keeps it: care and health material"
+  },
+  "POST /api/v1/care/handover": {
+   "stays": "the Owner's ruling 4 of 27 November 2026 keeps it: care and health material"
+  },
+  "POST /api/v1/care/safeguarding": {
+   "stays": "the Owner's ruling 4 of 27 November 2026 keeps it: care and health material"
+  },
+  "POST /api/v1/career/generate": {
+   "tick": [
+    "components/employment/ApplicationStudio.tsx"
+   ]
+  },
+  "POST /api/v1/career/job-search": {
+   "tick": [
+    "components/employment/ApplicationStudio.tsx"
+   ]
+  },
+  "POST /api/v1/career/uploads/auto": {
+   "stays": "sorted as the file is chosen, before a tick could be given: somebody's own papers"
+  },
+  "POST /api/v1/cca/{cca_id}/impact": {
+   "stays": "one press on a saved record: what it would send is not in front of the person when they press"
+  },
+  "POST /api/v1/cca/{cca_id}/review": {
+   "stays": "one press on a saved record: what it would send is not in front of the person when they press"
+  },
+  "POST /api/v1/cca/{cca_id}/twin-prevalidate": {
+   "stays": "one press on a saved record: what it would send is not in front of the person when they press"
+  },
+  "POST /api/v1/cognition/align": {
+   "stays": "nobody types what it sends: the platform's own wiring and settings, read back to it"
+  },
+  "POST /api/v1/deliverables/produce": {
+   "tick": [
+    "pages/Deliverables.tsx",
+    "pages/enterprise/VSBCockpit.tsx"
+   ]
+  },
+  "POST /api/v1/deliverables/{deliverable_id}/regenerate": {
+   "stays": "one press on a saved record: what it would send is not in front of the person when they press"
+  },
+  "POST /api/v1/economy/contracts/{cid}/deliver": {
+   "stays": "a contract's words are two parties', and one person's tick covers only their own"
+  },
+  "POST /api/v1/education/assessment": {
+   "tick": [
+    "pages/domains/EducationHub.tsx"
+   ]
+  },
+  "POST /api/v1/education/curriculum": {
+   "tick": [
+    "pages/domains/EducationHub.tsx"
+   ]
+  },
+  "POST /api/v1/education/feedback": {
+   "tick": [
+    "pages/domains/EducationHub.tsx"
+   ]
+  },
+  "POST /api/v1/education/lesson-plan": {
+   "tick": [
+    "pages/domains/EducationHub.tsx"
+   ]
+  },
+  "POST /api/v1/employment/application": {
+   "tick": [
+    "pages/domains/EmploymentHub.tsx"
+   ]
+  },
+  "POST /api/v1/employment/career-path": {
+   "tick": [
+    "pages/domains/EmploymentHub.tsx"
+   ]
+  },
+  "POST /api/v1/employment/cover-letter": {
+   "tick": [
+    "pages/domains/EmploymentHub.tsx"
+   ]
+  },
+  "POST /api/v1/employment/cv": {
+   "tick": [
+    "pages/domains/EmploymentHub.tsx"
+   ]
+  },
+  "POST /api/v1/employment/interview-prep": {
+   "tick": [
+    "pages/domains/EmploymentHub.tsx"
+   ]
+  },
+  "POST /api/v1/employment/salary-negotiation": {
+   "tick": [
+    "pages/domains/EmploymentHub.tsx"
+   ]
+  },
+  "POST /api/v1/factory/produce": {
+   "tick": [
+    "pages/developers/Factory.tsx"
+   ]
+  },
+  "POST /api/v1/forge/run": {
+   "tick": [
+    "pages/developers/ForgePipeline.tsx"
+   ]
+  },
+  "POST /api/v1/forge/runs/{run_id}/rerun": {
+   "stays": "one press on a saved record: what it would send is not in front of the person when they press"
+  },
+  "POST /api/v1/fund/report": {
+   "tick": []
+  },
+  "POST /api/v1/generator/produce": {
+   "tick": [
+    "pages/developers/Generator.tsx"
+   ]
+  },
+  "POST /api/v1/genesis/establish": {
+   "tick": []
+  },
+  "POST /api/v1/genesis/establish/stream": {
+   "tick": [
+    "pages/synthesis/GenesisJourney.tsx"
+   ]
+  },
+  "POST /api/v1/genesis/journey": {
+   "tick": [
+    "pages/synthesis/GenesisJourney.tsx"
+   ]
+  },
+  "POST /api/v1/heartbeat/beat": {
+   "stays": "work the platform does on its own beat: no person asked for each thing it does"
+  },
+  "POST /api/v1/heartbeat/start": {
+   "stays": "work the platform does on its own beat: no person asked for each thing it does"
+  },
+  "POST /api/v1/horizon/observe": {
+   "tick": []
+  },
+  "POST /api/v1/incubator/evolve": {
+   "tick": [
+    "pages/developers/Incubator.tsx"
+   ]
+  },
+  "POST /api/v1/intelligence/authorship": {
+   "tick": [
+    "pages/synthesis/AuthorshipEngine.tsx"
+   ]
+  },
+  "POST /api/v1/intelligence/bdp": {
+   "tick": []
+  },
+  "POST /api/v1/intelligence/design-dev": {
+   "tick": [
+    "pages/developers/DesignDevEngine.tsx"
+   ]
+  },
+  "POST /api/v1/intelligence/forecasts": {
+   "tick": []
+  },
+  "POST /api/v1/intelligence/mjm": {
+   "tick": []
+  },
+  "POST /api/v1/intelligence/nexus": {
+   "tick": [
+    "pages/synthesis/SynthesisNexus.tsx"
+   ]
+  },
+  "POST /api/v1/intelligence/solve": {
+   "tick": [
+    "pages/CognitionIntegration.tsx"
+   ]
+  },
+  "POST /api/v1/intelligence/spi": {
+   "tick": []
+  },
+  "POST /api/v1/law/analyse": {
+   "tick": [
+    "pages/domains/LawHub.tsx"
+   ]
+  },
+  "POST /api/v1/law/generate": {
+   "tick": [
+    "pages/domains/LawHub.tsx"
+   ]
+  },
+  "POST /api/v1/law/research": {
+   "tick": [
+    "pages/domains/LawHub.tsx"
+   ]
+  },
+  "POST /api/v1/marketplace/value": {
+   "tick": [
+    "pages/marketplace/LivingMarketplace.tsx"
+   ]
+  },
+  "POST /api/v1/mega-project/synthesise": {
+   "tick": [
+    "pages/synthesis/ResourceFabric.tsx"
+   ]
+  },
+  "POST /api/v1/mgmt/audit/schedule": {
+   "tick": [
+    "pages/enterprise/ManagementSystemsHub.tsx"
+   ]
+  },
+  "POST /api/v1/mgmt/bms/generate": {
+   "tick": [
+    "pages/enterprise/ManagementSystemsHub.tsx"
+   ]
+  },
+  "POST /api/v1/mgmt/dcs/generate": {
+   "tick": [
+    "pages/enterprise/ManagementSystemsHub.tsx"
+   ]
+  },
+  "POST /api/v1/mgmt/ems/generate": {
+   "tick": [
+    "pages/enterprise/ManagementSystemsHub.tsx"
+   ]
+  },
+  "POST /api/v1/mgmt/nonconformance": {
+   "tick": []
+  },
+  "POST /api/v1/mgmt/qms/generate": {
+   "tick": [
+    "pages/enterprise/ManagementSystemsHub.tsx"
+   ]
+  },
+  "POST /api/v1/mgmt/risk-register": {
+   "tick": [
+    "pages/enterprise/ManagementSystemsHub.tsx"
+   ]
+  },
+  "POST /api/v1/native-ai/baseline/run": {
+   "stays": "the platform's own measuring prompts: nothing is declared, so nothing is sent"
+  },
+  "POST /api/v1/native-ai/baseline/{run_id}/reproduce": {
+   "stays": "the platform's own measuring prompts: nothing is declared, so nothing is sent"
+  },
+  "POST /api/v1/native-ai/complete": {
+   "tick": [
+    "components/NativeAgentPanel.tsx",
+    "pages/developers/NativeAI.tsx"
+   ]
+  },
+  "POST /api/v1/native-ai/ensemble": {
+   "tick": [
+    "pages/developers/NativeAI.tsx"
+   ]
+  },
+  "POST /api/v1/native-ai/lifecycle/evaluate": {
+   "stays": "the platform's own measuring prompts: nothing is declared, so nothing is sent"
+  },
+  "POST /api/v1/native-ai/swarm": {
+   "tick": [
+    "pages/developers/NativeAI.tsx"
+   ]
+  },
+  "POST /api/v1/native-ai/tree": {
+   "tick": [
+    "pages/developers/NativeAI.tsx"
+   ]
+  },
+  "POST /api/v1/ops/incidents/{incident_id}/diagnose": {
+   "stays": "an incident's record never leaves (the Owner's ruling MQ12 of 4 December 2026)"
+  },
+  "POST /api/v1/org/{vsb_id}/assignments/{assignment_id}/ai-draft": {
+   "stays": "the organisation's AI is kept on the platform: it reads what several people wrote"
+  },
+  "POST /api/v1/org/{vsb_id}/channels/{channel_id}/ai/ask": {
+   "stays": "the organisation's AI is kept on the platform: it reads what several people wrote"
+  },
+  "POST /api/v1/org/{vsb_id}/knowledge-answers": {
+   "stays": "the organisation's AI is kept on the platform: it reads what several people wrote"
+  },
+  "POST /api/v1/organism/config/ai-suggest": {
+   "stays": "nobody types what it sends: the platform's own wiring and settings, read back to it"
+  },
+  "POST /api/v1/organism/genome/encode": {
+   "tick": [
+    "pages/organism/OrganismAnatomy.tsx"
+   ]
+  },
+  "POST /api/v1/organism/homeostasis": {
+   "stays": "nobody types what it sends, and it is kept on the platform by the table of callers that need no class"
+  },
+  "POST /api/v1/petri/culture": {
+   "tick": []
+  },
+  "POST /api/v1/projects/{project_id}/run": {
+   "tick": [
+    "pages/projects/ProjectsHub.tsx"
+   ]
+  },
+  "POST /api/v1/qep/adaptation/execute": {
+   "stays": "the Owner's ruling 4 of 27 November 2026 keeps it: religious content"
+  },
+  "POST /api/v1/qep/ask-scholar-ai": {
+   "stays": "the Owner's ruling 4 of 27 November 2026 keeps it: religious content"
+  },
+  "POST /api/v1/qep/community/boards/{board_id}/posts": {
+   "stays": "the Owner's ruling 4 of 27 November 2026 keeps it: religious content"
+  },
+  "POST /api/v1/qep/community/posts/{post_id}/replies": {
+   "stays": "the Owner's ruling 4 of 27 November 2026 keeps it: religious content"
+  },
+  "POST /api/v1/qep/curriculum": {
+   "stays": "the Owner's ruling 4 of 27 November 2026 keeps it: religious content"
+  },
+  "POST /api/v1/qep/study-companion": {
+   "stays": "the Owner's ruling 4 of 27 November 2026 keeps it: religious content"
+  },
+  "POST /api/v1/qep/tajweed/lesson": {
+   "stays": "the Owner's ruling 4 of 27 November 2026 keeps it: religious content"
+  },
+  "POST /api/v1/qep/translation/translate": {
+   "stays": "the Owner's ruling 4 of 27 November 2026 keeps it: religious content"
+  },
+  "POST /api/v1/reactor/composite": {
+   "tick": []
+  },
+  "POST /api/v1/reactor/experiment": {
+   "tick": [
+    "pages/synthesis/ResourceFabric.tsx"
+   ]
+  },
+  "POST /api/v1/reactor/run": {
+   "tick": []
+  },
+  "POST /api/v1/reactor/studio": {
+   "tick": [
+    "pages/synthesis/ReactorStudio.tsx"
+   ]
+  },
+  "POST /api/v1/refine": {
+   "stays": "a refine is kept (W1708): its draft may be any tool's answer and does not say which"
+  },
+  "POST /api/v1/religion/fatwa-research": {
+   "stays": "the Owner's ruling 4 of 27 November 2026 keeps it: religious content"
+  },
+  "POST /api/v1/religion/hadith-study": {
+   "stays": "the Owner's ruling 4 of 27 November 2026 keeps it: religious content"
+  },
+  "POST /api/v1/religion/halal-review": {
+   "stays": "the Owner's ruling 4 of 27 November 2026 keeps it: religious content"
+  },
+  "POST /api/v1/religion/interfaith": {
+   "stays": "the Owner's ruling 4 of 27 November 2026 keeps it: religious content"
+  },
+  "POST /api/v1/religion/quran-tafsir": {
+   "stays": "the Owner's ruling 4 of 27 November 2026 keeps it: religious content"
+  },
+  "POST /api/v1/resources/compositions/{cid}/run": {
+   "tick": [
+    "pages/synthesis/ResourceFabric.tsx"
+   ]
+  },
+  "POST /api/v1/resources/swarm/run": {
+   "stays": "one press on a saved record: what it would send is not in front of the person when they press"
+  },
+  "POST /api/v1/review/care/run": {
+   "stays": "a reviewer's run over a tool: the platform composes it, and it is kept with the care review"
+  },
+  "POST /api/v1/review/education/run": {
+   "stays": "a reviewer's run over a tool: the platform composes it, and it is kept with the care review"
+  },
+  "POST /api/v1/review/law/run": {
+   "stays": "a reviewer's run over a tool: the platform composes it, and it is kept with the care review"
+  },
+  "POST /api/v1/science/dossier": {
+   "stays": "the platform's own model alone drafts it (the science rounds G15 and G25)"
+  },
+  "POST /api/v1/science/dossier/{dossier_id}/remake": {
+   "stays": "the platform's own model alone drafts it (the science rounds G15 and G25)"
+  },
+  "POST /api/v1/science/enquiry": {
+   "stays": "the platform's own model alone drafts it (the science rounds G15 and G25)"
+  },
+  "POST /api/v1/science/experiment-design": {
+   "tick": [
+    "pages/domains/ScienceHub.tsx"
+   ]
+  },
+  "POST /api/v1/science/hypothesis": {
+   "tick": [
+    "pages/domains/ScienceHub.tsx"
+   ]
+  },
+  "POST /api/v1/science/literature": {
+   "tick": [
+    "pages/domains/ScienceHub.tsx"
+   ]
+  },
+  "POST /api/v1/science/reviews/{review_id}/records/{source_id}/suggestion": {
+   "stays": "the platform's own model alone drafts it (the science rounds G15 and G25)"
+  },
+  "POST /api/v1/science/synthesise": {
+   "tick": [
+    "pages/domains/ScienceHub.tsx"
+   ]
+  },
+  "POST /api/v1/sovereign-evolution/cycle": {
+   "tick": [
+    "pages/evolution/SovereignEvolution.tsx"
+   ]
+  },
+  "POST /api/v1/studio/synthesise": {
+   "tick": []
+  },
+  "POST /api/v1/studio/vsb/spawn": {
+   "tick": []
+  },
+  "POST /api/v1/support/ask": {
+   "tick": [
+    "pages/support/Support.tsx"
+   ]
+  },
+  "POST /api/v1/swarm/cascade": {
+   "tick": [
+    "components/organism/SwarmIntelligence.tsx"
+   ]
+  },
+  "POST /api/v1/swarm/delegate": {
+   "tick": []
+  },
+  "POST /api/v1/synthesis/generate": {
+   "tick": [
+    "pages/synthesis/SynthesisStudio.tsx"
+   ]
+  },
+  "POST /api/v1/synthesis/stream": {
+   "tick": [
+    "pages/synthesis/SynthesisStudio.tsx"
+   ]
+  },
+  "POST /api/v1/transformation/assess": {
+   "stays": "nobody types what it sends, and it is kept on the platform by the table of callers that need no class"
+  },
+  "POST /api/v1/transformation/orchestrate": {
+   "tick": []
+  },
+  "POST /api/v1/twin/model": {
+   "tick": [
+    "pages/developers/DigitalTwins.tsx"
+   ]
+  },
+  "POST /api/v1/twin/optimise": {
+   "tick": [
+    "pages/developers/DigitalTwins.tsx"
+   ]
+  },
+  "POST /api/v1/twin/simulate": {
+   "tick": [
+    "pages/developers/DigitalTwins.tsx"
+   ]
+  },
+  "POST /api/v1/vsb/spawn": {
+   "tick": []
+  },
+  "POST /api/v1/vsb/{vsb_id}/board-pack": {
+   "stays": "one press on a saved record: what it would send is not in front of the person when they press"
+  },
+  "POST /api/v1/vsb/{vsb_id}/body/{section}/compose": {
+   "tick": [
+    "components/PendingSections.tsx"
+   ]
+  },
+  "POST /api/v1/vsb/{vsb_id}/chief/instruct": {
+   "tick": [
+    "pages/enterprise/VSBCockpit.tsx"
+   ]
+  },
+  "POST /api/v1/vsb/{vsb_id}/evolve": {
+   "stays": "one press on a saved record: what it would send is not in front of the person when they press"
+  },
+  "POST /api/v1/vsb/{vsb_id}/name": {
+   "stays": "one press on a saved record: what it would send is not in front of the person when they press"
+  },
+  "POST /api/v1/vsb/{vsb_id}/repo/cascade": {
+   "stays": "one press on a saved record: what it would send is not in front of the person when they press"
+  },
+  "POST /api/v1/vsb/{vsb_id}/repo/ship": {
+   "stays": "one press on a saved record: what it would send is not in front of the person when they press"
+  },
+  "POST /api/v1/vsb/{vsb_id}/website": {
+   "stays": "one press on a saved record: what it would send is not in front of the person when they press"
+  },
+  "POST /api/v138/ceo/chat": {
+   "tick": [
+    "pages/CEOChat.tsx"
+   ]
+  },
+  "POST /api/v191/evolution/proposals/generate": {
+   "tick": []
+  },
+  "POST /api/v290/ceo/debug-creation": {
+   "tick": []
+  },
+  "POST /api/v290/ceo/generate-blueprint": {
+   "tick": [
+    "pages/create/CreatorStudio.tsx"
+   ]
+  },
+  "POST /api/v310/entrepreneur/generate-plan": {
+   "tick": []
+  },
+  "POST /api/v310/entrepreneur/generate-plan/stream": {
+   "tick": []
+  }
+ }
+}

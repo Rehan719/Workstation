@@ -1,3 +1,4 @@
+import { SendOutside } from '../components/SendOutside';   // FU-9752 - the person's own tick, for this one request
 import React, { useState, useEffect } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { Network, CheckCircle2, Circle, Loader2, Sparkles, GitBranch, Layers, Brain } from 'lucide-react';
@@ -120,6 +121,7 @@ export const CognitionIntegration: React.FC = () => {
           </div>
         )}
         <div className="mt-4">
+          <div className="mb-3 empty:hidden"><SendOutside doors={['/api/v1/intelligence/solve']} /></div>
           <Button onClick={runSolve} disabled={solving || !problem.trim()} className="flex items-center gap-2 bg-accent text-accent-ink text-xs">
             {solving ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
             {solving ? 'Running cascade…' : `Run cascade${selEngines.size ? ` (${selEngines.size} engine${selEngines.size > 1 ? 's' : ''})` : ''}`}

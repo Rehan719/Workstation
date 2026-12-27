@@ -746,6 +746,9 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
     #  domain suite's avatar answers for religion, science, law, care and education, so it is kept with them), and over
     #  what it sends: the composed prompt and the lines recall will put before it, read as the gateway reads them.
     from agentic_core.ai import data_class as _dc1753
+    #  OWNER RULING 2026-12-27 - the earlier turns were typed in earlier requests: this one's tick is not theirs
+    from agentic_core.ai import persons_mark as _pm181
+    _pm181.leave_off(f"Conversation so far:\n{history_block}\n\n" if history_block else "")
     _recall1753 = gateway._augment(prompt, owner_id=_owner)
     with _dc1753.by_rule([_dc1753.entity_domain(request.vsb_id) if grounding else "",
                           _AVATAR_DOMAIN1753.get(request.context, request.context)], prompt, _recall1753):

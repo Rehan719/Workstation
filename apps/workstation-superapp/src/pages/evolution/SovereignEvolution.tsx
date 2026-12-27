@@ -1,3 +1,4 @@
+import { SendOutside } from '../../components/SendOutside';   // FU-9752 - the person's own tick, for this one request
 import React, { useState, useEffect } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { provenanceMapBadge, apiJson, errorMessage } from '../../lib/api';
@@ -180,6 +181,7 @@ export const SovereignEvolution: React.FC = () => {
           <input type="checkbox" checked={submitCC} onChange={e => setSubmitCC(e.target.checked)} className="accent-highlight w-4 h-4" />
           <span className="text-xs font-bold text-ink-muted">Submit P1 &amp; correction items to the Change Control Agency for governance</span>
         </label>
+        <SendOutside doors={['/api/v1/sovereign-evolution/cycle']} />
         <div className="flex items-center gap-4 pt-1">
           <Button onClick={runCycle} disabled={running} className="flex items-center gap-2 bg-highlight text-accent-ink">
             {running ? <Loader2 size={16} className="animate-spin" /> : <Dna size={16} />}

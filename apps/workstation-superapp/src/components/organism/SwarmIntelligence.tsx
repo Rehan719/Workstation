@@ -1,3 +1,4 @@
+import { SendOutside } from '../SendOutside';   // FU-9752 - the person's own tick, for this one request
 import React, { useState, useEffect, useRef } from 'react';
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W931
 import { qmsChip, provenanceMapBadge, complianceChip, errorMessage, layerTitle, axiosDetail, immuneReading, bodyOrNull, bodyDetail } from '../../lib/api';
@@ -256,6 +257,7 @@ const SwarmIntelligence: React.FC = () => {
         <h3 className="text-xs text-[#666] mb-3 uppercase tracking-widest flex items-center gap-1.5">
           <Cpu size={11} /> Delegate Mission to Swarm
         </h3>
+        <div className="mb-3 empty:hidden"><SendOutside doors={['/api/v1/swarm/cascade']} /></div>
         <div className="flex gap-2">
           <input
             value={task}

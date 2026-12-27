@@ -1,3 +1,4 @@
+import { SendOutside } from '../../components/SendOutside';   // FU-9752 - the person's own tick, for this one request
 import { silenceIsRight } from '../../components/ReadFailures';   // W961 (FU-1181)
 import { errorMessage } from '../../lib/api';   // W1015 - a caught failure, said as what it was
 import React, { useState, useEffect, useRef, useCallback } from 'react';
@@ -468,6 +469,7 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
         ))}
       </div>
 
+      <div className="shrink-0"><SendOutside doors={['/api/v1/projects/{project_id}/run']} key={project.id} /></div>
       {/* Action bar */}
       <div className="shrink-0 flex gap-2">
         <button

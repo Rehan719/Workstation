@@ -1,3 +1,4 @@
+import { SendOutside } from '../../components/SendOutside';   // FU-9752 - the person's own tick, for this one request
 import { provenanceMapBadge, apiJson, errorMessage } from '../../lib/api';
 import { refusalOf } from '../../lib/agui';   // W1025 - a refused instruction by its reason
 import { LocalVoiceButton } from '../../components/LocalVoiceButton';   // FU-2918 (G71) - the Chief's instruction by the local voice
@@ -359,6 +360,7 @@ export const BoardOfDirectors: React.FC = () => {
           <LocalVoiceButton testId="chief-instruction-voice"
             onTranscript={text => setInstruction(prev => (prev ? prev + ' ' : '') + text)} />
         </div>
+        <SendOutside doors={['/api/v1/board/chief/instruct']} />
         <div className="flex flex-wrap items-center gap-4">
           <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" checked={cascade} onChange={e => setCascade(e.target.checked)} className="accent-highlight w-4 h-4" />
@@ -443,6 +445,7 @@ export const BoardOfDirectors: React.FC = () => {
         <textarea data-testid="board-topic" aria-label="Topic for the Board" value={topic} onChange={e => setTopic(e.target.value)} rows={2}
           placeholder="A question for the Board"
           className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50 resize-none" />
+        <SendOutside doors={['/api/v1/board/directive']} testId="send-outside-topic" />
         <div className="flex flex-wrap items-center gap-3">
           <input data-testid="board-topic-domain" aria-label="Domain (optional)" value={topicDomain} onChange={e => setTopicDomain(e.target.value)}
             placeholder="Domain (optional)"

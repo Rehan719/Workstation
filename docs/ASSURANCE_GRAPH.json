@@ -5179,7 +5179,7 @@
   },
   {
    "id": "native-ai",
-   "routes": 39,
+   "routes": 41,
    "pages": 0
   },
   {
@@ -5234,7 +5234,7 @@
   }
  ],
  "census": {
-  "routes": 1363,
+  "routes": 1365,
   "pages": 76,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5256,8 +5256,8 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1363,
-   "route_group": 150,
+   "route": 1365,
+   "route_group": 151,
    "step": 29,
    "store": 290,
    "volume": 1

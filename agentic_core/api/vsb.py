@@ -2885,7 +2885,8 @@ def composer1767(vsb: dict) -> dict:
         who, said = PLATFORM_MODEL, f"A pending section would be composed by {PLATFORM_MODEL}."
     elif outside:
         who, said = OUTSIDE_MODEL, (f"A pending section would be composed by {OUTSIDE_MODEL}: this entity's material "
-                                    f"may leave the platform by the one rule (declared {cls['data_class']}).")
+                                    f"may leave the platform by the one rule (declared {cls['data_class']}), for a "
+                                    "press you tick as OK to send.")     # OWNER RULING 2026-12-27 (FU-9752)
     else:
         who = None
         why = ("no model is running on this server" + (
@@ -2895,6 +2896,13 @@ def composer1767(vsb: dict) -> dict:
         said = FLOOR_NEVER_COMPOSES + "It waits on a model: " + why + "."
     return {"serves": who is not None, "who": who, "data_class": cls["data_class"], "kept_in": cls["kept_in"],
             "said": said}
+
+
+def _unticked181(comp: dict) -> str:
+    """OWNER RULING 2026-12-27 - why the outside model that was offered was not asked: this press carried no tick."""
+    from agentic_core.ai import persons_mark
+    why = persons_mark.missing() if comp["who"] == OUTSIDE_MODEL else None
+    return f" The outside model was not asked: {why}." if why else ""
 
 
 def _founder_wrote1767(vsb: dict, section: str) -> bool:
@@ -2985,7 +2993,8 @@ async def compose_body_section(vsb_id: str, section: str, user: dict | None = De
     served = meta.get("served_by")
     if gateway._is_floor(served):
         raise HTTPException(status_code=409, detail=FLOOR_NEVER_COMPOSES + (
-            "No model answered the call, so the floor did." + (f" {_cls1767['kept_in']}." if _cls1767["kept_in"] else "")))
+            "No model answered the call, so the floor did." + (f" {_cls1767['kept_in']}." if _cls1767["kept_in"] else
+                                                               _unticked181(comp))))
     #  review 1 of M31: the second line reads every block of Arabic script after NFKC folding (composed_text's
     #  holds_arabic_script, VOICE_ARABIC_RANGES), wider than the gateway's ARABIC_SCRIPT_RE: Arabic Extended-B and -C
     #  and the mathematical Arabic letters pass the gateway's rule, and none of them is saved either

@@ -1,3 +1,4 @@
+import { SendOutside } from '../components/SendOutside';   // FU-9752 - the person's own tick, for this one request
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Bot, User, ThumbsUp, ThumbsDown, MoreHorizontal, X, WifiOff, RefreshCw, ChevronLeft, FolderPlus } from 'lucide-react';
@@ -404,6 +405,7 @@ export const CEOChat: React.FC = () => {
       </div>
 
       <div className="p-8 bg-surface/60 border-t border-white/5 backdrop-blur-3xl">
+        <div className="max-w-4xl mx-auto mb-3 empty:hidden"><SendOutside doors={['/api/v138/ceo/chat']} /></div>
         <div className="relative max-w-4xl mx-auto">
           <input
             type="text"

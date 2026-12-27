@@ -160,7 +160,7 @@ async def generate_proposals(req: GenerateRequest, user: dict | None = Depends(g
     # stated explicitly by the round that does it.
     #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the platform's state and the person's context
     from agentic_core.ai import data_class as _dc1754
-    with _dc1754.by_rule(["platform operations"], prompt):
+    with _dc1754.by_rule(["platform operations"], prompt, typed=req.context):   # the platform's readings, and the context typed
         #  W3104 follow-up (FU-276) - the person's own context is kept under the person: owner_id threads the signed-in
         #  person (as the other domain tools pass it), so their erasure reaches what the gateway kept; nobody with sign-in off
         _er = await gateway.query_meta(prompt, agent="evolution_engine", augment=False, user_text=(req.context or None),

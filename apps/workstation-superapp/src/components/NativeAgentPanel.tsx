@@ -19,6 +19,8 @@
  *   • Failures surface as failures via ApiError — never as an assistant message.
  */
 
+import { fromBox } from '../lib/sendOutside';   // FU-9752 - which box's tick this request may carry
+import { SendOutside } from './SendOutside';   // FU-9752 - the person's own tick, for this one request
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Send, Loader2, Trash2, AlertTriangle } from 'lucide-react';
 import { apiJson, errorMessage } from '../lib/api';
@@ -110,6 +112,7 @@ export const NativeAgentPanel: React.FC = () => {
         {
           method: 'POST',
           body: { prompt: buildPrompt(history, text), agent: AGENT, model: tier, timeout: 120 },
+          headers: fromBox('agents-panel'),
         },
       );
       if (asked !== conversation.current) return;
@@ -246,6 +249,7 @@ export const NativeAgentPanel: React.FC = () => {
         <div ref={bottomRef} />
       </div>
 
+      <div className="shrink-0 px-3 pb-2 empty:hidden"><SendOutside doors={['/api/v1/native-ai/complete']} testId="send-outside-agents" name="agents-panel" /></div>
       <div className="shrink-0 border-t border-slate-800/60 bg-overlay/40 px-3 py-2.5 flex gap-2 items-end">
         <textarea
           value={input}

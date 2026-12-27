@@ -1,3 +1,4 @@
+import { SendOutside } from '../SendOutside';   // FU-9752 - the person's own tick, for this one request
 import React, { useRef } from 'react';
 import { useT } from '../../lib/i18n';
 import { ArrowUp, ImagePlus, Trash2, Volume2, VolumeX } from 'lucide-react';
@@ -7,6 +8,10 @@ import type { UseAvatarSessionReturn } from '../../hooks/useAvatarSession';
 //  gives it the footer's composer and its first-use hint
 import { ConversationView } from '../conversation/ConversationView';
 import { ClearConversationButton } from './ClearConversationButton';   // G58 (FU-2703) - asked by its words
+
+//  On a domain's page the companion answers for religion, law and care among others, and the server keeps every message in
+//  (avatars/api.py _AVATAR_DOMAIN1753): no send is possible there, so no box is drawn
+export const KEPT_CONTEXTS = ['domains'];
 
 interface ConversationPanelProps {
   avatar: UseAvatarSessionReturn;
@@ -66,6 +71,7 @@ export const ConversationPanel: React.FC<ConversationPanelProps> = ({ avatar }) 
         </div>
       )}
 
+      <div className="shrink-0 mt-2 empty:hidden">{!KEPT_CONTEXTS.includes(context) && <SendOutside doors={['/api/v1/avatar/chat']} testId="send-outside-avatar" name="avatar-panel" short />}</div>
       <div className="shrink-0 mt-2 flex items-end gap-2">
         <div className="flex-1 flex items-end gap-2 bg-surface/90 border rounded-3xl px-4 py-2.5 shadow-2xl backdrop-blur-md transition-all duration-200 border-slate-700/40 focus-within:border-accent/40 min-w-0">
           <input ref={fileInputRef} type="file" accept="image/*" className="hidden" aria-label={t('avatar.attachImage', 'Attach image')} onChange={handleImagePick} />

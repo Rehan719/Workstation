@@ -1,3 +1,5 @@
+import { fromBox } from '../../lib/sendOutside';   // FU-9752 - which box's tick this request may carry
+import { SendOutside } from '../../components/SendOutside';   // FU-9752 - the person's own tick, for this one request
 import React, { useEffect, useRef, useState } from 'react';
 import { errorMessage } from '../../lib/api';   // W1015 - a caught failure, said as what it was
 import { useTab } from '../../lib/useTab';   // W1027 - the tab is in the address
@@ -751,7 +753,7 @@ export const VSBCockpit: React.FC = () => {
       const body: Record<string, any> = { message: msg || 'What is in this image?', context: 'vsb', vsb_id: selected };
       if (img) body.image_base64 = img.b64;
       if (chatLang) body.language = chatLang;
-      const r = await axios.post('/api/v1/avatar/chat', body);
+      const r = await axios.post('/api/v1/avatar/chat', body, { headers: fromBox('cockpit-converse') });
       const reply = r.data.response || '(no response)';
       setMessages(m => [...m, { role: 'vsb', text: reply, served_by: r.data.served_by, is_external: r.data.is_external,
                                image_understood: r.data.image_understood, image_served_by: r.data.image_served_by, image_is_external: r.data.image_is_external,
@@ -1246,6 +1248,7 @@ export const VSBCockpit: React.FC = () => {
                   <LocalVoiceButton testId="cockpit-chief-voice"
                     onTranscript={text => setChiefText(prev => (prev ? prev + ' ' : '') + text)} />
                 </div>
+                <SendOutside doors={['/api/v1/vsb/{vsb_id}/chief/instruct']} testId="send-outside-chief" key={selected} />
                 <Button type="button" onClick={instructChief} disabled={chiefBusy || !chiefText.trim()}
                   className="bg-highlight text-accent-ink text-xs flex items-center gap-2">
                   {chiefBusy ? <Loader2 size={13} className="animate-spin" /> : <Crown size={13} />} Issue instruction
@@ -1452,6 +1455,7 @@ export const VSBCockpit: React.FC = () => {
               {selected && <Card className="p-6"><EntityWorkReview vsbId={selected} /></Card>}
               <Card className="p-6">
                 <h4 className="text-xs font-semibold text-accent-2 mb-3 flex items-center gap-2"><ScrollText size={14} /> Produce a living deliverable for this VSB</h4>
+                <div className="mb-2 empty:hidden"><SendOutside doors={['/api/v1/deliverables/produce']} testId="send-outside-produce" key={selected} /></div>
                 <div className="grid grid-cols-1 @[560px]:grid-cols-4 gap-2 mb-2">
                   <select value={delivType} onChange={e => setDelivType(e.target.value)} aria-label="Deliverable type" className="bg-overlay border border-subtle rounded-lg p-2.5 text-sm text-ink-secondary">
                     {['report', 'presentation', 'website', 'brief', 'service', 'app_spec'].map(t => <option key={t} value={t}>{t}</option>)}
@@ -2245,6 +2249,7 @@ export const VSBCockpit: React.FC = () => {
                   <button type="button" onClick={() => setPendingImage(null)} className="text-ink-muted hover:text-ink">✕</button>
                 </div>
               )}
+              <SendOutside doors={['/api/v1/avatar/chat']} testId="send-outside-converse" name="cockpit-converse" key={selected} />
               <div className="flex items-center gap-2">
                 <input aria-label="Message the VSB" value={chatInput} onChange={e => { setChatInput(e.target.value); keepDraft(converseDraft(selected), e.target.value); }}
                   onKeyDown={e => { if (e.key === 'Enter') sendChat(); }}

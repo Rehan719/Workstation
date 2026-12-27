@@ -1,3 +1,4 @@
+import { SendOutside } from '../../components/SendOutside';   // FU-9752 - the person's own tick, for this one request
 import React, { useEffect, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { Boxes, Loader2, Activity, ChevronRight } from 'lucide-react';
@@ -144,6 +145,7 @@ export const DigitalTwins: React.FC = () => {
         </div>
         <textarea value={form.system_description} onChange={e => setForm({ ...form, system_description: e.target.value })}
           rows={2} placeholder="What the system is and does" className={`${FIELD} mb-3`} />
+        <div className="mb-3 empty:hidden"><SendOutside doors={['/api/v1/twin/model']} /></div>
         <Button onClick={compose} disabled={composing || !form.system_name.trim() || !form.system_description.trim()}
           className="flex items-center gap-2 text-xs">
           {composing ? <Loader2 size={13} className="animate-spin" /> : <Boxes size={13} />} Compose the model text
@@ -258,6 +260,7 @@ export const DigitalTwins: React.FC = () => {
                     rows={2} placeholder="What changes in this scenario" className={FIELD} />
                   <input value={scenario.time_horizon} onChange={e => setScenario({ ...scenario, time_horizon: e.target.value })}
                     placeholder="Time horizon" className={FIELD} />
+                  <SendOutside doors={['/api/v1/twin/simulate']} testId="send-outside-scenario" />
                   <Button onClick={() => ask('scenario')} className="flex items-center gap-2 text-xs"
                     disabled={asking || !scenario.scenario_name.trim() || !scenario.scenario_description.trim()}>
                     {asking ? <Loader2 size={13} className="animate-spin" /> : <Activity size={13} />} Compose the scenario text
@@ -268,6 +271,7 @@ export const DigitalTwins: React.FC = () => {
                   <input value={objective} onChange={e => setObjective(e.target.value)} placeholder="Objective" className={FIELD} />
                   <textarea value={constraints} onChange={e => setConstraints(e.target.value)} rows={2}
                     placeholder="Constraints, one per line (optional)" className={FIELD} />
+                  <SendOutside doors={['/api/v1/twin/optimise']} testId="send-outside-optimise" />
                   <Button onClick={() => ask('optimisation')} disabled={asking || !objective.trim()}
                     className="flex items-center gap-2 text-xs">
                     {asking ? <Loader2 size={13} className="animate-spin" /> : <Activity size={13} />} Compose the optimisation text
