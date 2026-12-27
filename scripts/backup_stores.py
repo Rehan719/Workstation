@@ -388,86 +388,26 @@ def _put_aside(manifest: dict, into: Path):
 FROM_BACKUP = ".from-backup-"
 
 
-def _whole(p: Path) -> bool:
-    """Whether a live store reads whole: one that does not says nothing of what was ended in it."""
-    from agentic_core.config import StoreUnavailable, read_json_strict
-    try:
-        if p.suffix == ".json":
-            read_json_strict(p, None)
-        elif p.suffix == ".jsonl":
-            for ln in p.read_text(encoding="utf-8").splitlines():
-                if ln.strip():
-                    json.loads(ln)
-        return True
-    except (StoreUnavailable, OSError, ValueError):
-        return False
-
-
-def _older(manifest: dict, written: dict, into: Path):
-    """FU-3551 - what the archive would undo of a person's no since the backup (agentic_core/older_copies.py): a withdrawn
-    consent, a returned approval, an ended account, a revoked key, an erased person. The folder is restored already, each file
-    checked. Where the data folder the archive was made from is still there, the live copy of such a store is put in its place
-    and the archive's is kept beside it under another name, and so is any other JSON store in which something was ended since.
-    Where it is not, nothing can tell. {"live": [...], "aside": [...], "alone": [...], "child": bool, "same": bool}."""
+def _older(manifest: dict, written: dict, into: Path) -> dict:
+    """FU-3551 - what a restore does for a person's no since the backup: scripts/backup_older.py, in a process of its own whose
+    data folder is a new empty one, because the modules that know the stores make files where the data is as they load. Raises
+    RuntimeError when it did not finish: the folder is then not to be used."""
+    import subprocess
+    import tempfile
     root, _ = _roots()
-    import shutil
-    from agentic_core import older_copies as OC, owner_stores as OS
-    from agentic_core.ops import snapshots as SN
-    names = OS.names()
-    stamp = FROM_BACKUP + ("".join(c for c in str(manifest.get("made_at") or "") if c.isalnum())[:20] or "unknown-time")
-    try:
-        same = root.is_dir() and Path(str(manifest.get("data_root"))).resolve() == root and any(root.iterdir())
-    except OSError:
-        same = False
-    out = {"live": [], "aside": [], "alone": [], "child": False, "same": same}
-
-    def held(rel):
-        base = rel.rsplit("/", 1)[-1]
-        if OS.is_one(rel, names) or base.endswith((".lock", ".tmp")) or base.startswith(".") or FROM_BACKUP in base:
-            return False
-        return SN.never_put_back(rel) or bool(SN.CREDENTIAL.search(base))
-
-    def aside(rel, p):
-        os.replace(p, p.with_name(p.name + stamp))
-        out["aside"].append(rel + stamp)
-
-    def bring(rel):
-        p = into.joinpath(*rel.split("/"))
-        p.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(root.joinpath(*rel.split("/")), p)
-        out["live"].append(rel)
-    differs = not same
-    for e in manifest["files"]:
-        p, rel = written[e["path"]], OC.norm(e["path"])
-        live = root.joinpath(*rel.split("/"))
-        there = same and live.is_file()
-        if there and _sha256(live) == e["sha256"]:
-            continue
-        differs = True
-        if FROM_BACKUP in p.name:
-            continue
-        if there and (held(rel) and _whole(live) or SN.ended_since(p, live)):
-            aside(rel, p)
-            bring(rel)
-        elif held(rel) and (same and not live.exists() or (OC.row(rel) or ("", ""))[1] == OC.CLOSED):
-            aside(rel, p)
-        elif held(rel):
-            out["alone"].append(rel)
-    if same:
-        have = {OC.norm(e["path"]) for e in manifest["files"]}
-        for q in sorted(root.rglob("*")):
-            rel = q.relative_to(root).as_posix()
-            if rel not in have and LEFT_OUT not in rel.split("/") and "ops_snapshots" not in rel.split("/") \
-                    and q.is_file() and not q.is_symlink() and held(rel) and _whole(q):
-                differs = True
-                bring(rel)
-    if differs and any(OC.norm(e["path"]) == "users.json" for e in manifest["files"]):
-        from agentic_core.auth import child_accounts as CA, erase_person as EP
-        EP.restore_begun_in(into, "a backup")
-        if not same or CA.CONSENT_NAME in out["alone"]:
-            (into / CA.OLDER_COPY).write_text(CA.OLDER_COPY_SAID, encoding="utf-8")
-            out["child"] = True
-    return out
+    with tempfile.TemporaryDirectory(prefix="ws-backup-older-") as t:
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONPATH": str(REPO), "AI_DISABLE_LOCAL": "1"}
+        env.update({k: str(Path(t) / v) for k, v in (("DATA_DIR", "data"), ("WORKSTATION_DATA_DIR", "data"), (
+            "WORKSTATION_UEG_PATH", "data/ueg.json"), ("PROJECTS_DIR", "data/projects"), ("LISTINGS_DIR", "data/listings"))})
+        (Path(t) / "data").mkdir()
+        ask, answer = Path(t) / "ask.json", Path(t) / "answer.json"
+        ask.write_bytes(json.dumps({"root": str(root), "into": str(into), "manifest": manifest,
+                                   "written": {k: str(v) for k, v in written.items()}}).encode("utf-8"))
+        r = subprocess.run([sys.executable, str(REPO / "scripts" / "backup_older.py"), str(ask), str(answer)], cwd=str(REPO),
+                           env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode != 0 or not answer.is_file():
+            raise RuntimeError((r.stderr.strip().splitlines() or ["no reason given"])[-1][:300])
+        return json.loads(answer.read_text(encoding="utf-8"))
 
 
 def _say_older(o: dict, into: Path) -> None:
@@ -484,9 +424,8 @@ def _say_older(o: dict, into: Path) -> None:
              "person erased since, and set again each stop. A mirror of the erasure journal (ERASURE_JOURNAL_MIRROR) does "
              "the erasing by itself at the first start.")
     if o["child"]:
-        from agentic_core.auth.child_accounts import OLDER_COPY
         _say(f"CHILD MODE IS CLOSED: a guardian may have withdrawn consent since the backup. Ask each guardian, record what "
-             f"they say, then take away {into / OLDER_COPY}.")
+             f"they say, then take away {into / o['child']}.")
 
 
 def restore(archive: Path, into: Path) -> int:
@@ -531,7 +470,13 @@ def restore(archive: Path, into: Path) -> int:
              f"seconds, so two changed closer together than that may be listed either way round.")
     for r in refused:
         _say(f"NOT SET: the time of {r}: a page that orders by it may list it out of its order. Its bytes are whole.")
-    older = _older(manifest, at, into)
+    try:
+        older = _older(manifest, at, into)
+    except (OSError, ValueError, RuntimeError) as exc:
+        _say(f"FAILED: the files are in {into}, each whole, but what was ended since the backup could not be looked at ({exc}). "
+             "DO NOT USE THIS FOLDER: a withdrawn consent, an ended account or a revoked key could stand again in it. Restore "
+             "again into a new folder.")
+        return 1
     _say(f"restored {manifest['file_count']} files ({manifest['total_bytes']} bytes) into {into}, each checked against "
          f"the manifest. To use them, stop the backend, set DATA_DIR to {into}, and start it again.")
     if aside:

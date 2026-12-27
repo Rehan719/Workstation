@@ -171,6 +171,7 @@ def test_g188_a_backup_restored_beside_the_live_folder_keeps_every_no(root, tmp_
     archive = _backed_up(root, tmp_path)
     (root / "lab").mkdir()
     (root / "lab/STOP").write_text("stopped", encoding="utf-8")
+    was = {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
     into = tmp_path / "back"
     got = _cli("restore", archive, "--into", into, d=root)
     assert got.returncode == 0 and "FROM THE LIVE FOLDER" in got.stdout and "CHILD MODE" not in got.stdout, got.stdout + got.stderr
@@ -180,6 +181,7 @@ def test_g188_a_backup_restored_beside_the_live_folder_keeps_every_no(root, tmp_
         if rel != "lab/STOP":
             assert len(list((into / rel).parent.glob(pathlib.Path(rel).name + ".from-backup-*"))) == 1, rel
     assert json.loads((into / "made_up_plain.json").read_text()) == [1], "what nobody ended is the archive's"
+    assert {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()} == was
     #  the first start erases again in full: a restore began, and nothing closed it
     from agentic_core.auth import core, erase_person as EP
     _use(monkeypatch, into)
@@ -197,11 +199,18 @@ def test_g188_a_backup_restored_beside_the_live_folder_keeps_every_no(root, tmp_
 def test_g188_a_backup_restored_alone_opens_nothing_it_can_shut_and_names_the_rest(root, tmp_path, monkeypatch):
     archive = _backed_up(root, tmp_path)
     from agentic_core.auth import core
+    #  a look that did not finish is never taken for a restore: the folder is not to be used, and it says so
+    with monkeypatch.context() as m:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import backup_stores as BS
+        m.setattr(BS, "_older", lambda *a: (_ for _ in ()).throw(RuntimeError("made up")))
+        assert BS.restore(archive, tmp_path / "unlooked") == 1
     other = tmp_path / "another-machine"
     other.mkdir()
     into = tmp_path / "back"
     got = _cli("restore", archive, "--into", into, d=other)
     assert got.returncode == 0 and "CHILD MODE IS CLOSED" in got.stdout and "FROM THE LIVE FOLDER" not in got.stdout, got.stdout
+    assert list(other.iterdir()) == [], "a restore wrote in the data folder it only reads"
     assert re.search(r"OLDER, AND NOT CHECKED: .*users\.json", got.stdout), got.stdout
     _use(monkeypatch, into)
     monkeypatch.setattr(core, "_USER_STORE", str(into / "users.json"))
@@ -211,7 +220,7 @@ def test_g188_a_backup_restored_alone_opens_nothing_it_can_shut_and_names_the_re
     #  the blind: with the rule taken away every no is undone
     sys.path.insert(0, str(ROOT / "scripts"))
     import backup_stores as BS
-    monkeypatch.setattr(BS, "_older", lambda *a: {"live": [], "aside": [], "alone": [], "child": False, "same": False})
+    monkeypatch.setattr(BS, "_older", lambda *a: {"live": [], "aside": [], "alone": [], "child": "", "same": False})
     assert BS.restore(archive, tmp_path / "back3") == 0
     _use(monkeypatch, tmp_path / "back3")
     monkeypatch.setattr(core, "_USER_STORE", str(tmp_path / "back3" / "users.json"))
