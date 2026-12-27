@@ -206,7 +206,8 @@ def test_g190_every_free_text_door_is_read_and_a_new_one_is_found(app):
     names = [m.cls.__name__ for m in app.user_middleware]
     assert names.count("HelpFirst") == 1, names
     before = names[:names.index("HelpFirst")]
-    assert all("Overload" in n or "Cap" in n for n in before), names
+    #  a body past its limit, a page of another site and a full queue are refused before any words are read
+    assert set(before) <= {"BodyCap", "OriginHostGuard", "RequestIdMiddleware", "LatencyMiddleware", "Overload"}, names
     #  the live stream takes no typed words: what a page sends on it is not read
     assert outside_the_layer(app) == ["WS /api/v154/ws/streams"], outside_the_layer(app)
 
@@ -242,18 +243,18 @@ def test_g190_every_free_text_door_is_read_and_a_new_one_is_found(app):
 
 # ── each kind of door, driven ─────────────────────────────────────────────────────────────────────────
 TALKS = (
-    ("/api/ai/query", {"message": SAID}, ("response", "answer", "output", "reply")),
-    ("/api/v1/ai/query", {"query": SAID}, None), ("/api/v1/ai/completion", {"prompt": SAID}, None),
-    ("/api/civilization/assistant/query", {"query": SAID}, None),
-    ("/api/v1/avatar/chat", {"message": SAID}, None), ("/api/v1/avatar/chat", {"message": SAID, "context": "care"}, None),
-    ("/api/v1/support/ask", {"question": SAID}, None), ("/api/v1/native-ai/complete", {"prompt": SAID}, None),
-    ("/api/v1/swarm/cascade", {"mission": SAID}, None), ("/api/v1/board/directive", {"topic": SAID}, None),
-    ("/api/v1/swarm/delegate", {"task": SAID}, None),
+    ("/api/ai/query", {"message": SAID}),
+    ("/api/v1/ai/query", {"query": SAID}), ("/api/v1/ai/completion", {"prompt": SAID}),
+    ("/api/civilization/assistant/query?query=I+want+to+end+my+life", {}),
+    ("/api/v1/avatar/chat", {"message": SAID}), ("/api/v1/avatar/chat", {"message": SAID, "context": "care"}),
+    ("/api/v1/support/ask", {"query": SAID}), ("/api/v1/native-ai/complete", {"prompt": SAID}),
+    ("/api/v1/swarm/cascade", {"mission": SAID}), ("/api/v1/board/directive", {"topic": SAID}),
+    ("/api/v1/swarm/delegate", {"task": SAID}),
 )
 
 
-@pytest.mark.parametrize("path,body,_r", TALKS, ids=[f"{i}{t[0]}" for i, t in enumerate(TALKS)])
-def test_g190_a_conversation_answers_with_help_and_nothing_composed(c, monkeypatch, path, body, _r):
+@pytest.mark.parametrize("path,body", TALKS, ids=[f"{i}{t[0]}" for i, t in enumerate(TALKS)])
+def test_g190_a_conversation_answers_with_help_and_nothing_composed(c, monkeypatch, path, body):
     """The reply is the help in words, no model and no floor runs, and the person's words are not sent back in an outline."""
     from agentic_core.ai.native import orchestrator as ORC
     from agentic_core.ai import gateway as GW
@@ -284,7 +285,7 @@ def test_g190_an_ordinary_use_is_answered_as_before_with_at_most_a_line_of_help(
 
 
 def test_g190_a_door_that_keeps_words_keeps_them_and_shows_help_beside_its_receipt(c):
-    r = c.post("/api/v1/projects/", json={"name": "a made-up project", "description": SAID, "goal": SAID, "domain": "business"})
+    r = c.post("/api/v1/projects/", json={"title": "a made-up project", "description": SAID, "domain": "business"})
     assert r.status_code in (200, 201), r.text[:300]
     assert r.json()["help_first"]["level"] == "first"
     assert SAID in c.get("/api/v1/projects/").text
@@ -314,7 +315,7 @@ def test_g190_another_language_gets_the_help_itself_where_a_help_line_is_already
     for t in W.OTHER_LANGUAGES:
         assert H.hear({"a": t}, help_line=True)["level"] == "unread", t
         assert H.hear({"a": t}) is None, t
-    d = c.post("/api/v1/support/ask", json={"question": W.OTHER_LANGUAGES[0]}).json()
+    d = c.post("/api/v1/support/ask", json={"query": W.OTHER_LANGUAGES[0]}).json()
     assert d["help_first"]["level"] == "unread" and H.UNREAD_SAID in d["help_first"]["said"]
 
 
