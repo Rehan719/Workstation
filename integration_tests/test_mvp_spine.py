@@ -13999,7 +13999,10 @@ def test_w464_board_ratifies_what_a_review_approved_before_anything_acts(client,
     assert "on_owner_direction: ownerDirection[id] === true" in board and "setRatResult({ id, ok: false, message: errorMessage(e) })" in board
     assert "q.decision_source === 'unrecorded_decision' ?" in board          # never the raw token
     ccap = (pages / "enterprise/ChangeControlAgency.tsx").read_text(encoding="utf-8")
-    assert "entry.change_type !== 'economy_material' && !entry.awaiting_board_ratification && (" in ccap
+    #  CHANGED ON PURPOSE (2026-12-27, G180 review 2): a migration act is carried out on the Command Centre and has a line of its own
+    #  here; neither it nor the control that marks a change implemented is drawn before the Board has ratified
+    assert "entry.change_type !== 'economy_material' && !entry.change_type.startsWith('migration_') && !entry.awaiting_board_ratification && (" in ccap
+    assert "entry.change_type.startsWith('migration_') && !entry.awaiting_board_ratification && (" in ccap
     assert 'data-testid="cca-awaiting-ratification"' in ccap and "board_refusal:" in ccap and "unrecorded_decision:" in ccap
     organism = (pages / "organism/OrganismDashboard.tsx").read_text(encoding="utf-8")
     assert "count: operations.change_control.awaiting_board_ratification ?? 0," in organism     # counted, not dropped
@@ -64854,7 +64857,8 @@ def test_w692_the_perimeter_is_reported_on_a_surface_and_says_what_it_cannot_see
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46): POST /api/v1/qep/launch (W1922), off and held
     #  CHANGED ON PURPOSE (2026-12-15, merged round G47, FU-2838): POST /api/v1/auth/child-code, the child's sign-in
     #  CHANGED ON PURPOSE (2026-12-26, G176, FU-3489): the two POSTs of a data complaint, open to anyone
-    assert p["public_that_write"] == 9          # moved on purpose 2026-12-05: W1900 - the second step of signing in
+    #  CHANGED ON PURPOSE (2026-12-27, G185, FU-3514): and the POST of a barrier on the accessibility page, open to anyone
+    assert p["public_that_write"] == 10         # moved on purpose 2026-12-05: W1900 - the second step of signing in
     #  it does NOT claim isolation: the count of routes that ask is said not to be that
     assert "not a count of routes that isolate" in p["basis"] and "USES the answer" in p["cannot_see"]
     #  counts only - no address of any route is listed
@@ -67215,7 +67219,9 @@ def test_w723_quote_do_not_compose_is_chartered_with_its_boundaries_and_its_sour
         r = rows[rid]
         assert r["status"] == "current" and r["page"].startswith("https://") and re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["read_on"]), rid
         assert len(r["says"]) > 40 and len(r["not_read"]) > 10, rid
-        assert "NOT re-read by a second reader" in r["read_by"], rid
+        #  CHANGED ON PURPOSE (2026-12-27, G174, FU-2106): the Board's page and both its reports were read whole at the Owner's laptop
+        whole = "the page and both reports read whole" in r["read_by"] and r["reading"].startswith("docs/OWNER_SITTING_I_2026-12-26.md")
+        assert "NOT re-read by a second reader" in r["read_by"] or (rid == "lsb-ai-consumer-expectations-2026" and whole), rid
     #  G76 CHANGED ON PURPOSE: the Citizens Advice terms were read by the Owner's laptop session (reported
     #  2026-12-22) and their row is current; the Quran Foundation's commentary terms are still not read
     #  CHANGED ON PURPOSE (G92, W3424): the commentary terms were read at the Owner's laptop sitting F (2026-12-23):
@@ -91396,7 +91402,8 @@ def test_w1084_p519_which_rules_apply_to_an_asset_are_the_rows_of_the_register_f
     for said in ("{open.rules?.said}", "{open.rules?.basis}", "${r.read_on}", "${r.read_by}", "${r.says}", "${r.not_read}",
                  "${r.checked_basis}", "apiJson(`${BASE}/${id}/use`"):
         assert said in panel, said
-    assert not re.search(r"permitted|allowed|lawful", panel, re.I), "the panel says a use is permitted"
+    #  2026-12-27, ON PURPOSE (G188's landing): a button's cursor style is named cursor-not-allowed; it is no word a person reads
+    assert not re.search(r"permitted|allowed|lawful", panel.replace("disabled:cursor-not-allowed", ""), re.I), "the panel says a use is permitted"
 
     #  5. the journey is a row of the coverage register, driven by this test
     import importlib.util

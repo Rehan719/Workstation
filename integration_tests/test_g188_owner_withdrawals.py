@@ -289,7 +289,8 @@ def test_g188_r1_a_changed_manifest_or_a_link_to_the_store_undoes_nothing(root, 
     for way in _ways(n):
         m = S.manifest(old)
         m["files"] = [{**r, "path": way} if OS.is_one(r["path"]) and r["sha256"] == sha else r for r in m["files"]]
-        with pytest.raises(S.Refused, match="undo a later withdrawal"):
+        #  on Windows one of these is no name at all, and is refused as that (the full run of 2026-12-27)
+        with pytest.raises(S.Refused, match="undo a later withdrawal|not a store's name; nothing was changed"):
             S._restore_args(m, way)
         try:
             S._do_restore(old, way, sha, "made-up")
