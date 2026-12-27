@@ -37,7 +37,7 @@ from typing import Optional
 logger = logging.getLogger("api.marketplace")
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, PrivateAttr
 
 from agentic_core.auth.core import get_current_user, request_owner_id, user_can_access
 from agentic_core.auth import owner_ids as _oi2707      # W2707 - a listing's maker is its account id
@@ -82,6 +82,7 @@ class Listing(BaseModel):
     owner_account_id: Optional[str] = Field(default=None, exclude=True)
     owner_account_basis: Optional[str] = Field(default=None, exclude=True)
     owner_account_bound_at: Optional[str] = Field(default=None, exclude=True)
+    _kept: bool = PrivateAttr(default=False)     # FU-9911 - it was read from its file: one erased since is never written back
     # W392 — where this listing came from, so the UI never has to guess:
     #   "catalog" → derived from a REAL registered product; identity is a fact, price is unset.
     #   "user"    → created by someone through POST /listings, with a price they chose.
@@ -139,14 +140,20 @@ def _load(listing_id: str) -> Listing:
     doc = _read_doc(p)
     if doc is None:
         raise HTTPException(status_code=404, detail=f"Listing {listing_id} not found")
-    return Listing(**doc)
+    listing = Listing(**doc)
+    listing._kept = True
+    return listing
 
 def _save(listing: Listing) -> Listing:
     listing.updated_at = time.time()
     from agentic_core.config import store_lock
-    with store_lock(_LISTINGS_DIR):                   # FU-9911 - its owner as it stands now
-        atomic_write_json(_listing_path(listing.id), _oi2707.as_it_stands(
-            _listing_path(listing.id), {**listing.model_dump(), **_oi2707.keys_of(listing)}, "creator_id"))   # W2707
+    with store_lock(_LISTINGS_DIR):                   # FU-9911 - its owner as it stands now; one erased since stays erased
+        try:
+            atomic_write_json(_listing_path(listing.id), _oi2707.as_it_stands(_listing_path(listing.id), {
+                **listing.model_dump(), **_oi2707.keys_of(listing)}, "creator_id", kept=listing._kept))   # W2707
+        except _oi2707.Gone:
+            raise HTTPException(status_code=404, detail=f"Listing {listing.id} not found") from None
+        listing._kept = True
     return listing
 
 def _all_listings() -> list[Listing]:
@@ -861,6 +868,7 @@ async def update_listing(listing_id: str, patch: dict,
         allowed["price_wst"] = round(_p, 2)
     try:
         listing = type(listing)(**{**listing.model_dump(), **_oi2707.keys_of(listing), **allowed})   # W2707: kept
+        listing._kept = True
     except Exception as e:
         raise HTTPException(status_code=422, detail=f"Invalid patch: {str(e)[:300]}")
     if not _from_entity(listing):

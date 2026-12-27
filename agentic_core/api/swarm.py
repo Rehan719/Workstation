@@ -52,9 +52,9 @@ def _save_run(run: dict) -> None:
     """W1094 (FU-1273) - one delegation appended atomically, under the store's lock. A store that cannot be read
     whole is refused (StoreUnavailable), so what it held is never written over (W472)."""
     from agentic_core import made_files
-    made_files.refuse_ended()                         # FU-9911 - erased while this ran: nothing of theirs comes back
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
     with store_lock(_RUNS_STORE):
+        made_files.refuse_ended()                     # FU-9911 - under the lock their erasure takes: nothing comes back after it
         runs = read_json_strict(_RUNS_STORE, [], expect=list)
         runs.append(run)
         atomic_write_json(_RUNS_STORE, runs[-50:])
@@ -466,14 +466,19 @@ async def curate_proposed_item(run_id: str, req: CurateProposalRequest,
             f"Authored by the curator; cascade {run_id} did not propose it"),
         author=req.curator, category="Product", price_wst=max(0.0, float(req.price_wst)),
         creator_id=req.curator, vsb_id=req.vsb_id), user)   # W1093 (FU-1271): W311's check reads the curator
-    prop.setdefault("curated" if _is_proposed else "owner_authored", []).append({
-        "item": req.item, "listing_id": listing.get("id"),
-        "by": request_owner_id(user, req.curator),   # W1093 (FU-1271) - with sign-in on, the person signed in
-        "compliance_overall": screen["overall"],
-        "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
-    if _is_proposed:                       # a row whose cascade proposed nothing is never called curated
-        prop["status"] = "curated"
-    _awj(store, rows)
+    from agentic_core.config import store_lock as _lock186
+    with _lock186(store):                  # FU-9911 - as the store stands now: a row erased since the read stays erased
+        rows = _rjs(store, list, expect=list)
+        prop = next((p for p in rows if p.get("run_id") == run_id), None)
+        if prop is not None:
+            prop.setdefault("curated" if _is_proposed else "owner_authored", []).append({
+                "item": req.item, "listing_id": listing.get("id"),
+                "by": request_owner_id(user, req.curator),   # W1093 (FU-1271) - with sign-in on, the person signed in
+                "compliance_overall": screen["overall"],
+                "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+            if _is_proposed:               # a row whose cascade proposed nothing is never called curated
+                prop["status"] = "curated"
+            _awj(store, rows)
     try:
         from agentic_core.gaas.v5 import UEGLogger
         UEGLogger().log({"type": "catalogue.curated", "run_id": run_id, "item": req.item[:80],
@@ -1241,18 +1246,20 @@ async def cascade_orchestration(req: CascadeRequest,
         if _cat_floor:
             catalogue_items = []
         from agentic_core import made_files
-        made_files.refuse_ended()                         # FU-9911 - erased while this ran: nothing of theirs comes back
+        from agentic_core.config import store_lock as _lock186
         _cat_store = data_path("proposed_catalogue.json")
-        _cat = read_json_strict(_cat_store, list, expect=list)      # W472 (FU-053) — refused, never replaced
-        _cat.append({"run_id": run_id, "mission": req.mission[:160], "domain": req.domain, **_whose186,
-                     "status": ("not_proposed_floor_served" if _cat_floor else "proposed"),
-                     "items": catalogue_items,
-                     "items_basis": (("the deterministic floor served the catalogue tier, so its bullets are "
-                                      "generic steps and are NOT filed as offerings") if _cat_floor else
-                                     "item names parsed from the served model's catalogue"),
-                     "raw": products_services_catalogue[:2000],
-                     "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
-        atomic_write_json(_cat_store, _cat[-50:])
+        with _lock186(_cat_store):
+            made_files.refuse_ended()                 # FU-9911 - under the lock their erasure takes
+            _cat = read_json_strict(_cat_store, list, expect=list)      # W472 (FU-053) — refused, never replaced
+            _cat.append({"run_id": run_id, "mission": req.mission[:160], "domain": req.domain, **_whose186,
+                         "status": ("not_proposed_floor_served" if _cat_floor else "proposed"),
+                         "items": catalogue_items,
+                         "items_basis": (("the deterministic floor served the catalogue tier, so its bullets are "
+                                          "generic steps and are NOT filed as offerings") if _cat_floor else
+                                         "item names parsed from the served model's catalogue"),
+                         "raw": products_services_catalogue[:2000],
+                         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+            atomic_write_json(_cat_store, _cat[-50:])
         _persistence["proposed_catalogue"] = {"persisted": True}
     except Exception as _pe:
         # W472 (refutation) — what did not get filed is SAID; a swallowed NameError used to file nothing silently
@@ -1685,30 +1692,32 @@ async def cascade_orchestration(req: CascadeRequest,
     # a non-colliding store (swarm_cascades.json holds fabric cascade DEFINITIONS, not runs).
     try:
         from agentic_core import made_files
-        made_files.refuse_ended()                         # FU-9911 - erased while this ran: nothing of theirs comes back
+        from agentic_core.config import store_lock as _lock186
         _runs_store = data_path("org_cascade_runs.json")
-        _runs = read_json_strict(_runs_store, list, expect=list)    # W472 (FU-053) — refused, never replaced
-        _runs.append({**_reply_evidence(provenance['served_by']), 
-            "run_id": run_id, "mission": req.mission[:200], "domain": req.domain, **_whose186,
-            "delivery_sha256": delivery_sha256,          # W851 (FU-1049) - the version a person may accept
-            "csuite_engaged": selected, "appraisals": appraisals,
-            "csuite_requested": _roles_requested, "csuite_not_run": _roles_not_run,       # W660 (FU-715)
-            "quality": {**{k: quality.get(k) for k in ("qms_gate_passed", "qms_basis", "delivery_coverage",
-                                                       "qms_non_conformance_rate", "stub_found",
-                                                       "proxies_basis")},   # W633 (FU-566): the record says why
-                        # §11 (W287) — the persisted run record carries the compliance verdict
-                        "compliance_overall": (quality.get("compliance") or {}).get("overall")},
-            "governance": governance.get("status"), "ueg_hash": ueg_hash,
-            "served_by": provenance["served_by"], "any_external": provenance["any_external"],
-            "fabric_requisitions": [{"resource": f["resource"], "kind": f.get("kind"),
-                                     "outcome": f.get("outcome"), "error": f.get("error"),
-                                     "endpoint": f.get("endpoint"),
-                                     "match_hits": f["match_hits"]} for f in fabric_requisitions],
-            "plan_binding": plan_binding, "business_plan_scope": req.scope,
-            "duration_ms": duration_ms,
-            "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        })
-        atomic_write_json(_runs_store, _runs[-100:])
+        with _lock186(_runs_store):
+            made_files.refuse_ended()                 # FU-9911 - under the lock their erasure takes
+            _runs = read_json_strict(_runs_store, list, expect=list)    # W472 (FU-053) — refused, never replaced
+            _runs.append({**_reply_evidence(provenance['served_by']), 
+                "run_id": run_id, "mission": req.mission[:200], "domain": req.domain, **_whose186,
+                "delivery_sha256": delivery_sha256,          # W851 (FU-1049) - the version a person may accept
+                "csuite_engaged": selected, "appraisals": appraisals,
+                "csuite_requested": _roles_requested, "csuite_not_run": _roles_not_run,       # W660 (FU-715)
+                "quality": {**{k: quality.get(k) for k in ("qms_gate_passed", "qms_basis", "delivery_coverage",
+                                                           "qms_non_conformance_rate", "stub_found",
+                                                           "proxies_basis")},   # W633 (FU-566): the record says why
+                            # §11 (W287) — the persisted run record carries the compliance verdict
+                            "compliance_overall": (quality.get("compliance") or {}).get("overall")},
+                "governance": governance.get("status"), "ueg_hash": ueg_hash,
+                "served_by": provenance["served_by"], "any_external": provenance["any_external"],
+                "fabric_requisitions": [{"resource": f["resource"], "kind": f.get("kind"),
+                                         "outcome": f.get("outcome"), "error": f.get("error"),
+                                         "endpoint": f.get("endpoint"),
+                                         "match_hits": f["match_hits"]} for f in fabric_requisitions],
+                "plan_binding": plan_binding, "business_plan_scope": req.scope,
+                "duration_ms": duration_ms,
+                "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            })
+            atomic_write_json(_runs_store, _runs[-100:])
         _persistence["org_cascade_runs"] = {"persisted": True}
     except Exception as _pe:
         _persistence["org_cascade_runs"] = {"persisted": False,

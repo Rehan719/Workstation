@@ -125,10 +125,10 @@ def _save_twin(model: dict) -> None:
     #  os.replace (atomic_write_json). write_text emptied the file before writing it, so a kill or a crash mid-write
     #  left the twin truncated; a write that fails now leaves the old twin whole.
     from agentic_core import made_files
-    made_files.refuse_ended()                         # FU-9911 - erased while this ran: nothing of theirs comes back
     from agentic_core.auth import owner_ids
     from agentic_core.config import atomic_write_json, store_lock
     with store_lock(_TWIN_STORE):
+        made_files.refuse_ended()                     # FU-9911 - under the lock their erasure takes: nothing comes back after it
         atomic_write_json(_twin_path(model["model_id"]), owner_ids.as_it_stands(_twin_path(model["model_id"]), model))
 
 

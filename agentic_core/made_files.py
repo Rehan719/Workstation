@@ -52,6 +52,13 @@ def asker_ended() -> bool:
     return words_owner.of().basis == words_owner.ENDED
 
 
+def named_has_ended(name: object) -> bool:
+    """Whether NAME is the person whose request this runs in, and their account has ended since: a tally that counts work under
+    its owner's name counts it without one then (their erasure took the name out, and this would bring it back)."""
+    from agentic_core.api._ai_provenance import request_user
+    return bool(name) and str(name) == request_user() and asker_ended()
+
+
 def refuse_ended() -> None:
     """Called by each writer of what a long run made: a run begun before its asker's erasure writes nothing after it."""
     if asker_ended():

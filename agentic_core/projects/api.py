@@ -336,6 +336,7 @@ class Proposal(BaseModel):
     #  review 1 of G14 (W1798): who decided the proposal and when (the decision card says the vote is recorded as theirs)
     decided_by: Optional[str] = None
     decided_at: Optional[float] = None
+    _kept: bool = PrivateAttr(default=False)     # FU-9911 - it was read from its file, as a project's says
     #  G186 step 4 (FU-9909) - whose it is: its project's owner, so that it can be erased and carried with their records and
     #  is theirs still once the project is deleted. The binding is kept on the file, never answered (as a project's is)
     owner_id: Optional[str] = None
@@ -357,16 +358,26 @@ DIRECT_ADVANCE_RETIRED = True
 def _save_proposal(p: Proposal) -> None:
     #  W1517 (FU-1919) - written whole by replace, as a project's record is
     from agentic_core.config import store_lock
-    with store_lock(_PROPOSALS_DIR):                  # FU-9911 - its owner as it stands now
-        atomic_write_json(_PROPOSALS_DIR / f"{p.id}.json", _oi2707.as_it_stands(
-            _PROPOSALS_DIR / f"{p.id}.json", {**json.loads(p.model_dump_json()), **_oi2707.keys_of(p)}))
+    with store_lock(_PROPOSALS_DIR):                  # FU-9911 - its owner as it stands now; one erased since stays erased
+        try:
+            atomic_write_json(_PROPOSALS_DIR / f"{p.id}.json", _oi2707.as_it_stands(
+                _PROPOSALS_DIR / f"{p.id}.json", {**json.loads(p.model_dump_json()), **_oi2707.keys_of(p)}, kept=p._kept))
+        except _oi2707.Gone:
+            raise HTTPException(status_code=404, detail="Proposal not found") from None
+        p._kept = True
+
+
+def _read_proposal(f: Path) -> Proposal:
+    p = Proposal(**json.loads(f.read_text()))
+    p._kept = True
+    return p
 
 
 def _load_proposal(proposal_id: str) -> Proposal:
     f = _PROPOSALS_DIR / f"{proposal_id}.json"
     if not f.exists():
         raise HTTPException(status_code=404, detail="Proposal not found")
-    return Proposal(**json.loads(f.read_text()))
+    return _read_proposal(f)
 
 
 def _proposals_read() -> tuple[list[Proposal], int]:
@@ -374,7 +385,7 @@ def _proposals_read() -> tuple[list[Proposal], int]:
     out, unread = [], 0
     for f in sorted(_PROPOSALS_DIR.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True):
         try:
-            out.append(Proposal(**json.loads(f.read_text())))
+            out.append(_read_proposal(f))
         except Exception:
             unread += 1
     return out, unread
@@ -614,7 +625,10 @@ async def delete_project(project_id: str, confirm_title: str | None = None,
     for _p in _all_proposals():
         if _p.project_id == project_id and _p.status == "pending" and _p.project_deleted_at is None:
             _p.project_deleted_at = time.time()
-            _save_proposal(_p)
+            try:
+                _save_proposal(_p)
+            except HTTPException:                        # erased meanwhile: nothing is left to tell
+                pass
 
 
 # ── AI Run endpoint (SSE streaming) ──────────────────────────────────────────

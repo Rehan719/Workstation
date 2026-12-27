@@ -1806,12 +1806,11 @@ def _start_run_row(row: Dict[str, Any]) -> Dict[str, Any]:
 def _finish_run_row(row: Dict[str, Any]) -> None:
     """W1762 - complete this run's own started row in place (its started_at kept); append when the history no longer
     holds it (the cap dropped it, or it was never written). Raises as the write it replaces did."""
-    from agentic_core import made_files
-    made_files.refuse_ended()                         # FU-9911 - erased while this ran: nothing of theirs comes back
-    from agentic_core import config as _cfg
+    from agentic_core import config as _cfg, made_files
     from agentic_core.config import atomic_write_json, store_lock
     _st = data_path("composition_runs.json")
     with store_lock(_st):
+        made_files.refuse_ended()                     # FU-9911 - under the lock their erasure takes: nothing comes back after it
         runs = _cfg.read_json_strict(_st, list, expect=list)
         at = next((i for i, r in enumerate(runs) if isinstance(r, dict) and r.get("run_id") == row.get("run_id")
                    and r.get("state") == RUN_STARTED), None)

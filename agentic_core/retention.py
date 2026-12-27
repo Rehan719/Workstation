@@ -684,13 +684,17 @@ def _erase_owned_files(where):
     business it founded (established_vsb) is that business's founding record and is kept with it (decision 19)."""
     def run(name, acct):
         from agentic_core.auth import owner_ids as oi
+        from agentic_core.config import store_lock
         n = 0
         root = oi._store_path(next(s[2] for s in oi.STORES if s[0] == where))
-        for p in sorted(root.glob("*.json")) if root is not None and root.is_dir() else ():
-            doc = _strict(p, {}, dict)
-            if _theirs(name, acct, "owner_id", p)(doc) and not doc.get("established_vsb"):
-                p.unlink()
-                n += 1
+        if root is None or not root.is_dir():
+            return 0
+        with store_lock(root):                                 # FU-9911 - the lock its writer takes: one writing waits
+            for p in sorted(root.glob("*.json")):
+                doc = _strict(p, {}, dict)
+                if _theirs(name, acct, "owner_id", p)(doc) and not doc.get("established_vsb"):
+                    p.unlink()
+                    n += 1
         return n
     return run
 
@@ -1213,12 +1217,14 @@ def _erase_twins(name, acct):
     in entity_scope) is that entity's record and is kept with it (decision 19); a twin with no owner is nobody's to
     erase and is kept. Every file is read whole first: one that cannot be read stops the erasure here, said."""
     from agentic_core.api import digital_twin as dt
+    from agentic_core.config import store_lock
     n = 0
-    for p in sorted(pathlib.Path(dt._TWIN_STORE).glob("*.json")):
-        doc = _strict(p, {}, dict)
-        if _theirs(name, acct, "owner_id", p)(doc) and not doc.get("entity_scope"):      # W2707 - by the account id
-            p.unlink()
-            n += 1
+    with store_lock(dt._TWIN_STORE):                           # FU-9911 - the lock its writer takes
+        for p in sorted(pathlib.Path(dt._TWIN_STORE).glob("*.json")):
+            doc = _strict(p, {}, dict)
+            if _theirs(name, acct, "owner_id", p)(doc) and not doc.get("entity_scope"):      # W2707 - by the account id
+                p.unlink()
+                n += 1
     return n
 
 
@@ -1616,9 +1622,10 @@ KEPT = {
                        "entity it was composed for, kept with who composed it: a past record is never repriced or "
                        "removed, so its lines keep the display label each seat's holder had when it was composed (a "
                        "line names no account id)"),
-    "older rows that name nobody": ("a run's label, a transformation run, a security report, a method record and an example listing "
-                                    "written before G186 do not say whose they are, so no erasure can tell: each store's entry in the "
-                                    "register says so (FU-9911)"),
+    "older rows that name nobody": ("a run's label (in the operations record, and in Horizon's record of the runs and the addresses it "
+                                    "watched), a transformation run, a security report, a method record and an example listing written "
+                                    "before G186 do not say whose they are, so no erasure can tell: they stay, and may hold words this "
+                                    "person typed. Each store's entry in the register says so (FU-9911)"),
     "approved lesson versions": ("a version of a lesson or an explanation a scholar on the roster approved is kept "
                                  "with its author shown as a former author: the record of what learners were "
                                  "shown (A.12.3; W1905)"),

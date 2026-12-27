@@ -818,11 +818,19 @@ def keys_of(obj: Any) -> dict:
     return {k: getattr(obj, k, None) for k in KEYS} if is_bound(obj) else {}
 
 
-def as_it_stands(path: Any, record: dict, field: str = "owner_id") -> dict:
+class Gone(RuntimeError):
+    """The record was erased or deleted after it was read, so what was read of it is not written back."""
+
+
+def as_it_stands(path: Any, record: dict, field: str = "owner_id", kept: bool = False) -> dict:
     """RECORD with the owner its file gives now (FU-9911): a run that read it before a give-back does not write the old account
-    back. Called with the lock given_back_stores takes on the store's folder; a file that cannot be read is not written over."""
+    back. Called with the lock given_back_stores takes on the store's folder; a file that cannot be read is not written over.
+    KEPT: the record was read from its file. One that has none since, or whose maker an erasure has taken out since, is refused
+    (Gone), whoever is writing it: a buyer or an administrator does not bring an erased person's record back."""
     p = pathlib.Path(path)
     now = json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+    if kept and (now is None or isinstance(now, dict) and now.get(field) == "an erased account" != record.get(field)):
+        raise Gone("the record was erased or deleted after it was read, so nothing was written back")
     if isinstance(now, dict) and ENTITY_ACCOUNT in now:
         record.update({k: now.get(k) for k in (field, *KEYS)})
     return record

@@ -169,6 +169,9 @@ def spend(seconds: float = 0.0, tokens: Optional[int] = None, *,
                 #  spends once with every count inside it, and says how many it carries
                 rec["token_calls"] = int(rec.get("token_calls") or 0) + (max(1, int(answers)) if answers else 1)
             rec["calls"] = int(rec.get("calls") or 0) + 1
+            from agentic_core.made_files import named_has_ended
+            if named_has_ended(owner_id):               # FU-9911 - erased while the run went on: its name does not come back
+                owner_id = None
             _book(rec, owner_id, vsb_id, seconds)       # S18.6 (W743) - the entity that ran it, and no other
             atomic_write_json(_store(), rec)
     except Exception:                                  # noqa: BLE001 — accounting never breaks a run

@@ -447,8 +447,10 @@ def erase_listings(name: str, acct: Any) -> int:
     """marketplace/: a listing the person made for no business goes when nothing was sold; one that was sold, or a business's own,
     stays for the receipts and the books that name it, its maker taken out and no longer for sale where no business sells it."""
     from agentic_core.api import marketplace as mk
+    from agentic_core.config import store_lock
     who = Who(name, acct)
-    return sum(_listing(p, who) for p in sorted(pathlib.Path(mk._LISTINGS_DIR).glob("*.json")))
+    with store_lock(mk._LISTINGS_DIR):                  # the lock a listing's one writer takes
+        return sum(_listing(p, who) for p in sorted(pathlib.Path(mk._LISTINGS_DIR).glob("*.json")))
 
 
 def _listing(p: pathlib.Path, who: Who) -> int:

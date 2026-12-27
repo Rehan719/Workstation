@@ -58596,6 +58596,43 @@
       "note": "",
       "slot_source": "P4.2 is the retention register, what is kept of each store and what brings a copy of it back",
       "tier": 2
+    },
+    {
+      "id": "FU-3800",
+      "title": "The Board's directives and the forge's runs are read, added to and written with no lock, so an erasure in between is undone",
+      "why": "The Board's three writers (agentic_core/api/board.py) and the forge's one (agentic_core/api/forge.py) read the whole store, add a row and write it back without the store's lock. An erasure takes the lock, but they do not: one that falls between another person's read and write, some milliseconds apart and in another process or thread, has its rows put back, and two writers at once lose one of the two rows. ACCEPT: each reads, adds and writes under store_lock of its own store, and a guard that erases between the read and the write is red without it.",
+      "source": "G186 step 5 (FU-9911), its first review",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/api/board.py",
+        "agentic_core/api/forge.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2 is the retention register and the erasure of a person",
+      "tier": 2
+    },
+    {
+      "id": "FU-3801",
+      "title": "A delegation whose asker was erased while it ran answers with a server error",
+      "why": "POST /api/v1/swarm/delegate keeps nothing once its asker's account has ended, as it must (made_files.Ended), but the refusal is not answered: the route gives 500. The cascade beside it says in its answer that nothing was kept. ACCEPT: the delegation answers in words that the account has ended and nothing was kept, with no server error.",
+      "source": "G186 step 5 (FU-9911), its first review",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/api/swarm.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2 is the retention register and the erasure of a person",
+      "tier": 2
     }
   ],
   "routes": [
