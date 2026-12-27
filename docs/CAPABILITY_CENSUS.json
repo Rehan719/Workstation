@@ -57875,7 +57875,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 176 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 177 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -58036,6 +58036,7 @@
     "agentic_core/customers/api.py",
     "agentic_core/economy/qep_movements.py",
     "agentic_core/economy/qep_trust.py",
+    "agentic_core/help_first.py",
     "agentic_core/ingestion/api.py",
     "agentic_core/integrations/lti_launch.py",
     "agentic_core/interop/agui/adapter.py",
@@ -73938,6 +73939,7 @@
      "module:agentic_core/cognitive/cascade_v16.py",
      "module:agentic_core/cognitive/registry.py",
      "module:agentic_core/consultation/interface.py",
+     "module:agentic_core/help_first.py",
      "module:agentic_core/mjm/mjm.py"
     ],
     "guards": "none"
@@ -82048,6 +82050,7 @@
      "agentic_core/cognitive/cascade_v16.py",
      "agentic_core/cognitive/registry.py",
      "agentic_core/consultation/interface.py",
+     "agentic_core/help_first.py",
      "agentic_core/mjm/mjm.py"
     ],
     "stores": []

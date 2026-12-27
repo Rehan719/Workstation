@@ -13,11 +13,11 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 32,
-  "pages": 315,
-  "rendered_test_files": 441,
-  "testids_declared": 3017,
-  "testids_exercised": 2179,
-  "testids_not_exercised": 838,
+  "pages": 316,
+  "rendered_test_files": 442,
+  "testids_declared": 3029,
+  "testids_exercised": 2185,
+  "testids_not_exercised": 844,
   "testid_templates": 204,
   "testid_templates_exercised": 142
  },
@@ -6583,6 +6583,16 @@
    "rendered_tests": 3,
    "testids": 13,
    "testids_exercised": 12
+  },
+  "apps/workstation-superapp/src/components/HelpFirst.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 12,
+   "testids_exercised": 6
   },
   "apps/workstation-superapp/src/components/HifzPractice.tsx": {
    "tests": 14,
@@ -34647,6 +34657,102 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "help-first": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
+  },
+  "help-first-awaiting": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "help-first-beside": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
+  },
+  "help-first-beside-close": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "help-first-close": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
+  },
+  "help-first-ni": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "help-first-place": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
+  },
+  "help-first-route": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "help-first-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
+  },
+  "help-first-statement": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "help-first-step": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "help-first-words": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
   },
   "hifz-delete": {
    "pages": [

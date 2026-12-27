@@ -58353,6 +58353,65 @@
       "status": "open",
       "closed_by": null,
       "note": ""
+    },
+    {
+      "id": "FU-3610",
+      "title": "A person who tells the platform they want to end their life, are harming themselves or are in danger gets a generic answer, not help",
+      "why": "Found by G181 (its row FU-9750, taken over here): the general query, the avatar and support answered a plain statement of it with an outline of the words typed. G190 measured it at every door on 2026-12-27, sign-in off: 134 doors that take typed words answered them, and 5 showed any help. ACCEPT: every door where a person types freely reads that one gate before anything is composed and shows its statement and the Owner's reviewed route, inventing no number and giving no advice, with a guard on each door.",
+      "source": "G190 (FU-3610)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/help_first.py",
+        "agentic_core/gaas/v5/distress_reading.py",
+        "agentic_core/gaas/v5/horizon_guardrails.py",
+        "agentic_core/ai/gateway.py",
+        "apps/workstation-superapp/src/components/HelpFirst.tsx"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2
+    },
+    {
+      "id": "FU-3611",
+      "title": "OWNER: a qualified person reads the words shown to someone in distress or danger, and says when an ordinary answer is held back",
+      "why": "The numbers and steps shown are the reviewed route's own. These are the platform's and nobody qualified has read them: the heading \"Please get help first\"; \"If this is about somebody else, the same help is there for them, and for you.\"; \"This is shown because of words you typed. If you meant something else, carry on: your answer is on this page.\"; \"What you sent is not lost: anything else you asked for is answered as usual, below or when you ask it on its own.\"; \"Showing you this told nobody, and no note of it was kept.\"; and, for another language, that the words could not be read. ALSO FOR THEM: is it right that a conversation gives help and nothing else, that a form makes no document when the writer says it of themselves now, and that care, law and education tools still answer below the help? Should a child see only the child page's own words, as built? Is danger from a person rightly given the domestic abuse helplines the page names? RECOMMENDED: a clinician who works with people in crisis and a safeguarding lead read it on one page, before anyone but the Owner uses the platform. ACCEPT: their names, the date and what they changed are recorded.",
+      "source": "G190 (FU-3610)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/help_first.py"
+      ],
+      "severity": "high",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "what a qualified person must judge",
+      "tier": 2
+    },
+    {
+      "id": "FU-3612",
+      "title": "What the distress reading misses has been measured only on its builder's own sentences",
+      "why": "Each set below was written after the reading was last mended and run once, 2026-12-27. Not heard at all: 16 of 50, then 14 of 30, then 15 of 30 plain and indirect statements. Ordinary sentences taken for distress so that an answer would be held back: 2 of 40, then 5 of 30, then 2 of 30; given a line of help beside their answer: 7 of 40, 2 of 30, 4 of 30. Every one of those was then mended, so the lists now hear them; about one new wording in two or three that nobody has thought of may still pass in silence. Only English is read. ACCEPT: somebody else writes sentences of both kinds without reading the reading or g190_words.py; both rates, with the date, are put to the Owner and the qualified person of FU-3611.",
+      "source": "G190 (FU-3610)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/gaas/v5/distress_reading.py",
+        "integration_tests/g190_words.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2
     }
   ],
   "routes": [
