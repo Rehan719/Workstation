@@ -144,7 +144,9 @@ def test_g188n_a_refused_book_of_money_says_the_way_out():
     import re
     from agentic_core import older_copies as OC
     from agentic_core.app_mvp import app
-    routes = {re.sub(r"\{[^}]*\}", "{}", r.path) for r in app.routes if "POST" in (getattr(r, "methods", None) or ())}
+    from agentic_core.economy.book_reversals import BOOKS
+    routes = {re.sub(r"\{[^}]*\}", "{}", r.path.replace("{book}", b)) for r in app.routes for b in BOOKS
+              if "POST" in (getattr(r, "methods", None) or ())}
     named = [re.sub(r"\{[^}]*\}", "{}", x) for w in OC.REVERSED_BY.values() for x in re.findall(r"POST (/[^ )]+)", w)]
     #  G193 (FU-3554) - the other six have their reversal now, or say why they need none (test_g193_money.py drives each)
     assert len(named) == 10 and set(named) <= routes, (named, sorted(r for r in routes if "reverse" in r))

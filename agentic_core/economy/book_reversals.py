@@ -27,7 +27,7 @@ BOOKS = ("payout", "accrual", "event", "return", "sale")
 PLATFORM = "workstation-idbo"
 SHOWN = 50
 OLD = {
-    "accrual": "{n} accrual(s) of the Owner's share were made before a share kept the id of its posting. Which posting each belongs to is "
+    "accrual": "{n} accrual(s) of the Owner's share ({names}) were made before a share kept the id of its posting. Which posting each belongs to is "
                "not guessed: they stay as they are, and none can be reversed here.",
     "return": "Returns on {n} holding(s) ({names}) were recorded before a return had an id: {amount} WST, kept as totals only. They stay as "
               "they are, and none can be reversed here.",

@@ -75,7 +75,7 @@ def biz(client, monkeypatch):  # noqa: F811
 def test_g193_a_payout_is_reversed_once_after_an_administrators_decision(biz):
     b = biz
     b.OP.accrue(b.v, 40.0, b.N["own"])
-    b.OP.payout(b.v, 15.0, requested_by=b.N["own"])
+    b.OP.payout(b.v, 15.0, requested_by=b.N["own"], cca_id="cca-made-up")
     paid = next(e for e in b.OP._read()[b.v]["entries"] if e["type"] == "payout_virtual")
     assert b.row("payout", paid["id"])["reversible"] is True
     #  a second person, a reviewer, and an id or a book that is none
@@ -85,7 +85,7 @@ def test_g193_a_payout_is_reversed_once_after_an_administrators_decision(biz):
     b.ask("payout", "no-such", 404)
     b.ask("rent", paid["id"], 404)
     #  a refusal stands for good, and nothing moves
-    b.OP.payout(b.v, 5.0, requested_by=b.N["own"])
+    b.OP.payout(b.v, 5.0, requested_by=b.N["own"], cca_id="cca-made-up")
     other = next(e for e in b.OP._read()[b.v]["entries"] if e["type"] == "payout_virtual" and e["amount_wst"] == 5.0)
     b.approve(b.held("payout", other["id"]), "rejected")
     assert b.ask("payout", other["id"])["state"] == "rejected" and b.OP._read()[b.v]["paid_out"] == 20.0
@@ -133,7 +133,7 @@ def test_g193_the_owners_share_and_its_posting_are_reversed_together_and_a_stop_
     assert b.OP._read()[b.v]["accrued"] == 0.0
     #  a share that was paid out is not taken back below nothing
     acc, _post = _cycle(b)
-    b.OP.payout(b.v, acc["amount_wst"], requested_by=b.N["own"])
+    b.OP.payout(b.v, acc["amount_wst"], requested_by=b.N["own"], cca_id="cca-made-up")
     assert "Reverse the payout first" in b.ask("accrual", acc["id"], 409)["detail"]
 
 
@@ -282,7 +282,7 @@ def test_g193_no_restore_undoes_a_reversal(biz, monkeypatch):
     h, ev = _holding(b), b.RV.record_event(b.v, "revenue", 5.0, "made up")
     ret = b.VN.record_return(b.v, h, 3.0)["return_id"]
     b.OP.accrue(b.v, 9.0, b.N["own"])
-    b.OP.payout(b.v, 2.0, requested_by=b.N["own"])
+    b.OP.payout(b.v, 2.0, requested_by=b.N["own"], cca_id="cca-made-up")
     paid = b.OP._read()[b.v]["entries"][-1]["id"]
     stores = {"payout": (b.OP._STORE, paid), "event": (b.RV._STORE, ev["id"]), "return": (b.VN._PORTFOLIO_STORE, ret)}
     read = lambda p: json.loads(pathlib.Path(p).read_text(encoding="utf-8"))  # noqa: E731
@@ -319,7 +319,8 @@ def test_g193_an_act_is_not_written_when_its_permission_ended_after_its_check(ri
     from agentic_core.migration import authority as AU, blueprint as BP, finance as F, products as PR
     r, M = right, right.M
     by, wrote, real = r.m.rep, [], M.acting
-    bp = _blueprint(r.mid, "existing")
+    AU.register(r.mid, "person", by=by)
+    bp = _blueprint(r.mid)
     acts = [(AU, lambda i: AU.register(i, "supplier", by=by)), (AU, lambda i: AU.plan_function(i, "payroll", ["person"], by=by)),
             (r.X, lambda i: r.X.plan(i, [{"step_id": "s1", "autonomy": "A0"}], by=by)), (BP, lambda i: BP.propose(i, bp, by=by)),
             (F, lambda i: F._keep(i, {"import_id": "fin-1"}, by)), (PR, lambda i: PR._keep(i, "runs", {"run_id": "r-1"}, by))]
@@ -431,7 +432,7 @@ def test_g193_a_challenge_a_childrens_circle_feedback_and_a_palaces_place_stay_d
     monkeypatch.setattr(C, "_opted_in", lambda *a: None)
     bob = {"username": "bob", "user_id": "u-bob"}
     for u in (ann, bob):
-        K.set_challenge(u, K.CHALLENGE_FACTS[0], K.AGAINST[0])
+        K.set_challenge(u, next(iter(K.CHALLENGE_FACTS)), next(iter(K.AGAINST)))
     _back([tmp_path / "circle.json"], lambda: K.stop_challenge(ann), lambda u: K.challenge_of(C._read(), u) is not None, ann, bob)
     #  one place of a palace
     monkeypatch.setattr(L, "_path", lambda: tmp_path / "palaces.json")
