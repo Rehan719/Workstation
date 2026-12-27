@@ -628,6 +628,10 @@ under a lockstep test, so the API dropped with it in the same commit.
 ---
 
 ## 8. Changelog (dated, append-only)
+- **2026-12-27 (landing; the guards)** — test_w2000_ failed once and passed when run again. Another test copied the shared
+  interface package into packages/ for some seconds, and the capability census lists every file there. The copy was seen
+  coming and going, and one like it was seen to change what the census reads; that it stood there in the moment of the
+  failure is inferred. The copy is now made where no census reads, and twenty censuses beside other work were all alike.
 - **2026-12-27 (G188n, W3534; P4.2)** — A snapshot left out much of what the platform writes, and said nothing. Every
   store is now copied, or left out with its reason in the snapshot's own manifest. The wallets were left out as if they
   were a credential; they are copied, and go back only where none was charged or credited since. No restore gives spent
