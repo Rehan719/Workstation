@@ -117,7 +117,10 @@ def test_g166r2_whatever_is_sent_is_answered_in_the_listeners_own_words_and_kept
     for raw in (b"\x16\x03\x01\x02\x00 not http\r\n\r\n", b"GET /mcp HTTP/9.9\r\n\r\n",                                    # W1
                 b"POST /mcp HTTP/1.1\r\nContent-Length: x\r\n\r\n"):
         status, head, _said = sent(raw)
-        assert status == 400 and head.get("cache-control") == "no-store", (raw, status, head)
+        #  uvicorn has two readers of HTTP and takes the one that is installed. httptools ends a version it does not know; h11,
+        #  the only one a release has, hands it on, and the app refuses this GET as it does any other
+        refused = (400, 405) if b"HTTP/9.9" in raw else (400,)
+        assert status in refused and head.get("cache-control") == "no-store", (raw, status, head)
     up = ("Upgrade: websocket", "Connection: Upgrade", "Sec-WebSocket-Version: 13",
           "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==")
     status, head, _said = sent(head_of(f, G95, a, 0, "GET", more=up))

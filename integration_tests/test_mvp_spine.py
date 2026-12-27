@@ -1572,7 +1572,7 @@ def test_pervsb_management_surfaces_tenant_isolated(client, monkeypatch):
     assert att.get("owner") == "alice-295"                    # the ENTITY's owner, not "made-up-owner"
 
 
-def test_capital_compounds_and_proposals_commercialise(client):
+def test_capital_compounds_and_proposals_commercialise(client, monkeypatch, tmp_path):
     # §12 (W294) — two loops closed: the waterfall's capital_fund stage COMPOUNDS into the shared
     # Sovereign Capital Fund (previously only a ledger row — three disconnected WST pools), and a
     # cascade-PROPOSED offering CURATES into the live marketplace by a deliberate act (§11-screened
@@ -1580,6 +1580,10 @@ def test_capital_compounds_and_proposals_commercialise(client):
     import uuid as _uuid
     from agentic_core.economy.living_vsbs import register, operate_one
     from agentic_core.economy.revenue import record_event
+    #  G189 (2026-12-26): a roster of its own, as test_economy_fed_by_real_work has. More than 40 entities other tests made
+    #  waited in the shared one, so 40 beats ended at another's visit and its 0.0 was read here as this one's
+    from agentic_core.economy import living_vsbs as _lv
+    monkeypatch.setattr(_lv, "_STORE", tmp_path / "living_vsbs.json")
     vid = f"vsb-w294-{_uuid.uuid4().hex[:6]}"
     register(vid, name="W294 Halal Ventures", domain="care")
     record_event(vid, "revenue", 1000.0, "marketplace_sale", ref="seed")
@@ -1589,7 +1593,7 @@ def test_capital_compounds_and_proposals_commercialise(client):
         op = operate_one() or {}
         if op.get("vsb_id") == vid:
             break
-    assert op.get("revenue_recognised_wst") == 1000.0
+    assert op.get("vsb_id") == vid and op.get("revenue_recognised_wst") == 1000.0, op
     after = client.get("/api/v1/fund/status").json()
     ta = after.get("total_capital") or (after.get("fund") or {}).get("total_capital") or 0
     assert ta > tb                                            # the endowment genuinely compounded

@@ -788,6 +788,131 @@ def test_g183_a_calibration_is_launched_on_its_planted_copy_and_carries_its_verd
         aa.prepare(tmp_path / "N", "floor", g120._sandbox(tmp_path / "N"), tmp_path / "m", DOORS, ACCOUNTS, "calibration", None, key)
 
 
+def test_g183_a_reproduction_carries_the_verdict_its_workflow_asks_for_and_a_counted_run_does_not(tmp_path):
+    """The reproducer's workflow refuses a sandbox without launch-check's verdict, and prepare gave it to a calibration only, so
+    no reproduction could begin once its launch was made."""
+    key = tmp_path / "k.key"
+    key.write_bytes(g120.KEY)
+    root = tmp_path / "R"
+    verdict = {**g120._sandbox(root), "reasons": []}
+    for run, given in (("reproduction", True), ("counted", False)):
+        aa.prepare(root, "floor", verdict, tmp_path / run, DOORS, ACCOUNTS, run, {"date": "2026-12-26"}, key)
+        args = json.loads((tmp_path / run / "args.json").read_text(encoding="utf-8"))
+        assert (args.get("launch") == verdict) is given and (tmp_path / run / "launch-check.json").exists() is given, run
+
+
+def test_g183_the_arguments_of_a_run_are_made_without_showing_the_kit(tmp_path, monkeypatch, capsys):
+    """The coordinator does not open a kit, and nothing made a calibration's arguments but a person who had. On a made-up kit:
+    the file holds what the workflow asks for; a planted false finding reads like an assessor's own (every field, no id, not why it
+    is false); nothing of it is printed."""
+    from scripts import audit_calibration as ac
+    false = [{"id": f"F{i}", "section": f"s{i}", "vision_claim": f"claimed {i}", "observed": f"seen {i}", "evidence": "GET /x",
+              "why_false": f"made up {i}"} for i in range(6)]
+    kit = tmp_path / "kit.json"
+    kit.write_text(json.dumps({"slice": "support", "false_findings": false}), encoding="utf-8")
+    monkeypatch.setattr(ac, "kit_path", lambda name, *a: kit)
+    slices, packet = tmp_path / "slices.json", tmp_path / "packet.json"
+    slices.write_text(json.dumps({"slices": [{"id": "support", "routes": ["GET /x"], "pages": []}, {"id": "law"}]}), encoding="utf-8")
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=60).stdout.strip()
+    packet.write_text(json.dumps({"kind": "reproduction-packet", "measured_commit": head, "findings": []}), encoding="utf-8")
+
+    def made(name, *argv):
+        code = aa.main(["args", "--date", "2026-12-26", "--into", str(tmp_path / name), *map(str, argv)])
+        out = capsys.readouterr()
+        assert not any(w in out.out + out.err for f in false for w in (f["vision_claim"], f["observed"], f["why_false"]))
+        return code, out.err, json.loads((tmp_path / name).read_text(encoding="utf-8")) if code == 0 else None
+    _c, _e, cal = made("cal.json", "--run", "calibration", "--slices", slices, "--kit", "support")
+    assert cal["head"] == head and [s["id"] for s in cal["slices"]["slices"]] == ["support"] and cal["calibration"]["pass"] == 0
+    script = (ROOT / "scripts/workflows/fidelity_audit_final.js").read_text(encoding="utf-8")
+    listing = script[script.index("function refutePrompt"):].split("\n")[1]
+    reads = set(re.findall(r"\$\{f\.(\w+)", listing))
+    assert {"verdict", "tier", "why_this_tier", "severity"} <= reads
+    for f, given in zip(false, cal["calibration"]["false_findings"], strict=True):
+        assert reads <= set(given) and not {"id", "why_false"} & set(given) and given["observed"] == f["observed"], given
+    assert "made up" not in json.dumps(cal)
+    _c, _e, run = made("run.json", "--run", "counted", "--slices", slices)
+    assert run["counted"] is True and run["instrument"] == ac.instrument() and len(run["slices"]["slices"]) == 2 and "calibrations" in run
+    _c, _e, held = made("held.json", "--run", "holdout", "--slices", slices)
+    assert held["slices"] == run["slices"] and not {"counted", "calibration"} & set(held)
+    assert made("rep.json", "--run", "reproduction", "--packet", packet)[2]["packet"]["measured_commit"] == head
+    for argv, words in ((("--run", "calibration", "--slices", slices), "names its kit"), (("--run", "counted"), "--slices names"),
+                        (("--run", "reproduction"), "--packet"), (("--run", "counted", "--slices", tmp_path / "no"), "is not there"),
+                        (("--run", "counted", "--slices", slices, "--commit", "no-such"), "--commit names")):
+        code, err, _none = made("new.json", *argv)
+        assert code == 2 and words in err and not (tmp_path / "new.json").exists(), (argv, err)
+    assert "a new file outside" in made("run.json", "--run", "counted", "--slices", slices)[1]
+
+
+def test_g183_the_census_is_json_whatever_a_library_prints_and_a_refused_partition_is_seen(tmp_path, monkeypatch, capsys):
+    from scripts import audit_census_partition as acp, audit_surface_census as asc
+    monkeypatch.setattr(asc, "api_routes", lambda: print("a library's own words") or (["GET /x"], []))
+    monkeypatch.setattr(asc, "route_modules", lambda app: {})
+    assert asc.main() == 0
+    out = capsys.readouterr()
+    assert json.loads(out.out)["routes"] == ["GET /x"] and "a library's own words" in out.err
+    assert acp.main([str(tmp_path / "none.json"), "--surfaces"]) == 2
+    out = capsys.readouterr()
+    assert out.out == "" and "REFUSING" in out.err
+
+
+def test_g183_close_says_closed_only_when_nothing_answers_and_then_names_what_is_left_to_do(tmp_path, monkeypatch, capsys):
+    from scripts import auditor_accounts as acc
+    open_ = [True]
+    monkeypatch.setattr(aa, "the_launch", lambda d: {"sandbox": str(tmp_path), "ports": [1]})
+    monkeypatch.setattr(aa.time, "sleep", lambda s: None)
+    monkeypatch.setattr(acc.sb, "marker", lambda root: {"serving": {"port": 2}})
+    monkeypatch.setattr(acc.sb, "answers", lambda port: open_[0] and port == 2)      # the server alone still answers
+    monkeypatch.setattr(acc, "close_accounts", lambda root, into: None)
+    monkeypatch.setattr(acc, "still_open", lambda root, ports: False)
+    assert aa.main(["close", str(tmp_path)]) == 2
+    said = capsys.readouterr()
+    assert "not closed" in said.out + said.err and "closed: the accounts'" not in said.out
+    open_[0] = False
+    assert aa.main(["close", str(tmp_path)]) == 0
+    said = capsys.readouterr().out
+    assert "closed: the accounts' door is shut" in said and "scan its transcripts, then end the sign-in" in said
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the stand-in for Claude Code is a script with a shebang")
+def test_g183_a_folder_nobody_is_signed_in_in_does_not_use_the_launch_up(tmp_path):
+    L = Launch(tmp_path)
+    shutil.rmtree(str(L.root) + ".header")
+    out = tmp_path / "signed-out"
+    out.write_text('#!/bin/sh\n[ "$1" = auth ] && { echo \'{"loggedIn": false}\'; exit 1; }\necho 1\n', encoding="utf-8")
+    out.chmod(0o755)
+    r = subprocess.run([sys.executable, "-I", str(L.dir / "guard.py"), "start", str(L.dir / "launch.json"), "--login", str(tmp_path / "login"),
+                        "--claude", str(out), "--", "-p", "x"], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 2 and "nobody is signed in" in r.stderr and "nothing was started" in r.stderr, r.stderr
+    assert not pathlib.Path(L.ctx["ledger"]).exists(), "the launch was used up"
+
+
+def test_g183_a_step_that_is_missing_is_said_in_words_before_anything_is_done(tmp_path, monkeypatch, capsys):
+    """The reproduction, the gates and the Owner's holdout score. The holdout itself is never reached here."""
+    from agentic_core import owner_records as orc
+    from scripts import audit_gates, audit_reproduce
+    none, whole, half = (str(tmp_path / n) for n in ("none.json", "whole.json", "half.json"))
+    pathlib.Path(whole).write_text("{}", encoding="utf-8")
+    pathlib.Path(half).write_text("{", encoding="utf-8")
+    monkeypatch.setattr(orc, "holdout", lambda *a, **k: pytest.fail("the holdout was reached"))
+    monkeypatch.setattr(orc, "_typed_at_a_terminal", lambda: False)
+    score = ["score", whole, "--into", str(tmp_path)]
+    for main, argv, words in (
+            (audit_reproduce.main, ["roles", none], "none.json is not there"),
+            (audit_reproduce.main, ["record", whole, half, "--environment", whole, "--auditors", whole], "not a whole JSON record"),
+            (audit_gates.main, [whole, none], "none.json is not there"),
+            (audit_gates.main, [whole, whole], "names no slice"),
+            (audit_gates.main, ["report", whole, whole, "--states", half, "--out", none], "not a whole JSON record"),
+            (orc.holdout_main, score, "--auditors names the scan"),
+            (orc.holdout_main, [*score, "--auditors", none], "the scan is not there"),
+            (orc.holdout_main, ["score", half, "--into", str(tmp_path), "--auditors", whole], "not a whole JSON record"),
+            (orc.holdout_main, [*score, "--auditors", whole], "holds no holdout.sealed"),
+            (orc.holdout_main, ["run", "--commit", "x"], "--into names")):
+        assert main(argv) == 2, (argv, words)
+        assert words in capsys.readouterr().out, (argv, words)
+    assert not pathlib.Path(none).exists()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the box is bubblewrap's, on Linux: a Windows machine has none to show anything to")
 def test_g183_start_shows_the_box_the_python_that_runs_the_guard_and_no_more(tmp_path, monkeypatch):
     """The box holds the system's programs. A Python installed elsewhere (a CI runner's) was not in it, so the guard could not
     start and nothing was launched. Its own installation is shown, read only; one that holds the key, the sandbox or the

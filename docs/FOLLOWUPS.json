@@ -58351,6 +58351,23 @@
       "tier": 2
     },
     {
+      "id": "FU-3518",
+      "title": "The audit kits' false findings leave out fields every assessor's finding carries, so the refuter could tell them apart",
+      "why": "The final audit's workflow puts a kit's false findings to the refuter among the assessor's own, unmarked. Most of them carry no verdict, tier or reason for either, and none a severity, so each read 'undefined' in the refuter's prompt. scripts/audit_auditors.py args now fills what a kit leaves out from the finding's own words (G183). Better written once by the kits' keeper, a round that may open them: each with its own verdict, tier, severity and why, and validate asking for them. Before the first counted calibration.",
+      "source": "G183 (the audit day's commands driven)",
+      "found": "2026-12-26",
+      "files": [
+        "scripts/audit_calibration.py",
+        "scripts/audit_auditors.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": ""
+    },
+    {
       "id": "FU-3590",
       "title": "The Owner and a solicitor settle three things about data complaints: how long one is kept, who answers, and what must be said by when",
       "why": "The page promises no day, because no page this repository has read gives one, and says that how long a complaint is kept has not been decided. Three questions are open. How long are a complaint and its answer kept? Who answers one when the Owner is the only administrator and the complaint is about the Owner? Must a receipt or an outcome be given within a time, and in what words? ACCEPT: the Owner's dated answers, the solicitor's view recorded, and the page and the retention register saying what was decided.",
