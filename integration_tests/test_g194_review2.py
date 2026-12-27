@@ -15,6 +15,7 @@ DC, KID = "/api/v1/support/data-complaints", "/api/v1/child-mode"
 AX = "/api/v1/support/accessibility-reports"
 WORDS = "g194r2 made-up words of a child about the grown-up"
 HARD = "g194r2 made-up words the letters are small"
+TOLD = "g194r2 made-up words of a child about the grown-up who reads these"     # the Owner, 27 December 2026: "No, lead only"
 
 
 @pytest.fixture
@@ -48,6 +49,8 @@ def _made(F):
     assert r.status_code == 200, r.text
     h = F["c"].post(f"{KID}/hard-to-use", headers=F["H"]["c1"], json={"words": HARD})
     assert h.status_code == 200, h.text
+    s = F["c"].post(f"{KID}/tell-someone", headers=F["H"]["c1"], json={"text": TOLD, "page": ""})
+    assert s.status_code == 200, s.text
     return r.json(), h.json()["number"]
 
 
@@ -75,12 +78,12 @@ def test_g194r2_every_route_of_a_childs_complaint_asked_by_everybody(family):
             ("GET", AX, None), ("POST", f"{AX}/{hard}/answered", {}), ("POST", f"{AX}/{hard}/answered", {"remove_words": hard}),
             ("POST", f"{DC}/read", {"reference": m["number"], "key": "made-up"}),
             ("POST", f"{KID}/my-information/answer", {"reference": m["number"], "key": "made-up"}),
-            ("GET", "/api/v1/waiting", None), ("GET", f"{KID}/guardian", None), ("GET", f"{KID}/home", None)]
+            ("GET", "/api/v1/waiting", None), ("GET", "/api/v1/auth/me", None), ("GET", f"{KID}/safeguarding", None), ("GET", f"{KID}/guardian", None), ("GET", f"{KID}/guardian/{F['N']['c1']}/view", None), ("GET", f"{KID}/home", None)]
 
     def none_of_it(who):
         for method, url, body in asks:
             r = c.request(method, url, headers=H[who], json=body)
-            assert WORDS not in r.text and HARD not in r.text, (who, method, url)
+            assert not [w for w in (WORDS, HARD, TOLD) if w in r.text], (who, method, url)
             admin = who in ("adm", "next", "lead")
             assert admin and url in (DC, f"{DC}?show=finished", AX) or m["number"] not in r.text and hard not in r.text, (who, url)
             assert method == "GET" or r.status_code in (401, 403, 404), (who, url, r.status_code, r.text[:200])
@@ -90,6 +93,7 @@ def test_g194r2_every_route_of_a_childs_complaint_asked_by_everybody(family):
         none_of_it(who)
     core._ATTEMPTS.clear()
     assert WORDS in c.get(DC, headers=H["lead"]).text and HARD in c.get(AX, headers=H["lead"]).text
+    assert TOLD in c.get(f"{KID}/safeguarding", headers=H["lead"]).text
     F["mp"].setenv("WORKSTATION_OWNER_ID", F["N"]["next"])
     none_of_it("lead")
     assert WORDS in c.get(DC, headers=H["next"]).text and m["number"] in c.get("/api/v1/waiting", headers=H["next"]).text
@@ -100,7 +104,7 @@ def test_g194r2_no_erasure_takes_a_childs_complaint_and_no_store_says_whose_it_i
     erasure of the child, of the guardian it is about and of the lead who looked leaves the words, and of the lead no name. T3
     no store but the complaints' own holds the words or the number, and that one names no child or guardian. T4 what the lead
     removed stays out after an older copy is put back, and the erased lead's name with it."""
-    from agentic_core.auth import erase_person as EP
+    from agentic_core.auth import child_accounts as ca, erase_person as EP
     from agentic_core.support import data_complaints as dc
     F, c, H, N, A = family, family["c"], family["H"], family["N"], family["A"]
     r = c.post(f"{KID}/my-information", headers=H["c1"], json={"words": WORDS, "contact": N["g1"]})
@@ -110,10 +114,15 @@ def test_g194r2_no_erasure_takes_a_childs_complaint_and_no_store_says_whose_it_i
     assert c.post(f"{at}/look", headers=H["lead"], json={"turn": 1, "note": "a made-up note"}).status_code == 200
     older = dc._path().read_bytes()
     from agentic_core.config import data_path
+    queue = ca.queue_path()
     for p in (*F["tmp"].rglob("*"), *data_path("users.json").parent.rglob("*")):
         if p.is_file() and p.name not in ("data_complaints.json", "accessibility_reports.json"):
             t = p.read_text(encoding="utf-8", errors="replace")
-            assert not [x for x in (WORDS, HARD, m["number"], hard, m["key"]) if x in t], p.name
+            assert not [x for x in (WORDS, HARD, m["key"]) if x in t], p.name
+            #  the number alone is in the lead's own queue too (review 1), and not whose it is
+            assert p == queue or not [x for x in (m["number"], hard) if x in t], p.name
+    lines = [x for x in queue.read_text(encoding="utf-8").splitlines() if m["number"] in x or hard in x]
+    assert len(lines) == 2 and not [x for k in ("c1", "g1") for x in (N[k], A[k]["user_id"]) if x in "".join(lines)]
     for name in ("data_complaints.json", "accessibility_reports.json"):
         t = next(F["tmp"].rglob(name)).read_text(encoding="utf-8")
         assert m["key"] not in t and not [x for k in ("c1", "g1") for x in (N[k], A[k]["user_id"]) if x in t], name

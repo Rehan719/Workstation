@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import pathlib
 import sys
 from datetime import datetime, timedelta, timezone
@@ -159,11 +160,71 @@ def test_fu3594_a_childs_refusal_is_in_a_childs_words_and_nobody_else_uses_the_d
 def test_fu3594_the_words_are_short_plain_and_promise_nothing():
     from agentic_core.auth import child_ways as cw
     import re
-    words = json.dumps([cw.said(True), cw.said(False), cw.kept(True, True), cw.kept(False, False), cw._REFUSED, cw._STANDS, cw.NOT_KEPT])
+    words = json.dumps([cw.said(True), cw.said(False), cw._DECIDED, cw.kept(True, True), cw.kept(False, False), cw._REFUSED, cw._STANDS, cw.NOT_KEPT])
     assert not re.search(r"\b(?:data|complaint|accessibility|administrator|browser storage|regulator|submit|privacy|safeguarding)\b", words, re.I)
     for text in (v for v in vars(cw).values() if isinstance(v, str) and v != cw.__doc__ and v[:1].isupper()):
         assert max(len(s.split()) for s in re.split(r"[.!?]", text)) <= 24, text
     assert "will read" not in words and "We cannot say when" in cw.READ_BY
+
+
+# ── review 1 of G194 ────────────────────────────────────────────────────────────────────────────────────────────────
+def test_g194r1_the_child_is_told_before_writing_that_only_the_lead_reads_it_and_whom_to_tell_of_the_lead(kid, monkeypatch):
+    """The Owner, 27 December 2026: "No, lead only" (FU-3740). Beside each box the lead reads, a lead known or not; the
+    grown-ups' pages say the same; and nothing takes a mark that would send one to anybody else."""
+    from agentic_core.auth import child_accounts as ca, child_ways as cw
+    c, H = kid["client"], kid["H"]
+    for owner in ("g155-lead", ""):
+        monkeypatch.setenv("WORKSTATION_OWNER_ID", owner)
+        home = c.get(f"{KID}/home", headers=H["one"]).json()
+        boxes = (home["ways"]["my_information"], home["ways"]["hard_to_use"], home["tell_someone"])
+        assert [b["about_reader"] for b in boxes] == [ca.ABOUT_THE_READER] * 3
+    monkeypatch.setenv("WORKSTATION_OWNER_ID", "g155-lead")
+    said = ca.ABOUT_THE_READER
+    assert [w in said for w in ("do not write it in this box", "grown-up you trust", "Childline on 0800 1111", "call 999", "anything else")] == [True] * 5
+    assert "Nobody else here" in cw.READ_BY and "Nobody else here" in ca.TELL_SOMEONE
+    #  what the platform has not read of Childline (FU-3520) is not said, to a child or a grown-up
+    assert not re.search(r"free|any time|24|hours", said + ca.FROM_A_CHILD)
+    assert max(len(s.split()) for s in re.split(r"[.?]", said)) <= 16
+    assert "only the safeguarding lead reads it, and nobody else here" in ca.FROM_A_CHILD and "0800 1111" in ca.FROM_A_CHILD
+    assert c.get(f"{DC}/about").json()["first"]["from_a_child"] == ca.FROM_A_CHILD
+    monkeypatch.setattr(ca, "children_of", lambda u: [])
+    assert ca.guardian_page({})["from_a_child"] == ca.FROM_A_CHILD
+    #  a mark that it is about the lead is refused and nothing is kept
+    assert _post(kid, "one", f"{KID}/my-information", {"words": SAID, "about_the_reader": True}).status_code == 422
+    assert c.get(DC, headers=H["lead"]).json()["kept"] == 0
+
+
+def test_g194r1_a_child_reads_a_childs_sentence_for_what_was_decided(kid):
+    from agentic_core.auth import child_ways as cw
+    from agentic_core.support import data_complaints as dc
+    assert set(cw._DECIDED) == set(dc.OUTCOMES)
+    got = _post(kid, "one", f"{KID}/my-information", {"words": SAID}).json()
+    assert _post(kid, "lead", f"{DC}/{got['number']}/answer", {"turn": 1, "outcome": "not_agreed", "answer": "made-up answer"}).status_code == 200
+    read = _post(kid, "one", f"{KID}/my-information/answer", {"reference": got["number"], "key": got["key"]}).json()
+    assert read["answers"] == [f"{cw._DECIDED['not_agreed']} made-up answer"]
+
+
+def test_g194r1_what_a_child_writes_is_put_before_the_lead_the_concerns_way_at_once(kid, monkeypatch):
+    from agentic_core.auth import child_accounts as ca
+    c, H = kid["client"], kid["H"]
+    notice = lambda who: (c.get("/api/v1/auth/me", headers=H[who]).json().get("safeguarding") or {}).get("said") or ""   # noqa: E731
+    assert notice("lead") == ""
+    a = _post(kid, "one", f"{KID}/my-information", {"words": SAID}).json()["number"]
+    assert notice("lead").startswith(ca.WAITS)
+    b = _post(kid, "one", f"{KID}/hard-to-use", {"words": SAID}).json()["number"]
+    rows, unread = ca.read_queue()
+    assert unread == 0 and [n in r["text"] for n, r in zip((a, b), rows)] == [True, True]
+    kept = ca.queue_path().read_text(encoding="utf-8")
+    assert not [x for x in (SAID, "g155-one", "g194-kid", CHILD["username"]) if x in kept], "its words or its writer are kept twice"
+    opened = _post(kid, "lead", f"{KID}/safeguarding/{rows[0]['id']}/open", {})
+    assert opened.status_code == 200 and a in opened.text
+
+    #  a line that cannot be written is never left as told
+    def full(line):
+        raise OSError("made-up full disk")
+    monkeypatch.setattr(ca, "_append", full)
+    r = _post(kid, "one", f"{KID}/my-information", {"words": SAID})
+    assert r.status_code == 503 and r.json()["detail"] == ca.MAY_NOT_BE_KEPT
 
 
 # ── FU-3592, FU-3593 ────────────────────────────────────────────────────────────────────────────────────────────────

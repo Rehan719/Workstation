@@ -82,4 +82,33 @@ describe('a child\'s own way to the open pages', () => {
     expect(screen.getByTestId('child-way-kept').textContent).toContain('made-up: signed in');
     expect(screen.queryByTestId('child-way-words')).toBeNull();
   });
+
+  // the Owner, 27 December 2026 ("No, lead only"): said beside each box with nothing pressed, before the words, and no tick
+  it('whom to tell of the reader stands before each box; the button for danger sends the same words to tell someone', async () => {
+    const { sent, st } = net();
+    const about = 'made-up: not about them here';
+    const add = { about_reader: about, unsafe: 'made-up: not safe?', unsafe_button: 'made-up tell' };
+    const all = [HOME.ways.my_information, HOME.ways.hard_to_use, HOME.tell_someone] as any[];
+    all.forEach(o => Object.assign(o, add));
+    const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    try {
+      const ways = await home();
+      expect(screen.getByTestId('tell-someone-about-reader').textContent).toBe(about);
+      expect(screen.queryByTestId('tell-someone-text')).toBeNull();
+      fireEvent.click(screen.getByTestId('tell-someone-open'));
+      expect(before(screen.getByTestId('tell-someone-about-reader'), screen.getByTestId('tell-someone-text'))).toBe(true);
+      for (const i of [1, 0]) {
+        fireEvent.click(i === 1 ? ways[1] : (await screen.findAllByTestId('child-mode-way'))[0]);
+        expect(screen.getByTestId('child-way-about-reader').textContent).toBe(about);
+        expect(before(screen.getByTestId('child-way-about-reader'), screen.getByTestId('child-way-words'))).toBe(true);
+        expect(screen.queryByRole('checkbox')).toBeNull();
+        if (i === 1) fireEvent.click(screen.getByTestId('child-mode-back'));
+      }
+      Object.assign(st, { body: { said: 'made-up: told' } });
+      fireEvent.change(screen.getByTestId('child-way-words'), { target: { value: 'made-up danger' } });
+      fireEvent.click(screen.getByTestId('child-way-unsafe'));
+      await waitFor(() => expect(screen.getByTestId('child-way-told').textContent).toBe('made-up: told'));
+      expect(sent).toEqual([{ url: '/api/v1/child-mode/tell-someone', body: { text: 'made-up danger', page: 'my_information' } }]);
+    } finally { for (const o of all) for (const k of Object.keys(add)) delete o[k]; }
+  });
 });

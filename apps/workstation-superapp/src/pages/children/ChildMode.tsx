@@ -19,7 +19,7 @@ import { ChildWay, WAY_IDS, type Ways } from './ChildWays';                // G1
 
 export interface Feature { id: string; name: string; does: string; label: string; on: boolean; coming: boolean; said: string; ready?: boolean; recorder?: RecorderWords }
 //  `lead_named`: somebody can read a message now. `saw_here`: the same of what a child saw on the platform (TellAModerator)
-export interface Tell { said: string; lead_named: boolean; lead_said: string; urgent: string[]; sent_said?: string; kept_only?: string; may_not_be_kept?: string; saw_here?: string }
+export interface Tell { said: string; lead_named: boolean; lead_said: string; urgent: string[]; sent_said?: string; kept_only?: string; may_not_be_kept?: string; about_reader?: string; saw_here?: string }
 export interface Home {
   display_name: string; age_band: string; band: string; hello: string;
   tools: { id: string; path: string; name: string }[];
@@ -107,6 +107,7 @@ export function TellSomeone({ home, page }: { home: Home; page: string }) {
         className="px-4 py-2 rounded-xl bg-sky-700 text-ink text-base font-bold">Tell someone</button>
       {now && <p data-testid="tell-someone-first" className={`text-sky-100 ${t.lead_named ? 'text-sm' : 'text-base font-bold'}`}>{t.said}</p>}
       {now && !t.lead_named && <p data-testid="tell-someone-no-lead" className="text-sm text-info">{t.lead_said}</p>}
+      {t.about_reader && <p data-testid="tell-someone-about-reader" className="text-base text-ink">{t.about_reader}</p>}
       {open && (
         <div className="space-y-2">
           <textarea data-testid="tell-someone-text" value={text} onChange={e => setText(e.target.value)} rows={3}

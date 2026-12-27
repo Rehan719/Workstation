@@ -58963,8 +58963,27 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G194 (W3539, 27 Dec 2026): built under the Owner's standing ruling by the coordinator's decision, with FU-3594: the three pages are on the child's own screens, in a child's words, the ways to get help first, and only the safeguarding lead reads what a child writes there. Left: the Owner says whether that is how they want it, before the children's hold opens.",
+      "note": "G194 (W3539, 27 Dec 2026): built under the Owner's standing ruling by the coordinator's decision, with FU-3594: the three pages are on the child's own screens, in a child's words, the ways to get help first, and only the safeguarding lead reads what a child writes there. Left: the Owner says whether that is how they want it, before the children's hold opens. The Owner ruled on 27 December 2026. Asked \"When a child's worry or complaint is about the safeguarding lead, may another administrator read it instead?\", the Owner answered \"No, lead only\". That part is settled: the child is told so before writing, and whom to tell instead (FU-3740).",
       "tier": 2
+    },
+    {
+      "id": "FU-3740",
+      "title": "A child's Tell someone message about the safeguarding lead reaches only the lead",
+      "why": "The box Tell someone, on every child screen, puts a message in a queue that the safeguarding lead alone reads. A child who writes there that the lead is the one who hurt them reaches nobody else, and is not told so. The same words in the box for something hard to use go to the lead too. The complaint box has a tick for this since review 1 of G194; these two do not, because the Owner has ruled that nobody but the lead reads the queue. 999, Childline and a trusted grown-up stand first on the screen meanwhile, and no child who is not made up has an account. ACCEPT: before the children's hold opens, the Owner has named who reads a concern about the lead, such a concern reaches that person and not the lead, and the child is told before writing.",
+      "source": "G194 review 1 (the child; 2026-12-27)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/auth/child_accounts.py",
+        "agentic_core/api/child_mode.py",
+        "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
+      ],
+      "severity": "high",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W3539",
+      "tier": 2,
+      "note": "The Owner ruled on 27 December 2026. Asked \"When a child's worry or complaint is about the safeguarding lead, may another administrator read it instead?\", the Owner answered \"No, lead only\". So nobody else is named, and what this row asked for beyond that is not built. Built instead: before writing, beside each of the three boxes the lead reads, the child is told that nobody else here reads it, not to write there about the lead, and to tell another grown-up they trust, Childline on 0800 1111, or 999 in danger; the grown-ups' pages say the same (test_g194r1_)."
     }
   ],
   "routes": [

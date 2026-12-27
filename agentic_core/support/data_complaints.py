@@ -65,7 +65,7 @@ class Refused(Exception):
 
 #  G194 (FU-3594) - A CHILD'S COMPLAINT, made from child mode, may hold what a child would tell nobody else, so its words follow
 #  a child's rules and not the ordinary ones: the safeguarding lead reads, answers and removes it, and nobody else; another
-#  administrator sees that it waits. The row says that a child made it (never which), and the callers say who the lead is.
+#  administrator sees that it waits, also where it is about the lead (the Owner, 27 December 2026: "No, lead only"). The row says that a child made it (never which), and the callers say who the lead is.
 FOR_THE_LEAD = ("A child made this complaint, so only the safeguarding lead reads and answers it. While no lead is known, "
                 "nobody can: the Safeguarding page says how to name one.")
 

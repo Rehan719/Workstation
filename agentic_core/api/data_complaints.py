@@ -156,7 +156,8 @@ def _first() -> Dict[str, Any]:
             "routes": [by_id[i] for i in wanted],
             "a_child": "If you are worried about a child: in England, " + care.childrens_route() + ".",
             "a_child_elsewhere": care.ni_at_risk("child at risk"),
-            "if_you_are_a_child": "Are you a child? " + " ".join(child_accounts.URGENT)}
+            "if_you_are_a_child": "Are you a child? " + " ".join(child_accounts.URGENT),
+            "from_a_child": child_accounts.FROM_A_CHILD}
 
 
 def _regulator() -> Dict[str, Any]:
