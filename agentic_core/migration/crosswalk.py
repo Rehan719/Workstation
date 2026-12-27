@@ -482,7 +482,10 @@ def to_put_right(mandate_id: str, args: Any, user: Any) -> Optional[Dict[str, An
         if x is None or x.get("state") != "open" or a["ws_id"] not in (x.get("candidates") or []) \
                 or x.get("source_id") == ERASED:
             return None
-        return {"join": x, "ws_id": a["ws_id"]}
+        rows = _read(mandate_id).get("entries") or []
+        gone = {e.get("supersedes") for e in rows if e.get("supersedes")}
+        return {"join": x, "ws_id": a["ws_id"], "existing": [
+            e for e in rows if e.get("ws_id") == a["ws_id"] and e["entry_id"] not in gone and "tombstone" not in e][:20]}
     if "reseal" in a:
         return {"reseal": len(a["entries"])} if a == reseal_args(mandate_id) and a["entries"] else None
     from agentic_core.migration import execute as X

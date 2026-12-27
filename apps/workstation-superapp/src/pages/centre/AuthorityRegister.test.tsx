@@ -148,6 +148,21 @@ describe('the authority register, carried out on the page (G180, FU-3494)', () =
     });
   }
 
+  //  G180 review 2: at the join with G164's review, a function both let go forward and one of them no longer stands had no way on here
+  it('authorised, and one of the two gone since: both can be asked again here, and the new approval goes with the transfer', async () => {
+    const { reg, sent } = server();
+    reg.objects.push({ object_type: 'invoice', system_of_record: 'source', fence: 1 });
+    reg.functions.push({ function: FN, state: 'authorised', object_types: ['invoice'] });
+    render(<MemoryRouter initialEntries={['/centre?tab=migration']}><Centre /></MemoryRouter>);
+    fireEvent.click(await screen.findByText(MID));
+    expect(await screen.findByTestId(`centre-ask-forward-${FN}`)).toBeTruthy();
+    expect(screen.getByTestId(`centre-function-${FN}`).textContent).toContain('only if one of the two who agreed no longer stands');
+    type(screen.getByTestId(`centre-approval-${FN}`), 'cca-anew');
+    fireEvent.click(screen.getByTestId(`centre-advance-${FN}`));
+    await waitFor(() => expect(said().textContent).toBe('Moved on: it is transferred now.'));
+    expect(sent.map(x => x.body)).toEqual([{ function: FN, to: 'transferred', approval_id: 'cca-anew' }]);
+  });
+
   it('one act at a time: while one is on its way, no other act of the register is sent', async () => {
     const { reg, sent, gate } = server();
     reg.objects.push({ object_type: 'invoice', system_of_record: 'source', fence: 1 });

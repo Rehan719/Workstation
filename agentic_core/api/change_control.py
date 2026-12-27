@@ -3202,6 +3202,11 @@ def _implement_locked(cca_id: str, force: bool, principal: str, verified: bool,
         if _res.get("applied") is None:
             raise HTTPException(status_code=409, detail=_res)
         return {**_res, "decision_body": _bound1763}
+    if str(c.get("change_type")).startswith("migration_"):
+        #  G180 review 2 - marking one implemented here applied nothing and used up what the customer and the Board agreed to
+        raise HTTPException(status_code=409, detail=(
+            f"Change {cca_id} is a customer's migration act: it is carried out on the Command Centre by the customer's "
+            f"representative, never marked implemented here. Nothing was changed."))
     _governed = sets_governed_lever(c)                # W718 - one definition (it was spelled out here)
     if _governed and not is_admin:
         raise HTTPException(status_code=403, detail=(
@@ -3368,6 +3373,27 @@ BOTH_MUST_AGREE = ("the customer's representative said yes at their own sign-in;
                    "Board, another person, confirms it")
 
 
+def _what_the_board_agrees_to(c: dict) -> dict:
+    """G180 review 2 - what a waiting migration.remediate_sensitive would do, in words, from the request's own arguments (ids
+    only: the record itself is the customer's, and the Board reads none of it here), and what a no does."""
+    from agentic_core.migration import execute as _X
+    from agentic_core.ops import approvals as _A
+    p, _w = _A.payload_of(c)
+    if p is None or p.get("action_id") not in _X.FILED_APART:
+        return {}
+    a = p.get("args") if isinstance(p.get("args"), dict) else {}
+    if set(a) == {"exception_id", "ws_id"}:
+        does = (f"It joins one person's record of the customer (exception {a['exception_id']}) to the existing record "
+                f"{a['ws_id']}. Once joined it cannot be undone here")
+        then = "the customer's representative carries it out on the Command Centre"
+    else:
+        does = (f"It seals {len(a.get('entries') or [])} entries of the customer's crosswalk; a seal is not taken off"
+                if "reseal" in a else f"It runs step {a.get('step_id')} of the customer's plan")
+        then = "it is carried out under this approval"
+    return {"would_do": f"{does}. If you refuse, nothing changes and this request ends. If you ratify, nothing is done until "
+                        f"{then}, before {p.get('expires_at')}."}
+
+
 def pending_ratifications() -> list[dict]:
     """W464 (FU-012) — every change awaiting Board ratification, newest first, read from the FULL records (a list row
     carries no review text or pre-validation). Uncapped: the queue must never hide one."""
@@ -3384,6 +3410,7 @@ def pending_ratifications() -> list[dict]:
                      "decision_source": approval_source(c), "approved_at": approved_at,
                      #  G164 review 2 - whose yes it already has, and whose it still needs
                      **({"both_must_agree": BOTH_MUST_AGREE} if approval_source(c) == REPRESENTATIVE_SOURCE else {}),
+                     **_what_the_board_agrees_to(c),
                      "decision_source_inferred": source_inferred(c),     # W701 - and the Board's queue
                      "submitted_by": c.get("submitted_by"), "submitted_at": c.get("submitted_at"),
                      "vsb_id": c.get("vsb_id"), "description": str(c.get("description") or "")[:600],
@@ -3462,7 +3489,10 @@ def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verifi
     return {"cca_id": cca_id, "decision": "ratified" if decision == "ratify" else "refused",
             "status": c.get("status"), "by": principal, "by_verified": verified, "ueg_logged": ueg_logged, **mark103,
             "decision_body": seen.get("decision_body"),           # W1763
-            "note": ("Ratified — the approval stands; the change may now be implemented (a HIGH change still needs a "
+            #  G180 review 2: a customer's move is not implemented from here at all; the words sent the Board to a dead end
+            "note": ("Ratified: both sides agree now. Nothing is done by this: it is carried out on the Command Centre, once, "
+                     "before the approval lapses." if decision == "ratify" and str(c.get("change_type")).startswith("migration_") else
+                     "Ratified — the approval stands; the change may now be implemented (a HIGH change still needs a "
                      "recorded §17.5 pre-validation PASS)." if decision == "ratify" else
                      "Refused — the change is rejected and will not be implemented.")}
 
@@ -3560,7 +3590,7 @@ def representative_decision(cca_id: str, decision: str, typed_digest: Any, user:
             raise HTTPException(status_code=409, detail=(
                 "the payload's digest was not typed back: read the step's payload and type its digest to decide it"))
         #  review 1 of G87: a revoked or expired mandate (or an exited business) decides nothing, read again NOW
-        gone = _M.lapsed(_M.current(mandate_id))
+        gone = _M.lapsed(_M.current(mandate_id)) or _M.put_back(mandate_id)            # G180 review 2: nor a copy put back
         if gone:
             raise HTTPException(status_code=409, detail=f"{gone}: its representative decides nothing for it")
         refuse_filer(c, _actor(user), True)                                               # G180 (FU-3493)
@@ -3650,27 +3680,32 @@ def filed_by_them(c: dict, u: Any) -> bool:
     return p is not None and p.get("action_id") in _X.FILED_APART and c.get("owner_account_id") == _oi.account_id_of(u)
 
 
-def migration_pending(mandate_id: str, half_agreed: bool = False) -> list[dict]:
+def migration_pending(mandate_id: str, half_agreed: bool = False, agreed: bool = False) -> list[dict]:
     """G87 (FU-2973): each Change Control migration approval bound to this mandate and not yet decided, read through
     the existing listing (_list_changes): its id, its kind, its tier and its payload's digest. G164: with half_agreed,
-    instead each one its representative said yes to that waits for the Board."""
+    instead each one its representative said yes to that waits for the Board; G180 review 2: with agreed, each one the Board
+    confirmed that has not lapsed (whether it still holds, and whether it was used, the act itself reads)."""
     from agentic_core.migration import execute as _X
     from agentic_core.ops import approvals as _A
     out = []
     for row in _list_changes():
         if row.get("change_type") not in ("migration_step", "migration_consequential"):
             continue
-        if row.get("status") not in (("approved",) if half_agreed else ("submitted", "under_review")):
+        if row.get("status") not in (("approved",) if half_agreed or agreed else ("submitted", "under_review")):
             continue
         c = _load_change(row["cca_id"])
         if half_agreed and not (approval_source(c) == REPRESENTATIVE_SOURCE and awaiting_board_ratification(c)):
             continue
+        if agreed and _ratification_decision(c or {}) != "ratified":
+            continue
         p, _w = _A.payload_of(c or {})
         if p is None or p.get("action_id") not in _X.KINDS or p.get("targets") != [mandate_id]:
             continue
+        if agreed and _A._clock() >= (_A._parse(p.get("expires_at")) or 0):
+            continue
         out.append({"cca_id": row["cca_id"], "kind": p["action_id"], "tier": str(row.get("impact_tier")).lower(),
                     "payload_sha256": _A.digest(p), "args": p.get("args"),
-                    "filed_by": c.get("owner_account_id")})                              # G180: an id, for the page's yes
+                    "expires_at": p.get("expires_at"), "filed_by": c.get("owner_account_id")})                              # G180: an id, for the page's yes
     return sorted(out, key=lambda r: r["cca_id"])
 
 

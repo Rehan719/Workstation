@@ -5,7 +5,7 @@
 // and in dark alike.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Centre } from './Centre';
@@ -301,17 +301,18 @@ describe('the one Centre page (G41)', () => {
       const [X, ORG, ws] = ['xe-00000000000000e1', 'xe-00000000000000e2', 'ws-' + 'c'.repeat(20)];
       const open_ = (id: string, more: object) => ({ exception_id: id, object_type: 'person', source: fence('files'), source_id: fence('S-1'),
         candidates: 1, candidate_ids: [ws], state: 'open', ...more });
-      const st = (ask: boolean) => ({ ...WAITING, exceptions: { staging: 0, basis: 'made-up exceptions basis', join: { ask, basis: 'made-up: the way it goes here' },
+      const st = (ask: boolean) => ({ ...WAITING, exceptions: { staging: 0, basis: 'made-up exceptions basis', join: { ask, ids: !ask, basis: 'made-up: the way it goes here' },
         crosswalk: [open_(X, { needs_both: true }), open_(ORG, { needs_both: false, object_type: 'organisation' })] } });
       const url = `/api/v1/migrations/${MID}/approvals`;
       const sent = serveActs({ ...base, [`GET /api/v1/migrations/${MID}/centre`]: [200, st(true)],
         [`POST ${url}`]: [200, { request: { cca_id: 'cca-00000000j1' } }] });
       const { unmount } = await open();
       expect(screen.getByTestId(`centre-exception-join-${X}`).textContent).toContain(ws);
-      expect(screen.getByTestId(`centre-exception-way-${X}`).textContent).toBe('made-up: the way it goes here');
-      for (const part of ['way', 'ask']) expect(screen.queryByTestId(`centre-exception-${part}-${ORG}`)).toBeNull();
-      const ask = screen.getByTestId(`centre-exception-ask-${X}`) as HTMLButtonElement;
+      expect(screen.getByTestId(`centre-exception-way-${X}`).textContent).toBe('made-up: the way it goes here.');
+      for (const part of ['way', 'ask', 'ask-send']) expect(screen.queryByTestId(`centre-exception-${part}-${ORG}`)).toBeNull();
+      const ask = screen.getByTestId(`centre-exception-ask-send-${X}`) as HTMLButtonElement;
       expect(ask.disabled).toBe(true);
+      expect(screen.queryByTestId(`centre-exception-ask-${X}`)).toBeNull();     // no ids to give an administrator: none files it
       fireEvent.change(screen.getByLabelText(`the existing record's id for ${X}`), { target: { value: ws } });
       fireEvent.click(ask);
       fireEvent.click(ask);
@@ -321,7 +322,8 @@ describe('the one Centre page (G41)', () => {
       serveActs({ ...base, [`GET /api/v1/migrations/${MID}/centre`]: [200, st(false)] });
       await open();
       expect(screen.getByTestId(`centre-exception-way-${X}`)).toBeTruthy();
-      expect(screen.queryByTestId(`centre-exception-ask-${X}`)).toBeNull();
+      expect(screen.queryByTestId(`centre-exception-ask-send-${X}`)).toBeNull();
+      expect(screen.getByTestId(`centre-exception-ask-${X}`).textContent).toContain(ws);
     });
   }
 
@@ -335,11 +337,95 @@ describe('the one Centre page (G41)', () => {
     fireEvent.click(rel.querySelector('button') as HTMLButtonElement);
     await waitFor(() => expect(screen.getByTestId('centre-release-said-up-00000000000000q1').textContent)
       .toContain("made-up: the release's approval does not hold"));
+    //  CHANGED ON PURPOSE (G180 review 2): one press settled it for good; it is asked once more first, and a no sends nothing
     fireEvent.click(screen.getByTestId('centre-exception-new-xe-00000000000000e1'));
+    expect(screen.getByTestId('centre-exception-sure-xe-00000000000000e1').textContent).toContain('cannot be undone here');
+    expect(document.activeElement).toBe(screen.getByTestId('centre-exception-new-yes-xe-00000000000000e1'));
+    fireEvent.click(screen.getByTestId('centre-exception-new-no-xe-00000000000000e1'));
+    expect(sent.filter(x => x.url.endsWith('/crosswalk/decide'))).toEqual([]);
+    fireEvent.click(screen.getByTestId('centre-exception-new-xe-00000000000000e1'));
+    fireEvent.click(screen.getByTestId('centre-exception-new-yes-xe-00000000000000e1'));
     await waitFor(() => expect(screen.getByTestId('centre-exception-said-xe-00000000000000e1').textContent).toBe('Decided: a new id.'));
     expect(sent.filter(x => x.method === 'POST').map(x => [x.url, x.body])).toEqual([
       [`/api/v1/migrations/${MID}/release`, { item_id: 'up-00000000000000q1', approval_id: 'cca-00000000r1' }],
       [`/api/v1/migrations/${MID}/crosswalk/decide`, { exception_id: 'xe-00000000000000e1', ws_id: null }]]);
+  });
+
+  //  G180 review 2: what each person needs to know before a press, and after one
+  for (const theme of ['light', 'dark']) {
+    it(`a join: the ids to give, final and a no said, the join made from what both agreed, a lost connection never said as done (${theme})`, async () => {
+      document.documentElement.dataset.appearance = theme;
+      const [ASK, OK] = ['cca-0000000a01', 'cca-0000000a02'];
+      const [w1, w2] = ['ws-' + 'a'.repeat(20), 'ws-' + 'b'.repeat(20)];
+      const X = 'xw-0000000000000001';
+      const what = { open: true, exception_id: X, ws_id: w1, object_type: 'person', source: fence('files'), source_id: fence('P-1'),
+        existing: [{ source: fence('files'), source_id: fence('P-0') }], final: 'made-up: it cannot be undone here', no: 'made-up: a no changes nothing', basis: 'made-up: joins' };
+      const st = { ...WAITING, approvals_waiting: [
+        { kind: 'change', id: ASK, action: 'migration.remediate_sensitive', tier: 'high', payload_sha256: DIG, yours: true, what, until: 'made-up: lapses', basis: 'made-up: waits' },
+        { kind: 'agreed', id: OK, action: 'migration.remediate_sensitive', tier: 'high', yours: false, what, basis: 'made-up: both agreed' }],
+        exceptions: { ...WAITING.exceptions, crosswalk: [{ exception_id: X, object_type: 'person', source: fence('files'), source_id: fence('P-1'),
+          candidates: 2, candidate_ids: [w1, w2], state: 'open' }] } };
+      const routes = { ...base, [`GET /api/v1/migrations/${MID}/centre`]: [200, st], [`POST /api/v1/migrations/${MID}/crosswalk/decide`]: [200, { entry: {} }] } as typeof base;
+      const sent = serveActs(routes);
+      await open();
+      const ask = screen.getByTestId(`centre-exception-ask-${X}`).textContent || '';
+      for (const id of [MID, X, w1, w2]) expect(ask).toContain(id);
+      for (const id of [ASK, OK]) {
+        expect(screen.getByTestId(`centre-final-${id}`).textContent).toContain('it cannot be undone here');
+        expect(screen.getByTestId(`centre-what-${id}`).textContent).toContain('a no changes nothing');
+        expect(screen.getByTestId(`centre-what-${id}`).textContent).toContain('"P-0"');
+      }
+      expect(screen.getByTestId(`centre-so-far-${ASK}`).textContent).toContain('the Board has not answered');
+      expect(screen.queryByTestId(`centre-carry-${ASK}`)).toBeNull();
+      //  the connection goes: neither done nor refused, and what is shown stays, said to be old
+      const served = globalThis.fetch;
+      vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('gone'); }));
+      fireEvent.click(screen.getByTestId(`centre-carry-${OK}`));
+      await waitFor(() => expect(screen.getByTestId('centre-stale').textContent).toContain('may be out of date'));
+      expect(screen.getByTestId(`centre-carry-said-${OK}`).textContent).toContain('Whether it was done is not known');
+      expect(screen.getByTestId(`centre-decide-${ASK}`)).toBeTruthy();
+      vi.stubGlobal('fetch', served);
+      //  it is back: joined by what both agreed, once; its row is gone, and what was said is kept where the person is
+      routes[`GET /api/v1/migrations/${MID}/centre`] = [200, { ...st, approvals_waiting: st.approvals_waiting.slice(0, 1) }];
+      fireEvent.click(screen.getByTestId(`centre-carry-${OK}`));
+      fireEvent.click(screen.getByTestId(`centre-carry-${OK}`));
+      await waitFor(() => expect(screen.getByTestId('centre-approvals-said').textContent).toBe('Joined to the existing record.'));
+      expect(document.activeElement).toBe(screen.getByTestId('centre-approvals-said'));
+      expect(screen.queryByTestId('centre-stale')).toBeNull();
+      expect(sent.filter(x => x.method === 'POST').map(x => x.body)).toEqual([{ exception_id: X, ws_id: w1, approval_id: OK }]);
+      //  read again: the old words go, and a request that waited and is gone is said (the Board's no was silence)
+      const half = { ...st.approvals_waiting[1], kind: 'half', id: 'cca-0000000a03' };
+      routes[`GET /api/v1/migrations/${MID}/centre`] = [200, { ...st, approvals_waiting: [st.approvals_waiting[0], half] }];
+      fireEvent.click(screen.getByTestId('centre-read-again'));
+      await waitFor(() => expect(screen.queryByTestId('centre-approvals-said')).toBeNull());
+      expect(screen.queryByTestId('centre-gone')).toBeNull();
+      routes[`GET /api/v1/migrations/${MID}/centre`] = [200, { ...st, approvals_waiting: st.approvals_waiting.slice(0, 1) }];
+      fireEvent.click(screen.getByTestId('centre-read-again'));
+      await waitFor(() => expect(screen.getByTestId('centre-gone').textContent).toContain('No longer waiting: cca-0000000a03. The Board'));
+      //  a later read that fails puts back nothing older: what was joined is not offered again
+      vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('gone'); }));
+      fireEvent.click(screen.getByTestId('centre-read-again'));
+      await waitFor(() => expect(screen.getByTestId('centre-stale')).toBeTruthy());
+      expect(screen.queryByTestId(`centre-carry-${OK}`)).toBeNull();
+    });
+  }
+
+  it('drawn anew (a reload, a phone turned, the browser zoomed), it comes back to the open mandate, and opens nobody else\'s', async () => {
+    serveActs(base);
+    let at = '';
+    const Where = () => { at = useLocation().search; return null; };
+    const draw = (to: string) => render(<MemoryRouter initialEntries={[to]}><Centre /><Where /></MemoryRouter>);
+    const first = draw('/centre?tab=migration');
+    fireEvent.click(await screen.findByText(MID));
+    await screen.findByTestId('centre-status');
+    first.unmount();
+    const second = draw(`/centre${at}`);
+    expect(await screen.findByTestId('centre-status')).toBeTruthy();
+    second.unmount();
+    draw('/centre?tab=migration&mandate=made-up-other');
+    await screen.findByTestId('centre-mandates');
+    await waitFor(() => expect(screen.getByTestId('centre-operator')).toBeTruthy());
+    expect(screen.queryByTestId('centre-status-unread')).toBeNull();
   });
 
   it('export and exit: the fixed sentences, each omission with its reason, exit only with the id typed back, and no restore', async () => {

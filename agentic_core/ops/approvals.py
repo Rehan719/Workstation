@@ -296,7 +296,8 @@ register_action("migration.cutover", bound="exact", filed_as="migration_conseque
                 rollback="authority returns to the source by reversion (BM-07); records made after cutover are kept",
                 what="cut a customer's function over to the platform")
 register_action("migration.remediate_sensitive", bound="exact", filed_as="migration_consequential",
-                rollback="the remediated record's earlier version is kept and restored (records are never deleted)",
+                rollback="nothing is deleted and what was there before is kept, but a person's record once joined to another "
+                         "is not taken apart again on this platform",
                 what="remediate an identity, finance, legal, HR or regulated record in a migration")
 register_action("migration.exclude", bound="exact", filed_as="migration_step",
                 rollback="the exclusion is withdrawn; the record's disposition returns to unresolved",

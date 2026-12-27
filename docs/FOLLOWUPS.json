@@ -39407,7 +39407,7 @@
       "slot": "P15.14",
       "status": "open",
       "closed_by": null,
-      "note": "G27 (W3010, W3011, 2026-12-20) built OS-03b and OS-03c: clauses (1)-(3) driven by test_w3010_ and test_w3011_ (integration_tests/test_g27_agents.py); the item stays open on FU-2622, FU-2950 and FU-2951. G93 (W3425, 2026-12-24): the pins' part moved on (FU-2949: four of five pinned, the program's own sha256 compared); the item stays open on FU-2950, FU-2951 and what is left of FU-2949. G148 (2026-12-26): FU-2950's names are read and corrected; the item stays open on FU-2950's runs and FU-2951. G157 (2026-12-26): FU-2950 closed: OpenCode, Gemini CLI and Codex CLI each ran in the box against the stub, every switch off. The item stays open on FU-2951 and FU-2954. G157 review (2026-12-26): that run built the box from the kit's parts and did not go through kit.open_acp or kit.run_cli; the script does now. LEFT: heavy-agents started once more, to show the three real agents by that path. That run is FU-3451's (W3499). G173 (2026-12-26): still open on FU-2951 (the Owner's choice) and FU-2954 (two box tests that need Node on the laptop). G164 (2026-12-26): FU-2951 dropped by the Owner's ruling. The item stays open on FU-2954 (two test files on the Owner's laptop) and FU-3451 (one agreed run).",
+      "note": "G27 (W3010, W3011, 2026-12-20) built OS-03b and OS-03c: clauses (1)-(3) driven by test_w3010_ and test_w3011_ (integration_tests/test_g27_agents.py); the item stays open on FU-2622, FU-2950 and FU-2951. G93 (W3425, 2026-12-24): the pins' part moved on (FU-2949: four of five pinned, the program's own sha256 compared); the item stays open on FU-2950, FU-2951 and what is left of FU-2949. G148 (2026-12-26): FU-2950's names are read and corrected; the item stays open on FU-2950's runs and FU-2951. G157 (2026-12-26): FU-2950 closed: OpenCode, Gemini CLI and Codex CLI each ran in the box against the stub, every switch off. The item stays open on FU-2951 and FU-2954. G157 review (2026-12-26): that run built the box from the kit's parts and did not go through kit.open_acp or kit.run_cli; the script does now. LEFT: heavy-agents started once more, to show the three real agents by that path. That run is FU-3451's (W3499). G173 (2026-12-26): still open on FU-2951 (the Owner's choice) and FU-2954 (two box tests that need Node on the laptop). G164 (2026-12-26): FU-2951 dropped by the Owner's ruling. The item stays open on FU-2954 (two test files on the Owner's laptop) and FU-3451 (one agreed run). FU-3451 closed since (W3504, run 51941245579): the item waits only for FU-2954.",
       "slot_source": "W3024 charters P15.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -58048,6 +58048,43 @@
       "closed_by": null,
       "note": "",
       "slot_source": "P16.25: the reference migration's own attacks; found while reviewing G180 (placeholder id, renumbered at the landing)",
+      "tier": 2
+    },
+    {
+      "id": "FU-9665",
+      "title": "A customer's yes to a switch-over, going live or a record put right cannot be taken back before the act, short of ending the whole mandate",
+      "why": "Seen on the Command Centre by G180 review 2: once the representative has said yes, no page and no route lets them take it back while it waits for the Board, or after the Board confirmed it and before it is carried out. It ends only by lapsing (at most 24 hours), by the Board's refusal, or by the mandate's revocation. The act is the representative's own press, so nothing goes on without them, and the page now says a yes cannot be taken back; but another tab, or the same person on a bad day, still can. ACCEPT: the representative takes back their own yes, dated and named on the same record, until the act is made; the act and the Board then refuse it; an older copy put back does not revive it; a rendered test in both themes.",
+      "source": "G180 review 2",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/api/change_control.py",
+        "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.25: the reference migration's page, beside FU-3494; placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-9666",
+      "title": "Turning a phone or zooming the browser across 768 px draws every page anew and drops what was typed on it",
+      "why": "Seen in Chromium by G180 review 2 on the Command Centre: the shell draws two different trees, one under 768 px and one over it, so a phone turned on its side, or a browser window zoomed to 200% at a common laptop width, unmounts the page below. What was typed, a question just asked and the words of the last answer are gone; nothing on the server changes. The Centre now comes back to the open mandate from its address; its typed digest, and every other page's drafts, do not survive. ACCEPT: the page below the shell is one mounted tree across the breakpoint; a rendered test types a draft, crosses it both ways and finds the draft, in both themes.",
+      "source": "G180 review 2",
+      "found": "2026-12-26",
+      "files": [
+        "apps/workstation-superapp/src/components/layout/Shell.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.25",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P16.25: found on the reference migration's page; the shell's own item (P11.9) is done; placeholder id, renumbered at the landing",
       "tier": 2
     }
   ],

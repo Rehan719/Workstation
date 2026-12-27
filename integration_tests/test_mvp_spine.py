@@ -71298,6 +71298,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  CHANGED ON PURPOSE (merged round G79, FU-3032): the Arabic line-height check refuses a tree with
                     #  no built SPA, and a run with fewer than five translated strings ("examined nothing", exit 1)
                     "scripts/arabic_line_height_check.mjs",
+                    #  CHANGED ON PURPOSE (merged round G180, FU-3494): the authority register's browser check refuses a tree
+                    #  with no built SPA ("examined nothing", exit 1)
+                    "scripts/centre_register_check.mjs",
                     #  CHANGED ON PURPOSE (merged round G126, P18.17, FU-3098): the supply-chain checks refuse an image,
                     #  an SBOM or a release list they cannot read, or that holds no package, file or row ("examined
                     #  nothing", exit 2)

@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import json
 import pathlib
-import re
 import shutil
 import subprocess
 import sys
@@ -301,4 +300,6 @@ def test_g180_records_the_coordinators_decision_is_recorded_as_theirs_and_never_
             assert need in part, (where, need)
     assert "FU-3493 (G164" not in fable and "FU-3493" not in resume, "a list still asks the Owner"
     assert [r["id"] for r in rows.values() if r["slot"] == "P15.14" and r["status"] == "open"] == ["FU-2346", "FU-2954"]
-    assert re.search(r"passed \(run 51941245579\)", text["P15.14"]) and "NOT marked done" in text["P15.14"]
+    #  the run, as the joined item records it (G173's sitting and W3504's record; reworded at the join with G164's head)
+    assert "FU-3451 closed. Run 51941245579" in text["P15.14"] and "open on FU-2954 alone" in text["P15.14"] and "NOT marked done" in text["P15.14"]
+    assert "51941245579" in rows["FU-3451"]["close_note"] and (ROOT / "docs/agent_runs_2026-12-26_w3504.json").is_file()

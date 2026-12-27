@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { HoldMark } from '../../components/HoldMark';   // G81 - this section names its hold
 import { useSearchParams } from 'react-router-dom';
 import { Card } from '@workstation/ui';
-import { apiJson, errorMessage } from '../../lib/api';
+import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { postDownload } from '../../lib/download';
 import { AgentCardRead, PeerMoves, StopForm } from './CentreActs';
 import { AuthorityRegister } from './AuthorityRegister';
@@ -35,7 +35,7 @@ import { MandateWork } from './MandateWork';
 export type Fenced = { untrusted: string };
 /** G180 (FU-3493): what putting a sensitive record right would do, read from the request itself for this mandate's reader. */
 export type PutRight = { open: boolean; basis: string; exception_id?: string; ws_id?: string; object_type?: string;
-  source?: Fenced; source_id?: Fenced };
+  source?: Fenced; source_id?: Fenced; existing?: { source: Fenced; source_id: Fenced }[]; final?: string; no?: string };
 type Fact = { state: string; value: boolean | null; basis: string };
 type Step = Fact & { step: string };
 type Level = Fact & { level: string };
@@ -45,8 +45,8 @@ export type Status = {
   mandate_id: string; entry: { kind: string; word: string };
   mandate: { state: string; versions: { version: number; made_at: string; digest: string }[]; entity: string | null };
   restricted: string | null; steps: Step[]; levels: Level[];
-  approvals_waiting: { kind: string; id?: string; action?: string; tier?: string; payload_sha256?: string; yours?: boolean;
-    what?: PutRight; basis: string }[];
+  approvals_waiting: { kind: string; id?: string; action?: string; tier?: string; payload_sha256?: string; yours?: boolean; asked_by_you?: boolean;
+    what?: PutRight; until?: string; basis: string }[];
   sources: { items: { item_id: string; name: Fenced; zone: string; verdict: string; size: number;
     charset?: { waiting: number; basis: string };
     objects: { object: Fenced; inspected: string; records: number | null }[] }[]; zones: Record<string, number>; basis: string;
@@ -54,7 +54,7 @@ export type Status = {
   ledger: { by_disposition: Record<string, number>; ledgers: number; basis: string };
   exceptions: { crosswalk: { exception_id: string; object_type: string; source: Fenced; source_id: Fenced;
     candidates: number; candidate_ids?: string[]; needs_both?: boolean; state: string }[]; staging: number; basis: string;
-    join?: { ask: boolean; basis: string } };
+    join?: { ask: boolean; ids?: boolean; basis: string } };
   authority: { objects?: { object_type: Fenced; system_of_record: string; fence: number }[]; empty?: string;
     functions: { function: Fenced; state: string; object_types: Fenced[] }[];
     cutovers: { function: Fenced; direction: string; at: string }[]; basis: string };
@@ -124,18 +124,26 @@ function FactText({ name, f }: { name: string; f: Fact }) {
 /** One act sent by the person at this page; the server's answer (or its refusal) is said in its own words. G180: one act
  *  at a time, so a double press sends once (a press while one is on its way does nothing). */
 type Done = string | ((answer: unknown) => string);
-export function useAct(): { said: string; send: (url: string, body: unknown, done: Done, after?: () => Promise<void>) => Promise<void> } {
+/** What follows an act, told what the act's answer said. */
+type After = (said: string) => Promise<void> | void;
+export function useAct(): { said: string; send: (url: string, body: unknown, done: Done, after?: After) => Promise<void> } {
   const [said, setSaid] = useState('');
   const busy = useRef(false);
-  const send = async (url: string, body: unknown, done: Done, after?: () => Promise<void>) => {
+  const send = async (url: string, body: unknown, done: Done, after?: After) => {
     if (busy.current) return;
     busy.current = true;
     setSaid('Sending.');
+    let words = '';
     try {
       const got = await apiJson<unknown>(url, { method: 'POST', body });
-      setSaid(typeof done === 'string' ? done : done(got));
-    } catch (e) { setSaid(errorMessage(e)); }
-    try { if (after) await after(); } finally { busy.current = false; }
+      words = typeof done === 'string' ? done : done(got);
+    } catch (e) {
+      //  G180 review 2: a connection lost is not a refusal; the act may have been made
+      words = e instanceof ApiError ? errorMessage(e)
+        : `${errorMessage(e)} Whether it was done is not known: read this page again before you press it again.`;
+    }
+    setSaid(words);
+    try { if (after) await after(words); } finally { busy.current = false; }
   };
   return { said, send };
 }
@@ -144,7 +152,21 @@ export function useAct(): { said: string; send: (url: string, body: unknown, don
  *  ruling "Both must agree"): the customer's yes or no to a cutover or an activation, which the Board must confirm too.
  *  G180 (FU-3493): and to a sensitive record put right, with what it would do; no yes to what is not open now. */
 const PUT_RIGHT = 'migration.remediate_sensitive';
-function DecideStep({ mid, a }: { mid: string; a: Status['approvals_waiting'][number] }) {
+/** What the act would do, to which record, that it is final, and what a no does (the server's sentences). */
+function WhatItDoes({ id, w }: { id?: string; w: PutRight }) {
+  return (
+    <div data-testid={`centre-what-${id}`} className="pl-3 text-ink-secondary space-y-1">
+      <p>What is to be put right: {w.basis}
+        {w.source && <> ({w.object_type}) <FencedText f={w.source} /> <FencedText f={w.source_id} /></>}</p>
+      {(w.existing || []).length > 0 && <p>The existing record is, in this move, already: {(w.existing || []).map((e, i) => (
+        <React.Fragment key={i}>{i > 0 && ', '}<FencedText f={e.source} /> <FencedText f={e.source_id} /></React.Fragment>))}</p>}
+      {w.final && <p data-testid={`centre-final-${id}`} className="font-semibold text-ink">Final: {w.final}.</p>}
+      {w.no && <p>{w.no}.</p>}
+    </div>
+  );
+}
+
+function DecideStep({ mid, a, after }: { mid: string; a: Status['approvals_waiting'][number]; after: After }) {
   const [typed, setTyped] = useState('');
   const { said, send } = useAct();
   const both = a.tier === 'high';
@@ -154,8 +176,10 @@ function DecideStep({ mid, a }: { mid: string; a: Status['approvals_waiting'][nu
     <div data-testid={`centre-decide-${a.id}`} className="pl-3 space-y-1">
       {both && <p data-testid={`centre-both-${a.id}`} className="text-ink-secondary">Both must agree: your yes, for the customer,
         and then the Board&apos;s, by another person. Neither is enough alone.</p>}
-      {a.what && <p data-testid={`centre-what-${a.id}`} className="text-ink-secondary">What is to be put right: {a.what.basis}
-        {a.what.source && <> ({a.what.object_type}) <FencedText f={a.what.source} /> <FencedText f={a.what.source_id} /></>}</p>}
+      {a.action === PUT_RIGHT && <p data-testid={`centre-so-far-${a.id}`} className="text-ink-secondary">So far: {a.asked_by_you ? 'you' : 'somebody else'} asked for it; you have not
+        answered; the Board has not answered.</p>}
+      {a.what && <WhatItDoes id={a.id} w={a.what} />}
+      {a.until && <p className="text-ink-secondary">{a.until}.</p>}
       {unread && <p data-testid={`centre-unread-${a.id}`} className="text-ink-secondary">What it would do cannot be shown, so no yes is offered.</p>}
       <p className="text-ink-muted">Payload digest: <code className="break-all">{a.payload_sha256}</code></p>
       <label className="block text-ink-secondary">Type the digest back to decide
@@ -166,9 +190,25 @@ function DecideStep({ mid, a }: { mid: string; a: Status['approvals_waiting'][nu
           className="mr-2 rounded border border-subtle px-2 text-ink disabled:text-ink-muted"
           onClick={() => send(url, { decision: d, payload_sha256: typed }, both && d === 'approved'
             ? `Your yes is recorded. Nothing is done until the Board, another person, confirms it too. Its approval id is ${a.id}.`
-            : `Recorded in Change Control: ${d}.`)}>
+            : `Recorded in Change Control: ${d}.`, after)}>
           {d === 'approved' ? 'Approve' : 'Reject'}</button>))}
-      {said && <p data-testid={`centre-decide-said-${a.id}`} className="text-ink-secondary">{said}</p>}
+      {said && <p role="status" data-testid={`centre-decide-said-${a.id}`} className="text-ink-secondary">{said}</p>}
+    </div>
+  );
+}
+
+/** G180 review 2: a join both agreed to, carried out from here by the representative (or left: it lapses unused). */
+function CarryOut({ mid, a, after }: { mid: string; a: Status['approvals_waiting'][number]; after: After }) {
+  const { said, send } = useAct();
+  const w = a.what;
+  if (!w || !w.open || !w.ws_id) return null;
+  return (
+    <div className="pl-3 space-y-1">
+      <button type="button" data-testid={`centre-carry-${a.id}`} className="rounded border border-subtle px-2 text-ink"
+        onClick={() => send(`/api/v1/migrations/${encodeURIComponent(mid)}/crosswalk/decide`,
+          { exception_id: w.exception_id, ws_id: w.ws_id, approval_id: a.id }, 'Joined to the existing record.', after)}>
+        Join them now: this cannot be undone here</button>
+      {said && <p role="status" data-testid={`centre-carry-said-${a.id}`} className="text-ink-secondary">{said}</p>}
     </div>
   );
 }
@@ -191,39 +231,57 @@ function Release({ mid, item }: { mid: string; item: string }) {
 
 /** FU-2713: a crosswalk exception decided by a person as a new id; G180 (FU-3493): or joined to an existing record by its
  *  id, a person's record only on an approval both agreed to (the server decides, and says why not). Review 1 of G180: the
- *  server says who asks for that approval on this platform now, or that nobody could confirm it; asked for here where the
- *  representative asks. */
-function DecideException({ mid, x, joinable, both, ids, join, refresh }: { mid: string; x: string; joinable: boolean; both: boolean;
-  ids: string[]; join?: { ask: boolean; basis: string }; refresh?: () => Promise<void> }) {
+ *  server says who asks for that approval on this platform now, or that nobody could confirm it and what can be done; it is
+ *  asked for here where the representative asks, and the ids to give an administrator are shown only where one files it. */
+function DecideException({ mid, x, person, candidates, joinable, join, after }: { mid: string; x: string; person: boolean; candidates: string[];
+  joinable: boolean; join?: { ask: boolean; ids?: boolean; basis: string }; after: After }) {
   const { said, send } = useAct();
   const [ws, setWs] = useState('');
   const [aid, setAid] = useState('');
+  const [sure, setSure] = useState(false);
+  const yes = useRef<HTMLButtonElement>(null);
+  const first = useRef<HTMLButtonElement>(null);
+  const url = `/api/v1/migrations/${encodeURIComponent(mid)}/crosswalk/decide`;
+  const field = 'mr-1 w-full max-w-xs rounded border border-subtle bg-surface px-1 text-ink';
+  useEffect(() => { if (sure) yes.current?.focus(); }, [sure]);
   return (
     <span className="pl-2">
       {joinable && (
         <span data-testid={`centre-exception-join-${x}`} className="block">Join it to an existing record: a person's record needs
           an approval that you say yes to and that the Board, another person, confirms.
-          {ids.length > 0 && <span className="block">Existing records it may be: {ids.map(i => <code key={i} className="mr-1 break-all">{i}</code>)}</span>}
-          {both && join && <span data-testid={`centre-exception-way-${x}`} className="block">{join.basis}</span>}
-          <input aria-label={`the existing record's id for ${x}`} value={ws} onChange={e => setWs(e.target.value)}
-            placeholder="existing record's id" className="mr-1 w-full max-w-xs rounded border border-subtle bg-surface px-1 text-ink" />
-          <input aria-label={`the join's approval id for ${x}`} value={aid} onChange={e => setAid(e.target.value)}
-            placeholder="approval id" className="mr-1 w-full max-w-xs rounded border border-subtle bg-surface px-1 text-ink" />
-          <button type="button" disabled={!ws.trim()} className="rounded border border-subtle px-2 text-ink disabled:text-ink-muted"
-            onClick={() => send(`/api/v1/migrations/${encodeURIComponent(mid)}/crosswalk/decide`,
-              { exception_id: x, ws_id: ws.trim(), ...(aid.trim() ? { approval_id: aid.trim() } : {}) }, 'Joined to the existing record.')}>
-            Join</button>
-          {both && join?.ask && <button type="button" disabled={!ws.trim()} data-testid={`centre-exception-ask-${x}`}
-            className="ml-1 rounded border border-subtle px-2 text-ink disabled:text-ink-muted"
+          {person && join && <span data-testid={`centre-exception-way-${x}`} className="block">{join.basis}.</span>}
+          {person && (!join || join.ids) && <span data-testid={`centre-exception-ask-${x}`} className="block">To have one filed, give an administrator these three ids; they enter them
+            on the Change Control page, under "Ask for a person's record to be joined": the mandate <code className="break-all">{mid}</code>, the
+            exception <code className="break-all">{x}</code>, and the existing record's id
+            {candidates.length > 0 && <>, one of: {candidates.map((c, i) => <React.Fragment key={c}>{i > 0 && ', '}<code className="break-all">{c}</code></React.Fragment>)}</>}.</span>}
+          {candidates.length > 0
+            ? <select aria-label={`the existing record's id for ${x}`} value={ws} onChange={e => setWs(e.target.value)} className={field}>
+              <option value="">choose the existing record</option>{candidates.map(c => <option key={c} value={c}>{c}</option>)}</select>
+            : <input aria-label={`the existing record's id for ${x}`} value={ws} onChange={e => setWs(e.target.value)}
+              placeholder="existing record's id" className={field} />}
+          {person && join?.ask && <button type="button" disabled={!ws.trim()} data-testid={`centre-exception-ask-send-${x}`}
+            className="mr-1 rounded border border-subtle px-2 text-ink disabled:text-ink-muted"
             onClick={() => send(`/api/v1/migrations/${encodeURIComponent(mid)}/approvals`, { exception_id: x, ws_id: ws.trim() },
               r => { const cca = (r as { request?: { cca_id?: string } } | null)?.request?.cca_id;
-                return `Asked: the request ${cca ? `${cca} ` : ''}waits for your yes above, and then for the Board. Nothing is decided by asking.`; }, refresh)}>
+                return `Asked: the request ${cca ? `${cca} ` : ''}waits for your yes above, and then for the Board. Nothing is decided by asking.`; }, after)}>
             Ask for this join</button>}
+          <input aria-label={`the join's approval id for ${x}`} value={aid} onChange={e => setAid(e.target.value)}
+            placeholder="approval id" className={field} />
+          <button type="button" disabled={!ws.trim()} className="rounded border border-subtle px-2 text-ink disabled:text-ink-muted"
+            onClick={() => send(url,
+              { exception_id: x, ws_id: ws.trim(), ...(aid.trim() ? { approval_id: aid.trim() } : {}) }, 'Joined to the existing record.', after)}>
+            Join</button> A join cannot be undone here.
         </span>)}
-      <button type="button" data-testid={`centre-exception-new-${x}`} className="rounded border border-subtle px-2 text-ink"
-        onClick={() => send(`/api/v1/migrations/${encodeURIComponent(mid)}/crosswalk/decide`, { exception_id: x, ws_id: null },
-          'Decided: a new id.')}>Decide as a new id</button>
-      {said && <span data-testid={`centre-exception-said-${x}`} className="ml-2 text-ink-secondary">{said}</span>}
+      {!sure && <button ref={first} type="button" data-testid={`centre-exception-new-${x}`} className="rounded border border-subtle px-2 text-ink"
+        onClick={() => setSure(true)}>Decide as a new id</button>}
+      {/* G180 review 2: one wrong click settled the exception for good, and ended a join waiting for its two agreements */}
+      {sure && <span data-testid={`centre-exception-sure-${x}`} className="block">It becomes a record of its own. This cannot be undone here, and any
+        join of it that waits for an agreement ends.
+        <button ref={yes} type="button" data-testid={`centre-exception-new-yes-${x}`} className="mx-1 rounded border border-subtle px-2 text-ink"
+          onClick={() => send(url, { exception_id: x, ws_id: null }, 'Decided: a new id.', after)}>Yes, a new id</button>
+        <button type="button" data-testid={`centre-exception-new-no-${x}`} className="rounded border border-subtle px-2 text-ink"
+          onClick={() => { setSure(false); window.setTimeout(() => first.current?.focus(), 0); }}>No, leave it open</button></span>}
+      {said && <span role="status" data-testid={`centre-exception-said-${x}`} className="ml-2 text-ink-secondary">{said}</span>}
     </span>
   );
 }
@@ -235,7 +293,7 @@ type AskedOf = { step_id: string } | { item_id: string } | { function: string; d
 const askedId = (of: AskedOf) => ('step_id' in of ? of.step_id : 'item_id' in of ? of.item_id : `${of.direction}-${of.function}`);
 /** The cutover a function's state allows asking for, if any. */
 export const cutoverOf = (state: string): 'forward' | 'revert' | null =>
-  (state === 'parallel' ? 'forward' : ['transferred', 'stabilised', 'accepted'].includes(state) ? 'revert' : null);
+  (state === 'parallel' || state === 'authorised' ? 'forward' : ['transferred', 'stabilised', 'accepted'].includes(state) ? 'revert' : null);
 export function AskApproval({ mid, of }: { mid: string; of: AskedOf }) {
   const id = askedId(of);
   const { said, send } = useAct();
@@ -355,15 +413,44 @@ function MandateStatus({ id }: { id: string }) {
   const { data, err } = useRead<Status>(url);
   //  G180 (FU-3494): read again after an act without taking the page (and the person's place in it) away
   const [again, setAgain] = useState<Status | null>(null);
-  const refresh = useCallback(async () => {
-    try { setAgain(await apiJson<Status>(url)); } catch (e) { setAgain(null); }
+  const [stale, setStale] = useState('');
+  const refresh = useCallback(async (): Promise<Status | null> => {
+    //  G180 review 2: a read that fails kept quiet, and put back the page as it was first read; what is shown stays, and says so
+    try { const now = await apiJson<Status>(url); setAgain(now); setStale(''); return now; }
+    catch (e) { setStale(`This page could not be read again, so what it shows may be out of date (${errorMessage(e)}). Read it again before you act.`); return null; }
   }, [url]);
+  //  what the last act's answer said, kept where its own row is gone once the page is read again
+  const [last, setLast] = useState<{ part: 'approvals' | 'exceptions'; said: string } | null>(null);
+  const line = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (last) line.current?.focus(); }, [last]);
+  const after = (part: 'approvals' | 'exceptions', id = '', kind = '') => async (said: string) => {
+    const now = await refresh();
+    const there = !now || (part === 'approvals' ? now.approvals_waiting.some(a => a.id === id && a.kind === kind)
+      : now.exceptions.crosswalk.some(x => x.exception_id === id && x.state === 'open'));
+    setLast(there ? null : { part, said });
+  };
+  //  read again by the person: what the last act was told is old now, and a request that waited and is gone is said, not dropped
+  const [gone, setGone] = useState<string[]>([]);
+  const readAgain = async () => {
+    const waited = (again && again.mandate_id === id ? again : data)?.approvals_waiting.filter(a => a.kind === 'half' || a.kind === 'agreed') || [];
+    const now = await refresh();
+    if (!now) return;
+    setLast(null);
+    setGone(waited.map(a => a.id || '').filter(x => x && !now.approvals_waiting.some(a => a.id === x)));
+  };
+  const told = (part: 'approvals' | 'exceptions') => (last && last.part === part
+    ? <p ref={line} tabIndex={-1} role="status" data-testid={`centre-${part}-said`} className="text-xs text-ink">{last.said}</p> : null);
   const s = again && again.mandate_id === id ? again : data;
   if (err) return <p data-testid="centre-status-unread" className="text-xs text-ink-muted">{err}</p>;
   if (!s) return <p className="text-xs text-ink-muted">Reading the mandate.</p>;
   return (
     <div data-testid="centre-status" className="space-y-4">
       <HoldMark id="H66" />
+      <p><button type="button" data-testid="centre-read-again" className="rounded border border-subtle px-2 text-xs text-ink" onClick={() => { void readAgain(); }}>
+        Read this page again</button></p>
+      {gone.length > 0 && <p role="status" data-testid="centre-gone" className="text-xs text-ink break-words">No longer waiting: {gone.join(', ')}. The Board
+        said no to it, it lapsed, or it was carried out in another window. A record still open below was not changed; a new request can be made.</p>}
+      {stale && <p role="alert" data-testid="centre-stale" className="text-xs text-ink">{stale}</p>}
       <p className="text-xs text-ink-secondary">Mandate {s.mandate_id}: {s.entry.word}; {s.mandate.state};
         {' '}{s.mandate.versions.length} version(s){s.mandate.entity ? `; entity ${s.mandate.entity}` : ''}</p>
       {s.restricted && <p data-testid="centre-restricted" className="text-xs text-ink-secondary">{s.restricted}</p>}
@@ -374,9 +461,12 @@ function MandateStatus({ id }: { id: string }) {
         <ul className="space-y-0.5">{s.levels.map(x => <li key={x.level} data-testid="centre-level" className="text-xs"><FactText name={x.level} f={x} /></li>)}</ul>
       </section>
       <section data-testid="centre-approvals"><h4 className="text-xs font-semibold text-ink-muted">Approvals waiting ({s.approvals_waiting.length})</h4>
-        <ul className="text-xs text-ink-secondary">{s.approvals_waiting.map((a, i) => <li key={i}>{a.basis}
-          {a.kind === 'change' && (a.yours ?? a.tier === 'medium') && a.id && <DecideStep mid={s.mandate_id} a={a} />}
+        <ul className="text-xs text-ink-secondary">{s.approvals_waiting.map((a, i) => <li key={`${a.kind}/${a.id || i}`}>{a.basis}
+          {a.kind === 'change' && (a.yours ?? a.tier === 'medium') && a.id && <DecideStep mid={s.mandate_id} a={a} after={after('approvals', a.id, a.kind)} />}
+          {(a.kind === 'half' || a.kind === 'agreed') && a.what && <WhatItDoes id={a.id} w={a.what} />}
+          {a.kind === 'agreed' && <CarryOut mid={s.mandate_id} a={a} after={after('approvals', a.id, a.kind)} />}
           {a.kind === 'step' && a.id && <AskApproval mid={s.mandate_id} of={{ step_id: a.id }} />}</li>)}</ul>
+        {told('approvals')}
       </section>
       <section data-testid="centre-sources"><h4 className="text-xs font-semibold text-ink-muted">Sources</h4>
         <ul className="text-xs space-y-1">{s.sources.items.map(it => (
@@ -398,9 +488,10 @@ function MandateStatus({ id }: { id: string }) {
       <section data-testid="centre-exceptions"><h4 className="text-xs font-semibold text-ink-muted">Exceptions</h4>
         <ul className="text-xs text-ink-secondary">{s.exceptions.crosswalk.map(x => (
           <li key={x.exception_id}>{x.exception_id} ({x.object_type}) <FencedText f={x.source} /> <FencedText f={x.source_id} />:
-            {' '}{x.candidates} candidate(s), {x.state}{x.state === 'open' && <DecideException mid={s.mandate_id} x={x.exception_id} joinable={x.candidates > 0}
-              both={!!x.needs_both} ids={x.candidate_ids || []} join={s.exceptions.join} refresh={refresh} />}</li>))}
+            {' '}{x.candidates} candidate(s), {x.state}{x.state === 'open' && <DecideException mid={s.mandate_id} x={x.exception_id} person={x.needs_both ?? x.object_type === 'person'}
+              candidates={x.candidate_ids || []} joinable={x.candidates > 0} join={s.exceptions.join} after={after('exceptions', x.exception_id)} />}</li>))}
           <li>staging: {s.exceptions.staging}</li></ul>
+        {told('exceptions')}
         <p className="text-xs text-ink-muted">{s.exceptions.basis}</p>
       </section>
       <AuthorityRegister mid={s.mandate_id} a={s.authority} refresh={refresh} />
@@ -420,7 +511,12 @@ function MandateStatus({ id }: { id: string }) {
 
 function MigrationTab() {
   const { data, err } = useRead<Mine>('/api/v1/migrations/centre');
-  const [chosen, setChosen] = useState<string | null>(null);
+  //  G180 review 2: the open mandate stands in the address, so a reload, a phone turned on its side or a browser zoomed to
+  //  200% (each draws the page anew) comes back to it; an address naming a mandate that is not this person's opens nothing
+  const [params, setParams] = useSearchParams();
+  const asked = params.get('mandate');
+  const chosen = data?.mandates.some(m => m.mandate_id === asked) ? asked : null;
+  const setChosen = (id: string) => setParams(p => { p.set('mandate', id); return p; }, { replace: true });
   return (
     <div className="space-y-3">
       {err && <p data-testid="centre-mine-unread" className="text-xs text-ink-muted">{err}</p>}

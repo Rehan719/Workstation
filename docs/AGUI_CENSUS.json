@@ -406,6 +406,7 @@
   {"path": "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/pages/enterprise/PutRightRequest.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx", "agui": "not_streaming"},

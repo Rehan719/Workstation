@@ -15380,6 +15380,10 @@ PHASE P16 — BUSINESS MIGRATION AND PORTABILITY (Tier 16; delivered_by: build; 
       representative is the only administrator, the page and each route say that nobody can confirm it. An approval is read
       again and used where the write is made, and neither the mandate nor an account can end in between (execute.held).
       Held by test_g180r1_.
+      G180 REVIEW 2 (2026-12-26): the whole move is made from pages: an administrator asks for it on Change Control's page
+      with the three ids the representative's page gives; both sides read what it does, that a join cannot be undone here
+      and what a no does; the representative makes the join from the request both agreed to. An older copy of the mandate
+      put back over its revocation is refused (interop/witness.py); held by test_g180r2_.
       ROUNDS: BM-07 (two reviews); briefs W3108.
  P16.11 ✅ DONE W3109 THE DATA FIDELITY LEDGER.
       [chartered W3024 · W3109, BM-08 · the BMAF v3.0 design of 6 Dec 2026]

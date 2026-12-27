@@ -75,8 +75,8 @@ FILED_APART_SAID = ("putting right an identity, finance, legal, staff or regulat
 ALONE_SAID = ("only one administrator can confirm for the Board here, so the customer's own representative asks for it on the "
               "Command Centre and says yes there, and that administrator, another person, confirms it")
 NOBODY_SAID = ("nobody can confirm it for the Board: no administrator other than the customer's own representative holds an "
-               "account in standing, and one person never stands for both sides. It can go on once another person is an "
-               "administrator, or another person is the customer's representative")
+               "account in standing, and one person never stands for both sides. What can be done: name a second "
+               "administrator, another person, or have another person made the customer's representative")
 BOARD_UNREAD_SAID = "the accounts could not be read, so who could confirm it for the Board is not known"
 BOTH_SAID = ("both must agree: the customer's own representative, at their own sign-in, and the Board, another person; "
              "with sign-in off there is one person only, so nothing is agreed")
@@ -320,6 +320,8 @@ def _standing(rec: Dict[str, Any], approver: Dict[str, Any], ratifier: Optional[
         return BOTH_SAID
     if kind in AGREED_KINDS and M.lapsed(rec):          # review 1 of G164 - no one speaks for the customer under it now
         return f"{M.lapsed(rec)}, so the customer's yes no longer stands"
+    if kind in AGREED_KINDS and M.put_back(rec.get("mandate_id")):     # G180 review 2 - nor under an older copy put back
+        return M.PUT_BACK
     if kind in AGREED_KINDS:                            # review 1 of G164 - nor is an AI tester's account either of them
         from agentic_core.auth import testers
         for who in (approver, ratifier):
