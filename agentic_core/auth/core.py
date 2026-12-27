@@ -906,15 +906,19 @@ def guardian_refusal(acct, get=None) -> str | None:
     `get` reads one account by name (default: the strict read, so a store not read whole refuses, 503)."""
     if not isinstance(acct, dict) or not (acct.get("review_mode") == "child" or "child" in acct):
         return None
+    from agentic_core.auth import child_accounts as _ca1958
+    #  W1958 - withdrawal ends the child's access (and erased its records); G188 - so does a consent that cannot be known
+    return guardian_access_refusal(acct, get) or _ca1958.consent_refusal(acct.get("user_id"))
+
+
+def guardian_access_refusal(acct, get=None) -> str | None:
+    """guardian_refusal's first half: whether a child's guardian is still an active adult review account."""
     c = acct.get("child") if isinstance(acct.get("child"), dict) else {}
     g_name, g_id = c.get("guardian"), c.get("guardian_id")
     g = (get or _get_user_strict)(g_name) if isinstance(g_name, str) and g_name else None
     if (not isinstance(g, dict) or not isinstance(g_id, str) or not g_id or g.get("user_id") != g_id
             or access_revoked(g) or g.get("review_mode") != "adult" or _review_kind_of(g) is None):
         return CHILD_ACCESS_ENDED
-    from agentic_core.auth import child_accounts as _ca1958
-    if _ca1958.withdrawn(acct.get("user_id")):     # W1958 - withdrawal ends the child's access (and erased its records)
-        return CHILD_CONSENT_WITHDRAWN
     return None
 
 
@@ -1011,11 +1015,12 @@ def review_said(user) -> dict | None:
         c = a.get("child") if isinstance(a, dict) and isinstance(a.get("child"), dict) else None
         if c and c.get("guardian_id") == acct.get("user_id") and _review_kind_of(a) and not access_revoked(a):
             at = str((c.get("consent") or {}).get("at") or "")
+            why = guardian_refusal(a, users.get)        # G188 - said beside the notice when the consent does not stand
             notices.append({"child": name, "display_name": c.get("display_name"), "age_band": c.get("age_band"),
                             "consent_at": at,
                             "said": (f"A child account, {c.get('display_name')} (a made-up child, age band "
                                      f"{c.get('age_band')}), was made with this account as its guardian on {at[:10]}; "
-                                     f"the guardian's consent is recorded."),
+                                     f"the guardian's consent is recorded.{' ' + why if why else ''}"),
                             "signup": _signup_1958(a)})         # W1958 - what the guardian was told of each feature
     return {"kind": kind, "mode": "adult", "band": BAND, "guardian_notices": notices,
             "said": ("An adult learner's review account: every feature built and held from the public is on for it "

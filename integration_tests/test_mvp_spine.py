@@ -71393,6 +71393,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  --check refuses, exit 1, a stale rendering); it examines no set
         "scripts/render_vision_carried.py": "renders the Phase 6 completion records and carried-at tables from their "
                                             "sources (--check exits 1 when one is stale)",
+        #  CHANGED ON PURPOSE (2026-12-27, G188 W3528): a step of the backup's restore, run by backup_stores.py alone, which
+        #  refuses an archive that lists nothing before this runs; it is handed one restore and reports on no set of its own
+        "scripts/backup_older.py": "the step of scripts/backup_stores.py restore that keeps a person's later no (never run "
+                                   "by hand)",
         "scripts/run_auth_backend.py": "boots a backend", "scripts/init_data.py": "seeds a data store",
         "scripts/install_privacy_hook.py": "installs a git hook",
         "scripts/move_to_private_store.py": "moves files on the Owner's instruction",
@@ -147801,16 +147805,13 @@ def test_w1716_every_store_says_whether_a_persons_data_reaches_it_and_that_its_p
     tree = pathlib.Path(__file__).resolve().parents[1]
     reg = _rt.load_register()
     walk = _rt.enumerate_stores()
-    #  M11's two stores (built in M11, in review) are listed under pending: an entry stands for its store once the walk
-    #  finds it, so the register is whole whichever of the two rounds lands first
-    pending = {e["store"]: e for e in reg["pending"]}
-    assert sorted(pending) == ["people/pay_runs.json", "people/seats.json"], sorted(pending)
-    for k, e in pending.items():
-        assert e["status"] == "built in M11 (in review)" and e["period"]["says"] == "not decided: the Owner's", e
-        assert bool(e.get("erasure")) != bool(e.get("kept")), ("L3: a pending store says neither, or both", k)
-    assert "people/seats.json" in _rt.ERASERS, "the erasure does not take M11's seats"
+    #  CHANGED ON PURPOSE (FU-9906): M11's two stores stood under pending long after they were built, so no snapshot copied
+    #  them. Nothing is pending: a store that is written is an entry, and each of the two says what the erasure does
+    assert reg["pending"] == [], reg["pending"]
     entries = {e["store"]: e for e in reg["stores"]}
-    entries.update({k: e for k, e in pending.items() if k in walk})
+    for k in ("people/pay_runs.json", "people/seats.json"):
+        assert bool(entries[k].get("erasure")) != bool(entries[k].get("kept")), ("L3: a store says neither, or both", k)
+    assert "people/seats.json" in _rt.ERASERS, "the erasure does not take M11's seats"
     reg = {**reg, "stores": list(entries.values())}
 
     #  L1. COMPLETE
@@ -170282,7 +170283,7 @@ def test_w2202_a_seats_holder_is_a_member_only_while_the_seat_says_and_authority
         doc = json.loads(seats_p.read_text(encoding="utf-8"))
         assert doc[ea].pop("cascade_cto") == {"kind": "none", "past": [earlier]}, "L3: the erasure took another's past"
         seats_p.write_text(json.dumps(doc), encoding="utf-8")
-        pend = {e["store"]: e for e in _rt.load_register()["pending"]}
+        pend = {e["store"]: e for e in _rt.load_register()["stores"]}       # FU-9906: an entry as the others, no longer pending
         assert "history" in pend["people/seats.json"]["erasure"]["method"], pend["people/seats.json"]["erasure"]
         assert "display label" in pend["people/pay_runs.json"]["holds"] and "display label" in pend[
             "people/pay_runs.json"]["kept"] and "display label" in _rt.KEPT["M11's pay runs"], (
@@ -195457,7 +195458,14 @@ def test_w2114_a_snapshot_is_verified_by_a_restore_and_an_erased_person_stays_er
     assert [o for o in m["omitted"] if o["path"] == "users.json" and "credentials" in o["why"]], m["omitted"][:5]
     om = [o for o in m["omitted"] if o["path"] == "w2114_made_up.key"]
     assert om and "credential" in om[0]["why"], om
-    assert not [p for p in paths if S.CREDENTIAL.search(pathlib.Path(p).name)], "L1: a credential was copied"
+    #  review 2 of FU-9906 - one store only sounds like one: the wallets. It is named here, and holds these fields and no other
+    named = [p for p in paths if S.CREDENTIAL.search(pathlib.Path(p).name)]
+    assert S.NO_CREDENTIAL == ("token_ledger_snapshot.json",)
+    assert not set(named) - set(S.NO_CREDENTIAL), "L1: a credential was copied"
+    for p in named:
+        w2114 = json.loads((S.folder() / t["snapshot"] / "files" / p).read_text(encoding="utf-8"))
+        assert set(w2114) <= {"ledgers", "last_tx_hash", "open_sales"} and not {k for r in w2114["ledgers"].values() for k in r} - {
+            "balance", "tier", "total_consumed", "last_refill", "created_at", "public_key"}, "L1: the wallets' store holds more than it did"
     snapdir = S.folder() / t["snapshot"]
     #  PR 479 (Windows CI): the folder 0700 and the copy 0600 where the mode bits say who may read (POSIX); on Windows
     #  os.chmod sets only the read-only bit, so there the folder is a folder and the copy a plain file the keeper can
@@ -195615,7 +195623,9 @@ def test_w2114_a_snapshot_is_verified_by_a_restore_and_an_erased_person_stays_er
     assert EP.replay(via="the server's start")["full"] is False and seen == []
     ssrc = (root / "agentic_core/ops/snapshots.py").read_text(encoding="utf-8")
     body2114 = ssrc[ssrc.index("def _do_restore"):]
-    assert body2114.index("restore_begun(") < body2114.index("os.replace(live, kept)") < body2114.index(
+    #  review 1 of FU-9906 - the live file is kept under a second name first, and is never away
+    assert "os.replace(live, kept)" not in body2114
+    assert body2114.index("restore_begun(") < body2114.index("_keep_beside(live, kept)") < body2114.index("os.replace(tmp, live)") < body2114.index(
         "replay(via=\"snapshot restore\", full=True)"), "L5: the order of a restore"
     src = (root / "agentic_core/app_mvp.py").read_text(encoding="utf-8")
     start = src[src.index("async def _startup"):]

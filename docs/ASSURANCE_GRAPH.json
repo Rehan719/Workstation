@@ -1107,7 +1107,7 @@
     "test_w1950_",
     "test_w1676b_"
    ],
-   "open_rows": 7
+   "open_rows": 8
   },
   {
    "id": "P4.3",
@@ -5259,7 +5259,7 @@
    "route": 1363,
    "route_group": 150,
    "step": 29,
-   "store": 291,
+   "store": 293,
    "volume": 1
   }
  },
@@ -5286,7 +5286,7 @@
   }
  },
  "retention": {
-  "rows": 291,
+  "rows": 293,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",

@@ -150,6 +150,9 @@ def enumerate_stores(root: pathlib.Path = PACKAGE) -> dict:
     for f, tree in _modules(root):
         where = _functions(tree)
         consts = {}
+        beside = {t.id: _lit(n.value.args[0]) for n in tree.body if isinstance(n, ast.Assign) for t in n.targets
+                  if isinstance(t, ast.Name) and isinstance(n.value, ast.Call) and _name(n.value.func) == "data_path"
+                  and len(n.value.args) == 1 and _lit(n.value.args[0])}
         for n in tree.body:
             if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and \
                     (_lit(n.value) or "").endswith(_FILE_SUFFIXES):
@@ -174,6 +177,16 @@ def enumerate_stores(root: pathlib.Path = PACKAGE) -> dict:
                     add(consts[n.right.id], "data_root_join", f, fn)
                 else:
                     add(f"computed:{f.relative_to(base).as_posix()}:{fn}", "computed", f, fn)
+            #  FU-9906 - a folder beside another store's (Path(... data_path("projects") ...).parent / "realms")
+            elif isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div) and _lit(n.right) and isinstance(
+                    n.left, ast.Attribute) and n.left.attr == "parent" and any(
+                    isinstance(x, ast.Call) and _name(x.func) == "data_path" for x in ast.walk(n.left)):
+                add(_lit(n.right), "beside_a_store", f, fn)
+            #  FU-9906 - a file named from its store's (_STORE.with_name(_STORE.stem + "_created.json"))
+            elif isinstance(n, ast.Call) and _name(n.func) == "with_name" and n.args and isinstance(n.args[0], ast.BinOp) \
+                    and isinstance(n.args[0].left, ast.Attribute) and n.args[0].left.attr == "stem" \
+                    and getattr(n.args[0].left.value, "id", None) in beside and _lit(n.args[0].right):
+                add(pathlib.PurePosixPath(beside[n.args[0].left.value.id]).stem + _lit(n.args[0].right), "beside_a_store", f, fn)
             elif isinstance(n, ast.Call) and _name(n.func) == "with_name" and n.args and not any(
                     isinstance(x, ast.Name) and x.id == "__file__" for x in ast.walk(n.func)):
                 lit = _lit(n.args[0]) or (consts.get(n.args[0].id) if isinstance(n.args[0], ast.Name) else None)
@@ -563,12 +576,13 @@ def load_register(path: pathlib.Path = REGISTER_FILE) -> dict:
 def entry_for(relpath: str, register: dict | None = None):
     """The register's entries whose `lives` patterns match a file under the data root ([] when none does). G44a: a
     computed store's {vsb_id}, {channel_id} or {account_id} is read as any one name (it was matched letter for letter, so
-    no file of the organisation's stores was ever named, and every snapshot and every bundle left them out)."""
+    no file of the organisation's stores was ever named, and every snapshot and every bundle left them out). FU-9906: so is
+    a <32 hex>, for the same reason."""
     import fnmatch
     import re
     register = load_register() if register is None else register
     return [e["store"] for e in register["stores"]
-            if any(fnmatch.fnmatchcase(relpath, re.sub(r"\{[a-z_]+\}", "*", pat)) for pat in e.get("lives") or ())]
+            if any(fnmatch.fnmatchcase(relpath, re.sub(r"\{[a-z_]+\}|<[^>]+>", "*", pat)) for pat in e.get("lives") or ())]
 
 
 # ── the erasure ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1114,7 +1128,7 @@ def _erase_kept_terms(name, acct):
 
 
 def _erase_seats(name, acct):
-    """M11's seats (people/seats.json, built in M11, in review): a fill that names the erased account's id is taken
+    """M11's seats (people/seats.json): a fill that names the erased account's id is taken
     out, by that exact id; the seat then shows what its roster says fills it. A tree without the store erases none.
     W2202 (merged round R02) - a seat keeps its ended fills as history (its "past"): every one naming the account's id
     is taken out too, so the person's label and account id leave every membership, past and present. A seat whose
@@ -1145,6 +1159,44 @@ def _erase_seats(name, acct):
         if n:
             atomic_write_json(path, doc)
         return n
+
+
+def realms_of(acct) -> list:
+    """The realms the person made: (its file, its record, whether it goes whole) each. One that says it has other members
+    does not. One that cannot be read stops this, said."""
+    from agentic_core.api.v290 import realms as rl
+    uid = (acct or {}).get("user_id")
+    docs = [(p, _strict(p, {}, dict)) for p in sorted(pathlib.Path(rl._REALMS_DIR).glob("*.json"))] if uid else []
+    return [(p, d, d.get("member_count") in (None, 0, 1)) for p, d in docs if d.get(rl.MAKER) == uid]
+
+
+def _erase_realms(name, acct):
+    """FU-9906 - the realms the person made (realms/, one file each, its maker by account id since W2703), each removed whole.
+    One that says it has other members is theirs too, as a business is: it stays, and its maker's name and id are taken out.
+    Review 2: and their words with them. The number of members is only what the maker typed (nobody can join a realm, or see
+    another's), so a typed 2 kept an erased person's name for it, description and rules, and the id they chose, which is in
+    the file's name too. The kept record says "[erased]" in their place, under a name made from the old one, so a replay
+    of the erasure makes the same record and no second one."""
+    import hashlib
+    from agentic_core.config import atomic_write_json
+    from agentic_core.api.v290 import realms as rl
+    mine = realms_of(acct)
+    for p, doc, whole in mine:
+        if not whole:
+            rid = "erased-" + hashlib.sha256(p.name.encode("utf-8")).hexdigest()[:16]
+            rules = doc.get("governance") if isinstance(doc.get("governance"), dict) else {}
+            atomic_write_json(p.with_name(rid + ".json"), {
+                **doc, "id": rid, rl.MAKER: None, "creator_id": ERASED, "name": "[erased]", "description": "[erased]",
+                "template": "general", "ai_assistant_id": None,
+                "governance": {k: v for k, v in rl.GovernanceRules().model_dump().items() if k in rules}})
+        p.unlink()
+    #  what a restore of one of these files left beside it: its lock, whose name holds the id the person chose, and the live
+    #  copy it kept, which holds their words
+    gone = {p.name + ".lock" for p, _, _ in mine}
+    for q in sorted(pathlib.Path(rl._REALMS_DIR).glob("*.json.*")) if (acct or {}).get("user_id") else ():
+        if q.name in gone or ".before-restore-" in q.name and _strict(q, {}, dict).get(rl.MAKER) == acct["user_id"]:
+            q.unlink()
+    return len(mine)
 
 
 def _erase_twins(name, acct):
@@ -1401,8 +1453,7 @@ ERASERS = {
     "care/reviewers.json": ("the person's place on the roster of clinical reviewers (W1718, W3102 review 2)",
                             REVIEWER_KEY, _erase_care_roster),
     #  review 2 (records), W2202 - the erasure takes the person from a seat's history too
-    "people/seats.json": ("a seat's person fill and the ended fills its history keeps (M11's store, built in M11, "
-                          "in review)", "the account's id",
+    "people/seats.json": ("a seat's person fill and the ended fills its history keeps (M11's store)", "the account's id",
                           _erase_seats),
     #  W2204 (merged round R03) - an entity's channels and a person's messages (held: hold H44)
     "computed:agentic_core/org/comms.py:_channels_path": (
@@ -1460,6 +1511,9 @@ ERASERS = {
                            "salt and hashes and the last time step used (W1900)", "the account's id", _erase_second_factor),
     "admin_actions.jsonl": ("the admin actions history (W1900): each act kept, the person's name replaced by \"an "
                             "erased account\"", "the account's name (on; by)", _erase_admin_actions),
+    "realms": ("the person's realms, each whole (FU-9906); one that says it has other members stays, its maker and their words "
+               "taken out; one that names no maker is nobody's to erase and is kept",
+               "the account's id", _erase_realms),
     "digital_twins": ("the person's digital twins, each whole with its scenarios (W1972); a twin the transformation "
                       "cascade wrote for an entity is kept with that entity's records", BY_ID,
                       _erase_twins),
@@ -1537,7 +1591,7 @@ KEPT = {
     "the single-user evidence file": ("science/evidence/_single.json, written with sign-in off, names no account, so "
                                       "no account's erasure can tell whose it is; with sign-in on only an "
                                       "administrator reaches it (W2302)"),
-    "M11's pay runs": ("people/pay_runs.json (built in M11, in review): a pay run is a ledger posting's record of the "
+    "M11's pay runs": ("people/pay_runs.json: a pay run is a ledger posting's record of the "
                        "entity it was composed for, kept with who composed it: a past record is never repriced or "
                        "removed, so its lines keep the display label each seat's holder had when it was composed (a "
                        "line names no account id)"),
@@ -1549,6 +1603,34 @@ KEPT = {
     "the child accounts' records": ("a child's consent record and any \"tell someone\" message are kept as safeguarding "
                                     "records, after a guardian's withdrawal too (W1958)"),
 }
+
+
+def older_copies_said() -> str:
+    """FU-9906 review 2 - what on this disk may still hold the person once the erasure is done: said, for no erasure reaches a
+    snapshot, an older copy a restore kept, or what an Owner's command set aside."""
+    from agentic_core.ops import snapshots as SN
+    try:
+        n = SN.outlive_an_erasure()
+    except (OSError, SN.Refused) as exc:
+        return f"whether an older copy on this disk still holds this person could not be told ({type(exc).__name__})"
+    if not any(n.values()):
+        return "no local snapshot and no older copy of a store is on this disk; a backup taken off it is not looked for"
+    return (f"{n['snapshots']} local snapshot(s) were taken before this and may hold this person: no erasure reaches one. The "
+            f"oldest goes when a new one is taken and more than {SN.keep_n()[0]} are held; with the daily snapshot off, they stay. A "
+            f"store restored from one is erased of this person again. {n['beside']} older copies beside a store (.before-restore- "
+            f"or .from-backup- in the name) and {n['aside']} folders set aside (_pruned_ or quarantine) may hold them too, and "
+            "nothing deletes those by itself: read each, then delete it")
+
+
+def before_said(acct) -> str:
+    """What a person reads before they type the name again: the realms that go and those that stay, and the older copies."""
+    try:
+        mine = realms_of(acct)
+        realms = (f"{sum(1 for r in mine if r[2])} realm(s) they made go whole; {sum(1 for r in mine if not r[2])} that say they have "
+                  "other members stay, with their maker and the maker's words taken out")
+    except Refused as exc:
+        realms = f"their realms cannot be counted: one is not readable ({exc}), and the erasure stops at it"
+    return f"Realms: {realms}. Older copies: {older_copies_said()}."
 
 
 def _account(name):
@@ -1803,6 +1885,7 @@ def erase(name: str, journal: bool = True) -> dict:
             report["unowned"] = _unowned_said()
         except Refused as exc:                                 # its own store stops the erasure at its own step, below
             report["unowned"] = f"the records under nobody's name could not be counted: {exc}"
+        report["older_copies"] = older_copies_said()
         report["access"] = (None if already else _end_access(name, acct))
         #  G186 step 4 (FU-9909) - before a project or a journey goes: what it made takes its owner from it, and what an
         #  earlier erasure left behind is counted
@@ -1931,6 +2014,8 @@ def report_text(report: dict) -> str:
         lines.append(f"  NOT REACHED  {report['unowned']}")
     if report.get("left_behind"):                                                # G186 step 4 (FU-9909)
         lines.append(f"  NOT REACHED  {report['left_behind']}")
+    if report.get("older_copies"):
+        lines.append(f"  OLDER COPIES  {report['older_copies']}")
     if report.get("external_calls"):
         lines.append(f"  external calls: {report['external_calls']}")
     if report.get("journal"):                                                    # W2114

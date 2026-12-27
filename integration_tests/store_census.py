@@ -30,7 +30,7 @@ NOBODYS = {
     "the platform's settings, models, figures, catalogues and its own work: at most the name of the administrator who changed one": (
         "agent_hub_retention.json", "avatars/balance_objectives.json", "training_lineage.json", "chroma_db",
         "computed:agentic_core/api/economy.py:name_protected_entities", "governance/protected_entities.json",
-        "frontier/platform_sessions.json", "genome_engine/constitution.json", "genomes", "l7_registry.json", "lab/runs",
+        "frontier/platform_sessions.json", "genome_engine/constitution.json", "genomes", "l7_registry.json",
         "lab/requests_signature.json", "model_baselines.json", "model_health_baselines.json", "model_lifecycle.json",
         "organism_autonomy.json", "organism_config.json", "organism_config_history.json", "organism_suspension.json",
         "sovereign_evolution_roadmap.json", "tier_development.json", "tier_identity.json", "science/hazard_screen/patterns.json",
@@ -42,16 +42,13 @@ NOBODYS = {
         "science/hazard_screen/record.jsonl", "law_reads/reads.jsonl",
         "computed:agentic_core/science/observatory.py:_due_path"),
     "the platform's records of documents and acts under an entity's or a system's name, in a chain an entry cannot leave": (
-        "dcms_ledger.jsonl", "dcms_registry.json", "ueg_audit.log", "token_ledger_snapshot.json"),
+        "dcms_ledger.jsonl", "dcms_registry.json", "ueg_audit.log"),
     "a business's own record, kept with it (decision 19) and in its own bundle or said there": (
         "computed:agentic_core/economy/profiles.py:_path", "deliverable_costs.json", "economy", "economy_invoices.json", "economy_venture_funding_share.json",
         "economy_charity_directives.json", "economy_charity_signals.json", "economy_owner_accruals_pending.json",
         "economy_pending_transfers.json", "economy_waterfall_overrides.json", "entity_signatures.json", "entity_specialists.json",
         "revenue_events.json", "vsb_compliance_history.json", "vsb_contracts.json", "vsb_repos", "transformation_runs",
         "compliance_certificates.json", "computed:agentic_core/org/observations.py:_kept_path"),
-    "a drawing or a draft the platform renders, under a name that says nobody's; G188 names it where it is written": (
-        "computed:agentic_core/synthesis/content_production.py:generate_manim_animation",
-        "computed:agentic_core/synthesis/content_production.py:produce_scientific_draft"),
 }
 #  what the wider walk meets that no register entry names: a path the platform never writes under its data folder, or one that
 #  a named store holds under another root
@@ -67,7 +64,6 @@ ELSEWHERE = {
     "a key's sidecar folder, named by its writer beside the key": ("capability_sidecar", "capability_sidecar/*"),
     "the held Sole Trader Pack's ledger: its hold is the Owner's, and nothing is written while it stands": (
         "sole_trader_pack/ledger.json",),
-    "G188's (FU-9906)": ("realms",),
     "a store of OPEN or NOBODYS, by its file's own name": ("activity_*.json", "draft_*_*.tex"),
 }
 

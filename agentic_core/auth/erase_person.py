@@ -51,7 +51,7 @@ def main(argv=None) -> int:
             return _ra._refuse("the names' history beside the users store could not be read whole")
         if not isinstance(held, dict):
             return _ra._refuse("no account holds that name, and the names' history does not hold it as removed")
-        acct, removed_before, why = {"role": "-", "created_at": "-"}, True, None
+        acct, removed_before, why = {"role": "-", "created_at": "-", "user_id": held.get("user_id")}, True, None
     if why:                                                    # the refusal names no one: "that name"
         return _ra._refuse(why if isinstance(why, _ra._Said) else str(why).replace(repr(username), "that name"))
     if acct.get("role") == "admin":
@@ -59,6 +59,8 @@ def main(argv=None) -> int:
     from agentic_core.auth import entity_service as _es111
     if _es111.looks_like(acct):                                # G111 - not a person: revoked and kept, never erased
         return _ra._refuse(_es111.NOT_ERASED)
+    from agentic_core import retention
+    print(retention.before_said(acct))                         # FU-9906 review 2: what goes, before the act
     try:
         typed = input(f"{username}: role {acct.get('role', '-')}, made {acct.get('created_at', '-')}"
                       f"{' (removed before; its records stayed under the name)' if removed_before else ''}. Its "
@@ -70,7 +72,6 @@ def main(argv=None) -> int:
         return _ra._refuse("the name was not typed again")
     if typed != username:
         return _ra._refuse("the name typed again is not the account's")
-    from agentic_core import retention
     report = retention.erase(username)
     print(retention.report_text(report))
     return 1 if report.get("stopped") else 0
@@ -453,8 +454,9 @@ def journal_paths():
     return out
 
 
-def _append(entry) -> dict:
-    """One line, to the journal and to the mirror when it is set; fsynced. Says where it could not be written."""
+def _append(entry, paths=None) -> dict:
+    """One line, to the journal and to the mirror when it is set (or to PATHS alone); fsynced. Says where it could not be
+    written."""
     import json
     import os
     from agentic_core.ops import contracts
@@ -465,7 +467,7 @@ def _append(entry) -> dict:
         raise ValueError("; ".join(probs))
     line = json.dumps(entry, ensure_ascii=False, sort_keys=True) + "\n"
     written, failed = [], []
-    for i, p in enumerate(journal_paths()):
+    for i, p in enumerate(paths or journal_paths()):
         try:
             p.parent.mkdir(parents=True, exist_ok=True)
             with open(p, "a", encoding="utf-8") as f:
@@ -648,22 +650,28 @@ def _disk_restored() -> bool:
     """Review 2 of G06 - the mirror (off the data disk) holds an erasure the live journal does not: the data disk was
     put back from an older snapshot (the Owner's disk restore), so the replay is a FULL one (a person removed before the
     disk snapshot and erased after it has no account in the users store to be found by)."""
+    return bool(_erased_since_the_disk())
+
+
+def _erased_since_the_disk() -> str:
+    """When the newest erasure was that the mirror holds and the live journal does not; "" for none."""
     import json
     paths = journal_paths()
     if len(paths) < 2:
-        return False
+        return ""
 
     def erased_ids(p):
         if not p.exists():
-            return set()
-        out = set()
+            return {}
+        out = {}
         for ln in p.read_bytes().decode("utf-8").splitlines():
             if ln.strip():
                 e = json.loads(ln)
                 if isinstance(e, dict) and e.get("event") == "erased":
-                    out.add(e.get("id"))
+                    out[e.get("id")] = str(e.get("at") or "always")
         return out
-    return bool(erased_ids(paths[1]) - erased_ids(paths[0]))
+    here = erased_ids(paths[0])
+    return max((at for i, at in erased_ids(paths[1]).items() if i not in here), default="")
 
 
 def read_journal(strict: bool = False) -> list:
@@ -723,6 +731,13 @@ def restore_begun(what: str) -> str:
         if not was_held:
             _release()
         raise
+
+
+def restore_begun_in(root, what: str) -> None:
+    """FU-3551 - the same line in a folder a backup was restored into, not served yet: its first start replays the journal in
+    full before it serves, so a person erased since the backup is erased again."""
+    import pathlib
+    _append({"event": "restore_begun", "what": str(what)[:80]}, [pathlib.Path(root) / journal_paths()[0].name])
 
 
 def _pending_restores(lines) -> list:
@@ -853,6 +868,14 @@ def _replay(via: str, full: bool, read_users) -> dict:
             out["replayed"] += 1
             out["erased_again"].append(e.get("id"))
     if full and out["stopped"] is None:
+        try:                                     # G188 - and what a guardian's withdrawal erased of their child
+            from agentic_core.auth import child_accounts
+            if disk:
+                child_accounts.close_after_a_disk_restore(_erased_since_the_disk())
+            out["withdrawn_children"] = child_accounts.erase_withdrawn_again()
+        except Exception as exc:                 # noqa: BLE001 - stopped, held
+            out["stopped"] = f"what a guardian's withdrawal erased could not be erased again ({type(exc).__name__})"
+            return out
         for bid in pending:
             try:
                 _append({"event": "restore_replayed", "of": bid, "via": str(via)[:40]})

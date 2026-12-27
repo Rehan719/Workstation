@@ -30,7 +30,11 @@ that may be listed either way round: restore onto NTFS. A time a disk refuses is
 verify checks every file in an archive against its manifest: missing, extra and changed files are each named.
 
 restore refuses a folder that is not empty, so nothing is ever overwritten. It checks the archive before it writes
-anything, then checks every file it wrote against the manifest. Point DATA_DIR at the folder to use the restored
+anything, then checks every file it wrote against the manifest. The Owner's own records (agentic_core/owner_stores.py) are
+put aside under a name nothing reads, and said (W3528): an older copy could undo a withdrawal made since the backup. The
+stores that hold anyone else's no (agentic_core/older_copies.py: a withdrawn consent, a returned approval, an ended account, a
+revoked key, an erased person) are taken from the live data folder where it is still there (FU-3551); where it is not, those
+nothing opens without are put aside, child mode is closed, and the rest are named as older and not checked. Point DATA_DIR at the folder to use the restored
 stores. Merged round G37 (BM-19, P16.22): an archive is UNTRUSTED until checked, so BM-04's decompression limits are
 applied before a byte is read (agentic_core/migration/screens.py): no member whose path steps up (".."), is absolute,
 names a drive or holds a NUL; no link and no folder member; no more members than the manifest lists; each member's
@@ -347,7 +351,7 @@ def verify(archive: Path) -> int:
     return 0
 
 
-def _set_times(rows, zipped: dict, into: Path):
+def _set_times(rows, zipped: dict, into: Path, at=None):
     """Each restored file given the time it had (its row's mtime_ns; an older archive's own zip time). Returns how many
     rows held no time, and the files whose time could not be set."""
     old, refused = 0, []
@@ -357,10 +361,126 @@ def _set_times(rows, zipped: dict, into: Path):
             if isinstance(t, bool) or not isinstance(t, int):
                 old += 1
                 t = int(time.mktime((*zipped[PREFIX + e["path"]], 0, 0, -1))) * 10 ** 9
-            os.utime(into.joinpath(*e["path"].split("/")), ns=(t, t))
+            os.utime((at or {}).get(e["path"]) or into.joinpath(*e["path"].split("/")), ns=(t, t))
         except (OSError, OverflowError, ValueError):
             refused.append(e["path"])
     return old, refused
+
+
+FROM_BACKUP = ".from-backup-"
+UNFINISHED = "unfinished"                             # in the folder restored into, until what was ended is looked at
+
+
+def _put_aside(manifest: dict):
+    """W3528 - the Owner's own records in an archive (agentic_core/owner_stores.py) and the name each is restored under. The
+    latest record decides, so an older copy put back as it was could undo a withdrawal made since the backup: it is kept
+    beside, under a name nothing reads. {the archive's path: (the name it is restored under, which kind of record)}."""
+    _roots()
+    from agentic_core import owner_stores
+    kinds = {owner_stores.path_of(k).name.casefold(): k for k in owner_stores.PATHS}
+    live = owner_stores.names()
+    stamp = "".join(c for c in str(manifest.get("made_at") or "") if c.isalnum())[:20] or "unknown-time"
+    out = {}
+    for e in manifest["files"]:
+        parts = e["path"].replace("\\", "/").split("/")
+        for i, part in enumerate(parts):
+            #  each part as the disk will hold it: a dot, a trailing space, a stream or the case never hides one, nor
+            #  does a folder of a store's name, which would stand in that store's way
+            name = owner_stores.on_disk(part)
+            #  a lock beside a store holds no record; one put aside before is read by nothing
+            if not owner_stores.is_one(name, live) or FROM_BACKUP in name or (
+                    i == len(parts) - 1 and name.casefold().endswith(".lock")):
+                continue
+            kind = next(k for n, k in kinds.items() if name.casefold().lstrip(".").startswith(n))
+            out[e["path"]] = ("/".join(parts[:i] + [name + FROM_BACKUP + stamp]
+                                       + [p for p in parts[i + 1:] if owner_stores.on_disk(p)]), kind)
+            break
+    return out
+
+
+def _older(manifest: dict, written: dict, into: Path) -> dict:
+    """FU-3551 - what a restore does for a person's no since the backup: scripts/backup_older.py, in a process of its own whose
+    data folder is a new empty one, because the modules that know the stores make files where the data is as they load. Raises
+    RuntimeError when it did not finish: the folder is then not to be used."""
+    import subprocess
+    import tempfile
+    root, _ = _roots()
+    with tempfile.TemporaryDirectory(prefix="ws-backup-older-", ignore_cleanup_errors=True) as t:
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONPATH": str(REPO), "AI_DISABLE_LOCAL": "1"}
+        env.update({k: str(Path(t) / v) for k, v in (("DATA_DIR", "data"), ("WORKSTATION_DATA_DIR", "data"), (
+            "WORKSTATION_UEG_PATH", "data/ueg.json"), ("PROJECTS_DIR", "data/projects"), ("LISTINGS_DIR", "data/listings"))})
+        (Path(t) / "data").mkdir()
+        ask, answer = Path(t) / "ask.json", Path(t) / "answer.json"
+        ask.write_bytes(json.dumps({"root": str(root), "into": str(into), "manifest": manifest,
+                                   "written": {k: str(v) for k, v in written.items()}}).encode("utf-8"))
+        r = subprocess.run([sys.executable, str(REPO / "scripts" / "backup_older.py"), str(ask), str(answer)], cwd=str(REPO),
+                           env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode != 0 or not answer.is_file():
+            raise RuntimeError((r.stderr.strip().splitlines() or ["no reason given"])[-1][:300])
+        return json.loads(answer.read_text(encoding="utf-8"))
+
+
+def _some(names) -> str:
+    return ", ".join(sorted(names)[:40]) + (" and more" if len(names) > 40 else "")
+
+
+def _say_older(o: dict, into: Path) -> None:
+    if o["live"]:
+        _say(f"FROM THE LIVE FOLDER {o['from']}, not the archive: {len(o['live'])} store(s) in which something may have been "
+             "ended, withdrawn or refused since the backup: " + _some(o["live"]) + ".")
+    if o["aside"]:
+        _say(f"PUT ASIDE: {len(o['aside'])} older copies, kept in {into} under names nothing reads: " + ", ".join(sorted(o["aside"]))
+             + ".")
+    if o["aside"] or o.get("holding"):
+        held = o.get("holding") or {}
+        _say("LOOK AT WHAT WAS PUT ASIDE, THEN DELETE IT YOURSELF: it may hold people who were erased since the backup. No erasure "
+             "reaches those files, and nothing deletes them for you. "
+             + ("No record of erasures was found that reads whole, so nothing here can say how many. " if o.get("erased") is None else
+                f"Of the {o['erased']} erased account(s) on record, "
+                + ("these files still hold: " + ", ".join(f"{n} in {rel}" for rel, n in sorted(held.items())) + ". " if held else
+                   "these files name none. "))
+             + f"What to do: open {into}, read in each file named under PUT ASIDE only what you still need, then delete that file. "
+             "The archive itself holds the same people: delete it too once you no longer need it.")
+    if o.get("reopened"):
+        _say("OPEN IN THE LIVE FOLDER, ENDED IN THE ARCHIVE: " + ", ".join(sorted(o["reopened"])) + ". Either somebody opened it "
+             "again since the backup, or the live folder is an older copy. The archive's was kept, except for the accounts "
+             "(users.json), which are the live folder's. Read each before anyone is let in.")
+    if o.get("stale"):
+        _say(f"THE LIVE FOLDER {o['from']} IS OLDER than the archive in some stores: it was put back from an older copy, or the "
+             "clock was set back. What was ended after the backup cannot be told from it.")
+    if o["alone"]:
+        _say(f"OLDER, AND NOT CHECKED: {len(o['alone'])} store(s) could not be held against a live copy: "
+             + _some(o["alone"]) + ". What a person ended since "
+             "the backup stands again: before anyone is let in, end again each account and key ended since, erase again each "
+             "person erased since, and set again each stop. A mirror of the erasure journal (ERASURE_JOURNAL_MIRROR) does "
+             "the erasing by itself at the first start. If the data folder used until now is on this machine, set DATA_DIR to it "
+             "and restore again into a new folder: its copies are then taken.")
+    if o.get("books"):
+        known = [f"{rel} ({n})" for rel, n in o["books"] if n is not None]
+        if known:
+            _say("MONEY, OLDER THAN THE LIVE FOLDER: the live folder's books hold entries the archive's do not, or the archive has no such "
+                 "book (how many entries): " + _some(known) + ". Do not use this folder before "
+                 "they are entered again or the live book is copied over.")
+        blind = [rel for rel, n in o["books"] if n is None]
+        if blind:
+            _say(f"MONEY, AS OLD AS THE BACKUP: {len(blind)} books could not be held against a live one: " + _some(blind)
+                 + ". Any entry made since the backup is not in them.")
+    if o.get("two_days"):
+        _say("MONEY FROM TWO DAYS: some books that share their entries are the live folder's, and these are the archive's: "
+             + _some(o["two_days"]) + ". They can disagree, and money spent in one can stand unspent in another. Do not use this "
+             "folder before they are compared.")
+    if o["child"]:
+        from agentic_core.older_copies import ASK_COMMAND
+        use = f'$env:DATA_DIR = "{into}"' if os.name == "nt" else f'export DATA_DIR="{into}"'
+        _say("CHILD MODE IS CLOSED: a guardian may have said no since the backup, and this copy cannot know. No child can sign in, "
+             "be recorded or be read about until you have asked each guardian yourself. What to do: 1. open a "
+             f"terminal in the platform's folder and type: {use}   2. In the same terminal type: {ASK_COMMAND} ask-guardians   It "
+             "lists each child and its guardian. 3. Ask each guardian, then type the line it shows for their answer. Each answer "
+             "opens or ends one child's account and no other.")
+    if o.get("recordings"):
+        _say(f"CHILDREN'S RECORDINGS LEFT BEHIND: {o['recordings']} file(s) are still in {Path(o['from']) / LEFT_OUT}. They are not in "
+             "the restored folder, and once you use that folder a guardian's switch no longer erases them. When you no longer need "
+             "the old data folder, delete that one yourself.")
 
 
 def restore(archive: Path, into: Path) -> int:
@@ -378,33 +498,77 @@ def restore(archive: Path, into: Path) -> int:
                     _say(f"FAILED: {f}")
                 _say(f"{archive} does not match its manifest, so nothing was restored.")
                 return 1
+            try:
+                aside = _put_aside(manifest)
+            except Exception as exc:                    # noqa: BLE001 - whatever stopped it, nothing goes on without the list
+                _say(f"REFUSED: where the Owner's own records are kept could not be told ({type(exc).__name__}: {exc}), so an "
+                     f"older copy of one could undo a withdrawal. Nothing was written.")
+                return 2
+            #  review 1 of G188: a restore that is stopped, killed or fails leaves nothing where a server would look for it
+            work = into / UNFINISHED
+            at = {e["path"]: work.joinpath(*(aside[e["path"]][0] if e["path"] in aside else e["path"]).split("/"))
+                  for e in manifest["files"]}
+            #  G188 review 2 - child mode is shut in the folder BEFORE a store is written there, and opened last, once what was
+            #  ended since is known: whatever becomes of the files one folder down, nobody serves them to a child
+            from agentic_core.older_copies import CHILD_CLOSED, CHILD_CLOSED_SAID
+            into.mkdir(parents=True, exist_ok=True)
+            shut = into / CHILD_CLOSED
+            with open(shut, "wb") as f:
+                f.write(CHILD_CLOSED_SAID.encode("utf-8"))
+                f.flush()
+                os.fsync(f.fileno())
             for e in manifest["files"]:
-                target = into.joinpath(*e["path"].split("/"))
-                if not _inside(target.resolve(), into):
+                target = at[e["path"]]
+                if not _inside(target.resolve(), work):
                     _say(f"FAILED: {e['path']} would be written outside {into}, so nothing more was restored.")
                     return 1
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with z.open(PREFIX + e["path"]) as src, open(target, "wb") as dst:
                     for chunk in iter(lambda: src.read(CHUNK), b""):
                         dst.write(chunk)
+                if e["path"] in aside and os.name == "posix":
+                    os.chmod(target, 0o600)             # as the Owner's command leaves it: one others may write is not read
     except (zipfile.BadZipFile, OSError) as exc:
         _say(f"FAILED: {archive} cannot be read ({exc}).")
         return 1
     #  every file written is read back and checked against the manifest
     wrong = [e["path"] for e in manifest["files"]
-             if _sha256(into.joinpath(*e["path"].split("/"))) != e["sha256"]]
+             if _sha256(at[e["path"]]) != e["sha256"]]
     for w in wrong:
         _say(f"FAILED: restored, and does not match the manifest: {w}")
     if wrong:
         return 1
-    old, refused = _set_times(manifest["files"], zipped, into)
+    old, refused = _set_times(manifest["files"], zipped, into, at)
     if old:
         _say(f"this archive was made before backups kept each file's time: {old} file(s) were given the zip's own, to two "
              f"seconds, so two changed closer together than that may be listed either way round.")
     for r in refused:
         _say(f"NOT SET: the time of {r}: a page that orders by it may list it out of its order. Its bytes are whole.")
+    try:
+        older = _older(manifest, at, work)
+        for p in sorted(work.iterdir(), key=lambda p: (p.name.casefold() == "users.json", p.name)):
+            os.replace(p, into / p.name)                # the accounts last: without them nobody signs in
+        work.rmdir()
+    except Exception as exc:                            # noqa: BLE001 - whatever stopped it, the folder is not to be used
+        _say(f"FAILED: what was ended since the backup could not be looked at, or its files not put in place ({exc}). DO NOT USE "
+             f"{into}: a withdrawn consent, an ended account or a revoked key could stand again in it. Nothing in the data folder "
+             "used until now was changed. Child mode is shut in it. If the reason above names a file or a full disk, see to that first. Then restore again "
+             f"into a new folder; {into} may be deleted, since the archive holds all of it.")
+        return 1
+    if not older.get("marker"):                          # the consent store says it itself, or nothing has to be asked
+        shut.unlink(missing_ok=True)
     _say(f"restored {manifest['file_count']} files ({manifest['total_bytes']} bytes) into {into}, each checked against "
          f"the manifest. To use them, stop the backend, set DATA_DIR to {into}, and start it again.")
+    if aside:
+        _say(f"PUT ASIDE: {len(aside)} file(s) of the Owner's own records, in {into}: "
+             + ", ".join(sorted(f"{n} ({k})" for n, k in aside.values())) + ". This copy is older than a withdrawal the "
+             "Owner may have made since, so nothing reads it, and what those records opened stays shut. For each kind the "
+             "Owner does one of these, with the backend stopped. (1) If the data folder used until now still holds the file, "
+             "copy it from there: it is the newest. (2) If nothing was withdrawn since the backup, take the end off the "
+             f"file's name, from {FROM_BACKUP} on. (3) Otherwise give it again: python -m agentic_core.owner_records KIND "
+             f"release, with DATA_DIR set to {into} in that window. Then read it: the same command with show. On Windows, no "
+             "other account may have the right to change that folder, or the records in it are not read.")
+    _say_older(older, into)
     return 0
 
 

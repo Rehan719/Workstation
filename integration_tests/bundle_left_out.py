@@ -165,9 +165,9 @@ def main(to):
     MD.bundle(d, "kiddo", code=403)                                 # a child has no such door
     #  the Owner's records are kept out twice: a bundle reads a snapshot, and a snapshot never copies them. Seen as they are,
     #  then with that second keeping-out taken away too, so that the first is what is tried
-    from agentic_core.ops import snapshots as SN
-    out["never copied"] = [p for p in MOVED if SN.OWNER_RECORDS.match(p)]
-    SN.OWNER_RECORDS = re.compile(r"(?!)")
+    from agentic_core import owner_stores
+    out["never copied"] = [p for p in MOVED if owner_stores.is_one(p)]
+    owner_stores.names = lambda: frozenset()
     take("copied too")
     person, entity = B.PERSON_STORES, B.ENTITY_STORES
     for pat in MOVED:                                               # one store at a time moved into what is carried
