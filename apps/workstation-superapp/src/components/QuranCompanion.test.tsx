@@ -60,7 +60,7 @@ describe('QuranCompanion (W1911)', () => {
     await waitFor(() => expect(screen.getByTestId('quran-companion-ruling').textContent).toContain('Ask a Scholar is not built yet'));
     expect(screen.getByTestId('quran-companion-scholar-route').textContent).toContain('made-up step');
     expect(sent.filter(x => x.method === 'POST').map(x => x.body)).toEqual([JSON.stringify({ question: 'is it allowed' })]);
-    //  G168 (FU-3445)
+    //  G168
     await waitFor(() => expect(screen.getByTestId('quran-companion-never').textContent).toBe('made-up: never composes'));
   });
 

@@ -58,7 +58,7 @@ describe('PremisesPanel, rendered against the agreement routes\' own answers (ma
       [`${p.names.consent_for_alteration}: ${p.not_entered_said}`]);
     expect(screen.getByTestId('premises-basis').textContent).toBe(p.basis);
     expect(screen.getByTestId('premises-version').textContent).toBe(`The premises record as it stands is version 1 (${p.hash}).`);
-    //  G168 (FU-3445)
+    //  G168
     expect(screen.getAllByTestId('premises-source-not-read').map(e => e.textContent)).toContain(
       'the 1954 Act itself; the consultation papers, the interim statement and the responses it links.');
   });

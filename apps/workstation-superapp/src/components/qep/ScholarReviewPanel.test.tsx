@@ -93,7 +93,7 @@ describe('ScholarReviewPanel, rendered against its routes\' own answers', () => 
     expect(pack()).toBe('pack stand-in: roster of 0');
     expect(screen.getByTestId('scholar-footing').textContent).toBe(
       `Authentication is off. Who adds a scholar: ${captured.status.body.footing.who_adds_a_scholar}. Who decides: ${captured.status.body.footing.who_decides}.`);
-    //  G168 (FU-3445)
+    //  G168
     await waitFor(() => expect(screen.getByTestId('scholar-roster-empty').textContent).toBe('No scholar is recorded, so nothing can be approved and every item stays withheld.'));
   });
 

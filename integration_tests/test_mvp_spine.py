@@ -90022,7 +90022,9 @@ def test_w1070_fu1257_the_donor_statement_says_no_entity_unread_a_statement_unde
     assert 'aria-label="QEP entity"' in q and "<option key={i.id} value={i.id}>{i.name} ({i.id})</option>" in q
     #  the rendered test and its fixture
     t = (src / "QepDonorStatement.test.tsx").read_text(encoding="utf-8")
-    assert t.count("\n  it('") == 5, t.count("\n  it('")
+    #  CHANGED ON PURPOSE (G168, 2026-12-26): one case more, a waterfall from a fallback template says so
+    assert t.count("\n  it('") == 6, t.count("\n  it('")
+    assert "it('G168 a waterfall shown from a fallback template says so'" in t
     raw = (src / "QepDonorStatement.fixture.json").read_text(encoding="utf-8")
     assert not re.search(r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]", raw), "the fixture holds Arabic"
     fx = json.loads(raw)
@@ -90058,7 +90060,10 @@ def test_w1071_fu1258_the_practice_asks_the_next_word_of_the_verse_it_practises_
     #  the rendered test, and a fixture with no Quran text in it: every verse's text is a placeholder
     t = (src / "HifzPractice.test.tsx").read_text(encoding="utf-8")
     #  moved on purpose 2026-12-05: W1976 part 3 adds the refused comparison's case (test_w1071's scan)
-    assert t.count("\n  it('") == 8, t.count("\n  it('")
+    #  CHANGED ON PURPOSE (G168, 2026-12-26): two cases more, a practice not kept and a comparison not whole
+    assert t.count("\n  it('") == 10, t.count("\n  it('")
+    assert "it('G168 says a practice that was not kept, with the server\\'s reason, while the verse stays shown'" in t
+    assert "it('G168 a comparison that could not fetch every verse says how many are missing'" in t
     raw = (src / "HifzPractice.fixture.json").read_text(encoding="utf-8")
     assert not re.search(r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]", raw), "the fixture holds Arabic"
     fx = json.loads(raw)
@@ -90157,7 +90162,9 @@ def test_w1073_fu1260_the_quran_studio_says_a_verse_only_under_the_reference_ask
         assert f'data-testid="{card}"' in qs, card
     #  the rendered test, and a fixture with no Quran text in it
     t = (src / "QEPStudio.test.tsx").read_text(encoding="utf-8")
-    assert t.count("\n  it('") == 9, t.count("\n  it('")
+    #  CHANGED ON PURPOSE (G168, 2026-12-26): one case more, a lesson says why its Arabic is withheld
+    assert t.count("\n  it('") == 10, t.count("\n  it('")
+    assert "it('G168 a lesson says why its Arabic is withheld'" in t
     raw = (src / "QEPStudio.fixture.json").read_text(encoding="utf-8")
     assert not re.search(r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]", raw), "the fixture holds Arabic"
     fx = json.loads(raw)
@@ -113569,7 +113576,9 @@ def test_w1254_genesis_asks_before_it_registers_keeps_the_idea_and_says_where_th
     assert '"Go ahead anyway" sends the answers already typed, and leaves out the questions left empty' in ask
     mem = cases("pages/synthesis/GenesisJourney.memory.test.tsx")
     assert "a journey left running finishes while the person is away: it is saved in My Work and offered on return" in mem
-    assert "never shows one account\\'s idea to another" in mem and len(mem) == 7
+    assert "never shows one account\\'s idea to another" in mem and len(mem) == 8
+    #  CHANGED ON PURPOSE (G168, 2026-12-26): the eighth case, an idea only this tab kept is put back and said
+    assert "G168 an idea only this tab kept is put back, and the page says so" in mem
     assert "a journey refused because the session ended is not said, once signed in again, as one still running" in mem
     assert "opens the item named in the address and says so" in cases("pages/MyWork.test.tsx")
     old = (src / "pages/synthesis/GenesisJourney.test.tsx").read_text(encoding="utf-8")
@@ -131523,7 +131532,9 @@ def test_w1693_the_sole_trader_pack_names_its_boxes_and_says_what_is_due_and_whe
     assert due.count("apiJson") == 4 and "method:" not in due and "fetch(" not in due, "the section does more than read"
     assert not any(w in due for w in ("parseFloat", "toFixed", "Number(", "localStorage", "alert("))
     spec = read("apps/workstation-superapp/src/pages/SoleTraderDue.test.tsx")
-    assert spec.count("\n  it('") == 6 and "import due from './SoleTraderDue.fixture.json';" in spec
+    #  CHANGED ON PURPOSE (G168, 2026-12-26): one case more, what could not be read said in its own place
+    assert "it('G168 the calendar and the checklist say what could not be read, each in its own place'" in spec
+    assert spec.count("\n  it('") == 7 and "import due from './SoleTraderDue.fixture.json';" in spec
     fx = json.loads(read("apps/workstation-superapp/src/pages/SoleTraderDue.fixture.json"))
     monkeypatch.setattr(st, "data_path", under(tmp_path / "fixture"))
     live = {}
@@ -135146,7 +135157,7 @@ def test_w1727_recall_is_tried_from_the_hidden_verse_card_the_pair_drill_reveals
     assert "expect(asked.filter(x => x.url === ANALYSE).map(x => x.body)).toEqual([captured.recall_ask]);" in vt
     assert "expect(screen.queryAllByTestId('hifz-pair-continues')).toHaveLength(0);" in vt
     #  moved on purpose 2026-12-05: W1976 part 3 adds the refused comparison's case (test_w1071's scan)
-    assert (src / "HifzPractice.test.tsx").read_text(encoding="utf-8").count("\n  it('") == 8
+    assert (src / "HifzPractice.test.tsx").read_text(encoding="utf-8").count("\n  it('") == 10   # G168: two more (w1071)
     fx = json.loads((src / "HifzPractice.fixture.json").read_text(encoding="utf-8"))
     assert fx["recall_ask"] == {"surah": 1, "ayah": 1, "recited_text": "placeholder1 words1"}
     assert fx["recall_1_1"]["body"]["stored_basis"] == _q.RECALL_NOT_STORED

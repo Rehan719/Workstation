@@ -138,7 +138,7 @@ describe('W1775, W1776: the device features on the studio, held by H27', () => {
     expect(store.delete).toHaveBeenCalledWith(OFFLINE_PACK_CACHE);
     expect(sw.reg()!.unregister).toHaveBeenCalled();
     await waitFor(() => expect(idb.dbs.has(OFFLINE_RECORD_DB)).toBe(false));
-    //  G168 (FU-3445)
+    //  G168
     await waitFor(() => expect(screen.getByTestId('qep-offline-message').textContent).toBe('The offline copy was removed from this device.'));
   });
 });
@@ -238,7 +238,7 @@ describe('G81: changes made offline, and the offer drawn offline', () => {
     fireEvent(window, new Event('online'));
     await new Promise(r => setTimeout(r, 50));
     expect(net.sent).toHaveLength(2);                                        // each once
-    //  G168 (FU-3445)
+    //  G168
     await waitFor(() => expect(screen.getByTestId('qep-queue-said').textContent).toBe('1 change(s) made offline were checked again and recorded; 1 answer(s) say a change was not recorded.'));
   });
 

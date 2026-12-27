@@ -80,7 +80,7 @@ describe('RecitationScoring: held, sent once at the learner\'s choice, every fin
     expect(screen.getByTestId('recitation-no-take').textContent).toContain('nothing is sent until you press Send');
     expect(screen.getByTestId('recitation-scoring-not-assessed').textContent).toBe('Not assessed in version 1: made-up.');
     expect(sent.length).toBe(0);
-    //  G168 (FU-3445)
+    //  G168
     await waitFor(() => expect(screen.getByTestId('recitation-scoring-band').textContent).toBe('Review access: not released to the public'));
     await waitFor(() => expect(screen.getByTestId('recitation-scoring-teacher').textContent).toBe('Draft: no teacher has reviewed these findings (made-up).'));
   });

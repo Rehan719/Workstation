@@ -67,7 +67,7 @@ describe('AskAScholarAI: labelled, every sentence cited, sources shown (G54)', (
     expect(screen.getByTestId('ask-scholar-ai-sentences').textContent).toContain('[E1]');
     expect(screen.getByTestId('ask-scholar-ai-sources').textContent).toContain('made-up source text');
     expect(screen.getByTestId('ai-label-text').textContent).toBe('made-up label line');
-    //  G168 (FU-3445)
+    //  G168
     await waitFor(() => expect(screen.getByTestId('ask-scholar-ai-never').textContent).toBe('made-up: never a ruling'));
   });
 

@@ -60,7 +60,7 @@ describe('ChildrenApprovalPack, rendered against its routes\' own answers (made-
     expect(screen.getByText(P.sections.tools[0].what_a_child_sees)).toBeTruthy();
     expect(screen.getByTestId('pack-gate').textContent).toBe(`Children's tools: ${P.children_tools.basis}`);
     expect(screen.getByText('Choose the scholar the decision is entered for, below.')).toBeTruthy();
-    //  G168 (FU-3445)
+    //  G168
     await waitFor(() => expect(screen.getByTestId('children-approval-pack').textContent).toContain('State: awaiting review — no scholar has decided on this pack.'));
   });
 

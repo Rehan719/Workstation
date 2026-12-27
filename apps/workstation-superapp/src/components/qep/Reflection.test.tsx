@@ -51,7 +51,7 @@ describe('Reflection (G50, W1912)', () => {
     render(<Reflection signedIn />);
     await waitFor(() => expect(screen.getByTestId('reflection-fitrah-said').textContent).toBe('made-up: the aspect list is empty'));
     expect(screen.queryByTestId('fitrah-words')).toBeNull();
-    //  G168 (FU-3445)
+    //  G168
     await waitFor(() => expect(screen.getByTestId('reflection-fitrah-never').textContent).toBe('made-up never a score'));
   });
 
@@ -69,7 +69,7 @@ describe('Reflection (G50, W1912)', () => {
     const aid = screen.getByTestId('reflection-fitrah').textContent ?? '';
     expect(aid).toContain('made-up own words');
     expect(aid.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/g, '')).not.toMatch(/\d/);
-    //  G168 (FU-3445)
+    //  G168
     await waitFor(() => expect(screen.getByTestId('reflection-msg').textContent).toBe('made-up kept'));
   });
 

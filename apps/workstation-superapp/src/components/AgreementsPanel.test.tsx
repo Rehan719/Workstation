@@ -351,7 +351,7 @@ describe('AgreementsPanel, rendered against its routes\' own answers (made-up pa
       type('The notice period, as stated', 'w1103 sixty days'); type('The notice clause', 'clause 9'); press('Record the notice period'); }],
     ['confirm', 'confirm', C.confirm_again, C.obligation, () => press('Confirm it was read from clause 3')],
   ];
-  //  G168 (FU-3445) - each place read by its own name
+  //  G168 - each place read by its own name
   const SAID: Record<string, () => HTMLElement> = {
     review: () => screen.getByTestId('agreement-error-review'), text: () => screen.getByTestId('agreement-error-text'),
     executed: () => screen.getByTestId('agreement-error-executed'), 'in-force': () => screen.getByTestId('agreement-error-in-force'),

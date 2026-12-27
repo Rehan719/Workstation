@@ -36,7 +36,7 @@ describe('the mentoring panel (W2210)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Share with the mentor' }));
     expect(calls[0]).toEqual({ url: '/api/v1/org/vsb-a/mentoring/pairs/mp-aaaaaaaaaaaa/acts', body: { act: 'share', item_id: 'mi-aaaaaaaaaaaa' } });
     expect(screen.queryByLabelText(/Feedback, in words/)).toBeNull();
-    //  G168 (FU-3445)
+    //  G168
     await waitFor(() => expect(screen.getByTestId('safeguarding').textContent).toBe('If anything in mentoring worries you, tell the safeguarding lead (the Owner).'));
   });
 

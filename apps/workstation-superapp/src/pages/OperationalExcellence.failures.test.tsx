@@ -63,7 +63,7 @@ describe('OperationalExcellence (the Learning Loop), the recorded failures in ea
     expect(row.textContent).toContain(f.failure_class);
     expect(row.parentElement?.textContent).toContain(f.basis);
     expect(screen.queryByTestId('ops-failures-none')).toBeNull();
-    //  G168 (FU-3445)
+    //  G168
     await waitFor(() => expect(screen.getByTestId('ops-not-finished').textContent).toContain('no composition run that started is left unfinished.'));
   });
 });

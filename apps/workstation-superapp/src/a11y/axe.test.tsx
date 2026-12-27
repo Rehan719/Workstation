@@ -63,7 +63,7 @@ describe('G105: the rule engine in the rendered suite', () => {
       <DecisionCard question="Decide the gate?" options={OPTIONS} onChoose={() => {}} onNotNow={() => {}} />,
     );
     expect(await violations(container)).toEqual([]);
-    //  G168 (FU-3445)
+    //  G168
     await waitFor(() => expect(screen.getByTestId('decision-card').textContent).toContain('Each is said below with what it does and what undoing it costs.'));
   });
 

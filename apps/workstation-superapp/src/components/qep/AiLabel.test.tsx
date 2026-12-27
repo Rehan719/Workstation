@@ -66,7 +66,7 @@ describe('the guardian\'s one switch and the hand-over (W1953, FU-2880)', () => 
     fireEvent.click(sw);
     await waitFor(() => expect(calls.some(c => c.method === 'POST')).toBe(true));
     expect(calls.find(c => c.method === 'POST')?.body).toEqual({ on: false });
-    //  G168 (FU-3445)
+    //  G168
     await waitFor(() => expect(screen.getByTestId('guardian-said').textContent).toBe('Failed (HTTP 404): not here'));
   });
 

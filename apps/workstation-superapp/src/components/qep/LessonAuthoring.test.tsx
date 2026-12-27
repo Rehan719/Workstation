@@ -88,7 +88,7 @@ describe('LessonAuthoring: only what a scholar approved, drafts banded, an autho
     await waitFor(() => expect(sent.some(s => s.method === 'POST' && s.url === '/api/v1/qep/authoring/lessons')).toBe(true));
     const post = sent.find(s => s.method === 'POST' && s.url === '/api/v1/qep/authoring/lessons');
     expect(JSON.parse(String(post?.body)).passages).toEqual(['2:255', '1:1:1-3']);
-    //  G168 (FU-3445)
+    //  G168
     await waitFor(() => expect(screen.getByTestId('lesson-authoring-msg').textContent).toBe('draft version 1 kept'));
   });
 });
