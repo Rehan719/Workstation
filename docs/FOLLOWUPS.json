@@ -56789,7 +56789,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "G162 (W3508, 2026-12-26): the platform's queue and its busy answer (503) are built, FU-3472 and FU-3476's limits included. Left: the point where the image refuses, under the release machine's caps, measured by the next heavy-caps run on GitHub's runner. G195 (W3540, 2026-12-27): THE BOUND DID NOT HOLD ON THE PLATFORM ITSELF. Tried on the build machine under the same caps, 1,024 callers at once were all let in and /health waited 10 s behind 128: the reads work on the server's own loop, so each ended before the next was counted, and the made-up app the bound was tested on gives way where the real one does not. Mended: requests are counted as they arrive and started one at a time (agentic_core/overload.py; test_g195_busy_). The heavy-caps job finds the refusal point and asks /health meanwhile. Closes on that job's kept record.",
+      "note": "G162 (W3508, 2026-12-26): the platform's queue and its busy answer (503) are built, FU-3472 and FU-3476's limits included. Left: the point where the image refuses, under the release machine's caps, measured by the next heavy-caps run on GitHub's runner. G195 (W3540, 2026-12-27): THE BOUND DID NOT HOLD ON THE PLATFORM ITSELF. Tried on the build machine under the same caps, 1,024 callers at once were all let in and /health waited 10 s behind 128: the reads work on the server's own loop, so each ended before the next was counted, and the made-up app the bound was tested on gives way where the real one does not. Mended: requests are counted as they arrive and started one at a time (agentic_core/overload.py; test_g195_busy_). The heavy-caps job finds the refusal point and asks /health meanwhile. Closes on that job's kept record. Signing in has a lane of its own in the same file (four worked at once, two for any one address): in a flood of 500 wrong sign-ins under the caps, /health went from 24.4 s to 1.1 s and the help and safeguarding routes from 16 to 30 s to under 2 s; 213 of the 500 were told busy.",
       "tier": 2
     },
     {
@@ -59011,7 +59011,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G195 (W3540, 2026-12-27), the same four after they were moved, same caps: /health 0.3 s beside /registers/sources (which still takes 17 s itself), 0.7 s beside /registers/coverage, 0.2 s beside /method/forecast and /method/appraise.",
       "slot_source": "the item FU-3436 rides, whose bound one such request defeats",
       "tier": 2
     }
