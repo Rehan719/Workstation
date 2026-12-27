@@ -157,7 +157,8 @@ def test_w2406_the_shell_carries_identity_place_and_one_dock_resized_by_keyboard
     assert "<CommandCenter key={readKey} tiled />" in fc and "<NativeAgentPanel key={readKey} />" in fc
 
     #  L5 - the page is drawn once on the desktop; CRLF kept
-    assert desk.count("{children(activeTab)}") == 1 and sh.count("{children(activeTab)}") == 2
+    #  G194 (FU-3582): the page is mounted once and stands in either tree at KeptPlace
+    assert desk.count("<KeptPlace kept={page} />") == 1 and sh.count("<KeptPlace ") == 2 and sh.count("{children(activeTab)}") == 1
     assert "hidden={focus}" in desk and "className={focus ? 'hidden' : 'contents'}" in desk
     for rel in ("components/layout/Shell.tsx", "components/layout/FourthColumn.tsx"):
         raw = (SRC / rel).read_bytes()

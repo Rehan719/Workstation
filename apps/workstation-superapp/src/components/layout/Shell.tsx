@@ -21,6 +21,7 @@ import { ConversationView } from '../conversation/ConversationView';   // W2404 
 import { Dialog } from '../ui/Dialog';   // W2405 (P11.9) - the phone's menu drawer and Output sheet trap and return focus
 import { ReviewBand } from '../ReviewBand';                                 // W1950 - a review account's band
 import { SafeguardingLeadNotice } from '../SafeguardingLeadNotice';         // G162 (FU-3475) - no safeguarding lead is known
+import { KeptContent, KeptPlace, useKept } from './KeptPage';               // G194 (FU-3582) - one mounted page under both trees
 import { PageFoot } from './PageFoot';                                     // G185 review 2 - the two open pages, linked from every page
 import { PreviewBanner } from '../PreviewBanner';                           // W3400 - the Owner's local preview's banner
 import { useAvatarSession } from '../../hooks/useAvatarSession';
@@ -209,6 +210,10 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
   const isMobile = useIsMobile();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mobileOutputOpen, setMobileOutputOpen] = useState(false);
+  const page = useKept();
+  //  drawn beside whichever tree is drawn, at one place of this component: never unmounted by the change from one to the other
+  //  (what is typed to the assistant is kept by useAvatarSession above, so its box may be drawn anew)
+  const kept = <KeptContent kept={page}>{children(activeTab)}</KeptContent>;
 
   // One Sovereign Output body, rendered in the desktop panel AND the mobile sheet
   const sovereignOutput = (
@@ -259,6 +264,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
 
   // §2 (W312) — MOBILE: one column. Sidebar becomes a drawer, Sovereign Output a bottom sheet,
   // the avatar conversation keeps a fixed touch-friendly footer (no mouse-only drag).
+  const tree = () => {
   if (isMobile) {
     return (
       <div className="ws-short-scrolls font-inter flex flex-col h-screen overflow-hidden bg-sovereign text-white">
@@ -279,7 +285,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
             <PreviewBanner />
             <ReviewBand />
             <SafeguardingLeadNotice identity={identity} />
-            {children(activeTab)}
+            <KeptPlace kept={page} />
             <PageFoot />
           </div>
         </main>
@@ -342,7 +348,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
                 <PreviewBanner />
                 <ReviewBand />
                 <SafeguardingLeadNotice identity={identity} />
-                {children(activeTab)}
+                <KeptPlace kept={page} />
                 <PageFoot />
               </div>
             </main>
@@ -396,4 +402,6 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
       </div>
     </div>
   );
+  };
+  return <>{tree()}{kept}</>;
 };
