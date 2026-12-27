@@ -106,7 +106,7 @@ def find(vsb_id: str, book: str, eid: str) -> Tuple[float, str]:
         if r["reversed_by"]:
             if r["carried"]:
                 raise Refused(409, already)
-            return r["amount_wst"], "unfinished"
+            return r["amount_wst"], r["cca_id"]
         return r["amount_wst"], ""
     return _sale(vsb_id, eid)
 
@@ -129,7 +129,7 @@ def _sale(vsb_id: str, rid: str) -> Tuple[float, str]:
     t = _wallets()
     if rid in t.open_sales:
         raise Refused(409, "This sale is not finished yet. Ask again once it is. Nothing was changed.")
-    amount = round(float(r["total_cost_wst"]), 2)
+    amount = float(r["total_cost_wst"])                     # what was charged, to the last figure: that is what goes back
     done = t.reversed_sales.get(rid)
     if done:
         if done["books"]:
@@ -165,8 +165,10 @@ def act(vsb_id: str, book: str, eid: str, why: str, who: str, cca_id: str) -> st
     r = _receipt(eid)
     with store_lock(data_path("token_ledger_snapshot.json")):
         t = _wallets()
-        t.reverse_sale(eid, r["wallet_id"], round(float(r["total_cost_wst"]), 2), cca_id)
         ev = _sale_event(r["seller_vsb"], eid) if r["seller_vsb"] else None
+        if r["seller_vsb"] and ev is None:
+            raise Refused(409, "The seller's events hold no entry for this sale now, so its other side cannot be answered.")
+        t.reverse_sale(eid, r["wallet_id"], float(r["total_cost_wst"]), cca_id)
         rid = (ev["reversed_by"] or _rev.reverse_event(r["seller_vsb"], ev["id"], cca_id, whole=True)["id"]) if ev else eid
         t.reversed_sales[eid]["books"] = True
         t._save_snapshot()
@@ -192,9 +194,14 @@ def listed(vsb_id: str) -> Dict[str, Any]:
     rows: List[Dict[str, Any]] = []
     old: List[Dict[str, Any]] = []
 
-    def add(book, eid, at, amount, what, by=None, why=None):
+    def add(book, eid, at, amount, what, by=None, why=None, begun=False):
+        #  review 1 - `unfinished`: one book holds the opposite entry and the other does not yet, so it can be asked again
         rows.append({"book": book, "entry_id": eid, "at": at, "amount_wst": amount, "what": what, "reversed_by": by,
-                     "reversible": not by and not why, **({"why_not": why} if why else {})})
+                     "reversible": (begun or not by) and not why, **({"unfinished": True} if by and begun else {}),
+                     **({"why_not": why} if why else {})})
+    led = VirtualLedger(vsb_id)
+    led.require_readable()
+    contra = {p["reverses"]: p.get("posting_id") for p in led._data.get("postings") or [] if p.get("reverses")}
 
     def unnamed(book, names, amount=None):
         if names:
@@ -207,14 +214,14 @@ def listed(vsb_id: str) -> Dict[str, Any]:
         book = _op.ENTRY_TYPES.get(e.get("type"))
         if book and (book == "payout" or e.get("posting_id")):
             add(book, e["id"], e.get("at"), e["amount_wst"], "paid to the owner" if book == "payout" else "the Owner's share of a cycle",
-                by.get(e["id"]))
+                by.get(e["id"]), begun=book == "accrual" and e["posting_id"] not in contra)
     for e in _rev.events_of(vsb_id):
         if not e.get("reverses") and e.get("source") != "marketplace_sale":
             why = _rev.OTHER_SIDE.get(e.get("source"))
             add("event", e["id"], e.get("at"), e["amount_wst"], f"{e['kind']}: {e.get('source')}", e["reversed_by"], why)
     ret = _ven.returns_of(vsb_id)
     for r in ret["rows"]:
-        add("return", r["id"], r["at"], r["amount_wst"], f"a return on {r['holding_id']}", r["reversed_by"])
+        add("return", r["id"], r["at"], r["amount_wst"], f"a return on {r['holding_id']}", r["reversed_by"], begun=not r["carried"])
     unnamed("return", sorted(ret["old_holdings"]), round(sum(ret["old_holdings"].values()), 2))
     receipts = _receipts(vsb_id)
     unnamed("sale", [r["receipt_id"] for r in receipts if not r.get("wallet_id")])
@@ -224,10 +231,8 @@ def listed(vsb_id: str) -> Dict[str, Any]:
             import time
             add("sale", r["receipt_id"], time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(float(r.get("purchased_at") or 0))),
                 r["total_cost_wst"], f"a sale of {r.get('listing_name')}", "its approval " + back[r["receipt_id"]]["cca_id"]
-                if r["receipt_id"] in back else None, "refund its order instead" if r.get("reference") else None)
-    led = VirtualLedger(vsb_id)
-    led.require_readable()
-    contra = {p["reverses"]: p.get("posting_id") for p in led._data.get("postings") or [] if p.get("reverses")}
+                if r["receipt_id"] in back else None, "refund its order instead" if r.get("reference") else None,
+                begun=not (back.get(r["receipt_id"]) or {}).get("books"))
     runs = [{"run_id": r["run_id"], "lines": len(r["postings"]), "reversed": [p for p in r["postings"] if p in contra],
              "said": "Each line of a released run is a posting: reverse it under the postings above."}
             for r in (_people(_runs_path()).get(vsb_id) or {}).values() if isinstance(r, dict) and r.get("status") == "released"]

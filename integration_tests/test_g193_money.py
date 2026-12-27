@@ -297,6 +297,139 @@ def test_g193_no_restore_undoes_a_reversal(biz, monkeypatch):
         assert OC.moved_since(was[book], read(p)), (book, "a copy from before the reversal would be put back")
 
 
+# ── review 1 ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+def test_g193_r1_a_reversal_cut_off_between_two_books_is_listed_as_unfinished_until_it_is_finished(biz):
+    from agentic_core.economy.ledger import VirtualLedger
+    b = biz
+    acc, _post = _cycle(b)
+    h = _holding(b)
+    ret = b.VN.record_return(b.v, h, 8.0)["return_id"]
+    b.VN.consume_pending_returns(b.v)
+    rid, _path = _sold(b, b.v)
+    for book, eid, where, name in (("accrual", acc["id"], VirtualLedger, "reverse"), ("return", ret, b.RV, "answer_return"),
+                                   ("sale", rid, b.RV, "reverse_event")):
+        cid = b.held(book, eid)
+        b.approve(cid)
+        with b.mp.context() as m:
+            m.setattr(where, name, lambda *a, **k: (_ for _ in ()).throw(OSError("made up")))
+            b.ask(book, eid, 503)
+        cut = b.row(book, eid)
+        assert cut["unfinished"] and cut["reversible"] and cut["reversed_by"], (book, "one book is wrong and the page says it is done", cut)
+        assert b.ask(book, eid)["cca_id"] == cid, (book, "finished under another approval")
+        done = b.row(book, eid)
+        assert "unfinished" not in done and not done["reversible"], (book, done)
+
+
+def test_g193_r1_an_events_answer_is_not_dropped_while_the_event_is_kept(biz, monkeypatch):
+    """The store keeps the newest events and a deliverable's cost for good: its reversal is kept with it, or it could be reversed twice."""
+    b = biz
+    ev = b.RV.record_event(b.v, "cost", 7.0, "made up")
+    rows = b.RV._read_rows()
+    next(e for e in rows if e["id"] == ev["id"]).update(deliverable_key="made-up", consumed=True)
+    from agentic_core.config import atomic_write_json
+    atomic_write_json(b.RV._STORE, rows)
+    contra = b.RV.reverse_event(b.v, ev["id"], "cca-made-up")
+    b.RV.consume_events(b.v, [contra["id"]])
+    monkeypatch.setattr(b.RV, "_CAP", 2)
+    for _ in range(4):
+        b.RV.consume_events(b.v, [b.RV.record_event(b.v, "cost", 1.0, "made up")["id"]])
+    assert next(e for e in b.RV.events_of(b.v) if e["id"] == ev["id"])["reversed_by"] == contra["id"]
+    assert "already reversed" in b.ask("event", ev["id"], 409)["detail"]
+
+
+def test_g193_r1_a_share_accrued_late_is_answered_once_after_a_stop_or_books_that_do_not_read(biz):
+    b = biz
+    led = b.led()
+    led.record("owner", 9.0, memo="made up", source="cycle_distribution")
+    pid = led.last_posting_id
+    b.OP.record_missed(b.v, 9.0, b.N["own"], "made up", "made up", posting_id=pid)
+    url = f"/api/v1/economy/{b.v}/postings/{pid}/reverse"
+    b.approve(b.c.post(url, headers=b.H["own"], json=WHY).json()["cca_id"])
+    assert "is not accrued yet" in b.c.post(url, headers=b.H["own"], json=WHY).json()["note"]
+    raw = led.path.read_bytes()
+    led.path.write_bytes(b"{cut")
+    try:
+        assert b.OP.reconcile_missed(b.v)["still_pending"], "books that do not read were taken as holding no reversal"
+    finally:
+        led.path.write_bytes(raw)
+    assert b.OP._read()[b.v]["accrued"] == 9.0
+    assert b.OP.reconcile_missed(b.v)["already_applied"] and b.OP._read()[b.v]["accrued"] == 0.0
+    assert not b.OP.reconcile_missed(b.v)["already_applied"] and b.OP._read()[b.v]["accrued"] == 0.0
+
+
+def test_g193_r1_a_postings_reversal_gives_its_approval_back_when_the_owners_account_does_not_read_and_names_a_share_it_cannot_find(biz):
+    b = biz
+    led = b.led()
+    led.record("owner", 9.0, memo="made up", source="cycle_distribution")
+    url = f"/api/v1/economy/{b.v}/postings/{led.last_posting_id}/reverse"
+    ask = lambda: b.c.post(url, headers=b.H["own"], json=WHY)  # noqa: E731
+    b.approve(ask().json()["cca_id"])
+    with b.mp.context() as m:
+        m.setattr(b.OP, "accrual_of", lambda *a: (_ for _ in ()).throw(b.OP.OwnerPaymentsUnavailable("made up")))
+        r = ask()
+        assert r.status_code == 503 and "was given back" in r.json()["detail"], r.text
+    done = ask().json()
+    assert done["state"] == "reversed" and "No share in the Owner's account names this posting" in done["note"], done
+
+
+def test_g193_r1_a_claim_parked_while_the_claims_are_accrued_is_not_lost(biz):
+    import threading
+    b = biz
+    b.OP.record_missed(b.v, 9.0, b.N["own"], "made up", "made up")
+    accrue, late = b.OP.accrue, []
+
+    def slow(*a, **k):
+        late.append(threading.Thread(target=b.OP.record_missed, args=(b.v, 5.0, b.N["own"], "made up", "made up")))
+        late[0].start()
+        late[0].join(1.0)
+        return accrue(*a, **k)
+    with b.mp.context() as m:
+        m.setattr(b.OP, "accrue", slow)
+        assert len(b.OP.reconcile_missed(b.v)["applied"]) == 1
+    late[0].join(30)
+    assert [r["amount_wst"] for r in b.OP._pending_read() if r["vsb_id"] == b.v] == [5.0], "the Owner's share parked meanwhile is lost"
+    b.OP.reconcile_missed(b.v)
+    assert b.OP._read()[b.v]["accrued"] == 14.0
+
+
+@pytest.mark.parametrize("gone", ["the entity", "the account"])
+def test_g193_r1_no_bundle_is_finished_for_a_person_whose_permission_ended_while_it_was_made(gone, monkeypatch, tmp_path):
+    from test_g37_migration4 import _entity, _people, _sme
+    from agentic_core.auth import core, owner_ids
+    from agentic_core.migration import bundle as B
+    full, who, _ = _people(monkeypatch, tmp_path, "g193r1")
+    rep = who["rep"]
+    vid = _entity(full["rep"], rep["user_id"])
+    _sme(rep, vid, n=2)
+    kept = set(B.folder().iterdir()) if B.folder().is_dir() else set()
+    with monkeypatch.context() as m:
+        def ends(_name, _n):
+            if gone == "the entity":                     # another person's now, who gave no grant
+                f = owner_ids._store() / f"{vid}.json"
+                f.write_text(json.dumps({**json.loads(f.read_text(encoding="utf-8")), "owner_id": full["a"],
+                                         "owner_account_id": who["a"]["user_id"]}), encoding="utf-8")
+            else:
+                m.setattr(core, "is_suspended", lambda *a, **k: True)
+        with pytest.raises(B.Refused) as e:
+            B.export({"entity": vid}, by=rep, _rows_hook=ends)
+    assert e.value.status == (404 if gone == "the entity" else 403)
+    assert set(B.folder().iterdir()) == kept, "a bundle, or part of one, was kept"
+
+
+def test_g193_r1_a_sales_reversal_gives_back_exactly_what_was_charged(biz):
+    from agentic_core.commercial.token_ledger import TokenLedger
+    b = biz
+    before = {k: round(w["balance"], 6) for k, w in TokenLedger().ledgers.items()}
+    rid, path = _sold(b, b.v, price=0.336)
+    wid = json.loads(path.read_text(encoding="utf-8"))["wallet_id"]
+    key, wallet = next((k, w) for k, w in TokenLedger().ledgers.items() if w.get("wallet_id") == wid)
+    was = round(wallet["balance"], 6)
+    b.whole("sale", rid)
+    now = TokenLedger().ledgers[key]
+    assert round(now["balance"] - was, 6) == 0.336 and round(now["total_consumed"], 6) == 0.0
+    assert key not in before or round(now["balance"], 6) == before[key]
+
+
 # ── FU-3580 ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 #  each act of the representative's own, and the lock its permission is read again under
 INSIDE = {

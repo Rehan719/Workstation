@@ -8,7 +8,7 @@ import { AskPerson } from '../AskPerson';
 
 export interface BookEntry {
   book: string; entry_id: string; at: string | null; amount_wst: number; what: string; reversed_by: string | null; reversible: boolean;
-  why_not?: string;
+  why_not?: string; unfinished?: boolean;
 }
 export interface BooksRead {
   entries: BookEntry[]; count: number; without_id: { book: string; count: number; said: string }[];
@@ -80,12 +80,17 @@ export const BookReversal: React.FC<{ vsbId: string }> = ({ vsbId }) => {
             {books.entries.map(e => (
               <li key={`${e.book}:${e.entry_id}`} data-testid={`book-${e.entry_id}`} className="text-xs text-ink-secondary">
                 <span className="font-mono">{e.entry_id}</span> · {e.what} · {e.amount_wst} WST
-                {e.reversed_by && <span className="block text-ink-muted">Reversed by {e.reversed_by}</span>}
+                {e.reversed_by && !e.unfinished && <span className="block text-ink-muted">Reversed by {e.reversed_by}</span>}
+                {e.unfinished && (
+                  <span className="block font-semibold text-warn">
+                    The reversal was begun by {e.reversed_by} and is not finished: one book still lacks its entry.
+                  </span>
+                )}
                 {e.why_not && <span className="block text-ink-muted">Not reversed here: {e.why_not}</span>}
                 {e.reversible && (
                   <button type="button" data-testid={`reverse-entry-${e.entry_id}`}
                     onClick={() => { setAsking(e); setNote(''); setRefused(''); }}
-                    className="ml-2 text-xs font-semibold text-warn underline">Correct by reversal</button>
+                    className="ml-2 text-xs font-semibold text-warn underline">{e.unfinished ? 'Finish the reversal' : 'Correct by reversal'}</button>
                 )}
               </li>
             ))}

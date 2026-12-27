@@ -2943,25 +2943,37 @@ async def reverse_posting(vsb_id: str, posting_id: str, req: ReverseRequest,
             r = _gov._restore_consumed_approval(consumed, vsb_id=vsb_id, reason=reason)
             return (f"the approval {consumed['cca_id']} was given back" if r == "restored" else
                     f"the approval {consumed['cca_id']} was not given back ({r})")
+        share, taken = None, ""
         try:
             #  G193 (FU-3554) - the Owner's share that posting made is taken back with it, first: a stop between the two is finished by
             #  asking for that share's reversal
             share = _op.accrual_of(vsb_id, pid)
             if share and not share["reversed_by"]:
                 _op.reverse_entry(vsb_id, share["id"], "accrual", consumed["cca_id"])
+                taken = (f" The Owner's share {share['id']} was taken back already: ask again, and only what is missing is made.")
             contra = led.reverse(pid, recorded.get("reason") or why, recorded.get("requested_by") or who)
         except (ReversalRefused, _op.EntryRefused) as e:
             raise HTTPException(status_code=e.status, detail=f"{e} ({_give_back('the reversal was refused')})") from None
-        except (LedgerUnavailable, LedgerWriteRefused, ValueError, OSError) as e:
+        except (LedgerUnavailable, LedgerWriteRefused, _op.OwnerPaymentsUnavailable, ValueError, OSError) as e:
             raise HTTPException(status_code=503, detail=(
                 f"The ledger could not be written ({type(e).__name__}): nothing was posted; "
-                + _give_back("the ledger refused") + ".")) from None
+                + _give_back("the ledger refused") + "." + taken)) from None
         _gov._mark_action_ran(consumed, vsb_id, "posting reversed")
+        #  review 1 of G193 - the Owner's part of a cycle whose share cannot be found by this posting: said, never passed over
+        apart = ""
+        if share is None and target["debit"] == "distribution_owner":
+            try:
+                waits = _op.waits_for(vsb_id, pid)
+            except Exception:                            # noqa: BLE001 - not known is said as not found
+                waits = False
+            apart = (" The Owner's share of it is not accrued yet, and is answered when it is." if waits else
+                     " No share in the Owner's account names this posting (it is older than the ids, or no longer listed), so the "
+                     "Owner's account was not changed: look there too.")
     return {"state": "reversed", "posting_id": pid, "posted": True, "reversal": contra, "cca_id": consumed["cca_id"],
             "released_by": who, "trial_balance": led.trial_balance(), "pots_said": REVERSAL_POTS_SAID,
             "virtual_only": True,
             "note": (f"Reversed against Change Control record {consumed['cca_id']}: one contra posting, "
-                     f"{contra['posting_id']}, names {pid}, its reason and who asked. {pid} is unchanged.")}
+                     f"{contra['posting_id']}, names {pid}, its reason and who asked. {pid} is unchanged." + apart)}
 
 
 #  G193 (FU-3554) - THE OTHER BOOKS: a payout, the Owner's share, a recognised event, a venture's return, a sale.

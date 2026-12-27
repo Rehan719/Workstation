@@ -58493,7 +58493,7 @@
       "tier": 2,
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "W3545 (G193): mandate.acting holds the mandate's and the accounts' locks, reads the permission again and is held over the write, in authority.register, plan_function and advance, execute.plan and move, blueprint.propose and approve, equivalence.propose and decide, reconcile's runs, decisions and reviews, finance and products' runs, cdc.resume and readers.map_person; an import reads the blueprint's approval again at each record. The loop's stop, the seats (assignments.check, a seat's draft), the design's state (bd.move) and the ratified records (design.act and change_terms, the roster, through which platform_org.apply writes) are read again under their own locks. Why not the rest: staging.land, normalise and validate, a release's files and cdc.land_changes read or move whole files between the mandate's own zones, and nothing reaches the business until a release or an import, which read the permission again; bundle.export and restore are as long, of the person's own records, and write a fresh folder only; the switch auto_role_duties is a value in memory with no lock to hold, seen at the next read. Learned: nothing new was learned",
+      "close_note": "W3545 (G193): mandate.acting holds the mandate's and the accounts' locks, reads the permission again and is held over the write, in authority.register, plan_function and advance, execute.plan and move, blueprint.propose and approve, equivalence.propose and decide, reconcile's runs, decisions and reviews, finance and products' runs, cdc.resume and readers.map_person; an import reads the blueprint's approval again at each record. The loop's stop, the seats (assignments.check, a seat's draft), the design's state (bd.move) and the ratified records (design.act and change_terms, the roster, through which platform_org.apply writes) are read again under their own locks. Why not the rest: staging.land, normalise and validate, a release's files and cdc.land_changes read or move whole files between the mandate's own zones, and nothing reaches the business until a release or an import, which read the permission again; bundle.export is as long, and asks again who may have the bundle before it is finished (review 1); its restore writes a fresh folder only; the switch auto_role_duties is a value in memory with no lock to hold, seen at the next read. Learned: nothing new was learned",
       "closed_on": "2026-12-27",
       "learned": "nothing new was learned"
     },
@@ -58993,6 +58993,61 @@
       "close_note": "W3545 (G193): a numbered child's practice and the feedback for them, and a palace's place, are given a random id when made; a challenge and a children's circle had one already. Each delete is journalled by it and a restored copy is taken out again (auth/one_delete.py child_part, palace_place, circle; test_g193_money.py). One kept before the ids has none, is not journalled, and comes back with a copy. Learned: nothing new was learned",
       "closed_on": "2026-12-27",
       "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3780",
+      "title": "The question that corrects an entry opens under the whole list, out of sight, and its buttons are 18 pixels high",
+      "why": "BookReversal.tsx and PostingReversal.tsx draw the reason and the question below up to 50 entries, and focus stays on the button pressed, so on a phone nothing seems to happen. The buttons beside the entries are 18 pixels high at 320 pixels wide. ACCEPT: the question opens at the entry, or is focused and brought into view, in both panels, and the buttons are at least 24 pixels high.",
+      "source": "G193 (W3545), money, review 1",
+      "found": "2026-12-26",
+      "files": [
+        "apps/workstation-superapp/src/components/enterprise/BookReversal.tsx",
+        "apps/workstation-superapp/src/components/enterprise/PostingReversal.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.9 is where a wrong posting is corrected by a reversal (clause 3, W1803)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3781",
+      "title": "A deliverable's cost that was reversed still counts as on the books at its next sale",
+      "why": "revenue.record_sale posts a deliverable's declared cost once, at its first sale, and looks for that event by its key. If a person reverses the event as wrong, it is still found, so no later sale posts the right cost and the reversal of the sale itself leaves the cost standing. ACCEPT: a reversed cost event no longer counts as on the books, with a guard; or the item says why not.",
+      "source": "G193 (W3545), money, review 1",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/economy/revenue.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.9",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.9 is where a wrong posting is corrected by a reversal (clause 3, W1803)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3782",
+      "title": "One damaged record of a child's practice holds the whole platform at a start, once both halves of G193 are joined",
+      "why": "Review 2 of G193's restores half (f2e369aaa) keeps a file nobody can read shut and serves the rest, one file for each kind (auth/one_delete.py FILE). child_part (this half) looks through every file of the children's records, which are named by a digest, so it has no one file, and an unreadable one stops the replay and holds everything, help and safeguarding included. ACCEPT: each file is looked through by itself, an unreadable one stays shut and is named and the others are cleaned, with a guard.",
+      "source": "G193 (W3545), money, review 1",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/auth/one_delete.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the same slot as FU-3640, whose kind it is",
+      "tier": 2
     }
   ],
   "routes": [

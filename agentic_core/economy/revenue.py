@@ -115,7 +115,10 @@ def _trim(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         # W467 (refutation) — an event a cycle consumed and has not settled (it still carries the cycle's token) is in
         # flight: dropping it would leave that cycle nothing to give back if its first ledger write then fails
         # W1787 — a deliverable's cost on the books (its key) is the record a later sale reads to post it once: kept
-        if excess > 0 and ev.get("consumed") and not ev.get("consume_token") and not ev.get("deliverable_key"):
+        # G193 review 1 — nor a reversal (a person approved each): an event kept above whose answer was dropped would read as
+        # never reversed, and could be reversed a second time
+        if excess > 0 and ev.get("consumed") and not ev.get("consume_token") and not ev.get("deliverable_key") \
+                and not ev.get("reverses"):
             excess -= 1
             continue
         kept.append(ev)

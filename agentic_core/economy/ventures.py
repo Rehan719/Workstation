@@ -722,8 +722,8 @@ def returns_of(vsb_id: str) -> Dict[str, Any]:
         known[r["holding_id"]] = known.get(r["holding_id"], 0.0) + (-1 if r.get("reverses") else 1) * r["amount_wst"]
     old = {h: round(float(v.get("returned_wst") or 0.0) - known.get(h, 0.0), 2) for h, v in (pf.get("holdings") or {}).items()}
     old = {h: v for h, v in old.items() if v >= 0.005}
-    return {"rows": [{**r, "reversed_by": (by.get(r["id"]) or {}).get("id"), "carried": (by.get(r["id"]) or {}).get("carried")}
-                     for r in rows if not r.get("reverses")], "old_holdings": old}
+    return {"rows": [{**r, "reversed_by": (by.get(r["id"]) or {}).get("id"), "carried": (by.get(r["id"]) or {}).get("carried"),
+                      "cca_id": (by.get(r["id"]) or {}).get("cca_id")} for r in rows if not r.get("reverses")], "old_holdings": old}
 
 
 def reverse_return(vsb_id: str, return_id: str, cca_id: str) -> Dict[str, Any]:

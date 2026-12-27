@@ -279,15 +279,23 @@ def record_missed(vsb_id: str, amount: float, owner: str, memo: str, why: str,
 
 
 def _answer_reversed(row: Dict[str, Any]) -> None:
-    """G193 (FU-3554) - a share applied late whose posting a person had reversed meanwhile is answered at once, under that approval."""
+    """G193 (FU-3554) - a share applied late whose posting a person had reversed meanwhile is answered at once, under that approval; once,
+    however often it is asked. Books that cannot be read raise: the row waits, and is asked again."""
     pid = row.get("posting_id")
     if not pid:
         return
     from agentic_core.economy.ledger import VirtualLedger
     led = VirtualLedger(row["vsb_id"])
+    led.require_readable()
     contra = next((p for p in (led._data.get("postings") or []) if p.get("reverses") == pid), None)
-    if contra:
-        reverse_entry(row["vsb_id"], accrual_of(row["vsb_id"], pid)["id"], "accrual", f"the reversal {contra['posting_id']}")
+    share = accrual_of(row["vsb_id"], pid) if contra else None
+    if share and not share["reversed_by"]:
+        reverse_entry(row["vsb_id"], share["id"], "accrual", f"the reversal {contra['posting_id']}")
+
+
+def waits_for(vsb_id: str, posting_id: str) -> bool:
+    """Whether the Owner's share of this posting is still to be accrued."""
+    return _PENDING.exists() and any(r.get("vsb_id") == vsb_id and r.get("posting_id") == posting_id for r in _pending_read())
 
 
 def reconcile_missed(vsb_id: str | None = None) -> Dict[str, Any]:
@@ -297,7 +305,19 @@ def reconcile_missed(vsb_id: str | None = None) -> Dict[str, Any]:
     died before clearing, so the row is only dropped. Otherwise it is accrued with its id as the ref and then
     dropped. A row whose accrual fails again stays pending with its attempt count raised - it is a claim on the
     Owner's money and must not be discarded for failing twice.
+
+    G193 review 1 - the whole of it under the claims' own lock: a claim parked while this ran was written over and lost,
+    and two at once could each accrue the same claim.
     """
+    from agentic_core.config import store_lock
+    try:
+        with store_lock(_PENDING):
+            return _reconcile_held(vsb_id)
+    except TimeoutError as exc:
+        return {"applied": [], "already_applied": [], "still_pending": [], "store_unreadable": f"TimeoutError: {exc}"}
+
+
+def _reconcile_held(vsb_id: str | None) -> Dict[str, Any]:
     from agentic_core.config import atomic_write_json, store_lock
     out = {"applied": [], "already_applied": [], "still_pending": [], "store_unreadable": None}
     try:
@@ -322,8 +342,16 @@ def reconcile_missed(vsb_id: str | None = None) -> Dict[str, Any]:
         acct = accounts.get(row.get("vsb_id")) or {}
         if (rid in (acct.get("applied_refs_dropped") or [])
                 or any((e or {}).get("ref") == rid for e in (acct.get("entries") or []))):
-            out["already_applied"].append({"id": rid, "amount_wst": row.get("amount_wst")})
             changed = True
+            try:
+                _answer_reversed(row)            # G193 review 1 - a stop between the share and its answer is finished here
+            except Exception as exc:             # noqa: BLE001 - kept and said, as below
+                row["last_attempt_error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
+                keep.append(row)
+                out["still_pending"].append({"id": rid, "amount_wst": row.get("amount_wst"), "attempts": row.get("attempts") or 0,
+                                             "why": row["last_attempt_error"]})
+                continue
+            out["already_applied"].append({"id": rid, "amount_wst": row.get("amount_wst")})
             continue
         try:
             accrue(row["vsb_id"], row["amount_wst"], row.get("owner") or None,     # W813 (FU-887)
