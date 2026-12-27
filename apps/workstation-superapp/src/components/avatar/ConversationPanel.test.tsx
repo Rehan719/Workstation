@@ -103,7 +103,7 @@ describe('ConversationPanel, what each reply could not do, rendered against the 
     mount();
     await say('A made-up message');
     await waitFor(() => expect(said('avatar-kept-on-platform')).toContain(why));
-    expect(said('avatar-kept-on-platform')).toContain('Not sent to an outside AI model');
+    expect(screen.getByTestId('avatar-kept-on-platform').textContent).toContain('Not sent to an outside AI model');
   });
 
   it('an image no model could read is said with the route\'s measured reason, and the image went with the message', async () => {

@@ -16,9 +16,9 @@
   "pages": 328,
   "rendered_test_files": 461,
   "testids_declared": 3108,
-  "testids_exercised": 2548,
-  "testids_not_exercised": 560,
-  "testids_acts_not_exercised": 1,
+  "testids_exercised": 2549,
+  "testids_not_exercised": 559,
+  "testids_acts_not_exercised": 0,
   "testids_says_not_exercised": 196,
   "testids_control_not_exercised": 113,
   "testids_structure_not_exercised": 250,
@@ -8301,7 +8301,7 @@
    "driving_a_route": 9,
    "rendered_tests": 1,
    "testids": 11,
-   "testids_exercised": 10
+   "testids_exercised": 11
   },
   "apps/workstation-superapp/src/components/employment/ApplicationStudio.tsx": {
    "tests": 12,
@@ -27592,9 +27592,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
    ],
-   "exercised": false,
-   "queried_by": [],
-   "carries": "acts"
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx"
+   ]
   },
   "avatar-not-cleared": {
    "pages": [
