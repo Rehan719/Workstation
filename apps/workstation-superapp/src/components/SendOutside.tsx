@@ -16,7 +16,7 @@ const NOT_ALL = 'The platform keeps back private matters it recognises, such as 
 export const INSIDE = 'the platform answers this itself';
 export const unticked = (to: string, without: string = INSIDE): string =>
   `Not ticked: ${without}, and nothing you type here goes to ${to}. If you tick it, what you type `
-  + 'here is sent, with your saved profile and any saved work this page adds to it. What you asked before is not sent. '
+  + 'here is sent, with your saved profile and any saved work this page adds to it. What you asked before is not sent, except as part of the work on this page. '
   + NOT_ALL;
 export const ticked = (to: string): string =>
   `Ticked for this one request: it may be sent to ${to}, with your saved profile and any saved work this page adds to it, `

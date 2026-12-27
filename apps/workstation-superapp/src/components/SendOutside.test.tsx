@@ -66,7 +66,7 @@ describe('the one tick box', () => {
     expect(box()?.checked).toBe(false);
     expect(screen.getByRole('checkbox', { name: 'OK to send this request to Anthropic, an AI service outside this platform' })).toBe(box());
     const said = screen.getByTestId('send-outside-said').textContent ?? '';
-    for (const words of ['the platform answers this itself', 'goes to Anthropic', 'your saved profile', 'What you asked before is not sent',
+    for (const words of ['the platform answers this itself', 'goes to Anthropic', 'your saved profile', 'What you asked before is not sent, except as part of the work on this page',
       'other people\'s details']) expect(said).toContain(words);
   });
 
