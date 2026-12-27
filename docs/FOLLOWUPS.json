@@ -58338,6 +58338,24 @@
       "tier": 2
     },
     {
+      "id": "FU-3518",
+      "title": "The audit kits' false findings leave out fields every assessor's finding carries, so the refuter could tell them apart",
+      "why": "The final audit's workflow puts a kit's false findings to the refuter among the assessor's own, unmarked. Most of them carry no verdict, tier or reason for either, and none a severity, so each read 'undefined' in the refuter's prompt. scripts/audit_auditors.py args now fills what a kit leaves out from the finding's own words (G183). Better written once by the kits' keeper, a round that may open them: each with its own verdict, tier, severity and why, and validate asking for them. Before the first counted calibration.",
+      "source": "G183 (the audit day's commands driven)",
+      "found": "2026-12-26",
+      "files": [
+        "scripts/audit_calibration.py",
+        "scripts/audit_auditors.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.10",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "whether the refuter tells a false finding from a true one is FU-993's measure, which rides P5.10; the kits' false findings are what it is measured with"
+    },
+    {
       "id": "FU-9910",
       "title": "Runs asked for a business are in no download: not in the asker's, and not in the business's",
       "why": "Found by G186 step 1's first review. A run of the AI organisation's teams (org_cascade_runs.json, proposed_catalogue.json) asked for a business is that business's, whoever asked, and its owner reads it on the business's own page. A person's own download leaves it out and says so (RUNS_SAID in agentic_core/migration/bundle.py), and a business's download does not carry it. Nothing is hidden or lost; it cannot yet be taken away. ACCEPT: a business's own download carries each run and proposed catalogue asked for it, read by the rule its page uses (agentic_core/api/swarm.py), with another person's words left out and said so; a restore puts them back; the sentence in both downloads is made true again; a guard drives a business's owner, a former owner and a stranger.",

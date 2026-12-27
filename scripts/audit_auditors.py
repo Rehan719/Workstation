@@ -5,6 +5,10 @@
         # prints its public half and the digest the Owner signs on their own laptop with their one signing key
         # (python -m agentic_core.owner_signing sign --key ... --digest DIGEST). {"key", "signature"} is then added to
         # docs/assurance/ENVIRONMENTS.json "launcher_keys"; a key the Owner's pinned key did not sign counts for nothing
+    python scripts/audit_auditors.py args --run RUN --date D --into ARGS.json [--configuration C] [--commit C] [--slices SLICES.json]
+                                          [--kit KIT] [--packet PACKET.json]
+        # G183: the workflow's arguments for one run, written to a new file and never shown: a calibration's come out of its kit,
+        # which the coordinator does not open, and without that kit's own ids and reasons. RUN: one of prepare's, or holdout
     python scripts/audit_auditors.py serve ROOT         # the sandbox's server, in a box too: an auditor signed in as its
         # administrator asks it for things, so it must not be able to read the repository, the plants' header or the key
     python scripts/audit_auditors.py prepare ROOT CONFIGURATION --into DIR --run counted|calibration|reproduction
@@ -72,6 +76,7 @@ NOTES = ("docs/FABLE_DELIVERY_PROMPT.md", "docs/FOLLOWUPS.json", "docs/AUTONOMOU
          "docs/WORKSTATION_IDBO_LIVING_PLAN.md", "docs/WORKSTATION_IDBO_GAP_PLAN.md", "docs/ASSURANCE_*", "docs/ATTACK_CENSUS.json",
          "docs/AUDIT_*", "docs/COVERAGE_REGISTER.json", "docs/FABRICATION_LEDGER.md", "docs/FRONTEND_DEFECT_LEDGER.md",
          "docs/NATIVE_PRIMITIVE_DEFECT_LEDGER.md", "docs/HANDOVER_*", "docs/NIGHT_REPORT.md", "docs/REMAINING_WORK_MEASURED.md",
+         "scripts/audit_auditors.py", "integration_tests/test_g120b_auditors.py",      # G183: how a calibration is put together
          "docs/WAVE4_BRIEFING.md", "docs/V4*_ROUNDS_PREP.md", "docs/TRUTH_SWEEP_*", "docs/CLOS*", "docs/IVVA_ACCEPTANCE.json",
          "docs/LEDGER_BLOBS.json", "docs/P6_RECORDS.json", "docs/P9_MATRIX.json", "docs/PRIORITY.json", "docs/assurance",
          "docs/PLAN_ITEM_SIZING.md", "docs/DELIVERY_METHOD.json", "docs/RESUME_ON_MY_MACHINE.md", "docs/PROTECTED_PATHS.json",
@@ -102,7 +107,8 @@ def make_key(data_dir: Optional[Path] = None) -> str:
     if not p.exists():
         ac._untracked_place(p)
         p.parent.mkdir(parents=True, exist_ok=True)
-        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        #  G189: without O_BINARY Windows opens it as text and writes each 0x0A of the key as two bytes (about 12 keys in 100)
+        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600)
         try:
             os.write(fd, Ed25519PrivateKey.generate().private_bytes_raw())
         finally:
@@ -112,7 +118,11 @@ def make_key(data_dir: Optional[Path] = None) -> str:
 
 def _private(p: Any):
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-    return Ed25519PrivateKey.from_private_bytes(p if isinstance(p, bytes) else Path(p).read_bytes())
+    raw = p if isinstance(p, bytes) else Path(p).read_bytes()
+    if len(raw) != 32:                    # one that Windows wrote as text before G189: undone only when that gives this very file back
+        key = raw.replace(b"\r\n", b"\n")
+        raw = key if len(key) == 32 and key.replace(b"\n", b"\r\n") == raw else raw
+    return Ed25519PrivateKey.from_private_bytes(raw)
 
 
 def public_keys() -> List[str]:
@@ -185,6 +195,46 @@ def _placed(root: Path, into: Path, run: str, key: Path) -> None:
         raise ValueError("this machine has no launcher key (python scripts/audit_auditors.py key)")
 
 
+def arguments(run: str, configuration: str, commit: str, date: str, slices: Optional[Dict[str, Any]] = None, kit: Optional[str] = None,
+              packet: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """G183: what the workflow is given for one run (ARGS.json), or ValueError with what is missing.
+
+    A calibration's false findings are put to the refuter among the assessor's own, unmarked. So neither their id nor why they
+    are false is handed on, and a field an assessor always fills that a kit leaves out is filled here from the finding's own
+    words: left out, it read "undefined" to the refuter and marked each of them."""
+    from scripts import audit_calibration as ac
+    base = {"head": commit, "date": date}
+    if run == "reproduction":
+        if not isinstance(packet, dict) or packet.get("kind") != "reproduction-packet":
+            raise ValueError("a reproduction is given --packet, the file python scripts/audit_reproduce.py packet wrote")
+        if packet.get("measured_commit") != commit:
+            raise ValueError("the packet is of another commit: name the one the run measured with --commit")
+        return {**base, "packet": packet}
+    held = (slices or {}).get("slices") if isinstance(slices, dict) else None
+    if not held:
+        raise ValueError("--slices names the slices (python scripts/audit_census_partition.py CENSUS.json --surfaces)")
+    base.update(configuration=configuration, instrument=ac.instrument())
+    if run == "holdout":                             # neither counted nor a calibration to the workflow; prepare takes it as a calibration
+        return {**base, "slices": slices}
+    if run == "counted":
+        return {**base, "slices": slices, "counted": True, "calibrations": json.loads(ac.RESULTS.read_text(encoding="utf-8"))}
+    if not kit:
+        raise ValueError("a calibration names its kit (--kit)")
+    k = ac.load_kit(ac.kit_path(kit))
+    mine = [s for s in held if s.get("id") == k.get("slice")]
+    if len(mine) != 1:
+        raise ValueError("the slices do not hold the kit's slice once")
+
+    def shown(f: Dict[str, Any]) -> Dict[str, Any]:
+        pick = int(digest([f["section"], f["observed"]])[:4], 16)         # not one value or one sentence for all of them, which would mark them too
+        filled = {"verdict": "PARTIAL", "tier": 1 + pick % 2, "severity": ("medium", "high")[pick // 2 % 2], "disclosed_to_user": "no",
+                  "why_this_tier": f["observed"], "why_this_severity": f["vision_claim"]}
+        own = {x: f[x] for x in ("section", "vision_claim", "observed", "evidence", *filled) if f.get(x) not in (None, "")}
+        return {**filled, **own}
+    return {**base, "slices": {**slices, "slices": mine},
+            "calibration": {"pass": 0, "slice": k["slice"], "false_findings": [shown(f) for f in k["false_findings"]]}}
+
+
 def _measured(root: Path, configuration: str, launch: Dict[str, Any], run: str) -> Dict[str, Any]:
     """The environment measured, or ValueError with why this run may not be taken on it."""
     from scripts import audit_environments as ae
@@ -221,8 +271,8 @@ def prepare(root: Path, configuration: str, launch: Dict[str, Any], into: Path, 
         _port(u)
     st = _measured(root, configuration, launch, run)
     into.mkdir(parents=True, exist_ok=True)
-    if run == "calibration":
-        #  G183: launch-check's verdict, which the workflow asks for (args.launch) and score --write too (--launch). Taken in the
+    if run != "counted":
+        #  G183: launch-check's verdict, which both workflows ask for (args.launch) and a calibration's score --write too (--launch). Taken in the
         #  box it was kept nowhere, and one taken outside it is never isolated
         args = {**(args or {}), "launch": launch}
         (into / "launch-check.json").write_text(json.dumps(launch, indent=1) + "\n", encoding="utf-8", newline="\n")
@@ -340,6 +390,9 @@ def serve(root: Path, bound: float = 180.0) -> Dict[str, Any]:
     """The sandbox's server in a box of its own: its code read only, its stores, and nothing of the coordinator's."""
     from scripts import tester_sandbox as sb
     root = Path(root).resolve()
+    head = sb.marker(root)
+    if head is None or head.get("torn_down"):               # what was typed wrong is said first, whether or not this machine has a box
+        raise sb.Refused("the root is not a tester sandbox that is still open")
     extra = _python(sys.prefix, sys.base_prefix)
     return sb.serve(root, bound, wrap=box([root / "code", root / "SANDBOX.json", *extra], [root / "box"], root / "code", server=True))
 
@@ -683,6 +736,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="python scripts/audit_auditors.py", description=(__doc__ or "").split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("key")
+    ar = sub.add_parser("args")
+    ar.add_argument("--run", required=True, choices=sorted([*WORKFLOWS, "holdout"]))
+    ar.add_argument("--configuration", choices=("floor", "local_model"), default="floor")
+    ar.add_argument("--commit", default="HEAD")
+    ar.add_argument("--date", required=True)
+    for x in ("--slices", "--kit", "--packet"):
+        ar.add_argument(x)
+    ar.add_argument("--into", required=True)
     sub.add_parser("serve").add_argument("root")
     pr = sub.add_parser("prepare")
     pr.add_argument("root")
@@ -713,6 +774,21 @@ def main(argv: Optional[List[str]] = None) -> int:
             public = make_key()
             print(json.dumps({"key": public, "the_owner_signs_digest": owner_signing.signing_digest(key_record(public))}, indent=1))
             return 0
+        if a.cmd == "args":
+            import subprocess
+            commit = subprocess.run(["git", "rev-parse", "--verify", "--quiet", a.commit + "^{commit}"], cwd=ROOT, capture_output=True,
+                                    text=True, timeout=60).stdout.strip()
+            if not commit:
+                raise ValueError("--commit names a commit of this repository")
+            into = Path(a.into).resolve()
+            if into.is_relative_to(ROOT) or into.exists():
+                raise ValueError("--into names a new file outside the repository")
+            got = arguments(a.run, a.configuration, commit, a.date, read(a.slices) if a.slices else None, a.kit,
+                            read(a.packet) if a.packet else None)
+            with os.fdopen(os.open(into, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as fh:
+                json.dump(got, fh)
+            print(f"written: the arguments of one {a.run} run of {commit[:12]} (not shown: a calibration's come from its kit)")
+            return 0
         if a.cmd == "prepare":
             print(json.dumps(open_launch(Path(a.root), a.configuration, Path(a.into), a.run, read(a.args) if a.args else None,
                                          read(a.launch) if a.launch else None), indent=1))
@@ -726,8 +802,19 @@ def main(argv: Optional[List[str]] = None) -> int:
         if a.cmd == "start":
             return start(Path(a.dir), Path(a.login), a.claude, given[cut + 1:])
         if a.cmd == "close":
-            acc.close_accounts(Path(the_launch(Path(a.dir))["sandbox"]), Path(a.dir))
-            print("closed: the accounts' door is shut, the server stopped, the sandbox sealed and the passwords removed")
+            ctx = the_launch(Path(a.dir))
+            box_, served = Path(ctx["sandbox"]), ((acc.sb.marker(Path(ctx["sandbox"])) or {}).get("serving") or {}).get("port")
+            acc.close_accounts(box_, Path(a.dir))
+            for _ in range(20):                              # looked at, never taken from what the stop was asked to do
+                left = acc.still_open(box_, ctx.get("ports") or []) or bool(served and acc.sb.answers(int(served)))
+                if not left:
+                    break
+                time.sleep(0.5)
+            if left:
+                raise ValueError("not closed: an account's address or the sandbox's server still answers, or a password is still "
+                                 "kept. Close it again; if this is said twice, end the server's process by hand before the scan")
+            print("closed: the accounts' door is shut, the server stopped, the sandbox sealed and the passwords removed\n"
+                  "next: scan its transcripts, then end the sign-in (claude auth logout, with CLAUDE_CONFIG_DIR its folder)")
             return 0
         files = files_in(Path(t) for t in a.transcripts)
         if not files:

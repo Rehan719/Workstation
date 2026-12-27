@@ -117,7 +117,10 @@ def test_g166r2_whatever_is_sent_is_answered_in_the_listeners_own_words_and_kept
     for raw in (b"\x16\x03\x01\x02\x00 not http\r\n\r\n", b"GET /mcp HTTP/9.9\r\n\r\n",                                    # W1
                 b"POST /mcp HTTP/1.1\r\nContent-Length: x\r\n\r\n"):
         status, head, _said = sent(raw)
-        assert status == 400 and head.get("cache-control") == "no-store", (raw, status, head)
+        #  uvicorn has two readers of HTTP and takes the one that is installed. httptools ends a version it does not know; h11,
+        #  the only one a release has, hands it on, and the app refuses this GET as it does any other
+        refused = (400, 405) if b"HTTP/9.9" in raw else (400,)
+        assert status in refused and head.get("cache-control") == "no-store", (raw, status, head)
     up = ("Upgrade: websocket", "Connection: Upgrade", "Sec-WebSocket-Version: 13",
           "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==")
     status, head, _said = sent(head_of(f, G95, a, 0, "GET", more=up))
@@ -244,17 +247,19 @@ def test_g166r2_a_full_listener_refuses_the_next_and_lets_go_of_a_caller_who_say
     whole = head_of(f, G95, a, len(own)) + own
     monkeypatch.setattr(R, "HEAD_SECONDS", 3.0, raising=False)
     with opened(f) as mine, opened(f) as silent, opened(f) as half, opened(f) as slow:
+        #  G189: both are sent as they are opened. Sent after the four requests below, a busy machine had already ended them
+        slow.sendall(whole[:-5])                                                                                      # F3
+        half.sendall(whole[:40])                                                                                      # F2
         mine.sendall(whole)
         assert answered(mine)[0] == 200
-        monkeypatch.setattr(R, "CONNECTIONS_KEPT", 3, raising=False)                                                  # F1
+        #  two, not three: on a slow machine silent and half may have been ended already, and mine and slow alone are full
+        monkeypatch.setattr(R, "CONNECTIONS_KEPT", 2, raising=False)                                                  # F1
         with opened(f) as more:
             more.settimeout(20)
             status, head, _said = answered(more)
             assert status == 503 and head["cache-control"] == "no-store" and head["connection"] == "close"
         mine.sendall(whole)
         assert answered(mine)[0] == 200
-        slow.sendall(whole[:-5])                                                                                      # F3
-        half.sendall(whole[:40])                                                                                      # F2
         mine.sendall(whole[:40])
         for s in (silent, half, mine):
             s.settimeout(20)

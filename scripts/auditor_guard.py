@@ -529,7 +529,7 @@ def input_digest(given: Any, cwd: Any = None) -> str:
 # ── the ledger, the hook and the start ──────────────────────────────────────────────────────────────────────────────
 def _write(ctx: Dict[str, Any], line: Dict[str, Any]) -> None:
     """One line appended whole (a single write to a file opened for appending: the auditors run side by side)."""
-    fd = os.open(ctx["ledger"], os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+    fd = os.open(ctx["ledger"], os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o644)
     try:
         os.write(fd, (json.dumps(line, sort_keys=True) + "\n").encode("utf-8"))
     finally:
@@ -660,6 +660,18 @@ def _answers(claude: str, ctx: Dict[str, Any], env: Dict[str, str]) -> bool:
         return False
 
 
+def _signed_out(claude: str, ctx: Dict[str, Any], env: Dict[str, str]) -> bool:
+    """Whether Claude Code itself says that no person is signed in in the login folder. A version that cannot be asked says
+    nothing here, and the session then says it itself."""
+    try:
+        r = subprocess.run([claude, "auth", "status"], cwd=ctx["folder"], env=env, stdin=subprocess.DEVNULL, capture_output=True,
+                           timeout=60)
+        said = json.loads(r.stdout.decode("utf-8"))
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return False
+    return isinstance(said, dict) and said.get("loggedIn") is False
+
+
 def start(ctx: Dict[str, Any], login: str, claude: str, args: List[str]) -> int:
     if any(a.startswith("-") and a not in ("-p", "--print", "--output-format=json") for a in args):
         print("Refused: an option that could loosen the launch (only -p, --output-format=json and the prompt)", file=sys.stderr)
@@ -671,6 +683,9 @@ def start(ctx: Dict[str, Any], login: str, claude: str, args: List[str]) -> int:
     if not bad and not _answers(claude, ctx, env):           # G183: found out before the launch, which is used once, is used
         bad = ["Claude Code does not run here (it did not answer --version): name with --claude the program itself, not a script "
                "that needs another program this session is not shown"]
+    if not bad and _signed_out(claude, ctx, env):
+        bad = ["nobody is signed in in the --login folder: a person signs in there first (claude auth login, with CLAUDE_CONFIG_DIR "
+               "that folder), and no session passes its own sign-in on"]
     if bad:
         print("Refused, and nothing was started: " + "; ".join(bad), file=sys.stderr)
         return 2
