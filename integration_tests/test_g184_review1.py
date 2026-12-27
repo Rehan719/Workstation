@@ -26,6 +26,9 @@ def test_g184r1_no_answer_with_the_text_may_be_kept_until_a_scholar_confirms_it(
     assert people.confirm().status_code == 200
     for url in urls:
         r = people.ask("signed_up", "GET", url)
+        if "quran-simple" in url:                  # CHANGED ON PURPOSE (2026-12-27): the file's yes opens no other edition
+            assert (r.status_code, r.json()) == (423, {"detail": pt.HELD_OTHER}) and r.headers.get("cache-control") == NO_STORE
+            continue
         assert r.status_code == 200 and "cache-control" not in r.headers, url
     assert rd._offline_said() == rd.OFFLINE_SAID
 

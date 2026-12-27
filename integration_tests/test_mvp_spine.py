@@ -139955,7 +139955,7 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 #  CHANGED ON PURPOSE (merged round G184, P6.18): the Qur'an's text from the Owner's file, not yet confirmed
                 #  by a scholar, answers the standing 423 with its sentence at the one place that turns a missing text into
                 #  an answer; the door it asks (pinned_text.opens) holds is_open("H23", ...)
-                p.as_posix().endswith("religious_domain/api.py") and t.count("423") == 1 and "if exc.why == _pinned.HELD:" in t
+                p.as_posix().endswith("religious_domain/api.py") and t.count("423") == 1 and "if exc.why in (_pinned.HELD, _pinned.HELD_OTHER):" in t
                 and 'holds.is_open("H23", ' in (p.parent / "pinned_text.py").read_text(encoding="utf-8")), p
         if "agentic_core/api/" in p.as_posix() or p.parent.name == "api":
             #  CHANGED ON PURPOSE (security review of G162): red since G149, whose census of what waits on a person
