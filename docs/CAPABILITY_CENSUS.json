@@ -43707,7 +43707,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 443 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 444 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43843,6 +43843,7 @@
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
@@ -52668,7 +52669,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 771 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 772 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52932,6 +52933,7 @@
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.tsx",
@@ -53828,7 +53830,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 241 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 242 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53881,6 +53883,7 @@
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
@@ -56351,7 +56354,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 462 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 463 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56492,6 +56495,7 @@
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
@@ -87446,6 +87450,7 @@
     "is": null,
     "imports": [
      "agentic_core/interop/a2a/types.py",
+     "agentic_core/interop/proto_schema.py",
      "agentic_core/interop/versions.py",
      "agentic_core/mcp/dispatch.py",
      "agentic_core/mcp/wire.py"
@@ -87717,6 +87722,7 @@
     "imports": [
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/ai/native/tiers.py",
+     "agentic_core/api/registers.py",
      "agentic_core/lab/fixtures.py",
      "agentic_core/lab/signing.py",
      "agentic_core/migration/lab_scenarios.py",
@@ -88329,6 +88335,7 @@
      "agentic_core/interop/admit.py",
      "agentic_core/interop/peers.py",
      "agentic_core/mcp/dispatch.py",
+     "agentic_core/mcp/grants.py",
      "agentic_core/mcp/perimeter.py",
      "agentic_core/mcp/remote_auth.py",
      "agentic_core/mcp/server.py",
@@ -89726,9 +89733,13 @@
     "is": null,
     "imports": [
      "agentic_core/api/change_control.py",
+     "agentic_core/api/commissions.py",
      "agentic_core/api/people.py",
      "agentic_core/api/swarm.py",
+     "agentic_core/auth/account_origin.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
@@ -90065,7 +90076,8 @@
      "agentic_core/org/design.py",
      "agentic_core/org/membership.py",
      "agentic_core/org/platform_org.py",
-     "agentic_core/org/role_duties.py"
+     "agentic_core/org/role_duties.py",
+     "agentic_core/org/role_run.py"
     ],
     "stores": [
      "store:computed:agentic_core/org/standing_order.py:_path"

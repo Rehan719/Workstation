@@ -14,10 +14,10 @@
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 32,
   "pages": 318,
-  "rendered_test_files": 443,
-  "testids_declared": 3037,
-  "testids_exercised": 2182,
-  "testids_not_exercised": 855,
+  "rendered_test_files": 444,
+  "testids_declared": 3043,
+  "testids_exercised": 2186,
+  "testids_not_exercised": 857,
   "testid_templates": 204,
   "testid_templates_exercised": 142
  },
@@ -6451,8 +6451,8 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 6,
-   "testids_exercised": 1
+   "testids": 7,
+   "testids_exercised": 3
   },
   "apps/workstation-superapp/src/components/DecisionCard.tsx": {
    "tests": 0,
@@ -7470,8 +7470,8 @@
    "source": 5,
    "unclassified": 1,
    "driving_a_route": 6,
-   "rendered_tests": 3,
-   "testids": 6,
+   "rendered_tests": 4,
+   "testids": 7,
    "testids_exercised": 4
   },
   "apps/workstation-superapp/src/components/layout/Sidebar.tsx": {
@@ -8271,8 +8271,8 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 13,
-   "testids_exercised": 2
+   "testids": 16,
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/pages/Deliverables.tsx": {
    "tests": 19,
@@ -8821,7 +8821,7 @@
    "unclassified": 1,
    "driving_a_route": 9,
    "rendered_tests": 2,
-   "testids": 8,
+   "testids": 9,
    "testids_exercised": 8
   },
   "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.tsx": {
@@ -9131,7 +9131,7 @@
    "unclassified": 0,
    "driving_a_route": 7,
    "rendered_tests": 2,
-   "testids": 22,
+   "testids": 23,
    "testids_exercised": 18
   },
   "apps/workstation-superapp/src/pages/projects/ProjectsHub.tsx": {
@@ -12529,6 +12529,7 @@
    "drives_route": false,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
@@ -12970,6 +12971,7 @@
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
@@ -13651,6 +13653,7 @@
    "drives_route": true,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx"
@@ -14877,6 +14880,7 @@
    "kind": "unclassified",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/ReviewBand.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
@@ -15813,6 +15817,7 @@
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
@@ -15899,6 +15904,7 @@
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
@@ -15955,6 +15961,7 @@
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
@@ -16017,6 +16024,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.listen.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
@@ -16089,6 +16097,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/layout/CommandPalette.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
@@ -16227,6 +16236,7 @@
    "drives_route": true,
    "kind": "source",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx"
@@ -16412,6 +16422,7 @@
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
@@ -30761,12 +30772,21 @@
    "exercised": false,
    "queried_by": []
   },
+  "data-complaint-if-a-child": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "data-complaint-item": {
    "pages": [
     "apps/workstation-superapp/src/components/DataComplaintsInbox.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.test.tsx"
+   ]
   },
   "data-complaint-item-error": {
    "pages": [
@@ -30806,6 +30826,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "data-complaint-lost-key": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/DataComplaint.test.tsx"
+   ]
   },
   "data-complaint-made": {
    "pages": [
@@ -30851,6 +30880,15 @@
    "exercised": false,
    "queried_by": []
   },
+  "data-complaint-removed": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/DataComplaint.test.tsx"
+   ]
+  },
   "data-complaint-who-reads": {
    "pages": [
     "apps/workstation-superapp/src/pages/DataComplaint.tsx"
@@ -30871,6 +30909,15 @@
    ],
    "exercised": false,
    "queried_by": []
+  },
+  "data-complaints-first": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.test.tsx"
+   ]
   },
   "data-complaints-inbox": {
    "pages": [
@@ -33403,6 +33450,14 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.test.tsx"
    ]
+  },
+  "fund-not-offered": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.tsx",
+    "apps/workstation-superapp/src/pages/profile/Wallet.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "fund-set-aside": {
    "pages": [
@@ -38962,6 +39017,13 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.test.tsx"
    ]
+  },
+  "no-composer-here": {
+   "pages": [
+    "apps/workstation-superapp/src/components/layout/Shell.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
   },
   "no-link": {
    "pages": [

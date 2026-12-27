@@ -62,7 +62,7 @@ KEPT = ("Kept: what you write, a way to reach you if you give one, the time, and
 CONTACT_SAID = ("You do not have to give this. If you do, administrators can see it and could use it to reach you "
                 "themselves.")
 #  review 2: it says only what the register's row holds. No row says what the regulator takes, or that a person may or must
-#  go there (FU-9541), so none of that is said
+#  go there (FU-3591), so none of that is said
 REGULATOR_SAID = ("There is a regulator, the Information Commissioner's Office. We do not ask you to come to us first, or "
                   "to wait for our answer, before you ask it. What it takes, and when, is for it to say: we have not "
                   "read its page about complaints. The link is to another page of its own, about a change in the law, "

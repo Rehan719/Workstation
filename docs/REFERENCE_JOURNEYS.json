@@ -1,5 +1,5 @@
 {
- "about": "G44a (P17.35, P16.25; integration I14): the reference journeys, rendered from the ONE driver (integration_tests/journeys.py: python integration_tests/journeys.py --write). Each row names its guard, the stages that must each produce something, what is simulated, and the switches its test sets for itself alone. served is the last run over HTTP against the tester sandbox's own server, with sign-in on (python integration_tests/journeys.py --served R): what ran, on which code, and the digests that say whether it is current.",
+ "about": "G44a (P17.35, P16.25; integration I14): the reference journeys, rendered from the ONE driver (integration_tests/journeys.py: python integration_tests/journeys.py --write). Each row names its guard, the stages that must each produce something, what is simulated, what the driver does by itself (every other act is a request), and the switches its test sets for itself alone. served is the last run over HTTP against the tester sandbox's own server, with sign-in on (python integration_tests/journeys.py --served R): what ran, on which code, and the digests that say whether it is current.",
  "journeys": [
   {
    "id": "A",
@@ -14,6 +14,7 @@
     "bought_once"
    ],
    "simulated": "money is virtual WST between accounts of this platform; no real money, no processor",
+   "by_the_driver": "the buyer's wallet is opened",
    "switched_on_here": []
   },
   {
@@ -27,6 +28,7 @@
     "refused_after_revocation"
    ],
    "simulated": "both entities are of this one instance; nothing leaves it",
+   "by_the_driver": "the agreement between the two entities is proposed, decided and ended by calls that stand for the owners at the machine's terminal, since no route makes one",
    "switched_on_here": [
     "A2A_ENTITIES"
    ]
@@ -43,6 +45,7 @@
     "resumed"
    ],
    "simulated": "the answer is the platform's own floor; no model is asked and nothing is generated",
+   "by_the_driver": "nothing: each act is a request to the server",
    "switched_on_here": []
   },
   {
@@ -59,6 +62,7 @@
     "widened_refused"
    ],
    "simulated": "synthetic money (XTS) from a fixture balance; the buying agent is simulated; stand-in test keys",
+   "by_the_driver": "the made-up buyer's fixture balance is set",
    "switched_on_here": []
   },
   {
@@ -72,6 +76,7 @@
     "no_reference_made"
    ],
    "simulated": "the outward switch is off, so no source is asked and nothing is recalled in its place; the hazardous-research screen reads the suite's test-only placeholder file (a qualified reviewer's real one is not installed)",
+   "by_the_driver": "nothing: each act is a request to the server",
    "switched_on_here": []
   },
   {
@@ -85,6 +90,7 @@
     "religious_content_refused"
    ],
    "simulated": "both entities are of this one instance",
+   "by_the_driver": "the agreement between the two entities is proposed, decided and ended by calls that stand for the owners at the machine's terminal, since no route makes one",
    "switched_on_here": [
     "A2A_ENTITIES"
    ]
@@ -101,6 +107,7 @@
     "kept_with_switches_on"
    ],
    "simulated": "no outside agent exists here; the outward client is asked and refuses before any address is looked up",
+   "by_the_driver": "the outward client is called for each refusal, with no address and no route between",
    "switched_on_here": []
   },
   {
@@ -116,6 +123,7 @@
     "waits_for_verification"
    ],
    "simulated": "the incident is planted; the coding agent is the scripted stand-in (no process, no model); the loop's builder and proposer are made-up service principals",
+   "by_the_driver": "the incident, its problem and its diagnosis are planted; the coding agent's turn is asked for, delegated, queued and run, since no route starts one",
    "switched_on_here": []
   },
   {
@@ -131,6 +139,7 @@
     "never_to_another"
    ],
    "simulated": "the business and its files are made up; the status is named on the entity's internal A2A card as its owner's own read, and read here from the projection the owner's own grant serves, in this process; no agreement can open a customer's status to another entity, so no A2A task carries it",
+   "by_the_driver": "the made-up source id is made by the fixture maker's own function; the status is read from the projection, and the refused A2A message is sent, by calls: neither is asked of the server",
    "switched_on_here": [
     "A2A_ENTITIES"
    ]
@@ -150,6 +159,7 @@
     "nothing_doubled"
    ],
    "simulated": "the kill is an exception at the line in the suite's process, and a killed server process in the served run; the peer signs with a key made here; money is virtual WST and synthetic XTS",
+   "by_the_driver": "the buyer's wallet is opened and the fixture balance set; the peer is listed, given its key and moved to approved by calls that stand for the terminal; its approval is a person's, through the routes",
    "switched_on_here": [
     "A2A_LISTEN"
    ]
@@ -163,6 +173,7 @@
     "uploads",
     "records_accounted",
     "ground_truth_met",
+    "pulled",
     "finance_reconciled",
     "restricted_entity",
     "assimilated",
@@ -176,7 +187,8 @@
     "restored",
     "exited"
    ],
-   "simulated": "the SME, its files and its people are made up; the SQLite source is an uploaded file; the pulled sources (REST, SFTP, SQL Server) stay off and are not driven, since connect() is refused; nothing is a real record (P16.26)",
+   "simulated": "the SME, its files and its people are made up; the SQLite source is an uploaded file; the REST source is read from a loopback stand-in this driver serves, in the driver's own process with MIGRATION_PULL_ENABLED set for that step alone, since no route or act of the product runs a pull (FU-3530), and its records are landed as one upload; every other connection is refused; the SFTP, PostgreSQL and MySQL sources are asked and refused, since no driver is registered (FU-3042): no server stands in for them and they are not driven; nothing is a real record (P16.26)",
+   "by_the_driver": "the source ids are made by the fixture maker's own function; the REST source is read (no act of the product starts a pull: FU-3530); what the named reader may see is read by the stores' own rule, since the channel and knowledge routes are held; the bundle is restored by the restore command's own function",
    "switched_on_here": []
   },
   {
@@ -189,6 +201,7 @@
     "passed"
    ],
    "simulated": "every person, entity and record is made up; it never counts in a scorecard; it runs in its own process",
+   "by_the_driver": "all of it: the rehearsal is the drill's own process",
    "switched_on_here": []
   },
   {
@@ -201,6 +214,7 @@
     "still_waits"
    ],
    "simulated": "the row is made up; what follows the decision (the sandbox, the review, the package) is its named guard's",
+   "by_the_driver": "the choosing rule and the filing are the exercise's own functions; the change is submitted by a request",
    "switched_on_here": []
   }
  ],
@@ -209,14 +223,14 @@
   "on": "2026-12-26",
   "sandbox": {
    "configuration": "floor",
-   "code": "28e070834894c0d54340de4f1f0a6f53b8bd875320708080800d5bf0e798f8c1",
+   "code": "93fc9a1c609711d22c70491a1f1d7fe0dec13fb97391d3664ed313c36cfa60f6",
    "recipe": "w2800"
   },
   "sign_in": true,
   "connections_attempted": 0,
   "server_starts": 12,
   "server_killed": 2,
-  "requests": 725,
+  "requests": 729,
   "journeys": [
    {
     "id": "A",
@@ -335,6 +349,7 @@
      "uploads",
      "records_accounted",
      "ground_truth_met",
+     "pulled",
      "finance_reconciled",
      "restricted_entity",
      "assimilated",
@@ -351,7 +366,7 @@
     "approvals_by_persons": 2,
     "refused_as_unknown": 3,
     "levels": {
-     "digital transfer": "verified true: 11 ledger(s) reconcile and hold every staged record, each with one disposition",
+     "digital transfer": "verified true: 12 ledger(s) reconcile and hold every staged record, each with one disposition",
      "semantic assimilation": "verified true: 16 crosswalk entry(ies) and no open exception",
      "organisational reconstruction": "verified true: all 8 record(s) assimilated confirmed by their source or by a person",
      "operational transplantation": "verified true: 1 function(s) transferred or beyond",
@@ -375,7 +390,7 @@
    }
   ],
   "whole_installation_restored": {
-   "files": 889,
+   "files": 901,
    "answers": 8
   },
   "routes": [
@@ -441,13 +456,13 @@
    "PUT /api/v1/people/{vsb_id}/seats/{seat_id}/fill"
   ],
   "subject": {
-   "agentic_core/interop": "2b6ca45766e55499b4218010af8e36bef59264aba5b08cf68df6bbafe03afbd8",
+   "agentic_core/interop": "ea0c05a8ba3a16a3ccafd98245d0f91d16db1f47e8f419c035a1b0bad90606b7",
    "agentic_core/migration": "3a9f513fbec848191f0a50e2ee0b19e7839d633086b49259510abb53e61615cd",
    "agentic_core/api/ap2_surface.py": "016d6a168bc285404670583c3c1bc06e10450396431d75cab0b236648f180cda",
    "agentic_core/api/agent_commerce.py": "e16248a7f131d597fea971da1edfa4de527e99dbdc0d5003aff8a3ad12739923",
    "agentic_core/api/migrations.py": "8d4fe13bf4e8383e2a66f952d3d32bc56321b6948e554db0277f828ea137a157",
    "agentic_core/api/commissions.py": "ea3a42a1ac10859fbe7162bff7e5612ebb0d7fbe82ece7e25727abb2e2e9125d",
-   "integration_tests/journeys.py": "b997e4dfc1448011a797dc427df5008717ced7a74b2e7b00692dfba92d7b44ba"
+   "integration_tests/journeys.py": "9a3250bccc7cb99a91d1775200999e14ccb94f91d0b4a4796810dffcd5c773fb"
   }
  }
 }

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-from test_g176_data_complaints import APP, AT, ROOT, _make, client, fresh  # noqa: F401
+from test_g176_data_complaints import APP, AT, ROOT, _make, _w1905_setup, client, fresh  # noqa: F401
 
 NOT_OFFERED = "It is not offered to anyone. No real money goes in or comes out, and no return is promised."
 #  words that ask for a person's money or say what it would bring. No page has them, and there is no list of exceptions
@@ -20,13 +20,15 @@ INVITES = re.compile(r"\b(guaranteed (returns?|income|profits?)|dividends?|share
                      r"returns? (on|of) (your|capital|investment)|earn (money|interest|a return|up to|\d))\b", re.I)
 
 
-def test_g176_r2_a_lost_key_has_an_honest_safe_answer(client, fresh):
+def test_g176_r2_a_lost_key_has_an_honest_safe_answer(client, fresh, monkeypatch, tmp_path):
     from agentic_core.api import data_complaints as api
+    #  the list is an administrator's, and nobody's with sign-in off (review 1)
+    _mods, _n, H, _pw = _w1905_setup(client, monkeypatch, tmp_path)
     a = client.get(f"{AT}/about").json()
     for part in ("nobody can give you another", "does not show who is asking", "make a new complaint", "a new key"):
         assert part in a["lost_key"], part
     assert "You can write for someone else" in a["words_said"]
-    first = " ".join(client.get(AT).json()["first"])
+    first = " ".join(client.get(AT, headers=H["adm"]).json()["first"])
     assert "A reference does not prove who is asking" in first and "do not repeat what the old one said" in first
     #  nothing but the key opens it: no route makes another
     m = _make(client)
@@ -48,10 +50,11 @@ def test_g176_r2_the_regulator_is_said_as_the_register_holds_it(client, fresh):
     assert "/data-complaint" in where_help.TO_COMPLAIN
 
 
-def test_g176_r2_danger_comes_first_for_an_administrator_and_a_child(client, fresh):
+def test_g176_r2_danger_comes_first_for_an_administrator_and_a_child(client, fresh, monkeypatch, tmp_path):
+    _mods, _n, H, _pw = _w1905_setup(client, monkeypatch, tmp_path)
     from agentic_core.api import care
     from agentic_core.auth import child_accounts
-    first = client.get(AT).json()["first"]
+    first = client.get(AT, headers=H["adm"]).json()["first"]
     assert first[0].startswith(care.RISK_URGENT) and care.childrens_route() in first[1]
     inbox = (APP / "components/DataComplaintsInbox.tsx").read_text(encoding="utf-8")
     assert 0 < inbox.index("listed.first.map") < inbox.index("listed.complaints.map")

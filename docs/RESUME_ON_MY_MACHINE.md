@@ -707,7 +707,7 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3486 (G170, 26 Dec 2026): confirming the drafted fields takes 96 confirmations, one at a time. A quicker way is
     proposed, not built: each different wording shown once with the rows it stands on, and a dated record kept for
     each field. Say yes or no. Default if you say nothing: you confirm one at a time, as now.
-  - FU-9540 (G176, 26 Dec 2026): anyone can now complain about how their data is used (/data-complaint). Say how long
+  - FU-3590 (G176, 26 Dec 2026): anyone can now complain about how their data is used (/data-complaint). Say how long
     a complaint and its answer are kept; who answers one that is about you, when you are the only administrator; and
     ask the solicitor whether a receipt or an outcome is due within a time. Default if you say nothing: all are kept,
     any administrator answers, the page says no day is set, and the row stays open.

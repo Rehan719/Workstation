@@ -12,7 +12,7 @@
   "helper": 1,
   "listing_filtered": 21,
   "own_record": 17,
-  "platform_op": 145
+  "platform_op": 146
  },
  "unclassified": 0,
  "sites": [
@@ -399,7 +399,7 @@
    "function": "_administrator",
    "kind": "admin_route",
    "n": 1,
-   "line": 98,
+   "line": 115,
    "class": "own_record",
    "why": "a person's own complaint about how their data is used (G176), made to the platform and belonging to no entity: the platform's administrators answer it, each at their own session, and nobody with sign-in off"
   },
@@ -1740,11 +1740,20 @@
    "why": "the Owner's one act for the day's held immune defences (G88, FU-2942): the Owner's own administrator account, compared by account id; the immune system's configuration is the platform's own"
   },
   {
+   "file": "agentic_core/org/design.py",
+   "function": "outside_users",
+   "kind": "role_test",
+   "n": 1,
+   "line": 788,
+   "class": "platform_op",
+   "why": "the condition \"sign-in on for outside users\" (G169, W3523) leaves an administrator's account out of its evidence: it opens nothing, and proposes only; never an entity's record"
+  },
+  {
    "file": "agentic_core/org/platform_org.py",
    "function": "person_refusal",
    "kind": "role_test",
    "n": 1,
-   "line": 147,
+   "line": 148,
    "class": "platform_op",
    "why": "G135: whether the caller is Workstation's own organisation's owner (an administrator, a person); reads the caller only, never an entity's record"
   },
@@ -1753,7 +1762,7 @@
    "function": "switch_here",
    "kind": "role_test",
    "n": 1,
-   "line": 168,
+   "line": 169,
    "class": "platform_op",
    "why": "G135: whether Workstation's own organisation has a live administrator to own the switch's filing; reads the accounts' roles only, never an entity's record"
   },
@@ -1762,7 +1771,7 @@
    "function": "opener_refusal",
    "kind": "role_test",
    "n": 1,
-   "line": 179,
+   "line": 180,
    "class": "platform_op",
    "why": "G135: whether the administrator who opened Workstation's own work may still have it run; reads that account only, never an entity's record"
   },

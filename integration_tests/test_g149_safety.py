@@ -899,14 +899,17 @@ def test_fu3051_remote_access_answers_as_the_vendored_revision_says_of_http(monk
         return r.status_code, (json.loads(r.body).get("error") or {}).get("code")
     v = ("mcp-protocol-version", MOD)
     for bad in ([], [("mcp-protocol-version", dispatch.LEGACY)], [v, v], [v, ("mcp-method", "tools/call")],
-                [v, ("mcp-name", "another")], [v, ("mcp-method", "tools/list"), ("mcp-method", "tools/list")]):
+                [v, ("mcp-method", "tools/list"), ("mcp-name", "another")], [v, ("mcp-method", "tools/list"), ("mcp-method", "tools/list")]):
         assert post(bad) == (400, -32020), bad
+    #  G166: the method header is required too (the transport page), so the version's alone is refused
+    assert post([v]) == (400, -32020)
     assert post([v], version=None) == (400, -32020)
-    assert post([("mcp-protocol-version", "2099-01-01")], version="2099-01-01") == (400, -32022)
+    assert post([("mcp-protocol-version", "2099-01-01"), ("mcp-method", "tools/list")],
+                version="2099-01-01") == (400, -32022)
     code, err = post([v, ("mcp-method", "tools/list")])
     assert code == 200 and err not in (-32020, -32022)
     rec = json.loads((ROOT / "docs/MCP_CONFORMANCE.json").read_text(encoding="utf-8"))["http"]
-    assert rec == json.loads(json.dumps(MC.http_section())) and len(rec["not_read"]) == 2
+    assert rec == json.loads(json.dumps(MC.http_section())) and rec["not_read"] == []
     monkeypatch.setattr(MC, "HTTP_RULES", ({**MC.HTTP_RULES[0], "words": "words it does not say"},))
     with pytest.raises(ValueError):
         MC.http_section()

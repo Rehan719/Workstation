@@ -48,7 +48,7 @@ const SEARCH_INDEX: SearchEntry[] = [
   { id: 'admin',           label: 'Entity Control',     description: 'User & entity management panel',      category: 'Governance',  icon: ShieldCheck,     route: '/admin' },
   { id: 'governance-hub',  label: 'Governance Hub',     description: 'Audit, Sovereign Vault & The Sanctum',category: 'Governance',  icon: ShieldCheck,     route: '/governance-hub' },
   { id: 'forge',           label: 'The Forge',          description: 'Developer tooling & pipelines',       category: 'Advanced',    icon: Terminal,        route: '/forge-pipeline' },
-  //  G176 (FU-9334) - found by a person who types complain, data, privacy or personal
+  //  G176 (FU-3489) - found by a person who types complain, data, privacy or personal
   { id: 'data-complaint',  label: 'Complain about how your data is used', description: 'Your personal data and privacy', category: 'Governance', icon: ShieldCheck, route: '/data-complaint' },
   { id: 'settings',        label: 'System Settings',    description: 'Platform configuration & preferences',category: 'Advanced',    icon: Settings,        route: '/settings' },
 ];
