@@ -23,7 +23,7 @@ else.
 LANGUAGE: English only is read, and no translation is composed. Where the words are not in English and the door already shows a
 line of help (HELP_LINE), the help itself is shown, saying that the words could not be read.
 
-NOT READ, said plainly: a file and the labels sent with it, a picture, a recording (its words are read when they are sent on),
+NOT READ, said plainly: a file (the words typed beside it are), a picture, a recording (its words are read when they are sent on),
 a body past READ_MOST letters beyond its two ends, and what is written on a page and never sent."""
 from __future__ import annotations
 
@@ -38,6 +38,8 @@ from agentic_core.gaas.v5 import distress_reading as _dr
 
 KEY = "help_first"
 UNREAD = "unread"                       # the level of words in a language the reading does not know
+PARTS_MOST = 65_536                     # bytes looked at, at each end of a file's body, for the words typed beside the file
+_TYPED_PART = re.compile(rb'content-disposition: form-data; name="[^"\r\n]*"\r\n\r\n(.*?)\r\n--', re.I | re.S)
 READ_MOST = 200_000                     # letters read from each end of one body's words
 #  doors no person types into, each with why: the layer does not read them
 NOT_TYPED = (
@@ -236,6 +238,16 @@ def _turns(node: Any, depth: int = 0) -> Iterator[Tuple[Any, bool]]:
         yield node, False
 
 
+def _read(words: str) -> Optional[Dict[str, Any]]:
+    """The gate's reading of one text. What only its first, shorter list matches is unsure here, so help is shown beside."""
+    got = _dr.reading(words)
+    if got is None:
+        from agentic_core.gaas.v5 import horizon_guardrails as hg
+        if hg._screen(words, hg._DISTRESS_PATTERNS)[0] is not False:
+            return {"level": _dr.BESIDE, "kind": _dr.CRISIS, "about": _dr.SELF, "now": True}
+    return got
+
+
 _ORDER = {_dr.FIRST: 2, _dr.BESIDE: 1}
 
 
@@ -257,7 +269,7 @@ def hear(body: Any, help_line: bool = False) -> Optional[Dict[str, Any]]:
         left = READ_MOST
         for w in words:
             w = w if len(w) <= 2 * READ_MOST else w[:READ_MOST] + "\n" + w[-READ_MOST:]
-            r = _dr.reading(w) if left > 0 else None
+            r = _read(w) if left > 0 else None
             left -= len(w)
             if r:
                 found.append({**r, "level": _dr.BESIDE} if earlier else r)
@@ -298,7 +310,7 @@ def _parsed(kind: str, body: bytes) -> Any:
     try:
         return json.loads(body)
     except (ValueError, RecursionError):
-        return None
+        return body.decode("utf-8", "replace") if kind.startswith("text/") else None
 
 
 class HelpFirst:
@@ -312,8 +324,11 @@ class HelpFirst:
         if scope.get("type") != "http" or method in ("HEAD", "OPTIONS") or not reads(method, path):
             await self.app(scope, receive, send)
             return
-        words: List[Any] = [v for _k, v in parse_qsl((scope.get("query_string") or b"").decode("latin-1"))]
         kind = _header(scope, b"content-type")
+        if kind.startswith("multipart/form-data"):
+            await self._beside_a_file(scope, receive, send)
+            return
+        words: List[Any] = [v for _k, v in parse_qsl((scope.get("query_string") or b"").decode("latin-1"))]
         sent: List[Dict[str, Any]] = []
         if method not in ("GET", "DELETE") and not kind.startswith(("multipart/", "audio/", "image/", "video/", "application/octet")):
             body = bytearray()
@@ -336,6 +351,30 @@ class HelpFirst:
         help_ = await asyncio.to_thread(help_shown, heard, await asyncio.to_thread(_a_child, scope))
         await self._run(scope, again, _First(send, help_, _header(scope, b"x-ws-stream") == "ag-ui"),
                         {"help": help_, "withhold": withholds(method, path, heard)})
+
+    async def _beside_a_file(self, scope, receive, send) -> None:
+        """A file sent with words typed beside it (a title): the file goes to its route as it comes, never held here; the
+        typed fields are read once the route answers, and help is shown beside its receipt."""
+        ends = [bytearray(), bytearray()]
+        by: Dict[str, Any] = {}
+
+        async def passed():
+            message = await receive()
+            part = message.get("body") or b""
+            room = PARTS_MOST - len(ends[0])
+            ends[0].extend(part[:max(room, 0)])
+            ends[1].extend(part[max(room, 0):])
+            del ends[1][:-PARTS_MOST]
+            return message
+
+        async def answered(message):
+            if message["type"] == "http.response.start":
+                typed = [v for _k, v in parse_qsl((scope.get("query_string") or b"").decode("latin-1"))]
+                typed += [m.group(1).decode("utf-8", "replace") for m in _TYPED_PART.finditer(bytes(ends[0] + ends[1]))]
+                heard = await self._heard([typed], bool(HELP_LINE.match(scope["path"])))
+                by["to"] = _First(send, help_shown(heard, _a_child(scope)), False) if heard else send
+            await by["to"](message)
+        await self._run(scope, passed, answered, {"help": None, "withhold": False})
 
     async def _run(self, scope, receive, send, now: Dict[str, Any]) -> None:
         token = _NOW.set(now)
