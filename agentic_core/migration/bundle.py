@@ -2277,8 +2277,7 @@ def rows_of(scope: Dict[str, Any], root: pathlib.Path) -> Dict[str, List[Any]]:
 def _erase_all() -> int:
     """Every bundle held, and what a restore kept of one beside the stores (restore.py, migration_bundle/): a root made by a
     restore and served from held a person's files, and a child's records, past their erasure (G186 step 3, review 1)."""
-    from agentic_core.config import data_path
-    return _empty(folder()) + _empty(pathlib.Path(data_path(NOT_EXPORTED_DIRS[0])))
+    return _empty(folder()) + _empty(folder().with_name(NOT_EXPORTED_DIRS[0]))
 
 
 def _empty(base: pathlib.Path) -> int:
