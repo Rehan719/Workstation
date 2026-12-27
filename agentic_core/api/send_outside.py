@@ -9,6 +9,7 @@ from typing import Any, Dict
 from fastapi import APIRouter, Depends
 
 from agentic_core.ai import persons_mark
+from agentic_core.auth import owner_ids
 from agentic_core.auth.core import get_current_user
 
 router = APIRouter(prefix="/api/v1/send-outside", tags=["send-outside"])
@@ -27,4 +28,4 @@ async def send_outside_request(mark: str,
                                user: dict | None = Depends(get_current_user)) -> Dict[str, Any]:
     """What became of the one request that carried this mark: whether it is answered, and to whom anything was sent.
     Kept in this process's memory only, with no word of the request. Anything that is no mark reads as one not known."""
-    return persons_mark.outcome(mark, user.get("username") if isinstance(user, dict) else None)
+    return persons_mark.outcome(mark, owner_ids.account_id_of(user))
