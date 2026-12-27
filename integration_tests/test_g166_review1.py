@@ -253,7 +253,12 @@ def _sockets(port):
 def _ports(pid):
     """The addresses a process listens on: [(host, port)]."""
     try:
-        mine = {os.readlink(x) for x in pathlib.Path(f"/proc/{pid}/fd").iterdir()}
+        mine = set()
+        for x in pathlib.Path(f"/proc/{pid}/fd").iterdir():
+            try:                                        # a file it closed while this was read says nothing of its ports
+                mine.add(os.readlink(x))
+            except FileNotFoundError:
+                pass
         rows = [r.split() for r in pathlib.Path(f"/proc/{pid}/net/tcp").read_text(encoding="utf-8").splitlines()[1:]]
         six = pathlib.Path(f"/proc/{pid}/net/tcp6")
         if six.exists():
