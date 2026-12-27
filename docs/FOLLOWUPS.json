@@ -58189,11 +58189,16 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3525",
       "note": "",
       "slot_source": "P2.40 holds the pages' open truth rows; the privacy register's own item is done",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G185: one module opens the browser's speech engines (lib/browserSpeech.ts); each control says beside itself, before it is pressed, that the voice or the words may go to the browser's maker, and 'on this device' only on the browser's own plain yes. Closed on the faith, care and law pages, for those subjects and to a child. The record (agentic_core/privacy_facts.py) and the outside-parties draft name it; a page file off the record is a finding. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3513",
@@ -58210,11 +58215,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3525",
       "note": "",
       "slot_source": "P2.40 holds the pages' open truth rows; the privacy register's own item is done",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G185: /kept-in-your-browser, open without an account: every measured item in plain words (agentic_core/kept_here.py; an item with no words is a finding), and one button that clears them all, asked for by typed words. Recent pages are kept only once chosen; signing out clears the Genesis memory. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3514",
@@ -58230,10 +58240,33 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.20",
+      "status": "done",
+      "closed_by": "W3525",
+      "note": "",
+      "slot_source": "P5.20 holds the page a person asks for help on (where_help.py)",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G185: /accessibility, open without an account: what is known to be hard, what was checked, and a form that keeps a report for the Owner with a dated receipt, bounded and sent nowhere. It claims no standard. The trial by disabled people is the Owner's: FU-9990. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-9990",
+      "title": "OWNER: arrange a trial of the platform by disabled people, before the public release",
+      "why": "A trial of the platform by disabled people has not been held, and none is recorded, so nobody knows what they would find: the checks are a program's, and a rule engine cannot say whether a page makes sense when it is read aloud. G185 built the page that says what is known to be hard and takes a report from anyone (FU-3514); it is no substitute. RECOMMENDED: before the public release, ask three to five people who use the web differently (a screen reader, the keyboard alone, large text or zoom, a learning difficulty) to do three real tasks each, pay them for their time, and keep what they say as follow-up rows. Whom to ask, when and what to pay are the Owner's: no letter is sent by the platform.",
+      "source": "G185 (FU-3514; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "docs/REGULATORY_APPLICABILITY.json",
+        "agentic_core/accessibility_page.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "P5.20 holds the page a person asks for help on (where_help.py)",
       "tier": 2
     },
     {

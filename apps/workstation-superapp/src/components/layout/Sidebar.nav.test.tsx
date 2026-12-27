@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Sidebar } from './Sidebar';
 import { OPEN_PALETTE_EVENT } from '../../lib/navRegistry';
 import { readRecents } from '../../lib/recents';
+import { setPrefs } from '../../lib/userPrefs';
 
 const ME = '/api/v1/auth/me';
 const serve = () => vi.stubGlobal('fetch', vi.fn(async (url: string) => (url === ME
@@ -27,6 +28,7 @@ describe('Sidebar, by keyboard (W2407)', () => {
 
   it('moves between the sections with the arrow keys, Home and End, and opens one with Enter', async () => {
     serve();
+    setPrefs({ keepRecents: true });            // G185: recent pages are kept only once the person chose it
     mount();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Administration' })).toBeInTheDocument());
     const nav = screen.getByRole('navigation', { name: 'Main navigation' });

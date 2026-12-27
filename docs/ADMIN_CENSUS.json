@@ -21,7 +21,7 @@
    "function": "_moderation.read",
    "kind": "role_test",
    "n": 1,
-   "line": 205,
+   "line": 207,
    "class": "platform_op",
    "why": "how many reports wait with no moderator named: a count of the Quran platform's own queue, no report and no business record"
   },
@@ -30,18 +30,45 @@
    "function": "_sole_trader",
    "kind": "role_test",
    "n": 1,
-   "line": 388,
+   "line": 390,
    "class": "own_record",
    "why": "the sole trader's own ledger, by pack_owner's own rule: how many entries have no category, no entry shown"
+  },
+  {
+   "file": "agentic_core/api/_waiting_people.py",
+   "function": "_accessibility",
+   "kind": "role_test",
+   "n": 1,
+   "line": 478,
+   "class": "platform_op",
+   "why": "which accessibility reports wait for an answer: a number and its kind; no words, no account, no business record"
   },
   {
    "file": "agentic_core/api/_waiting_people.py",
    "function": "_operations",
    "kind": "role_test",
    "n": 1,
-   "line": 477,
+   "line": 491,
    "class": "platform_op",
    "why": "the platform's own open alerts and incidents; an entity's incident is left out (federation.platform_only)"
+  },
+  {
+   "file": "agentic_core/api/accessibility.py",
+   "function": "list_reports",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 147,
+   "class": "platform_op",
+   "why": "the accessibility reports people left, which hold no account and no business record"
+  },
+  {
+   "file": "agentic_core/api/accessibility.py",
+   "function": "mark_answered",
+   "kind": "admin_route",
+   "n": 1,
+   "line": 158,
+   "class": "platform_op",
+   "why": "marks one accessibility report answered and removes the way to reply and, with its number typed back, its words; no business record"
   },
   {
    "file": "agentic_core/api/agent_card.py",
@@ -1148,7 +1175,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 10,
-   "line": 763,
+   "line": 767,
    "class": "platform_op",
    "why": "ATS's stop and mode: the platform's own"
   },
@@ -1157,7 +1184,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 11,
-   "line": 765,
+   "line": 769,
    "class": "platform_op",
    "why": "the release lists: the platform's own"
   },
@@ -1166,7 +1193,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 12,
-   "line": 769,
+   "line": 773,
    "class": "platform_op",
    "why": "G119a: the IVVA agency's router (its record, status and the Owner's start of a run) mounted for the administrator: the platform's own assurance runs, no business or person's record"
   },
@@ -1175,7 +1202,7 @@
    "function": "_sockets_for",
    "kind": "role_test",
    "n": 1,
-   "line": 1306,
+   "line": 1310,
    "class": "platform_op",
    "why": "FU-2205 (G59): the socket count on the self-report route shown to an administrator: the platform's reading; any other account is answered its own sockets"
   },
@@ -1184,7 +1211,7 @@
    "function": "_vitals_for_listener",
    "kind": "role_test",
    "n": 1,
-   "line": 1323,
+   "line": 1327,
    "class": "platform_op",
    "why": "the socket count shown to an administrator: the platform's reading"
   },

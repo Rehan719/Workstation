@@ -262,6 +262,13 @@ _PLATFORM = "the platform's own state, read by every account by design"
 #  W1719 item 4): the guards hold this list equal to the walk, and a new module-level store holding a person's data
 #  with no scope fails them
 PROCESS_MEMORY = {
+    #  G185 (FU-3514; review 1) - the door for a barrier reported with no account: each sender's own times, to bound it
+    "agentic_core/api/accessibility.py:_from": _pm(True, "per sender (a network, or a signed-in account), named only by a "
+                                                         "digest under a key made at each start: the instants of its "
+                                                         "reports in the last 24 hours, dropped as they pass it; never "
+                                                         "written, never beside a report"),
+    "agentic_core/accessibility_page.py:FINDINGS_SAID": _pm(False, "the open findings of the accessibility checks and "
+                                                                   "the words the page has for each; no person's words"),
     #  W2703 (F07; FU-2209) - the partnership applications, each with its maker
     "agentic_core/api/partnerships.py:_APPLICATIONS": _pm(True, "per account (W2703, FU-2209): each partnership "
                                                                "application (the entity's name it was made for, its "

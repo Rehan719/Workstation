@@ -10,7 +10,7 @@ import { Dialog } from '../ui/Dialog'   // W2405 (merged round D03, P11.9) - the
 // W2407 (merged round D05, P11.13) - THE PALETTE OPENS PAGES, AND NOTHING ELSE. Ctrl/Cmd+K (or the sidebar's "Find a
 // page") opens it. It lists what the navigation registry (lib/navRegistry.ts) holds and nothing typed here: every page
 // the signed-in account may open, by the sidebar's sections, with roles and holds applied exactly as the sidebar applies
-// them (opensFor); this sign-in's recent pages (lib/recents.ts: page ids only, per sign-in, cleared at sign-out); and,
+// them (opensFor); this sign-in's recent pages (lib/recents.ts: page ids only, only once the person chose to keep them, per sign-in, cleared at sign-out); and,
 // apart, the pages its role admits that are held for it or not built yet, each with its sentence (a held page opens and
 // says its hold; a page not built opens too, and its own page says what is not built (review 1: the page audit moved it
 // to the finder, so the finder must open it); only an address that shows no page of its own, Entity Control's redirect,
@@ -47,6 +47,7 @@ export const CommandPalette = ({ open, setOpen, setActiveTab }: CommandPalettePr
     //  a change of who is signed in, in this tab or another (any change of this browser's storage is asked about:
     //  the asking is cheap and removes only other sign-ins' recents): the last sign-in's recents go
     const who = () => forgetOtherSignIns()
+    readRecents()   // G185 (FU-3513) - a list kept before it was a choice is removed at once
     document.addEventListener('keydown', down)
     window.addEventListener(OPEN_PALETTE_EVENT, ask)
     window.addEventListener('ws:identity', who)

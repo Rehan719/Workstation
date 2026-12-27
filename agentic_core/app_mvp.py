@@ -759,6 +759,10 @@ app.include_router(vbs_systems_api.router, dependencies=[_Depends(_get_current_u
 # only over confirmations.
 from agentic_core.api import support as support_api
 app.include_router(support_api.router, dependencies=[_Depends(_get_current_user)])
+#  G185 (FU-3514) - a barrier reported or another format asked for, by anyone: no account is asked (docs/PUBLIC_ROUTES.json;
+#  its bounds are the module's own), and reading or closing a report is the administrator's (require_admin on each)
+from agentic_core.api import accessibility as accessibility_api
+app.include_router(accessibility_api.router)
 from agentic_core.api import ops as ops_api
 app.include_router(ops_api.router, dependencies=[_Depends(_require_admin)])   # W2101 (P8.2): ATS's stop and mode, the administrator's
 from agentic_core.api import release_lists as release_lists_api   # W2702: the lists before public release

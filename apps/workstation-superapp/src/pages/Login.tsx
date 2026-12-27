@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Card, Button } from '@workstation/ui';
 import { KeyRound, Loader2, LogIn, ShieldCheck, UserPlus } from 'lucide-react';
+import { forgetGenesisAtSignOut } from '../lib/genesisIdea';   // G185 (FU-3513)
 import { clearToken, returnPath, setRefreshToken, setToken, whoami, WhoAmI } from '../lib/auth';   // W1253: returnPath, setRefreshToken
 import { endedSaid } from '../lib/auth';   // W2701 - why the sign-in ended, in the server's sentence
 import { apiJson, axiosDetail, bodyOrNull, errorMessage } from '../lib/api';   // W927 - a read is used only on a 2xx
@@ -123,7 +124,7 @@ export const Login: React.FC = () => {
     setBusy(false);
   };
 
-  const logout = async () => { clearToken(); setWho(await whoami()); };
+  const logout = async () => { forgetGenesisAtSignOut(); clearToken(); setWho(await whoami()); };
 
   const addUser = async () => {
     if (!nu.username.trim() || !nu.password) return;
@@ -145,6 +146,11 @@ export const Login: React.FC = () => {
       <header>
         <p className="text-xs font-black uppercase tracking-[0.3em] text-accent-2 mb-2">Workstation IDBO · Access</p>
         <h1 className="text-4xl font-black tracking-tight text-ink uppercase italic">Sign in</h1>
+        {/* G185 (FU-3513, FU-3514) - the two pages anyone may read without an account */}
+        <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          <Link to="/accessibility" className="text-accent underline">Accessibility: hard to use? Tell us</Link>
+          <Link to="/kept-in-your-browser" className="text-accent underline">What this browser keeps</Link>
+        </p>
       </header>
 
       {/* W1253 - a session that ended says so, in plain words, and what happens once the person signs in again */}

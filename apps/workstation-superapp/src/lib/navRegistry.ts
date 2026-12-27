@@ -207,6 +207,11 @@ export const NAV: NavEntry[] = [
   page('settings',       '/settings',     'Settings',           'settings', Settings),
   detail('support',      '/support',      'Support',            'settings', LifeBuoy,
     FINDER + 'floor answers, and its own words: "There is no support team"'),
+  //  G185 (FU-3513, FU-3514) - the two pages anyone may read without an account (lib/auth.ts OPEN_PAGES)
+  detail('accessibility', '/accessibility', 'Accessibility',     'settings', Eye,
+    FINDER + 'what is hard to use, and how to report a barrier or ask for another format', { reachedFrom: ['/login', '/support', '/settings'] }),
+  detail('kept-here',    '/kept-in-your-browser', 'What this browser keeps', 'settings', FileText,
+    FINDER + 'every item kept in this browser, and one button that clears it', { reachedFrom: ['/login', '/settings'] }),
   detail('contribute',   '/contribute',   'Contribute',         'settings', Plus,
     'not built yet: its own words, "Nothing here is wired to a public contribution process yet"',
     { planned: 'Not built yet: no public contribution process is wired; the registry and RFC feed are not connected.' }),

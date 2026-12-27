@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Joyride, { type CallBackProps, type Step } from 'react-joyride';
 import { silenceIsRight } from './ReadFailures';   // W961 (FU-1181)
+import { openPage } from '../lib/auth';   // G185
 
 // §2/§9 (W-tour) - the first-run onboarding: it runs once for a new visitor (the browser's flag, try/caught), and
 // Settings' "Take the tour" starts it again (the ws:start-tour event).
@@ -56,7 +57,9 @@ export const FirstRunTour: React.FC<{ steps: Step[] }> = ({ steps }) => {
 
   useEffect(() => {
     try {
-      if (!localStorage.getItem('ws_tour_seen_v1')) start();
+      //  G185 - on the two pages open without an account the tour never starts by itself: it covered the form a person
+      //  reports a barrier with. It waits for the next load of another page
+      if (!openPage(window.location.pathname) && !localStorage.getItem('ws_tour_seen_v1')) start();
     } catch { silenceIsRight('with no browser storage the tour is skipped rather than shown on every load')(); }
     window.addEventListener('ws:start-tour', start);
     return () => window.removeEventListener('ws:start-tour', start);

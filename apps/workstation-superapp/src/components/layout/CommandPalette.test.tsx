@@ -13,6 +13,7 @@ import { CommandPalette } from './CommandPalette';
 import { clearToken, setToken } from '../../lib/auth';
 import { paletteFor } from '../../lib/navRegistry';
 import { RECENTS_PREFIX } from '../../lib/recents';
+import { setPrefs } from '../../lib/userPrefs';
 import type { WhoAmI } from '../../lib/auth';
 
 const ME = '/api/v1/auth/me';
@@ -159,6 +160,7 @@ describe('the palette (W2407)', () => {
   it('keeps the recents of a sign-in under it alone, and none survives its sign-out', async () => {
     serve();
     signIn(A);
+    setPrefs({ keepRecents: true });                                       // G185: kept only once the person chose it
     mount();
     openPalette();
     await waitFor(() => expect(rows('page:')).toContain('law'));
@@ -170,6 +172,7 @@ describe('the palette (W2407)', () => {
     act(() => { fireEvent.keyDown(dialog(), { key: 'Escape' }); });
     signIn(B);                                                             // another person signs in over A
     expect(recentKeys()).toEqual([]);
+    setPrefs({ keepRecents: true });
     openPalette();
     await waitFor(() => expect(rows('page:')).toContain('care'));
     expect(rows('recent:')).toEqual([]);
@@ -178,6 +181,7 @@ describe('the palette (W2407)', () => {
     act(() => clearToken());                                               // B signs out
     expect(recentKeys()).toEqual([]);
     signIn(A);
+    setPrefs({ keepRecents: true });
     openPalette();
     await waitFor(() => expect(rows('page:')).toContain('law'));
     expect(rows('recent:')).toEqual([]);
