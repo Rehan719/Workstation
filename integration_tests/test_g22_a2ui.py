@@ -660,6 +660,25 @@ def test_g22r1_lookalike_letters_and_the_form_words_of_a_trusted_control_are_rea
         assert trusted.approval_word(text) is None, text
 
 
+def test_g195_fu3600_a_word_in_a_disguise_is_read_as_what_it_shows_and_ordinary_text_is_not():
+    """FU-3600 ACCEPT: the confusables cover the scripts drawn like Latin, and a word spaced out or written with digits is
+    read as one. The page's own reading is held to the same verdicts by the parity fixture (catalogue.parity.test.ts)."""
+    import a2ui_rules as AR
+    from agentic_core.interop.a2ui import trusted
+    from agentic_core.interop.a2ui.validate import rules
+    for text in AR.DISGUISED:
+        assert trusted.approval_word(text), ascii(text)
+    for text in AR.ORDINARY:
+        assert trusted.approval_word(text) is None, ascii(text)
+    conf = rules()["approval_vocabulary"]["confusables"]
+    for first, last in ((0x13A0, 0x13F5), (0xAB70, 0xABBF), (0xA4D0, 0xA4F7), (0x1400, 0x167F), (0x2C80, 0x2CFF), (0x0530, 0x058F)):
+        assert sum(first <= ord(ch) <= last for ch in conf) >= 8, hex(first)
+    fixture = json.loads((ROOT / "packages/ui/src/a2ui_parity.fixture.json").read_text(encoding="utf-8"))["cases"]
+    mine = {c["name"]: c["codes"] for c in fixture if "disguise" in c["name"]}
+    assert len(mine) == len(AR.DISGUISED) + len(AR.ORDINARY)
+    assert all(codes == (["approval_vocabulary"] if n.startswith("approval") else []) for n, codes in mine.items()), mine
+
+
 def test_g22r1_another_persons_entity_is_answered_as_one_not_there_naming_no_domain(g22, monkeypatch):
     from agentic_core.api import vsb
     from agentic_core.auth import owner_ids

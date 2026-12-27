@@ -102,18 +102,61 @@ def _vocab():
     return latin, other
 
 
+def _undigited(s: str) -> List[str]:
+    """The text with digits and marks read as the letters they stand for, in words that hold a letter too: once with 1 as i,
+    once as l (G195, FU-3600). catalogue.ts's undigited()."""
+    table = rules()["approval_vocabulary"]["digits"]
+    cls = "".join(re.escape(ch) for ch in table)
+    out = []
+    for i in (0, 1):
+        out.append(re.sub(f"[a-z{cls}]+", lambda m: m.group(0) if not re.search("[a-z]", m.group(0)) else "".join(
+            table[ch][min(i, len(table[ch]) - 1)] if ch in table else ch for ch in m.group(0)), s))
+    return out
+
+
+def _spelled_apart(s: str) -> List[str]:
+    """Every run of single characters set apart by one to three separators, as the word it shows. catalogue.ts's
+    spelledApart()."""
+    seps = rules()["approval_vocabulary"]["separators"]
+    out: List[str] = []
+    run, word, gap = "", "", 0
+    for ch in s + "    ":
+        if ch in seps:
+            gap += 1
+            if gap == 1 and word:
+                if len(word) == 1:
+                    run += word
+                else:
+                    out.append(run)
+                    run = ""
+                word = ""
+            if gap == 4:
+                out.append(run)
+                run = ""
+        else:
+            gap, word = 0, word + ch
+    return [r for r in out if len(r) > 1]
+
+
 def approval_word(text: Any) -> Optional[str]:
-    """The approval word a text carries, or None."""
+    """The approval word a text carries, plainly or disguised (digits for letters, or letters set apart), or None."""
     if not isinstance(text, str):
         return None
     s = folded(text)
     latin, other = _vocab()
-    m = latin.search(s)
-    if m:
-        return m.group(0)
+    for one in (s, *_undigited(s)):
+        m = latin.search(one)
+        if m:
+            return m.group(0)
     for w in other:
         if w and w in s:
             return w
+    whole = [w for w in rules()["approval_vocabulary"]["latin"] if len(w) > 2 and re.fullmatch("[a-z]+", w)]
+    for run in _spelled_apart(s):
+        for one in (run, *_undigited(run)):
+            for w in (*whole, *(o for o in other if len(o) > 1)):
+                if w in one:
+                    return w
     return None
 
 
