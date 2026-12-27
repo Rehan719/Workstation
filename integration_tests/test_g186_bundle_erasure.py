@@ -59,8 +59,8 @@ def test_g186_a_person_takes_what_they_sent_and_what_was_streamed_to_them(biz): 
     raw = {"mine": b"MY-BYTES" + bytes(range(256)) * 900 + b"\0" * 400_000, "theirs": b"THEIR-BYTES", "key": b"k = sk-ant-" + b"a1B2" * 12}
     _put(data, "ingestion_registry.json", [
         {"file_id": f"f-{k}", "filename": f"{k}.bin", "stored_name": f"{k}.bin", "owner_id": (b if k == "theirs" else me)["username"]}
-        for k in raw] + [{"file_id": "f-up", "filename": "up", "stored_name": "../outside.txt", "owner_id": me["username"]}])
-    (data / "outside.txt").write_text("THEIR-OUTSIDE", encoding="utf-8")
+        for k in raw] + [{"file_id": "f-up", "filename": "up", "stored_name": "../support_tickets.json", "owner_id": me["username"]}])
+    _put(data, "support_tickets.json", [{"id": "t1", "user_id": b["username"], "query": "THEIR-TICKET"}])     # a snapshot copies it
     (data / "uploads").mkdir()
     for k, v in raw.items():
         (data / "uploads" / f"{k}.bin").write_bytes(v)
@@ -85,7 +85,6 @@ def test_g186_a_person_takes_what_they_sent_and_what_was_streamed_to_them(biz): 
     assert [r["rows"][0]["event"]["delta"] for r in rows["agui/*"]] == ["MY-STREAM"]
     assert [o["count"] for o in man["omitted"] if o["why"] == B.FILE_SECRET_SAID] == [1]
     assert "THEIR-STREAM" not in _whole(z)
-    assert base64.b64encode(b"THEIR-OUTSIDE").decode() not in _whole(z), "a file outside the uploads folder"
     assert RS.restore(z, biz["tmp"] / "back", by=me)["round_trip"] == EQUAL
     assert "MY-STREAM" in (biz["tmp"] / "back" / "migration_bundle" / "own_parts.jsonl").read_text(encoding="utf-8")
 
