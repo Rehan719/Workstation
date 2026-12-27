@@ -57990,11 +57990,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
+      "status": "done",
+      "closed_by": "W3531",
+      "note": "G176 (2026-12-26) changed the words on the search list, the Capital Fund page, one Economy panel and the fund avatar's instructions; the guard test_g176_fund_words_ finds none left alone. The landing closes this row after the reviews. Review 2 (2026-12-26): the Wallet page spoke of deploying sovereign capital from the fund; it and the Capital Fund page now say that the fund is offered to nobody, that no real money goes in or comes out and that no return is promised, and test_g176_r2_fund_ holds each page that reads the fund to that sentence and every page to words that invite no money.",
       "slot_source": "P13.16 owns the applicability register the words are read against",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G176 (2026-12-26): the search list, the Capital Fund, Economy and Wallet pages and the fund avatar speak of practice money offered to nobody. Guards test_g176_fund_words_ and test_g176_r2_fund_. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3489",
@@ -58004,16 +58009,24 @@
       "found": "2026-12-26",
       "files": [
         "docs/REGULATORY_APPLICABILITY.json",
-        "agentic_core/api/where_help.py"
+        "agentic_core/api/where_help.py",
+        "agentic_core/api/data_complaints.py",
+        "agentic_core/support/data_complaints.py",
+        "apps/workstation-superapp/src/pages/DataComplaint.tsx"
       ],
       "severity": "high",
       "owner_gated": false,
       "slot": "P5.20",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
+      "status": "done",
+      "closed_by": "W3531",
+      "note": "G176 (2026-12-26) built it: the page /data-complaint, open to anyone, linked from Settings, Support, the sign-in page and beside the community's privacy notice; the administrators' list on the Feedback inbox; every step dated; the privacy facts name each field kept. Guards: test_g176_. The landing closes this row after its two reviews. Review 2 (2026-12-26): a lost key has an answer, a removed complaint no longer says an answer is to come, an administrator reads danger first, no AI box is drawn under the page, the welcome card no longer covers the sign-in page's link on a phone, and after each step the administrator's focus goes to what was done. Review 1 (2026-12-26): nobody reads, answers or removes a complaint while sign-in is off, and no machine or key ever does; no bundle carries one; a stranger's flood cannot shut out a person who is signed in; a disk that is full keeps nothing and says so.",
       "slot_source": "P5.20 holds the way to complain about an answer (where_help.py); a complaint about the use of data is the same page's gap, and P13.16, the register's own item, is done",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G176 (2026-12-26): the page /data-complaint, with a list only administrators open. Guards test_g176_. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3490",
@@ -58576,6 +58589,102 @@
       "note": "",
       "slot_source": "a reading only the Owner's laptop session can make, before trigger 1",
       "tier": 3
+    },
+    {
+      "id": "FU-3590",
+      "title": "The Owner and a solicitor settle three things about data complaints: how long one is kept, who answers, and what must be said by when",
+      "why": "The page promises no day, because no page this repository has read gives one, and says that how long a complaint is kept has not been decided. Three questions are open. How long are a complaint and its answer kept? Who answers one when the Owner is the only administrator and the complaint is about the Owner? Must a receipt or an outcome be given within a time, and in what words? ACCEPT: the Owner's dated answers, the solicitor's view recorded, and the page and the retention register saying what was decided.",
+      "source": "G176 (a data protection complaint; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/api/data_complaints.py",
+        "docs/RETENTION_REGISTER.json"
+      ],
+      "severity": "high",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the Owner's: a period, a person and a legal duty are not this round's to decide",
+      "tier": 2
+    },
+    {
+      "id": "FU-3591",
+      "title": "The regulator's own page for making a complaint has not been read, so the data complaint page links to another page of theirs",
+      "why": "The register holds one page of the Information Commissioner's Office that was read, about the 2025 Act; its own complaint page turned this machine's reader away (G170). The page says plainly that its link is not a complaint form. ACCEPT: that page is read at the regulator's site by a person or a reader it lets in, its row is in docs/SOURCES.json with its date, and the data complaint page links to it.",
+      "source": "G176 (a data protection complaint; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "docs/SOURCES.json",
+        "agentic_core/api/data_complaints.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.20 holds the way to complain; the link is that page's",
+      "tier": 2
+    },
+    {
+      "id": "FU-3592",
+      "title": "One stranger with many addresses can fill the data complaint page's count, so that no other signed-out person can use it for a while",
+      "why": "Review 1 mended what it soundly could: an IPv6 network counts as one address, another website cannot send one, an answered complaint no longer takes a place, and a person who is signed in has a count and 100 places of their own. Still open, for people without an account: an address may make 5 complaints in 15 minutes and everyone together 60; at 900 waiting the page takes no more from them until an administrator answers or removes some. A person who uses many addresses can reach either number and shut others out. Nothing kept is lost, the page then says to go to the regulator, and the counts are in one process's memory. ACCEPT: before public opening the front that limits calls by address covers this route, the numbers are looked at against real use, and an administrator is shown when the page is refusing people.",
+      "source": "G176 (a data protection complaint; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/api/data_complaints.py",
+        "deploy/gcp/startup.sh"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.20 holds the way to complain; the limit is that page's",
+      "tier": 2
+    },
+    {
+      "id": "FU-3593",
+      "title": "An administrator can remove a complaint about themselves, and nobody else has to agree",
+      "why": "Any administrator may remove what a complaint said. The step is kept with their name and the date, and the person who complained sees that it was removed, but the words, notes and answers are gone and no second person is asked, even where the complaint is about that administrator. The same administrator may also answer it. ACCEPT: once the Owner says who answers a complaint about an administrator (FU-3590), a removal or an answer by an administrator the complaint is about waits for a second named person, and a removal says why it was made.",
+      "source": "G176 review 1 (attack and isolation; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/support/data_complaints.py",
+        "agentic_core/api/data_complaints.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.20 holds the way to complain; who may close a complaint is that page's",
+      "tier": 2
+    },
+    {
+      "id": "FU-3594",
+      "title": "A child who is signed in meets child mode on every page, so cannot open the page for a complaint about their data",
+      "why": "Found by review 2 of G176. components/ChildModeGate.tsx draws child mode in place of the whole app for a child's account, and core.child_may_call refuses its calls outside child mode. The data complaint page is open to anyone, but not to a signed-in child; the child can tell someone in child mode, which is a safeguarding message and not a complaint about data. No child has an account outside the made-up review ones (the children's tools are held), so nobody meets this today. ACCEPT: before the children's hold opens, the Owner has said how a child, or their guardian for them, complains about the child's data, and the way chosen is on the child's own screens, in a child's words, with the ways to get help first.",
+      "source": "G176 review 2 (2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "apps/workstation-superapp/src/components/ChildModeGate.tsx",
+        "agentic_core/auth/core.py",
+        "agentic_core/api/data_complaints.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.20 holds the way to complain; a child's way is that page's gap",
+      "tier": 2
     }
   ],
   "routes": [

@@ -7,6 +7,7 @@ import { endedSaid } from '../lib/auth';   // W2701 - why the sign-in ended, in 
 import { apiJson, axiosDetail, bodyOrNull, errorMessage } from '../lib/api';   // W927 - a read is used only on a 2xx
 import { silenceIsRight } from '../components/ReadFailures';   // W961 - a silence named with its reason (integration of W1900)
 import { ChildCodeSignIn } from '../components/ChildCodeSignIn';   // G47 (FU-2838)
+import { DataComplaintLink } from '../components/DataComplaintLink';   // G176 (FU-3489)
 import { OutsideSignInStart } from '../components/OutsideSignIn';   // G58 (FU-2862) - drawn only once H10 is open
 
 // §14 (W296) — the FRONT DOOR: the multi-user journey can begin. Honest at every edge:
@@ -230,6 +231,8 @@ export const Login: React.FC = () => {
         </Card>
       )}
 
+      {/* G176 (FU-3489) - a person with no account is sent here, so the page anyone may complain on is named here */}
+      <p className="text-sm"><DataComplaintLink to="/data-complaint" /></p>
       {/* G47 (FU-2838) - a child signs in only with the one-time code its guardian gave (or the guardian's device) */}
       {who?.mode !== 'authenticated' && !step && <ChildCodeSignIn onSignedIn={signedIn} />}
       {/* G58 (FU-2862) - sign-in with an outside provider: drawn only when the server says it is open (hold H10) */}

@@ -72,6 +72,8 @@ READS = ["the obligations on your agreement records: each one falling due within
          #  review 1 of G08 (P16.33)
          "an administrator's emergency access to a customer business's records waiting for the Board's ratification, "
          "each said overdue once its due instant has passed; the Board records it, so it waits on an administrator",
+         #  G176 (FU-3489)
+         "a complaint about how a person's data is used, until an administrator answers it",
          #  G155 (FU-3444)
          *_waiting_people.READS]
 #  W1087 - the census of the stores that hold something waiting on a person found these as well; each is named until
@@ -105,6 +107,8 @@ WHERE = {"agreement": "the agreements on the Law page", "asset": "the assets on 
          "followup": "the follow-up register on the Transformation Dashboard",
          #  W1817 (P5.15 clause 8)
          "check": "no page yet: GET /api/v1/review/misses says which checks are asked, and on which tool",
+         #  G176 (FU-3489)
+         "data_complaint": "the data complaints on the feedback inbox",
          #  review 1 of G08 (P16.33)
          "emergency": "the Board's ratifications (POST /api/v1/board/ratifications/access/{grant_id})"}
 NOT_KEPT = ("Your agreement and asset records are kept only once you are signed in, and sign-in is off, so nothing "
@@ -127,6 +131,7 @@ _RANK = {"falls_due": 0, "evidence_lapses": 0, "evidence_lapsed": 0, "decision":
          "proposal": 1, "curate": 1,   # W1092
          "carry": 1, "owner": 1, "lift": 2,   # W1095
          "check": 1,   # W1817
+         "data_complaint": 1,   # G176
          #  G155 (FU-3444) - a safeguarding concern comes before everything, whatever its date
          _waiting_people.KIND_URGENT: -1,
          **{k: 1 for k in ("consent", "moderate", "explain", "work", "judge", "mentor", "adopt", "acknowledge", "send",
@@ -565,6 +570,23 @@ def _tickets(user) -> tuple:
     return items, []
 
 
+def _data_complaints(user) -> tuple:
+    """G176 (FU-3489) - a complaint about how a person's data is used waits on an administrator until it is answered. It
+    is named by its reference, never by what it says. With sign-in off, or to a machine, nothing is named, as the list
+    itself is not shown then (api/data_complaints.py _administrator)."""
+    from agentic_core.auth import child_accounts
+    if not auth_enabled() or not _decider(user) or not child_accounts._a_person(user):
+        return [], []
+    from agentic_core.support import data_complaints as dc
+    try:
+        rows = dc.waiting()
+    except dc.Refused as e:
+        return [], [{"store": "data complaints", "said": e.why}]
+    return [{"source": "data_complaint", "kind": "data_complaint", "what": "an answer to a complaint about how a person's data is used",
+             "on": f"the data complaint {r['reference']}", "ref": None, "where": WHERE["data_complaint"],
+             "since": r["since"], "said": _ago(r["since"])} for r in rows], []
+
+
 def _defects(user) -> tuple:
     """W1091 (FU-1270) - a quality defect waits on its owner (vbs/qms.py): an open one for a correction, a corrected one
     for a re-verification. A platform-level defect, with no owner, is an administrator's. The store is read
@@ -829,7 +851,7 @@ async def what_waits(within_days: int = 30, user: dict | None = Depends(get_curr
     #  W1089 (FU-1270) - the reviewers' queues the person is on the roster for
     for read in (lambda: _reviews(user), lambda: _gmp(user),
                  lambda: _artefacts(user), lambda: _cosigns(user),   # W1090 - the Owner's own approvals
-                 lambda: _tickets(user), lambda: _defects(user),   # W1091 - a support answer, a defect
+                 lambda: _tickets(user), lambda: _data_complaints(user), lambda: _defects(user),   # W1091 - a support answer, a defect
                  lambda: _proposals(user), lambda: _catalogue(user, owners, names)):   # W1092
         got, missed = read()
         items += got

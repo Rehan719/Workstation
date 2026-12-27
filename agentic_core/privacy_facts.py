@@ -170,8 +170,28 @@ def platform_stores(root: pathlib.Path) -> Dict[str, Any]:
                              else NOT_IN_TREE),
         "failed_sign_ins": (f"counted by name and address in process memory for {int(window) // 60} minutes, lost at "
                             f"a restart; never written" if window and "_ATTEMPTS: dict = {}" in core else NOT_IN_TREE),
-        "read_from": ["agentic_core/app_mvp.py (_horizon_observe)", "agentic_core/auth/core.py (_ATTEMPTS, ATTEMPT_WINDOW_S)"],
+        "data_complaints": _data_complaints(root, window),
+        "read_from": ["agentic_core/app_mvp.py (_horizon_observe)", "agentic_core/auth/core.py (_ATTEMPTS, ATTEMPT_WINDOW_S)",
+                      "agentic_core/support/data_complaints.py (make)", "agentic_core/api/data_complaints.py"],
     }
+
+
+def _data_complaints(root: pathlib.Path, window: Any) -> str:
+    """G176 (FU-3489) - what is kept of a complaint anyone makes about their data, read from the record its store
+    writes: the fact names each field, so a field added there changes this fact and the check says so."""
+    store = root / "agentic_core/support/data_complaints.py"
+    if not store.is_file() or not window:
+        return NOT_IN_TREE
+    made = next((n for n in ast.walk(ast.parse(store.read_text(encoding="utf-8")))
+                 if isinstance(n, ast.FunctionDef) and n.name == "make"), None)
+    held = next((n for n in ast.walk(made) if isinstance(n, ast.Dict)
+                 and any(isinstance(k, ast.Constant) and k.value == "key_sha256" for k in n.keys)), None) if made else None
+    if held is None:
+        return NOT_IN_TREE
+    fields = ", ".join(str(getattr(k, "value", "?")) for k in held.keys)
+    return (f"a complaint about how data is used (data_complaints.json) is kept as: {fields}; no network address and no "
+            f"account of the person; the address (or, signed in, the account's name) is counted in process memory for "
+            f"{int(window) // 60} minutes, then dropped when the next try by anyone is counted; lost at a restart")
 
 
 def _index_pages(root: pathlib.Path) -> List[pathlib.Path]:

@@ -63710,7 +63710,10 @@ def test_w683_every_mounted_route_asks_or_is_declared_public_and_the_strict_chec
     #  before any token is held; single-use, short-lived, bound to the child, counted per address, 404 with sign-in off
     assert public_writes == ["/api/v1/auth/child-code", "/api/v1/auth/refresh", "/api/v1/auth/second-factor/verify",
                              "/api/v1/auth/set-password", "/api/v1/auth/signup", "/api/v1/auth/token",
-                             "/api/v1/qep/launch"], public_writes
+                             "/api/v1/qep/launch",
+                             #  CHANGED ON PURPOSE (2026-12-26, G176, FU-3489): anyone may complain about how their
+                             #  data is used, account or none; the second is a read whose secret rides in the body
+                             "/api/v1/support/data-complaints", "/api/v1/support/data-complaints/read"], public_writes
     #  every declared line names a route that is really mounted (a line for a route that is gone is dead weight)
     import json as _json
     #  (the two page routes are mounted only where the pages have been built - not on the build server, and not
@@ -64845,7 +64848,8 @@ def test_w692_the_perimeter_is_reported_on_a_surface_and_says_what_it_cannot_see
     #  writes the account's password hash, under a single-use link
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46): POST /api/v1/qep/launch (W1922), off and held
     #  CHANGED ON PURPOSE (2026-12-15, merged round G47, FU-2838): POST /api/v1/auth/child-code, the child's sign-in
-    assert p["public_that_write"] == 7          # moved on purpose 2026-12-05: W1900 - the second step of signing in
+    #  CHANGED ON PURPOSE (2026-12-26, G176, FU-3489): the two POSTs of a data complaint, open to anyone
+    assert p["public_that_write"] == 9          # moved on purpose 2026-12-05: W1900 - the second step of signing in
     #  it does NOT claim isolation: the count of routes that ask is said not to be that
     assert "not a count of routes that isolate" in p["basis"] and "USES the answer" in p["cannot_see"]
     #  counts only - no address of any route is listed

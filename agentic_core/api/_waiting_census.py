@@ -39,6 +39,7 @@ READ: Dict[str, str] = {
     "scholar_pack_decisions.json": "_reviews",
     "scholar_review.json": "_reviews",
     "scholar_roster.json": "_reviews",
+    "data_complaints.json": "_data_complaints",
     "support_tickets.json": "_tickets",
     "vsb_contracts.json": "_contracts",
     "vsb_entities": "_entities",

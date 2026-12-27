@@ -97,6 +97,8 @@ export function goToSignIn(ended: boolean): void {
   //  its address is written (the router matches it in any case and with a closing '/'), so its token never rides into
   //  ?next=, which the browser sends to the server and its access log (review 2)
   if (window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/set-password') return;
+  //  G176 (FU-3489) - nor is the page that takes a complaint about a person's data: it is for people with no account
+  if (window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/data-complaint') return;
   if (getToken() || getRefreshToken()) clearToken();
   window.location.assign(signInAddress(ended));
 }

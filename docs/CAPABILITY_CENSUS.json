@@ -11089,6 +11089,44 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/support/data-complaints",
+   "kind": "route",
+   "owner": "agentic_core.api.data_complaints",
+   "sources": [
+    "agentic_core/api/data_complaints.py#GET /api/v1/support/data-complaints",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/support/data-complaints",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/support/data-complaints/about",
+   "kind": "route",
+   "owner": "agentic_core.api.data_complaints",
+   "sources": [
+    "agentic_core/api/data_complaints.py#GET /api/v1/support/data-complaints/about",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/support/data-complaints/about",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/support/entity/{vsb_id}",
    "kind": "route",
    "owner": "agentic_core.api.support",
@@ -24452,6 +24490,91 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/support/data-complaints",
+   "kind": "route",
+   "owner": "agentic_core.api.data_complaints",
+   "sources": [
+    "agentic_core/api/data_complaints.py#POST /api/v1/support/data-complaints",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/support/data-complaints",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/support/data-complaints/read",
+   "kind": "route",
+   "owner": "agentic_core.api.data_complaints",
+   "sources": [
+    "agentic_core/api/data_complaints.py#POST /api/v1/support/data-complaints/read",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/support/data-complaints/read",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/support/data-complaints/{complaint_reference}/answer",
+   "kind": "route",
+   "owner": "agentic_core.api.data_complaints",
+   "sources": [
+    "agentic_core/api/data_complaints.py#POST /api/v1/support/data-complaints/{complaint_reference}/answer",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/support/data-complaints/{complaint_reference}/answer",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/support/data-complaints/{complaint_reference}/look",
+   "kind": "route",
+   "owner": "agentic_core.api.data_complaints",
+   "sources": [
+    "agentic_core/api/data_complaints.py#POST /api/v1/support/data-complaints/{complaint_reference}/look",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/support/data-complaints/{complaint_reference}/look",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:POST /api/v1/support/data-complaints/{complaint_reference}/remove",
+   "kind": "route",
+   "owner": "agentic_core.api.data_complaints",
+   "sources": [
+    "agentic_core/api/data_complaints.py#POST /api/v1/support/data-complaints/{complaint_reference}/remove",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/support/data-complaints/{complaint_reference}/remove",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/support/entity/{vsb_id}/actions/{action_id}/run",
    "kind": "route",
    "owner": "agentic_core.api.support",
@@ -31088,6 +31211,35 @@
      "test_w493_a_present_tense_claim_needs_the_process_running",
      "test_w968_p514_clause6_every_question_says_what_differs_what_undoing_costs_and_which_is_recommended"
     ],
+    "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
+   }
+  },
+  {
+   "id": "page:/data-complaint",
+   "kind": "page",
+   "owner": "apps/workstation-superapp/src/pages/DataComplaint.tsx",
+   "what": "DataComplaint",
+   "sources": [
+    "apps/workstation-superapp/src/App.tsx#<Route path=\"/data-complaint\" element={<DataComplaint />}>",
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx#DataComplaint"
+   ],
+   "exists": true,
+   "reached": "page route /data-complaint",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified",
+   "operations": {
+    "kind": "page",
+    "criticality": "optional",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json: the row for every page (proposed, not yet declared)",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "route_group:agentic_core/api/data_complaints.py"
+    ],
+    "guards": "none",
     "depends_on_basis": "the API paths the page's own file names, matched to the routes that serve them; the components it imports are not followed"
    }
   },
@@ -43574,7 +43726,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 453 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 456 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43609,6 +43761,7 @@
     "apps/workstation-superapp/src/components/ChecklistsPanel.test.tsx",
     "apps/workstation-superapp/src/components/CockpitDomains.gmp.test.tsx",
     "apps/workstation-superapp/src/components/CockpitTerms.g62b.test.tsx",
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.test.tsx",
     "apps/workstation-superapp/src/components/DecisionCard.test.tsx",
     "apps/workstation-superapp/src/components/DescribeMedia.test.tsx",
     "apps/workstation-superapp/src/components/DictateButton.arabic.test.tsx",
@@ -43709,6 +43862,7 @@
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
@@ -43814,6 +43968,7 @@
     "apps/workstation-superapp/src/pages/Contribute.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
+    "apps/workstation-superapp/src/pages/DataComplaint.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
@@ -52548,7 +52703,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 781 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 787 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52601,6 +52756,9 @@
     "apps/workstation-superapp/src/components/CockpitDomains.tsx",
     "apps/workstation-superapp/src/components/CockpitTerms.g62b.test.tsx",
     "apps/workstation-superapp/src/components/CockpitTerms.tsx",
+    "apps/workstation-superapp/src/components/DataComplaintLink.tsx",
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.test.tsx",
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.tsx",
     "apps/workstation-superapp/src/components/DecisionCard.test.tsx",
     "apps/workstation-superapp/src/components/DecisionCard.tsx",
     "apps/workstation-superapp/src/components/DescribeMedia.test.tsx",
@@ -52811,6 +52969,7 @@
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.tsx",
@@ -53006,6 +53165,8 @@
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.tsx",
+    "apps/workstation-superapp/src/pages/DataComplaint.test.tsx",
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
@@ -53718,7 +53879,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 249 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 251 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53772,6 +53933,7 @@
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
@@ -53809,6 +53971,7 @@
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.tsx",
+    "apps/workstation-superapp/src/pages/DataComplaint.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/IntelligenceLab.test.tsx",
@@ -56249,7 +56412,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 473 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 476 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56288,6 +56451,7 @@
     "apps/workstation-superapp/src/components/ChecklistsPanel.test.tsx",
     "apps/workstation-superapp/src/components/CockpitDomains.gmp.test.tsx",
     "apps/workstation-superapp/src/components/CockpitTerms.g62b.test.tsx",
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.test.tsx",
     "apps/workstation-superapp/src/components/DecisionCard.test.tsx",
     "apps/workstation-superapp/src/components/DescribeMedia.test.tsx",
     "apps/workstation-superapp/src/components/DictateButton.arabic.test.tsx",
@@ -56389,6 +56553,7 @@
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
@@ -56507,6 +56672,7 @@
     "apps/workstation-superapp/src/pages/Contribute.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
+    "apps/workstation-superapp/src/pages/DataComplaint.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.journey.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.qms.test.tsx",
@@ -57941,7 +58107,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 176 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 177 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -57999,6 +58165,7 @@
     "agentic_core/api/compliance.py",
     "agentic_core/api/constitutional_gaas.py",
     "agentic_core/api/cycles.py",
+    "agentic_core/api/data_complaints.py",
     "agentic_core/api/deliverables.py",
     "agentic_core/api/describe.py",
     "agentic_core/api/digital_twin.py",
@@ -60307,7 +60474,7 @@
     "poetry.lock#pydantic"
    ],
    "exists": true,
-   "reached": "agentic_core/api/_strict_models.py, agentic_core/api/agent_hub.py, agentic_core/api/agreements.py and 100 more",
+   "reached": "agentic_core/api/_strict_models.py, agentic_core/api/agent_hub.py, agentic_core/api/agreements.py and 101 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -60352,6 +60519,7 @@
     "agentic_core/api/comms.py",
     "agentic_core/api/compliance.py",
     "agentic_core/api/constitutional_gaas.py",
+    "agentic_core/api/data_complaints.py",
     "agentic_core/api/deliverables.py",
     "agentic_core/api/describe.py",
     "agentic_core/api/digital_twin.py",
@@ -66687,6 +66855,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/customers/records.py:erase_hook"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:data_complaints.json",
+   "kind": "store",
+   "owner": "agentic_core/support/data_complaints.py",
+   "what": "a store under the data root (data_path)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#data_complaints.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/support/data_complaints.py:_path"
     ]
    },
    "exists": true,
@@ -74277,6 +74476,40 @@
    "nature": "not classified"
   },
   {
+   "id": "route_group:agentic_core/api/data_complaints.py",
+   "kind": "route_group",
+   "owner": "agentic_core.api.data_complaints",
+   "what": "6 route path(s) whose handlers are written in agentic_core/api/data_complaints.py",
+   "sources": [
+    "agentic_core/api/data_complaints.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "module:agentic_core/auth/child_accounts.py",
+     "module:agentic_core/legal/time_limits.py",
+     "module:agentic_core/legal/urgent.py",
+     "module:agentic_core/overload.py",
+     "module:agentic_core/support/data_complaints.py",
+     "route_group:agentic_core/api/care.py",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": "none"
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/api/data_complaints.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "route_group:agentic_core/api/deliverables.py",
    "kind": "route_group",
    "owner": "agentic_core.api.deliverables",
@@ -77630,6 +77863,7 @@
      "module:agentic_core/api/_waiting_census.py",
      "module:agentic_core/api/_waiting_people.py",
      "module:agentic_core/auth/access_grants.py",
+     "module:agentic_core/auth/child_accounts.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/avatars/core/ratifications.py",
      "module:agentic_core/config.py",
@@ -77638,6 +77872,7 @@
      "module:agentic_core/plan_followups.py",
      "module:agentic_core/religious_domain/approval_pack.py",
      "module:agentic_core/science/gmp_signoff.py",
+     "module:agentic_core/support/data_complaints.py",
      "module:agentic_core/support/tickets.py",
      "route_group:agentic_core/api/agreements.py",
      "route_group:agentic_core/api/assets.py",
@@ -77803,6 +78038,7 @@
      "route_group:agentic_core/api/compliance.py",
      "route_group:agentic_core/api/constitutional_gaas.py",
      "route_group:agentic_core/api/cycles.py",
+     "route_group:agentic_core/api/data_complaints.py",
      "route_group:agentic_core/api/deliverables.py",
      "route_group:agentic_core/api/describe.py",
      "route_group:agentic_core/api/digital_twin.py",
@@ -82230,6 +82466,20 @@
     "stores": []
    },
    {
+    "file": "agentic_core/api/data_complaints.py",
+    "is": "route_group:agentic_core/api/data_complaints.py",
+    "imports": [
+     "agentic_core/api/care.py",
+     "agentic_core/auth/child_accounts.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/legal/time_limits.py",
+     "agentic_core/legal/urgent.py",
+     "agentic_core/overload.py",
+     "agentic_core/support/data_complaints.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/api/deliverables.py",
     "is": "route_group:agentic_core/api/deliverables.py",
     "imports": [
@@ -83973,6 +84223,7 @@
      "agentic_core/api/v191/evolution.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/access_grants.py",
+     "agentic_core/auth/child_accounts.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/avatars/core/ratifications.py",
@@ -83983,6 +84234,7 @@
      "agentic_core/projects/api.py",
      "agentic_core/religious_domain/approval_pack.py",
      "agentic_core/science/gmp_signoff.py",
+     "agentic_core/support/data_complaints.py",
      "agentic_core/support/tickets.py"
     ],
     "stores": [
@@ -84056,6 +84308,7 @@
      "agentic_core/api/compliance.py",
      "agentic_core/api/constitutional_gaas.py",
      "agentic_core/api/cycles.py",
+     "agentic_core/api/data_complaints.py",
      "agentic_core/api/deliverables.py",
      "agentic_core/api/describe.py",
      "agentic_core/api/digital_twin.py",
@@ -92371,6 +92624,19 @@
     "is": null,
     "imports": [],
     "stores": []
+   },
+   {
+    "file": "agentic_core/support/data_complaints.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/erase_person.py",
+     "agentic_core/auth/invite.py",
+     "agentic_core/config.py",
+     "agentic_core/retention.py"
+    ],
+    "stores": [
+     "store:data_complaints.json"
+    ]
    },
    {
     "file": "agentic_core/support/satisfaction.py",

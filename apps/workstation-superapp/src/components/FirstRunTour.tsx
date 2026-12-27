@@ -38,6 +38,13 @@ const narrowNow = (): boolean => {
   try { return typeof window.matchMedia === 'function' && window.matchMedia(NARROW_TOUR).matches; } catch { return false; }
 };
 
+//  G176 (FU-3489) - a stranger who comes to complain about their data, and is shown a key once, meets no welcome card over
+//  it. The tour is not marked seen: another page still starts it.
+//  review 2: nor on the sign-in page, where a stranger is sent first: on a phone the card lay over the link to that page.
+const plain = (at: string): string => at.replace(/\/+$/, '').toLowerCase();
+export const atDataComplaint = (at: string): boolean => plain(at) === '/data-complaint';
+export const noTourHere = (): boolean => atDataComplaint(window.location.pathname) || plain(window.location.pathname) === '/login';
+
 export const FirstRunTour: React.FC<{ steps: Step[] }> = ({ steps }) => {
   const [run, setRun] = useState(false);
   const before = useRef<HTMLElement | null>(null);
@@ -56,7 +63,7 @@ export const FirstRunTour: React.FC<{ steps: Step[] }> = ({ steps }) => {
 
   useEffect(() => {
     try {
-      if (!localStorage.getItem('ws_tour_seen_v1')) start();
+      if (!localStorage.getItem('ws_tour_seen_v1') && !noTourHere()) start();
     } catch { silenceIsRight('with no browser storage the tour is skipped rather than shown on every load')(); }
     window.addEventListener('ws:start-tour', start);
     return () => window.removeEventListener('ws:start-tour', start);
