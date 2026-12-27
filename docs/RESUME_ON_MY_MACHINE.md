@@ -797,6 +797,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     check is built now, or may you or someone on the team label them, as P6.17's own words leave open? Recommended:
     independent people, as built now; sentences you or the team label may help in development, and never let an answer
     type be shown. Default if you say nothing: it waits for independent people and no answer type is shown.
+  - FU-3540 (G187, 26 Dec 2026): in the Qur'an text file you put in, verse 1 of 112 surahs opens with the Basmala. Ask a
+    scholar how a quote of those words is named and numbered there, how a sign standing alone is counted, and whether
+    this edition (Tanzil's Uthmani text, version 1.1) is the right one. Default if you say nothing: such a quote stays
+    withheld and says why, and no visitor is shown the text from the file.
   - FU-2861 (G46, W1922): a launch from an institution's learning platform signs no one in; rule whether it may (a
     link only by the account's holder signed in). Default if you say nothing: a launch signs no one in.
   - FU-2863 (G46, W1901): a teacher's onboarding is a second command after naming the circle's educator; rule whether

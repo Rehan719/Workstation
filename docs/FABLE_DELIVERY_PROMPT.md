@@ -725,6 +725,10 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     check is built now, or may you or someone on the team label them, as P6.17's own words leave open? Recommended:
     independent people, as built now; sentences you or the team label may help in development, and never let an answer
     type be shown. Default if you say nothing: it waits for independent people and no answer type is shown.
+    FU-3540 (G187, 26 Dec 2026): in the Qur'an text file you put in, verse 1 of 112 surahs opens with the Basmala. Ask a
+    scholar how a quote of those words is named and numbered there, how a sign standing alone is counted, and whether
+    this edition (Tanzil's Uthmani text, version 1.1) is the right one. Default if you say nothing: such a quote stays
+    withheld and says why, and no visitor is shown the text from the file.
     FU-2892 (G48, W1904): the Bahasa dictionary holds no string: name translators and a reviewer by the command.
     Default if you say nothing: the interface stays in English for Bahasa, coverage stated as none.
     Ruled on 23 Dec 2026 (G101, W3426), the Owner's ruling of 23 Dec 2026: all as recommended (decision sheet A22):
@@ -10491,8 +10495,8 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       READ AGAIN (merged round G158, 2026-12-26): not marked done: "a quote matching the dataset passes" is shown on
       made-up letters only, and the licensed file itself is not in the tree (FU-2164). Built now: the one command that
       pins it, which takes the Owner's chosen file and no other, unchanged: test_g158_only_the_chosen_.
-      COMPLETION RECORD (merged round G187, 2026-12-26): its ACCEPT read clause by clause against the tree. The Owner put
-      the text file in and pinned it (FU-2164 closed). (1) Rows, guards and blinds: the rows of W1956 and W1957
+      COMPLETION RECORD (merged round G187, 2026-12-26): its ACCEPT read clause by clause against each guard it cites
+      and the tree. The Owner put the text file in and pinned it (FU-2164 closed). (1) Rows, guards and blinds: the rows of W1956 and W1957
       and FU-2164; test_w1956_, test_w1957_ and test_g187_; the blinds of G187 each seen red. (2) A planted output with
       one changed letter, built with chr(), is blocked and logged: test_w1956_ on made-up letters,
       test_g187_one_letter_or_mark_ on the real file, with a changed or missing mark, a wrong reference, a joined or cut
@@ -15025,7 +15029,7 @@ PHASE P15 — CAPABILITY LIFECYCLE AND CONTINUAL UPDATE (Tier 15; delivered_by: 
       passed on 26 December, and its two skipped ones since, 2 passed and none skipped (FU-2954 closed). (2) Each adapter's
       switch is off by default and a protected setting: test_w3010_, test_w3011_ and test_g148_p15_14_. (3) No adapter is
       admitted (PERMITTED_USE admission false): test_w3011_ and test_g157_p15_14_. Each guard's blinds are on its round's
-      record (G25, G27, G148, G157). Nothing here sets a switch. Marked done W3527.
+      record (G25, G27, G148, G157). Nothing here sets a switch. Marked done by this merged round.
  P15.15 ✅ DONE W3439 AN EVALUATION HARNESS IN ITS OWN ENVIRONMENT.
       [chartered W3024 · W3013, OS-04b · the OSICAE design of 6 Dec 2026]
       STATEMENT: An evaluation harness (Inspect AI) in its own environment over O03's environments and the review-cell

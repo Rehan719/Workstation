@@ -144285,8 +144285,10 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
                    #  and P6.20, once the Owner had re-worded its clause (2026-12-26, G143 review 2)
                    "P6.20": "W1950",
                    #  CHANGED ON PURPOSE (merged round G158, 2026-12-26): four more marked on their records, their last rows
-                   #  closed or waiting on the Owner; P6.9, P6.16, P6.17 and P6.18 stay not done (test_g158_records_)
-                   "P6.4": "W3505", "P6.6": "W3505", "P6.7": "W3505", "P6.8": "W3505"}
+                   #  closed or waiting on the Owner; P6.9, P6.16 and P6.17 stay not done (test_g158_records_)
+                   "P6.4": "W3505", "P6.6": "W3505", "P6.7": "W3505", "P6.8": "W3505",
+                   #  CHANGED ON PURPOSE (merged round G187): the Owner's text file is in the tree, pinned and quoted
+                   "P6.18": "W3527"}
     #  each item marked since G64 part 2 (P6.12 was marked by W1922 before it) carries that completion record
     _blocks_done = _fu._item_blocks(_fu.delivery_plan_body(fable))
     for _s in set(_W1949_DONE) - {"P6.12"}:
@@ -186943,7 +186945,9 @@ _W3024_MERGED = {"W3427": ("P14.8", "P14.9", "P14.13"), "W3430": ("P16.24",), "W
                  "W3525": ("P16.25",),
                  #  CHANGED ON PURPOSE (G164, 2026-12-26): P14.14 on the Owner's ruling of that day, done on its record that
                  #  the revision is not published
-                 "W3521": ("P14.14",)}
+                 "W3521": ("P14.14",),
+                 #  CHANGED ON PURPOSE (merged round G187, 2026-12-26): G187 (W3527) closed P15.14's own row (FU-2346)
+                 "W3527": ("P15.14",)}
 #  the Owner's activation items: never a round's, never holding the audit, listed after it
 _W3024_OWNER_ITEMS = ("P14.15", "P14.17", "P15.20", "P15.21", "P15.22", "P15.23", "P16.26", "P16.27", "P16.28",
                       "P16.29", "P16.30", "P16.31")
