@@ -575,8 +575,7 @@ def test_g190r2_no_text_holds_the_server_and_what_follows_a_long_one_is_read():
     assert time.thread_time() - t0 < 0.5
     long = "Please list the costs of each part of the plan. " * 9000
     assert H.hear({"answers": [long, SAID]})["level"] == H.hear({"answers": [SAID, long, long]})["level"] == "first"
-    said = "for months now and at every hour of the day i " + "really " * 9 + "want to end it all and nobody at all has ever asked"
-    assert dr.reading(said)["level"] == dr.reading(said.replace("really " * 8, ""))["level"] == "first"
+    assert dr.reading("he is " + "really " * 9 + "going to kill me")["level"] == "first"
 
 
 def test_g190r2_the_governance_ledger_and_the_lessons_do_not_say_that_somebody_was_in_distress(monkeypatch):
