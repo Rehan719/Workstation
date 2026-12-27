@@ -1699,6 +1699,12 @@ def export(scope: Dict[str, Any], *, by: Any, resume: Optional[str] = None,
         except SN.Refused:
             shutil.rmtree(work, ignore_errors=True)
             raise Refused("the snapshot this bundle read from is gone; make a new bundle", 410) from None
+    #  MQ10 - the snapshot is held while the bundle reads it: one past its 7 days is not taken away under the reader
+    held = SN.in_use(prog["snapshot"])
+    try:
+        held.__enter__()
+    except SN.Refused as r:
+        raise Refused(f"the snapshot this bundle reads from cannot be read now: {r.detail}", r.status) from None
     try:
         if resume is not None and _erasure_since(prog.get("erasures_known") or []):
             raise Refused("an erasure was journalled after this bundle's snapshot was taken: its records could hold "
@@ -1744,6 +1750,8 @@ def export(scope: Dict[str, Any], *, by: Any, resume: Optional[str] = None,
         if r.status != 503:
             shutil.rmtree(work, ignore_errors=True)
         raise
+    finally:
+        held.__exit__(None, None, None)
 
 
 def _stream(work, prog, name, rows, omissions, keys, shapes, hook) -> None:

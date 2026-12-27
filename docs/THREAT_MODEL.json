@@ -814,7 +814,7 @@
     "a restore that escapes the data root by its path"
    ],
    "controls": [
-    "agentic_core/ops/snapshots.py (CREDENTIAL and CREDENTIAL_STORES never copied; NEVER_RESTORED; the readiness floor; verify() into an isolated root; a store restored only from a verified snapshot and only by a path its manifest holds; the newest seven, OPS_SNAPSHOTS_KEEP)",
+    "agentic_core/ops/snapshots.py (CREDENTIAL and CREDENTIAL_STORES never copied; NEVER_RESTORED; the readiness floor; verify() into an isolated root; a store restored only from a verified snapshot and only by a path its manifest holds; kept 7 days, remove_old(), and at most seven, OPS_SNAPSHOTS_KEEP)",
     "agentic_core/ops/approvals.py (snapshot.restore_store: an exact MEDIUM kind, a person's Change Control each time)",
     "agentic_core/auth/erase_person.py (replay after every restore)"
    ],

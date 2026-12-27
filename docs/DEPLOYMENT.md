@@ -581,9 +581,13 @@ names that hold `.from-backup-`. They may hold people erased since, no erasure r
 Read what the restore printed: it gives each file's exact name and, where the live folder's erasure journal reads whole, how
 many erased accounts each still names (never who). Open each, take only what is still needed, then delete the file; the archive
 holds the same people, so delete it too once it is not needed. A store put back from one of the platform's own snapshots leaves the
-live one beside it in the same way, under a name that holds `.before-restore-`: read it, then delete it. The platform keeps its
-newest seven snapshots; the oldest goes only when a new one is taken, so with the daily snapshot off an erased person's
-records stay in them. The erasure's report counts all of these. A restore of either kind also says of each book of money how
+live one beside it in the same way, under a name that holds `.before-restore-`: read it, then delete it. It is the only copy of
+what was replaced, so the platform never deletes it, at 7 days or later. The platform's own snapshots are each kept 7 days, and at most
+seven at once: one past its days is removed at the server's start or within about an hour while its heartbeat runs, whether or not a
+new one is taken, and never while the server is off. After more than 3 days off, or a clock that was set, none is removed for its
+age for a day, so set a wrong clock right within that day. With the daily snapshot off none is left after 7 days, and a damaged store
+is then recovered only from a backup: the disk's snapshot (step 5), or an archive of `scripts/backup_stores.py`. The erasure's report
+counts all of these. A restore of either kind also says of each book of money how
 many later entries it lacks, or that it cannot be told. The restore drill and the heartbeat-stop drill for the release
 machine, with their one-page runbook, are in docs/OPS_LIVE_DRILLS.md (FU-1288, FU-2541).
 

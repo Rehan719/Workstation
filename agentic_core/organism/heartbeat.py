@@ -949,6 +949,16 @@ class OrganismHeartbeat:
         except Exception as _swallowed:   # FU-461 — recorded, never swallowed
             self._step_failed("jobs", _swallowed)
 
+        #  G188 (FU-9906; MQ10) - the local snapshots past their 7 days, looked at once an hour: on the beat itself and no job's
+        #  switch, for how long a person's records are kept hangs on none
+        try:
+            from agentic_core.ops import snapshots as _snpmq10
+            _went = await asyncio.to_thread(_snpmq10.remove_old_on_beat)
+            if _went and _went.get("why"):
+                self._step_error("snapshots_past_their_days", _went["why"])
+        except Exception as _swallowed:   # FU-461 — recorded, never swallowed
+            self._step_failed("snapshots_past_their_days", _swallowed)
+
         # 5. Constitutional audit — hash-chain the beat into the UEG
         ueg = self._ueg_logger()
         if ueg:

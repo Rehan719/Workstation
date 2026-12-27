@@ -64377,6 +64377,39 @@
    "nature": "not classified"
   },
   {
+   "id": "store:LAST_LOOK.json",
+   "kind": "store",
+   "owner": "agentic_core/ops/snapshots.py",
+   "what": "a store under the data root (beside_a_store)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#LAST_LOOK.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/ops/snapshots.py:_look",
+     "agentic_core/ops/snapshots.py:_remove",
+     "agentic_core/ops/snapshots.py:remove_old_on_beat"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:MANIFEST.json",
    "kind": "store",
    "owner": "agentic_core/ops/snapshots.py",
@@ -64399,7 +64432,9 @@
      "agentic_core/ops/snapshots.py:manifest",
      "agentic_core/ops/snapshots.py:_save_manifest",
      "agentic_core/ops/snapshots.py:take",
-     "agentic_core/ops/snapshots.py:_ids"
+     "agentic_core/ops/snapshots.py:_ids",
+     "agentic_core/ops/snapshots.py:_taken_ns",
+     "agentic_core/ops/snapshots.py:_remove"
     ]
    },
    "exists": true,
@@ -78256,6 +78291,7 @@
      "module:agentic_core/molecular/atp_simulator.py",
      "module:agentic_core/molecular/work_budget.py",
      "module:agentic_core/ops/observations.py",
+     "module:agentic_core/ops/snapshots.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/organism/host_observation.py",
      "module:agentic_core/overload.py",
@@ -79821,7 +79857,7 @@
    "id": "heartbeat",
    "kind": "heartbeat",
    "owner": "agentic_core.organism.heartbeat",
-   "what": "the heartbeat: the beat that runs the platform's own steps on its rhythm (29 steps named in its source; 1 more are named at runtime)",
+   "what": "the heartbeat: the beat that runs the platform's own steps on its rhythm (30 steps named in its source; 1 more are named at runtime)",
    "sources": [
     "agentic_core/organism/heartbeat.py#OrganismHeartbeat.beat"
    ],
@@ -79841,6 +79877,7 @@
      "module:agentic_core/economy/revenue.py",
      "module:agentic_core/economy/transfers.py",
      "module:agentic_core/gaas/v5/__init__.py",
+     "module:agentic_core/ops/snapshots.py",
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/organism/cadence.py",
      "module:agentic_core/organism/jobs.py",
@@ -80528,6 +80565,33 @@
    "what": "the heartbeat's step self_recovery",
    "sources": [
     "agentic_core/organism/heartbeat.py#_step_failed(\"self_recovery\")"
+   ],
+   "operations": {
+    "kind": "step",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every step",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "heartbeat"
+    ],
+    "guards": "none"
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "step:snapshots_past_their_days",
+   "kind": "step",
+   "owner": "agentic_core.organism.heartbeat",
+   "what": "the heartbeat's step snapshots_past_their_days",
+   "sources": [
+    "agentic_core/organism/heartbeat.py#_step_failed(\"snapshots_past_their_days\")"
    ],
    "operations": {
     "kind": "step",
@@ -84696,6 +84760,7 @@
      "agentic_core/molecular/atp_simulator.py",
      "agentic_core/molecular/work_budget.py",
      "agentic_core/ops/observations.py",
+     "agentic_core/ops/snapshots.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/genome.py",
      "agentic_core/organism/heartbeat.py",
@@ -89863,6 +89928,7 @@
      "agentic_core/ops/approvals.py",
      "agentic_core/ops/contracts.py",
      "agentic_core/ops/mode.py",
+     "agentic_core/ops/observations.py",
      "agentic_core/ops/probes.py",
      "agentic_core/owner_stores.py",
      "agentic_core/preview/__init__.py",
@@ -89872,6 +89938,7 @@
      "agentic_core/ueg/registry.py"
     ],
     "stores": [
+     "store:LAST_LOOK.json",
      "store:MANIFEST.json",
      "store:computed:agentic_core/ops/snapshots.py:folder"
     ]
@@ -90542,6 +90609,7 @@
      "agentic_core/economy/revenue.py",
      "agentic_core/economy/transfers.py",
      "agentic_core/gaas/v5/__init__.py",
+     "agentic_core/ops/snapshots.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/cadence.py",
      "agentic_core/organism/immune.py",

@@ -1275,7 +1275,7 @@
     "test_w1805_",
     "test_w1806_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P5.10",
@@ -5259,8 +5259,8 @@
    "role": 81,
    "route": 1374,
    "route_group": 152,
-   "step": 29,
-   "store": 294,
+   "step": 30,
+   "store": 295,
    "volume": 1
   }
  },
@@ -5287,7 +5287,7 @@
   }
  },
  "retention": {
-  "rows": 294,
+  "rows": 295,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",
