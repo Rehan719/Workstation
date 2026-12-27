@@ -670,8 +670,9 @@ def _nothing_ended(rel: str, copy: pathlib.Path) -> None:
     live = _root() / owner_stores.as_on_disk(rel)
     why = ended_since(copy, live) or _moved_since(rel, copy, live)
     if why:
+        out = older_copies.way_out(rel)
         raise Refused(409, f"refused: {why} after this snapshot was taken, and restoring the store would undo that; nothing was "
-                           "changed")
+                           "changed" + (f". The way out: {out}" if out else ""))
 
 
 def lost_since(copy: pathlib.Path, live: pathlib.Path) -> Optional[int]:

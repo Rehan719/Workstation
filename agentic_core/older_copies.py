@@ -155,6 +155,24 @@ def is_joint(rel: Any) -> bool:
     return not r.casefold().endswith((".lock", ".tmp")) and any(_match(r, p) for p in JOINT)
 
 
+#  review 2 of FU-9906 - the refusal's way out, by book. Two of them have a reversal of their own, and transfers a transfer back
+REVERSED_BY = {
+    "economy/*": "a wrong posting is reversed in the entity's own books (POST /api/v1/economy/{entity}/postings/{posting}/reverse), and a "
+                 "transfer is answered by a transfer back; a person decides each at Change Control",
+    "capital_fund.json": "a wrong allocation is reversed (POST /api/v1/fund/allocations/{allocation}/reverse); a person "
+                         "decides it at Change Control",
+    "economy_pending_transfers.json": "a wrong transfer is answered by a transfer back between the two entities; a person decides it "
+                                      "at Change Control",
+}
+NO_REVERSAL = ("this book has no reversal of its own: what it posted in an entity's books can be reversed there, and what stands in this "
+               "one is the Owner's to settle by hand")
+
+
+def way_out(rel: Any) -> str:
+    """What a person can do about a wrong entry in a joint book that is not put back; "" for any other store."""
+    return next((w for p, w in REVERSED_BY.items() if _match(norm(rel), p)), NO_REVERSAL) if is_joint(rel) else ""
+
+
 #  totals that only grow, each time money is paid out or taken into a cycle, and rows made only when money moved
 _GROWS = ("paid_out", "consumed_total_wst", "recycled_total_wst", "cycle_contributions_total_wst")
 _ROWS_OF_MONEY = ("postings", "allocations")

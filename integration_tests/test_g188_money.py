@@ -58,7 +58,7 @@ def test_g188_n1_a_book_that_moved_money_since_is_not_put_back(root, monkeypatch
     _books(root, True)
     was = {r: (root / r).read_bytes() for r in JOINT}
     for rel in JOINT:
-        with pytest.raises(S.Refused, match="nothing was changed"):
+        with pytest.raises(S.Refused, match="nothing was changed. The way out: "):
             back(rel)
         with pytest.raises(S.Refused, match="nothing was changed"):
             asyncio.run(S.file_restore(sid, rel, "made-up"))

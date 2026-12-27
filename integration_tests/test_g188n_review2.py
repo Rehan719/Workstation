@@ -69,6 +69,15 @@ def drive(to):
     out["stopped"], out["report"] = rep["stopped"], R.report_text(rep)
     out["held before"], out["held after"] = before, holding(uid, WORDS)
     out["kept"] = [json.loads(p.read_text(encoding="utf-8")) for p in realms.glob("erased-*.json")]
+    #  the live seats hold nothing of theirs now, so the older copy may go back over them, and the replay follows; then as after a loss
+    seats = data / "people" / "seats.json"
+    rows = {r["path"]: r["sha256"] for r in m["files"]}
+    try:
+        SN._do_restore(sid, "people/seats.json", rows["people/seats.json"], "made-up")
+        out["seats"] = "put back"
+    except SN.Refused as e:
+        out["seats"] = str(e)
+    seats.unlink(missing_ok=True)
     #  each older copy put back: the journal's replay erases it again, and makes no second record
     out["back"] = {}
     for r in m["files"]:
@@ -108,6 +117,7 @@ def test_g188n_an_erased_person_stays_erased_in_the_stores_a_snapshot_now_carrie
     [kept] = got["kept"]
     assert kept["name"] == "[erased]" and kept["member_count"] == 3 and kept["maker_account_id"] is None, kept
     assert "OLDER COPIES  1 local snapshot(s)" in got["report"], got["report"]
+    assert got["seats"] == "put back", got["seats"]
     #  L4 - each older copy put back brings nobody back
     assert sorted(got["back"]) == got["held before"] and not any(got["back"].values()), got["back"]
     assert got["kept once"] == 1 and not got["held"], got
@@ -122,6 +132,21 @@ def test_g188n_the_look_finds_each_workers_folder(tmp_path):
         for m in made:
             os.mkdir(m)
         assert sorted(conftest._workers_folders(str(root))) == sorted(made), root
+
+
+def test_g188n_a_refused_book_of_money_says_the_way_out():
+    """A joint book that moved money is not put back: the refusal names the reversal the book has, and each named route is there,
+    or says that it has none."""
+    import re
+    from agentic_core import older_copies as OC
+    from agentic_core.app_mvp import app
+    routes = {re.sub(r"\{[^}]*\}", "{}", r.path) for r in app.routes if "POST" in (getattr(r, "methods", None) or ())}
+    named = [re.sub(r"\{[^}]*\}", "{}", x) for w in OC.REVERSED_BY.values() for x in re.findall(r"POST (/[^ )]+)", w)]
+    assert len(named) == 2 and set(named) <= routes, (named, sorted(r for r in routes if "reverse" in r))
+    assert "transfer back" in OC.way_out("economy/v-1.json") and "allocation is reversed" in OC.way_out("CAPITAL_FUND.json")
+    for rel in ("people/pay_runs.json", "revenue_events.json", "qep_trust/ledger.json", "economy_owner_payments.json"):
+        assert OC.way_out(rel) == OC.NO_REVERSAL, rel
+    assert OC.way_out("memory.json") == ""
 
 
 def test_g188n_a_zone_named_quarantine_is_no_folder_set_aside():
