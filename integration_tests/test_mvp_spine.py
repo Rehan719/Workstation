@@ -191859,7 +191859,8 @@ W2808_RELEASED_CALLERS = {
     #  G50 (W1912, W1913): reflection and worship's one gate (each hold by its `what`), the Owner's dated release first
     "agentic_core/religious_domain/reflection/__init__.py": 1,
     "agentic_core/religious_domain/immersive/articulation.py": 1,
-    "agentic_core/religious_domain/immersive/palace.py": 1,
+    #  CHANGED ON PURPOSE (2026-12-27, G187 review 1): text_for asks it too, to keep the pinned text back once H16 is released
+    "agentic_core/religious_domain/immersive/palace.py": 2,
     "agentic_core/religious_domain/screening.py": 1,
     "agentic_core/religious_domain/sourced_search.py": 2,
     "agentic_core/religious_domain/study_companion/__init__.py": 1,
