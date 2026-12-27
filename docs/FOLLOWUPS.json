@@ -57610,9 +57610,9 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.13",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
+      "status": "done",
+      "closed_by": "W3520",
+      "note": "Closed by G174 (W3520, 2026-12-27) on the coordinator's decision of 27 December 2026, under the Owner's standing word: (a), for everybody, nothing stored, with one limit. The three lines of HELP stand first on that screen, at the child's page's size, when the check has taken more than one second, and at once when it fails or gets no answer; a quick check shows none. Once shown they stay while it is asked again. Guards for slow, failed and quick: ChildMode.test.tsx, whose guard that the screen names no child or adult was changed on purpose to read the screen's own words.",
       "slot_source": "P5.13 clause 3 (urgent routes first)",
       "tier": 2
     },

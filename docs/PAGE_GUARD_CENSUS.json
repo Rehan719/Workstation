@@ -16,8 +16,8 @@
   "pages": 316,
   "rendered_test_files": 441,
   "testids_declared": 3034,
-  "testids_exercised": 2196,
-  "testids_not_exercised": 838,
+  "testids_exercised": 2197,
+  "testids_not_exercised": 837,
   "testid_templates": 204,
   "testid_templates_exercised": 142
  },
@@ -8472,7 +8472,7 @@
    "driving_a_route": 2,
    "rendered_tests": 3,
    "testids": 29,
-   "testids_exercised": 22
+   "testids_exercised": 23
   },
   "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx": {
    "tests": 1,
@@ -28517,8 +28517,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
    ],
-   "exercised": false,
-   "queried_by": []
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+   ]
   },
   "child-mode": {
    "pages": [

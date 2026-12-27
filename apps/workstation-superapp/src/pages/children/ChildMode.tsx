@@ -183,7 +183,8 @@ function FeatureScreen({ f }: { f: Feature }) {
   );
 }
 
-function HelpFirst({ tell }: { tell?: Tell }) {
+//  drawn by the sign-in check too (components/ChildModeGate.tsx, FU-3524), from the same lines at the same size
+export function HelpFirst({ tell }: { tell?: Tell }) {
   return (
     <ul data-testid="child-help" className={`mb-4 ${helpWords}`}>
       <li data-testid="child-danger" className="font-bold">{helpOf(tell)[0]}</li>
