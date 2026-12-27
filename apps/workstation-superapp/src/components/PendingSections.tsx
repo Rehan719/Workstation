@@ -82,6 +82,7 @@ export const PendingSections: React.FC<{
       <p data-testid="pending-sections-composer" className="text-xs text-ink-muted leading-relaxed">{offer.composer?.said}</p>
       {open.some(s => s.offers.includes('compose')) && (
         <SendOutside key={vsbId} testId="pending-send-outside" doors={['/api/v1/vsb/{vsb_id}/body/{section}/compose']}
+          without="nothing is composed, because this platform's own model is not running"
           alsoSays="Composing sends the problem you stated and the other sections you wrote yourself" />
       )}
       {open.map(s => (

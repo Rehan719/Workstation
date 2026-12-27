@@ -2899,10 +2899,18 @@ def composer1767(vsb: dict) -> dict:
 
 
 def _unticked181(comp: dict) -> str:
-    """OWNER RULING 2026-12-27 - why the outside model that was offered was not asked: this press carried no tick."""
+    """OWNER RULING 2026-12-27 - why the outside model that was offered was not asked, or gave nothing, and what the
+    founder can do: tick the press when the tick is what is missing; write the section in every case."""
     from agentic_core.ai import persons_mark
-    why = persons_mark.missing() if comp["who"] == OUTSIDE_MODEL else None
-    return f" The outside model was not asked: {why}." if why else ""
+    write = "you can write this section yourself"
+    if comp["who"] != OUTSIDE_MODEL:
+        return f" You can try again later, or {write}."
+    why = persons_mark.missing()
+    if why in (persons_mark.NO_TICK, persons_mark.USED):
+        return (f" The outside model was not asked: {why}. To have it composed, tick the box that says it is OK to send this "
+                f"request, then press Compose again. Or {write}.")
+    why = why or persons_mark.why_stayed()
+    return (f" The outside model was not asked: {why}. " if why else " The outside model gave no answer. ") + f"Instead, {write}."
 
 
 def _founder_wrote1767(vsb: dict, section: str) -> bool:

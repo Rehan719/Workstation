@@ -97,7 +97,7 @@
    ]
   },
   "POST /api/v1/deliverables/{deliverable_id}/regenerate": {
-   "stays": "one press on a saved record: what it would send is not in front of the person when they press"
+   "stays": "a saved document made again: it would send the saved record, which is not in front of the person, beside any new brief they type"
   },
   "POST /api/v1/economy/contracts/{cid}/deliver": {
    "stays": "a contract's words are two parties', and one person's tick covers only their own"
@@ -533,7 +533,7 @@
    "stays": "one press on a saved record: what it would send is not in front of the person when they press"
   },
   "POST /api/v1/vsb/{vsb_id}/name": {
-   "stays": "one press on a saved record: what it would send is not in front of the person when they press"
+   "stays": "the person types only a name: what it would send is the saved record, which is not in front of them"
   },
   "POST /api/v1/vsb/{vsb_id}/repo/cascade": {
    "stays": "one press on a saved record: what it would send is not in front of the person when they press"

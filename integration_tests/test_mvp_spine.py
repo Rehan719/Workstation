@@ -160913,6 +160913,7 @@ def test_w1767_a_pending_section_is_composed_by_the_rule_at_the_founders_click_a
         r = client.post(base + com + "/body/concept/compose", headers=sign_in(A))
         _t181.says["on"] = True
         assert r.status_code == 409 and "does not carry their own tick" in r.json()["detail"], (r.status_code, r.text[:400])
+        assert "press Compose again" in r.json()["detail"] and "write this section yourself" in r.json()["detail"], r.text[:600]
         assert sent == [] and raw(com) == kept181, "a press with no tick sent or wrote something"
         r = client.post(base + com + "/body/concept/compose", headers=sign_in(A))
         assert r.status_code == 200, (r.status_code, r.text[:400])

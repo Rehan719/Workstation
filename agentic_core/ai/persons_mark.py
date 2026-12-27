@@ -167,6 +167,12 @@ def stayed(why: Any) -> None:
         a.stayed = str(why)[:600]
 
 
+def why_stayed() -> Optional[str]:
+    """Why the latest call this request made for an outside model was not sent, or None: it was sent, or none was made."""
+    a = _ASKED.get()
+    return re.sub(r"^not sent: ", "", a.stayed) if a is not None and a.stayed and not a.to else None
+
+
 def outcome(mark: str, whose: Any) -> Dict[str, Any]:
     """What became of the request that carried `mark`, for the person who gave it: {"known", "answered", "sent_to",
     "why"}. Another person's reads as not known."""
@@ -272,10 +278,12 @@ def given_for(door: str, whose: Any = None) -> Iterator[Asked]:
 
 
 async def possible(user: Any) -> Dict[str, Any]:
-    """Whether a tick could send anything now, for this person: {"possible", "to", "why"}. Read only; the switch is the
-    Owner's and is read, never set. False on anything it cannot read."""
+    """Whether a tick could send anything now, for this person: {"possible", "to", "may_go_to", "why"}. `to` is the
+    provider asked first; `may_go_to` is every one the request could reach, since with two in the Owner's order the next is
+    tried when the first fails, and the box names them all. Read only; the switch is the Owner's and is read, never set.
+    False on anything it cannot read."""
     def no(why: str) -> Dict[str, Any]:
-        return {"possible": False, "to": None, "why": why}
+        return {"possible": False, "to": None, "may_go_to": [], "why": why}
     try:
         from agentic_core.ai import data_class, model_roles, spend_ledger
         from agentic_core.ai.gateway import gateway, in_house_reachable
@@ -288,9 +296,9 @@ async def possible(user: Any) -> Dict[str, Any]:
             return no(NOT_A_PERSON)
         keyed = gateway._keyed2002()
         order = model_roles.provider_order(keyed)
-        to = next((p for p in order["order"] if p in keyed
-                   and model_roles.admit_provider("runtime_small", p, keyed)["send"]), None) if order["ok"] else None
-        if to is None:
+        to = [p for p in order["order"] if p in keyed
+              and model_roles.admit_provider("runtime_small", p, keyed)["send"]] if order["ok"] else []
+        if not to:
             return no("no outside AI is set up for this platform")
         if not spend_ledger.read_record().get("ok"):
             return no("no money limit is set for an outside AI")
@@ -298,6 +306,6 @@ async def possible(user: Any) -> Dict[str, Any]:
             return no("this platform's own AI model is running, and it answers first")
         if data_class.profile_kept_in(preamble_state((user or {}).get("username"))["preamble"]):
             return no("your saved profile goes with each request, and what it says stays on the platform")
-        return {"possible": True, "to": to, "why": None}
+        return {"possible": True, "to": to[0], "may_go_to": to, "why": None}
     except Exception as exc:                            # noqa: BLE001 - not read is not known to be possible
         return no(f"it could not be read ({type(exc).__name__})")

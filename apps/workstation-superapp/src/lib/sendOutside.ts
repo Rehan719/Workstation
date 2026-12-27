@@ -15,7 +15,8 @@ export const SEND_HEADER = 'X-Workstation-Send-Outside';
 export const FROM_HEADER = 'X-Workstation-Send-From';
 export const fromBox = (name: string): Record<string, string> => ({ [FROM_HEADER]: name });
 
-export interface SendState { possible: boolean; to: string | null; doors: string[] }
+//  mayGoTo: every company the request could reach. With two in the Owner's order the next is tried when the first fails
+export interface SendState { possible: boolean; to: string | null; mayGoTo?: string[]; doors: string[] }
 const NOTHING: SendState = { possible: false, to: null, doors: [] };
 
 let state: SendState = NOTHING;
@@ -29,7 +30,8 @@ export async function readSendState(): Promise<void> {
     const r = await fetch('/api/v1/send-outside');
     const d = r.ok ? await r.json() : null;
     said(d?.possible === true && typeof d.to === 'string' && Array.isArray(d.doors)
-      ? { possible: true, to: d.to, doors: d.doors.filter((x: unknown) => typeof x === 'string') } : NOTHING);
+      ? { possible: true, to: d.to, doors: d.doors.filter((x: unknown) => typeof x === 'string'),
+        mayGoTo: Array.isArray(d.may_go_to) ? d.may_go_to.filter((x: unknown) => typeof x === 'string') : [d.to] } : NOTHING);
   } catch { said(NOTHING); }
 }
 
@@ -41,6 +43,7 @@ export const useSendState = (): SendState =>
 
 const NAMES: Record<string, string> = { anthropic: 'Anthropic', openai: 'OpenAI' };
 export const providerName = (p: string | null | undefined): string => (p ? NAMES[p] ?? p : 'an outside company');
+export const toWhom = (s: SendState): string => (s.mayGoTo?.length ? s.mayGoTo : [s.to]).map(providerName).join(' or ');
 
 /** "/api/v1/projects/{project_id}/run" against the address a call goes to. */
 export const doorMatches = (door: string, url: string): boolean => {
@@ -49,7 +52,7 @@ export const doorMatches = (door: string, url: string): boolean => {
   return want.length === path.length && want.every((w, i) => (/^\{.*\}$/.test(w) ? path[i] !== '' : w === path[i]));
 };
 
-export interface Box { name?: string; doors: string[]; ticked: boolean; taken: (mark: string | null) => void }
+export interface Box { name?: string; doors: string[]; ticked: boolean; taken: (mark: string | null, tickNotUsed?: boolean) => void }
 const boxes = new Map<symbol, Box>();
 export const holdBox = (key: symbol, box: Box): void => { boxes.set(key, box); };
 export const dropBox = (key: symbol): void => { boxes.delete(key); };
@@ -62,7 +65,7 @@ export function takeTick(method: string | undefined, url: string, from?: string 
   if (String(method ?? 'GET').toUpperCase() !== 'POST') return null;
   const mine = [...boxes.values()].filter(b => b.name === (from || undefined) && b.doors.some(d => doorMatches(d, url)));
   const mark = mine.length === 1 && mine[0].ticked ? freshMark() : null;
-  mine.forEach(b => { b.ticked = false; b.taken(mark); });
+  mine.forEach(b => { const tickNotUsed = b.ticked && !mark; b.ticked = false; b.taken(mark, tickNotUsed); });
   return mark ? `this-request ${mark}` : null;
 }
 

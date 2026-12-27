@@ -1023,6 +1023,8 @@ Compute Engine", "fetches the credentials of the _service account_ associated wi
 cloud-platform is one of the scopes that page gives for Docker [ar-access]: the reader role on the repository and
 that scope are all the pull needs. NOT READ HERE: whether the platform's container reaches the metadata server.
 
+First run `python scripts/outside_doors.py before`. While it names a row still open, the external model is not turned on.
+
 Then the three metadata keys, PROVIDER being anthropic or openai and SECRET_ID the secret's name, never the key (a
 value that begins as both providers' keys begin is refused without being logged), and the startup script run again
 as in step 8:
@@ -1126,16 +1128,21 @@ query, its stream and the avatar with a stand-in for the outside client: 8 of 10
 the word lists alone), and 50 of 100 ordinary ones were kept in. What left was short and plain ("positive test", "fired today",
 a late period, a drink-driving arrest). It is a small sample by an AI session, not by people. The Owner has still to be shown it.
 
+**What must be closed first (G181 review 2, 2026-12-27).** Two rows of the register: FU-9751 (the figures above, put to the
+Owner) and FU-9755 (each page that shows an AI answer says why a request stayed on the platform). `python
+scripts/outside_doors.py before` names those still open and answers 1 while there is one. It is a check for whoever turns the
+model on: the running platform does not read it, so it stops nothing by itself.
+
 **Each request is ticked by the person who types it (OWNER RULING 2026-12-27).** Asked "Should text that people type go to an
 outside AI only when they tick that request as OK to send?", the Owner said: "Yes, tick each request". It changes that part of
 the ruling of 2026-11-22; all else of it stands. With the switch on, a page whose request could go to the outside model
 shows one box beside the button, unticked each time, that says what would be sent and to whom, and that the platform
-answers without it. The box is not shown when no send is possible, and a child's account is never offered it. After the
+answers without it. Where the Owner has named two providers it names both, as the second is tried when the first fails. The box is not shown when no send is possible, and a child's account is never offered it. After the
 answer the page says whether anything left. A caller of the API gives the tick as one header on that request,
 `X-Workstation-Send-Outside: this-request` and a new id of 32 to 64 hexadecimal characters; an id counts once. An issued key
 cannot give it. Without it the API answers from inside, never with an error for want of a tick, and each such answer says in the header
 `X-Workstation-Outside` whether anything left, and why not. (Composing an entity's pending section never
-keeps the built-in frame, so there, as before, the answer is 409 and says that no model was asked.) A tick is never enough by itself: everything above still
+keeps the built-in frame, so there, as before, the answer is 409, says that no model was asked, and says what the founder can do.) A tick is never enough by itself: everything above still
 holds. The ids already used are kept in the running process, not on disk: the platform runs as one process, and a restart
 forgets them.
 

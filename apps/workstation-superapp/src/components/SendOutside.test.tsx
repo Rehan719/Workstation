@@ -8,7 +8,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 
 import { installAuth } from '../lib/auth';
 import { FROM_HEADER, SEND_HEADER, doorMatches, fromBox, setSendState } from '../lib/sendOutside';
-import { NOT_KNOWN, NOT_TICKED_AFTER, SendOutside } from './SendOutside';
+import { NOT_KNOWN, NOT_TICKED_AFTER, SendOutside, TICK_NOT_USED } from './SendOutside';
 
 type Call = { url: string; method: string; headers: Record<string, string> };
 const calls: Call[] = [];
@@ -147,6 +147,59 @@ describe('the one tick box', () => {
     for (const w of ['answered here', 'nothing goes to Anthropic', 'saved profile', 'other people']) expect(said).toContain(w);
     fireEvent.click(screen.getByTestId('send-outside-box'));
     expect(screen.getByTestId('send-outside-said').textContent).toContain('this one message: it may be sent to Anthropic');
+  });
+
+  //  G181 review 2: what the box says is so
+  it('names every company the request could reach, and a tick given for one is not a tick for another', () => {
+    setSendState({ possible: true, to: 'anthropic', mayGoTo: ['anthropic', 'openai'], doors: [`POST ${RUN}`] });
+    render(<SendOutside doors={[RUN]} />);
+    expect(screen.getByRole('checkbox', { name: 'OK to send this request to Anthropic or OpenAI, AI services outside this platform' })).toBe(box());
+    expect(screen.getByTestId('send-outside-said').textContent).toContain('goes to Anthropic or OpenAI');
+    act(() => setSendState({ possible: true, to: 'anthropic', doors: [`POST ${RUN}`] }));
+    fireEvent.click(box() as HTMLInputElement);
+    expect(box()?.checked).toBe(true);
+    act(() => setSendState({ possible: true, to: 'openai', doors: [`POST ${RUN}`] }));
+    expect(box()?.checked).toBe(false);
+  });
+
+  it('says once ticked that the saved profile goes, and never that everything private is kept back', () => {
+    on();
+    const { rerender } = render(<SendOutside doors={[RUN]} />);
+    const words = () => screen.getByTestId('send-outside-said').textContent ?? '';
+    expect(words()).toContain('does not recognise them all');
+    fireEvent.click(box() as HTMLInputElement);
+    expect(words()).toContain('with your saved profile');
+    expect(words()).toContain('does not recognise them all');
+    rerender(<SendOutside doors={[RUN]} short />);
+    expect(words()).toContain('with your saved profile');
+    expect(words()).toContain('only where the platform recognises them');
+  });
+
+  it('says what happens without the tick where the platform does not answer itself', () => {
+    on();
+    render(<SendOutside doors={[RUN]} without="nothing is composed" />);
+    const said = screen.getByTestId('send-outside-said').textContent ?? '';
+    expect(said).toContain('Not ticked: nothing is composed, and nothing you type here goes to Anthropic');
+    expect(said).not.toContain('answers this itself');
+  });
+
+  it('does not say "not ticked" of a tick it could not use', async () => {
+    on();
+    render(<><SendOutside doors={[RUN]} testId="one" /><SendOutside doors={[RUN]} testId="two" /></>);
+    fireEvent.click(box('one') as HTMLInputElement);
+    await run();
+    expect(screen.getByTestId('one-after').textContent).toBe(TICK_NOT_USED);
+    expect(screen.getByTestId('two-after').textContent).toBe(NOT_TICKED_AFTER);
+  });
+
+  it('is heard: each box has its own description, and the place the outcome is said stands there before it', () => {
+    on();
+    render(<><SendOutside doors={[RUN]} /><SendOutside doors={[RUN]} /></>);
+    const [a, b] = screen.getAllByRole('checkbox').map(x => x.getAttribute('aria-describedby') ?? '');
+    expect(a).not.toBe(b);
+    expect(document.getElementById(b)).toBe(screen.getAllByTestId('send-outside-said')[1]);
+    //  display:none until it has words would keep it from a screen reader when they come
+    for (const p of screen.getAllByRole('status')) expect(p.className).not.toMatch(/hidden/);
   });
 
   it('keeps nothing in the browser, and a box drawn again is unticked', () => {
