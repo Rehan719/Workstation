@@ -1,3 +1,4 @@
+import { SendOutside } from '../../components/SendOutside';   // FU-3621 - the person's own tick, for this one request
 import React, { useState, useEffect } from 'react';
 import { errorMessage } from '../../lib/api';   // W1015 - a caught failure, said as what it was
 import { Card, Button } from '@workstation/ui';
@@ -175,6 +176,7 @@ export const ForgePipeline: React.FC = () => {
 
       <Card className="p-8 space-y-5">
         <textarea value={objective} onChange={e => setObjective(e.target.value)} rows={3} placeholder="Objective to forge — e.g. 'A halal meal-prep subscription for busy professionals'" className="w-full bg-surface border border-subtle rounded-2xl p-4 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50 resize-none" />
+        <SendOutside doors={['/api/v1/forge/run']} />
         <div className="flex items-center gap-4">
           <Button onClick={run} disabled={running || !objective.trim() || selected.length === 0} className="flex items-center gap-2 bg-highlight text-accent-ink">
             {running ? <Loader2 size={16} className="animate-spin" /> : <Hammer size={16} />}

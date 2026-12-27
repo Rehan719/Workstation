@@ -15,6 +15,7 @@ import { ANSWER_SET_ASIDE, signInNow, stillSignedIn } from '../lib/outputHistory
 import { getPrefs } from '../lib/userPrefs';
 import { ServingNow } from './ServingNow';   // W737 (FU-1020, FU-1013)
 import { ReviewOptions } from './ReviewOptions';   // W925 (P5.15 release)
+import { SendOutside } from './SendOutside';   // FU-3621 - the person's own tick, for this one request
 import { AdultLearnersConfirm } from './AdultLearnersConfirm';   // W1261 (the Owner's ruling 4 of 2026-11-27)
 import { RichText } from './RichText';   // W1255 - an answer is rendered as formatted text, never as raw markdown
 
@@ -506,7 +507,8 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
       )}
 
       {/* W1261 - before the button: the confirmation an Education request may leave the platform on */}
-      {adultLearners && <AdultLearnersConfirm checked={adultOk} onChange={setAdultOk} what="request" />}
+      {adultLearners ? <AdultLearnersConfirm checked={adultOk} onChange={setAdultOk} doors={[endpoint]} what="request" />
+        : <SendOutside doors={[endpoint]} />}
       <Button type="button" onClick={run} disabled={busy || !canSubmit} className="bg-accent text-accent-ink flex items-center gap-2 text-xs">
         {busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} {submitLabel}
       </Button>
@@ -623,6 +625,13 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
           {/* W1261 - whether this request could be sent to an external AI model, and why, in the route's own words */}
           {typeof result.external_ai?.said === 'string' && result.external_ai.said && (
             <p data-testid="domain-external-ai" className="text-xs text-ink-muted leading-relaxed border border-subtle rounded-lg p-2">{result.external_ai.said}</p>
+          )}
+          {/* G181 review 1 - why this request was not sent to an outside AI model when one could be asked: the server sent
+              this sentence and no page showed it */}
+          {typeof (effectiveProv as any)?.kept_on_platform === 'string' && (effectiveProv as any).kept_on_platform && (
+            <p data-testid="domain-kept-on-platform" className="text-xs text-ink-muted leading-relaxed border border-subtle rounded-lg p-2">
+              Not sent to an outside AI model — {(effectiveProv as any).kept_on_platform}.
+            </p>
           )}
           {(effectiveProv as any)?.profile_state === 'not_usable_by_floor' && (
             <p data-testid="domain-profile-not-usable" className="text-xs text-warn leading-relaxed border border-warn/30 rounded-lg p-2">

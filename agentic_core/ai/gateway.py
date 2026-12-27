@@ -641,6 +641,16 @@ class ModelGateway:
     it carries and that class is not barred. The check runs before the provider's client is built
     (ai/data_class.py).
 
+    G181 (FU-2943) - the same check reads the whole prompt that would leave, and one the platform cannot place as
+    ordinary (ai/placed_text.py: it speaks of a person, or holds a word no list of ours knows) is not sent. The rulings
+    above are kept: the order, and that no caller need ask, are as they were; fewer calls may leave.
+
+    OWNER RULING 2026-12-27 (FU-3621): asked "Should text that people type go to an outside AI only when they tick that
+    request as OK to send?", the Owner said "Yes, tick each request". It changes that part of the ruling of 2026-11-22
+    above: a declared call, whether or not anybody typed in it, is sent only when that very request carries the person's own
+    tick (ai/persons_mark.py), read last by the same check. Without it the platform answers from inside. All else of the
+    earlier rulings stands: the order, the switch, the classes kept, the screens, the money limit and the hourly cap.
+
     Rate limit: GATEWAY_RPM env var (default 20 calls/min) prevents runaway spend.
     """
 
@@ -748,12 +758,15 @@ class ModelGateway:
         # distinguished from a clean one - and the rows marked `from_augmented_prompt` are only those written
         # since W507. Saying the pool is clean would be false; saying it is all blended would be false too.
         # This states which it is and why, because a recalled line is about to be read as prior knowledge.
-        return ("[native memory recall — prior Workstation interactions matched by token overlap; "
+        _head181 = ("[native memory recall — prior Workstation interactions matched by token overlap; "
                 "use only if relevant. PROVENANCE LIMIT: a recalled line written before W507 carries no "
                 "marker saying whether it was itself produced from a prompt that had another request's "
                 "content prepended (the defect W489 stopped), so it MAY contain material from a different "
                 "subject. Treat a recalled line as a prior interaction, never as established fact about "
-                f"this one]\n{RECALL_OPEN}\n{recall}\n{RECALL_CLOSE}\n\nUser: {prompt}")
+                f"this one]\n{RECALL_OPEN}\n{recall}\n{RECALL_CLOSE}\n\n")
+        from agentic_core.ai import persons_mark as _pm181
+        _pm181.leave_off(_head181)                 # OWNER RULING 2026-12-27 - earlier requests' words: not sent outside
+        return f"{_head181}User: {prompt}"
 
     # ── non-streaming ───────────────────────────────────────────────────────
 
@@ -1283,11 +1296,18 @@ class ModelGateway:
         _outside2002: list = []
         from agentic_core.ai import model_roles as _mr2002, spend_ledger as _sl2003
 
+        #  OWNER RULING 2026-12-27 (ai/persons_mark.py) - what an outside model would be sent: without recall, which is what
+        #  earlier requests said, and this request's tick was not given for it. The platform's own model reads it all
+        from agentic_core.ai import persons_mark as _pm181
+        outside = _pm181.outside_text(augmented)
+
         def _may_send899(provider: str) -> bool:
             with _dc899.kept_here((_ceil1784s or {}).get("why")):     # W1784 - the ceiling's mark, outside the profile's
                 with _dc899.kept_here(_kept1682s):     # W1682 (FU-1941) - a flagged profile keeps the stream here
-                    _pf = _dc899.preflight(provider, data_class)
+                    _pf = _dc899.preflight(provider, data_class, sends=outside)     # G181 - the whole prompt read
             _dc_checks899.append({"provider": provider, "send": _pf["send"], "why": _pf["why"]})
+            if not _pf["send"]:
+                _pm181.stayed(_pf["why"])
             return _pf["send"]
 
         _cov138_held: list = []        # G138 (FU-3428) - why the coverage gate held the local model, if it did
@@ -1447,28 +1467,31 @@ class ModelGateway:
                     continue
                 if not (_key2002 and not self_healer.is_open(_srv2002) and _may_send899(_prov2002)):
                     continue                                       # W899 (FU-610) - the class first
-                _adm2003 = _sl2003.admit_call(_prov2002, augmented, max_output=self.max_tokens,
+                _adm2003 = _sl2003.admit_call(_prov2002, outside, max_output=self.max_tokens,
                                               features=("streaming",), keyed=_keyed2002, data_class=data_class)
                 _outside2002.append(_adm2003["evidence"])
                 if not _adm2003["send"]:
+                    _pm181.stayed(_adm2003.get("why") or "it was not admitted in money")
                     continue
                 if not _external_budget_allows(_prov2002):          # W869 (FU-1128) - the hourly cap
                     _sl2003.close_call(_adm2003, sent=False, reason="the hourly external cap refused it")
+                    _pm181.stayed("the hourly limit on asking an outside model is reached")
                     continue
                 _t0 = time.perf_counter()
                 _rec1762 = False
                 _sent2003 = False
                 try:
                     full = shown = ""
-                    _read8800 = _af8800.Reader(augmented, (user_text, *_fr8800.asked()))
+                    _read8800 = _af8800.Reader(outside, (user_text, *_fr8800.asked()))
                     if _prov2002 == "anthropic":
                         import anthropic
                         client = anthropic.AsyncAnthropic(api_key=_key2002)
                         _sent2003 = True
+                        _pm181.went(_prov2002)
                         async with client.messages.stream(
                             model=_adm2003["model"],
                             max_tokens=self.max_tokens,
-                            messages=[{"role": "user", "content": augmented}],
+                            messages=[{"role": "user", "content": outside}],
                         ) as s:
                             async for chunk in s.text_stream:
                                 full += chunk
@@ -1489,9 +1512,10 @@ class ModelGateway:
                         client = AsyncOpenAI(api_key=_key2002)
                         _usage2003, _model2003 = None, None    # W870 (FU-1100) - a stream reports its usage only when asked
                         _sent2003 = True
+                        _pm181.went(_prov2002)
                         async for chunk in await client.chat.completions.create(
                             model=_adm2003["model"],
-                            messages=[{"role": "user", "content": augmented}],
+                            messages=[{"role": "user", "content": outside}],
                             stream=True,
                             stream_options={"include_usage": True},
                             max_tokens=self.max_tokens,

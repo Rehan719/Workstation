@@ -48820,7 +48820,7 @@
       "slot": "P4.2",
       "status": "open",
       "closed_by": null,
-      "note": "G150 (merged round, 2026-12-26): narrowed four more, each by a word beside it, with both kinds side by side in test_g150_words.py (17 pairs) and no word taken off a list: an NHS trust or NHS services before a word only a purchase has (a tender, procurement, a framework agreement, a contract notice) and the NHS Supply Chain; the verb SEND in capitals after PLEASE, DO NOT or CAN YOU and before what is sent, and \"suppliers send needs lists\"; a business that is somebody's baby, only where the phrase ends; and the kid from accounting. WORDS CANNOT SETTLE THE REST, so it stays on the platform: \"from the NHS to the private sector\" (a career, or a relative's treatment moved), an NHS trust or NHS services with no word of a purchase beside it, any other SEND in capitals, a school run on Montessori lines (it is a school), twins, and a Scottish P1 to P7. Open because its ACCEPT asks what real use shows, and there has been none to read. G150 REVIEW (2026-12-26): the four narrowings also let out texts about a person ('my drugs come from the NHS supply chain and I am ill', 'the kid from marketing told me their dad hits them', 'PLEASE SEND US HELP SHE HITS ME'); each narrowed phrase is now read as before wherever any text sent with it speaks of a person, an age, a body or a harm, and SEND in capitals goes only before a thing of business (test_g150_review_fu2943_). G165 (2026-12-26): a change to both screens was built, measured and TAKEN OUT by its second review, so the screens are as G150 left them. On its own list it kept in 24 more texts about somebody's health or childhood; on 75 its first reviewer wrote without reading that list, 52 were let out before it and 52 after; and of 40 ordinary texts close to its patterns 23 were kept in instead of 3. G181 repairs the screens and holds the 24 (\"is blind in one eye\", \"orphaned at six\").",
+      "note": "G150 (merged round, 2026-12-26): narrowed four more, each by a word beside it, with both kinds side by side in test_g150_words.py (17 pairs) and no word taken off a list: an NHS trust or NHS services before a word only a purchase has (a tender, procurement, a framework agreement, a contract notice) and the NHS Supply Chain; the verb SEND in capitals after PLEASE, DO NOT or CAN YOU and before what is sent, and \"suppliers send needs lists\"; a business that is somebody's baby, only where the phrase ends; and the kid from accounting. WORDS CANNOT SETTLE THE REST, so it stays on the platform: \"from the NHS to the private sector\" (a career, or a relative's treatment moved), an NHS trust or NHS services with no word of a purchase beside it, any other SEND in capitals, a school run on Montessori lines (it is a school), twins, and a Scottish P1 to P7. Open because its ACCEPT asks what real use shows, and there has been none to read. G150 REVIEW (2026-12-26): the four narrowings also let out texts about a person ('my drugs come from the NHS supply chain and I am ill', 'the kid from marketing told me their dad hits them', 'PLEASE SEND US HELP SHE HITS ME'); each narrowed phrase is now read as before wherever any text sent with it speaks of a person, an age, a body or a harm, and SEND in capitals goes only before a thing of business (test_g150_review_fu2943_). G165 (2026-12-26): a change to both screens was built, measured and TAKEN OUT by its second review, so the screens are as G150 left them. On its own list it kept in 24 more texts about somebody's health or childhood; on 75 its first reviewer wrote without reading that list, 52 were let out before it and 52 after; and of 40 ordinary texts close to its patterns 23 were kept in instead of 3. G181 repairs the screens and holds the 24 (\"is blind in one eye\", \"orphaned at six\"). G181 (2026-12-26): an independent reviewer's 75 made-up texts were not recognised in 52 cases, so lists alone are not what decides now: a call goes to an outside model only where the platform can place the whole prompt as ordinary (agentic_core/ai/placed_text.py), read again where the provider's client would be built. The platform's own fixed prompt lines are read past (scripts/own_sentences.py). The lists gained WordNet's terms by category and the guardrail's own distress words. On the builder's own second sample 39 of 40 got past before, 38 by the lists alone and 15 by the rule; the ordinary texts kept in for a model call rose from 22 to 58 of 127 (G165's list) and from 0 to 10 of 40 (the builder's). G165's change was withdrawn; the 25 texts it caught are held (test_g181_). OPEN: the independent measurement (FU-3620), and the ordinary texts above: a request or a saved profile written with \"I\" or a name stays on the platform. G181's second review (2026-12-27): 54 everyday words the published list had brought in (complicated, wound, rupture, death, abuse) were moved to the outward rule alone, because a scholarly search, an MCP call and an organisation's AI refused texts holding them, with the switch on or off; the figures above are unchanged.",
       "slot_source": "P4.2, FU-2037's remainder: the screens' precision under the Owner's ruling 4 of 2026-11-27",
       "tier": 2
     },
@@ -58949,7 +58949,7 @@
     {
       "id": "FU-3610",
       "title": "A person who tells the platform they want to end their life, are harming themselves or are in danger gets a generic answer, not help",
-      "why": "Found by G181 (its row FU-9750, taken over here): the general query, the avatar and support answered a plain statement of it with an outline of the words typed. G190 measured it at every door on 2026-12-27, sign-in off: 134 doors that take typed words answered them, and 5 showed any help. ACCEPT: every door where a person types freely reads that one gate before anything is composed and shows its statement and the Owner's reviewed route, inventing no number and giving no advice, with a guard on each door.",
+      "why": "Found by G181, whose row this one takes over: the general query, the avatar and support answered a plain statement of it with an outline of the words typed. G190 measured it at every door on 2026-12-27, sign-in off: 134 doors that take typed words answered them, and 5 showed any help. ACCEPT: every door where a person types freely reads that one gate before anything is composed and shows its statement and the Owner's reviewed route, inventing no number and giving no advice, with a guard on each door.",
       "source": "G190 (FU-3610)",
       "found": "2026-12-27",
       "files": [
@@ -59008,6 +59008,104 @@
       "status": "open",
       "closed_by": null,
       "note": "",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2
+    },
+    {
+      "id": "FU-3620",
+      "title": "The screen that decides what may go to an outside model has not been measured since G181 on a sample its builder never saw",
+      "why": "Before G181 52 of 75 of an independent reviewer's texts were not recognised. G181's own figures (15 of 40 past the rule) are its builder's. ACCEPT: somebody else writes texts of both kinds without reading the rule, its lists or g181_words.py; both rates, with the date, are put to the Owner and written in P4.3 and docs/DEPLOYMENT.md before the external switch is turned on.",
+      "source": "G181 (FU-2943)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ai/placed_text.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "G181 review 1 (2026-12-27): measured by a session other than the builder, on 100 private and 100 ordinary made-up texts written before the rule was opened, through the general query, its stream and the avatar: 8 of 100 private texts would have left (73 of 100 past the lists alone), 50 of 100 ordinary ones were kept in. Written in P4.3 and docs/DEPLOYMENT.md. Open until the figures are put to the Owner. The sample is an AI session's, not people's, and is spent: a later change to the rule needs a new one.",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2
+    },
+    {
+      "id": "FU-3621",
+      "title": "OWNER: whether a typed text goes to an outside model only when the person marks that one request as fit to go",
+      "why": "No word rule can be whole (15 of 40 past it on its builder's own sample). Asking for a mark would bring back a step the Owner's ruling of 2026-11-22 (W1242) took away: since then a call that may leave goes without its caller asking. G181 did not build it. ACCEPT: the Owner rules. Recommended: yes, the mark needed for each request, and never enough by itself: what the screens keep still stays.",
+      "source": "G181 (FU-2943)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ai/gateway.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W3536",
+      "note": "",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The Owner answered on 27 December 2026. Asked \"Should text that people type go to an outside AI only when they tick that request as OK to send?\", they said: \"Yes, tick each request\". It changes that part of the ruling of 2026-11-22 (W1242); all else of it stands. Built: agentic_core/ai/persons_mark.py, read last in data_class.preflight; one box on the pages (components/SendOutside.tsx); every door listed (agentic_core/ai/outside_doors.json). Held by integration_tests/test_g181_mark.py. The switch stays off. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3622",
+      "title": "The list of ordinary words lacks common business words, so plain requests stay on the platform once the external switch is on",
+      "why": "G181 keeps in a text with a word its list does not hold. Measured 2026-12-26 on the texts earlier rounds wrote as ordinary: 14 of 48 and 7 of 20 are kept in, for words such as reception, agency, conference, society, photographer. A request or a saved profile written with \"I\" stays in by the rule itself (FU-3621 asks the Owner). ACCEPT: common words of trade are added by category from an openly licensed source, not from these texts, and both rates are measured again (FU-3620); no word that can tell of illness, harm, loss or a child is added.",
+      "source": "G181 (FU-2943)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ai/placed_text.py",
+        "agentic_core/ordinary_words.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "G181's second review (2026-12-27) sent one plain made-up request through each door with a stand-in for the outside model. The platform's own words kept some calls in: every call of the entrepreneur plan (its \"step1\" keys), nearly every call of the coding engine (Python, React, \"As a [user] I want\") and some of the authorship, SPI, forge and swarm calls (APA, Factory, words the platform cut short). Each was answered on the platform. Found while FU-3621 was built (2026-12-27): the platform's own ids are often read as unknown words, so a prompt that quotes one stays: a UUID with hyphens in 313 of 400 draws, and sr-, cl- and prj- ids every time (ai/placed_text._ID).",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2
+    },
+    {
+      "id": "FU-3623",
+      "title": "The licence pack for the solicitor does not list the WordNet words the platform now ships",
+      "why": "G181 ships an extract of WordNet (Princeton's own licence, which asks that its notice go with every copy) in agentic_core/ai/kept_vocabulary.json; the notice is in that file. The licence pack (docs/IP_LICENCE_PACK.json, scripts/ip_licence_pack.py) lists vendored files from the protocol register only, so it does not name this one. ACCEPT: the pack lists each file the platform ships that was taken from an outside word list or data set, with its licence and source, and a guard holds that this one is there.",
+      "source": "G181's second review",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/ai/kept_vocabulary.json",
+        "scripts/ip_licence_pack.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the records pass for the licence pack's items (P18.16)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3624",
+      "title": "With the outside model turned on, most pages would not show why a request stayed on the platform",
+      "why": "Each answer carries the reason (kept_on_platform, profile_kept_in, external_ai in the reply), and only the Education and domain tools' form and the Genesis notice print one. The Board, the entity's swarm, the avatars and the intelligence engines show what served the request and not why. G181 makes it common: a request or a saved profile written with \"I\" stays. Nothing is wrong on a page while the switch is off, since no outside model is asked. ACCEPT: before the switch is turned on, each page that shows what served a request prints the reply's own reason when it stayed, in plain words, with a page test.",
+      "source": "G181's second review",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/ai/data_class.py",
+        "apps/workstation-superapp/src/components/NoModelNotice.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "G181 review 1 (2026-12-27): the domain tools' form and the avatar's conversation show the sentence now; the entity's own chat, support, the swarm and the other pages that show an AI answer do not yet. G181's second commit (FU-3621, 27 December 2026): on a page with the tick box, a ticked request that stayed says why beside the box, and an unticked one says it was not ticked. Still to do: a page with no box, and a request made while no send is possible because the saved profile is kept. G181 review 2 (27 December 2026): this must be done before the outside model is turned on. Nothing in the running platform holds that: The Owner's pre-flight (scripts/organism_preflight.py --role runtime_small) is red while this row or FU-3620 is open, and docs/DEPLOYMENT.md asks for it before the machine's setting is made.",
       "slot_source": "the item FU-2943 rides",
       "tier": 2
     }
@@ -59375,6 +59473,12 @@
       "date": "2026-12-26",
       "said": "for 3 i agree open and switched off",
       "recorded_by": "W3514"
+    },
+    {
+      "item": "P4.3",
+      "date": "2026-12-27",
+      "said": "Yes, tick each request",
+      "recorded_by": "W3536"
     }
   ]
 }

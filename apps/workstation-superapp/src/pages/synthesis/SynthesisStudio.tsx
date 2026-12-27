@@ -1,3 +1,4 @@
+import { SendOutside } from '../../components/SendOutside';   // FU-3621 - the person's own tick, for this one request
 import { errorMessage } from '../../lib/api';   // W1015 - a caught failure, said as what it was
 import { aguiPost } from '../../lib/agui';   // W3315 (AP-16) - the one AG-UI client
 import { RunKept } from '../../components/RunKept';   // G160 (P17.16) - the page says its run is kept
@@ -1113,6 +1114,7 @@ export const SynthesisStudio: React.FC = () => {
           </div>
         </div>
 
+        <div className="px-5 pb-3 empty:hidden"><SendOutside doors={['/api/v1/synthesis/generate', '/api/v1/synthesis/stream']} /></div>
         <div className="border-t border-subtle" />
 
         {/* Bottom toolbar */}

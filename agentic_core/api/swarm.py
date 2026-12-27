@@ -814,6 +814,7 @@ async def cascade_orchestration(req: CascadeRequest,
     except StoreUnavailable as _e:
         _tier_ident, _tier_stores_error = {}, (_tier_stores_error or str(_e))
     tier_identity_applied: dict = {}
+    from agentic_core.ai import persons_mark as _pm181
 
     def _dev_for(appraisal_key: str, manager_label: str) -> str:
         rec = _prior_dev.get(appraisal_key) or {}
@@ -830,6 +831,8 @@ async def cascade_orchestration(req: CascadeRequest,
             id_txt = (f"\n\nYOUR TIER IDENTITY (persistent — you have served {ident['runs']} cascade "
                       f"runs; your managing tier's last appraisal of your work): "
                       f"{str(ident.get('last_appraisal', ''))[:220]}")
+        #  OWNER RULING 2026-12-27 - written about an earlier run, whoever asked for it: not sent outside on this tick
+        _pm181.leave_off(dev_txt + id_txt)
         return dev_txt + id_txt
 
     _served_by_agent: dict = {}
@@ -873,9 +876,14 @@ async def cascade_orchestration(req: CascadeRequest,
     # plan's REAL objectives (and the bound objective, when given) ground the apex tiers. Honest:
     # read from the plan store; an unreadable plan yields no context, never an invented one.
     _plan_ctx = ""
+    #  the coordinator's decision of 2026-12-27 - the platform's own plan and the Owner's record are the administrators', on
+    #  the platform's own model too: anybody else's cascade that is no entity's runs without them, and says so
+    from agentic_core.api.business_plan import platform_kept_from as _kept_from181
+    _person181 = user if isinstance(user, dict) else _CASCADE_FOR1752.get()
+    _withheld181 = _kept_from181(_person181, req.scope) if _gated_vsb is None else None
     try:
         from agentic_core.api.business_plan import _load as _bp_load
-        _objs = (_bp_load(req.scope) or {}).get("objectives", [])
+        _objs = [] if _withheld181 else (_bp_load(req.scope) or {}).get("objectives", [])
         if _objs:
             _by: dict = {}
             for _o in _objs:
@@ -895,8 +903,9 @@ async def cascade_orchestration(req: CascadeRequest,
 
     # §5 (W281) — the cascade's Chief reasons AS the founder's lived record, not a generic twin.
     try:
-        from agentic_core.api.board import founder_profile as _founder_profile
-        _founder_ctx = _founder_profile(req.scope)      # W661 (ledger v15 FU-708) - this entity's Chief, this entity's record
+        from agentic_core.api.board import _STANDING_CANON, founder_profile as _founder_profile
+        #  W661 (ledger v15 FU-708) - this entity's Chief, this entity's record
+        _founder_ctx = (_STANDING_CANON + "\n") if _withheld181 else _founder_profile(req.scope)
     except Exception:
         _founder_ctx = ""
     chief_prompt = (
@@ -1524,7 +1533,7 @@ async def cascade_orchestration(req: CascadeRequest,
         plan_binding = {"objective_id": req.objective_id, "scope": req.scope, "advanced": False}
         try:
             from agentic_core.api.business_plan import _load as _bp_load2, _save as _bp_save2
-            _fresh = _bp_load2(req.scope)
+            _fresh = {"objectives": []} if _withheld181 else _bp_load2(req.scope)      # as one not found; nothing is written
             _tgt = next((o for o in _fresh.get("objectives", []) if o.get("id") == req.objective_id), None)
             if _tgt is None:
                 plan_binding["result"] = "objective_not_found"
@@ -1640,6 +1649,7 @@ async def cascade_orchestration(req: CascadeRequest,
         "persistence": _persistence,                          # W472 — which stores took this run's record
         # §5 (W280) — which living plan grounded the apex tiers + the objective this run delivered.
         "business_plan_scope": req.scope,
+        "withheld": _withheld181,             # the platform's own records this run was made without, said in one sentence
         "plan_binding": plan_binding,
         # §12 (W293) — what this delivery EARNED for the entity's economy (simulated tariff; null
         # for workstation-scoped or gate-failed runs — a failed gate earns nothing).

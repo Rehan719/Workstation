@@ -86,6 +86,26 @@
    "why": "where every router is mounted and which ones need an administrator (added by W2004's builder: dropping a require_admin there opens a governance route)"
   },
   {
+   "glob": "agentic_core/ai/placed_text.py",
+   "why": "G181 (FU-2943): the rule that keeps in a text the platform cannot place as ordinary"
+  },
+  {
+   "glob": "agentic_core/ai/kept_vocabulary.json",
+   "why": "G181: the words that rule and the care screen read; a word taken out, or added as ordinary, would let a text go"
+  },
+  {
+   "glob": "agentic_core/ai/own_sentences.json",
+   "why": "G181: the lines that rule reads past; a line added here is not read"
+  },
+  {
+   "glob": "agentic_core/ai/persons_mark.py",
+   "why": "G181 (FU-3621): the person's own tick, without which nothing they typed leaves (the Owner's ruling of 2026-12-27)"
+  },
+  {
+   "glob": "agentic_core/ai/outside_doors.json",
+   "why": "G181: which doors take that tick; a door added here can send"
+  },
+  {
    "glob": "agentic_core/ai/data_class.py",
    "why": "which data may leave the platform"
   },

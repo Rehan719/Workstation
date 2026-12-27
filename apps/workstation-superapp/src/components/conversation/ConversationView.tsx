@@ -122,6 +122,11 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
                   read your profile. Set up the owned model and ask again.
                 </p>
               )}
+              {m.role === 'assistant' && m.keptOnPlatform && (
+                <p data-testid="avatar-kept-on-platform" className="text-xs text-ink-muted px-1">
+                  Not sent to an outside AI model — {m.keptOnPlatform}.
+                </p>
+              )}
               {m.role === 'assistant' && m.languageRequested && !m.languageHonoured && (
                 <p data-testid="language-not-honoured" className="text-xs font-bold text-warn px-1">
                   {/* W1146 (FU-1293) - the floor's own note, which says what to do about it, when it sent one */}

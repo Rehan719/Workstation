@@ -1,3 +1,4 @@
+import { SendOutside } from '../../components/SendOutside';   // FU-3621 - the person's own tick, for this one request
 import { aguiPost } from '../../lib/agui';   // W3314 - the one AG-UI client (W1008's one reader, now with resume and stop)
 import { RunKept } from '../../components/RunKept';   // G160 (P17.16) - the page says its run is kept
 import React, { useState, useRef, useEffect } from 'react';
@@ -312,6 +313,7 @@ export const DesignDevEngine: React.FC = () => {
           )}
         </div>
 
+        <SendOutside doors={['/api/v1/intelligence/design-dev']} />
         <div className="flex items-center gap-4 pt-2">
           <Button
             onClick={run}

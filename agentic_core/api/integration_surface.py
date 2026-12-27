@@ -480,7 +480,7 @@ async def user_prefs(user_id: str = "default"):
 
 
 @router.get("/api/v260/user/recommendations")
-async def user_recs(user_id: str = "default"):
+async def user_recs(user_id: str = "default", user: dict | None = Depends(get_current_user)):
     """Recommendations derived from live state — not a static list."""
     recs: List[Dict[str, Any]] = []
     try:
@@ -493,8 +493,10 @@ async def user_recs(user_id: str = "default"):
     except Exception:
         pass
     try:
-        from agentic_core.api.business_plan import _load
-        pending = [o for o in _load("workstation").get("objectives", []) if o.get("progress_pct", 0) < 100]
+        from agentic_core.api.business_plan import _load, platform_kept_from
+        #  the coordinator's decision of 2026-12-27 - the platform's own plan is the administrators'
+        pending = [] if platform_kept_from(user, "workstation") else [
+            o for o in _load("workstation").get("objectives", []) if o.get("progress_pct", 0) < 100]
         if pending:
             recs.append({"id": "r-bp", "title": f"Review {len(pending)} business-plan objective(s)",
                          "route": "/business-plan", "reason": "objectives below 100%"})

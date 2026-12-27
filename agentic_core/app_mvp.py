@@ -255,6 +255,12 @@ class _ErasureHold2114:
 app.add_middleware(_ErasureHold2114)
 
 
+#  G181 (FU-3621) - THE PERSON'S OWN TICK, PER REQUEST (OWNER RULING 2026-12-27): opens each request's own record of whether
+#  it carries the tick that lets words a person typed go to an outside model, and closes it with the answer. It refuses no
+#  request. Inside the queue below, so a request the platform was too busy to start has not used its tick
+#  (agentic_core/ai/persons_mark.py).
+from agentic_core.ai.persons_mark import PersonsMark as _PersonsMark181  # noqa: E402
+app.add_middleware(_PersonsMark181)
 #  G190 (FU-3610) - HELP FIRST: the words of every request are read for distress or danger before its route runs, and the
 #  platform's reviewed help is put first in the answer (one place: agentic_core/help_first.py). Inside the bounded queue, so
 #  no body is read past its limits; outside every route, so no door can be mounted without it. It keeps nothing.
@@ -803,6 +809,9 @@ app.include_router(minimisation_api.router, dependencies=[_Depends(_get_current_
 # W550 (P2.11) — HORIZON, the membrane that compresses a request before anything acts on it. Its bar
 # asks that each compression state and each decision state be REACHABLE, and a state reachable only by
 # calling an internal function is a state no user ever meets.
+from agentic_core.api import send_outside as send_outside_api       # OWNER RULING 2026-12-27 (FU-3621)
+app.include_router(send_outside_api.router, dependencies=[_Depends(_get_current_user)])
+
 from agentic_core.api import horizon as horizon_api
 app.include_router(horizon_api.router, dependencies=[_Depends(_get_current_user)])
 

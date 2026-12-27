@@ -619,7 +619,7 @@ def education_class(confirmed: Any, *texts: Any, what: str = "this request", car
     #  notes; care or health material named in a ticked topic, task, rubric or learner's work ("childcare costs for a
     #  small business", "the eye and pupil dilation for adult nurses") was declared person_entered and could leave. The
     #  safer reading is taken (the coordinator's call): it stays on the platform whatever is ticked, and says why.
-    _kept1697 = why_kept(None, *texts)
+    _kept1697 = why_kept(None, *texts, to_a_model=True)
     if _kept1697:
         return {"data_class": None, "may_leave": False, "adult_learners_confirmed": True,
                 "basis": (f"nothing is declared, so no call of {what} leaves the platform: it {_kept1697['names']}, "
@@ -644,8 +644,13 @@ def mark_legal_matter_read(document: str) -> None:
     _LEGAL_READ.set(str(document or "a document"))
 
 
-def preflight(provider: str, data_class: Optional[str] = None) -> Dict[str, Any]:
-    """Whether `provider` may be sent this call's material. Decided before its client is built."""
+OUTSIDE_MODELS = ("anthropic", "openai")
+
+
+def preflight(provider: str, data_class: Optional[str] = None, *, sends: Any = None) -> Dict[str, Any]:
+    """Whether `provider` may be sent this call's material. Decided before its client is built.
+    G181 (FU-2943) - `sends` is the whole prompt an outside MODEL would be sent: given by both places its client is built
+    (test_g181_ holds it), and a prompt the platform cannot place as ordinary is not sent, whatever is declared."""
     cls = data_class if data_class is not None else _DECLARED.get()
     legal = _LEGAL_READ.get()
     if legal is not None:
@@ -667,6 +672,19 @@ def preflight(provider: str, data_class: Optional[str] = None) -> Dict[str, Any]
     if cls in BARRED:
         return {"provider": provider, "declared": cls, "send": False, "barred_class": cls,
                 "why": f"not sent: {cls} is barred from leaving the platform - {BARRED[cls]}"}
+    _unfit = _unfit181(sends) if sends is not None else None
+    if _unfit:
+        return {"provider": provider, "declared": cls, "send": False, "barred_class": None,
+                "why": f"not sent: what it sends {_unfit}, and {NOT_PLACED_CLAUSE}"}
+    #  OWNER RULING 2026-12-27 (FU-3621) - THE PERSON'S OWN TICK, READ LAST: everything above holds whether or not it is
+    #  there. Every class needs it, a class a request names itself included, and (the coordinator's decision of that day)
+    #  so does a prompt nobody typed anything in. ai/persons_mark.py says what gives a tick and how long it lasts
+    if sends is not None or provider in OUTSIDE_MODELS:
+        from agentic_core.ai import persons_mark
+        _unticked = persons_mark.missing()
+        if _unticked:
+            return {"provider": provider, "declared": cls, "send": False, "barred_class": None,
+                    "why": f"not sent: {_unticked} ({persons_mark.RULED})"}
     return {"provider": provider, "declared": cls, "send": True, "barred_class": None,
             "why": f"sent: the call declared {cls}, which is not barred"}
 
@@ -979,6 +997,19 @@ CARE_HEALTH = _re1261.compile(
     _re1261.IGNORECASE)
 
 
+def _distress_named181(texts: Any) -> str:
+    """G181 (FU-2943) - the plain words of somebody in distress, by the one list the Horizon guardrail keeps
+    (gaas/v5/horizon_guardrails, W564): read here, never copied."""
+    from agentic_core.gaas.v5.horizon_guardrails import distress_named
+    return next((h for h in (distress_named(f) for t in _texts_150(texts) for f in (t, kept_text_form(t))) if h), "")
+
+
+def _vocabulary_named181(texts: Any) -> str:
+    """G181 (FU-2943) - a term of the published vocabulary, by category (ai/kept_vocabulary.json), or ""."""
+    from agentic_core.ai.placed_text import vocabulary_named
+    return vocabulary_named(texts)
+
+
 def care_health_named(*texts: Any) -> str:
     """W1508 (its review) - the first care or health term any of `texts` names, as written, or "" for none.
     W1697's review 2 - and, when none is named as written, as the religious-content screen folds a text
@@ -992,10 +1023,53 @@ def care_health_named(*texts: Any) -> str:
             m = CARE_HEALTH.search(str(part if part is not None else ""))
             if m:
                 return m.group(0).strip()
-    return _folded_named1697(CARE_HEALTH, texts) or _a_person_beside_150(texts)
+    return (_folded_named1697(CARE_HEALTH, texts) or _a_person_beside_150(texts)
+            or _distress_named181(texts) or _vocabulary_named181(texts))
 
 
-def domain_class(data_class: Optional[str], domain: Any, *texts: Any) -> Dict[str, Any]:
+#  G181 (FU-2943) - A TEXT THE PLATFORM CANNOT PLACE AS ORDINARY STAYS. The screens above are lists, and no list is whole;
+#  so after them the question is turned round (ai/placed_text.py): a text that speaks of a person, or holds a word that no
+#  list of ordinary words holds, is not presumed safe. It adds to the Owner's rulings and reverses none: the ruling of
+#  2026-11-22 sends "only a call that declares a class that may leave", and this says of fewer calls that they may.
+def not_placed_why(*texts: Any) -> Optional[str]:
+    """Why the texts cannot be placed as ordinary (in words that never repeat a name), or None."""
+    from agentic_core.ai.placed_text import not_placed
+    return not_placed(texts)
+
+
+NOT_PLACED_CLAUSE = "a text this platform cannot place as ordinary is not sent outside the platform"
+
+
+def _named_in_the_rest181(prompt: Any) -> Optional[str]:
+    """G181 review 1 - the rule's own named screens (religion, a child, care, the person's own case) over the finished
+    prompt with the platform's fixed lines read past. A caller hands the rule the texts it knows of; an entity's record,
+    an answer fed forward or a field it forgot was read here only for its unknown words, and a mosque's service or a
+    primary class is written wholly in ordinary ones."""
+    from agentic_core.ai.placed_text import rest_of
+    from agentic_core.religious_domain.subject_screen import screen_religious_content
+    rest = rest_of(prompt)
+    if screen_religious_content(rest).get("flagged"):
+        return "names religious content"
+    if children_stage_named(rest):
+        return "names a child or a children's stage of education"
+    if care_health_named(rest):
+        return "names care or health material"
+    return "reads as a question about the person's own legal case" if own_case_named(rest) else None
+
+
+def _unfit181(prompt: Any) -> Optional[str]:
+    """Why the whole prompt of one call may not go to an outside model, or None: the last reading, where the provider's
+    client would be built, so what a caller composed around the text it screened is read too."""
+    try:
+        said = (_too_long1752([prompt]) or _distress_named181([prompt]) and "names somebody's distress"
+                or _vocabulary_named181([prompt]) and "names care or health material" or _named_in_the_rest181(prompt)
+                or not_placed_why(prompt))
+    except Exception as exc:                            # noqa: BLE001 - not read is not known to be clear
+        said = f"could not be read ({type(exc).__name__})"
+    return said or None
+
+
+def domain_class(data_class: Optional[str], domain: Any, *texts: Any, named_only: bool = False) -> Dict[str, Any]:
     """W1508 - THE RULE FOR ONE CALL WITH A DOMAIN OF ITS OWN: {"data_class", "kept_in", "kept_by_domain"}.
 
     data_class is the class given, or None (nothing is declared, so nothing leaves) when the call's domain is kept in
@@ -1007,7 +1081,9 @@ def domain_class(data_class: Optional[str], domain: Any, *texts: Any) -> Dict[st
     kept_in says why, in a sentence for the answer, or is None; kept_by_domain is True when the domain kept it.
     W1508's second review: the domain is kept by its whole name or by its own words (kept_in), and the screens read the
     domain's words with the texts, since a call sends its domain too (the Generator's and the laboratory's prompts
-    carry it, and a composition hands its usage area on as its stages' domain)."""
+    carry it, and a composition hands its usage area on as its stages' domain).
+    G181 (FU-2943): last, a text the platform cannot place as ordinary is kept too (not_placed_why). named_only=True
+    leaves that step out, for a caller that sends nothing to a model and asks only what the text names (why_kept)."""
     d = _domain_of1508(domain)
     why = kept_in(d)
     if data_class is not None and why:
@@ -1032,6 +1108,12 @@ def domain_class(data_class: Optional[str], domain: Any, *texts: Any) -> Dict[st
     #  legal case outside with the switch on. Every caller that reads the rule now runs it, after the other screens.
     if out["data_class"] is not None and own_case_named(*said):
         out = {"data_class": None, "kept_by_domain": False, "kept_in": OWN_CASE_KEPT}
+    if out["data_class"] is not None and not named_only:
+        _np181 = not_placed_why(*said)
+        if _np181:
+            out = {"data_class": None, "kept_by_domain": False, "kept_in": (
+                "nothing was declared, so no call of this request was sent outside the platform: what it sends "
+                f"{_np181}, and {NOT_PLACED_CLAUSE}. It was served on the platform; nothing was refused")}
     return out
 
 
@@ -1104,11 +1186,19 @@ def profile_kept_in(profile_text: Any) -> Optional[str]:
         ("holds Arabic-script text", "holds Arabic-script text, which the religious-content screen cannot read"),
         ("names a child or a children's stage of education (", "names a child or a children's stage of education"),
         ("names care or health material (", "names care or health material"),
+        ("speaks of a person (", "speaks of a person"),
+        ("not on this platform's list of ordinary words", "holds a word that is not on this platform's list of ordinary words"),
+        ("can be about an illness or a child", "holds a word that can be about an illness or a child"),
+        ("does not cover, and", "holds a script this platform's list of ordinary words does not cover"),
+        ("could not be read against", "could not be read against the list of ordinary words"),
         ("could not be run", "could not be read by the religious-content screen")) if clause in _why1682]
+    #  G181 review 2 - the Owner's ruling 4 names religion, care and children's education; a text kept because it cannot be
+    #  placed as ordinary is kept by this platform's own rule, and the sentence does not give it to the Owner
+    _by181 = (NOT_PLACED_CLAUSE if NOT_PLACED_CLAUSE in _why1682 else
+              "the one rule keeps such material on the platform whatever a call declares (the Owner's ruling 4 of 2026-11-27)")
     return ("no call of this request was sent outside the platform: your saved profile, which this platform puts "
             "before the prompt, " + (" and ".join(_found1682) or "holds material the one rule keeps on the platform")
-            + ", and the one rule keeps such material on the platform whatever a call declares (the Owner's ruling 4 "
-            "of 2026-11-27). It was served on the platform; nothing was refused. The profile's own words are not "
+            + f", and {_by181}. It was served on the platform; nothing was refused. The profile's own words are not "
             "repeated here")
 
 
@@ -1123,7 +1213,7 @@ def profile_kept_in(profile_text: Any) -> Optional[str]:
 #  children_education from leaving (BARRED above), and the Owner's decision 7 of 2026-11-28 keeps the external switch
 #  off until that row is fixed; the safer reading is taken (the coordinator's call): a care matter or a child named in
 #  an adult or business request stays on the platform. Each caller asks the rule here and says why in its own sentence.
-def why_kept(domain: Any, *texts: Any) -> Optional[Dict[str, str]]:
+def why_kept(domain: Any, *texts: Any, to_a_model: bool = False) -> Optional[Dict[str, str]]:
     """W1697 (FU-1996) - WHY THE ONE RULE KEEPS A CALL ON THE PLATFORM, in parts, for a caller that says it in its own
     sentence: None when the rule lets the call go, else {"by", "names", "why"}. The decision is domain_class's alone
     (domain_class("person_entered", domain, *texts), called here); the parts are then read from the rule's own
@@ -1131,8 +1221,11 @@ def why_kept(domain: Any, *texts: Any) -> Optional[Dict[str, str]]:
     domain is ...", why the clause kept_in gives), by "religious_content" (the religious-content screen's own clause, or
     that it could not be run), by "children_education" (children_stage_named) or by "care_health" (care_health_named).
     A reason the rule gives that none of these names (a screen added to it later) is "other": the call is still kept,
-    and a sentence is still given. No word list is copied: each screen is the rule's own."""
-    _rule1697 = domain_class("person_entered", domain, *texts)            # the one rule decides
+    and a sentence is still given. No word list is copied: each screen is the rule's own.
+    G181 (FU-2943) - to_a_model=True for a text a model would be sent (a journey, a ticked Education form): the rule then
+    also keeps a text it cannot place as ordinary ("not_placed"). The callers that send nothing to a model (a scholarly
+    search, a projection, a card) ask only what the text names."""
+    _rule1697 = domain_class("person_entered", domain, *texts, named_only=not to_a_model)     # the one rule decides
     if _rule1697["data_class"] is not None:
         return None
     _d1697 = _domain_of1508(domain)
@@ -1159,6 +1252,9 @@ def why_kept(domain: Any, *texts: Any) -> Optional[Dict[str, str]]:
     if own_case_named(*_said1697):                      # M27 (its review 2) - the rule's own-case screen
         return {"by": "own_case", "names": "reads as a question about the person's own legal case (the own-case screen)",
                 "why": "such a question is not sent outside the platform"}
+    _np181 = not_placed_why(*_said1697) if to_a_model else None
+    if _np181:
+        return {"by": "not_placed", "names": _np181, "why": NOT_PLACED_CLAUSE}
     return {"by": "other", "names": "holds material the one rule keeps on the platform",
             "why": "the one rule keeps such material on the platform (the Owner's ruling 4 of 2026-11-27)"}
 

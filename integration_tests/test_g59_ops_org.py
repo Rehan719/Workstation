@@ -874,8 +874,9 @@ def test_fu2037_the_screens_keep_ordinary_adult_and_business_words_no_longer_and
     assert missed == [], missed
     for t in CARE_OR_CHILD:
         assert dc.domain_class("person_entered", "law", t)["data_class"] is None, t
+    #  G181 (2026-12-26), ON PURPOSE: no list names these; the rule after the lists may keep what it cannot place as ordinary
     for t in ORDINARY:
-        assert dc.domain_class("person_entered", "law", t)["data_class"] == "person_entered", t
+        assert dc.domain_class("person_entered", "law", t, named_only=True)["data_class"] == "person_entered", t
     src = (ROOT / "agentic_core/ai/data_class.py").read_text(encoding="utf-8")
     for w in (r"\|gp", r"patients", r"diagnos", r"symptoms\?", r"depression", r"therap", r"home\[\\s-\]\?care",
               r"kids", r"sats", r"bab\(\?:y\|ies\)", r"nurser", r"infant", r"pupil", r"\|teen"):

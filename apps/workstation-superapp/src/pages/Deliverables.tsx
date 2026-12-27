@@ -1,3 +1,4 @@
+import { SendOutside } from '../components/SendOutside';   // FU-3621 - the person's own tick, for this one request
 import React, { useEffect, useRef, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { FileText, Loader2, Sparkles, RefreshCw, Layers, Download } from 'lucide-react';
@@ -261,6 +262,7 @@ export const Deliverables: React.FC = () => {
         <textarea value={brief} onChange={e => setBrief(e.target.value)} rows={2}
           className="w-full text-xs bg-overlay border border-subtle rounded-xl p-3 text-ink-secondary mb-3"
           placeholder="Brief — what should this deliverable cover?" />
+        <div className="mb-3 empty:hidden"><SendOutside doors={['/api/v1/deliverables/produce']} /></div>
         <Button onClick={produce} disabled={producing || !brief.trim()} className="flex items-center gap-2 bg-accent text-accent-ink text-xs">
           {producing ? <Loader2 size={13} className="animate-spin" /> : <FileText size={13} />} Produce {type}
         </Button>

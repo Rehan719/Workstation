@@ -1107,7 +1107,7 @@
     "test_w1950_",
     "test_w1676b_"
    ],
-   "open_rows": 6
+   "open_rows": 9
   },
   {
    "id": "P4.3",
@@ -4641,7 +4641,7 @@
    "guards": [
     "test_w2807_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P18.20",
@@ -5180,7 +5180,7 @@
   },
   {
    "id": "native-ai",
-   "routes": 39,
+   "routes": 41,
    "pages": 0
   },
   {
@@ -5235,7 +5235,7 @@
   }
  ],
  "census": {
-  "routes": 1375,
+  "routes": 1377,
   "pages": 79,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5257,8 +5257,8 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1375,
-   "route_group": 152,
+   "route": 1377,
+   "route_group": 153,
    "step": 30,
    "store": 295,
    "volume": 1

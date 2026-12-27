@@ -1,3 +1,4 @@
+import { SendOutside } from '../../components/SendOutside';   // FU-3621 - the person's own tick, for this one request
 import { silenceIsRight } from '../../components/ReadFailures';   // W961 (FU-1181)
 import React, { useState } from 'react';
 import { WORKSPACE_DOMAINS } from '../../lib/taxonomy';
@@ -197,6 +198,7 @@ export const Generator: React.FC = () => {
                 className="w-full bg-surface border border-subtle rounded-xl px-4 py-2.5 text-xs text-ink focus:outline-none focus:border-accent resize-none" />
             </div>
 
+            <SendOutside doors={['/api/v1/generator/produce']} />
             <button type="button" onClick={handleRun} disabled={!spec.trim() || running}
               className="w-full flex items-center justify-center gap-2 py-3 bg-accent text-accent-ink rounded-xl font-semibold text-xs hover:opacity-90 transition-opacity disabled:opacity-40">
               {running ? <><Loader2 size={14} className="animate-spin" /> Generating…</> : <><Play size={12} /> Generate</>}

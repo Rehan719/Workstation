@@ -1,3 +1,4 @@
+import { SendOutside } from '../SendOutside';   // FU-3621 - the person's own tick, for this one request
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import {
@@ -480,6 +481,7 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
           </p>
           <ReviewOptions endpoint="/api/v1/career/job-search" />
         </div>
+        <SendOutside doors={['/api/v1/career/job-search']} testId="send-outside-search" />
         <div className="flex gap-2">
           <input
             value={jobQuery}
@@ -593,6 +595,7 @@ export const ApplicationStudio: React.FC<{ title: string }> = ({ title }) => {
         </div>
       </div>
 
+      <SendOutside doors={['/api/v1/career/generate']} />
       <Button onClick={handleGenerate} disabled={generating || selectedOutputs.length === 0} className="w-full bg-white text-accent-ink py-6 shadow-2xl shadow-white/5">
         {generating ? <Loader2 className="animate-spin mr-2" /> : <Sparkles className="mr-2" size={18} />}
         {generating ? 'Generating...' : `Generate${selectedOutputs.length > 1 ? ` (${selectedOutputs.length} outputs)` : ''}`}

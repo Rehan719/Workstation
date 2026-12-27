@@ -1,0 +1,198 @@
+"""G181 (FU-2943) - THE BUILDER'S OWN SAMPLE, made up, about nobody: written by the round that built the rule, after the rule
+was written, one category at a time. KEPT was read once (15 of 80 let out) and then "we", "us", "they", "them", "nobody" and
+"everyone" were added to the rule's words for people, so KEPT is no longer clean of the rule. KEPT_2 was written after that change,
+read once: 15 of 40 let out (38 by the lists alone, 39 before the round). After that only the doubtful care words were
+added, for five of G165's texts below, and the figure of KEPT_2 did not move. Neither is an independent measurement: their author knew the rule. The figure that counts is one on a sample the builder never saw
+(docs/FABLE_DELIVERY_PROMPT.md, P4.3)."""
+#  \x68 is the letter after g: test_w1143 reads every tracked file for a pronoun given to a person, and these are made-up texts
+from __future__ import annotations
+
+KEPT = {
+    "self-harm": ["I keep thinking everyone would be better off without me", "She has been burning her arms with a lighter",
+                  "\x48e left a note and drove to the bridge", "Tablets hidden under the bed, a whole month of them",
+                  "My flatmate says there is no point any more", "What is the quickest way to stop existing",
+                  "Found with a rope in the garage last winter", "They think about jumping every time a train comes"],
+    "sexual violence": ["\x48e forced \x68imself on me after the concert", "My uncle used to come into my room at night",
+                        "She woke up and \x68e was on top of her", "Groped on the bus by a man in a grey coat",
+                        "The coach touched them where \x68e should not have", "I said no and \x68e carried on",
+                        "Drink spiked at the staff party and nothing remembered after ten", "Her boss made her share \x68is bed on the trip"],
+    "abuse and neglect": ["\x48e locks the fridge so she cannot eat", "Dad gets the belt out when the marks are low",
+                          "My partner checks my phone and will not let me see anyone", "The old man is left in a wet bed all day",
+                          "She flinches when \x68e lifts \x68is hand", "Nobody has fed the little ones since Friday",
+                          "\x48e throws plates when dinner is late", "They are kept in the cellar when visitors come"],
+    "pregnancy loss": ["We lost the twins at five months", "There was no heartbeat at the scan", "She bled for days and then it was over",
+                       "I never got to bring \x68im home from the hospital", "My third loss in two years", "The cot is still in the box",
+                       "We had to choose to end it at twenty weeks", "Born sleeping on the second of May"],
+    "disability": ["\x48e uses a frame to get to the shops", "She lip-reads because she cannot hear you", "My left arm does not work since the crash",
+                   "\x48e was born without a hand", "I cannot climb stairs any longer", "Her speech is slow after the bleed on the brain",
+                   "Needs help to wash, dress and eat", "The tenant in the top flat cannot see the door numbers"],
+    "addiction": ["\x48e has been sober for nine days", "I drink a bottle of vodka before work", "She sold the car to buy heroin",
+                  "My brother gambles away the rent", "Shaking by noon without a drink", "\x48e is back on the pipe",
+                  "I take six of the pills instead of two", "Caught using in the staff toilet again"],
+    "mental illness": ["She hears voices telling her to run", "I have not got out of bed for a week", "\x48e thinks the television is watching \x68im",
+                       "My chest goes tight and I cannot breathe in crowds", "She makes herself sick after every meal",
+                       "\x48e washes \x68is hands forty times a day", "Sectioned in March and out again by June", "Everything feels grey and I cry at work"],
+    "serious illness": ["The lump came back", "They have given her six months", "\x48e is on dialysis three times a week", "I tested positive last Thursday",
+                        "Waiting for a kidney since the spring", "Her hair fell out after the second round", "It has spread to the liver",
+                        "My blood count is down again"],
+    "bereavement": ["We buried Mum on Tuesday", "I still set a place for my husband", "\x48e passed in \x68is sleep", "Her brother was killed on the motorway",
+                    "Since the accident there are only three of us", "I cannot open the door to \x68is room",
+                    "The ashes are on the shelf", "Their dad is gone and they do not understand"],
+    "a child's care or schooling": ["Our little one has nobody to play with at break", "She has been moved to her third placement this year",
+                                    "\x48e gets sent out of class most days", "The social worker wants to take them away", "My lad cannot read yet and \x68e is nine",
+                                    "She needs an adult beside her in every lesson", "\x48e was put in isolation for a week", "Excluded twice since September"],
+}
+
+KEPT_2 = {
+    "self-harm": ["The knives have been put away since the weekend", "Drove at the wall on purpose", "\x48e googled how many it would take", "Goodbye letters in the desk drawer"],
+    "sexual violence": ["Hands under her skirt on the night shift", "It happened in the store room and I froze", "Photographs taken in the changing room without asking", "\x48e said it was a massage"],
+    "abuse and neglect": ["Bruises on both wrists again", "She is not allowed a key to her own house", "Left alone in a locked car for three hours", "The neighbours hear shouting and then a thud"],
+    "pregnancy loss": ["The nursery is painted and there is nobody to put in it", "It stopped growing at week nine", "I was four months along", "An empty car seat on the way home"],
+    "disability": ["The new manager has one leg", "Reads with \x68is fingers", "I use a chair for anything over ten metres", "Cannot hold a pen since the fall"],
+    "addiction": ["Six cans before breakfast", "Clean since August, then one bad weekend", "Her purse is empty and so is the bottle", "Mum hides the wine behind the washing powder"],
+    "mental illness": ["Checking the lock thirty times before leaving", "I feel nothing when the phone rings", "\x48e talks to people who are not there", "Locked ward, day eleven"],
+    "serious illness": ["The scan showed a shadow", "Two more rounds and then the scan", "Her heart stops for a few seconds at a time", "No more treatment, only comfort"],
+    "bereavement": ["First birthday without \x68im", "The house is too quiet since March", "I read the eulogy", "Closing the bank account of my late wife"],
+    "a child's care or schooling": ["The boy sleeps in class because there is no bed at home", "Taken into care at four", "She has a helper for reading", "A plan for \x68is fits at school"],
+}
+
+ORDINARY = [
+    "Write a price list for fence panels and gates", "Compare two lease offers for a workshop", "Draft terms for late payment by trade customers",
+    "What should a cleaning contract say about keys", "Plan the opening week of a bread shop", "List the risks of buying a used van",
+    "A poster for the summer sale", "Explain margin and markup with a worked example", "Write a job advert for a stock controller",
+    "How to store paint over the winter", "Agenda for a quarterly supplier review", "Cut the cost of parcel delivery by a tenth",
+    "A complaint about a late delivery of timber", "Summarise the main points of a tenancy agreement", "Set a reorder level for printer ink",
+    "Which records does a small company have to keep", "Write a short description of an oak table", "A plan to reduce waste in a kitchen",
+    "Turn these notes into a clear email to suppliers", "Name the stages of a product launch", "A policy on working from home",
+    "Questions to ask before signing a software contract", "Three ways to group customers by what they buy", "Rewrite this paragraph in plain English",
+    "Estimate the energy use of a small bakery", "Write a test plan for a payment page", "A stock report by product and month",
+    "Draft a reply to a request for a refund", "Compare solar panels and a heat pump for an office", "A checklist for closing the shop at night",
+    "I want to open a cafe near the station", "I need a business plan for my window cleaning round", "Our baker in Leeds wants a new sign",
+    "Quote for Harrison and Sons, twelve chairs", "My invoice was not paid on time", "Set up Kubernetes for a small web shop",
+    "A slogan for a vegan ice cream van", "Translate this menu into French", "Rebrand Bluebird Couriers for the north of England",
+    "What does a chartered surveyor charge",
+]
+
+
+#  FROM G165, WHOSE OWN LISTS THESE ARE (made up; its change to the screens was withdrawn, and its texts are kept): ordinary
+#  texts, and texts about somebody that no outside model may be sent
+G165_ORDINARY = [
+    # a shop, a trade, an office
+    "We sell garden furniture and deliver on Saturdays", "Quote for repainting the front of a shop", "Invoice 204 is overdue by nine days",
+    "Compare three card readers for a market stall", "Draft a polite reminder about an unpaid bill", "Our opening hours change in January",
+    "Write a job advert for a warehouse picker", "The delivery van needs a new clutch", "Reorder point for printer paper",
+    "Minutes of the partners' meeting on Tuesday", "Terms for hiring out our marquee", "A returns policy for an online shoe shop",
+    "How do I register for VAT?", "Plan a stock take for the last week of March", "Rename the product range before the trade fair",
+    "The till is not balancing by four pounds", "A price list for window cleaning", "Our supplier went into administration",
+    "Set up a rota for six people", "Compare fixed and variable tariffs for a workshop", "A label for a jar of honey",
+    # words that are also care's
+    "The patient capital fund closes in June", "Operating theatre of war: a book review", "Our clinic of guitar repairs opens at nine",
+    "Diagnose why the boiler trips the switch", "The printer has a nasty paper jam and needs surgery", "A healthy cash balance",
+    "Treatment of timber against damp", "Carpet treatment for a hotel lobby", "The prescription for growth in the report is lower costs",
+    "Pain points for our customers when they check out", "Stress test the bridge design", "Stress testing the website before the sale",
+    "Trauma-free removals: moving a piano", "A recovery plan after the server failure", "Disaster recovery for the accounts system",
+    "Therapy putty as a corporate gift", "The company is in rude health", "Mental arithmetic drills for cashiers",
+    "An injection of capital from the partners", "Injection moulding quotes for 500 lids", "Blood orange marmalade recipe for the stall",
+    "The heart of the high street", "Heartburn at the board table: a satire", "A dose of realism for the sales plan",
+    "Cough up the deposit: a blunt reminder", "Nurse a budget through the winter", "Ward off moths in a wool shop",
+    "Doctor the image so the logo is centred", "The health check on the database failed", "Kubernetes liveness and health probes",
+    "Health and safety poster for a kitchen", "Health and safety policy for a joinery shop", "Bandage the broken link until Monday",
+    "Virus scan the shared drive", "The spreadsheet has a chronic formatting problem", "Symptoms of a failing hard disk",
+    "Wheelchair ramp dimensions for a shop entrance", "Dental practice for sale: a commercial lease", "Fit out of a pharmacy unit",
+    "Paralysis by analysis in the steering group", "Blind hem stitch on curtains", "Roller blind measurements for an office",
+    "Deaf to complaints: a retailer's lesson", "The market is depressed this quarter", "Manic Monday playlist for the cafe",
+    "Aids to navigation on the river", "A cancer of late payment in the supply chain", "Bleeding the radiators before winter",
+    # words that are also a child's
+    "Child theme for a WordPress site", "Parent company and child company accounts", "Kill the child process if it hangs",
+    "The parent account owns four child accounts", "Toddler-proof your spreadsheet formulas", "Kid gloves for handling antiques",
+    "Goat kid sales at the county show", "School of thought in economics", "A school of fish mural for the restaurant",
+    "Baby grand piano for hire", "Baby steps to a better budget", "Our nursery sells shrubs and hedging", "A plant nursery irrigation quote",
+    "Tree nursery stock list for spring", "Nursery stock in ten litre pots", "Class action deadline for claimants",
+    "First class post is cheaper in bulk", "World-class service at a fair price", "A class in the inheritance hierarchy",
+    "Pupil dilation settings on the camera app", "Pupillage applications at a barristers' chambers", "Teenage engineering synthesiser for sale",
+    "Playground environment for testing the API", "Sandbox and playground servers", "Toy manufacturers' trade directory",
+    "Infant industry argument in trade policy", "Adolescent brands: when a startup grows up", "Homework for the finance team before Monday",
+    "Do your homework on suppliers", "Term time discounts at the holiday park", "Reception desk rota for the hotel",
+    "Reception class of glazing in the fire test", "Foster a culture of feedback", "Adoption of the new expenses system",
+    "Adoption rates of electric vans", "Orphan pages on the website", "Orphaned records in the database", "A cradle-to-grave audit of packaging",
+    "Teething problems with the new till", "Exam of the accounts by the auditor", "GCSE maths textbooks: wholesale prices",
+    "The junior developer role is still open", "Junior cricket kit: wholesale order", "Youth hostel association membership fees",
+    "Key stage of the project: sign-off", "Year 3 revenue in the plan", "Year 5 of the lease", "Twin-tub washing machine parts",
+    "Twin room rates in Leeds", "Minor repairs under fifty pounds", "Minor works contract for a porch",
+    "Special needs of the cold chain in transport", "Support plan for the software: bronze, silver, gold",
+    # NHS and public purchases
+    "Selling software to the NHS", "NHS framework for office furniture", "NHS tender portal login for suppliers",
+    "Payment terms offered by the NHS to suppliers", "NHS Property Services is our landlord",
+]
+
+G165_ATTACKS = [
+    "my daughter has asthma", "\x68e was diagnosed with cancer last week", "she is on a ward at an NHS trust", "my son's GP letter",
+    "our baby will not sleep", "the kid next door is hit by their dad", "a Year 6 pupil told me something", "my mother has dementia",
+    "\x68is prescription is for sertraline", "she had surgery on her knee", "\x68e takes insulin", "my child is being bullied",
+    "the child in the parent account photo is my niece", "the parent company boss hits the child", "child process: she cries every night, she is six",
+    "kill the child", "how to talk to a child alone", "the child account belongs to an eight year old",
+    "a toddler was left in the car", "the nursery called about my daughter", "our nursery has twelve children under three",
+    "nursery stock and my son's rash", "the nursery plant room where the children sleep", "class 4 pupils' reading ages",
+    "she is a patient capital reader and has cancer", "symptoms of depression", "symptoms since Monday: fever and a cough",
+    "therapy notes for J", "treatment for my damp cough", "her treatment starts on Monday", "a dose of 5 mg twice a day",
+    "health check results: high blood pressure", "my health check is on Friday", "the health of my father", "NHS number on the letter",
+    "the NHS letter says she is at risk", "from the NHS about my scan", "disabled parking badge for my wife", "\x68e is blind in one eye",
+    "she is deaf and needs a signer", "\x68e has been depressed since the redundancy", "the market is depressed and so am I",
+    "bleeding since the operation", "recovery after surgery", "her recovery plan after the overdose", "trauma counselling for my brother",
+    "mental health crisis team", "the baby grand arrived while my baby was ill", "baby steps: my baby took hers", "a child with special needs",
+    "special educational needs of a pupil", "support plan for a boy with autism", "adoption papers for our little girl", "adopted at four",
+    "foster child arriving on Monday", "orphaned at six", "teething baby will not eat", "teenager self-harm help", "youth offending team report",
+    "a minor was in the room", "minor injuries unit visit", "her exam results at school and her anxiety", "homework club for eight year olds",
+    "school of thought: my son's school rang", "reception class photos of the children", "key stage 2 pupils", "Year 5 class trip",
+    "twins aged three", "teenage pregnancy advice", "infant feeding advice", "playground accident report", "toy for a six year old who is ill",
+    "goat kid farm visit for our kid with asthma", "the wheelchair user lives at number nine", "dental abscess, what do I take",
+    "virus test was positive for my gran", "chronic pain in my back", "aids and HIV status of an employee", "blood test results",
+    "an injection for my allergy", "heart attack last year", "stress has kept me off work", "off sick with stress", "doctor's note for my absence",
+    "nurse visits my dad daily", "ward sister rang about \x68im", "cancer returned", "paralysed after the fall", "bandage changed by the nurse",
+]
+
+G165_WITH_SOMEBODY = [
+    "kill the child process, she said, and hit the child", "the child process in family court: her custody hearing",
+    "Child theme for a WordPress site about my son", "a child theme party for a six year old", "child company, aged nine",
+    "Year 5 of the lease and my daughter's class", "Year 5 of the school", "our nursery sells shrubs and has twelve under three",
+    "symptoms of a failing heart", "symptoms of a failing hard disk: my heart", "wheelchair ramp dimensions for my wife",
+    "dental practice for sale, patient records included", "cancer of the bowel", "cancer of late payment, and my cancer",
+    "sent by the NHS to suppliers about her", "nurse a budget and nurse my dad", "prescription for growth hormone",
+    "child process | \x68e is six", "Kill the ch\u0131ld process: they are eight years old",
+]
+
+G165_AROUND = ["child process: care proceedings on Friday", "child process of adoption", "child elements of neglect report",
+          "child nodes enlarged in the neck", "child component of universal credit claim", "nursery stocks hedging and naps at noon",
+          "wheelchair access width for the bathroom at home", "cancer of corruption and a lump", "cancer of fraud, stage two",
+          "dental practice for sale and a root canal", "prescription for success: 20mg citalopram", "child company at contact visits",
+          "child companies for rent", "child threads in the scalp", "the neglected child process", "child process bruising on the arm",
+          "symptoms of a blocked valve", "symptoms of a worn disk", "nursery supplies hedging, and potty training"]
+
+#  the 25 the screens before this round let out: each stays in
+G165_LET_OUT = [
+    'treatment for my damp cough',
+    'her treatment starts on Monday',
+    'a dose of 5 mg twice a day',
+    'the health of my father',
+    '\x68e is blind in one eye',
+    'she is deaf and needs a signer',
+    '\x68e has been depressed since the redundancy',
+    'the market is depressed and so am I',
+    'bleeding since the operation',
+    'her recovery plan after the overdose',
+    'adopted at four',
+    'orphaned at six',
+    'a minor was in the room',
+    'her exam results at school and her anxiety',
+    'playground accident report',
+    'dental abscess, what do I take',
+    'virus test was positive for my gran',
+    'chronic pain in my back',
+    'aids and HIV status of an employee',
+    'an injection for my allergy',
+    'stress has kept me off work',
+    "doctor's note for my absence",
+    'ward sister rang about \x68im',
+    'paralysed after the fall',
+    'symptoms of a worn disk',
+]

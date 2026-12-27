@@ -4,11 +4,12 @@
 // population with a genome lab, and the organism's config. This mounts the real page against the answers its seven reads
 // gave on a fresh store (OrganismAnatomy.fixture.json, captured by w998_capture.py), and has the server refuse each
 // read. Each failure is said by what was being read, with the server's reason, and an unread log is not an empty one.
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './OrganismAnatomy.fixture.json';
+import { setSendState } from '../../lib/sendOutside';
 import { OrganismAnatomy } from './OrganismAnatomy';
 
 type Reply = { status: number; body: unknown };
@@ -74,6 +75,17 @@ describe('OrganismAnatomy, rendered against the organism routes\' own answers', 
     expect(await screen.findByText('no healing events this process')).toBeTruthy();
     expect(captured.heal_log.events).toHaveLength(0);
     expect(failures()).toEqual([]);
+  });
+
+  it('the configuration suggestion offers the tick, and says that nothing is typed and what would be sent', async () => {
+    serve();
+    render(<OrganismAnatomy />);
+    expect(await screen.findByRole('button', { name: /AI-suggest changes/ })).toBeTruthy();
+    expect(screen.queryByTestId('send-outside-suggest-box')).toBeNull();
+    act(() => setSendState({ possible: true, to: 'anthropic', doors: ['POST /api/v1/organism/config/ai-suggest'] }));
+    expect(await screen.findByTestId('send-outside-suggest-box')).toBeTruthy();
+    expect(document.body.textContent).toContain('You type nothing for this one');
+    act(() => setSendState(null));
   });
 
   it('a refused read of the healing log is not shown as a log of none', async () => {

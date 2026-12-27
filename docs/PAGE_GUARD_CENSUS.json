@@ -13,10 +13,10 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 0,
-  "pages": 328,
-  "rendered_test_files": 462,
-  "testids_declared": 3121,
-  "testids_exercised": 2556,
+  "pages": 330,
+  "rendered_test_files": 463,
+  "testids_declared": 3125,
+  "testids_exercised": 2560,
   "testids_not_exercised": 565,
   "testids_acts_not_exercised": 1,
   "testids_says_not_exercised": 200,
@@ -7600,8 +7600,8 @@
    "unclassified": 3,
    "driving_a_route": 29,
    "rendered_tests": 8,
-   "testids": 24,
-   "testids_exercised": 23
+   "testids": 25,
+   "testids_exercised": 24
   },
   "apps/workstation-superapp/src/components/EducationRoutesOut.tsx": {
    "tests": 0,
@@ -8320,8 +8320,8 @@
    "unclassified": 2,
    "driving_a_route": 9,
    "rendered_tests": 1,
-   "testids": 10,
-   "testids_exercised": 10
+   "testids": 11,
+   "testids_exercised": 11
   },
   "apps/workstation-superapp/src/components/employment/ApplicationStudio.tsx": {
    "tests": 12,
@@ -8860,8 +8860,8 @@
    "unclassified": 2,
    "driving_a_route": 14,
    "rendered_tests": 5,
-   "testids": 26,
-   "testids_exercised": 25
+   "testids": 27,
+   "testids_exercised": 26
   },
   "apps/workstation-superapp/src/components/qep/AIAnswersForReview.tsx": {
    "tests": 0,
@@ -9420,8 +9420,8 @@
    "unclassified": 4,
    "driving_a_route": 7,
    "rendered_tests": 5,
-   "testids": 6,
-   "testids_exercised": 6
+   "testids": 7,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/pages/CognitionIntegration.tsx": {
    "tests": 10,
@@ -27610,6 +27610,15 @@
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx"
    ]
   },
+  "avatar-kept-on-platform": {
+   "pages": [
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx"
+   ]
+  },
   "avatar-not-cleared": {
    "pages": [
     "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
@@ -29033,6 +29042,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/seen/scans.g168.test.tsx"
+   ]
+  },
+  "cascade-withheld": {
+   "pages": [
+    "apps/workstation-superapp/src/components/organism/SwarmIntelligence.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx"
    ]
   },
   "cascades-truncated": {
@@ -30511,6 +30529,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx"
+   ]
+  },
+  "ceo-withheld": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/CEOChat.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx"
    ]
   },
   "chain-verified-figure": {
@@ -34040,6 +34067,15 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx"
+   ]
+  },
+  "domain-kept-on-platform": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DomainTool.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx"
    ]
   },
   "domain-profile-not-usable": {

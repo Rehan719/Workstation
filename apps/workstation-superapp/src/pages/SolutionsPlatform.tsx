@@ -1,3 +1,4 @@
+import { SendOutside } from '../components/SendOutside';   // FU-3621 - the person's own tick, for this one request
 import React, { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -438,6 +439,7 @@ Respond with a structured spec covering: overview, architecture layers, AI integ
                     ))}
                   </div>
 
+                  <SendOutside doors={['/api/v1/ai/query']} />
                   <button
                     type="button"
                     onClick={handleDesign}

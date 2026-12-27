@@ -18,6 +18,7 @@ import { installPageSignIn, refusesAct, PAGE_SIGN_IN_CHANGED_ACT } from './pageS
 import { thisTabChangedSignIn } from './pageSignIn';   // G185 (review 2)
 
 import { HELP_KEY, noteHeader, noteHelp, noteResponse } from './helpFirst';   // G190 (FU-3610) - help first, from every answer
+import { FROM_HEADER, SEND_HEADER, takeTick } from './sendOutside';   // FU-3621 - the person's own tick
 import { BUSY_TRIES, busyBody, saysBusy, waitItsTurn } from './busy';   // G155 review 2 - a busy answer is tried again
 
 const KEY = 'workstation_token';
@@ -255,7 +256,7 @@ export function installAuth(): void {
   // Center with every read failing (HTTP 401) instead of the sign-in page. Sign-in calls (/auth/ in the url) never
   // fire it, on either path. Auth-off mode never answers 401, so it never redirects.
   // W1253 - and first, one silent refresh (retryToken); only a 401 it could not cure goes to sign in (ended401).
-  type Sent = { _w1253SentWith?: string | null; _w1253Again?: boolean; _g155Busy?: number };
+  type Sent = { _w1253SentWith?: string | null; _w1253Again?: boolean; _g155Busy?: number; _g181Asked?: boolean };
   axios.interceptors.request.use(cfg => {
     if (refusesAct(cfg.method, cfg.url ?? '')) {   // W1750 - not sent: the page's sign-in changed in another tab
       const data = { detail: PAGE_SIGN_IN_CHANGED_ACT };
@@ -266,6 +267,16 @@ export function installAuth(): void {
     if (t && (cfg.url ?? '').startsWith('/api')) {
       cfg.headers = cfg.headers ?? {};
       (cfg.headers as Record<string, string>)['Authorization'] = `Bearer ${t}`;
+    }
+    //  FU-3621 - the person's own tick, when the form that sends this has one (lib/sendOutside.ts). Asked once for each
+    //  call: one sent again keeps the mark it has, and never takes another
+    const c = cfg as typeof cfg & Sent;
+    if (!c._g181Asked && (cfg.url ?? '').startsWith('/api')) {
+      c._g181Asked = true;
+      const h = (cfg.headers = cfg.headers ?? {}) as unknown as Record<string, string>;
+      const mark = takeTick(cfg.method, cfg.url ?? '', h[FROM_HEADER]);
+      delete h[FROM_HEADER];
+      if (mark) h[SEND_HEADER] = mark;
     }
     (cfg as typeof cfg & Sent)._w1253SentWith = t;   // W1253 - the sign-in this call carries
     return cfg;
@@ -356,6 +367,12 @@ export function installAuth(): void {
     if (t && url.startsWith('/api')) {
       init = init ?? {};
       init.headers = { ...(init.headers as Record<string, string> ?? {}), Authorization: `Bearer ${t}` };
+    }
+    //  FU-3621 - the person's own tick, taken once here; the sends below that try again carry the same mark
+    if (url.startsWith('/api')) {
+      const { [FROM_HEADER]: from, ...rest } = (init?.headers ?? {}) as Record<string, string>;
+      const mark = takeTick(method, url, from);
+      if (mark || from) init = { ...init, headers: { ...rest, ...(mark ? { [SEND_HEADER]: mark } : {}) } };
     }
     const res = await origFetch(input, init);
     if (res.status !== 401 || !url.startsWith('/api')) return res;

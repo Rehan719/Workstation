@@ -300,6 +300,11 @@ PROCESS_MEMORY = {
     "agentic_core/ai/gateway.py:_LIVE_TOKENS": _pm(False, "W2909 - the opaque tokens of the orchestrator runs the "
                                                           "gateway admitted, each held only while its run is; no "
                                                           "person's words"),
+    #  FU-3621 (the Owner's ruling of 27 December 2026) - the ticks this process has read, so that each counts once
+    "agentic_core/ai/persons_mark.py:_SEEN": _pm(True, "per account: the digest of each tick a person gave on one "
+                                                       "request -> their username, the outside provider it was sent to "
+                                                       "or why it stayed; no word of the request; the latest 20,000; "
+                                                       "read back to the person who gave it and to nobody else"),
     "agentic_core/ai/gateway.py:gateway": _pm(False, "the gateway's configuration cache; no person's words"),
     #  W3302 (AP-03; merged round G13) - the listener's rate: per listed outside caller, its last minute's requests
     "agentic_core/interop/peer_auth.py:_RATE": _pm(False, "per listed outside caller (a server-made peer id), the "

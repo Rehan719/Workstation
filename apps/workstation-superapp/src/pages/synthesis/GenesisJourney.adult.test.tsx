@@ -6,18 +6,25 @@
 // while the idea on the page is still the one it was sent with), unticked again as that journey is sent, and unticked
 // when the domain changes. Nothing of it is kept. This mounts the
 // real page against the journey route's captured answer (GenesisJourney.fixture.json) and reads what each POST carried.
+//
+// CHANGED ON PURPOSE by the Owner's ruling of 27 December 2026 ("Yes, tick each request"): the confirmation is part of the
+// one tick box a request needs (components/SendOutside.tsx), shown only when an outside AI is turned on and a tick could
+// send something. These tests say so to the page (setSendState), as the server would; the last says what is shown without.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ADULT_LEARNERS_CONFIRMATION } from '../../components/AdultLearnersConfirm';
+import { setSendState } from '../../lib/sendOutside';
 import captured from './GenesisJourney.fixture.json';
 import { GenesisJourney } from './GenesisJourney';
 //  AdultLearnersConfirm builds its ids from the testId the page passes ('adult-learners'), so they are built here too
 const ADULT = 'adult-learners';
 
-function serve() {
+function serve(possible = true) {
+  setSendState(possible ? { possible, to: 'anthropic',
+    doors: ['POST /api/v1/genesis/journey', 'POST /api/v1/genesis/establish/stream'] } : null);
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     const reply = (status: number, body: unknown) => ({ ok: status < 400, status, json: async () => body });
     if (url === '/api/v1/genesis/journey' && init?.method === 'POST') return reply(200, JSON.parse(JSON.stringify(captured.journey)));
@@ -38,7 +45,9 @@ function mount(domain: string) {
   );
 }
 
-const box = () => screen.queryByRole('checkbox', { name: ADULT_LEARNERS_CONFIRMATION }) as HTMLInputElement | null;
+//  the journey's own box; the establishment is a request of its own and has its own (testId 'establish-adult-learners')
+const box = () => screen.queryByTestId(`${ADULT}-box`) as HTMLInputElement | null;
+const said = () => document.querySelector(`label:has([data-testid="${ADULT}-box"])`)?.textContent ?? '';
 const posted = (path: string) => vi.mocked(fetch).mock.calls
   .filter(([u, i]) => u === path && i?.method === 'POST').map(([, i]) => JSON.parse(String(i?.body)));
 
@@ -54,12 +63,14 @@ async function launch() {
 describe('Genesis, the confirmation that the learners are adults, rendered', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    setSendState(null);
   });
 
   it('shows for education only, unticked, goes with one journey and its establishment, and is unticked as it is sent', async () => {
     serve();
     mount('education');
     expect(box()?.checked).toBe(false);
+    expect(said()).toContain(ADULT_LEARNERS_CONFIRMATION);
     expect(screen.getByTestId(`${ADULT}-said`).textContent).toContain('Not ticked, so this journey is answered on this platform only');
     fireEvent.click(box() as HTMLInputElement);
     expect(box()?.checked).toBe(true);
@@ -75,6 +86,7 @@ describe('Genesis, the confirmation that the learners are adults, rendered', () 
     await waitFor(() => expect(posted('/api/v1/genesis/establish')).toHaveLength(1));
     expect(posted('/api/v1/genesis/establish/stream')[0].adult_learners_confirmed).toBe(true);
     expect(posted('/api/v1/genesis/establish')[0].adult_learners_confirmed).toBe(true);
+    expect((screen.queryByTestId('establish-adult-learners-box') as HTMLInputElement | null)?.checked ?? false).toBe(false);
     //  the next journey asks again: sent unticked, it says false
     const second = await launch();
     expect(second.adult_learners_confirmed).toBe(false);
@@ -111,8 +123,16 @@ describe('Genesis, the confirmation that the learners are adults, rendered', () 
     for (const d of ['care', 'religion', 'science']) {
       fireEvent.click(screen.getByRole('button', { name: d }));
       expect(box()).toBeNull();
+      //  care and religion never leave (ruling 4 of 27 November 2026): no box at all is offered for them
+      expect(!!screen.queryByTestId('send-outside')).toBe(d === 'science');
       const body = await launch();
       expect([body.domain, body.adult_learners_confirmed]).toEqual([d, false]);
     }
+  });
+  it('is not shown when no send is possible, and the journey then says the learners are not confirmed', async () => {
+    serve(false);
+    mount('education');
+    expect(box()).toBeNull();
+    expect((await launch()).adult_learners_confirmed).toBe(false);
   });
 });

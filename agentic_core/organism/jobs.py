@@ -64,6 +64,8 @@ import contextlib
 from contextlib import contextmanager
 from typing import Any, Callable, Dict, Iterable, Iterator, List, Optional, Tuple
 
+from agentic_core.ai import persons_mark
+
 ALL_PHASES = ("ACTIVE_FOCUS", "ACTIVE_REST", "MAINTENANCE_FOCUS", "MAINTENANCE_REST")
 NIGHT = ("MAINTENANCE_FOCUS", "MAINTENANCE_REST")
 STATES = ("queued", "leased", "done", "failed", "abandoned")
@@ -1356,7 +1358,8 @@ async def on_beat(phase: str, switch_on: Callable[[str], bool], workers: Dict[st
                 if j is None:
                     break
                 out["claimed"].append({"id": j["id"], "kind": j["kind"]})
-                t = asyncio.ensure_future(run(j))
+                with persons_mark.not_carried(persons_mark.NO_REQUEST):     # FU-3621 - a job carries nobody's tick
+                    t = asyncio.ensure_future(run(j))
                 workers[j["id"]] = t
                 t.add_done_callback(lambda _t, _id=j["id"]: workers.pop(_id, None))
                 if JOB_KINDS[j["kind"]]["wait_on_beat"]:

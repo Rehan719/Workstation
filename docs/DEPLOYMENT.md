@@ -15,7 +15,7 @@ The platform runs on its **own native AI fabric** (`agentic_core/ai/native/`): a
 native structured-reasoning engine (the floor), plus a self-hosted local model (Ollama) when
 present. **The backend boots and fully serves with no AI key at all.** External providers
 (Anthropic/OpenAI) are *optional accelerants*, used only when `AI_ALLOW_EXTERNAL=true` **and** a key
-is configured. Provenance (`served_by`, `is_external`) is reported throughout, and the Operational
+is configured, and, for words a person typed, only when they ticked that request as OK to send. Provenance (`served_by`, `is_external`) is reported throughout, and the Operational
 Excellence page (`/operations`) surfaces the in-house rate.
 
 ## The AI CEO on the release machine: its model and its records (the Owner's rulings of 2026-11-22)
@@ -48,6 +48,9 @@ until the Owner acts:
   metadata does (W1258, below). Turning it on is the Owner's act, as setting the key, choosing the model and
   setting the spend cap at the provider are. This platform does not read the provider's cap; it keeps its own
   hourly cap on external calls (W869), which is not the Owner's spend cap.
+- Since the Owner's ruling of 27 December 2026 ("Yes, tick each request", below) a message goes to the external model only
+  when the person ticked that message as OK to send. A message with no tick is answered on the platform.
+  The six officers of the C-Suite meeting are work the person did not see, so their calls stay on the platform.
 - Until then the chat answers with its notice, and says the Owner has chosen this way.
 - BUILT IN W1258: `deploy/gcp/startup.sh` turns the switch on, and passes the provider's key, only when the
   machine's own metadata turns the external model on and the key is read at boot from Secret Manager; otherwise
@@ -1044,6 +1047,9 @@ Compute Engine", "fetches the credentials of the _service account_ associated wi
 cloud-platform is one of the scopes that page gives for Docker [ar-access]: the reader role on the repository and
 that scope are all the pull needs. NOT READ HERE: whether the platform's container reaches the metadata server.
 
+First, while `python scripts/organism_preflight.py --role runtime_small` names FU-3620 or FU-3624 as unmet, the external model is
+not turned on.
+
 Then the three metadata keys, PROVIDER being anthropic or openai and SECRET_ID the secret's name, never the key (a
 value that begins as both providers' keys begin is refused without being logged), and the startup script run again
 as in step 8:
@@ -1129,6 +1135,48 @@ leaves only on the person's adult-learner confirmation (ruling 4; W1261 built th
 decision 7 writes the bars into the register of barred classes, round W1508). Proposed by the round design, not
 ruled: the £20 cap is shared by every entity and the AI CEO, so a fair-use ceiling that cannot be read sends the
 work to the floor (round W1635).
+
+**Before the external model is turned on: measure the screen (G181, 2026-12-26).** The bars above hold for what the platform
+recognises, and it does not recognise everything. On 2026-12-26 an independent reviewer's made-up texts about somebody's
+health or childhood were not recognised in 52 of 75 cases by the word lists. Since then a call may leave only when the
+platform can place the whole prompt as ordinary (`agentic_core/ai/placed_text.py`): no word for people ("I", "we", "she", a
+mother), and no word missing from its list of ordinary words (most names, another language, a rare word). On the builder's
+own sample of that day 15 of 40 plain statements still got past, and 10 of 40 ordinary requests were kept in. So
+the switch stays off until somebody other than the builder has measured the screen on a sample its builder never saw, and the
+figure has been put to the Owner. What is kept from an outside model is answered on the platform and is not refused. The doors that
+already refused a text naming care or health (a scholarly search, an MCP call, an organisation's AI) read the longer list of
+care words too, whether the switch is on or off, so they refuse some texts they took before.
+
+**Measured on a sample its builder never saw (G181 review 1, 2026-12-27).** The reviewer, another AI session, wrote 100 private
+and 100 ordinary made-up texts before opening the rule, its lists or the builder's texts, and drove them through the general
+query, its stream and the avatar with a stand-in for the outside client: 8 of 100 private texts would have left (73 of 100 past
+the word lists alone), and 50 of 100 ordinary ones were kept in. What left was short and plain ("positive test", "fired today",
+a late period, a drink-driving arrest). It is a small sample by an AI session, not by people. The Owner has still to be shown it.
+
+**What must be closed first (G181 review 2, 2026-12-27).** Two rows of the register: FU-3620 (the figures above, put to the
+Owner) and FU-3624 (each page that shows an AI answer says why a request stayed on the platform). The
+pre-flight for the role that answers people (`python scripts/organism_preflight.py --role runtime_small`) is red while either is
+open. It is a check for whoever turns the model on: the running platform does not read it, so it stops nothing by itself.
+
+**Each request is ticked by the person who types it (OWNER RULING 2026-12-27).** Asked "Should text that people type go to an
+outside AI only when they tick that request as OK to send?", the Owner said: "Yes, tick each request". It changes that part of
+the ruling of 2026-11-22; all else of it stands. With the switch on, a page whose request could go to the outside model
+shows one box beside the button, unticked each time, that says what would be sent and to whom, and that the platform
+answers without it. Where the Owner has named two providers it names both, as the second is tried when the first fails. The box is not shown when no send is possible, and a child's account is never offered it. After the
+answer the page says whether anything left. A caller of the API gives the tick as one header on that request,
+`X-Workstation-Send-Outside: this-request` and a new id of 32 to 64 hexadecimal characters; an id counts once. An issued key
+cannot give it. Without it the API answers from inside, never with an error for want of a tick, and each such answer says in the header
+`X-Workstation-Outside` whether anything left, and why not. (Composing an entity's pending section never
+keeps the built-in frame, so there, as before, the answer is 409, says that no model was asked, and says what the founder can do.) A tick is never enough by itself: everything above still
+holds. By the coordinator's decision of the same day (on the ruling, and not the Owner's words), a request in which nobody typed
+anything, such as the platform's own readings read back to a model, goes outside only on the person's tick as well, and work
+with no person behind it (a job, a schedule) stays inside. The ids already used are kept in the running process, not on disk: the platform runs as one process, and a restart
+forgets them.
+
+**What the AI CEO and a cascade are told of the platform's own records (the coordinator's decision of 27 December 2026, on the
+Owner's ruling of that day).** With sign-in on, the Owner's directives, instructions and decisions and the platform's own plan
+reach the Owner and administrators only, on the platform's own model as on an outside one. Anybody else's CEO chat or cascade
+that is no entity's is answered without them and says so. An entity's own records are read as before.
 
 ## The release machine's settings, as the code reads them (W1755)
 
@@ -1264,7 +1312,8 @@ provider's key shape (presence and shape only: no part of the key is ever printe
 order, the role's model named (said as named, never by its name), the effort, the balance record whole, fresh, attested,
 with a ceiling, an unexpired balance and the role bound to an entered row, the ledger readable (read only, nothing
 repaired), the permitted-use and provider-feature registers read whole with the role's use permitted and its quoted
-terms read within the sources' review window, and the stop proved on a copy of the suspension record. It then prints
+terms read within the sources' review window, for the role that answers people the two rows of the register to close first
+(FU-3620 and FU-3624, G181), and the stop proved on a copy of the suspension record. It then prints
 the steps only the Console shows, which it cannot check. Any check unmet: it says REFUSED, exits 1 and sets nothing.
 It connects to nothing.
 
