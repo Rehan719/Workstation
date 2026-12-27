@@ -804,7 +804,7 @@
    "function": "_reader",
    "kind": "everyone",
    "n": 1,
-   "line": 641,
+   "line": 648,
    "class": "platform_op",
    "why": "the scholars' review pack (the platform's teaching content), no business record"
   },
@@ -813,7 +813,7 @@
    "function": "scholar_review_add",
    "kind": "role_test",
    "n": 1,
-   "line": 726,
+   "line": 733,
    "class": "platform_op",
    "why": "the scholars' roster: the platform's administration"
   },
@@ -822,7 +822,7 @@
    "function": "scholar_review_retire",
    "kind": "role_test",
    "n": 1,
-   "line": 750,
+   "line": 757,
    "class": "platform_op",
    "why": "the scholars' roster: the platform's administration"
   },
@@ -831,7 +831,7 @@
    "function": "_refuse_not_a_scholars_account",
    "kind": "role_test",
    "n": 1,
-   "line": 825,
+   "line": 832,
    "class": "platform_op",
    "why": "which account kind may review: an account rule"
   },
@@ -840,7 +840,7 @@
    "function": "scholar_review_reflection_prompt",
    "kind": "role_test",
    "n": 1,
-   "line": 933,
+   "line": 958,
    "class": "platform_op",
    "why": "the platform's own review prompts"
   },
@@ -849,7 +849,7 @@
    "function": "scholar_review_tajwid_rule",
    "kind": "role_test",
    "n": 1,
-   "line": 1026,
+   "line": 1051,
    "class": "platform_op",
    "why": "the platform's own review rules"
   },

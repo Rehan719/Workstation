@@ -3,7 +3,7 @@
 // page; the studio lists chapters by number when no names are here, and names no other source of the text. Without the
 // file's fields nothing of this is drawn. The verses are the fixtures' placeholders; the credit is a made-up copy of the
 // shape test_g184_pinned_quran.py reads from the routes.
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -17,6 +17,7 @@ import { QEPReligionHub } from '../../pages/domains/QEPReligionHub';
 import hifz from '../HifzPractice.fixture.json';
 import { HifzPractice } from '../HifzPractice';
 import { QEPStudio } from '../QEPStudio';
+import { HELD_STILL } from './PinnedTextNote';
 import { NOT_CONFIRMED, QuotedText } from './QuotedText';
 
 vi.mock('./QEPIntelligence', () => ({ default: () => <p>stand-in</p> }));
@@ -166,6 +167,58 @@ describe('G184: the text from the pinned file is credited, linked and said not y
     render(<MemoryRouter initialEntries={['/children/teaching-aids?surah=1&from=2&to=3']}><TeachingAids /></MemoryRouter>);
     await waitFor(() => one(HELD));
     expect(screen.queryByTestId('sheet-verse')).toBeNull();
+  });
+
+  //  review 2 - the words shared by two verses are the file's words too, and were drawn with no source beside them
+  it('similar verses: the credit and the link stand with the pairs', async () => {
+    serve({ [`/api/v1/qep/hifz/portions/${hifz.uid}`]: hifz.plan.body, '/api/v1/qep/hifz/similar?surahs=112': { ...hifz.similar_112.body, ...FILED } });
+    render(<HifzPractice uid={hifz.uid} />);
+    fireEvent.change(screen.getByLabelText('Surahs to compare'), { target: { value: '112' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Compare' }));
+    await waitFor(() => expect(screen.getByTestId('hifz-similar').textContent).toContain('made-up notice'));
+    linked();
+  });
+
+  //  review 2 - a due verse of a learner the text is not shown to: they had no way to record a review of it
+  it('held: a due verse can still be reviewed from the learner\'s own copy, and the page says what is still theirs', async () => {
+    const due = { ...studio.progress_after.body, due_today: 1, due_refs: ['1:2'] };
+    const sent: string[] = [];
+    const done = { new_interval_days: 1, next_review_date: '2026-12-28', xp_awarded: 0 };
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') sent.push(`${url} ${init.body}`);
+      const held = url === '/api/v1/qep/ayah/1/2' || url === '/api/v1/qep/surah/1';
+      const body = held ? { detail: HELD } : { ...studioAnswers(false), [`/api/v1/qep/hifz/progress/${UID}`]: due,
+        '/api/v1/qep/hifz/review': done }[url];
+      const status = held ? 423 : body === undefined ? 404 : 200;
+      return { ok: status === 200, status, statusText: '', json: async () => body ?? { detail: `not served here: ${url}` } } as unknown as Response;
+    }));
+    render(<QEPStudio />);
+    fireEvent.click(await screen.findByRole('button', { name: '1:2' }));
+    const card = await screen.findByTestId('review-held');
+    expect(card.textContent).toContain(HELD_STILL);
+    expect(card.querySelector('[lang="ar"]')).toBeNull();
+    fireEvent.click(within(card).getByRole('button', { name: '4' }));
+    await waitFor(() => expect(card.textContent).toContain('next review in 1 day(s)'));
+    expect(sent).toEqual([expect.stringContaining('/api/v1/qep/hifz/review {')]);
+    expect(JSON.parse(sent[0].slice(sent[0].indexOf('{')))).toMatchObject({ ayah_ref: '1:2', quality: 4 });
+    fireEvent.click(screen.getByRole('button', { name: 'Read' }));
+    await waitFor(() => expect(screen.getAllByTestId('held-still').length).toBe(2));
+  });
+
+  it('no source of the text is named before the list of surahs is read, nor when it is refused', async () => {
+    let answer: (v: unknown) => void = () => undefined;
+    const waits = new Promise(r => { answer = r; });
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url !== '/api/v1/qep/suwar') return { ok: false, status: 404, statusText: '', json: async () => ({ detail: 'not here' }) } as unknown as Response;
+      await waits;
+      return { ok: false, status: 423, statusText: '', json: async () => ({ detail: HELD }), text: async () => JSON.stringify({ detail: HELD }) } as unknown as Response;
+    }));
+    render(<QEPStudio />);
+    await screen.findByText('Reading where the Arabic text is from…');
+    expect(document.body.textContent).not.toContain('Arabic text from alquran.cloud');
+    answer(null);
+    await screen.findByText(/The list of surahs was not read, so the source/);
+    expect(document.body.textContent).not.toContain('Arabic text from alquran.cloud');
   });
 });
 

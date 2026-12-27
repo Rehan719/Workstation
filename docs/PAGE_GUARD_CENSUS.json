@@ -9069,9 +9069,9 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 0,
-   "rendered_tests": 0,
-   "testids": 1,
-   "testids_exercised": 1
+   "rendered_tests": 1,
+   "testids": 2,
+   "testids_exercised": 2
   },
   "apps/workstation-superapp/src/components/qep/PlanFile.tsx": {
    "tests": 1,
@@ -9170,8 +9170,8 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 2,
-   "testids_exercised": 1
+   "testids": 5,
+   "testids_exercised": 2
   },
   "apps/workstation-superapp/src/components/qep/SpotChecks.tsx": {
    "tests": 0,
@@ -34470,6 +34470,29 @@
    "exercised": false,
    "queried_by": []
   },
+  "edition-choices": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "edition-file": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
+  "edition-file-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx"
+   ]
+  },
   "education-form-not-read": {
    "pages": [
     "apps/workstation-superapp/src/pages/domains/EducationHub.tsx"
@@ -37685,6 +37708,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx"
+   ]
+  },
+  "held-still": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PinnedTextNote.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx"
    ]
   },
   "hifz-delete": {
@@ -48376,6 +48408,15 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx"
    ]
   },
+  "review-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx"
+   ]
+  },
   "review-juz-page": {
    "pages": [
     "apps/workstation-superapp/src/components/QEPStudio.tsx"
@@ -51874,6 +51915,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
+   ]
+  },
+  "tafsir-arabic-held": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx"
    ]
   },
   "tafsir-extra": {

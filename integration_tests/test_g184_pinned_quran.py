@@ -521,7 +521,7 @@ def test_g184_until_a_scholar_confirms_it_the_text_is_shown_in_preview_only(peop
     for who in ("signed_up", "tester"):
         r = people.ask(who, "POST", "/api/v1/religion/quran-tafsir", {"surah": 112, "ayah_start": 2, "ayah_end": 2})
         assert r.status_code == 200 and MINE not in r.text and KEPT not in r.text, (who, r.text[:300])
-        assert (r.json()["arabic_text"], r.json()["arabic_source"]) == (None, HELD) and HELD in r.json()["disclaimer"], r.text[:400]
+        assert (r.json()["arabic_text"], r.json()["arabic_source"]) == (None, HELD) and r.json()["arabic_held"] == HELD and HELD in r.json()["disclaimer"], r.text[:400]
         assert people.ask(who, "GET", f"{Q}/status").json()["components"]["quran_text"] == HELD
     assert place.asked == [], place.asked
 
@@ -561,11 +561,15 @@ def test_g184_sign_up_open_or_a_production_machine_shows_nobody_new_and_sign_in_
 
 def test_g184_the_list_of_chapters_says_the_text_is_not_shown(people, place):
     """L1 with a kept list of names, a reader the text is not shown to gets the names as before and the sentence, and is not
-    told where a text they cannot read comes from. L2 with none kept, the sentence alone. L3 the administrator gets both as
+    told where a text they cannot read comes from. L2 with none kept, the chapters by number and the sentence (review 2: it was a
+    refusal, and the learner could then mark no verse of their own). L3 the administrator gets both as
     the preview does."""
     place.mp.delenv("QURAN_TEXT_FETCH")
     r = people.ask("signed_up", "GET", f"{Q}/suwar")
-    assert (r.status_code, r.json()) == (423, {"detail": pt_held()}), r.text[:200]
+    got = r.json()
+    assert r.status_code == 200 and got["arabic_held"] == pt_held() and "arabic_from" not in got, r.text[:200]
+    assert [(x["number"], x["ayah_count"]) for x in got["suwar"]] == [(s, _rd()._AYAH_COUNTS[s]) for s in range(1, 115)]
+    assert {x[k] for x in got["suwar"] for k in ("name_arabic", "name_transliteration", "name_english")} == {None}
     assert people.ask("owner", "GET", f"{Q}/suwar").json()["total"] == 114
     place.keep("suwar_index", _publisher("/surah"))
     got = people.ask("signed_up", "GET", f"{Q}/suwar").json()
@@ -632,6 +636,58 @@ def test_g184_only_a_scholars_own_dated_word_on_this_files_digest_opens_it_and_a
     sr._review_path().unlink()
     assert st.main(["submit"]) == 1 and not sr._review_path().exists()
     assert people.ask("signed_up", "GET", f"{Q}/ayah/112/2").json()["detail"].count(pt.NOT_SERVED) == 1
+
+
+def test_g184_the_scholar_reads_the_whole_file_before_deciding_and_nobody_else_new_does(people, place):
+    """Review 2. L1 with sign-up open, a rostered scholar's own account, for whom the text does not open yet, is given the
+    file's own bytes, whole, whose digest is the one the statement names; no page opens to them for it. L2 the administrator
+    reads it; an ordinary account, one sign-up made, a tester, a child, a revoked account and nobody signed in are given no
+    letter of it, and a tester or a self-made account with its name on the roster only as its own kind allows. L3 on a
+    production machine with sign-in off nobody is. L4 a file that is not as pinned is not handed over, and none pinned is said."""
+    url = "/api/v1/scholar-review/edition-file"
+    raw = (place.root / REL).read_bytes()
+    people.sr.add_scholar("g184-scholar", "Made-up scholar", "made up", "the Owner")
+    place.mp.setenv("SELF_SERVE_" + "SIGNUP_ENABLED", "true")
+    _none_shown(people, place, "scholar")
+    for who in ("scholar", "owner"):
+        r = people.ask(who, "GET", url)
+        assert r.status_code == 200 and r.content == raw, (who, r.status_code)
+        assert hashlib.sha256(r.content).hexdigest() in _rd()._pinned.statement()
+        assert REL.rsplit("/", 1)[-1] in r.headers["content-disposition"] and r.headers["cache-control"] == "no-store"
+    for k in ("tester", "reviewer", "child"):
+        people.sr.add_scholar(_name(k), f"Made-up {k}", "made up", "the Owner")
+    for who in ("person", "signed_up", "tester", "child", "revoked", None):
+        r = people.ask(who, "GET", url)
+        assert r.status_code in (401, 403, 423) and MINE not in r.text, (who, r.status_code)
+    assert people.ask("signed_up", "GET", url).json() == {"detail": pt_held()}
+    (place.root / REL).write_bytes(raw + b"x")
+    assert people.ask("scholar", "GET", url).status_code == 409
+    place.pin()
+    with place.mp.context() as m:
+        m.setenv("AUTH_ENABLED", "false")
+        assert people.ask(None, "GET", url).content == raw
+        m.setenv("ENVIRONMENT", "production")
+        assert people.ask(None, "GET", url).json() == {"detail": pt_held()}
+    place.row()["dataset_pins"] = {}
+    place.write()
+    assert people.ask("scholar", "GET", url).status_code == 404
+
+
+def test_g184_a_learner_the_text_is_not_shown_to_keeps_the_plan_the_cards_and_the_reviews(people, place):
+    """Review 2 - what the page says is still theirs is so: with the text not shown, a learner who opted in still sets a
+    portion, makes cards, records a review of a due verse and reads the record back, and no answer holds a word of the text."""
+    who, uid = "signed_up", _name("signed_up")
+    place.mp.setattr(_rd()._consent, "stands", lambda *a, **k: (True, ""))       # opted in, whatever the wording's own state
+    assert people.ask(who, "GET", f"{Q}/ayah/112/2").status_code == 423
+    answers = [people.ask(who, "POST", f"{Q}/hifz/schedule", {"uid": uid, "surah_number": 112, "ayaat_range": [2, 3]}),
+               people.ask(who, "POST", f"{Q}/hifz/portion", {"uid": uid, "track": "new_lesson", "unit": "ayah_range",
+                                                             "start": "112:1", "end": "112:4"}),
+               people.ask(who, "POST", f"{Q}/hifz/review", {"uid": uid, "ayah_ref": "112:2", "quality": 4}),
+               people.ask(who, "GET", f"{Q}/hifz/progress/{uid}"), people.ask(who, "GET", f"{Q}/hifz/portions/{uid}")]
+    for r in answers:
+        assert r.status_code == 200 and MINE not in r.text and KEPT not in r.text, r.text[:300]
+    assert answers[3].json()["total_ayaat_in_schedule"] == 2 and answers[3].json()["total_ayaat_memorised"] == 1
+    assert answers[4].json()["portions"]["new_lesson"]["end"] == "112:4"
 
 
 def test_g184_the_same_one_act_changes_the_words_beside_a_quote_and_in_the_memory_palace(people, place):

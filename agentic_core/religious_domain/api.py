@@ -1048,14 +1048,14 @@ async def list_suwar(response: _Kept184 = None):
     try:
         data, fetched_at = await publisher_text("suwar_index", "/surah")                                   # G156
     except TextNotHere as e:
-        if _pinned.held():
-            raise _not_here(TextNotHere(_pinned.HELD)) from None
-        if _pinned.verses() is not None:
-            #  G184 - the text is here and its chapters' names are not: the chapters by number, with their counts of verses
+        if _pinned.held() or _pinned.verses() is not None:
+            #  G184 - the text is here and its chapters' names are not: the chapters by number, with their counts of verses.
+            #  review 2 - and to a reader it is not shown to: a number is no word of it, and without the list a learner could
+            #  neither mark a verse nor go on with their own plan, and read "failed" where nothing had
             return {"suwar": [{"number": s, "name_arabic": None, "name_transliteration": None, "name_english": None,
                                "ayah_count": _AYAH_COUNTS[s], "revelation_type": ""} for s in range(1, 115)],
                     "total": 114, "source": None, "names_basis": f"{_pinned.NO_NAME} ({e.why})",
-                    "arabic_from": _pinned.SOURCE}
+                    **({"arabic_held": _pinned.HELD} if _pinned.held() else {"arabic_from": _pinned.SOURCE})}
         raise _not_here(e) from None
 
     suwar = [

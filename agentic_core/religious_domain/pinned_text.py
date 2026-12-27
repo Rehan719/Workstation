@@ -73,6 +73,22 @@ def statement() -> Optional[str]:
             f"(6,236 verses; SHA-256 {digest}), is the edition this platform may show its readers.")
 
 
+def whole_file(user) -> Optional[Tuple[bytes, str]]:
+    """G184 review 2 - (the pinned file's own bytes, its name) for the person who is to confirm it, or None: a scholar on the
+    roster from the account that may decide it, who may not be one the text opens for yet (sign-up open), or a person it
+    opens for. Raises LookupError with the reason when the file is not as pinned."""
+    from agentic_core.ai import quran_arabic_gate as gate
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.religious_domain import lessons
+    if not opens() and not (auth_enabled() and lessons.not_a_scholars_account(user) is None):
+        return None
+    pins = _row().get("dataset_pins")
+    raw = gate.pinned_bytes(pins, gate.ROOT) if _file_verses() is not None else None
+    if raw is None:
+        raise LookupError(NOT_SERVED)
+    return raw, next(iter(pins)).rsplit("/", 1)[-1]
+
+
 def submit_for_review() -> Optional[Tuple[str, str]]:
     """The Owner's command (scholar_texts submit) - (key, state) of the statement queued for a scholar, or None with no file
     pinned. A file that fails its check is not queued. Approves nothing."""
