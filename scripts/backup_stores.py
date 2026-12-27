@@ -416,7 +416,8 @@ def _say_older(o: dict, into: Path) -> None:
              "or refused since the backup: " + ", ".join(sorted(o["live"])[:40]) + (" and more" if len(o["live"]) > 40 else "") + ".")
     if o["aside"]:
         _say(f"PUT ASIDE: {len(o['aside'])} older copies, kept under names nothing reads: "
-             + ", ".join(sorted(o["aside"])[:40]) + (" and more" if len(o["aside"]) > 40 else "") + ".")
+             + ", ".join(sorted(o["aside"])[:40]) + (" and more" if len(o["aside"]) > 40 else "")
+             + ". They may hold people erased since the backup, and no erasure reaches them: delete each once you have looked at it.")
     if o["alone"]:
         _say(f"OLDER, AND NOT CHECKED: {len(o['alone'])} store(s) could not be held against a live copy: "
              + ", ".join(sorted(o["alone"])[:40]) + (" and more" if len(o["alone"]) > 40 else "") + ". What a person ended since "

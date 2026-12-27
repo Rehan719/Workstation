@@ -67,8 +67,10 @@ def test_g188_a_register_row_names_the_path_its_writer_writes(tmp_path, monkeypa
                 except (ValueError, TypeError):              # not under the data folder in use, or no path
                     continue
                 asked += 1
-                rel += "" if "." in rel.rsplit("/", 1)[-1] or rel == "lab/STOP" else "/x.json"         # a folder: a file in it
-                if rel != "./x.json" and not R.entry_for(rel, reg):
+                lives = [x for e in reg["stores"] for x in e["lives"]]
+                within = any(x.startswith(rel + "/") and x != rel + "/" for x in lives)         # a folder: a row names files in it
+                named = within if fn.endswith(("dir", "root", "folder")) else within or R.entry_for(rel, reg)
+                if rel != "." and not named:
                     bad.append((w, rel))
         return asked, bad
     asked, bad = unnamed(reg)
@@ -78,7 +80,7 @@ def test_g188_a_register_row_names_the_path_its_writer_writes(tmp_path, monkeypa
     for now, then in (("sole_trader_pack/*", "sole_trader/*"), ("lab/runs/*", "lab/runs"), ("ivva/returns/*", "ivva/returns/")):
         assert now in was
         was = was.replace(now, then)
-    assert sorted(b[1] for b in unnamed(json.loads(was))[1]) == ["ivva/returns/x.json", "lab/runs/x.json", "sole_trader_pack/ledger.json"]
+    assert sorted(b[1] for b in unnamed(json.loads(was))[1]) == ["ivva/returns", "lab/runs", "sole_trader_pack/ledger.json"]
 
 
 def test_g188_the_look_through_real_folders_sees_what_no_row_names(tmp_path):
@@ -97,3 +99,4 @@ def test_g188_the_look_through_real_folders_sees_what_no_row_names(tmp_path):
     moved = tmp_path / "store__gw1"
     d.rename(moved)
     assert conftest._who_wrote(str(moved / "new_store.json"), str(tmp_path / "elsewhere"), spans) == "test_that_wrote"
+    __import__("shutil").rmtree(moved)                    # so the look at the end of this run does not meet it

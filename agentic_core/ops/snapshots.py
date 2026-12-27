@@ -268,6 +268,13 @@ def _customer_upload(rel: str) -> bool:
             and parts[3] in ("files", "spill"))
 
 
+def passing(name: str) -> bool:
+    """Whether a file is no store: a temporary file, a lock, or what a restore left beside one (its own, or a backup's)."""
+    from agentic_core.auth.child_accounts import OLDER_COPY
+    return name.startswith(".") or name.endswith((".tmp", ".lock")) or ".before-restore-" in name or ".from-backup-" in name \
+        or name == OLDER_COPY
+
+
 def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[str, str]]]:
     """(the files to copy with their path under the root and register entries, the files omitted with why)."""
     from agentic_core import retention
@@ -296,8 +303,9 @@ def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[
             if str(p.resolve()) in chains or str(p.resolve()).endswith(".anchor") and \
                     str(p.resolve())[:-7] in chains:
                 continue
-            if name.startswith(".") or name.endswith((".tmp", ".lock")) or ".before-restore-" in name:
-                omitted.append({"path": rel, "why": "a temporary file, a lock or a kept pre-restore copy"})
+            if passing(name):
+                omitted.append({"path": rel, "why": "a temporary file, a lock, or what a restore kept beside a store (an older "
+                                                    "copy, or its mark that child mode is closed)"})
                 continue
             if _customer_upload(rel):
                 omitted.append({"path": rel, "why": CUSTOMER_UPLOAD_SAID})

@@ -41,7 +41,7 @@ def look(tops):
             for f in files:
                 rel = pathlib.Path(at, f).relative_to(root).as_posix()
                 base = rel[:-7] if rel.endswith(".anchor") else rel           # a chain's anchor goes with its chain
-                if f.startswith(".") or f.endswith((".tmp", ".lock")) or ".before-restore-" in f or f in SN.NEVER_COPIED \
+                if SN.passing(f) or f in SN.NEVER_COPIED \
                         or owner_stores.is_one(f, owners) or SN._customer_upload(rel) or SN.CREDENTIAL.search(f) \
                         or any(fnmatch.fnmatchcase(rel, p) for p in TESTS_OWN) or retention.entry_for(base, reg):
                     continue
