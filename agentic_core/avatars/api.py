@@ -132,6 +132,9 @@ class ChatResponse(BaseModel):
     #  its meaning; these say what happened with it. None when there was no grounding at all.
     grounding_used: Optional[bool] = None
     grounding_basis: Optional[str] = None
+    #  G181 review 1 - why this message stayed on the platform when the switch let it ask an outside model
+    #  (data_class.kept_said, the one sentence); None when it left, or when no outside model was asked for
+    kept_on_platform: Optional[str] = None
     language: Optional[str] = None     # the language the answer was requested in (echoed back)
     # W505 (P2.3) — a null that SAYS WHY. W326 correctly stopped echoing a requested language the floor
     # cannot deliver; the user was then left with a null and no reason. This is that reason, and it is
@@ -749,6 +752,7 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
         meta = await gateway.query_meta(prompt, agent=f"avatar:{request.context}", timeout=20.0,
                                         owner_id=_owner, augment=True,
                                         user_text=(request.message or None))   # W641 - the message typed
+    _kept_said181 = _dc1753.kept_said()
     response_text = meta.get("output", "")
     #  P3.28 clause (5) — THE HOLD IS RELEASED BY THE CHAIN, NOT AROUND IT. An approved learner's reply is
     #  delivered only if the clearance chain clears it; otherwise the gate's reason is what they see.
@@ -791,6 +795,7 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
         context=request.context,
         served_by=meta.get("served_by", "native"),
         is_external=bool(meta.get("is_external")),
+        kept_on_platform=_kept_said181,
         # §9 (W325) — HONEST: grounded_in is asserted only when a grounding block actually built
         # (previously the request's vsb_id was echoed back even for a missing entity).
         grounded_in=(request.vsb_id if grounding else None),

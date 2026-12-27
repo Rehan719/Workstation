@@ -17,6 +17,10 @@ once more over the whole prompt that would leave (data_class.preflight, sends=).
 WHAT IT KEEPS IN THAT IS ORDINARY (said, not hidden): any text in the first person ("I want to open a
 bakery", "we sell garden furniture"); a customer's, a firm's or a town's name; a brand; most technical words; every language but English. Such a
 text is served by the platform's own model or its floor; nothing is refused.
+Review 1 (2026-12-27) added what no list can read and what identifies by a number: a word spelled out letter by letter, with
+a figure in a letter's place or in codes, and the shapes of the platform's privacy screen (contribute.personal_shapes).
+Not caught: letters given as plain numbers, an account number with no known shape. Its blind measurement: 8 of 100 private
+texts past the rule, 50 of 100 ordinary ones kept in (docs/DEPLOYMENT.md).
 WHAT IT CANNOT CATCH: a sad thing said wholly in ordinary words that names nobody and stands on no list ("the lump came
 back", "caught using at work again"). "You", "your", "our" and "their" are business words here and keep nothing in. On the
 builder's own made-up sample, written after the rule and read once on 2026-12-26, 15 of 40 such plain statements got past
@@ -53,7 +57,17 @@ _A_CHILD = re.compile(r"\b(?:adopted|orphaned|fostered) (?:at|aged)\b|\ba minor 
 _ID = re.compile(r"\b(?=[a-z]*\d[a-z]*\d)[a-z]{0,3}\d*[0-9a-f]{8,64}\b", re.I)
 #  a word with figures inside it that is no plain reference (w1242, 10am, iso9001)
 _REFERENCE = re.compile(r"[a-z]{0,3}\d+[a-z]{0,3}")
-_MIXED = re.compile(r"[^\W_]*\d[^\W_]*")
+_WORDLIKE = re.compile(r"[^\W_]+")
+#  G181 review 1 - a word spelled out one letter at a time ("h e r p e s", "c-a-n-c-e-r"), read as no word by every screen
+_SPELLED = re.compile(r"(?<![^\W_])[a-z](?:[ .\-_*/]{1,3}[a-z]){3,}(?![^\W_])")
+#  letters written as codes: an HTML entity's number, or three or more percent-coded letters in a row
+_CODED = re.compile(r"&#(?:x[0-9a-f]{2,6}|\d{2,7});|(?:%[4-7][0-9a-f]){3}|(?:\\(?:u00|x)[4-7][0-9a-f]){3}", re.I)
+#  a figure in a letter's place inside a word (h1v, s0n, k1ll); w1242, 10am and b2b are plain references
+_FIGURE_LETTER = re.compile(r"[a-z]+[013457]+[a-z]+")
+#  a cut-off word is where a clip ended: a prompt holds a few, and a text full of them is no clip
+CUT_OFF_MOST = 20
+#  a line of ours is a whole line, or a heading: a shorter one could stand in a person's text, and an empty one would split it
+OWN_SHORTEST, OWN_HEADING_SHORTEST = 30, 8
 
 
 @functools.lru_cache(maxsize=1)
@@ -72,6 +86,8 @@ def _own() -> Any:
     if OWN is None:
         from agentic_core.ai.quran_arabic_gate import INSTRUCTION       # the platform's own rule, added to prompts
         lines = {INSTRUCTION, *json.loads(OWN_FILE.read_text(encoding="utf-8"))["sentences"]}
+        if any(len(x.strip()) < (OWN_HEADING_SHORTEST if x.startswith("## ") else OWN_SHORTEST) for x in lines):
+            raise ValueError("a line of the platform's own is too short to be read past")       # the text is kept
         #  as recall relabels an earlier prompt's opening (gateway._augment)
         lines |= {re.sub(r"\b(?:You are|As)\s+(?:the|a|an)\b", "[recalled role]", x) for x in lines}
         OWN = tuple(sorted(lines, key=len, reverse=True))
@@ -95,6 +111,11 @@ def _without_ours(text: str) -> str:
             n = next((i for i in range(40, len(line)) if text[at + i:at + i + 1] != line[i]), len(line))
             text = text[:at] + " . " + text[at + n:]
     return _ID.sub(" ", text)
+
+
+def rest_of(text: Any) -> str:
+    """The text with the platform's own fixed lines read past, for the named screens (data_class._named_in_the_rest181)."""
+    return _without_ours(str(text if text is not None else ""))
 
 
 def _form(text: Any) -> str:
@@ -152,7 +173,14 @@ def _cut_off(word: str, text: str, platform: Any) -> bool:
 
 def _unknown(p: str, platform: Any) -> bool:
     from agentic_core import person_names as pn
-    return any(not _cut_off(w, p, platform) for w in pn.unknown_names(p, known=platform))
+    names = pn.unknown_names(p, known=platform)
+    return len(names) > CUT_OFF_MOST or any(not _cut_off(w, p, platform) for w in names)
+
+
+def _spelled_out(f: str) -> bool:
+    """Whether letters stand one by one as a word is spelled; a run of the alphabet ("options a b c d") is a list."""
+    alphabet = "abcdefghijklmnopqrstuvwxyz"
+    return any(re.sub(r"[^a-z]", "", m.group(0)) not in alphabet for m in _SPELLED.finditer(f))
 
 
 def not_placed(texts: Any) -> Optional[str]:
@@ -160,7 +188,13 @@ def not_placed(texts: Any) -> Optional[str]:
     a relation, or None. A screen that cannot run keeps the text here."""
     try:
         platform, doubtful = _vocabulary()["platform"], _vocabulary()["doubtful"]
-        for p in map(_without_ours, _parts(texts)):
+        from agentic_core.api.v200.contribute import personal_shapes
+        for whole in _parts(texts):
+            if personal_shapes(whole):                  # the platform's one privacy screen: a phone, card or account shape
+                return "holds a contact, card or reference number that can be somebody's"
+            if _CODED.search(whole):
+                return "holds letters written as codes, which this platform's lists cannot read"
+            p = _without_ours(whole)
             f = _form(p)
             m = _PERSON.search(f)
             if m:
@@ -169,7 +203,12 @@ def not_placed(texts: Any) -> Optional[str]:
                 return "holds a word that can be about an illness or a child"
             if any(c.isalpha() and ord(c) > 0x24F for c in f):
                 return "holds a script this platform's list of ordinary words does not cover"
-            if any(not _REFERENCE.fullmatch(w) for w in _MIXED.findall(f)) or _unknown(p, platform):
+            #  G181 review 1 - each word once, whole: a pattern that looked for the figure inside a word read a text of
+            #  one long word over again from every letter of it
+            mixed = [w for w in _WORDLIKE.findall(f) if any(c.isdigit() for c in w)]
+            if _spelled_out(f) or any(_FIGURE_LETTER.fullmatch(w) for w in mixed):
+                return "holds a word spelled out or written with figures, which this platform's lists cannot read"
+            if any(not _REFERENCE.fullmatch(w) for w in mixed) or _unknown(p, platform):
                 return ("holds a word that is not on this platform's list of ordinary words, which can be a name, another "
                         "language or an illness")
             #  the folded text too: a word spelled with full-width or marked letters is read as its plain form

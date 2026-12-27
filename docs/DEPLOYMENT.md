@@ -1115,6 +1115,12 @@ own sample of that day 15 of 40 plain statements still got past, and 10 of 40 or
 the switch stays off until somebody other than the builder has measured the screen on a sample its builder never saw, and the
 figure has been put to the Owner. What is kept in is answered on the platform; nothing is refused.
 
+**Measured on a sample its builder never saw (G181 review 1, 2026-12-27).** The reviewer, another AI session, wrote 100 private
+and 100 ordinary made-up texts before opening the rule, its lists or the builder's texts, and drove them through the general
+query, its stream and the avatar with a stand-in for the outside client: 8 of 100 private texts would have left (73 of 100 past
+the word lists alone), and 50 of 100 ordinary ones were kept in. What left was short and plain ("positive test", "fired today",
+a late period, a drink-driving arrest). It is a small sample by an AI session, not by people. The Owner has still to be shown it.
+
 ## The release machine's settings, as the code reads them (W1755)
 
 What the release machine (`deploy/gcp/startup.sh`) and its image (`Dockerfile`) set, and what they leave unset, each

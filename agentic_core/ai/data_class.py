@@ -1028,12 +1028,30 @@ def not_placed_why(*texts: Any) -> Optional[str]:
 NOT_PLACED_CLAUSE = "a text this platform cannot place as ordinary is not sent outside the platform"
 
 
+def _named_in_the_rest181(prompt: Any) -> Optional[str]:
+    """G181 review 1 - the rule's own named screens (religion, a child, care, the person's own case) over the finished
+    prompt with the platform's fixed lines read past. A caller hands the rule the texts it knows of; an entity's record,
+    an answer fed forward or a field it forgot was read here only for its unknown words, and a mosque's service or a
+    primary class is written wholly in ordinary ones."""
+    from agentic_core.ai.placed_text import rest_of
+    from agentic_core.religious_domain.subject_screen import screen_religious_content
+    rest = rest_of(prompt)
+    if screen_religious_content(rest).get("flagged"):
+        return "names religious content"
+    if children_stage_named(rest):
+        return "names a child or a children's stage of education"
+    if care_health_named(rest):
+        return "names care or health material"
+    return "reads as a question about the person's own legal case" if own_case_named(rest) else None
+
+
 def _unfit181(prompt: Any) -> Optional[str]:
     """Why the whole prompt of one call may not go to an outside model, or None: the last reading, where the provider's
     client would be built, so what a caller composed around the text it screened is read too."""
     try:
         said = (_too_long1752([prompt]) or _distress_named181([prompt]) and "names somebody's distress"
-                or _vocabulary_named181([prompt]) and "names care or health material" or not_placed_why(prompt))
+                or _vocabulary_named181([prompt]) and "names care or health material" or _named_in_the_rest181(prompt)
+                or not_placed_why(prompt))
     except Exception as exc:                            # noqa: BLE001 - not read is not known to be clear
         said = f"could not be read ({type(exc).__name__})"
     return said or None

@@ -79,7 +79,7 @@ def main(argv):
         print(len(rows), "lines written")
         return 0
     if argv == ["check"]:
-        have = "\x00".join(_literals())
+        have = set(gathered())            # each line whole: a piece of one ("her") is somewhere in any code
         gone = [s for s in json.loads(OUT.read_text(encoding="utf-8"))["sentences"] if s not in have]
         print("\n".join(["no longer in the code (run: python scripts/own_sentences.py write): " + s for s in gone]) or "every line is in the code")
         return 1 if gone else 0

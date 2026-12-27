@@ -95,6 +95,16 @@ describe('ConversationPanel, what each reply could not do, rendered against the 
     expect(sent).toEqual([c.request]);
   });
 
+  it('G181: a message kept on the platform says so, with why, and one with nothing to say adds no line', async () => {
+    const c = cases.floor.reply;
+    const why = 'kept on the platform: what it sends speaks of a person (she)';
+    serve({ ...c, body: { ...c.body, kept_on_platform: why } });
+    mount();
+    await say('A made-up message');
+    await waitFor(() => expect(said('avatar-kept-on-platform')).toContain(why));
+    expect(said('avatar-kept-on-platform')).toContain('Not sent to an outside AI model');
+  });
+
   it('an image no model could read is said with the route\'s measured reason, and the image went with the message', async () => {
     const c = cases.image.reply;
     const sent = serve(c);

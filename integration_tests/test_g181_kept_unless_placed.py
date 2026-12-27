@@ -238,3 +238,79 @@ def test_g181_the_record_of_the_switch_asks_for_an_independent_measurement_first
     for text in (p43, dep):
         assert "on a sample its builder never saw" in text and "15 of 40" in text and "52 of 75" in text and "2026-12-26" in text
     assert "15 of 40" in (pt.__doc__ or "")
+
+
+# ═══ (5) review 1: what got past the finished prompt's reading, and what a text could do to the reading ═══
+def test_g181r1_the_finished_prompt_is_read_by_the_rules_named_screens_too(outside):
+    """A caller hands the rule the texts it knows of. What it composed beside them (an entity's record, an answer fed
+    forward) was read only for unknown words, and these are written wholly in ordinary ones."""
+    from agentic_core.ai.gateway import gateway
+    for t, said in (("A prayer room for the office.", "names religious content"),
+                    ("Write a plan for a primary school class trip in Year 4.", "names a child")):
+        assert pt.not_placed([t]) is None, "the guard is for a text of ordinary words alone"
+        with dc.declared_exactly("person_entered"):
+            res = asyncio.run(gateway.query_meta("The record says: " + t, agent="g181", augment=False))
+            last = asyncio.run(_last(gateway, "The record says: " + t))
+        assert outside == [] and res["is_external"] is False and last["is_external"] is False
+        assert said in dc.preflight("made-up", "person_entered", sends=t)["why"]
+    #  the platform's own fixed line that names such a thing is still read past
+    from agentic_core.ai.quran_arabic_gate import INSTRUCTION
+    assert dc.preflight("made-up", "person_entered", sends="A price list.\n\n" + INSTRUCTION)["send"] is True
+
+
+async def _last(gateway, prompt):
+    return [e async for e in gateway.stream_meta(prompt, agent="g181", augment=False, data_class="person_entered")][-1]
+
+
+def test_g181r1_a_number_somebody_can_be_reached_by_and_a_disguised_word_stay():
+    for t, said in (("Call 07700 900418 after six", "contact, card or reference number"),
+                    ("the h e r p e s test", "spelled out"), ("the c-a-n-c-e-r test", "spelled out"),
+                    ("The h1v test came back", "written with figures"), ("k1ll the light", "written with figures"),
+                    ("&#99;&#97;&#110;&#99;&#101;&#114; came back", "written as codes"),
+                    ("%63%61%6e%63%65%72 came back", "written as codes")):
+        assert said in (pt.not_placed([t]) or ""), (t, pt.not_placed([t]))
+    for t in ("Options a b c d for the panel", "Invoice 1200450 due on 12 March 2026", "Price 1,000,000 to 2,000,000",
+              "A page address with %20 in it", "Order w1242 leaves at 10am"):
+        assert pt.not_placed([t]) is None, (t, pt.not_placed([t]))
+
+
+def test_g181r1_a_long_text_does_not_hold_the_server():
+    """Read on the event loop, with the switch off too: one word of 100,000 letters was read again from each of its letters."""
+    import time
+    from agentic_core.person_names import ordinary_words
+    words = ordinary_words()
+    cut = sorted({w[:-1] for w in words if len(w) > 7 and w[:-1] not in words})[:4000]
+    for t in ("x" * 100_000, "\n".join(cut)):
+        t0 = time.perf_counter()
+        assert pt.not_placed([t])
+        assert time.perf_counter() - t0 < 5, "the reading of one text took seconds"
+    assert pt.not_placed(["A price list. " * 40 + "\n" + "\n".join(cut[:pt.CUT_OFF_MOST + 30]) + "\n"]), "a list of cut words is no clip"
+
+
+def test_g181r1_a_damaged_list_of_our_own_lines_opens_nothing(tmp_path, monkeypatch):
+    whole = json.loads(pt.OWN_FILE.read_text(encoding="utf-8"))
+    for bad in ("", " ", "her", "Tell her", "## a"):
+        f = tmp_path / "own.json"
+        f.write_text(json.dumps({**whole, "sentences": whole["sentences"] + [bad]}), encoding="utf-8")
+        monkeypatch.setattr(pt, "OWN_FILE", f)
+        monkeypatch.setattr(pt, "OWN", None)
+        assert "could not be read" in (pt.not_placed(["Tell her the order is late"]) or "goes"), repr(bad)
+        assert "could not be read" in (pt.not_placed(["A price list"]) or "goes"), repr(bad)
+    #  and the check reads each line whole: a piece of a line is not a line of the code
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import own_sentences as own
+    monkeypatch.setattr(own, "gathered", lambda: list(whole["sentences"]))
+    f.write_text(json.dumps({**whole, "sentences": [whole["sentences"][0][3:]]}), encoding="utf-8")
+    monkeypatch.setattr(own, "OUT", f)
+    assert own.main(["check"]) == 1
+
+
+def test_g181r1_the_avatar_says_why_a_message_was_not_sent(outside):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from agentic_core.avatars import api as avatar
+    app = FastAPI()
+    app.include_router(avatar.router)
+    r = TestClient(app).post("/avatar/chat", json={"message": "Tell her the order is late", "context": "general"})
+    assert r.status_code == 200 and outside == [] and r.json()["is_external"] is False and r.json()["response"].strip()
+    assert "speaks of a person" in (r.json()["kept_on_platform"] or ""), r.json()["kept_on_platform"]

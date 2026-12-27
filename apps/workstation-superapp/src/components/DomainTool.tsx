@@ -624,6 +624,13 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
           {typeof result.external_ai?.said === 'string' && result.external_ai.said && (
             <p data-testid="domain-external-ai" className="text-xs text-ink-muted leading-relaxed border border-subtle rounded-lg p-2">{result.external_ai.said}</p>
           )}
+          {/* G181 review 1 - why this request was not sent to an outside AI model when one could be asked: the server sent
+              this sentence and no page showed it */}
+          {typeof (effectiveProv as any)?.kept_on_platform === 'string' && (effectiveProv as any).kept_on_platform && (
+            <p data-testid="domain-kept-on-platform" className="text-xs text-ink-muted leading-relaxed border border-subtle rounded-lg p-2">
+              Not sent to an outside AI model — {(effectiveProv as any).kept_on_platform}.
+            </p>
+          )}
           {(effectiveProv as any)?.profile_state === 'not_usable_by_floor' && (
             <p data-testid="domain-profile-not-usable" className="text-xs text-warn leading-relaxed border border-warn/30 rounded-lg p-2">
               profile: {(effectiveProv as any).profile_basis || 'the structured floor served this and does not read a saved profile'}
