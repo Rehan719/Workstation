@@ -207,7 +207,7 @@ def test_g166r1_the_labs_listener_ends_with_what_started_it(tmp_path, how):
         p.send_signal(getattr(signal, how))
         p.wait(30)
         end = time.monotonic() + 15
-        while time.monotonic() < end and _alive(child):
+        while time.monotonic() < end and (_alive(child) or stands & _sockets(held[0][1])):
             time.sleep(0.1)
         assert not _alive(child), "the listener outlived what started it"
         #  review 2: the very socket is gone, read by its inode; a connect() told nothing, since on a busy machine another
@@ -228,8 +228,13 @@ def _stat(pid):
 
 
 def _alive(pid):
-    s = _stat(pid)
-    return s is not None and s[0] != "Z"
+    """Whether any thread of it still runs. G189: a process reads Z as soon as its FIRST thread has ended; another may run on
+    for a moment, and its files, a port among them, are let go only when the last one ends (measured, on a busy machine)."""
+    try:
+        each = [_stat(f"{pid}/task/{t.name}") for t in pathlib.Path(f"/proc/{pid}/task").iterdir()]
+    except OSError:
+        return False
+    return any(s and s[0] not in "ZX" for s in each)
 
 
 def _child_of(pid):
