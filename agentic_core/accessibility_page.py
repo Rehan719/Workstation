@@ -3,7 +3,8 @@
     python -m agentic_core.accessibility_page            # writes the page's words (lib/accessibility.generated.ts)
     python -m agentic_core.accessibility_page --check    # exit 1 when a statement is not what the tree says
 
-Two lists, each read from what the tree holds and never typed as a figure:
+Two lists, each read from what the tree holds and never typed as a figure (the number of pages is not said: the census that
+counts them is written now and then, and was two pages behind when the page first quoted it):
   CHECKED  what the automatic checks do (scripts/appearance_smoke.mjs, scripts/a11y_axe.mjs, docs/CONTRAST_CENSUS.json);
   KNOWN    what is known to be hard, or not known at all. Each names the file it rests on and the words there: when those
            words go, the check is red and a person writes the statement again.
@@ -28,7 +29,7 @@ APP = "apps/workstation-superapp/src"
 
 #  (what is hard, what helps meanwhile, the file it rests on, words of that file it rests on)
 KNOWN: Tuple[Tuple[str, str, str, str], ...] = (
-    ("No disabled person's trial of this platform is recorded. We do not know what they would find.",
+    ("We have no record of a disabled person trying this platform. We do not know what they would find.",
      "Tell us below what you find. It is the best evidence we can have.",
      "docs/FOLLOWUPS.json", "A trial of the platform by disabled people"),
     ("The checks are made by a program. They cannot tell whether a page makes sense when a screen reader reads it, and no "
@@ -36,16 +37,16 @@ KNOWN: Tuple[Tuple[str, str, str, str], ...] = (
      "Tell us the page, and what your reader said or left out.", AXE, "Findings, never compliance"),
     ("The checks follow the first three presses of the Tab key on a page. Past that, a control may be hard to reach or "
      "its outline hard to see.",
-     "Find a page (Ctrl or Cmd and K) opens any page by its name, with the keyboard alone.", SMOKE, "three presses of Tab"),
+     "Find a page (press Ctrl and K, or Cmd and K on a Mac) lists the pages open to you by name, for the keyboard alone.", SMOKE, "three presses of Tab"),
     ("Words drawn over a picture or over a blend of colours are not measured, so some may be hard to read.",
      "Your device's own contrast setting, or a larger zoom in your browser, may help.", SMOKE, "text over a gradient or an image"),
     ("Some labels are small: 12 pixels is the smallest drawn.",
      "Settings has a larger text size, and your browser can zoom.", f"{APP}/styles/legibility.css", "12px at the browser's default"),
     ("The pages are long, and many hold a lot of technical words.",
-     "The switch Show technical details, at the top of each page, hides the technical labels.",
+     "Keep the switch Show technical details, at the top of each page, turned off. Some technical words stay.",
      f"{APP}/components/TechnicalDetails.tsx", "Show technical details"),
     ("Only part of the platform is translated. What its AI writes comes in English.",
-     "Your browser can translate a page.", f"{APP}/pages/Settings.tsx", "not every screen"),
+     "Some browsers can translate a page. To do that, a browser may send the words on it to a company.", f"{APP}/pages/Settings.tsx", "not every screen"),
     ("Voice typing depends on your browser, and is not offered on the pages of faith, children, care or law.",
      "Type, or use the voice typing of your own device if you trust where it sends your voice.",
      f"{APP}/lib/browserSpeech.ts", "Voice typing is not offered here"),
@@ -80,22 +81,23 @@ def checked(root: pathlib.Path) -> List[str]:
     table = re.search(r"\nconst ROUTES = \[\n([\s\S]*?)\n\];", _text(root, PAGES)).group(1)
     routes = len(re.findall(r"^\s*\[\s*'[^']+'", table, re.M))
     widths, narrow = _numbers(smoke, "WIDTHS"), _numbers(smoke, "REFLOW")
-    if not (routes and widths and narrow and "wcag2a" in _text(root, AXE)):
+    if not (routes and widths and narrow and "wcag2a" in _text(root, AXE) and routes * 2 < pages):
         raise ValueError("a figure the page states could not be read from the checks")
     failing = sum(contrast[t]["failing_count"] for t in ("dark", "light"))
     return [
-        f"A program opens {routes} of the platform's addresses, in light and in dark. The platform has {pages} pages, so "
-        f"most are not opened by it.",
-        f"It opens each at {widths[0]} and {widths[1]} pixels wide, and draws the narrow one again at {narrow[0]}, and looks "
-        f"for anything cut off or running past the edge.",
+        f"A program opens {routes} views of the platform, in light and in dark. Most of its pages are "
+        "not opened by it." + ("" if re.search(r"^\s*\[\s*'/accessibility'", table, re.M) else " This page is one of those not opened."),
+        f"It opens each at the width of a phone and of a laptop ({widths[0]} and {widths[1]} pixels), and again at a narrower "
+        f"width ({narrow[0]} pixels). It looks for anything cut off or running past the edge.",
         "It measures the colour of the words against what is behind them, the size of the words, and whether you can see "
         "where the keyboard is.",
         "It runs a second program that looks for common barriers, such as a button or a field with no name.",
-        "It asks for less movement, and looks for anything that keeps moving.",
+        "It asks for less movement, as you can in your device's settings, and looks for anything that keeps moving.",
         f"The platform's own colours are measured in pairs: {failing} of "
         f"{sum(contrast[t]['passing_count'] + contrast[t]['failing_count'] for t in ('dark', 'light'))} pairs are fainter "
-        f"than the floor we set." if failing else
-        "The platform's own colours are measured in pairs. None measured is fainter than the floor we set.",
+        f"than the least difference we set." if failing else
+        "The platform's own colours are measured in pairs, such as words against what is behind them. None measured is fainter than "
+        "the least difference we set.",
     ]
 
 

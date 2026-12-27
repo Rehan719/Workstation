@@ -3,8 +3,7 @@
 // (agentic_core/accessibility_page.py); the page says no standard is met. The form asks for no account and keeps a report
 // for the Owner with a dated receipt (agentic_core/api/accessibility.py, which bounds it). An administrator reads the
 // reports at the end of this page.
-import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { CHECKED, KNOWN_HARD } from '../lib/accessibility.generated';
 import { AskPerson } from '../components/AskPerson';
@@ -29,7 +28,26 @@ const saveWords = (about: string, words: string, page: string) => {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
-const TellUs: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
+//  review 2 - what stops a report from being sent, said under the field it is about. Nothing typed or pasted is cut short
+//  without a word (a field's maxLength does that), and the buttons are never dead: a dead button is passed over by the
+//  Tab key and says nothing of why. The server holds the same limits (agentic_core/api/accessibility.py)
+const MOST = { words: 2000, page: 200, reply: 200 };
+type Field = keyof typeof MOST;
+type Wrong = Partial<Record<Field, string>>;
+const FIELD_ID: Record<Field, string> = { words: 'ax-words', page: 'ax-page', reply: 'ax-reply' };
+function wrongIn(typed: Record<Field, string>): Wrong {
+  const wrong: Wrong = {};
+  for (const f of Object.keys(MOST) as Field[]) {
+    const n = Array.from(typed[f].trim()).length;
+    if (n > MOST[f]) wrong[f] = `This is ${n.toLocaleString('en-GB')} characters long. At most ${MOST[f].toLocaleString('en-GB')} are kept, so nothing was sent. Please make it shorter.`;
+  }
+  if (typed.words.trim().length < 3) wrong.words = 'Please write a few words here. Nothing was sent.';
+  return wrong;
+}
+const WrongSaid: React.FC<{ of: Field; wrong: Wrong }> = ({ of, wrong }) => (wrong[of]
+  ? <p id={`${FIELD_ID[of]}-wrong`} data-testid={`${FIELD_ID[of]}-wrong`} className="text-sm font-semibold text-danger">{wrong[of]}</p> : null);
+
+const TellUs: React.FC<{ signedIn: boolean; signInOff: boolean }> = ({ signedIn, signInOff }) => {
   const [about, setAbout] = useState('barrier');
   const [words, setWords] = useState('');
   const [page, setPage] = useState('');
@@ -37,10 +55,28 @@ const TellUs: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [wrong, setWrong] = useState<Wrong>({});
+  const answer = useRef<HTMLDivElement>(null);
+  //  the answer is under the button; on a small or enlarged screen it is brought into view, the keyboard left where it is
+  useEffect(() => { if (error || receipt) answer.current?.scrollIntoView?.({ block: 'nearest' }); }, [error, receipt]);
+  /** Whether the fields can be used as they are; if not, each says why and the keyboard goes to the first. */
+  const allRight = (only?: Field[]): boolean => {
+    const all = wrongIn({ words, page, reply: replyTo });
+    const found: Wrong = {};
+    for (const f of only ?? (Object.keys(MOST) as Field[])) if (all[f]) found[f] = all[f];
+    setWrong(found);
+    const first = (Object.keys(MOST) as Field[]).find(f => found[f]);
+    if (first) document.getElementById(FIELD_ID[first])?.focus();
+    return !first;
+  };
+  const tied = (f: Field, help?: string) => ({ 'aria-invalid': wrong[f] ? true : undefined,
+    'aria-describedby': [help, wrong[f] && `${FIELD_ID[f]}-wrong`].filter(Boolean).join(' ') || undefined });
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
-    setBusy(true); setError(''); setReceipt(null);
+    setError(''); setReceipt(null);
+    if (!allRight()) return;
+    setBusy(true);
     try {
       setReceipt(await apiJson<Receipt>(REPORTS, { method: 'POST', body: { about, words, page, reply_to: replyTo } }));
       setWords(''); setPage(''); setReplyTo('');
@@ -50,13 +86,14 @@ const TellUs: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
   return (
     <Card className="p-5 space-y-4">
       <h2 id="tell-us" className="text-lg font-black text-ink">Tell us, or ask for another format</h2>
-      <p className="text-sm text-ink-secondary">You need no account. What you write is kept for the Owner of this platform. Only
-        the Owner and other administrators can read it. It is not sent anywhere else, and no name or address is kept with it
+      <p className="text-sm text-ink-secondary">You need no account. What you write is kept for the Owner of this platform. {signInOff
+          ? 'Sign-in is turned off here, so anyone who can open this platform can read it.'
+          : 'Only the Owner and other administrators can read it.'} It is not sent anywhere else, and no name or address is kept with it
         unless you write one.</p>
       <p data-testid="ax-kept" className="text-sm text-ink-secondary">No end date has been set for how long it is kept. Your account is not on it, even if you are
         signed in, so it is not in the copy of your data that you download, and deleting your account does not remove it. To
         have your words removed, send another report with the number on your receipt.</p>
-      <form onSubmit={send} className="space-y-4" aria-labelledby="tell-us">
+      <form onSubmit={send} noValidate className="space-y-4" aria-labelledby="tell-us">
         <fieldset className="space-y-2">
           <legend className="text-sm font-bold text-ink">What is this about?</legend>
           {[['barrier', 'Something is hard or impossible for me to use'], ['format', 'I need something in another format']].map(([v, l]) => (
@@ -68,37 +105,42 @@ const TellUs: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
         <div className="space-y-1">
           <label htmlFor="ax-words" className="block text-sm font-bold text-ink">What happened, or what do you need?</label>
           <p id="ax-words-help" className="text-xs text-ink-muted">Up to 2,000 characters. Please leave out private details, such as your health, unless we need them to help. Leave out other people's names and details.</p>
-          <textarea id="ax-words" aria-describedby="ax-words-help" required minLength={3} maxLength={2000} rows={5} value={words} onChange={e => setWords(e.target.value)} className={field} />
+          <textarea id="ax-words" required {...tied('words', 'ax-words-help')} rows={5} value={words} onChange={e => setWords(e.target.value)} className={field} />
+          <WrongSaid of="words" wrong={wrong} />
         </div>
         <div className="space-y-1">
           <label htmlFor="ax-page" className="block text-sm font-bold text-ink">Which page or document? (if you know)</label>
-          <input id="ax-page" maxLength={200} value={page} onChange={e => setPage(e.target.value)} className={field} />
+          <input id="ax-page" {...tied('page')} value={page} onChange={e => setPage(e.target.value)} className={field} />
+          <WrongSaid of="page" wrong={wrong} />
         </div>
         <div className="space-y-1">
           <label htmlFor="ax-reply" className="block text-sm font-bold text-ink">How can we reply? (only if you want an answer)</label>
           <p id="ax-reply-help" className="text-xs text-ink-muted">An email address, a phone number, or another way that suits you. It is removed once a person has answered you.</p>
-          <input id="ax-reply" aria-describedby="ax-reply-help" maxLength={200} value={replyTo} onChange={e => setReplyTo(e.target.value)} className={field} />
+          <input id="ax-reply" {...tied('reply', 'ax-reply-help')} value={replyTo} onChange={e => setReplyTo(e.target.value)} className={field} />
+          <WrongSaid of="reply" wrong={wrong} />
         </div>
-        <Button type="submit" data-testid="ax-send" disabled={busy || words.trim().length < 3} className="bg-accent text-accent-ink text-sm">{busy ? 'Sending' : 'Send it to the Owner'}</Button>
+        <Button type="submit" data-testid="ax-send" aria-disabled={busy} className="bg-accent text-accent-ink text-sm">{busy ? 'Sending' : 'Send it to the Owner'}</Button>
       </form>
+      <div ref={answer} className="space-y-4">
+        {error && <p role="alert" data-testid="ax-refused" className="text-sm font-semibold text-danger">{error}</p>}
+        <div role="status">
+          {receipt && (
+            <div data-testid="ax-receipt" className="rounded-xl border border-ok/40 bg-ok/10 p-4 space-y-1 text-sm text-ink">
+              <p className="font-bold">Your receipt: <span className="break-all">{receipt.receipt}</span></p>
+              <p>Kept on {day(receipt.kept_at)}.</p>
+              <p>{receipt.said}</p>
+              <p>{receipt.reply_said}</p>
+            </div>
+          )}
+        </div>
+      </div>
       <div data-testid="ax-other-way" className="rounded-xl border border-subtle bg-surface p-4 space-y-2 text-sm text-ink-secondary">
         <h3 className="font-bold text-ink">If the form does not take it</h3>
         <p>It takes a few reports a day from each place, and stops for the day when it is full. What you wrote stays in the
-          form.{signedIn ? ' You are signed in, so you can also use Leave feedback in the side menu. The same administrators read it, and it is kept under your account.' : ''} You
+          form.{signedIn || signInOff ? ' You can also use Leave feedback in the side menu. The same administrators read it.' + (signedIn ? ' It is kept under your account.' : '') : ''} You
           can also save your words as a file, and give it to the person who gave you this address or your account. Ask them
           to pass it to the Owner.</p>
-        <Button type="button" data-testid="ax-save" disabled={words.trim().length < 3} onClick={() => saveWords(about, words, page)} className="bg-surface-raised text-ink text-sm">Save my words as a file</Button>
-      </div>
-      {error && <p role="alert" data-testid="ax-refused" className="text-sm font-semibold text-danger">{error}</p>}
-      <div role="status">
-        {receipt && (
-          <div data-testid="ax-receipt" className="rounded-xl border border-ok/40 bg-ok/10 p-4 space-y-1 text-sm text-ink">
-            <p className="font-bold">Your receipt: <span className="break-all">{receipt.receipt}</span></p>
-            <p>Kept on {day(receipt.kept_at)}.</p>
-            <p>{receipt.said}</p>
-            <p>{receipt.reply_said}</p>
-          </div>
-        )}
+        <Button type="button" data-testid="ax-save" onClick={() => { if (allRight(['words'])) saveWords(about, words, page); }} className="bg-surface-raised text-ink text-sm">Save my words as a file</Button>
       </div>
     </Card>
   );
@@ -175,9 +217,8 @@ export const Accessibility: React.FC = () => {
           {CHECKED.map(c => <li key={c} data-testid="ax-checked">{c}</li>)}
         </ul>
       </section>
-      <TellUs signedIn={identity?.mode === 'authenticated' || identity?.mode === 'auth-off'} />
+      <TellUs signedIn={identity?.mode === 'authenticated'} signInOff={identity?.mode === 'auth-off'} />
       {seesAdminPages(identity) && <Reports />}
-      <p className="text-sm"><Link to="/kept-in-your-browser" className="text-accent underline">What this browser keeps, and how to clear it</Link></p>
     </div>
   );
 };

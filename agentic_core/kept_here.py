@@ -53,7 +53,7 @@ WORDS: Dict[Tuple[str, str], Tuple[str, str, str]] = {
         "idea when you sign in again. With no sign-in it stays until you clear it."),
     ("localStorage", "ws:recents:*"): (
         "Pages you opened last", "The names of up to eight pages, shown first in Find a page. Off until you turn it on "
-        "below.", "Goes when you sign out or turn it off."),
+        "above.", "Goes when you sign out or turn it off."),
     ("localStorage", "ws:layout:*"): (
         "How you arranged the screen", "The widths of the side columns and the height of the bottom bar. Kept only where "
         "saved arrangements are open to your account.", UNTIL_SIGN_OUT),

@@ -50,6 +50,19 @@ describe('what this browser keeps (G185, FU-3513)', () => {
     expect(Object.keys(sessionStorage)).toEqual([]);
   });
 
+  it('takes the keyboard to the question and back to the button, never to nowhere (review 2)', async () => {
+    mount();
+    fireEvent.click(screen.getByTestId('kept-clear'));
+    expect(screen.getByRole('dialog')).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: /^Keep it/ }));
+    expect(screen.getByTestId('kept-clear')).toHaveFocus();
+    fireEvent.click(screen.getByTestId('kept-clear'));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'clear it' } });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /^Clear it/ })); });
+    await waitFor(() => expect(screen.getByTestId('kept-said').textContent).toContain('Cleared.'));
+    expect(screen.getByTestId('kept-clear')).toHaveFocus();
+  });
+
   it('names an item that would not go, and never says it was cleared', async () => {
     localStorage.setItem('ws_tour_seen_v1', '1');
     const real = Storage.prototype.removeItem;
