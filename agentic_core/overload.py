@@ -34,7 +34,18 @@ one request takes.
   A SLOW SENDER a request whose own body has not come within BODY_WAIT seconds gives its place up; when the
                 body has come it takes one again and is worked: a place is for work, never for a sender that says nothing.
 A school behind one address: each person signed in has their own share, whatever the address; those not signed in share the
-address's half, and signing in is never refused here (G195).
+address's half, and signing in has a lane of its own.
+  SIGNING IN (G195) each step that checks a secret (SIGN_IN) costs the processor its slow hash, so it is counted, in a lane of its
+                own: reads and changes never fill it, and it takes none of their places. SIGN_INS_AT_ONCE are worked at once, one
+                address at most half of those, and a turn that comes free goes to whoever holds the fewest; the others wait,
+                WAIT_MOST at the most, and are then told so with where help is (SIGN_INS). A turn is asked for only once the whole
+                body has come, and a caller who leaves gives up waiting, so neither a slow sender nor one who hangs up holds the
+                lane. What is said is the same whatever the name: nothing of the body is read here. WHAT IT DOES NOT STOP, said
+                plainly: a flood from many addresses, each its own caller, fills the lane, and people signing in meanwhile may
+                be told to try again.
+                MEASURED (27 Dec 2026, the release machine's caps on the build machine): one costs 0.01 to 0.09 s, worked on the
+                loop, so four at once is a limit on turns, two of them for others than any one address. Thirty pupils of a
+                school take about 2 s. Uncounted, 500 wrong ones at once held /health and the help routes for 16 to 30 s.
   SHARED FAIRLY (G162, FU-3476) a caller who holds some places is given one more only while MORE places are free than it holds:
                 one alone reaches its half, a second a quarter of all, a third an eighth, and a caller with nothing in hand is
                 let in while any place is free. The last NEWCOMERS places go only to callers with nothing in hand. So two
@@ -46,7 +57,7 @@ address's half, and signing in is never refused here (G195).
                 always answered.
 
 ALWAYS ANSWERED, never counted and never refused here (always()): the pages and their files, the health checks, where help
-is, everything a child or a worried person needs to tell someone, the safeguarding lead's queue, signing in and out, and every
+is, everything a child or a worried person needs to tell someone, the safeguarding lead's queue, signing out, and every
 stop and revocation.
 
 STARTED ONE AT A TIME (G195, FU-3436). Many of the platform's reads do their work on the server's own loop and give nothing
@@ -92,6 +103,12 @@ BUSY = ("The platform is busy, so this request was not started and nothing was c
         f"{RETRY_AFTER} seconds. If you or someone else needs help now, the help pages still open.")
 YOURS = ("You have many requests open here at once, so this one was not started and nothing was changed. Try again in "
          f"about {RETRY_AFTER} seconds. If you or someone else needs help now, the help pages still open.")
+SIGN_INS_AT_ONCE = 4
+SIGN_IN_BODY = 64 * 1024    # a sign-in's whole body is a name and a secret
+SIGN_INS = ("Many people are signing in at once, so this sign-in was not started and nothing was checked. Try again in about "
+            f"{RETRY_AFTER} seconds. If you or someone else needs help now, you do not need to sign in: the help pages open "
+            "without it.")
+WHERE_HELP_IS = "/api/v1/support/where-help-is"
 
 ALWAYS = frozenset((
     ("GET", "/api/v1/health"), ("GET", "/api/v1/support/where-help-is"), ("GET", "/api/v1/law/urgent"),
@@ -99,10 +116,9 @@ ALWAYS = frozenset((
     ("POST", "/api/v1/child-mode/tell-someone"), ("POST", "/api/v1/child-mode/moderation/tell-someone"),
     ("GET", "/api/v1/child-mode/safeguarding"), ("POST", "/api/v1/auth/sign-out-everywhere"),
     #  review 1 - a page asks who is signed in, and renews a sign-in, before it shows the child's screen that tells someone
-    ("GET", "/api/v1/auth/me"), ("POST", "/api/v1/auth/refresh"),
-    #  G195 - and signing in, each step of it (the tries that fail are counted by auth/core.py, for a name and an address)
-    ("GET", "/api/v1/auth/config"), ("POST", "/api/v1/auth/token"), ("POST", "/api/v1/auth/child-code"),
-    ("POST", "/api/v1/auth/second-factor/verify")))
+    #  G195 - and what the sign-in page asks before it can be used
+    ("GET", "/api/v1/auth/me"), ("POST", "/api/v1/auth/refresh"), ("GET", "/api/v1/auth/config")))
+SIGN_IN = frozenset(("/api/v1/auth/token", "/api/v1/auth/child-code", "/api/v1/auth/second-factor/verify"))
 _CONCERN = re.compile(r"^/api/v1/child-mode/safeguarding/[^/]+/(?:open|dealt-with|reopen)$")
 _ENDS = re.compile(r"/(?:stop|revoke|suspend)$")
 NOT_A_HEAVY_WRITE = ("/api/v1/auth/",)
@@ -150,7 +166,8 @@ class Overload:
 
     def __init__(self, app, in_hand: Optional[int] = None, writes: Optional[int] = None,
                  wait_most: Optional[float] = None, open_in_hand: Optional[int] = None,
-                 open_writes: Optional[int] = None, body_wait: float = BODY_WAIT):
+                 open_writes: Optional[int] = None, body_wait: float = BODY_WAIT,
+                 sign_ins: Optional[int] = SIGN_INS_AT_ONCE):
         self.app = app
         self.most, self.writes_most = in_hand or IN_HAND, writes or WRITES_AT_ONCE
         self.caller_most = CALLER_IN_HAND if in_hand is None else max(1, in_hand // 2)
@@ -170,6 +187,8 @@ class Overload:
         self.waiting: Deque[Tuple[str, Any, Any]] = deque()
         self._lines: Any = weakref.WeakKeyDictionary()      # each loop's requests let in and not yet started
         self._arrived = 0                                   # requests ever, the refused and the always answered too
+        #  the lane for signing in: the same turns and the same line, its counts and its waiters its own
+        self.signing = Overload(app, writes=sign_ins, wait_most=self.wait_most, sign_ins=None) if sign_ins else None
 
     # ── the count ─────────────────────────────────────────────────────────────────────────────────────────────
     def _enter(self, who: str) -> Optional[str]:
@@ -304,6 +323,11 @@ class Overload:
     # ── the request ───────────────────────────────────────────────────────────────────────────────────────────
     async def __call__(self, scope, receive, send):
         self._arrived += 1
+        if self.signing:
+            self.signing._arrived += 1
+            if scope.get("type") == "http" and scope.get("method") == "POST" and scope["path"].rstrip("/") in SIGN_IN:
+                await self._sign_in(scope, receive, send)
+                return
         if scope.get("type") != "http" or always(scope.get("method", "GET"), scope.get("path", "/")):
             await self.app(scope, receive, send)
             return
@@ -363,10 +387,63 @@ class Overload:
         finally:
             let_go()
 
+    async def _sign_in(self, scope, receive, send) -> None:
+        """A step of signing in: its whole body first, then a turn in the lane, then the line. By its address, whatever
+        token it carries."""
+        lane, who = self.signing, f"address:{_home((scope.get('client') or ('unknown',))[0])}"
+        said: Deque[Any] = deque()
+        size, by = 0, time.monotonic() + self.wait_most
+        while not said or said[-1].get("more_body"):
+            try:
+                message = await asyncio.wait_for(receive(), max(0.0, by - time.monotonic()))
+            except asyncio.TimeoutError:
+                await self._busy(send, SIGN_INS, WHERE_HELP_IS)
+                return
+            if message["type"] != "http.request":
+                return                                      # the caller left
+            said.append(message)
+            size += len(message.get("body") or b"")
+            if size > SIGN_IN_BODY:
+                await self._answer(send, 413, b'{"detail": "That is too long for a sign-in, so nothing was checked."}')
+                return
+        rest = asyncio.ensure_future(receive())             # says when the caller leaves
+        turn = asyncio.ensure_future(lane._turn(who))
+
+        handed = [False]
+
+        async def receiving():
+            if said:
+                return said.popleft()
+            if handed[0]:
+                return await receive()
+            handed[0] = True
+            return await asyncio.shield(rest)
+        try:
+            await asyncio.wait({rest, turn}, return_when=asyncio.FIRST_COMPLETED)
+            if not turn.done() and rest.result()["type"] == "http.disconnect":
+                return
+            if not await turn:
+                await self._busy(send, SIGN_INS, WHERE_HELP_IS)
+                return
+            await lane._in_line()
+            await self.app(scope, receiving, send)
+        finally:
+            rest.cancel()
+            if turn.done():
+                if not turn.cancelled() and turn.exception() is None and turn.result():
+                    lane._end_write(who)
+            else:
+                turn.cancel()                               # _turn gives up its place, or passes on a turn that had just come
+
     @staticmethod
-    async def _busy(send, why: str) -> None:
-        body = json.dumps({"detail": why, "busy": True, "retry_after_seconds": RETRY_AFTER}).encode("utf-8")
-        await send({"type": "http.response.start", "status": 503, "headers": [
-            (b"content-type", b"application/json"), (b"content-length", str(len(body)).encode()),
-            (b"retry-after", str(RETRY_AFTER).encode()), (b"cache-control", b"no-store")]})
+    async def _busy(send, why: str, help_at: Optional[str] = None) -> None:
+        body = json.dumps({"detail": why, "busy": True, "retry_after_seconds": RETRY_AFTER,
+                           **({"where_help_is": help_at} if help_at else {})}).encode("utf-8")
+        await Overload._answer(send, 503, body, (b"retry-after", str(RETRY_AFTER).encode()))
+
+    @staticmethod
+    async def _answer(send, status: int, body: bytes, *more: Tuple[bytes, bytes]) -> None:
+        await send({"type": "http.response.start", "status": status, "headers": [
+            (b"content-type", b"application/json"), (b"content-length", str(len(body)).encode()), *more,
+            (b"cache-control", b"no-store")]})
         await send({"type": "http.response.body", "body": body})

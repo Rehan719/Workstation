@@ -118,8 +118,7 @@ def test_g195_bound_the_line_is_for_the_start_alone_a_slow_answer_a_stream_or_a_
     asyncio.run(go())
 
 
-ALWAYS_ANSWERED = (("GET", "/health"), ("GET", "/api/v1/health"), ("GET", "/api/v1/auth/config"), ("POST", "/api/v1/auth/token"),
-                   ("POST", "/api/v1/auth/child-code"), ("POST", "/api/v1/auth/second-factor/verify"),
+ALWAYS_ANSWERED = (("GET", "/health"), ("GET", "/api/v1/health"), ("GET", "/api/v1/auth/config"),
                    ("POST", "/api/v1/auth/refresh"), ("GET", "/api/v1/auth/me"), ("GET", "/api/v1/support/where-help-is"),
                    ("GET", "/api/v1/law/urgent"), ("GET", "/api/v1/law/help"), ("POST", "/api/v1/care/safeguarding"),
                    ("GET", "/api/v1/child-mode/home"), ("POST", "/api/v1/child-mode/tell-someone"),
@@ -128,9 +127,9 @@ ALWAYS_ANSWERED = (("GET", "/health"), ("GET", "/api/v1/health"), ("GET", "/api/
                    ("POST", "/api/v1/child-mode/safeguarding/c-1/reopen"))
 
 
-def test_g195_bound_health_sign_in_help_and_safeguarding_are_never_refused_and_never_stand_in_the_line(client):
+def test_g195_bound_health_help_and_safeguarding_are_never_refused_and_never_stand_in_the_line(client):
     from starlette.routing import Match
-    for method, path in ALWAYS_ANSWERED[1:]:                    # each is a route the platform has, so none is a name gone stale
+    for method, path in ALWAYS_ANSWERED[1:] + tuple(("POST", p) for p in sorted(OV.SIGN_IN)):                    # each is a route the platform has, so none is a name gone stale
         assert any(r.matches({"type": "http", "method": method, "path": path, "headers": []})[0] == Match.FULL
                    and not getattr(r, "path", "").startswith("/{") for r in client.app.router.routes), (method, path)
 
@@ -151,7 +150,6 @@ def test_g195_bound_health_sign_in_help_and_safeguarding_are_never_refused_and_n
         for method, path in ALWAYS_ANSWERED:
             got = await _asked(layer, method, path, who="1")
             assert got[0] == 200, (method, path, got)
-        assert started[:len(ALWAYS_ANSWERED)].count("/api/v1/auth/token") == 1
         #  answered at once: none waited for the line in front of it, which had begun to move by a few at most
         assert len([p for p in started if p.startswith("/api/v1/held")]) < 10, started
         assert (await _asked(layer, who="x"))[0] == 503
@@ -256,3 +254,168 @@ def test_g195_bound_a_request_cut_off_in_the_line_is_not_started_and_a_flood_nev
     for _ in range(2):                                      # a second loop has a line of its own
         started.clear()
         asyncio.run(go())
+
+
+# ── the lane for signing in (the coordinator's review of the bound) ──────────────────────────────────────────────
+def _sign_ins(layer, who, n, path="/api/v1/auth/token"):
+    return [asyncio.create_task(_asked(layer, "POST", path, who=who)) for _ in range(n)]
+
+
+def _checking(log, gate=None, takes=0.0):
+    """An inner app: a sign-in's step reads its body and works on the loop as the slow hash does, or waits for the gate."""
+    async def app(scope, receive, send):
+        log.append((scope["path"], scope["client"][0]))
+        if scope["method"] == "POST":
+            assert (await receive())["body"] == b""
+        if gate is not None and not scope["path"].startswith("/api/v1/free"):
+            await gate.wait()
+        time.sleep(takes)
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b""})
+    return app
+
+
+def test_g195_bound_reads_and_changes_never_fill_the_sign_in_lane_and_it_takes_none_of_their_places():
+    async def go():
+        gate, log = asyncio.Event(), []
+        layer = OV.Overload(_checking(log, gate))
+        full = [asyncio.create_task(_asked(layer, "POST" if i < 9 else "GET", f"/api/v1/h{i}", str(i))) for i in range(60)]
+        await asyncio.sleep(0.05)
+        assert layer.in_hand == OV.OPEN_IN_HAND
+        steps = [t for p in sorted(OV.SIGN_IN) for t in _sign_ins(layer, f"{p}", 1, p)]
+        await asyncio.sleep(0.05)
+        assert {p for p, _w in log} >= OV.SIGN_IN and layer.signing.writing == 3, "refused or held behind the others"
+        assert layer.in_hand == OV.OPEN_IN_HAND and layer.signing.in_hand == 0
+        gate.set()
+        assert {a[0] for a in await asyncio.gather(*steps)} == {200}
+        await asyncio.gather(*full)
+        assert _empty(layer) and _empty(layer.signing)
+        #  and the lane full, a read is let in as ever
+        gate.clear()
+        many = [t for i in range(9) for t in _sign_ins(layer, f"a{i}", 2)]
+        await asyncio.sleep(0.05)
+        assert layer.signing.writing == OV.SIGN_INS_AT_ONCE and layer.in_hand == 0 and layer.writing == 0
+        assert (await _asked(layer, path="/api/v1/free", who="r"))[0] == 200
+        gate.set()
+        assert {a[0] for a in await asyncio.gather(*many)} == {200}
+        assert _empty(layer.signing)
+    asyncio.run(go())
+
+
+def test_g195_bound_a_schools_thirty_all_sign_in_and_one_address_holds_half_the_lane_at_most():
+    async def go():
+        log = []
+        layer = OV.Overload(_checking(log, takes=0.02))
+        got = await asyncio.gather(*_sign_ins(layer, "198.51.100.7", 30), *_sign_ins(layer, "198.51.100.7", 30, "/api/v1/auth/child-code"))
+        assert [a[0] for a in got] == [200] * 60 and _empty(layer.signing)
+        #  one address with many, whatever token it writes, and another with one: that one does not wait for the many
+        gate, log[:] = asyncio.Event(), []
+        layer = OV.Overload(_checking(log, gate))
+        many = _sign_ins(layer, "198.51.100.7", 40) + [asyncio.create_task(_asked(
+            layer, "POST", "/api/v1/auth/token", who="198.51.100.7", token=f"made-up-{i}")) for i in range(5)]
+        await asyncio.sleep(0.05)
+        assert len(log) == layer.signing.writing == OV.SIGN_INS_AT_ONCE // 2
+        one = _sign_ins(layer, "203.0.113.5", 1)
+        await asyncio.sleep(0.05)
+        assert log[-1][1] == "203.0.113.5", "another address waited behind one that has many"
+        gate.set()
+        assert {a[0] for a in await asyncio.gather(*many, *one)} == {200} and _empty(layer.signing)
+    asyncio.run(go())
+
+
+def test_g195_bound_past_the_wait_a_sign_in_is_told_so_with_where_help_is_whoever_asks():
+    async def go():
+        gate, log = asyncio.Event(), []
+        layer = OV.Overload(_checking(log, gate), wait_most=0.1)
+        held = [t for i in range(4) for t in _sign_ins(layer, str(i), 1)]
+        await asyncio.sleep(0.02)
+        told = await asyncio.gather(*(t for i in range(5, 9) for t in _sign_ins(layer, str(i), 1)))
+        assert {a[0] for a in told} == {503} and len({a[2] for a in told}) == 1 and len(log) == 4, "one answer for every name"
+        said = json.loads(told[0][2])
+        assert said["busy"] is True and said["detail"] == OV.SIGN_INS and "nothing was checked" in said["detail"]
+        assert "help pages open" in said["detail"] and OV.always("GET", said["where_help_is"])
+        assert told[0][1][b"retry-after"] == str(OV.RETRY_AFTER).encode()
+        gate.set()
+        await asyncio.gather(*held)
+        assert _empty(layer.signing)
+    asyncio.run(go())
+
+
+def test_g195_bound_a_slow_sender_or_one_who_leaves_never_holds_the_lane():
+    async def go():
+        gate, log, sent = asyncio.Event(), [], []
+        layer = OV.Overload(_checking(log, gate), wait_most=0.3)
+
+        async def send(m):
+            sent.append(m)
+
+        def caller(first, then):
+            """A caller whose body comes when `first` is set, and who leaves when `then` is."""
+            state = [0]
+
+            async def receive():
+                state[0] += 1
+                await (first if state[0] == 1 else then).wait()
+                return {"type": "http.request", "body": b"", "more_body": False} if state[0] == 1 else {"type": "http.disconnect"}
+            return receive
+        now, never, leave = asyncio.Event(), asyncio.Event(), asyncio.Event()
+        now.set()
+        slow = [asyncio.create_task(layer(_scope("/api/v1/auth/token", "POST", f"s{i}"), caller(never, never), send)) for i in range(20)]
+        held = [t for i in range(4) for t in _sign_ins(layer, str(i), 1)]
+        await asyncio.sleep(0.05)
+        assert len(log) == 4 == layer.signing.writing, "senders that say nothing hold the lane"
+        gone = [asyncio.create_task(layer(_scope("/api/v1/auth/token", "POST", f"g{i}"), caller(now, leave), send)) for i in range(5)]
+        cut = _sign_ins(layer, "cut", 1)
+        await asyncio.sleep(0.05)
+        assert len(layer.signing.waiting) == 6
+        leave.set()
+        cut[0].cancel()
+        await asyncio.sleep(0.05)
+        assert not layer.signing.waiting and all(t.done() for t in gone) and sent == [], "one who left is waited for"
+        gate.set()
+        await asyncio.gather(*held)
+        await asyncio.gather(*slow)
+        assert {m["status"] for m in sent if "status" in m} == {503} and len(log) == 4 and _empty(layer.signing)
+        #  at work and cut off, broken, or too long: the turn comes back
+        gate.clear()
+        busy = _sign_ins(layer, "w", 1)
+        await asyncio.sleep(0.02)
+        assert layer.signing.writing == 1
+        busy[0].cancel()
+        await asyncio.gather(*busy, return_exceptions=True)
+
+        async def breaks(scope, receive, send):
+            raise ValueError("made up")
+        layer.app = breaks
+        assert isinstance((await asyncio.gather(*_sign_ins(layer, "b", 1), return_exceptions=True))[0], ValueError)
+
+        async def long():
+            return {"type": "http.request", "body": b"x" * 40000, "more_body": True}
+        sent.clear()
+        await layer(_scope("/api/v1/auth/token", "POST", "l"), long, send)
+        assert sent[0]["status"] == 413 and _empty(layer.signing) and _empty(layer)
+    asyncio.run(go())
+
+
+def test_g195_bound_the_platforms_own_sign_in_goes_through_the_lane(client):
+    """The real route, its body handed on whole: a wrong secret is told the same for a name held and for one that is not."""
+    layer = next(m for m in _layers(client.app) if isinstance(m, OV.Overload))
+    turns, real = [], layer.signing._turn
+
+    async def turn(who):
+        turns.append(who)
+        return await real(who)
+    layer.signing._turn = turn
+    try:
+        got = [client.post("/api/v1/auth/token", data={"username": n, "password": "made up and wrong"}) for n in ("admin", "nobody-made-up")]
+    finally:
+        del layer.signing._turn
+    assert len(turns) == 2 and got[0].status_code == got[1].status_code == 401 and got[0].json() == got[1].json(), [g.text for g in got]
+    assert _empty(layer.signing)
+
+
+def _layers(app):
+    x = app.middleware_stack
+    while x is not None:
+        yield x
+        x = getattr(x, "app", None)
