@@ -75,9 +75,12 @@ def test_fu3474_no_text_a_person_or_a_model_writes_holds_the_check_and_what_was_
     limit = 0.4
     assert AF.READING_LIMIT <= 3.0 and AF.PIECE <= 2000
     monkeypatch.setattr(AF, "READING_LIMIT", limit)
+    #  a figure marked within the hour, as any answer leaves one: only then are the prompt's own looked up among the marked
+    monkeypatch.setitem(AF._LATELY, b"a figure marked before", __import__("time").monotonic())
     for name, part in HOSTILE.items():
         text = part * (30000 // len(part))
         for run in (lambda: AF.check("Sales will be \u00a35 and \u00a36. " + text, f"{ASK} \u00a31 \u00a32 {text}", (ASK + text,)),
+                    lambda: AF.check("Sales will be \u00a35. " + text, f"{ASK} {text} 9 [this figure", (text,)),
                     lambda: AF.check(text + " sales \u00a35", "p", ("hello",)),
                     lambda: _streamed(AF, ASK, "Sales. " + text, 400)):
             t = time.thread_time()
