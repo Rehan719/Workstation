@@ -230,6 +230,28 @@ def test_g181_the_vocabulary_says_its_source_licence_and_date_and_covers_each_ca
         assert not dc.care_health_named(t), (t, dc.care_health_named(t))
 
 
+def test_g181_review2_an_everyday_word_refuses_no_search_no_tool_call_and_no_in_house_answer():
+    """The published vocabulary is read by every caller of the care screen, and some of them refuse outright whether the
+    switch is on or off (a scholarly search, an MCP call, an organisation's in-house AI). A word that is mostly not about
+    illness stands under "doubtful": it keeps a text from an outside model and refuses nothing."""
+    from agentic_core.mcp import projections
+    from agentic_core.org import envelope
+    from agentic_core.science import egress
+    for t in ("a complicated lease for two units", "the company was wound up in 2019", "programmed cell death in yeast", "shingles and slates for a roof",
+              "the rupture strength of steel pipe", "alcoholic drinks licence for a bar", "abuse of a dominant position", "customers gripped the rail",
+              "effectuate the transfer of shares", "neglected crops of west africa", "the battery died after two hours", "a frightening rise in energy prices"):
+        assert dc.care_health_named(t) == "" and dc.why_kept(None, t) is None, (t, dc.care_health_named(t))
+        assert not egress.topic_kept([t]) and envelope.classified("enterprise", [t]) is None and projections.screen({"t": t}), t
+    #  the outward rule reads them still, and the terms that are about illness or harm are refused there as before
+    for t in ("a complicated lease", "wound up", "cell death", "abuse of a list"):
+        assert pt.not_placed([t]), t
+    for t in ("a miscarriage", "child abuse", "leukaemia", "an organ transplant"):
+        assert dc.care_health_named(t) and egress.topic_kept([t]), t
+    d = json.loads(pt.VOCABULARY_FILE.read_text(encoding="utf-8"))
+    terms, doubtful = ({w for ln in lines for w in ln.split("; ")} for lines in ([x for v in d["terms"].values() for x in v], d["doubtful"]))
+    assert not terms & doubtful and not any("kaffir" in w for w in terms | doubtful), "a slur is no term, though an old name of a disease held it"
+
+
 # ═══ (4) what is claimed ═══
 def test_g181_the_record_of_the_switch_asks_for_an_independent_measurement_first():
     plan = " ".join((ROOT / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8").split())

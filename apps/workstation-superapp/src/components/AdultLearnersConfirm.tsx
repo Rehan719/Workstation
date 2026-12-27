@@ -11,14 +11,18 @@ import React from 'react';
 // stage of education (data_class.CHILDREN_STAGE), stays on the platform whatever is ticked. The sentence is typed once here and once in data_class.py, and a guard holds them equal.
 export const ADULT_LEARNERS_CONFIRMATION = "The learners are adults (18 or over), and I have entered no child's details";
 
+//  G181: what the platform does not recognise is said in both states, since it is after the tick that a request may leave
+const NOT_ALL_RECOGNISED = ' It does not recognise everything: on 26 December 2026, 15 of 40 made-up plain statements about somebody were missed.';
+
 export const adultLearnersSaid = (checked: boolean, what: 'request' | 'journey'): string => (checked
-  ? `Ticked for this ${what} only: it is not remembered, and the next ${what} asks again. Anything that names religious `
-    + 'content, or a children\'s stage of education such as a primary class or Key Stage 2, is still answered on this '
-    + 'platform only.'
+  ? `Ticked for this ${what} only: it is not remembered, and the next ${what} asks again. Where the platform recognises religious `
+    + 'content, or a children\'s stage of education such as a primary class or Key Stage 2, the answer still comes from this '
+    + 'platform only. So does any request that speaks of a person ("I", "she") or holds a word the platform does not know.'
+    + NOT_ALL_RECOGNISED
   : `Not ticked, so this ${what} is answered on this platform only and nothing of it is sent to an external AI model: `
     + 'education material may carry children\'s data. Tick the box only when it is true; an external AI model may then '
-    + `be used for this ${what}, if this server has one turned on. Children's education is kept on this platform where the platform recognises it. `
-    + 'It does not recognise everything: on 26 December 2026, 15 of 40 made-up plain statements about somebody were missed.');
+    + `be used for this ${what}, if this server has one turned on. Children's education is kept on this platform where the platform recognises it.`
+    + NOT_ALL_RECOGNISED);
 
 export const AdultLearnersConfirm: React.FC<{
   checked: boolean;

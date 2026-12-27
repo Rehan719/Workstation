@@ -1113,7 +1113,9 @@ platform can place the whole prompt as ordinary (`agentic_core/ai/placed_text.py
 mother), and no word missing from its list of ordinary words (a name, another language, a rare word). On the builder's
 own sample of that day 15 of 40 plain statements still got past, and 10 of 40 ordinary requests were kept in. So
 the switch stays off until somebody other than the builder has measured the screen on a sample its builder never saw, and the
-figure has been put to the Owner. What is kept in is answered on the platform; nothing is refused.
+figure has been put to the Owner. What is kept from an outside model is answered on the platform and is not refused. The doors that
+already refused a text naming care or health (a scholarly search, an MCP call, an organisation's AI) read the longer list of
+care words too, whether the switch is on or off, so they refuse some texts they took before.
 
 ## The release machine's settings, as the code reads them (W1755)
 
