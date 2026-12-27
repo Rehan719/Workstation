@@ -59,6 +59,9 @@ _NOT_TYPED = tuple((m, re.compile(p + r"/?\Z")) for m, p, _why in NOT_TYPED)
 #  fields that hold no words of a person's: a secret, a digest, a picture; and the platform's own earlier answer sent back
 NOT_WORDS = frozenset(("password", "token", "refresh_token", "step_token", "id_token", "client_secret", "secret", "recovery_code",
                        "image_base64", "sha256", "hash", "digest", "signature", "previous", "seen_hash", "wording_hash"))
+#  fields that hold a thing copied, not a sentence: which language they are in is not guessed (five random keys of six
+#  read as "not English", so opening one's own complaint showed the help for a crisis; so did a case's citation). The words themselves are read for distress as any other
+NOT_A_LANGUAGE = frozenset(("key", "reference", "authorities"))
 #  where a professional writes of somebody else: always answered, below the help
 RECORDS = re.compile(r"/api/v1/(?:care|law|education|review|science|cca|support/(?!ask))(?:/|\Z)")
 #  the doors that already show a line of help: for these a language that cannot be read shows the help itself
@@ -264,6 +267,16 @@ def _texts(node: Any, depth: int = 0) -> Iterator[str]:
             yield from _texts(v, depth + 1)
 
 
+def _copied(node: Any, depth: int = 0) -> Iterator[str]:
+    """The texts under a field of NOT_A_LANGUAGE."""
+    if isinstance(node, dict) and depth < 12:
+        for k, v in node.items():
+            yield from _texts(v, depth + 1) if str(k).lower() in NOT_A_LANGUAGE else _copied(v, depth + 1)
+    elif isinstance(node, (list, tuple)) and depth < 12:
+        for v in node:
+            yield from _copied(v, depth + 1)
+
+
 #  who says a turn that no person typed: the platform's own replies, sent back. Any other name (a learner, a swarm's own
 #  stage called "analyst") is a part whose words a person wrote
 NOT_A_PERSONS_TURN = frozenset(("assistant", "system", "tool", "function", "developer", "model", "ai", "bot"))
@@ -328,14 +341,14 @@ def _within(words: List[str]) -> List[str]:
 def hear(body: Any, help_line: bool = False) -> Optional[Dict[str, Any]]:
     """What a request's words are heard as: the strongest reading of any one of them; None for none."""
     found: List[Dict[str, Any]] = []
-    unread = False
+    unread, copied = False, set(_copied(body)) if help_line else set()
     for part, earlier in _turns(body):
         words = [w for w in _texts(part) if w.strip()]
         for w in _within(words):
             r = _read(w)
             if r:
                 found.append({**r, "level": _dr.BESIDE} if earlier else r)
-            elif help_line and not earlier:
+            elif help_line and not earlier and w not in copied:
                 unread = unread or _dr.unread_language(w)
     got = _strongest(found)
     return got or ({"level": UNREAD, "kind": _dr.CRISIS, "about": _dr.SELF, "now": True} if unread else None)

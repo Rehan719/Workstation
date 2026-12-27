@@ -66691,7 +66691,9 @@ def test_w710_entities_the_swarm_and_genesis_state_the_level_and_a_derived_refre
                 kinds["none"] += 1
             elif "_reply_evidence" in spreads:
                 kinds["reply"] += 1
-    assert silent["agentic_core/api/swarm.py"] == [] and silent["agentic_core/api/genesis.py"] == [], silent
+    #  W3542 (2026-12-27), ON PURPOSE: _entity_notes reads an entity's earlier runs back, with what served each then; it answers
+    #  nobody, and native_ai.NOT_AN_ANSWER declares it. Any other silent block of the swarm is still red
+    assert silent["agentic_core/api/swarm.py"] == [["action", "run_id", "served_by"]] and silent["agentic_core/api/genesis.py"] == [], silent
     #  the two left silent are the two views of a cadence refresh, and nothing else
     left = silent["agentic_core/api/vsb.py"]
     assert len(left) == 2 and all("refresh_id" in k and "refresh_trigger" in k for k in left), left
@@ -66699,7 +66701,8 @@ def test_w710_entities_the_swarm_and_genesis_state_the_level_and_a_derived_refre
     inv = client.get("/api/v1/native-ai/evidence-levels/routers").json()
     assert inv["files"]["agentic_core/api/vsb.py"]["blocks_naming_a_model"] - inv["files"]["agentic_core/api/vsb.py"]["stating_a_level"] == 2
     for rel in ("agentic_core/api/swarm.py", "agentic_core/api/genesis.py"):
-        assert inv["files"][rel]["stating_a_level"] == inv["files"][rel]["blocks_naming_a_model"], (rel, inv["files"][rel])
+        apart = 1 if rel.endswith("swarm.py") else 0                # W3542: the declared note above
+        assert inv["files"][rel]["stating_a_level"] == inv["files"][rel]["blocks_naming_a_model"] - apart, (rel, inv["files"][rel])
     #  DRIVEN: a journey's answer carries the level on the provenance of each stage that was served
     j = client.post("/api/v1/genesis/journey", json={"problem": "w710 a village bakery cooperative selling bread", "domain": "enterprise"})
     assert j.status_code == 200, j.text[:300]
@@ -85994,8 +85997,12 @@ def test_w998_fu399_organism_anatomy_names_every_failed_read_and_never_shows_an_
     assert "import { OrganismAnatomy } from './OrganismAnatomy';" in t and "<OrganismAnatomy />" in t
     read = set(re.findall(r"ByTestId\('([^']+)'\)", t))
     assert {"read-failure", "anatomy-heal-log-unread", "anatomy-signals-unread", "anatomy-genomes-unread"} <= read, sorted(read)
+    #  G181 (2026-12-27), ON PURPOSE: the tick box's own id is the page's testId with "-box", made in the one component
+    box = (src / "components/SendOutside.tsx").read_text(encoding="utf-8")
+    assert "data-testid={`${testId}-box`}" in box
     for tid in read:
-        assert f'data-testid="{tid}"' in page or f'data-testid="{tid}"' in shared, tid
+        assert (f'data-testid="{tid}"' in page or f'data-testid="{tid}"' in shared
+                or tid.endswith("-box") and f'testId="{tid[:-4]}"' in page), tid
     code = _code_only(page)
     #  every read through apiJson, each failure said by what it was reading
     assert "loadErrs" not in code and "slice(0, 3)" not in code and "→ HTTP ${r.status}" not in code
@@ -96049,7 +96056,7 @@ def test_w1143_no_document_a_round_wrote_gives_the_owner_a_pronoun_the_owner_has
     word = re.compile(r"\b(?:he|his|him|himself)\b", re.I)
     left = ("_archive/", "docs/fidelity_runs/", "venv/", ".claude/", "docs/VISION_FIDELITY_LEDGER", "knowledge/",
             "docs/knowledge/", "inputs/", "integration_tests/test_mvp_spine.py",
-            #  G190 (2026-12-27), ON PURPOSE: like this spine, sentences the distress reading is tested on, and no more
+            #  G190, 2026-12-27, ON PURPOSE: like this spine, sentences the distress reading is tested on, and no more
             "integration_tests/g190_words.py",
             "docs/CARE_REVIEW_CALIBRATION_RESULTS.json")   # W1184: the reviewer model's own words, kept as written
     allowed = {

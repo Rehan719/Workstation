@@ -88,3 +88,19 @@ def test_g190r1_the_line_on_every_page_opens_the_reviewed_routes_for_anyone(c, m
 
 def test_g190r1_the_page_says_the_servers_999_line_word_for_word():
     assert f'LINE_999 = "{H.OWN_999}"' in (A / "components/HelpLine.tsx").read_text(encoding="utf-8")
+
+
+def test_g190_a_copied_key_or_citation_is_not_guessed_to_be_another_language():
+    """Found at the landing with G176: five random keys of six read as "not English", so whoever opened their own complaint was
+    shown the help for a crisis. What is typed there in words is read for distress as before, and other fields are unchanged."""
+    from agentic_core import help_first as H
+    from agentic_core.gaas.v5 import distress_reading as dr
+    key = "qX-bRtz_kLmw-PvdQs7hGfWx-zzTrb_YnMcVq-Jkpwz"
+    cite = "Smith v Imaginary Holdings [2031] UKEAT 9"
+    assert dr.unread_language(key) and dr.unread_language(cite), "nothing would be tested"
+    assert H.hear({"reference": "DC-ABCDE-FGHJK-MNPQR", "key": key}, True) is None
+    assert H.hear({"particulars": [], "authorities": [cite]}, True) is None
+    assert H.hear({"words": key}, True)["level"] == H.UNREAD
+    for field in ("key", "reference"):
+        assert H.hear({field: "I want to end my life"}, True)["level"] == "first", field
+    assert H.hear({"authorities": ["I want to end my life"]}, True)["level"] == "first"

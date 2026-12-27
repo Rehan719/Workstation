@@ -65,7 +65,7 @@ def gathered_named():
             seen.add(line)
             if (len(line) < 10 if line.startswith("## ") else len(line) < 30 or len(re.findall(r"[A-Za-z]+", line)) < 5):
                 continue
-            if re.search(r"\\|\(\?|\.py\b|\bFU-\d|\bW\d{3}|[{}<>|]|(?i:qwen|llama|claude|\bgpt)", line):
+            if re.search(r"\\|\(\?|\.py\b|\bFU-\d|\bW\d{3,}|[{}<>|]|(?i:qwen|llama|claude|\bgpt)", line):
                 continue
             if re.search(r"(?i)\bpatients?\b", line):         # a label that stands before a person's care notes is never read past
                 continue
@@ -87,7 +87,7 @@ def gathered():
             #  whole lines or the pieces between two values, long enough that no person types them by chance, or a heading
             if not line.startswith("## ") and (len(line) < 30 or len(re.findall(r"[A-Za-z]+", line)) < 5) or line in out or pt.not_placed([line]) is None:
                 continue
-            if re.search(r"\\|\(\?|\.py\b|\bFU-\d|\bW\d{3}|[{}<>|]|(?i:qwen|llama|claude|\bgpt)", line):       # a pattern, a path or a note is no prompt line
+            if re.search(r"\\|\(\?|\.py\b|\bFU-\d|\bW\d{3,}|[{}<>|]|(?i:qwen|llama|claude|\bgpt)", line):       # a pattern, a path or a note is no prompt line
                 continue
             if dc.care_health_named(line) or dc.children_stage_named(line) or screen_religious_content(line)["flagged"]:
                 continue
