@@ -1501,7 +1501,8 @@ def person_parts(root: pathlib.Path, rel: str, account_id: str, keys: Dict[str, 
         return                                              # their own file: carried whole by its own rule
 
     def is_me(v: Any, row: Dict[str, Any]) -> bool:
-        v = _bare(v) if isinstance(v, str) else v
+        for before in _BEFORE_A_NAME[:2]:               # what the server stamped: "user:" may be typed (PERSON_STORES asks more)
+            v = v[len(before):] if isinstance(v, str) and v.startswith(before) else v
         return isinstance(v, str) and (keys.get(v, "") is None or whose(v, row, None, account_id, keys))
 
     def me(row: Dict[str, Any], f: str) -> bool:
@@ -1647,8 +1648,8 @@ CHILD_ENDED_SAID = "what a child's own rules give you changed (a consent withdra
 def live_parts(account_id: str) -> List[Dict[str, Any]]:
     """What no snapshot holds or what a page works out as it is read, taken once when the bundle is begun: the person's
     treaty drafts (this process's memory), and for a child's own guardian the child's record as the guardian's page
-    gives it now, less what it says of kept recordings (auth/child_accounts.py children_of, record_of and file_view, each asking its own rule: the guardian's account,
-    the consent standing, hold H17). A child's records reach nobody else, and nothing the page does not show."""
+    gives it now, less what it says of kept recordings (auth/child_accounts.py children_of, record_of and file_view, each
+    asking its own rule: the guardian's account, the consent standing, hold H17). A child's records reach nobody else, and nothing the page does not show."""
     from agentic_core.api.v250 import treaties
     from agentic_core.auth import child_accounts as CA, core, owner_ids
     out: List[Dict[str, Any]] = []
