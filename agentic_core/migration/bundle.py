@@ -204,7 +204,7 @@ EARLIER_SAID = ("a record that states no time, under a name an earlier account a
 #  fields carried with those). The account's id decides; a name decides only for the time its account held it (whose()).
 #  KEY and FILE read whose a row is from its key or its file's name; "field|user:" a name written after that word and
 #  stamped by the server as the signed-in account (field_verified: api/support.py's own rule); ALL carries an entry kept
-#  under the person's own key whole (a map keyed by days or ids: it has no fixed fields)
+#  under the person's own key whole (a map keyed by days or ids: it has no fixed fields), or a row whole
 KEY, FILE, ALL = "<key>", "<file>", None
 PERSON_STORES = (
     ("user_workspace/*.json", None, ("owner_id",),
@@ -260,6 +260,12 @@ PERSON_STORES = (
         "pipeline_basis", "ceo_framing", "ceo_served_by", "stage_outputs", "integrated_deliverable",
         "integration_served_by", "governance", "ai_provenance", "reusable", "rerunnable", "duration_ms", "created_at",
         "next", "rerun_of", "config_carried", "config_carried_by_position", "rerun_basis")),
+    #  W3547 (FU-3680) - a run the person asked for, for no business: it keeps their account's id and no name; carried
+    #  whole, as the erasure takes it whole. A run for a business is that business's
+    ("org_cascade_runs.json", None, ("owner_account_id",),
+        ALL),
+    ("proposed_catalogue.json", None, ("owner_account_id",),
+        ALL),
     ("forecasts_cache.json", "by_owner", ("<key>",),
         ("forecast", "served_by", "is_external", "generated_at", "portfolio_size", "evidence_level",
         "evidence_level_number", "evidence_basis")),
@@ -441,7 +447,7 @@ LEFT_OUT = {
         "economy_waterfall_overrides.json", "evolution_proposals.json", "science/gmp_*.json", "qms_state_*.json",
         "qms_state_vbs.json", "computed:agentic_core/vbs/qms.py:_load_state", "logs/*", "meta/gaas_v5_ueg.json",
         "meta/genome_ledger.json", "meta/ueg_graph.json", "method_amendments.json", "method_breaches.json",
-        "operations_outcomes.json", "org_cascade_runs.json", "proposals/*", "swarm_runs.json",
+        "operations_outcomes.json", "proposals/*", "swarm_runs.json",
         "transformation_runs/*", "ueg_audit.log", "ueg_native_ai.log", "review_misses.json",
         "review_calibration_runs.json", "review_tier_records.json", "quran_arabic_blocks.jsonl", "spend/ledger.jsonl",
         "spend/balance_record.json", "spend/ledger.lock", "spend/ledger.torn-*.jsonl", "spend/reconciliations.jsonl",
@@ -479,7 +485,7 @@ LEFT_OUT = {
         "governance/protected_entities.json.*", "frontier/platform_sessions.json", "genome_engine/constitution.json",
         "genomes/*", "integration/*", "l7_registry.json", "lab/STOP", "lab/runs", "lab/requests_signature.json",
         "model_baselines.json", "model_health_baselines.json", "model_lifecycle.json", "organism_autonomy.json",
-        "organism_config.json", "organism_config_history.json", "organism_suspension.json", "proposed_catalogue.json",
+        "organism_config.json", "organism_config_history.json", "organism_suspension.json",
         "qep_intel/*", "qep_lessons.json", "quran_cache/*", "sovereign_evolution_roadmap.json",
         "tier_development.json", "tier_identity.json", "recitation_model.json", "recitation_calibration_set.json",
         "recitation_calibration.json", "qep_platform_settings.json", "demo_seed.json", "science/egress_counts.json",
@@ -1397,6 +1403,10 @@ def person_parts(root: pathlib.Path, rel: str, account_id: str, keys: Dict[str, 
             yield {"kept_in": pat, "as": [f.rpartition(".")[2] for f in did], "record": out}
 
 
+CASCADE_SAID = ("a run of the AI organisation asked for a business is that business's, whoever asked; one kept before a run "
+                "named its asker is an administrator's. " + ASK)
+
+
 def person_said(omissions: Dict[str, Dict[str, Any]]) -> None:
     """What a person's bundle never holds, said the same to every person, with no count and in words fixed before anything
     is read: each kind of record left out, why and how to ask; and any register store no rule and no reason names."""
@@ -1408,6 +1418,8 @@ def person_said(omissions: Dict[str, Dict[str, Any]]) -> None:
     omit(omissions, "a record of any store that names a customer business the person does not own", OTHER_BUSINESS_SAID, 0)
     omit(omissions, "an ask that carries the words of a business the person does not own", ASKS_SAID, 0)
     omit(omissions, "interactions.db: an ask kept with no person's name on it", UNOWNED_SAID, 0)
+    omit(omissions, "org_cascade_runs.json, proposed_catalogue.json: a run asked for a business, or kept with nobody on it",
+         CASCADE_SAID, 0)
     omit(omissions, "a field of any store that no rule names", OTHER_FIELD_SAID, 0)
     omit(omissions, "a record of any store kept under a name an earlier account held", EARLIER_SAID, 0)
     for p in census("person")[0]:

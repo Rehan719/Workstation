@@ -1353,6 +1353,11 @@ ERASERS = {
     "support_claims.json": ("support claims", "the account's name (raised_by)", _erase_rows("support_claims.json",
                                                                                             "raised_by")),
     "feedback.json": ("feedback notes", BY_ID, _erase_rows_by_id("feedback.json", "owner_id")),
+    #  W3547 (FU-3680) - a run for a business bears no asker and is kept with the business
+    "org_cascade_runs.json": ("the runs of the AI organisation the person asked for, for no business", BY_ID,
+                              _erase_rows_by_id("org_cascade_runs.json", "owner_id")),
+    "proposed_catalogue.json": ("the offerings such a run proposed", BY_ID,
+                                _erase_rows_by_id("proposed_catalogue.json", "owner_id")),
     "ingestion_registry.json": ("uploads: registry rows and their bytes", BY_ID, _erase_uploads),
     "memory.json": ("the AI memory store", "the account's name (metadata.owner_id)", _erase_memory),
     "interactions.db": ("the interaction log (deleted under secure_delete, then VACUUM)", "the account's name "

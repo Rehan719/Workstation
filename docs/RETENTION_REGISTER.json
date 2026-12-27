@@ -2246,12 +2246,17 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the runs of the AI organisation the person asked for, for no business; a run for a business bears no asker and is kept with the business (W3547)",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "leaves": "a run asked for a business, with its mission: that business's. It is the record of a business, which an erasure of its owner keeps (decision 19). A run kept before W3547 names nobody and is kept (the administrator's only)."
   },
   {
    "store": "organism_autonomy.json",
@@ -2455,12 +2460,17 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the offerings a run the person asked for, for no business, proposed (W3547)",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "leaves": "what a run asked for a business proposed: that business's. It is the record of a business, which an erasure of its owner keeps (decision 19)."
   },
   {
    "store": "qep_authored_lessons",

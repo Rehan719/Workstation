@@ -855,7 +855,7 @@ async def what_waits(within_days: int = 30, user: dict | None = Depends(get_curr
     if _decider(user):
         from agentic_core.api import method as _md
         try:
-            items += _amendments_waiting(await _md.list_amendments())
+            items += _amendments_waiting(await _md.list_amendments(user=user))
         except HTTPException as e:
             if e.status_code != 503:
                 raise
