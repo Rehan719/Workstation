@@ -439,6 +439,7 @@ const SwarmIntelligence: React.FC = () => {
                 </div>
               </details>
             )}
+            {cascade.withheld && <p data-testid="cascade-withheld" className="text-xs text-ink">{cascade.withheld}</p>}
             {/* §5 — each tier manages, appraises and develops the tier below (arms-length upward pass) */}
             {cascade.appraisals && Object.keys(cascade.appraisals).length > 0 && (
               <details className="bg-black/40 rounded-lg border border-white/5">

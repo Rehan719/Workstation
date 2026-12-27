@@ -5,6 +5,7 @@ the switch on by a stand-in and reads what the stand-in client was handed. Every
 from __future__ import annotations
 
 import asyncio
+import json
 import pathlib
 import re
 import sys
@@ -129,31 +130,47 @@ def test_g181r1_the_chiefs_earlier_instructions_do_not_leave_with_a_later_one(ou
     assert EARLIER not in outside[0] and "second van" not in outside[0], outside[0][:3000]
 
 
-@pytest.mark.parametrize("who", [PERSON, ADMIN], ids=["person", "administrator"])
-def test_g181r1_the_ceo_chat_sends_no_earlier_directive_and_nobody_else_the_platforms_plan(outside, signed, monkeypatch, who):  # noqa: F811
+WHO = pytest.mark.parametrize("who", [PERSON, ADMIN], ids=["person", "administrator"])
+PLAN = {"executive_summary": "Sell garden benches in the north.", "objectives": [
+    {"id": "o1", "title": "Sell garden benches in the north", "status": "planned", "kpi": "orders"}]}
+
+
+@WHO
+def test_g181r1_the_ceo_chat_sends_no_earlier_directive_and_tells_only_an_administrator_the_platforms_records(
+        outside, signed, monkeypatch, who):  # noqa: F811
+    """The coordinator's decision of 27 December 2026: on the platform's own model too, and the answer says so."""
     from agentic_core.api import board, business_plan as bp
     from agentic_core.api.v138 import ceo
     monkeypatch.setattr(board, "_load", lambda *_a, **_k: [_board_row(EARLIER)])
-    monkeypatch.setattr(bp, "_load", lambda *_a, **_k: {"executive_summary": "Sell garden benches in the north.", "objectives": []})
+    monkeypatch.setattr(bp, "_load", lambda *_a, **_k: json.loads(json.dumps(PLAN)))
+    admin = who is ADMIN
 
     async def chat():
-        return [e async for e in ceo.generate_ceo_stream(PLAIN, "workstation", who["username"], admin=who is ADMIN)]
-    ground, _facts = ceo._ceo_grounding(PLAIN, "workstation", who["username"], debate=False, unowned=who is ADMIN)
-    assert EARLIER in ground and "garden benches" in ground, "the leg is empty"
+        return "".join([e async for e in ceo.generate_ceo_stream(PLAIN, "workstation", who["username"], admin=admin)])
+    ground, facts = ceo._ceo_grounding(PLAIN, "workstation", who["username"], debate=False, unowned=admin)
+    assert (EARLIER in ground, "garden benches" in ground, bp.PLATFORM_KEPT in ground) == (admin, admin, not admin)
+    assert facts["directives"] == facts["objectives"] == (1 if admin else 0) and facts.get("_instruction_texts") == ([EARLIER] if admin else [])
+    said = asyncio.run(chat())                                  # no tick: the platform answers, and holds the same line
+    assert outside == [] and (EARLIER in said) is admin and ("garden benches" in said) is admin, said[:2000]
+    done = json.loads(said.strip().split("data: ")[-1])
+    assert done["grounding"].get("withheld") == (None if admin else bp.PLATFORM_KEPT)
+    assert ("which are for the Owner and administrators" in said) is (not admin) and "none recorded on this server" not in said
     with pm.given_for("POST /api/v138/ceo/chat"):
         asyncio.run(chat())
     assert len(outside) == 1 and PLAIN in outside[0]
     assert EARLIER not in outside[0], "an earlier directive left with a later message"
-    assert ("garden benches" in outside[0]) is (who is ADMIN), "the platform's plan left on another person's tick"
+    assert ("garden benches" in outside[0]) is admin, "the platform's plan left on another person's tick"
 
 
-def test_g181r1_a_cascade_sends_neither_the_owners_words_nor_an_earlier_runs_notes(outside, signed, monkeypatch, tmp_path):  # noqa: F811
-    import json
+@WHO
+def test_g181r1_a_cascade_carries_the_platforms_records_for_an_administrator_only_and_sends_no_earlier_words(
+        outside, signed, monkeypatch, tmp_path, who):  # noqa: F811
     from agentic_core import config
     from agentic_core.api import board, business_plan as bp, swarm
     monkeypatch.setattr(board, "_load_strict", lambda *_a, **_k: [_board_row(EARLIER)])
-    monkeypatch.setattr(bp, "_load", lambda *_a, **_k: {"objectives": [
-        {"id": "o1", "title": "Sell garden benches in the north", "status": "planned", "kpi": "orders"}]})
+    monkeypatch.setattr(bp, "_load", lambda *_a, **_k: json.loads(json.dumps(PLAN)))
+    wrote = []
+    monkeypatch.setattr(bp, "_save", wrote.append)
     real = config.data_path
     notes = {"tier_development.json": {"chief_appraises_board": {"action": "Ask the market for a bigger order.", "run_id": "r"}},
              "tier_identity.json": {"chief_appraises_board": {"runs": 3, "last_appraisal": "The market plan was thin."}}}
@@ -167,15 +184,53 @@ def test_g181r1_a_cascade_sends_neither_the_owners_words_nor_an_earlier_runs_not
         seen.append(prompt)
         return await gate(prompt, **kw)
     monkeypatch.setattr(swarm.gateway, "query_meta", watched)
+    ask_for = swarm.CascadeRequest(mission="Write a price list for fence panels.", csuite_roles=["CFO"], objective_id="o1")
+    admin = who is ADMIN
     with pm.given_for("POST /api/v1/swarm/cascade"):
-        asyncio.run(swarm.cascade_orchestration(swarm.CascadeRequest(mission="Write a price list for fence panels.",
-                                                                     csuite_roles=["CFO"]), user=PERSON))
-    whole = "\n".join(seen)
-    for word in (EARLIER, "garden benches", "bigger order", "plan was thin"):
-        assert word in whole, ("the leg is empty", word)
-    assert outside, "the leg is empty: nothing of the cascade left"
-    for word in (EARLIER, "garden benches", "bigger order", "plan was thin"):
-        assert word not in "\n".join(outside), ("left on a tick that was not given for it", word)
+        out = asyncio.run(swarm.cascade_orchestration(ask_for, user=who))
+    whole, left = "\n".join(seen), "\n".join(outside)
+    assert (EARLIER in whole, "garden benches" in whole, out["withheld"]) == (admin, admin, None if admin else bp.PLATFORM_KEPT)
+    assert board._STANDING_CANON in whole, "the platform's canon is everybody's"
+    assert (out["plan_binding"]["result"] == "objective_not_found") is (not admin) and (admin or wrote == [])
+    assert "bigger order" in whole and "plan was thin" in whole, "the leg is empty"
+    assert left and ("garden benches" in left) is admin, "the leg is empty, or the plan left on another person's tick"
+    for word in (EARLIER, "bigger order", "plan was thin"):
+        assert word not in left, ("left on a tick that was not given for it", word)
+
+
+def test_g181r1_every_other_reader_of_the_platforms_records_holds_the_same_line(signed, monkeypatch):
+    """A cascade run in code is the person's it is run for; one for nobody, or for a name no entity has, is no administrator's.
+    The living plan's count and the recommendations read the same two stores."""
+    from agentic_core.api import board, business_plan as bp, integration_surface as sf, living_plan as lp, vsb
+    held = {"vsb-00000181a1": _own(_entity("vsb-00000181a1", PERSON), PERSON)}
+    monkeypatch.setattr(vsb, "_load_vsb", lambda v: held.get(v))
+    monkeypatch.setattr(vsb, "_list_vsbs", lambda *_a, **_k: list(held.values()))
+    monkeypatch.setattr(board, "_load", lambda *_a, **_k: [_board_row(EARLIER), _board_row(EARLIER, "vsb-00000181a1")])
+    monkeypatch.setattr(bp, "_load", lambda *_a, **_k: json.loads(json.dumps(PLAN)))
+    for scope in ("workstation", "", "vsb-made-up-none"):
+        assert [bp.platform_kept_from(u, scope) for u in (ADMIN, PERSON, None)] == [None, bp.PLATFORM_KEPT, bp.PLATFORM_KEPT], scope
+    assert bp.platform_kept_from(PERSON, "vsb-00000181a1") is None and bp.platform_kept_from(None, "vsb-00000181a1") is None
+    assert [asyncio.run(lp.get_state(user=u))["board_directives"] for u in (ADMIN, PERSON)] == [2, 1]
+    ids = [[r["id"] for r in asyncio.run(sf.user_recs(user=u))["recommendations"]] for u in (ADMIN, PERSON)]
+    assert "r-bp" in ids[0] and "r-bp" not in ids[1], ids
+    monkeypatch.setattr(bp, "_auth_enabled", lambda: False)
+    assert bp.platform_kept_from(None, "workstation") is None, "with sign-in off there is one person, and it is theirs"
+    #  the pages say it, and a composition hands its cascade's sentence on
+    src = ROOT / "apps/workstation-superapp/src"
+    for page, said in (("pages/CEOChat.tsx", "{m.grounding.withheld}"), ("components/organism/SwarmIntelligence.tsx", "{cascade.withheld}"),
+                       ("pages/synthesis/ResourceFabric.tsx", "{runResult.org_cascade.withheld}")):
+        assert said in (src / page).read_text(encoding="utf-8"), page
+    assert '"withheld": casc.get("withheld")' in (ROOT / "agentic_core/api/resource_fabric.py").read_text(encoding="utf-8")
+
+
+def test_g181r1_a_cascade_run_in_code_is_held_to_the_person_it_is_run_for(outside, signed, monkeypatch):  # noqa: F811
+    from agentic_core.api import board, business_plan as bp, swarm
+    monkeypatch.setattr(board, "_load_strict", lambda *_a, **_k: [_board_row(EARLIER)])
+    monkeypatch.setattr(bp, "_load", lambda *_a, **_k: json.loads(json.dumps(PLAN)))
+    for who, kept in ((PERSON, bp.PLATFORM_KEPT), (None, bp.PLATFORM_KEPT), (ADMIN, None)):
+        with swarm.cascade_for(who):
+            out = asyncio.run(swarm.cascade_orchestration(swarm.CascadeRequest(mission=PLAIN, csuite_roles=["CFO"])))
+        assert out["withheld"] == kept, who
 
 
 def test_g181r1_a_cycle_sends_nothing_an_earlier_cycle_was_told(outside, monkeypatch):  # noqa: F811

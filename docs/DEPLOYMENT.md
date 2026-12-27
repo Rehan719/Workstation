@@ -1139,6 +1139,11 @@ keeps the built-in frame, so there, as before, the answer is 409 and says that n
 holds. The ids already used are kept in the running process, not on disk: the platform runs as one process, and a restart
 forgets them.
 
+**What the AI CEO and a cascade are told of the platform's own records (the coordinator's decision of 27 December 2026, on the
+Owner's ruling of that day).** With sign-in on, the Owner's directives, instructions and decisions and the platform's own plan
+reach the Owner and administrators only, on the platform's own model as on an outside one. Anybody else's CEO chat or cascade
+that is no entity's is answered without them and says so. An entity's own records are read as before.
+
 ## The release machine's settings, as the code reads them (W1755)
 
 What the release machine (`deploy/gcp/startup.sh`) and its image (`Dockerfile`) set, and what they leave unset, each
