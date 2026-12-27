@@ -57,3 +57,11 @@ def test_g191r1_a_scholars_yes_to_how_the_signs_are_drawn_opens_no_text_to_anybo
     assert r.status_code == 200 and r.json()["record"]["state"] == "approved", r.text[:300]
     assert answers() == before and pt.confirmation() is None and pt.note() == pt.NOT_CONFIRMED
     assert people.confirm().status_code == 200 and answers()[("signed_up", "verse")] == (200, True)
+
+
+def test_g191r1_at_large_text_on_a_phone_the_margins_give_way_and_a_wide_word_can_be_scrolled_to():
+    """A long word ran out of the reader's line to the left at 200% text, where a left-to-right page cannot be scrolled, and its last
+    letters were cut off (4:75, 52 pixels; measured in a browser, with the numbers in the row FU-3620). The rule is held here."""
+    css = " ".join((ROOT / "apps/workstation-superapp/src/index.css").read_text(encoding="utf-8").split())
+    assert css.count("@media (max-width: 16em) { .ws-short-scrolls > main, *:has(> .verse-text) { padding-inline: 0.25rem; } "
+                     ".verse-text { display: block; overflow-x: auto; padding-block: 0.5em; } }") == 1

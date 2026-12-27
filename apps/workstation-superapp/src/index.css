@@ -153,6 +153,22 @@
   transition: opacity 800ms, transform 800ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* G191 review 1 (FU-3620) - A PHONE AT LARGE TEXT LOSES NO LETTER OF A VERSE. Margins grow with the reader's text: at 200% on a phone
+   of 375 the reader's line was 131 pixels, and a long word (183 in 4:75) ran out to the left, where a page that reads from
+   left to right cannot be scrolled, so its last letters were cut off and nothing said so. The margins give way first; a word that
+   is still wider than its line can be scrolled to, in the verse itself. No word is broken. (16em is 512 pixels at 200%.) */
+@media (max-width: 16em) {
+  .ws-short-scrolls > main,
+  *:has(> .verse-text) {
+    padding-inline: 0.25rem;
+  }
+  .verse-text {
+    display: block;
+    overflow-x: auto;
+    padding-block: 0.5em;
+  }
+}
+
 /* G185 (review 2; FU-3514) - A SHORT WINDOW SCROLLS AS ONE PAGE. On a narrow screen the header, the menu row and the composer
    stay put and only the page between them scrolls. In a window that is short as well (a laptop's page enlarged to 200% or
    400%, a phone on its side) they left a strip for the page: 32 pixels of 256 at 400%. There the whole of it scrolls.

@@ -58924,9 +58924,9 @@
     },
     {
       "id": "FU-3620",
-      "title": "At 200% text on a phone a long word of a verse is wider than its box, by up to 43 pixels",
-      "why": "Measured on 2026-12-27 in one browser at 375 by 667 pixels with the text at 200%: the reader's box is 181 pixels wide, since the margins of the page, the card and the box grow with the text, and in 14 of 40 verses (2:194 to 2:233) one word is wider than the line, by 4 to 43 pixels. The box scrolls sideways, so no letter is lost, but the reader has to scroll to see it. It was so before G191, which keeps a pause sign beside its word: that made one more verse too wide and added at most 9 pixels to three. WITH THE FONT THE OWNER CHOSE (measured the same day, all 6,236 verses, 36-pixel letters in a line of 181): two verses, 4:75 and 4:127, by 2 pixels; the numbers above are a device's own font, drawn only when ours does not load. ACCEPT: at 200% text on a 375-pixel phone no word of a verse is wider than its line in the reader, the memory palace and the verse card, with the font the Owner chooses (FU-3541); the margins give way first, and no word is broken.",
-      "source": "G191 (W3535), measured in a browser",
+      "title": "At 200% text on a phone a long word of a verse can be wider than its line on the pages not measured",
+      "why": "CORRECTED by G191's review on 2026-12-27: the first measurement took the reader's box (181 pixels) for its line, which is 131 once the box's own padding is off. At 375 by 667 pixels with the text at 200% and the font carried, 37 verses of chapter 2 and 27 of chapter 4 had a word wider than the line, by up to 52 pixels (4:75, 4:127), and it ran to the left, where the page cannot be scrolled: letters were cut off, with nothing to say so. Mended there: the margins give way and a word still too wide can be scrolled to in the verse itself (index.css, max-width 16em). Still to be measured in a browser: the memory palace, the verse card, a lesson's passage, the children's pages, and a phone narrower than 375. ACCEPT: at 200% text on a 375-pixel phone every letter of every verse can be seen or scrolled to on each of those pages, the margins giving way first, and no word is broken.",
+      "source": "G191 (W3535) and its review, measured in a browser",
       "found": "2026-12-27",
       "files": [
         "apps/workstation-superapp/src/components/QEPStudio.tsx",
