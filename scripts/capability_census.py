@@ -1424,7 +1424,8 @@ def _unread_words(e: Dict[str, Any]) -> str:
 def _fonts(root: pathlib.Path) -> Dict[str, Any]:
     import subprocess
     r = subprocess.run(["git", "ls-files", "-z"], cwd=str(root), capture_output=True, timeout=120)
-    files = [f for f in r.stdout.decode("utf-8", "replace").split("\0")
+    tracked = set(r.stdout.decode("utf-8", "replace").split("\0"))          # G191 review 1: a licence named and not kept is not listed
+    files = [f for f in sorted(tracked)
              if f and not f.startswith("_archive/") and re.search(r"\.(woff2?|ttf|otf|eot)$", f, re.I)]
     if not files:
         return {"files": files, "basis": "no font file is tracked: the pages use the system font stack"}
@@ -1440,7 +1441,9 @@ def _fonts(root: pathlib.Path) -> Dict[str, Any]:
         font = (s or {}).get("font") or {}
         rows.append({"file": f, "sha256": sha, "name": font.get("name", "unknown"), "version": font.get("version", "unknown"),
                      "licence_declared": s.get("licence", "unknown") if s else "unknown",
-                     "licence_files": sorted(font.get("licence_file") or {}), "notice": s.get("notice") if s else None,
+                     "licence_files": sorted(p for p, d in (font.get("licence_file") or {}).items() if p in tracked
+                                              and (root / p).is_file() and hashlib.sha256((root / p).read_bytes()).hexdigest() == d),
+                     "notice": s.get("notice") if s else None,
                      "source": f"docs/SOURCES.json#{s['id']}" if s else None})
     return {"files": files, "rows": rows, "basis": "each tracked font file by its digest, its licence as the row of "
                                                    "docs/SOURCES.json that carries the same digest records it"}

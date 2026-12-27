@@ -17,6 +17,8 @@ outputs_final/
 *.txt
 # the Qur'an text file the Owner chose (FU-2164): git add refused it, and the pins would have gone in without it
 !docs/quran/*.txt
+# G191 review 1 - the font's licence went into the round's words and not into its commit, for the same reason
+!apps/workstation-superapp/src/assets/fonts/*.txt
 # ...but the import-integrity baseline MUST be tracked: without it, CI has no record of the
 # pre-existing dangling imports and scripts/check_import_integrity.py fails on all of them.
 # That is exactly what happened on 2026-08-31 — `git add -A` silently skipped it under *.txt.
