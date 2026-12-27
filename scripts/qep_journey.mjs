@@ -261,10 +261,17 @@ async function fontRun(refused) {
   await page.waitForFunction(() => [...document.fonts].some(f => f.family.includes('Scheherazade') && (f.status === 'loaded' || f.status === 'error')));
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
+  //  asked once the page has drawn again: in the frame where the font arrives the browser can name no font at all. An empty
+  //  answer is asked again, for 3 s at most, and is a failure after that; an answer with any other font in it is taken as it is
   const fonts = async () => {
-    const { root } = await cdp.send('DOM.getDocument');
-    const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-testid="hifz-hidden-text"]' });
-    return (await cdp.send('CSS.getPlatformFontsForNode', { nodeId })).fonts;
+    for (let i = 0; ; i += 1) {
+      await page.evaluate(() => new Promise(done => { requestAnimationFrame(() => requestAnimationFrame(() => done())); }));
+      const { root } = await cdp.send('DOM.getDocument');
+      const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-testid="hifz-hidden-text"]' });
+      const said = nodeId ? (await cdp.send('CSS.getPlatformFontsForNode', { nodeId })).fonts : [];
+      if (said.length || i >= 30) return said;
+      await page.waitForTimeout(100);
+    }
   };
   const ours = f => f.length === 1 && f[0].isCustomFont && f[0].familyName === FONT && f[0].glyphCount > 0;
   const onPage = await fonts();
