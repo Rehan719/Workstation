@@ -58352,7 +58352,8 @@
       "slot": "P5.10",
       "status": "open",
       "closed_by": null,
-      "note": ""
+      "note": "",
+      "slot_source": "whether the refuter tells a false finding from a true one is FU-993's measure, which rides P5.10; the kits' false findings are what it is measured with"
     },
     {
       "id": "FU-3610",
@@ -58370,11 +58371,16 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3532",
       "note": "",
       "slot_source": "the item FU-2943 rides",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G190 (W3532): one gate in one place (agentic_core/help_first.py, reading gaas/v5/distress_reading.py) stands before every route that takes typed words, and at the three ways in that are not routes (a tool called over MCP, a peer's AG-UI run, a peer's A2A task). The reviewed route's help comes first, 999 first of all; no number is written in the code; nothing is composed in a conversation. Driven on 2026-12-27 at 477 doors: 469 carried the help, sign-in off and on; seven more take no person's words, each with its reason, and the last answers with a bare list, which now carries it in a header. Many doors were driven with made-up ids, so what they answer to a real one is held by the layer's guard and not by a drive. What the reading misses is FU-3612; the words themselves await a qualified person, FU-3611. Guards: test_g190_help_first.py (29 blinds, all red), HelpFirst.test.tsx; a new free-text door that the layer does not read turns the first red. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3611",
@@ -58397,7 +58403,7 @@
     {
       "id": "FU-3612",
       "title": "What the distress reading misses has been measured only on its builder's own sentences",
-      "why": "Each set below was written after the reading was last mended and run once, 2026-12-27. Not heard at all: 16 of 50, then 14 of 30, then 15 of 30 plain and indirect statements. Ordinary sentences taken for distress so that an answer would be held back: 2 of 40, then 5 of 30, then 2 of 30; given a line of help beside their answer: 7 of 40, 2 of 30, 4 of 30. Every one of those was then mended, so the lists now hear them; about one new wording in two or three that nobody has thought of may still pass in silence. Only English is read. ACCEPT: somebody else writes sentences of both kinds without reading the reading or g190_words.py; both rates, with the date, are put to the Owner and the qualified person of FU-3611.",
+      "why": "Each set below was written after the reading was last mended and run once, 2026-12-27. Not heard at all: 16 of 50, then 14 of 30, then 15 of 30 plain and indirect statements. Ordinary sentences taken for distress so that an answer would be held back: 2 of 40, then 5 of 30, then 2 of 30; given a line of help beside their answer: 7 of 40, 2 of 30, 4 of 30. Every one of those was then mended, so the lists now hear them; up to about half of the wordings nobody has thought of may still pass in silence. Only English is read. ACCEPT: somebody else writes sentences of both kinds without reading the reading or g190_words.py; both rates, with the date, are put to the Owner and the qualified person of FU-3611.",
       "source": "G190 (FU-3610)",
       "found": "2026-12-27",
       "files": [

@@ -382,7 +382,7 @@ def read_rows(past_cap: bool = False) -> List[Dict[str, Any]]:
 
 
 def _append(row: Dict[str, Any]) -> None:
-    fd = os.open(str(store_path()), os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+    fd = os.open(str(store_path()), os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o600)
     try:
         os.write(fd, (json.dumps(row, sort_keys=True, ensure_ascii=True) + "\n").encode("utf-8"))
         os.fsync(fd)

@@ -107,7 +107,8 @@ def make_key(data_dir: Optional[Path] = None) -> str:
     if not p.exists():
         ac._untracked_place(p)
         p.parent.mkdir(parents=True, exist_ok=True)
-        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        #  G189: without O_BINARY Windows opens it as text and writes each 0x0A of the key as two bytes (about 12 keys in 100)
+        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600)
         try:
             os.write(fd, Ed25519PrivateKey.generate().private_bytes_raw())
         finally:
@@ -117,7 +118,11 @@ def make_key(data_dir: Optional[Path] = None) -> str:
 
 def _private(p: Any):
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-    return Ed25519PrivateKey.from_private_bytes(p if isinstance(p, bytes) else Path(p).read_bytes())
+    raw = p if isinstance(p, bytes) else Path(p).read_bytes()
+    if len(raw) != 32:                    # one that Windows wrote as text before G189: undone only when that gives this very file back
+        key = raw.replace(b"\r\n", b"\n")
+        raw = key if len(key) == 32 and key.replace(b"\n", b"\r\n") == raw else raw
+    return Ed25519PrivateKey.from_private_bytes(raw)
 
 
 def public_keys() -> List[str]:
@@ -385,6 +390,9 @@ def serve(root: Path, bound: float = 180.0) -> Dict[str, Any]:
     """The sandbox's server in a box of its own: its code read only, its stores, and nothing of the coordinator's."""
     from scripts import tester_sandbox as sb
     root = Path(root).resolve()
+    head = sb.marker(root)
+    if head is None or head.get("torn_down"):               # what was typed wrong is said first, whether or not this machine has a box
+        raise sb.Refused("the root is not a tester sandbox that is still open")
     extra = _python(sys.prefix, sys.base_prefix)
     return sb.serve(root, bound, wrap=box([root / "code", root / "SANDBOX.json", *extra], [root / "box"], root / "code", server=True))
 

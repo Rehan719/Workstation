@@ -95983,7 +95983,8 @@ def test_w1143_no_document_a_round_wrote_gives_the_owner_a_pronoun_the_owner_has
             "he|she|they|he's|she's|they're", "he|she|they", "his|her|their|one's|ones", "his|her|their|one's",
             "his|her|their", "him|her|them", "himself|herself", "the |his |her |their ", "his |her |their ",
             "(?:he|she)", "the|his|her", "the|her|his|this", "he she they", "he him them", "his her their", "dad|he|",
-            "a man|he|", r"\bhimslef\b", '"himself"', "(her|him|them", "he|" ],
+            "a man|he|", r"\bhimslef\b", '"himself"', "her|him|them",
+            "he's|she's|someone"],
         #  W1160 - the publisher's data file for article 7 of the Scotland Order 1994, kept word for word: its
         #  description of the Order, as the publisher gives it
         "integration_tests/fixtures/statute_order_article_unapplied.xml": [
