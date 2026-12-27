@@ -170241,7 +170241,7 @@ def test_w2202_a_seats_holder_is_a_member_only_while_the_seat_says_and_authority
         doc = json.loads(seats_p.read_text(encoding="utf-8"))
         assert doc[ea].pop("cascade_cto") == {"kind": "none", "past": [earlier]}, "L3: the erasure took another's past"
         seats_p.write_text(json.dumps(doc), encoding="utf-8")
-        pend = {e["store"]: e for e in _rt.load_register()["pending"]}
+        pend = {e["store"]: e for e in _rt.load_register()["stores"]}       # FU-9906: an entry as the others, no longer pending
         assert "history" in pend["people/seats.json"]["erasure"]["method"], pend["people/seats.json"]["erasure"]
         assert "display label" in pend["people/pay_runs.json"]["holds"] and "display label" in pend[
             "people/pay_runs.json"]["kept"] and "display label" in _rt.KEPT["M11's pay runs"], (
