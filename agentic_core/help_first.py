@@ -23,6 +23,9 @@ else.
 LANGUAGE: English only is read, and no translation is composed. Where the words are not in English and the door already shows a
 line of help (HELP_LINE), the help itself is shown, saying that the words could not be read.
 
+NO PLACE FOR IT: an answer that is a bare list has no member to put help in, so it goes out as it was. Of the doors that take
+typed words only the search of the platform's own tools (GET /api/tools/discover) answers so, and no page asks it.
+
 NOT READ, said plainly: a file (the words typed beside it are), a picture, a recording (its words are read when they are sent on),
 a body past READ_MOST letters beyond its two ends, and what is written on a page and never sent."""
 from __future__ import annotations
@@ -186,6 +189,14 @@ def beside_text(*words: Any) -> Tuple[Optional[str], bool]:
     words, or None, and whether nothing else is to be composed."""
     heard = hear(list(words))
     return (in_words(help_shown(heard)), heard["level"] == _dr.FIRST) if heard else (None, False)
+
+
+def refuse(*pairs: Tuple[str, Any]) -> None:
+    """For a document door, before anything runs: 409 whose words are the help itself, or nothing."""
+    got = withheld(*pairs)
+    if got:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=409, detail=in_words(got))
 
 
 def door_answer(*pairs: Tuple[str, Any]) -> Optional[Dict[str, Any]]:

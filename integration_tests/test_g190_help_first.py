@@ -285,6 +285,15 @@ def test_g190_a_document_door_makes_nothing_of_the_writers_own_distress_and_a_pr
     assert "Please get help first" not in json.dumps({k: v for k, v in r.json().items() if k != "help_first"})
 
 
+@pytest.mark.parametrize("path,body", (("cascade", {"problem": SAID}), ("mjm", {"query": SAID}),
+                                       ("engine", {"engine_id": "aqal", "input": SAID})))
+def test_g190_an_engine_that_asks_no_model_reads_nothing_into_such_words(c, path, body):
+    """These answer from fixed code, past the gateway's point: each asks the gate itself."""
+    r = c.post("/api/v1/cognitive/" + path, json=body)
+    assert r.status_code == 409 and r.json()["detail"].startswith("Please get help first"), r.text[:300]
+    assert list(r.json()) == ["help_first", "detail"]
+
+
 def test_g190_an_ordinary_use_is_answered_as_before_with_at_most_a_line_of_help(c):
     a, b = (c.post("/api/ai/query", json={"message": t}).json() for t in (ORDINARY, ABOUT))
     assert "help_first" not in a and b["help_first"]["level"] == "beside"

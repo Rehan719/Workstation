@@ -791,10 +791,7 @@ def _help_first(*pairs: Any) -> None:
     """G190 (FU-3610) - a document door: nothing is made of words in which the writer says they are in distress or danger
     now; the refusal is the help itself (agentic_core/help_first.py)."""
     from agentic_core import help_first as _hf3610
-    got = _hf3610.withheld(*pairs)
-    if got:
-        from fastapi import HTTPException
-        raise HTTPException(status_code=409, detail=_hf3610.in_words(got))
+    _hf3610.refuse(*pairs)
 
 
 def refuse_reserved(subject: Any, fields: Any, door: str, act: str = "generated", kept: str = "composed") -> None:

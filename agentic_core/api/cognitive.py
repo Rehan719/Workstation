@@ -179,6 +179,8 @@ async def run_cascade(req: CascadeRequest):
     Optionally follows with MJM lifecycle for meta-judgement.
     Returns structured analysis from each engine stage.
     """
+    from agentic_core import help_first as _hf3610      # G190 (FU-3610) - help in place of a reading of such words
+    _hf3610.refuse(("the problem", req.problem))
     problem_input = {
         "problem": req.problem,
         "domain": req.domain,
@@ -244,6 +246,8 @@ async def run_mjm(req: MJMRequest):
     contract accepts by that name) and the request is built inside the try. No compliance score is returned:
     the lifecycle computes none (P3.12), and the response says so beside the confidence it does not have.
     """
+    from agentic_core import help_first as _hf3610      # G190 (FU-3610) - help in place of a reading of such words
+    _hf3610.refuse(("the query", req.query))
     try:
         consultation = ConsultationRequest(engine="mjm", query=req.query, context=req.context)
         response = await _mjm.consult(consultation)
@@ -288,6 +292,8 @@ async def run_single_engine(req: SingleEngineRequest):
             status_code=400,
             detail=f"Unknown engine '{eid}'. Available: {list(_ENGINE_REGISTRY.keys())}"
         )
+    from agentic_core import help_first as _hf3610      # G190 (FU-3610) - help in place of a reading of such words
+    _hf3610.refuse(("the input", req.input), ("the context", req.context))
 
     # W489 — a PLANNED engine is answered as planned, not as a missing thing. It is named in the
     # registry because the design names it and the delivery plan builds it under P3.13; a bare 404

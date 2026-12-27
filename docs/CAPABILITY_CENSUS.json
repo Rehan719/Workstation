@@ -43555,7 +43555,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 441 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 442 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43609,6 +43609,7 @@
     "apps/workstation-superapp/src/components/GuardianInsights.test.tsx",
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
     "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
@@ -46459,7 +46460,7 @@
     "package-lock.json#axios"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 133 more",
+   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 134 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -46491,6 +46492,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.tsx",
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx",
     "apps/workstation-superapp/src/components/LocalVoiceButton.test.tsx",
     "apps/workstation-superapp/src/components/LocalVoiceButton.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
@@ -52514,7 +52516,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 766 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 768 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52603,6 +52605,8 @@
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
     "apps/workstation-superapp/src/components/HearYourself.tsx",
     "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx",
+    "apps/workstation-superapp/src/components/HelpFirst.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
@@ -56191,7 +56195,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 460 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 461 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56249,6 +56253,7 @@
     "apps/workstation-superapp/src/components/GuardianInsights.test.tsx",
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
     "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
@@ -77689,6 +77694,7 @@
      "module:agentic_core/body_cap.py",
      "module:agentic_core/config.py",
      "module:agentic_core/gaas/v5/__init__.py",
+     "module:agentic_core/help_first.py",
      "module:agentic_core/horizon/membrane.py",
      "module:agentic_core/lab/ext_runner.py",
      "module:agentic_core/molecular/atp_simulator.py",
@@ -80127,6 +80133,7 @@
      "module:agentic_core/economy/usage.py",
      "module:agentic_core/gaas/v5/policy_gate.py",
      "module:agentic_core/gaas/v5/ueg.py",
+     "module:agentic_core/help_first.py",
      "module:agentic_core/religious_domain/composed_text.py",
      "provider:anthropic",
      "provider:ollama",
@@ -81304,6 +81311,7 @@
      "agentic_core/economy/usage.py",
      "agentic_core/gaas/v5/policy_gate.py",
      "agentic_core/gaas/v5/ueg.py",
+     "agentic_core/help_first.py",
      "agentic_core/organism/immune.py",
      "agentic_core/organism/reconfiguration.py",
      "agentic_core/organism/self_healing.py",
@@ -84086,6 +84094,7 @@
      "agentic_core/economy/qep_movements.py",
      "agentic_core/economy/qep_trust.py",
      "agentic_core/gaas/v5/__init__.py",
+     "agentic_core/help_first.py",
      "agentic_core/horizon/membrane.py",
      "agentic_core/ingestion/api.py",
      "agentic_core/integrations/lti_launch.py",
@@ -85967,9 +85976,16 @@
     "stores": []
    },
    {
+    "file": "agentic_core/gaas/v5/distress_reading.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/gaas/v5/horizon_guardrails.py",
     "is": null,
     "imports": [
+     "agentic_core/gaas/v5/distress_reading.py",
      "agentic_core/horizon/muhasabah.py"
     ],
     "stores": []
@@ -86263,6 +86279,20 @@
     "is": null,
     "imports": [
      "agentic_core/__init__.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/help_first.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/_ai_provenance.py",
+     "agentic_core/auth/child_accounts.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/gaas/v5/distress_reading.py",
+     "agentic_core/gaas/v5/horizon_guardrails.py",
+     "agentic_core/legal/specialist.py",
+     "agentic_core/legal/urgent.py"
     ],
     "stores": []
    },
@@ -86563,6 +86593,7 @@
      "agentic_core/api/change_control.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/help_first.py",
      "agentic_core/interop/a2a/stream.py",
      "agentic_core/interop/a2a/types.py",
      "agentic_core/interop/admit.py",
@@ -86833,6 +86864,7 @@
     "is": null,
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/help_first.py",
      "agentic_core/interop/a2a/tasks.py",
      "agentic_core/interop/admit.py",
      "agentic_core/interop/agui/adapter.py",
@@ -87767,6 +87799,7 @@
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/where_help.py",
      "agentic_core/config.py",
+     "agentic_core/help_first.py",
      "agentic_core/legal/bundle.py",
      "agentic_core/legal/time_limits.py"
     ],
@@ -87948,6 +87981,7 @@
     "file": "agentic_core/mcp/dispatch.py",
     "is": null,
     "imports": [
+     "agentic_core/help_first.py",
      "agentic_core/mcp/wire.py"
     ],
     "stores": []
