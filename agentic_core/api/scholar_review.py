@@ -860,7 +860,7 @@ async def scholar_review_decide(req: DecisionRequest, user: dict | None = Depend
 # -- W739 (P5.21, Owner ruling 2026-10-14) - THE CHILDREN'S TOOLS' APPROVAL PACK, READ AND DECIDED AS ONE ------
 #  agentic_core/religious_domain/approval_pack.py assembles it; these routes show it whole (as data and as one
 #  document) and record one decision on the pack the scholar read. Plain def: each reads files.
-from fastapi.responses import PlainTextResponse                 # noqa: E402
+from fastapi.responses import PlainTextResponse, Response       # noqa: E402
 
 
 class PackDecisionRequest(BaseModel):
@@ -869,6 +869,24 @@ class PackDecisionRequest(BaseModel):
     seen_hash: str
     notes: str = ""
     section_notes: Dict[str, str] = {}
+
+
+@router.get("/edition-file")
+def scholar_review_edition_file(user: dict | None = Depends(get_current_user)):
+    """G184 review 2 - the whole file a scholar is asked to confirm as the edition of the Qur'an's text: its own bytes, with
+    the publisher's copyright block and terms in them, so the scholar can read it and check its fingerprint before deciding."""
+    from agentic_core.religious_domain import pinned_text as _pt
+    if not _pt.pinned():
+        raise HTTPException(status_code=404, detail="No file of the Qur'an's text is kept with this platform.")
+    try:
+        got = _pt.whole_file(user)
+    except LookupError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from None
+    if got is None:
+        raise HTTPException(status_code=423, detail=_pt.HELD)
+    raw, name = got
+    return Response(raw, media_type="text/plain; charset=utf-8", headers={
+        "Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
 
 
 @router.get("/pack")

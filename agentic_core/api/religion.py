@@ -578,6 +578,7 @@ async def quran_tafsir(req: QuranTafsirRequest):
                            + (f". {_credit184(_pt184.EDITION)}" if _pt184.pinned() else "")) if arabic_text
                           else _held184 or "unavailable — not kept here and not read from its source; the Arabic is never AI-generated, "
                                "so none is shown"),
+        **({"arabic_held": _held184} if _held184 else {}),       # G184 review 2 - the page says this and no other reason
         **({"range_note": range_note} if range_note else {}),
         "surah": surah,
         "ayah_start": ayah_start,

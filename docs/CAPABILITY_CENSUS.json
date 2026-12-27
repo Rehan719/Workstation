@@ -10221,6 +10221,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/scholar-review/edition-file",
+   "kind": "route",
+   "owner": "agentic_core.api.scholar_review",
+   "sources": [
+    "agentic_core/api/scholar_review.py#GET /api/v1/scholar-review/edition-file",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/scholar-review/edition-file",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/scholar-review/pack",
    "kind": "route",
    "owner": "agentic_core.api.scholar_review",
@@ -76450,7 +76469,7 @@
    "id": "route_group:agentic_core/api/scholar_review.py",
    "kind": "route_group",
    "owner": "agentic_core.api.scholar_review",
-   "what": "10 route path(s) whose handlers are written in agentic_core/api/scholar_review.py",
+   "what": "11 route path(s) whose handlers are written in agentic_core/api/scholar_review.py",
    "sources": [
     "agentic_core/api/scholar_review.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -76472,6 +76491,7 @@
      "module:agentic_core/religious_domain/circle.py",
      "module:agentic_core/religious_domain/community/scholar_questions.py",
      "module:agentic_core/religious_domain/lessons.py",
+     "module:agentic_core/religious_domain/pinned_text.py",
      "module:agentic_core/religious_domain/screening.py",
      "route_group:agentic_core/api/waiting.py",
      "route_group:agentic_core/auth/core.py",
@@ -83337,6 +83357,7 @@
      "agentic_core/religious_domain/circle.py",
      "agentic_core/religious_domain/community/scholar_questions.py",
      "agentic_core/religious_domain/lessons.py",
+     "agentic_core/religious_domain/pinned_text.py",
      "agentic_core/religious_domain/screening.py"
     ],
     "stores": [
@@ -91152,6 +91173,7 @@
      "agentic_core/holds.py",
      "agentic_core/preview/__init__.py",
      "agentic_core/religious_domain/api.py",
+     "agentic_core/religious_domain/lessons.py",
      "agentic_core/religious_domain/passages.py",
      "agentic_core/religious_domain/study_companion/__init__.py"
     ],
