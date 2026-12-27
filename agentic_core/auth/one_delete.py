@@ -84,9 +84,10 @@ def _reflection(rows):
 
 
 def _circle(rows):
-    """A learner's own note, a note pinned for them, a share they ended (a recording's bytes with it) and a result they took back."""
+    """A learner's own note, a note pinned for them, a share they ended (a recording's bytes with it), a result they took back,
+    and a challenge they stopped."""
     from agentic_core.religious_domain import circle as c
-    parts = ("notes", "word_notes", "shares", "spot_checks")
+    parts = ("notes", "word_notes", "shares", "spot_checks", "challenges")
 
     def held(d):
         return {str(x.get("id")): x for part in parts for x in d.get(part) or [] if isinstance(x, dict)}
@@ -105,6 +106,48 @@ def _circle(rows):
                 d[part] = [x for x in d[part] if not (isinstance(x, dict) and x.get("id") in ids)]
         return gone
     return c._change(run)
+
+
+def _child_parts(rows):
+    """One numbered child's practice, the feedback for them, or the children's circle, of an adult's own record (FU-3640). The file is
+    named by a digest, so each is asked for the ids."""
+    from agentic_core.api import qep_children as q
+    from agentic_core.config import store_lock
+    folder, want, done = q._record_path("x").parent, {t: e for e, t in rows}, []
+    for p in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+        with store_lock(p):
+            rec = q._load(p)
+            ids = rec.get("ids") or {}
+            here = {k: t for k, t in ids.items() if t in want}
+            for k in here:
+                part, _, slot = k.partition(":")
+                (rec.get(part) or {}).pop(slot, None)
+                ids.pop(k)
+            gone = list(here.values())
+            if (rec.get("circle") or {}).get("id") in want:
+                gone.append(rec.pop("circle")["id"])
+            if gone:
+                q._keep(p, rec)
+        done += [(want[t], t) for t in gone]
+    return done
+
+
+def _palace_places(rows):
+    from agentic_core.config import store_lock
+    from agentic_core.religious_domain.immersive import palace
+    want, done = {t: e for e, t in rows}, []
+    if not palace._path().exists():
+        return done
+    with store_lock(palace._path()):
+        d = palace._load()
+        for rec in d["palaces"].values():
+            places = rec.get("placements") or {}
+            for k in [k for k, x in places.items() if isinstance(x, dict) and x.get("id") in want]:
+                t = places.pop(k)["id"]
+                done.append((want[t], t))
+        if done:
+            palace._save(d)
+    return done
 
 
 def _week_entries(rows):
@@ -217,7 +260,9 @@ def _listed(lock: str, read: str, write: str):
 KINDS: Dict[str, Tuple[str, Callable]] = {
     "kept": ("one kept question with its answer, and the recall entries made from it", _kept),
     "reflection": ("one entry of an adult's private writing, Fitrah words or deeds", _reflection),
-    "circle": ("one pinned note, share or kept result of a learner's", _circle),
+    "circle": ("one pinned note, share, kept result or challenge of a learner's", _circle),
+    "child_part": ("one numbered child's practice or feedback, or the children's circle, of an adult's own record", _child_parts),
+    "palace_place": ("one place of a person's memory palace", _palace_places),
     "week_entry": ("one entry of a person's own week", _week_entries),
     "week_share": ("the share of one entry of a person's own week", _week_shares),
     "project": ("one project", _files(_project)),
@@ -230,7 +275,6 @@ KINDS: Dict[str, Tuple[str, Callable]] = {
 }
 
 #  every DELETE route: "one:<kind>" journalled here, "all: ..." a delete of everything with its own row of the journal, or why none
-_NO_ID = "it has no id of its own to name: a restored copy brings it back, and its person takes it away again (FU-3640)"
 ANSWERS: Dict[str, str] = {
     "/api/v1/kept/{page}/{rowid}": "one:kept",
     "/api/v1/law/kept/{rowid}": "one:kept",
@@ -263,9 +307,10 @@ ANSWERS: Dict[str, str] = {
                                      "(agentic_core/older_copies.py)",
     "/api/v1/qep/circle/events/{event_id}/entry": "no snapshot puts the circle's store back, and a backup's restore takes the live one "
                                                   "(agentic_core/older_copies.py)",
-    "/api/v1/qep/challenge": _NO_ID,
-    "/api/v1/qep/children/challenge/{child}": _NO_ID,
-    "/api/v1/qep/children/circle": _NO_ID,
-    "/api/v1/qep/children/companion/{child}/feedback": _NO_ID,
-    "/api/v1/qep/immersive/palace/{palace_id}/loci/{locus_id}": _NO_ID,
+    #  FU-3640 - each has an id since G193; one kept before that has none (a challenge and a children's circle always had)
+    "/api/v1/qep/challenge": "one:circle",
+    "/api/v1/qep/children/challenge/{child}": "one:child_part",
+    "/api/v1/qep/children/circle": "one:child_part",
+    "/api/v1/qep/children/companion/{child}/feedback": "one:child_part",
+    "/api/v1/qep/immersive/palace/{palace_id}/loci/{locus_id}": "one:palace_place",
 }
