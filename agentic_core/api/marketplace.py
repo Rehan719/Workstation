@@ -895,7 +895,8 @@ async def delete_listing(listing_id: str, user: dict | None = Depends(get_curren
                 "note": (f"listing has {listing.sales_count} recorded sale(s) — retained as a "
                          "draft so its receipts keep resolving; it is no longer advertised")}
     p.unlink()
-    return {"deleted": listing_id, "retired_to_draft": None}
+    from agentic_core.auth import one_delete                       # G193 (FU-3552)
+    return {"deleted": listing_id, "retired_to_draft": None, "journal": one_delete.journal("listing", listing_id, user)}
 
 
 async def _refund_or_record(ledger, user_id: str, amount: float, why: str, closes: str | None = None) -> str:

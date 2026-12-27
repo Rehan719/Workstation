@@ -379,6 +379,9 @@ SELF_DELETE_HOOKS = {
     "data_complaints.json": ("what one data complaint said (POST /api/v1/support/data-complaints/{complaint_reference}/"
                              "remove): its words, contact, notes and answers taken out again", "the complaint's reference",
                              "agentic_core.support.data_complaints:replay_removal"),
+    #  G193 (FU-3552) - one thing of a person's own, by its kind and its id. Its lines are replayed together
+    "one_thing": ("one thing a person deleted (agentic_core/auth/one_delete.py KINDS: a kept question, a note, a project and the "
+                  "rest), taken out again", "the thing's kind and its own id", "agentic_core.auth.one_delete:replay"),
 }
 SELF_DELETED_SAID = ("journalled: a restore of a snapshot taken before this delete deletes these records again before "
                      "anything is served")
@@ -393,7 +396,7 @@ def journal_self_deleted(store: str, name: str, user_id, scope: str = "") -> str
         return "not journalled: with sign-in off there is no account whose delete a restore would replay"
     try:
         j = _append({"event": "self_deleted", "store": store, "name": name, "user_id": user_id,
-                     "part": str(scope or "")[:40]})
+                     "part": str(scope or "")[:160 if store == "one_thing" else 40]})
     except (OSError, ValueError) as exc:
         return (f"NOT journalled ({type(exc).__name__}): a restore of a snapshot taken before this delete would bring "
                 "these records back; delete them again after any restore")
@@ -405,7 +408,7 @@ def _replay_self_deletes(lines, via: str, out: dict) -> None:
     the account still exists). A row that cannot run stops the replay, which holds."""
     import importlib
     for e in lines:
-        if e.get("event") != "self_deleted":
+        if e.get("event") != "self_deleted" or e["store"] == "one_thing":
             continue
         what, by, target = SELF_DELETE_HOOKS[e["store"]]
         mod, fn = target.split(":", 1)
@@ -419,6 +422,21 @@ def _replay_self_deletes(lines, via: str, out: dict) -> None:
             out["replayed"] += 1
             out["self_deletes_replayed"] = out.get("self_deletes_replayed", 0) + 1
             out["erased_again"].append(e.get("id"))
+    ones = [e for e in lines if e.get("event") == "self_deleted" and e["store"] == "one_thing"]
+    if not ones:
+        return
+    from agentic_core.auth import one_delete
+    try:
+        again = one_delete.replay(ones)
+        for e in again:
+            _append({"event": "replayed", "of": e.get("id"), "user_id": e["user_id"], "via": str(via)[:40]})
+    except Exception as exc:                     # noqa: BLE001 - stopped, held
+        out["stopped"] = f"a self-service delete could not be replayed ({type(exc).__name__})"
+        return
+    if again:
+        out["replayed"] += len(again)
+        out["self_deletes_replayed"] = out.get("self_deletes_replayed", 0) + len(again)
+        out["erased_again"] += [e.get("id") for e in again]
 
 
 REPLAY_SAID = ("replayed: {n} journalled erasure(s) whose account or records a restore brought back were erased "

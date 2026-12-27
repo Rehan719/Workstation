@@ -133,6 +133,20 @@ def row_named(kept_id: str, db_path=None):
     return dict(zip(("id", "when", "agent", "owner_id", "question", "account_id"), got)) if got else None
 
 
+def which_named(kept_ids, db_path=None) -> set:
+    """G193 (FU-3552) - those of KEPT_IDS a row of the log has; read strictly, once for them all."""
+    path = str(db_path or interaction_logger.db_path)
+    if not kept_ids or not os.path.exists(path):
+        return set()
+    conn = _open_strict(path)
+    try:
+        return {r[0] for r in conn.execute("SELECT kept_id FROM logs")} & {str(k) for k in kept_ids}
+    except sqlite3.DatabaseError as exc:
+        raise LogUnreadable(f"the interaction log could not be read whole ({exc.__class__.__name__})") from None
+    finally:
+        conn.close()
+
+
 def return_row(kept_id: str, owner: str, account_id: str, db_path=None) -> int:
     """The row bound to the account it is returned to, only while it is still that name's and bound to no account."""
     conn = _open_strict(str(db_path or interaction_logger.db_path))

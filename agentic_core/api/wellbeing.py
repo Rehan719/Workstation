@@ -258,7 +258,9 @@ async def wellbeing_delete(entry_id: str, user: dict | None = Depends(get_curren
         typed_back(confirm, ENTRY_WORDS, f"'{ENTRY_WORDS}'")
         d["entries"] = [x for x in d["entries"] if x is not e]
         _write(d)
-    return {"deleted": e["id"], "said": "The entry and its share were deleted."}
+    from agentic_core.auth import one_delete                       # G193 (FU-3552)
+    return {"deleted": e["id"], "said": "The entry and its share were deleted.",
+            "journal": one_delete.journal("week_entry", e["id"], user)}
 
 
 @router.post("/entries/{entry_id}/share")
@@ -279,10 +281,14 @@ async def wellbeing_share(entry_id: str, body: ShareIn, user: dict | None = Depe
     with _lock():
         d = _read()
         e = _own(d, entry_id, user)
-        before = e.get("shared_with")
+        before, before_id = e.get("shared_with"), str(e.get("shared_with_id") or "")
         e["shared_with"] = to
         e["shared_with_id"] = str(target["user_id"])
+        e["shared_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         _write(d)
+    if before and before_id != str(target["user_id"]):             # G193 (FU-3552) - the first share ended with this one
+        from agentic_core.auth import one_delete
+        one_delete.journal("week_share", f"{e['id']}:{before_id}", user)
     return {"entry": _shown(e, user), "unshared": before if before and before != to else None,
             "said": "This entry alone is shared with that account; your other entries are not."}
 
@@ -294,10 +300,20 @@ async def wellbeing_unshare(entry_id: str, user: dict | None = Depends(get_curre
     with _lock():
         d = _read()
         e = _own(d, entry_id, user)
-        e["shared_with"] = None
-        e.pop("shared_with_id", None)
+        had, to = e.get("shared_with"), str(e.get("shared_with_id") or "")
+        end_share(e)
         _write(d)
-    return {"entry": _shown(e, user), "said": "This entry is no longer shared."}
+    out = {"entry": _shown(e, user), "said": "This entry is no longer shared."}
+    if had:
+        from agentic_core.auth import one_delete                   # G193 (FU-3552)
+        out["journal"] = one_delete.journal("week_share", f"{e['id']}:{to}", user)
+    return out
+
+
+def end_share(e: Dict[str, Any]) -> None:
+    e["shared_with"] = None
+    e.pop("shared_with_id", None)
+    e.pop("shared_at", None)
 
 
 def erase_person(name: str) -> int:
@@ -318,8 +334,7 @@ def erase_person(name: str) -> int:
         n = len(rows) - len(kept)
         for e in kept:
             if isinstance(e, dict) and e.get("shared_with") == name:
-                e["shared_with"] = None
-                e.pop("shared_with_id", None)
+                end_share(e)
                 n += 1
         if n:
             atomic_write_json(p, {**d, "entries": kept})

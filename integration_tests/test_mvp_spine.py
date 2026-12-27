@@ -153544,7 +153544,8 @@ def test_w1802_a_persons_record_of_their_week_is_theirs_alone_never_scored_and_h
     #  basis and when it was bound), so it is read by the account id, never the bare name; still no figure or field more
     assert {k for e in held["entries"] for k in e} == {"id", "owner", "week", "text", "shared_with", "shared_with_id",
                                                         "written_at", "owner_account_id", "owner_account_basis",
-                                                        "owner_account_bound_at"}
+                                                        #  CHANGED ON PURPOSE (G193, FU-3552): when the share was made
+                                                        "owner_account_bound_at", "shared_at"}
     #  L5 the erasure, and the retention entry
     assert _wb.erase_person("w1802-ann") == 2
     assert not [e for e in json.loads(store.read_text(encoding="utf-8"))["entries"]

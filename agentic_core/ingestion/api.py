@@ -369,10 +369,13 @@ async def delete_ingested_content(file_id: str, user: dict | None = Depends(get_
 
     ingestion_manager.registry = [e for e in ingestion_manager.registry if e.get("file_id") != file_id]
     ingestion_manager._save_registry()
+    from agentic_core.auth import one_delete                       # G193 (FU-3552)
+    _journal = one_delete.journal("upload", file_id, user)
 
     _recalled = bool(str(row.get("extracted_text") or "").strip())
     return {
         "status": "REMOVED",
+        "journal": _journal,
         "file_id": file_id,
         "registry_row_removed": True,
         "uploaded_bytes_removed": removed_bytes,
