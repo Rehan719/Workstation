@@ -574,7 +574,9 @@ def test_g167_r2_the_first_hash_is_made_once_and_holds_nobody_up(monkeypatch, tm
         await tick
         return out, max(gaps)
     out, gap = asyncio.run(run())
-    assert "coverage gate" in out[0]["model"]["said"] and out[1]["model"] == out[0]["model"], out[:2]
+    from agentic_core.religious_domain.recitation_scoring import acoustic_runtime as rt
+    says = "coverage gate" if rt.RUNS_HERE else rt.NOT_HERE      # G183: on Windows the files are read as here, and the model stays shut
+    assert says in out[0]["model"]["said"] and out[1]["model"] == out[0]["model"], out[:2]
     assert out[2].status_code == 503 and out[3]["scored"] is False, out[2:]
     assert len(hashed) == len(set(hashed)) + 1 == 5, hashed       # the weights are named twice: the entry's and the list's
     assert gap < 0.4, f"the loop stood still for {gap:.2f} s"
