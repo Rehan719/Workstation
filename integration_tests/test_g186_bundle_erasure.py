@@ -393,6 +393,19 @@ def test_g186_nothing_another_writes_or_is_called_takes_a_row_from_a_persons_fil
     assert __import__("agentic_core.migration.restore", fromlist=["x"]).restore(z, biz["tmp"] / "back", by=me)["round_trip"] == EQUAL
 
 
+def test_g186_when_a_week_was_shared_is_in_both_peoples_files(biz):  # noqa: F811
+    """The erasure of either takes the time of the share (api/wellbeing.py end_share), so each one's file holds it. The drive
+    saw it only when nothing else of theirs was written in the same second."""
+    me, b = biz["rep"], biz["who"]["b"]
+    row = {"id": "w-1", "text": "MY-WEEK", "written_at": "2026-12-01T01:01:01Z"}
+    for owner, to in ((me, b), (b, me)):
+        _put(biz["data"], "wellbeing/entries.json", {"entries": [
+            {**row, "week": "2026-W49", "owner": owner["username"], "owner_account_id": owner["user_id"],
+             "shared_with": to["username"], "shared_with_id": to["user_id"], "shared_at": "2026-12-02T02:02:02Z"}]})
+        whole = _whole(_person(biz)[0])
+        assert "2026-12-02T02:02:02Z" in whole and ("MY-WEEK" in whole) is (owner is me)
+
+
 def test_g186_the_words_about_what_is_left_out_fit_their_places(biz):  # noqa: F811
     _z, man = _person(biz)
     assert len(man["omitted"]) <= 40 and len(json.dumps(man["omitted"])) < 14000, (len(man["omitted"]), len(json.dumps(man["omitted"])))
