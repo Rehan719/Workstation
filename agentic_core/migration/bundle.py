@@ -1479,12 +1479,12 @@ def _anothers_words(root: pathlib.Path, account_id: str, keys: Dict[str, Optiona
                      for w, x in at.items() if w in WORDS and isinstance(x, str) and len(flat(x)) >= WORDS_LONG}
             (mine if who & set(keys) else begun).update(words)
 
-    def put(texts: Any, his: bool, board: bool = False) -> None:
+    def put(texts: Any, givers: bool, board: bool = False) -> None:
         for x in texts:
             x = flat(x) if isinstance(x, str) else ""
             if len(x) >= WORDS_LONG:
-                (mine if his else begun).add(x[:WORDS_LONG])
-            elif board and not his and len(x) >= 3:
+                (mine if givers else begun).add(x[:WORDS_LONG])
+            elif board and not givers and len(x) >= 3:
                 short.add(x)
     #  review 2 - the platform's plan, and a deliberation kept with no name, bear nobody's: to an administrator, whose own
     #  records they are to write and read, they are no other person's words, so what the AI CEO answered them is theirs. A
@@ -1496,11 +1496,11 @@ def _anothers_words(root: pathlib.Path, account_id: str, keys: Dict[str, Optiona
     rows = _load(root, "board_directives.json") if (root / "board_directives.json").is_file() else []
     for r in rows if isinstance(rows, list) else []:
         if isinstance(r, dict):
-            his = r.get("owner") in keys or businesses.get(r.get("business_plan_scope") or r.get("scope")) is True
+            givers = r.get("owner") in keys or businesses.get(r.get("business_plan_scope") or r.get("scope")) is True
             if platforms_keeper and not r.get("owner") and (r.get("business_plan_scope") or r.get("scope")
                                                             or "workstation") == "workstation":
                 continue
-            put((_uncarried(r.get(w)) for w in BOARD_WORDS), his, board=True)
+            put((_uncarried(r.get(w)) for w in BOARD_WORDS), givers, board=True)
     for f in _files(root):
         if f.startswith("business_plans/") and f.count("/") == 1 and f.endswith(".json"):
             if platforms_keeper and f == "business_plans/workstation.json":

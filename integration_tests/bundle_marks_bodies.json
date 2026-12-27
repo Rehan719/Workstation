@@ -2013,7 +2013,7 @@
    "model": "w1203-race"
   },
   {
-   "model": "llama3.2"
+   "model": "made-up-model"
   }
  ],
  "POST /api/v1/ops/alerts/{alert_id}/ack": [
@@ -3735,20 +3735,20 @@
  ],
  "POST /api/v1/qep/tajweed/analyse": [
   {
-   "ayah_text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-   "recited_text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
+   "ayah_text": "صباح الخير",
+   "recited_text": "صباح الخير"
   },
   {
-   "ayah_text": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
-   "recited_text": "الحمد لله رب العالمين"
+   "ayah_text": "صباح الخير",
+   "recited_text": "صباح الخير"
   },
   {
-   "ayah_text": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+   "ayah_text": "صباح الخير",
    "recited_text": "sounded good"
   },
   {
    "ayah": 2,
-   "recited_text": "الحمد لله رب العالمين",
+   "recited_text": "صباح الخير",
    "surah": 1
   }
  ],
@@ -3773,10 +3773,10 @@
  "POST /api/v1/qep/translation/translate": [
   {
    "target_language": "English",
-   "text": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
+   "text": "صباح الخير"
   },
   {
-   "text": "قُلْ هُوَ اللَّهُ أَحَدٌ"
+   "text": "صباح الخير"
   },
   {
    "source_language": "Urdu",
@@ -3785,7 +3785,7 @@
   },
   {
    "target_language": "English",
-   "text": "بِسْمِ اللَّهِ"
+   "text": "صباح الخير"
   }
  ],
  "POST /api/v1/qep/translations/{locale}/proposals": [

@@ -140,8 +140,10 @@ def reads_anothers(user: Any, mine: Any, what: str, *words: Any) -> None:
     `what` is an id or a kind, never a name or a title."""
     if not isinstance(user, dict) or not _signed_in() or _WORK.get():
         return
-    from agentic_core.api._ai_provenance import request_user
-    if not request_user() or request_user() != user.get("username"):
+    from agentic_core.api._ai_provenance import request_account_id, request_user
+    from agentic_core.auth.owner_ids import account_id_of
+    asked = request_user() and (request_account_id() or account_id_of({"username": request_user()}))
+    if not asked or asked != account_id_of(user):
         return                                            # in code, outside the person's own request
     try:
         if mine():

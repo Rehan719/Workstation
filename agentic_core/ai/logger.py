@@ -242,7 +242,7 @@ def signed_off_rows(db_path=None) -> int:
         return 0
     conn = _open_strict(path)
     try:
-        return conn.execute("SELECT COUNT(*) FROM logs WHERE owner_id IS NULL AND owner_basis = ?", [SIGN_IN_OFF]).fetchone()[0]
+        return conn.execute("SELECT COUNT(*) - COUNT(owner_id) FROM logs WHERE owner_basis = ?", [SIGN_IN_OFF]).fetchone()[0]
     except sqlite3.DatabaseError as exc:
         raise LogUnreadable(f"the interaction log could not be read whole ({exc.__class__.__name__})") from None
     finally:
