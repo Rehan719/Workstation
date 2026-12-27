@@ -39,6 +39,12 @@ NOT_THEIRS = (                                          # (store, field) as regu
     (r"qep_circle\.json|qep_translations\.json", r".*/named_by", "the command that named them"),
     (r"science/gmp_records\.json|qep_authored_lessons/.*|qep_lesson_completions/.*", r".*(body_hash|text_hash)",
      "a digest of words the file holds beside it; no field named like a credential is exported"),
+    (r"(deliverables|resource_compositions)\.json", r".*/quality_record_hash",
+     "a digest of the platform's quality record; no field named like a credential is exported"),
+    (r"qep_consent/.*", r"entries/\[\]/wording_hash", "a digest of the platform's own wording, whose version the file holds"),
+    (r"token_ledger_snapshot\.json", r"ledgers/\*/public_key", "security: a wallet's key"),
+    (r"board_directives\.json", r"\[\]/(ceo_plan_reason|delegation_chain_basis|directive_reason|instructed_by_source|instruction_source)",
+     "the platform's own fixed sentence on how the words were taken"),
     (r"people/seats\.json", r".*/(entered_by|owner_id|by)", "another person, the business's owner"),
     (r"org/.*/meetings\.json", r".*/drafts/.*", "an AI draft of everybody's notes"),
     (r"org/.*/(ai_roles|meeting_records|meetings|knowledge|assignments)\.json", r".*(envelope|sources|call|read|source_ids)/.*",
@@ -119,6 +125,7 @@ def missing(root, name, handed_over=False):
         out[f"LEFT ON THE DISK {rel} | {rows[0][0]}"] = (len(rows), rows[0][1])
     for rel, rows in before.items():
         left = Counter(after.get(rel, ()))
+        whose = re.sub(r"^(quarantine/[^/]+|_pruned_[^/]+/files)/", "", rel)      # a copy set aside: its live store's rules
         for path, v in rows:
             if left[(path, v)] > 0:
                 left[(path, v)] -= 1
@@ -126,16 +133,16 @@ def missing(root, name, handed_over=False):
             if v in held or uid in v and len(v) < len(uid) + 12 or v == name or len(v) > 12 and v in text:
                 continue
             #  an ask that carries another made person's mark (a buyer's brief): its row stands and says so where the words stood
-            if rel in B.ASKS and B.ASK_LEFT_OUT in held and {m for m in re.findall(r"zq([a-z]+)zq", v) if m not in name}:
+            if whose in B.ASKS and B.ASK_LEFT_OUT in held and {m for m in re.findall(r"zq([a-z]+)zq", v) if m not in name}:
                 continue
             #  a business handed over: the row says "a business that is not yours" where its id stood
             if handed_over and re.fullmatch(r"(\w+_)?vsb-[0-9a-f]{10}", v) and any(B.NOT_YOUR_BUSINESS in x for x in held):
                 continue
             store = re.sub(r"[0-9a-f]{8,}[-0-9a-f]*", "*", rel)
             field = "/".join("*" if re.search(r"\d|@", x) or len(x) > 28 else x for x in path)
-            if any(re.fullmatch(a, rel) and re.fullmatch(b, field) for a, b, _why in NOT_THEIRS):
+            if any(re.fullmatch(a, whose) and re.fullmatch(b, field) for a, b, _why in NOT_THEIRS):
                 continue
-            if handed_over and any(re.fullmatch(a, rel) and re.fullmatch(b, field) for a, b in HANDED_OVER):
+            if handed_over and any(re.fullmatch(a, whose) and re.fullmatch(b, field) for a, b in HANDED_OVER):
                 continue
             n = out.get(f"{store} | {field}", (0, ""))
             out[f"{store} | {field}"] = (n[0] + 1, v[:160])

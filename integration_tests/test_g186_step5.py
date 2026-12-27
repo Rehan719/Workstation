@@ -217,7 +217,7 @@ def test_g186_step5_nothing_of_an_erased_person_is_left_on_the_disk_but_what_the
         for rel in NAMED:
             assert [r["id"] for r in drove["files"][at + rel] if "alice" in r["id"]] == ["b-alice"] * (rel == "deliverables.json"), at + rel
     assert drove["left"] == {}
-    for rel in drove["stands"]:
+    for rel in (x for x in drove["stands"] if not x.startswith("ops_snapshots/")):     # a snapshot is no erasure's: its report counts them
         assert not [w for w in WHOLE if w in rel], (rel, "a person's own record stands")
     assert sorted(drove["files"]["users.json"]) == ["admin", NAMES["bobby"]]
     assert "quarantine/20261201T000000Z/interactions.db" in drove["before"] and "quarantine/20261201T000000Z/interactions.db" in drove["bobby after"]

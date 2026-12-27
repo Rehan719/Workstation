@@ -680,7 +680,7 @@ def _safe_rel(rel: Any) -> str:
     #  the name as the disk will hold it (review 1 of G188): "NAME/." is NAME
     named = owner_stores.as_on_disk(rel).casefold()
     if named in SN.NEVER_RESTORED or owner_stores.is_one(rel, owners) or older_copies.platform_alone(rel) \
-            or SN.CREDENTIAL.search(named.rsplit("/", 1)[-1]):
+            or SN.CREDENTIAL.search(named.rsplit("/", 1)[-1]) and named not in SN.NO_CREDENTIAL:
         raise Refused("a store row names a store no restore writes: refused")
     return rel
 
