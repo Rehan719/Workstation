@@ -23,6 +23,7 @@ the full intelligence pipeline:
 """
 from __future__ import annotations
 
+import functools
 import json
 import time
 import uuid
@@ -702,6 +703,18 @@ def _read_as186(user: dict | None, vsb: dict) -> None:
                           vsb.get("challenge"), vsb.get("problem"))
 
 
+def _whose_words186(fn):
+    """G186 review 1 - the entity the reader below gave, said as read by its reader (_read_as186)."""
+    @functools.wraps(fn)
+    def read(vsb_id, user):
+        vsb = fn(vsb_id, user)
+        if vsb:
+            _read_as186(user, vsb)
+        return vsb
+    return read
+
+
+@_whose_words186
 def entity_for_caller(vsb_id: str | None, user: dict | None) -> dict | None:
     """W1075 - the entity an id names, if this caller may read it; None when it names none OR another person's.
 
@@ -721,7 +734,6 @@ def entity_for_caller(vsb_id: str | None, user: dict | None) -> dict | None:
         return None
     if not vsb or not _oi2703.may(user, vsb):
         return None
-    _read_as186(user, vsb)
     return vsb
 
 

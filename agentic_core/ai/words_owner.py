@@ -171,6 +171,12 @@ def asker(user: Any = None) -> Optional[dict]:
         return {"username": name, "role": "unread"}
 
 
+def as_prompted(text: str) -> str:
+    """A kept directive's words as a prompt holds them: without the engine's own banner and role line. It asks no model."""
+    from agentic_core.ai.native.engine import _strip_carried
+    return _strip_carried(text).strip() or text
+
+
 def platform_records_open(user: Any = None) -> bool:
     """WHO READS THE PLATFORM'S OWN BOARD AND PLAN INTO A PROMPT. The existing rules, by name: the Board's router is an
     administrator's (app_mvp: require_admin; W505, P2.6) and the platform's plan is reached by an administrator only
@@ -181,7 +187,7 @@ def platform_records_open(user: Any = None) -> bool:
     if who is None:                                       # review 1: nobody known, and no work of the platform's: closed
         return not _signed_in() or bool(_WORK.get())
     from agentic_core.api.business_plan import caller_may_reach
-    return who.get("role") == "admin" and caller_may_reach(who, "workstation")
+    return caller_may_reach(who, "workstation")           # the role is read there, in admin_reach (W3104)
 
 
 def business_owner(entity: Any) -> Optional[str]:

@@ -1528,8 +1528,8 @@ def _uncarried(v: Any) -> Any:
     if not isinstance(v, str):
         return v
     try:
-        from agentic_core.ai.native.engine import _strip_carried
-        return _strip_carried(v).strip() or v
+        from agentic_core.ai.words_owner import as_prompted      # pure text: the migration package names no engine (W3103)
+        return as_prompted(v)
     except Exception:                                    # noqa: BLE001 - as stored
         return v
 
