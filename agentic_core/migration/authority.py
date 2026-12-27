@@ -303,7 +303,8 @@ def advance(mandate_id: str, function: str, to: str, *, by: Any, approval_id: Op
             raise Refused(why, 403)
         snap = _snapshot_before(mandate_id, function, "forward")
         extra = {"snapshot": snap}
-    with _lock(mandate_id):
+    from agentic_core.migration import execute as X
+    with X.held(mandate_id), _lock(mandate_id):         # review 1 of G180 - no agreement ends between its last check and this
         doc = _read(mandate_id)
         f = doc["functions"][function]
         if f["state"] != STATES[i]:
@@ -311,6 +312,9 @@ def advance(mandate_id: str, function: str, to: str, *, by: Any, approval_id: Op
         if to == "authorised":
             if approval_id in (doc.get("approvals_used") or []):
                 raise Refused("this approval was used for a cutover already", 403)
+            why = _agreement_lost(mandate_id, approval_id)
+            if why:
+                raise Refused(why, 403)
             doc.setdefault("approvals_used", []).append(approval_id)
             f["authorised"] = {"approval_id": approval_id, "fences": extra["args"]["fences"]}
         if to == "transferred":
@@ -355,7 +359,8 @@ def revert(mandate_id: str, function: str, approval_id: str, *, by: Any) -> Dict
     if why:
         raise Refused(why, 403)
     snap = _snapshot_before(mandate_id, function, "revert")
-    with _lock(mandate_id):
+    from agentic_core.migration import execute as X
+    with X.held(mandate_id), _lock(mandate_id):
         doc = _read(mandate_id)
         f = doc["functions"][function]
         if approval_id in (doc.get("approvals_used") or []):

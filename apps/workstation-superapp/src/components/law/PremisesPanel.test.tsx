@@ -48,7 +48,7 @@ describe('PremisesPanel, rendered against the agreement routes\' own answers (ma
     vi.unstubAllGlobals();
   });
 
-  it('draws each term with the words entered and the clause it was read from, and a term not entered as not entered', () => {
+  it('draws each term with the words entered and the clause it was read from, and a term not entered as not entered', async () => {
     const p = C.entered.body.premises;
     render(<PremisesPanel agreementId={AID} premises={p} ended={false} onRecorded={() => undefined} />);
     const t = p.terms;
@@ -58,6 +58,9 @@ describe('PremisesPanel, rendered against the agreement routes\' own answers (ma
       [`${p.names.consent_for_alteration}: ${p.not_entered_said}`]);
     expect(screen.getByTestId('premises-basis').textContent).toBe(p.basis);
     expect(screen.getByTestId('premises-version').textContent).toBe(`The premises record as it stands is version 1 (${p.hash}).`);
+    //  G168
+    expect(screen.getAllByTestId('premises-source-not-read').map(e => e.textContent)).toContain(
+      'the 1954 Act itself; the consultation papers, the interim statement and the responses it links.');
   });
 
   it('draws the statute\'s row and the review\'s row as the register holds them, and says no renewal right is stated', () => {

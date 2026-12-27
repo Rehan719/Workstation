@@ -5,7 +5,7 @@
 // are the reciter's name and the riwayah as the publisher states it, or "not declared"; timings the server found are
 // for a different text say so; the speed control is offered for a human reciter's recording only; and the lessons
 // about this verse are read by its passage id and said in the server's words. Every line is the answer's own.
-// Capture (W1769): HifzPractice.listen.fixture.json - its capture script is not kept; how it was captured: W1773
+// Capture (W1769): HifzPractice.listen.fixture.json - captured again by g168_capture.py; how it was first captured: W1773
 // (merged round M24): HifzPractice.listen.fixture.json captured from the app's own routes on the built tree, as W1723
 // and W1729 captured the practice's and the player's (usage: w1773_capture_listen.py TREE OUT). Its script
 // (w1773_capture_listen.py) is not kept in the tree: it stands in for the Quran content provider's module, which only
@@ -110,5 +110,19 @@ describe('HifzPractice: the reference player on the hidden-verse card, and the l
     expect(screen.getByTestId('hifz-lessons-basis').textContent).toBe(captured.lessons_1_1.body.basis);
     expect(screen.queryAllByTestId('hifz-lesson')).toHaveLength(0);
     expect(asked).toContain(LESSONS);
+  });
+
+  it('G168 a lesson a scholar approved is listed with its version and who approved it', async () => {
+    serve(captured.audio_1_1_matched);
+    const under = globalThis.fetch;
+    //  the capture's store holds no approved lesson: one made-up lesson in the shape the route lists
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => (url === LESSONS
+      ? { ok: true, status: 200, json: async () => ({ ...captured.lessons_1_1.body, lessons: [{ lesson_id: 'made-up', objective: 'made-up objective',
+        activity: 'made-up activity', tradition: 'made-up tradition', version: 2, decision: { scholar_id: 'made-up scholar' } }] }) }
+      : under(url)) as unknown as Response));
+    await begin();
+    fireEvent.click(screen.getByRole('button', { name: 'Lessons about this verse' }));
+    await waitFor(() => expect(screen.getByTestId('hifz-lesson').textContent).toContain(
+      'made-up objective · made-up activity · made-up tradition · version 2, approved by made-up scholar'));
   });
 });

@@ -93,5 +93,7 @@ describe('CommissionTrace, rendered against the commission routes\' own answers'
     const post = asked.find(a => a.method === 'POST')!;
     expect(post.url).toBe(entityJobUrl(cid));
     expect(JSON.parse(post.body!)).toEqual({ from_state: 'authorised' });
+    //  G168
+    await waitFor(() => expect(screen.getByTestId('commission-start-said').textContent).toBe('Started: job job-aaaa is queued. runs only while the switch is on'));
   });
 });

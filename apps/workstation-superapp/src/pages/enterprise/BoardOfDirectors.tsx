@@ -25,6 +25,7 @@ interface Charter {
 // W464 (FU-012) — a HIGH change a review approved, waiting for the Board (GET /api/v1/board/ratifications)
 interface PendingRatification {
   cca_id: string; title: string; change_type?: string; impact_tier?: string;
+  would_do?: string;          // G180 review 2 — what a sensitive record put right would do, and what a no does
   both_must_agree?: string;   // G164 — a customer's switch-over or going live: the representative's yes, waiting for the Board's
   decision_source?: string; decision_source_inferred?: boolean; approved_at?: string | null; submitted_by?: string; vsb_id?: string | null;
   description?: string; review_result?: string;
@@ -258,7 +259,7 @@ export const BoardOfDirectors: React.FC = () => {
           A HIGH-tier change approved by a review — the reviewing model&rsquo;s decision marker or the organism-health
           threshold rule, not your explicit decision; a decision made before W459 that recorded no source is read as a
           review&rsquo;s — is not implemented until the Board ratifies it on your direction. A change a person approved
-          asking for the Board, and a customer&rsquo;s switch-over or going live that their representative said yes to, wait
+          asking for the Board, and a customer&rsquo;s switch-over, going live or sensitive record put right that their representative said yes to, wait
           here too: a person other than that representative confirms it.
           Refusing it rejects the change. Each decision is recorded on the change and, when that write lands, on the
           constitutional ledger (the result below says whether it did).
@@ -289,13 +290,14 @@ export const BoardOfDirectors: React.FC = () => {
               )}
               {q.approved_at ? ` · ${q.approved_at}` : ''}{q.submitted_by ? ` · submitted by ${q.submitted_by}` : ''}{q.vsb_id ? ` · VSB ${q.vsb_id}` : ''}
             </p>
+            {q.would_do && <p data-testid="ratification-would-do" className="break-words text-xs text-ink">{q.would_do}</p>}
             {q.both_must_agree && <p data-testid="ratification-both" className="text-xs font-bold text-ink-secondary">{q.both_must_agree}.</p>}
-            <p className="text-xs text-ink-muted">
+            {!q.change_type?.startsWith('migration_') && <p data-testid="ratification-prevalidation" className="text-xs text-ink-muted">
               §17.5 pre-validation: {q.twin_prevalidation?.verdict
                 ? `${q.twin_prevalidation.verdict.toUpperCase()} (${q.twin_prevalidation.source_label ?? q.twin_prevalidation.source})`
                 : 'none recorded — implementing it will still need one'}
-            </p>
-            {q.description && <p className="text-xs text-ink-muted leading-relaxed">{q.description}</p>}
+            </p>}
+            {q.description && <p className="text-xs text-ink-muted break-words leading-relaxed">{q.description}</p>}
             {q.review_result && (
               <details className="text-xs text-ink-muted"><summary className="cursor-pointer">The review that approved it</summary>
                 <div className="mt-1 space-y-1"><RichText text={q.review_result} /></div></details>

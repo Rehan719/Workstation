@@ -144,4 +144,33 @@ describe('ConstitutionalUI, rendered against its routes\' own answers', () => {
     expect(trailCount()).toBe('latest 0 of 0 events');
     expect(screen.queryByText('No constitutional events logged yet.', { exact: false })).toBeNull();
   });
+
+  it('G168 the ledger\'s figures are the check\'s own, and a check that read nothing claims no count', async () => {
+    serve();
+    const first = mount();
+    const v = captured.verify as { events: number; root_hash: string };
+    await waitFor(() => expect(screen.getByTestId('ledger-integrity-figures').textContent).toBe(
+      `${v.events.toLocaleString()} events · root ${v.root_hash.slice(0, 12)}…`));
+    first.unmount();
+    serve({ '/api/v1/gaas/ueg/verify': ok({ valid: false, outcome: 'unreadable', reason: 'made-up: the ledger is torn' }) });
+    mount();
+    await waitFor(() => expect(screen.getByTestId('ledger-integrity-figures').textContent).not.toBe(''));
+    const none = screen.getByTestId('ledger-integrity-figures').textContent;
+    expect(none).not.toContain(`${v.events.toLocaleString()} events`);
+    expect(none).not.toContain('undefined');
+  });
+
+  it('G168 with no constitution document, says so and what governs instead; a ledger not read whole claims no count', async () => {
+    serve({ '/api/v154/constitution/articles': ok({ ...captured.articles, articles: [], canon_present: false, canon_basis: 'made-up: the document is not in this build',
+      what_governs_instead: ['made-up: the refusal rules'] }),
+      '/api/v1/gaas/ueg/events?limit=40': ok({ ...captured.events, events: [], events_total: null, summary: { ...captured.events.summary, outcome: 'unreadable', unreadable: 'made-up torn line' } }) });
+    mount();
+    await waitFor(() => expect(screen.getByTestId('canon-absent').textContent).toContain('No constitution document is present'));
+    const canon = screen.getByTestId('canon-absent').textContent;
+    expect(canon).toContain('No constitution document is present');
+    expect(canon).toContain('made-up: the document is not in this build');
+    expect(canon).toContain('made-up: the refusal rules');
+    fireEvent.click(screen.getByRole('button', { name: 'history' }));
+    await waitFor(() => expect(screen.getByTestId('ueg-unreadable').textContent).toContain('so no events are shown and no count is claimed'));
+  });
 });

@@ -42,7 +42,7 @@ const GuidancePanel: React.FC = () => {
           <input aria-label="GOV.UK page" value={path} onChange={e => setPath(e.target.value)} placeholder="/employment-tribunals"
             className={`${field} w-64`} /></label>
         <button type="button" onClick={read} disabled={busy || !path.trim()}
-          className="px-3 py-1.5 rounded-lg bg-surface-raised text-accent text-xs font-black uppercase disabled:opacity-40">
+          className="px-3 py-1.5 rounded-lg bg-surface-raised text-accent text-xs font-black uppercase disabled:cursor-not-allowed disabled:text-ink-muted">
           {busy ? 'Fetching…' : 'Read the page'}
         </button>
       </div>

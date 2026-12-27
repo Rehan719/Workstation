@@ -44,7 +44,7 @@ const JudgmentPanel: React.FC = () => {
         <label className="text-xs text-ink-muted">Paragraph<br /><input aria-label="Paragraph" value={paragraph} onChange={e => setParagraph(e.target.value)} className={`${field} w-16`} /></label>
         <label className="text-xs text-ink-muted">To paragraph<br /><input aria-label="To paragraph" value={to} onChange={e => setTo(e.target.value)} className={`${field} w-16`} /></label>
         <button type="button" onClick={read} disabled={busy || !citation.trim() || !paragraph.trim()}
-          className="px-3 py-1.5 rounded-lg bg-surface-raised text-accent text-xs font-black uppercase disabled:opacity-40">
+          className="px-3 py-1.5 rounded-lg bg-surface-raised text-accent text-xs font-black uppercase disabled:cursor-not-allowed disabled:text-ink-muted">
           {busy ? 'Fetching…' : 'Quote it'}
         </button>
       </div>

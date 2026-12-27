@@ -284,6 +284,9 @@ PARAM_OF = {"asset_aid": "aid", "contract_cid": "cid", "kept_rowid": "rowid", "g
             "agui_run_id": "run_id"}
 KINDS.update({
     "username": (PLATFORM, _ADMIN + "the users store is read (POST /api/v1/auth/users/{username}/revoke, W1672)"),
+    #  G176 (FU-3489) - the person who complained reads theirs by a reference and a key in the body, never by an address
+    "complaint_reference": (PLATFORM, "a complaint anyone made about how their data is used: " + _ADMIN + "the store is read "
+                                      "(api/data_complaints.py)"),
     "scholar_id": (PLATFORM, "the scholar roster is the platform's own record, read by every account at "
                              "GET /api/v1/scholar-review/status; only an administrator adds or retires a scholar, and "
                              "a decision is entered only by the account whose username is the scholar_id (W1905)"),
@@ -326,6 +329,9 @@ ROUTE_CLASS.update({
     ("POST", "/api/v1/law/matter/artefacts/{artefact_id}/approve"): (
         PLATFORM, "the Owner's own legal matter's filing-shaped artefact, approved by the administrator only "
                   "(require_admin) and served only on the Owner's own install (W1742)"),
+    ("POST", "/api/v1/support/accessibility-reports/{report_id}/answered"): (
+        PLATFORM, "closing a barrier someone reported is the administrator's: " + _ADMIN + "the store is read; the report "
+                  "names no account (G185)"),
     ("POST", "/api/v200/contribute/feedback/{feedback_id}/triage"): (
         PLATFORM, "triaging feedback is the administrator's inbox action: " + _ADMIN + "the store is read"),
     ("PUT", "/api/v1/economy/{vsb_id}/profile"): (DRIVEN, _F04_DRIVEN["vsb_id"], "vsb_id"),

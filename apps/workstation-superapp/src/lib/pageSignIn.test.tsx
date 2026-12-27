@@ -195,6 +195,24 @@ describe('a page left open across another tab\'s sign-in (W1750)', () => {
     expect(net.calls).toEqual([]);
   });
 
+  it('G185 a sign-out made in this tab is never taken for another tab\'s, though a panel reads at once when told', async () => {
+    const net = network();
+    await boot(A, net.adapter);
+    const auth = await import('./auth');
+    const page = await import('./pageSignIn');
+    const reads = () => { void window.fetch('/api/v1/appearance/hold').catch(() => undefined); };
+    window.addEventListener('ws:user-prefs', reads);          // told before 'ws:identity'
+    try {
+      auth.clearToken();
+      expect(page.pageSignInChanged()).toBe(false);
+      auth.setToken(B);
+      auth.setToken(A);                                       // signing in over another sign-in, in this tab
+      expect(page.pageSignInChanged()).toBe(false);
+    } finally { window.removeEventListener('ws:user-prefs', reads); }
+    anotherTab('workstation_token', B);
+    expect(page.pageSignInChanged()).toBe(true);              // another tab's still is
+  });
+
   it('W1750 L6 the shell: after another tab\'s sign-in the page\'s text is gone and the notice with its reload button is shown', async () => {
     const net = network();
     await boot(A, net.adapter);

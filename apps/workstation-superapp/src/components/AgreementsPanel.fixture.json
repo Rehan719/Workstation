@@ -1,5 +1,5 @@
 {
- "captured_on": "2026-11-15",
+ "captured_on": "2026-12-26",
  "list_off": {
   "status": 200,
   "body": {
@@ -53,24 +53,24 @@
  "party_refused": {
   "status": 400,
   "body": {
-   "detail": "The date they were read is 2026-12-15, after today; a date that has not come is not recorded as one that has, so nothing was kept."
+   "detail": "The date they were read is 2027-01-25, after today; a date that has not come is not recorded as one that has, so nothing was kept."
   }
  },
  "party_body": {
   "status": 200,
   "body": {
    "party": {
-    "id": "pty-a28529b5c3",
+    "id": "pty-27326f6cdb",
     "kind": "registered_body",
     "name": "W1081 Made-up Supplies Ltd",
     "registered_on": "a made-up register (W1081)",
     "registered_number": "W1081-0001",
     "read_from": "the made-up register's page for it",
-    "read_on": "2026-11-14",
+    "read_on": "2026-12-25",
     "entered_by": "w1081-made-up-person",
-    "entered_at": "2026-11-15T23:35:28Z",
+    "entered_at": "2026-12-26T12:36:48Z",
     "checked_by_this_platform": false,
-    "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+    "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
    },
    "not_legal_advice": "Nothing here is legal advice, and this platform is not a solicitor."
   }
@@ -79,17 +79,17 @@
   "status": 200,
   "body": {
    "party": {
-    "id": "pty-77db0a1eec",
+    "id": "pty-2337b045aa",
     "kind": "person",
     "name": "Ann W1081-Madeup",
     "registered_on": null,
     "registered_number": null,
     "read_from": "the signature block of the made-up draft",
-    "read_on": "2026-11-14",
+    "read_on": "2026-12-25",
     "entered_by": "w1081-made-up-person",
-    "entered_at": "2026-11-15T23:35:28Z",
+    "entered_at": "2026-12-26T12:36:48Z",
     "checked_by_this_platform": false,
-    "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-11-14. This platform did not check it against any register or document."
+    "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-12-25. This platform did not check it against any register or document."
    },
    "not_legal_advice": "Nothing here is legal advice, and this platform is not a solicitor."
   }
@@ -99,30 +99,30 @@
   "body": {
    "parties": [
     {
-     "id": "pty-77db0a1eec",
+     "id": "pty-2337b045aa",
      "kind": "person",
      "name": "Ann W1081-Madeup",
      "registered_on": null,
      "registered_number": null,
      "read_from": "the signature block of the made-up draft",
-     "read_on": "2026-11-14",
+     "read_on": "2026-12-25",
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
+     "entered_at": "2026-12-26T12:36:48Z",
      "checked_by_this_platform": false,
-     "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-11-14. This platform did not check it against any register or document."
+     "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-12-25. This platform did not check it against any register or document."
     },
     {
-     "id": "pty-a28529b5c3",
+     "id": "pty-27326f6cdb",
      "kind": "registered_body",
      "name": "W1081 Made-up Supplies Ltd",
      "registered_on": "a made-up register (W1081)",
      "registered_number": "W1081-0001",
      "read_from": "the made-up register's page for it",
-     "read_on": "2026-11-14",
+     "read_on": "2026-12-25",
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
+     "entered_at": "2026-12-26T12:36:48Z",
      "checked_by_this_platform": false,
-     "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+     "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
     }
    ],
    "kept": true,
@@ -133,59 +133,60 @@
  "draft_refused": {
   "status": 400,
   "body": {
-   "detail": "W1081 Made-up Supplies Ltd (pty-a28529b5c3) is named twice as a party, so nothing was kept."
+   "detail": "W1081 Made-up Supplies Ltd (pty-27326f6cdb) is named twice as a party, so nothing was kept."
   }
  },
  "draft": {
   "status": 200,
   "body": {
-   "id": "agr-fedc03f4cf",
+   "id": "agr-867182a6d5",
    "title": "W1081 Made-up Supply",
    "owner": "w1081-made-up-person",
    "parties": [
     {
-     "party_id": "pty-a28529b5c3",
+     "party_id": "pty-27326f6cdb",
      "role": "supplier",
      "party": {
-      "id": "pty-a28529b5c3",
+      "id": "pty-27326f6cdb",
       "kind": "registered_body",
       "name": "W1081 Made-up Supplies Ltd",
       "registered_on": "a made-up register (W1081)",
       "registered_number": "W1081-0001",
       "read_from": "the made-up register's page for it",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     },
     {
-     "party_id": "pty-77db0a1eec",
+     "party_id": "pty-2337b045aa",
      "role": "customer",
      "party": {
-      "id": "pty-77db0a1eec",
+      "id": "pty-2337b045aa",
       "kind": "person",
       "name": "Ann W1081-Madeup",
       "registered_on": null,
       "registered_number": null,
       "read_from": "the signature block of the made-up draft",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     }
    ],
+   "concerns_entity": null,
    "versions": [
     {
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer."
     }
    ],
@@ -204,12 +205,39 @@
     "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
    },
    "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+   "premises": {
+    "recorded": false,
+    "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+    "names": {
+     "kind": "Licence or lease",
+     "term": "The term",
+     "break": "A break",
+     "repair": "Repair",
+     "insurance": "Insurance",
+     "consent_for_use": "Consent for use",
+     "consent_for_alteration": "Consent for alteration"
+    }
+   },
+   "equipment": {
+    "arrangements": [],
+    "names": {
+     "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+     "owns": "Who owns it",
+     "possesses": "Who possesses it",
+     "maintains": "Who maintains it",
+     "insures": "Who insures it",
+     "returned": "What is returned",
+     "returned_when": "When it is returned"
+    },
+    "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+    "said": "No equipment arrangement is entered on this agreement."
+   },
    "facts": [
     {
      "state": "drafted",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee"
     },
@@ -247,53 +275,54 @@
  "read_drafted": {
   "status": 200,
   "body": {
-   "id": "agr-fedc03f4cf",
+   "id": "agr-867182a6d5",
    "title": "W1081 Made-up Supply",
    "owner": "w1081-made-up-person",
    "parties": [
     {
-     "party_id": "pty-a28529b5c3",
+     "party_id": "pty-27326f6cdb",
      "role": "supplier",
      "party": {
-      "id": "pty-a28529b5c3",
+      "id": "pty-27326f6cdb",
       "kind": "registered_body",
       "name": "W1081 Made-up Supplies Ltd",
       "registered_on": "a made-up register (W1081)",
       "registered_number": "W1081-0001",
       "read_from": "the made-up register's page for it",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     },
     {
-     "party_id": "pty-77db0a1eec",
+     "party_id": "pty-2337b045aa",
      "role": "customer",
      "party": {
-      "id": "pty-77db0a1eec",
+      "id": "pty-2337b045aa",
       "kind": "person",
       "name": "Ann W1081-Madeup",
       "registered_on": null,
       "registered_number": null,
       "read_from": "the signature block of the made-up draft",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     }
    ],
+   "concerns_entity": null,
    "versions": [
     {
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer."
     }
    ],
@@ -312,12 +341,39 @@
     "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
    },
    "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+   "premises": {
+    "recorded": false,
+    "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+    "names": {
+     "kind": "Licence or lease",
+     "term": "The term",
+     "break": "A break",
+     "repair": "Repair",
+     "insurance": "Insurance",
+     "consent_for_use": "Consent for use",
+     "consent_for_alteration": "Consent for alteration"
+    }
+   },
+   "equipment": {
+    "arrangements": [],
+    "names": {
+     "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+     "owns": "Who owns it",
+     "possesses": "Who possesses it",
+     "maintains": "Who maintains it",
+     "insures": "Who insures it",
+     "returned": "What is returned",
+     "returned_when": "When it is returned"
+    },
+    "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+    "said": "No equipment arrangement is entered on this agreement."
+   },
    "facts": [
     {
      "state": "drafted",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee"
     },
@@ -357,7 +413,7 @@
   "body": {
    "agreements": [
     {
-     "id": "agr-fedc03f4cf",
+     "id": "agr-867182a6d5",
      "title": "W1081 Made-up Supply",
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
@@ -371,12 +427,13 @@
        "name": "Ann W1081-Madeup"
       }
      ],
+     "concerns_entity": null,
      "facts": [
       {
        "state": "drafted",
        "recorded": true,
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z"
+       "at": "2026-12-26T12:36:48Z"
       },
       {
        "state": "reviewed",
@@ -408,15 +465,15 @@
     "route": "/api/v1/economy/contracts",
     "contracts": [
      {
-      "id": "ctr-5fda41e387",
-      "client_vsb": "vsb-3f13962410",
-      "provider_vsb": "vsb-daebf08ab9",
+      "id": "ctr-0123456789",
+      "client_vsb": "vsb-0123456789",
+      "provider_vsb": "vsb-9876543210",
       "brief": "w1081 a made-up brief",
       "price_wst": 10.0,
       "status": "offered",
       "delivery": null,
       "settlement": null,
-      "offered_at": "2026-11-15T23:35:28Z"
+      "offered_at": "2026-12-26T00:00:00Z"
      }
     ],
     "total": 1,
@@ -428,53 +485,54 @@
  "review": {
   "status": 200,
   "body": {
-   "id": "agr-fedc03f4cf",
+   "id": "agr-867182a6d5",
    "title": "W1081 Made-up Supply",
    "owner": "w1081-made-up-person",
    "parties": [
     {
-     "party_id": "pty-a28529b5c3",
+     "party_id": "pty-27326f6cdb",
      "role": "supplier",
      "party": {
-      "id": "pty-a28529b5c3",
+      "id": "pty-27326f6cdb",
       "kind": "registered_body",
       "name": "W1081 Made-up Supplies Ltd",
       "registered_on": "a made-up register (W1081)",
       "registered_number": "W1081-0001",
       "read_from": "the made-up register's page for it",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     },
     {
-     "party_id": "pty-77db0a1eec",
+     "party_id": "pty-2337b045aa",
      "role": "customer",
      "party": {
-      "id": "pty-77db0a1eec",
+      "id": "pty-2337b045aa",
       "kind": "person",
       "name": "Ann W1081-Madeup",
       "registered_on": null,
       "registered_number": null,
       "read_from": "the signature block of the made-up draft",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     }
    ],
+   "concerns_entity": null,
    "versions": [
     {
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer."
     }
    ],
@@ -493,12 +551,39 @@
     "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
    },
    "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+   "premises": {
+    "recorded": false,
+    "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+    "names": {
+     "kind": "Licence or lease",
+     "term": "The term",
+     "break": "A break",
+     "repair": "Repair",
+     "insurance": "Insurance",
+     "consent_for_use": "Consent for use",
+     "consent_for_alteration": "Consent for alteration"
+    }
+   },
+   "equipment": {
+    "arrangements": [],
+    "names": {
+     "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+     "owns": "Who owns it",
+     "possesses": "Who possesses it",
+     "maintains": "Who maintains it",
+     "insures": "Who insures it",
+     "returned": "What is returned",
+     "returned_when": "When it is returned"
+    },
+    "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+    "said": "No equipment arrangement is entered on this agreement."
+   },
    "facts": [
     {
      "state": "drafted",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee"
     },
@@ -508,10 +593,10 @@
      "reviews": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "note": "a made-up review",
+       "note": "read against the made-up order",
        "of_current_text": true
       }
      ]
@@ -544,53 +629,54 @@
  "approve": {
   "status": 200,
   "body": {
-   "id": "agr-fedc03f4cf",
+   "id": "agr-867182a6d5",
    "title": "W1081 Made-up Supply",
    "owner": "w1081-made-up-person",
    "parties": [
     {
-     "party_id": "pty-a28529b5c3",
+     "party_id": "pty-27326f6cdb",
      "role": "supplier",
      "party": {
-      "id": "pty-a28529b5c3",
+      "id": "pty-27326f6cdb",
       "kind": "registered_body",
       "name": "W1081 Made-up Supplies Ltd",
       "registered_on": "a made-up register (W1081)",
       "registered_number": "W1081-0001",
       "read_from": "the made-up register's page for it",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     },
     {
-     "party_id": "pty-77db0a1eec",
+     "party_id": "pty-2337b045aa",
      "role": "customer",
      "party": {
-      "id": "pty-77db0a1eec",
+      "id": "pty-2337b045aa",
       "kind": "person",
       "name": "Ann W1081-Madeup",
       "registered_on": null,
       "registered_number": null,
       "read_from": "the signature block of the made-up draft",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     }
    ],
+   "concerns_entity": null,
    "versions": [
     {
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer."
     }
    ],
@@ -609,12 +695,39 @@
     "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
    },
    "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+   "premises": {
+    "recorded": false,
+    "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+    "names": {
+     "kind": "Licence or lease",
+     "term": "The term",
+     "break": "A break",
+     "repair": "Repair",
+     "insurance": "Insurance",
+     "consent_for_use": "Consent for use",
+     "consent_for_alteration": "Consent for alteration"
+    }
+   },
+   "equipment": {
+    "arrangements": [],
+    "names": {
+     "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+     "owns": "Who owns it",
+     "possesses": "Who possesses it",
+     "maintains": "Who maintains it",
+     "insures": "Who insures it",
+     "returned": "What is returned",
+     "returned_when": "When it is returned"
+    },
+    "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+    "said": "No equipment arrangement is entered on this agreement."
+   },
    "facts": [
     {
      "state": "drafted",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee"
     },
@@ -624,10 +737,10 @@
      "reviews": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "note": "a made-up review",
+       "note": "read against the made-up order",
        "of_current_text": true
       }
      ]
@@ -636,7 +749,7 @@
      "state": "approved",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
      "ended_approvals": []
@@ -663,60 +776,61 @@
  "text": {
   "status": 200,
   "body": {
-   "id": "agr-fedc03f4cf",
+   "id": "agr-867182a6d5",
    "title": "W1081 Made-up Supply",
    "owner": "w1081-made-up-person",
    "parties": [
     {
-     "party_id": "pty-a28529b5c3",
+     "party_id": "pty-27326f6cdb",
      "role": "supplier",
      "party": {
-      "id": "pty-a28529b5c3",
+      "id": "pty-27326f6cdb",
       "kind": "registered_body",
       "name": "W1081 Made-up Supplies Ltd",
       "registered_on": "a made-up register (W1081)",
       "registered_number": "W1081-0001",
       "read_from": "the made-up register's page for it",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     },
     {
-     "party_id": "pty-77db0a1eec",
+     "party_id": "pty-2337b045aa",
      "role": "customer",
      "party": {
-      "id": "pty-77db0a1eec",
+      "id": "pty-2337b045aa",
       "kind": "person",
       "name": "Ann W1081-Madeup",
       "registered_on": null,
       "registered_number": null,
       "read_from": "the signature block of the made-up draft",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     }
    ],
+   "concerns_entity": null,
    "versions": [
     {
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer."
     },
     {
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer. A second made-up clause."
     }
    ],
@@ -735,12 +849,39 @@
     "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
    },
    "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+   "premises": {
+    "recorded": false,
+    "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+    "names": {
+     "kind": "Licence or lease",
+     "term": "The term",
+     "break": "A break",
+     "repair": "Repair",
+     "insurance": "Insurance",
+     "consent_for_use": "Consent for use",
+     "consent_for_alteration": "Consent for alteration"
+    }
+   },
+   "equipment": {
+    "arrangements": [],
+    "names": {
+     "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+     "owns": "Who owns it",
+     "possesses": "Who possesses it",
+     "maintains": "Who maintains it",
+     "insures": "Who insures it",
+     "returned": "What is returned",
+     "returned_when": "When it is returned"
+    },
+    "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+    "said": "No equipment arrangement is entered on this agreement."
+   },
    "facts": [
     {
      "state": "drafted",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee"
     },
@@ -750,10 +891,10 @@
      "reviews": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "note": "a made-up review",
+       "note": "read against the made-up order",
        "of_current_text": false
       }
      ]
@@ -765,10 +906,10 @@
      "ended_approvals": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "ended_at": "2026-11-15T23:35:28Z",
+       "ended_at": "2026-12-26T12:36:48Z",
        "ended_by": "w1081-made-up-person",
        "ended_because": "the text changed: version 2 (sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1) replaced the approved version 1"
       }
@@ -802,60 +943,61 @@
  "approve2": {
   "status": 200,
   "body": {
-   "id": "agr-fedc03f4cf",
+   "id": "agr-867182a6d5",
    "title": "W1081 Made-up Supply",
    "owner": "w1081-made-up-person",
    "parties": [
     {
-     "party_id": "pty-a28529b5c3",
+     "party_id": "pty-27326f6cdb",
      "role": "supplier",
      "party": {
-      "id": "pty-a28529b5c3",
+      "id": "pty-27326f6cdb",
       "kind": "registered_body",
       "name": "W1081 Made-up Supplies Ltd",
       "registered_on": "a made-up register (W1081)",
       "registered_number": "W1081-0001",
       "read_from": "the made-up register's page for it",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     },
     {
-     "party_id": "pty-77db0a1eec",
+     "party_id": "pty-2337b045aa",
      "role": "customer",
      "party": {
-      "id": "pty-77db0a1eec",
+      "id": "pty-2337b045aa",
       "kind": "person",
       "name": "Ann W1081-Madeup",
       "registered_on": null,
       "registered_number": null,
       "read_from": "the signature block of the made-up draft",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     }
    ],
+   "concerns_entity": null,
    "versions": [
     {
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer."
     },
     {
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer. A second made-up clause."
     }
    ],
@@ -874,12 +1016,39 @@
     "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
    },
    "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+   "premises": {
+    "recorded": false,
+    "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+    "names": {
+     "kind": "Licence or lease",
+     "term": "The term",
+     "break": "A break",
+     "repair": "Repair",
+     "insurance": "Insurance",
+     "consent_for_use": "Consent for use",
+     "consent_for_alteration": "Consent for alteration"
+    }
+   },
+   "equipment": {
+    "arrangements": [],
+    "names": {
+     "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+     "owns": "Who owns it",
+     "possesses": "Who possesses it",
+     "maintains": "Who maintains it",
+     "insures": "Who insures it",
+     "returned": "What is returned",
+     "returned_when": "When it is returned"
+    },
+    "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+    "said": "No equipment arrangement is entered on this agreement."
+   },
    "facts": [
     {
      "state": "drafted",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee"
     },
@@ -889,10 +1058,10 @@
      "reviews": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "note": "a made-up review",
+       "note": "read against the made-up order",
        "of_current_text": false
       }
      ]
@@ -901,16 +1070,16 @@
      "state": "approved",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "ended_approvals": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "ended_at": "2026-11-15T23:35:28Z",
+       "ended_at": "2026-12-26T12:36:48Z",
        "ended_by": "w1081-made-up-person",
        "ended_because": "the text changed: version 2 (sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1) replaced the approved version 1"
       }
@@ -956,25 +1125,25 @@
  "signatory": {
   "status": 200,
   "body": {
-   "id": "agr-fedc03f4cf",
+   "id": "agr-867182a6d5",
    "title": "W1081 Made-up Supply",
    "owner": "w1081-made-up-person",
    "parties": [
     {
-     "party_id": "pty-a28529b5c3",
+     "party_id": "pty-27326f6cdb",
      "role": "supplier",
      "party": {
-      "id": "pty-a28529b5c3",
+      "id": "pty-27326f6cdb",
       "kind": "registered_body",
       "name": "W1081 Made-up Supplies Ltd",
       "registered_on": "a made-up register (W1081)",
       "registered_number": "W1081-0001",
       "read_from": "the made-up register's page for it",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": [
       {
@@ -983,44 +1152,45 @@
        "authority_as_stated": "authorised by the board, as a made-up minute says",
        "stated_by": "the company secretary, as stated",
        "recorded_by": "w1081-made-up-person",
-       "recorded_at": "2026-11-15T23:35:28Z",
+       "recorded_at": "2026-12-26T12:36:49Z",
        "verified_by_this_platform": false,
        "basis": "This platform did not verify this authority; it is recorded as stated, by the person named."
       }
      ]
     },
     {
-     "party_id": "pty-77db0a1eec",
+     "party_id": "pty-2337b045aa",
      "role": "customer",
      "party": {
-      "id": "pty-77db0a1eec",
+      "id": "pty-2337b045aa",
       "kind": "person",
       "name": "Ann W1081-Madeup",
       "registered_on": null,
       "registered_number": null,
       "read_from": "the signature block of the made-up draft",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     }
    ],
+   "concerns_entity": null,
    "versions": [
     {
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer."
     },
     {
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer. A second made-up clause."
     }
    ],
@@ -1039,12 +1209,39 @@
     "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
    },
    "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+   "premises": {
+    "recorded": false,
+    "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+    "names": {
+     "kind": "Licence or lease",
+     "term": "The term",
+     "break": "A break",
+     "repair": "Repair",
+     "insurance": "Insurance",
+     "consent_for_use": "Consent for use",
+     "consent_for_alteration": "Consent for alteration"
+    }
+   },
+   "equipment": {
+    "arrangements": [],
+    "names": {
+     "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+     "owns": "Who owns it",
+     "possesses": "Who possesses it",
+     "maintains": "Who maintains it",
+     "insures": "Who insures it",
+     "returned": "What is returned",
+     "returned_when": "When it is returned"
+    },
+    "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+    "said": "No equipment arrangement is entered on this agreement."
+   },
    "facts": [
     {
      "state": "drafted",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee"
     },
@@ -1054,10 +1251,10 @@
      "reviews": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "note": "a made-up review",
+       "note": "read against the made-up order",
        "of_current_text": false
       }
      ]
@@ -1066,16 +1263,16 @@
      "state": "approved",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "ended_approvals": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "ended_at": "2026-11-15T23:35:28Z",
+       "ended_at": "2026-12-26T12:36:48Z",
        "ended_by": "w1081-made-up-person",
        "ended_because": "the text changed: version 2 (sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1) replaced the approved version 1"
       }
@@ -1103,25 +1300,25 @@
  "executed": {
   "status": 200,
   "body": {
-   "id": "agr-fedc03f4cf",
+   "id": "agr-867182a6d5",
    "title": "W1081 Made-up Supply",
    "owner": "w1081-made-up-person",
    "parties": [
     {
-     "party_id": "pty-a28529b5c3",
+     "party_id": "pty-27326f6cdb",
      "role": "supplier",
      "party": {
-      "id": "pty-a28529b5c3",
+      "id": "pty-27326f6cdb",
       "kind": "registered_body",
       "name": "W1081 Made-up Supplies Ltd",
       "registered_on": "a made-up register (W1081)",
       "registered_number": "W1081-0001",
       "read_from": "the made-up register's page for it",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": [
       {
@@ -1130,44 +1327,45 @@
        "authority_as_stated": "authorised by the board, as a made-up minute says",
        "stated_by": "the company secretary, as stated",
        "recorded_by": "w1081-made-up-person",
-       "recorded_at": "2026-11-15T23:35:28Z",
+       "recorded_at": "2026-12-26T12:36:49Z",
        "verified_by_this_platform": false,
        "basis": "This platform did not verify this authority; it is recorded as stated, by the person named."
       }
      ]
     },
     {
-     "party_id": "pty-77db0a1eec",
+     "party_id": "pty-2337b045aa",
      "role": "customer",
      "party": {
-      "id": "pty-77db0a1eec",
+      "id": "pty-2337b045aa",
       "kind": "person",
       "name": "Ann W1081-Madeup",
       "registered_on": null,
       "registered_number": null,
       "read_from": "the signature block of the made-up draft",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     }
    ],
+   "concerns_entity": null,
    "versions": [
     {
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer."
     },
     {
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer. A second made-up clause."
     }
    ],
@@ -1186,12 +1384,39 @@
     "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
    },
    "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+   "premises": {
+    "recorded": false,
+    "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+    "names": {
+     "kind": "Licence or lease",
+     "term": "The term",
+     "break": "A break",
+     "repair": "Repair",
+     "insurance": "Insurance",
+     "consent_for_use": "Consent for use",
+     "consent_for_alteration": "Consent for alteration"
+    }
+   },
+   "equipment": {
+    "arrangements": [],
+    "names": {
+     "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+     "owns": "Who owns it",
+     "possesses": "Who possesses it",
+     "maintains": "Who maintains it",
+     "insures": "Who insures it",
+     "returned": "What is returned",
+     "returned_when": "When it is returned"
+    },
+    "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+    "said": "No equipment arrangement is entered on this agreement."
+   },
    "facts": [
     {
      "state": "drafted",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee"
     },
@@ -1201,10 +1426,10 @@
      "reviews": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "note": "a made-up review",
+       "note": "read against the made-up order",
        "of_current_text": false
       }
      ]
@@ -1213,16 +1438,16 @@
      "state": "approved",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "ended_approvals": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "ended_at": "2026-11-15T23:35:28Z",
+       "ended_at": "2026-12-26T12:36:48Z",
        "ended_by": "w1081-made-up-person",
        "ended_because": "the text changed: version 2 (sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1) replaced the approved version 1"
       }
@@ -1232,11 +1457,11 @@
      "state": "executed",
      "recorded": true,
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
+     "entered_at": "2026-12-26T12:36:49Z",
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
-     "signed_on": "2026-11-14",
-     "evidence": "the made-up signed copy",
+     "signed_on": "2026-12-25",
+     "evidence": "the signed made-up copy, as stated",
      "formalities_met": [
       "signed by both parties, as stated"
      ],
@@ -1261,31 +1486,31 @@
  "executed_refused": {
   "status": 409,
   "body": {
-   "detail": "Its execution is already recorded, entered by w1081-made-up-person at 2026-11-15T23:35:28Z, so nothing was changed."
+   "detail": "Its execution is already recorded, entered by w1081-made-up-person at 2026-12-26T12:36:49Z, so nothing was changed."
   }
  },
  "in_force": {
   "status": 200,
   "body": {
-   "id": "agr-fedc03f4cf",
+   "id": "agr-867182a6d5",
    "title": "W1081 Made-up Supply",
    "owner": "w1081-made-up-person",
    "parties": [
     {
-     "party_id": "pty-a28529b5c3",
+     "party_id": "pty-27326f6cdb",
      "role": "supplier",
      "party": {
-      "id": "pty-a28529b5c3",
+      "id": "pty-27326f6cdb",
       "kind": "registered_body",
       "name": "W1081 Made-up Supplies Ltd",
       "registered_on": "a made-up register (W1081)",
       "registered_number": "W1081-0001",
       "read_from": "the made-up register's page for it",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": [
       {
@@ -1294,44 +1519,45 @@
        "authority_as_stated": "authorised by the board, as a made-up minute says",
        "stated_by": "the company secretary, as stated",
        "recorded_by": "w1081-made-up-person",
-       "recorded_at": "2026-11-15T23:35:28Z",
+       "recorded_at": "2026-12-26T12:36:49Z",
        "verified_by_this_platform": false,
        "basis": "This platform did not verify this authority; it is recorded as stated, by the person named."
       }
      ]
     },
     {
-     "party_id": "pty-77db0a1eec",
+     "party_id": "pty-2337b045aa",
      "role": "customer",
      "party": {
-      "id": "pty-77db0a1eec",
+      "id": "pty-2337b045aa",
       "kind": "person",
       "name": "Ann W1081-Madeup",
       "registered_on": null,
       "registered_number": null,
       "read_from": "the signature block of the made-up draft",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     }
    ],
+   "concerns_entity": null,
    "versions": [
     {
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer."
     },
     {
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer. A second made-up clause."
     }
    ],
@@ -1350,12 +1576,39 @@
     "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
    },
    "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+   "premises": {
+    "recorded": false,
+    "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+    "names": {
+     "kind": "Licence or lease",
+     "term": "The term",
+     "break": "A break",
+     "repair": "Repair",
+     "insurance": "Insurance",
+     "consent_for_use": "Consent for use",
+     "consent_for_alteration": "Consent for alteration"
+    }
+   },
+   "equipment": {
+    "arrangements": [],
+    "names": {
+     "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+     "owns": "Who owns it",
+     "possesses": "Who possesses it",
+     "maintains": "Who maintains it",
+     "insures": "Who insures it",
+     "returned": "What is returned",
+     "returned_when": "When it is returned"
+    },
+    "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+    "said": "No equipment arrangement is entered on this agreement."
+   },
    "facts": [
     {
      "state": "drafted",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee"
     },
@@ -1365,10 +1618,10 @@
      "reviews": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "note": "a made-up review",
+       "note": "read against the made-up order",
        "of_current_text": false
       }
      ]
@@ -1377,16 +1630,16 @@
      "state": "approved",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "ended_approvals": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "ended_at": "2026-11-15T23:35:28Z",
+       "ended_at": "2026-12-26T12:36:48Z",
        "ended_by": "w1081-made-up-person",
        "ended_because": "the text changed: version 2 (sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1) replaced the approved version 1"
       }
@@ -1396,11 +1649,11 @@
      "state": "executed",
      "recorded": true,
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
+     "entered_at": "2026-12-26T12:36:49Z",
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
-     "signed_on": "2026-11-14",
-     "evidence": "the made-up signed copy",
+     "signed_on": "2026-12-25",
+     "evidence": "the signed made-up copy, as stated",
      "formalities_met": [
       "signed by both parties, as stated"
      ],
@@ -1412,9 +1665,9 @@
      "state": "in_force",
      "recorded": true,
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
-     "from": "2026-11-14",
-     "basis": "on signature, as the made-up text says"
+     "entered_at": "2026-12-26T12:36:49Z",
+     "from": "2026-12-25",
+     "basis": "clause 2, as read"
     },
     {
      "state": "ended",
@@ -1428,7 +1681,7 @@
  "in_force_refused": {
   "status": 409,
   "body": {
-   "detail": "That it is in force is already recorded, from 2026-11-14, entered by w1081-made-up-person, so nothing was changed."
+   "detail": "That it is in force is already recorded, from 2026-12-25, entered by w1081-made-up-person, so nothing was changed."
   }
  },
  "obligation_refused": {
@@ -1440,25 +1693,25 @@
  "obligation": {
   "status": 200,
   "body": {
-   "id": "agr-fedc03f4cf",
+   "id": "agr-867182a6d5",
    "title": "W1081 Made-up Supply",
    "owner": "w1081-made-up-person",
    "parties": [
     {
-     "party_id": "pty-a28529b5c3",
+     "party_id": "pty-27326f6cdb",
      "role": "supplier",
      "party": {
-      "id": "pty-a28529b5c3",
+      "id": "pty-27326f6cdb",
       "kind": "registered_body",
       "name": "W1081 Made-up Supplies Ltd",
       "registered_on": "a made-up register (W1081)",
       "registered_number": "W1081-0001",
       "read_from": "the made-up register's page for it",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": [
       {
@@ -1467,44 +1720,45 @@
        "authority_as_stated": "authorised by the board, as a made-up minute says",
        "stated_by": "the company secretary, as stated",
        "recorded_by": "w1081-made-up-person",
-       "recorded_at": "2026-11-15T23:35:28Z",
+       "recorded_at": "2026-12-26T12:36:49Z",
        "verified_by_this_platform": false,
        "basis": "This platform did not verify this authority; it is recorded as stated, by the person named."
       }
      ]
     },
     {
-     "party_id": "pty-77db0a1eec",
+     "party_id": "pty-2337b045aa",
      "role": "customer",
      "party": {
-      "id": "pty-77db0a1eec",
+      "id": "pty-2337b045aa",
       "kind": "person",
       "name": "Ann W1081-Madeup",
       "registered_on": null,
       "registered_number": null,
       "read_from": "the signature block of the made-up draft",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     }
    ],
+   "concerns_entity": null,
    "versions": [
     {
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer."
     },
     {
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer. A second made-up clause."
     }
    ],
@@ -1514,15 +1768,15 @@
    },
    "obligations": [
     {
-     "id": "obl-4bfe3af348",
-     "owed_by": "pty-a28529b5c3",
-     "owed_to": "pty-77db0a1eec",
+     "id": "obl-36f8d19584",
+     "owed_by": "pty-27326f6cdb",
+     "owed_to": "pty-2337b045aa",
      "what": "deliver the made-up goods",
      "clause": "clause 3",
-     "due_on": "2026-11-25",
+     "due_on": "2027-01-05",
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
-     "due_basis": "entered by w1081-made-up-person at 2026-11-15T23:35:28Z from the text",
+     "entered_at": "2026-12-26T12:36:49Z",
+     "due_basis": "entered by w1081-made-up-person at 2026-12-26T12:36:49Z from the text",
      "confirmed": null,
      "confirmed_said": "Not confirmed by a person yet."
     }
@@ -1537,12 +1791,39 @@
     "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
    },
    "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+   "premises": {
+    "recorded": false,
+    "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+    "names": {
+     "kind": "Licence or lease",
+     "term": "The term",
+     "break": "A break",
+     "repair": "Repair",
+     "insurance": "Insurance",
+     "consent_for_use": "Consent for use",
+     "consent_for_alteration": "Consent for alteration"
+    }
+   },
+   "equipment": {
+    "arrangements": [],
+    "names": {
+     "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+     "owns": "Who owns it",
+     "possesses": "Who possesses it",
+     "maintains": "Who maintains it",
+     "insures": "Who insures it",
+     "returned": "What is returned",
+     "returned_when": "When it is returned"
+    },
+    "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+    "said": "No equipment arrangement is entered on this agreement."
+   },
    "facts": [
     {
      "state": "drafted",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee"
     },
@@ -1552,10 +1833,10 @@
      "reviews": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "note": "a made-up review",
+       "note": "read against the made-up order",
        "of_current_text": false
       }
      ]
@@ -1564,16 +1845,16 @@
      "state": "approved",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "ended_approvals": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "ended_at": "2026-11-15T23:35:28Z",
+       "ended_at": "2026-12-26T12:36:48Z",
        "ended_by": "w1081-made-up-person",
        "ended_because": "the text changed: version 2 (sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1) replaced the approved version 1"
       }
@@ -1583,11 +1864,11 @@
      "state": "executed",
      "recorded": true,
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
+     "entered_at": "2026-12-26T12:36:49Z",
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
-     "signed_on": "2026-11-14",
-     "evidence": "the made-up signed copy",
+     "signed_on": "2026-12-25",
+     "evidence": "the signed made-up copy, as stated",
      "formalities_met": [
       "signed by both parties, as stated"
      ],
@@ -1599,9 +1880,9 @@
      "state": "in_force",
      "recorded": true,
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
-     "from": "2026-11-14",
-     "basis": "on signature, as the made-up text says"
+     "entered_at": "2026-12-26T12:36:49Z",
+     "from": "2026-12-25",
+     "basis": "clause 2, as read"
     },
     {
      "state": "ended",
@@ -1615,25 +1896,25 @@
  "obligation_two": {
   "status": 200,
   "body": {
-   "id": "agr-fedc03f4cf",
+   "id": "agr-867182a6d5",
    "title": "W1081 Made-up Supply",
    "owner": "w1081-made-up-person",
    "parties": [
     {
-     "party_id": "pty-a28529b5c3",
+     "party_id": "pty-27326f6cdb",
      "role": "supplier",
      "party": {
-      "id": "pty-a28529b5c3",
+      "id": "pty-27326f6cdb",
       "kind": "registered_body",
       "name": "W1081 Made-up Supplies Ltd",
       "registered_on": "a made-up register (W1081)",
       "registered_number": "W1081-0001",
       "read_from": "the made-up register's page for it",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": [
       {
@@ -1642,44 +1923,45 @@
        "authority_as_stated": "authorised by the board, as a made-up minute says",
        "stated_by": "the company secretary, as stated",
        "recorded_by": "w1081-made-up-person",
-       "recorded_at": "2026-11-15T23:35:28Z",
+       "recorded_at": "2026-12-26T12:36:49Z",
        "verified_by_this_platform": false,
        "basis": "This platform did not verify this authority; it is recorded as stated, by the person named."
       }
      ]
     },
     {
-     "party_id": "pty-77db0a1eec",
+     "party_id": "pty-2337b045aa",
      "role": "customer",
      "party": {
-      "id": "pty-77db0a1eec",
+      "id": "pty-2337b045aa",
       "kind": "person",
       "name": "Ann W1081-Madeup",
       "registered_on": null,
       "registered_number": null,
       "read_from": "the signature block of the made-up draft",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     }
    ],
+   "concerns_entity": null,
    "versions": [
     {
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer."
     },
     {
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer. A second made-up clause."
     }
    ],
@@ -1689,28 +1971,28 @@
    },
    "obligations": [
     {
-     "id": "obl-4bfe3af348",
-     "owed_by": "pty-a28529b5c3",
-     "owed_to": "pty-77db0a1eec",
+     "id": "obl-36f8d19584",
+     "owed_by": "pty-27326f6cdb",
+     "owed_to": "pty-2337b045aa",
      "what": "deliver the made-up goods",
      "clause": "clause 3",
-     "due_on": "2026-11-25",
+     "due_on": "2027-01-05",
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
-     "due_basis": "entered by w1081-made-up-person at 2026-11-15T23:35:28Z from the text",
+     "entered_at": "2026-12-26T12:36:49Z",
+     "due_basis": "entered by w1081-made-up-person at 2026-12-26T12:36:49Z from the text",
      "confirmed": null,
      "confirmed_said": "Not confirmed by a person yet."
     },
     {
-     "id": "obl-47032b3e05",
-     "owed_by": "pty-77db0a1eec",
-     "owed_to": "pty-a28529b5c3",
+     "id": "obl-2fa122576d",
+     "owed_by": "pty-2337b045aa",
+     "owed_to": "pty-27326f6cdb",
      "what": "pay the made-up price",
      "clause": "clause 4",
-     "due_on": "2026-11-12",
+     "due_on": "2026-12-23",
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
-     "due_basis": "entered by w1081-made-up-person at 2026-11-15T23:35:28Z from the text",
+     "entered_at": "2026-12-26T12:36:49Z",
+     "due_basis": "entered by w1081-made-up-person at 2026-12-26T12:36:49Z from the text",
      "confirmed": null,
      "confirmed_said": "Not confirmed by a person yet."
     }
@@ -1725,12 +2007,39 @@
     "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
    },
    "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+   "premises": {
+    "recorded": false,
+    "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+    "names": {
+     "kind": "Licence or lease",
+     "term": "The term",
+     "break": "A break",
+     "repair": "Repair",
+     "insurance": "Insurance",
+     "consent_for_use": "Consent for use",
+     "consent_for_alteration": "Consent for alteration"
+    }
+   },
+   "equipment": {
+    "arrangements": [],
+    "names": {
+     "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+     "owns": "Who owns it",
+     "possesses": "Who possesses it",
+     "maintains": "Who maintains it",
+     "insures": "Who insures it",
+     "returned": "What is returned",
+     "returned_when": "When it is returned"
+    },
+    "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+    "said": "No equipment arrangement is entered on this agreement."
+   },
    "facts": [
     {
      "state": "drafted",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee"
     },
@@ -1740,10 +2049,10 @@
      "reviews": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "note": "a made-up review",
+       "note": "read against the made-up order",
        "of_current_text": false
       }
      ]
@@ -1752,16 +2061,16 @@
      "state": "approved",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "ended_approvals": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "ended_at": "2026-11-15T23:35:28Z",
+       "ended_at": "2026-12-26T12:36:48Z",
        "ended_by": "w1081-made-up-person",
        "ended_because": "the text changed: version 2 (sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1) replaced the approved version 1"
       }
@@ -1771,11 +2080,11 @@
      "state": "executed",
      "recorded": true,
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
+     "entered_at": "2026-12-26T12:36:49Z",
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
-     "signed_on": "2026-11-14",
-     "evidence": "the made-up signed copy",
+     "signed_on": "2026-12-25",
+     "evidence": "the signed made-up copy, as stated",
      "formalities_met": [
       "signed by both parties, as stated"
      ],
@@ -1787,9 +2096,9 @@
      "state": "in_force",
      "recorded": true,
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
-     "from": "2026-11-14",
-     "basis": "on signature, as the made-up text says"
+     "entered_at": "2026-12-26T12:36:49Z",
+     "from": "2026-12-25",
+     "basis": "clause 2, as read"
     },
     {
      "state": "ended",
@@ -1803,25 +2112,25 @@
  "confirmed": {
   "status": 200,
   "body": {
-   "id": "agr-fedc03f4cf",
+   "id": "agr-867182a6d5",
    "title": "W1081 Made-up Supply",
    "owner": "w1081-made-up-person",
    "parties": [
     {
-     "party_id": "pty-a28529b5c3",
+     "party_id": "pty-27326f6cdb",
      "role": "supplier",
      "party": {
-      "id": "pty-a28529b5c3",
+      "id": "pty-27326f6cdb",
       "kind": "registered_body",
       "name": "W1081 Made-up Supplies Ltd",
       "registered_on": "a made-up register (W1081)",
       "registered_number": "W1081-0001",
       "read_from": "the made-up register's page for it",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": [
       {
@@ -1830,44 +2139,45 @@
        "authority_as_stated": "authorised by the board, as a made-up minute says",
        "stated_by": "the company secretary, as stated",
        "recorded_by": "w1081-made-up-person",
-       "recorded_at": "2026-11-15T23:35:28Z",
+       "recorded_at": "2026-12-26T12:36:49Z",
        "verified_by_this_platform": false,
        "basis": "This platform did not verify this authority; it is recorded as stated, by the person named."
       }
      ]
     },
     {
-     "party_id": "pty-77db0a1eec",
+     "party_id": "pty-2337b045aa",
      "role": "customer",
      "party": {
-      "id": "pty-77db0a1eec",
+      "id": "pty-2337b045aa",
       "kind": "person",
       "name": "Ann W1081-Madeup",
       "registered_on": null,
       "registered_number": null,
       "read_from": "the signature block of the made-up draft",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     }
    ],
+   "concerns_entity": null,
    "versions": [
     {
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer."
     },
     {
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer. A second made-up clause."
     }
    ],
@@ -1877,30 +2187,30 @@
    },
    "obligations": [
     {
-     "id": "obl-4bfe3af348",
-     "owed_by": "pty-a28529b5c3",
-     "owed_to": "pty-77db0a1eec",
+     "id": "obl-36f8d19584",
+     "owed_by": "pty-27326f6cdb",
+     "owed_to": "pty-2337b045aa",
      "what": "deliver the made-up goods",
      "clause": "clause 3",
-     "due_on": "2026-11-25",
+     "due_on": "2027-01-05",
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
-     "due_basis": "entered by w1081-made-up-person at 2026-11-15T23:35:28Z from the text",
+     "entered_at": "2026-12-26T12:36:49Z",
+     "due_basis": "entered by w1081-made-up-person at 2026-12-26T12:36:49Z from the text",
      "confirmed": {
       "by": "w1081-made-up-person",
-      "at": "2026-11-15T23:35:28Z"
+      "at": "2026-12-26T12:36:49Z"
      }
     },
     {
-     "id": "obl-47032b3e05",
-     "owed_by": "pty-77db0a1eec",
-     "owed_to": "pty-a28529b5c3",
+     "id": "obl-2fa122576d",
+     "owed_by": "pty-2337b045aa",
+     "owed_to": "pty-27326f6cdb",
      "what": "pay the made-up price",
      "clause": "clause 4",
-     "due_on": "2026-11-12",
+     "due_on": "2026-12-23",
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
-     "due_basis": "entered by w1081-made-up-person at 2026-11-15T23:35:28Z from the text",
+     "entered_at": "2026-12-26T12:36:49Z",
+     "due_basis": "entered by w1081-made-up-person at 2026-12-26T12:36:49Z from the text",
      "confirmed": null,
      "confirmed_said": "Not confirmed by a person yet."
     }
@@ -1915,12 +2225,39 @@
     "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
    },
    "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+   "premises": {
+    "recorded": false,
+    "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+    "names": {
+     "kind": "Licence or lease",
+     "term": "The term",
+     "break": "A break",
+     "repair": "Repair",
+     "insurance": "Insurance",
+     "consent_for_use": "Consent for use",
+     "consent_for_alteration": "Consent for alteration"
+    }
+   },
+   "equipment": {
+    "arrangements": [],
+    "names": {
+     "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+     "owns": "Who owns it",
+     "possesses": "Who possesses it",
+     "maintains": "Who maintains it",
+     "insures": "Who insures it",
+     "returned": "What is returned",
+     "returned_when": "When it is returned"
+    },
+    "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+    "said": "No equipment arrangement is entered on this agreement."
+   },
    "facts": [
     {
      "state": "drafted",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee"
     },
@@ -1930,10 +2267,10 @@
      "reviews": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "note": "a made-up review",
+       "note": "read against the made-up order",
        "of_current_text": false
       }
      ]
@@ -1942,16 +2279,16 @@
      "state": "approved",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "ended_approvals": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "ended_at": "2026-11-15T23:35:28Z",
+       "ended_at": "2026-12-26T12:36:48Z",
        "ended_by": "w1081-made-up-person",
        "ended_because": "the text changed: version 2 (sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1) replaced the approved version 1"
       }
@@ -1961,11 +2298,11 @@
      "state": "executed",
      "recorded": true,
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
+     "entered_at": "2026-12-26T12:36:49Z",
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
-     "signed_on": "2026-11-14",
-     "evidence": "the made-up signed copy",
+     "signed_on": "2026-12-25",
+     "evidence": "the signed made-up copy, as stated",
      "formalities_met": [
       "signed by both parties, as stated"
      ],
@@ -1977,9 +2314,9 @@
      "state": "in_force",
      "recorded": true,
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
-     "from": "2026-11-14",
-     "basis": "on signature, as the made-up text says"
+     "entered_at": "2026-12-26T12:36:49Z",
+     "from": "2026-12-25",
+     "basis": "clause 2, as read"
     },
     {
      "state": "ended",
@@ -1993,31 +2330,31 @@
  "confirm_again": {
   "status": 409,
   "body": {
-   "detail": "It is already confirmed, by w1081-made-up-person at 2026-11-15T23:35:28Z, so nothing was changed."
+   "detail": "It is already confirmed, by w1081-made-up-person at 2026-12-26T12:36:49Z, so nothing was changed."
   }
  },
  "notice": {
   "status": 200,
   "body": {
-   "id": "agr-fedc03f4cf",
+   "id": "agr-867182a6d5",
    "title": "W1081 Made-up Supply",
    "owner": "w1081-made-up-person",
    "parties": [
     {
-     "party_id": "pty-a28529b5c3",
+     "party_id": "pty-27326f6cdb",
      "role": "supplier",
      "party": {
-      "id": "pty-a28529b5c3",
+      "id": "pty-27326f6cdb",
       "kind": "registered_body",
       "name": "W1081 Made-up Supplies Ltd",
       "registered_on": "a made-up register (W1081)",
       "registered_number": "W1081-0001",
       "read_from": "the made-up register's page for it",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": [
       {
@@ -2026,44 +2363,45 @@
        "authority_as_stated": "authorised by the board, as a made-up minute says",
        "stated_by": "the company secretary, as stated",
        "recorded_by": "w1081-made-up-person",
-       "recorded_at": "2026-11-15T23:35:28Z",
+       "recorded_at": "2026-12-26T12:36:49Z",
        "verified_by_this_platform": false,
        "basis": "This platform did not verify this authority; it is recorded as stated, by the person named."
       }
      ]
     },
     {
-     "party_id": "pty-77db0a1eec",
+     "party_id": "pty-2337b045aa",
      "role": "customer",
      "party": {
-      "id": "pty-77db0a1eec",
+      "id": "pty-2337b045aa",
       "kind": "person",
       "name": "Ann W1081-Madeup",
       "registered_on": null,
       "registered_number": null,
       "read_from": "the signature block of the made-up draft",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     }
    ],
+   "concerns_entity": null,
    "versions": [
     {
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer."
     },
     {
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer. A second made-up clause."
     }
    ],
@@ -2073,30 +2411,30 @@
    },
    "obligations": [
     {
-     "id": "obl-4bfe3af348",
-     "owed_by": "pty-a28529b5c3",
-     "owed_to": "pty-77db0a1eec",
+     "id": "obl-36f8d19584",
+     "owed_by": "pty-27326f6cdb",
+     "owed_to": "pty-2337b045aa",
      "what": "deliver the made-up goods",
      "clause": "clause 3",
-     "due_on": "2026-11-25",
+     "due_on": "2027-01-05",
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
-     "due_basis": "entered by w1081-made-up-person at 2026-11-15T23:35:28Z from the text",
+     "entered_at": "2026-12-26T12:36:49Z",
+     "due_basis": "entered by w1081-made-up-person at 2026-12-26T12:36:49Z from the text",
      "confirmed": {
       "by": "w1081-made-up-person",
-      "at": "2026-11-15T23:35:28Z"
+      "at": "2026-12-26T12:36:49Z"
      }
     },
     {
-     "id": "obl-47032b3e05",
-     "owed_by": "pty-77db0a1eec",
-     "owed_to": "pty-a28529b5c3",
+     "id": "obl-2fa122576d",
+     "owed_by": "pty-2337b045aa",
+     "owed_to": "pty-27326f6cdb",
      "what": "pay the made-up price",
      "clause": "clause 4",
-     "due_on": "2026-11-12",
+     "due_on": "2026-12-23",
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
-     "due_basis": "entered by w1081-made-up-person at 2026-11-15T23:35:28Z from the text",
+     "entered_at": "2026-12-26T12:36:49Z",
+     "due_basis": "entered by w1081-made-up-person at 2026-12-26T12:36:49Z from the text",
      "confirmed": null,
      "confirmed_said": "Not confirmed by a person yet."
     }
@@ -2105,7 +2443,7 @@
     "as_stated": "thirty days in writing, as stated",
     "clause": "clause 9",
     "entered_by": "w1081-made-up-person",
-    "entered_at": "2026-11-15T23:35:28Z",
+    "entered_at": "2026-12-26T12:36:49Z",
     "known": true
    },
    "text_kept": {
@@ -2114,12 +2452,39 @@
     "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
    },
    "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+   "premises": {
+    "recorded": false,
+    "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+    "names": {
+     "kind": "Licence or lease",
+     "term": "The term",
+     "break": "A break",
+     "repair": "Repair",
+     "insurance": "Insurance",
+     "consent_for_use": "Consent for use",
+     "consent_for_alteration": "Consent for alteration"
+    }
+   },
+   "equipment": {
+    "arrangements": [],
+    "names": {
+     "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+     "owns": "Who owns it",
+     "possesses": "Who possesses it",
+     "maintains": "Who maintains it",
+     "insures": "Who insures it",
+     "returned": "What is returned",
+     "returned_when": "When it is returned"
+    },
+    "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+    "said": "No equipment arrangement is entered on this agreement."
+   },
    "facts": [
     {
      "state": "drafted",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee"
     },
@@ -2129,10 +2494,10 @@
      "reviews": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "note": "a made-up review",
+       "note": "read against the made-up order",
        "of_current_text": false
       }
      ]
@@ -2141,16 +2506,16 @@
      "state": "approved",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "ended_approvals": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "ended_at": "2026-11-15T23:35:28Z",
+       "ended_at": "2026-12-26T12:36:48Z",
        "ended_by": "w1081-made-up-person",
        "ended_because": "the text changed: version 2 (sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1) replaced the approved version 1"
       }
@@ -2160,11 +2525,11 @@
      "state": "executed",
      "recorded": true,
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
+     "entered_at": "2026-12-26T12:36:49Z",
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
-     "signed_on": "2026-11-14",
-     "evidence": "the made-up signed copy",
+     "signed_on": "2026-12-25",
+     "evidence": "the signed made-up copy, as stated",
      "formalities_met": [
       "signed by both parties, as stated"
      ],
@@ -2176,9 +2541,9 @@
      "state": "in_force",
      "recorded": true,
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
-     "from": "2026-11-14",
-     "basis": "on signature, as the made-up text says"
+     "entered_at": "2026-12-26T12:36:49Z",
+     "from": "2026-12-25",
+     "basis": "clause 2, as read"
     },
     {
      "state": "ended",
@@ -2198,31 +2563,31 @@
  "ended_refused": {
   "status": 400,
   "body": {
-   "detail": "The end entered (2026-11-13) is before the date it was signed (2026-11-14), as recorded, so no end was recorded."
+   "detail": "The end entered (2026-12-24) is before the date it was signed (2026-12-25), as recorded, so no end was recorded."
   }
  },
  "ended": {
   "status": 200,
   "body": {
-   "id": "agr-fedc03f4cf",
+   "id": "agr-867182a6d5",
    "title": "W1081 Made-up Supply",
    "owner": "w1081-made-up-person",
    "parties": [
     {
-     "party_id": "pty-a28529b5c3",
+     "party_id": "pty-27326f6cdb",
      "role": "supplier",
      "party": {
-      "id": "pty-a28529b5c3",
+      "id": "pty-27326f6cdb",
       "kind": "registered_body",
       "name": "W1081 Made-up Supplies Ltd",
       "registered_on": "a made-up register (W1081)",
       "registered_number": "W1081-0001",
       "read_from": "the made-up register's page for it",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": [
       {
@@ -2231,44 +2596,45 @@
        "authority_as_stated": "authorised by the board, as a made-up minute says",
        "stated_by": "the company secretary, as stated",
        "recorded_by": "w1081-made-up-person",
-       "recorded_at": "2026-11-15T23:35:28Z",
+       "recorded_at": "2026-12-26T12:36:49Z",
        "verified_by_this_platform": false,
        "basis": "This platform did not verify this authority; it is recorded as stated, by the person named."
       }
      ]
     },
     {
-     "party_id": "pty-77db0a1eec",
+     "party_id": "pty-2337b045aa",
      "role": "customer",
      "party": {
-      "id": "pty-77db0a1eec",
+      "id": "pty-2337b045aa",
       "kind": "person",
       "name": "Ann W1081-Madeup",
       "registered_on": null,
       "registered_number": null,
       "read_from": "the signature block of the made-up draft",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1081-made-up-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:48Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1081-made-up-person, read from the signature block of the made-up draft on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     }
    ],
+   "concerns_entity": null,
    "versions": [
     {
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer."
     },
     {
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "text": "W1081 made-up agreement: the supplier supplies made-up goods to the customer. A second made-up clause."
     }
    ],
@@ -2278,30 +2644,30 @@
    },
    "obligations": [
     {
-     "id": "obl-4bfe3af348",
-     "owed_by": "pty-a28529b5c3",
-     "owed_to": "pty-77db0a1eec",
+     "id": "obl-36f8d19584",
+     "owed_by": "pty-27326f6cdb",
+     "owed_to": "pty-2337b045aa",
      "what": "deliver the made-up goods",
      "clause": "clause 3",
-     "due_on": "2026-11-25",
+     "due_on": "2027-01-05",
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
-     "due_basis": "entered by w1081-made-up-person at 2026-11-15T23:35:28Z from the text",
+     "entered_at": "2026-12-26T12:36:49Z",
+     "due_basis": "entered by w1081-made-up-person at 2026-12-26T12:36:49Z from the text",
      "confirmed": {
       "by": "w1081-made-up-person",
-      "at": "2026-11-15T23:35:28Z"
+      "at": "2026-12-26T12:36:49Z"
      }
     },
     {
-     "id": "obl-47032b3e05",
-     "owed_by": "pty-77db0a1eec",
-     "owed_to": "pty-a28529b5c3",
+     "id": "obl-2fa122576d",
+     "owed_by": "pty-2337b045aa",
+     "owed_to": "pty-27326f6cdb",
      "what": "pay the made-up price",
      "clause": "clause 4",
-     "due_on": "2026-11-12",
+     "due_on": "2026-12-23",
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
-     "due_basis": "entered by w1081-made-up-person at 2026-11-15T23:35:28Z from the text",
+     "entered_at": "2026-12-26T12:36:49Z",
+     "due_basis": "entered by w1081-made-up-person at 2026-12-26T12:36:49Z from the text",
      "confirmed": null,
      "confirmed_said": "Not confirmed by a person yet."
     }
@@ -2310,7 +2676,7 @@
     "as_stated": "thirty days in writing, as stated",
     "clause": "clause 9",
     "entered_by": "w1081-made-up-person",
-    "entered_at": "2026-11-15T23:35:28Z",
+    "entered_at": "2026-12-26T12:36:49Z",
     "known": true
    },
    "text_kept": {
@@ -2319,12 +2685,39 @@
     "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
    },
    "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+   "premises": {
+    "recorded": false,
+    "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+    "names": {
+     "kind": "Licence or lease",
+     "term": "The term",
+     "break": "A break",
+     "repair": "Repair",
+     "insurance": "Insurance",
+     "consent_for_use": "Consent for use",
+     "consent_for_alteration": "Consent for alteration"
+    }
+   },
+   "equipment": {
+    "arrangements": [],
+    "names": {
+     "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+     "owns": "Who owns it",
+     "possesses": "Who possesses it",
+     "maintains": "Who maintains it",
+     "insures": "Who insures it",
+     "returned": "What is returned",
+     "returned_when": "When it is returned"
+    },
+    "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+    "said": "No equipment arrangement is entered on this agreement."
+   },
    "facts": [
     {
      "state": "drafted",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 1,
      "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee"
     },
@@ -2334,10 +2727,10 @@
      "reviews": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "note": "a made-up review",
+       "note": "read against the made-up order",
        "of_current_text": false
       }
      ]
@@ -2346,16 +2739,16 @@
      "state": "approved",
      "recorded": true,
      "by": "w1081-made-up-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:48Z",
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
      "ended_approvals": [
       {
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z",
+       "at": "2026-12-26T12:36:48Z",
        "version": 1,
        "hash": "sha256:af8d0b7287798a4637c39f5eba87b8d0abcc02924b4d5e3e7eea590f085670ee",
-       "ended_at": "2026-11-15T23:35:28Z",
+       "ended_at": "2026-12-26T12:36:48Z",
        "ended_by": "w1081-made-up-person",
        "ended_because": "the text changed: version 2 (sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1) replaced the approved version 1"
       }
@@ -2365,11 +2758,11 @@
      "state": "executed",
      "recorded": true,
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
+     "entered_at": "2026-12-26T12:36:49Z",
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
-     "signed_on": "2026-11-14",
-     "evidence": "the made-up signed copy",
+     "signed_on": "2026-12-25",
+     "evidence": "the signed made-up copy, as stated",
      "formalities_met": [
       "signed by both parties, as stated"
      ],
@@ -2381,17 +2774,17 @@
      "state": "in_force",
      "recorded": true,
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
-     "from": "2026-11-14",
-     "basis": "on signature, as the made-up text says"
+     "entered_at": "2026-12-26T12:36:49Z",
+     "from": "2026-12-25",
+     "basis": "clause 2, as read"
     },
     {
      "state": "ended",
      "recorded": true,
      "entered_by": "w1081-made-up-person",
-     "entered_at": "2026-11-15T23:35:28Z",
-     "on": "2026-11-15",
-     "how": "ended by a made-up notice, as stated"
+     "entered_at": "2026-12-26T12:36:49Z",
+     "on": "2026-12-26",
+     "how": "by notice, as stated"
     }
    ],
    "not_legal_advice": "Nothing here is legal advice, and this platform is not a solicitor."
@@ -2402,7 +2795,7 @@
   "body": {
    "agreements": [
     {
-     "id": "agr-fedc03f4cf",
+     "id": "agr-867182a6d5",
      "title": "W1081 Made-up Supply",
      "version": 2,
      "hash": "sha256:476c3068907f76fba9f364465fb83a652d8f69ea9996da716ab0b23184b073e1",
@@ -2416,12 +2809,13 @@
        "name": "Ann W1081-Madeup"
       }
      ],
+     "concerns_entity": null,
      "facts": [
       {
        "state": "drafted",
        "recorded": true,
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z"
+       "at": "2026-12-26T12:36:48Z"
       },
       {
        "state": "reviewed",
@@ -2431,25 +2825,25 @@
        "state": "approved",
        "recorded": true,
        "by": "w1081-made-up-person",
-       "at": "2026-11-15T23:35:28Z"
+       "at": "2026-12-26T12:36:48Z"
       },
       {
        "state": "executed",
        "recorded": true,
        "entered_by": "w1081-made-up-person",
-       "entered_at": "2026-11-15T23:35:28Z"
+       "entered_at": "2026-12-26T12:36:49Z"
       },
       {
        "state": "in_force",
        "recorded": true,
        "entered_by": "w1081-made-up-person",
-       "entered_at": "2026-11-15T23:35:28Z"
+       "entered_at": "2026-12-26T12:36:49Z"
       },
       {
        "state": "ended",
        "recorded": true,
        "entered_by": "w1081-made-up-person",
-       "entered_at": "2026-11-15T23:35:28Z"
+       "entered_at": "2026-12-26T12:36:49Z"
       }
      ]
     }
@@ -2461,15 +2855,15 @@
     "route": "/api/v1/economy/contracts",
     "contracts": [
      {
-      "id": "ctr-5fda41e387",
-      "client_vsb": "vsb-3f13962410",
-      "provider_vsb": "vsb-daebf08ab9",
+      "id": "ctr-0123456789",
+      "client_vsb": "vsb-0123456789",
+      "provider_vsb": "vsb-9876543210",
       "brief": "w1081 a made-up brief",
       "price_wst": 10.0,
       "status": "offered",
       "delivery": null,
       "settlement": null,
-      "offered_at": "2026-11-15T23:35:28Z"
+      "offered_at": "2026-12-26T00:00:00Z"
      }
     ],
     "total": 1,
@@ -2489,30 +2883,30 @@
   "body": {
    "parties": [
     {
-     "id": "pty-a355d5eff2",
+     "id": "pty-b2ef7785cf",
      "kind": "person",
      "name": "Dee W1103-Madeup",
      "registered_on": null,
      "registered_number": null,
      "read_from": "the made-up second draft",
-     "read_on": "2026-11-14",
+     "read_on": "2026-12-25",
      "entered_by": "w1103-made-up-second-person",
-     "entered_at": "2026-11-15T23:35:28Z",
+     "entered_at": "2026-12-26T12:36:49Z",
      "checked_by_this_platform": false,
-     "basis": "As entered by w1103-made-up-second-person, read from the made-up second draft on 2026-11-14. This platform did not check it against any register or document."
+     "basis": "As entered by w1103-made-up-second-person, read from the made-up second draft on 2026-12-25. This platform did not check it against any register or document."
     },
     {
-     "id": "pty-be062a0633",
+     "id": "pty-8c16f441be",
      "kind": "registered_body",
      "name": "W1103 Made-up Second Supplies Ltd",
      "registered_on": "a made-up register (W1081)",
      "registered_number": "W1103-0002",
      "read_from": "the made-up register's page for it",
-     "read_on": "2026-11-14",
+     "read_on": "2026-12-25",
      "entered_by": "w1103-made-up-second-person",
-     "entered_at": "2026-11-15T23:35:28Z",
+     "entered_at": "2026-12-26T12:36:49Z",
      "checked_by_this_platform": false,
-     "basis": "As entered by w1103-made-up-second-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+     "basis": "As entered by w1103-made-up-second-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
     }
    ],
    "kept": true,
@@ -2523,53 +2917,54 @@
  "second_draft_a": {
   "status": 200,
   "body": {
-   "id": "agr-2bbc7409e9",
+   "id": "agr-54c5b28ec0",
    "title": "W1103 Made-up First",
    "owner": "w1103-made-up-second-person",
    "parties": [
     {
-     "party_id": "pty-be062a0633",
+     "party_id": "pty-8c16f441be",
      "role": "supplier",
      "party": {
-      "id": "pty-be062a0633",
+      "id": "pty-8c16f441be",
       "kind": "registered_body",
       "name": "W1103 Made-up Second Supplies Ltd",
       "registered_on": "a made-up register (W1081)",
       "registered_number": "W1103-0002",
       "read_from": "the made-up register's page for it",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1103-made-up-second-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:49Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1103-made-up-second-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1103-made-up-second-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     },
     {
-     "party_id": "pty-a355d5eff2",
+     "party_id": "pty-b2ef7785cf",
      "role": "customer",
      "party": {
-      "id": "pty-a355d5eff2",
+      "id": "pty-b2ef7785cf",
       "kind": "person",
       "name": "Dee W1103-Madeup",
       "registered_on": null,
       "registered_number": null,
       "read_from": "the made-up second draft",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1103-made-up-second-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:49Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1103-made-up-second-person, read from the made-up second draft on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1103-made-up-second-person, read from the made-up second draft on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     }
    ],
+   "concerns_entity": null,
    "versions": [
     {
      "version": 1,
      "hash": "sha256:8ba6fe191077521bf910eb4d711c1258e3aec4871913693c67f07387d4f66de3",
      "by": "w1103-made-up-second-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:49Z",
      "text": "W1103 made-up first agreement: the supplier supplies made-up goods."
     }
    ],
@@ -2588,12 +2983,39 @@
     "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
    },
    "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+   "premises": {
+    "recorded": false,
+    "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+    "names": {
+     "kind": "Licence or lease",
+     "term": "The term",
+     "break": "A break",
+     "repair": "Repair",
+     "insurance": "Insurance",
+     "consent_for_use": "Consent for use",
+     "consent_for_alteration": "Consent for alteration"
+    }
+   },
+   "equipment": {
+    "arrangements": [],
+    "names": {
+     "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+     "owns": "Who owns it",
+     "possesses": "Who possesses it",
+     "maintains": "Who maintains it",
+     "insures": "Who insures it",
+     "returned": "What is returned",
+     "returned_when": "When it is returned"
+    },
+    "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+    "said": "No equipment arrangement is entered on this agreement."
+   },
    "facts": [
     {
      "state": "drafted",
      "recorded": true,
      "by": "w1103-made-up-second-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:49Z",
      "version": 1,
      "hash": "sha256:8ba6fe191077521bf910eb4d711c1258e3aec4871913693c67f07387d4f66de3"
     },
@@ -2631,59 +3053,60 @@
  "second_draft_b": {
   "status": 200,
   "body": {
-   "id": "agr-c91b0ed780",
+   "id": "agr-910619b059",
    "title": "W1103 Made-up Second",
    "owner": "w1103-made-up-second-person",
    "parties": [
     {
-     "party_id": "pty-be062a0633",
+     "party_id": "pty-8c16f441be",
      "role": "supplier",
      "party": {
-      "id": "pty-be062a0633",
+      "id": "pty-8c16f441be",
       "kind": "registered_body",
       "name": "W1103 Made-up Second Supplies Ltd",
       "registered_on": "a made-up register (W1081)",
       "registered_number": "W1103-0002",
       "read_from": "the made-up register's page for it",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1103-made-up-second-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:49Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1103-made-up-second-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1103-made-up-second-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     },
     {
-     "party_id": "pty-a355d5eff2",
+     "party_id": "pty-b2ef7785cf",
      "role": "customer",
      "party": {
-      "id": "pty-a355d5eff2",
+      "id": "pty-b2ef7785cf",
       "kind": "person",
       "name": "Dee W1103-Madeup",
       "registered_on": null,
       "registered_number": null,
       "read_from": "the made-up second draft",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1103-made-up-second-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:49Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1103-made-up-second-person, read from the made-up second draft on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1103-made-up-second-person, read from the made-up second draft on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     }
    ],
+   "concerns_entity": null,
    "versions": [
     {
      "version": 1,
-     "hash": "sha256:8fa81d6100e50425a6a429e5c9f647fe34808cc97760e3b00bc1354fdc5c8735",
+     "hash": "sha256:9ef44bc0cd22c0fd9d7e595fb2dde09bfca609a51d806a8df064c758c92be7d6",
      "by": "w1103-made-up-second-person",
-     "at": "2026-11-15T23:35:28Z",
-     "text": "W1103 made-up second agreement: the supplier services the made-up goods."
+     "at": "2026-12-26T12:36:49Z",
+     "text": "W1103 made-up second agreement: the supplier supplies made-up goods."
     }
    ],
    "current": {
     "version": 1,
-    "hash": "sha256:8fa81d6100e50425a6a429e5c9f647fe34808cc97760e3b00bc1354fdc5c8735"
+    "hash": "sha256:9ef44bc0cd22c0fd9d7e595fb2dde09bfca609a51d806a8df064c758c92be7d6"
    },
    "obligations": [],
    "notice": {
@@ -2691,19 +3114,46 @@
     "said": "The notice period is not known: none has been entered from the text."
    },
    "text_kept": {
-    "chars": 72,
-    "of": 72,
+    "chars": 68,
+    "of": 68,
     "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
    },
    "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+   "premises": {
+    "recorded": false,
+    "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+    "names": {
+     "kind": "Licence or lease",
+     "term": "The term",
+     "break": "A break",
+     "repair": "Repair",
+     "insurance": "Insurance",
+     "consent_for_use": "Consent for use",
+     "consent_for_alteration": "Consent for alteration"
+    }
+   },
+   "equipment": {
+    "arrangements": [],
+    "names": {
+     "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+     "owns": "Who owns it",
+     "possesses": "Who possesses it",
+     "maintains": "Who maintains it",
+     "insures": "Who insures it",
+     "returned": "What is returned",
+     "returned_when": "When it is returned"
+    },
+    "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+    "said": "No equipment arrangement is entered on this agreement."
+   },
    "facts": [
     {
      "state": "drafted",
      "recorded": true,
      "by": "w1103-made-up-second-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:49Z",
      "version": 1,
-     "hash": "sha256:8fa81d6100e50425a6a429e5c9f647fe34808cc97760e3b00bc1354fdc5c8735"
+     "hash": "sha256:9ef44bc0cd22c0fd9d7e595fb2dde09bfca609a51d806a8df064c758c92be7d6"
     },
     {
      "state": "reviewed",
@@ -2741,10 +3191,10 @@
   "body": {
    "agreements": [
     {
-     "id": "agr-c91b0ed780",
+     "id": "agr-910619b059",
      "title": "W1103 Made-up Second",
      "version": 1,
-     "hash": "sha256:8fa81d6100e50425a6a429e5c9f647fe34808cc97760e3b00bc1354fdc5c8735",
+     "hash": "sha256:9ef44bc0cd22c0fd9d7e595fb2dde09bfca609a51d806a8df064c758c92be7d6",
      "parties": [
       {
        "role": "supplier",
@@ -2755,12 +3205,13 @@
        "name": "Dee W1103-Madeup"
       }
      ],
+     "concerns_entity": null,
      "facts": [
       {
        "state": "drafted",
        "recorded": true,
        "by": "w1103-made-up-second-person",
-       "at": "2026-11-15T23:35:28Z"
+       "at": "2026-12-26T12:36:49Z"
       },
       {
        "state": "reviewed",
@@ -2785,7 +3236,7 @@
      ]
     },
     {
-     "id": "agr-2bbc7409e9",
+     "id": "agr-54c5b28ec0",
      "title": "W1103 Made-up First",
      "version": 1,
      "hash": "sha256:8ba6fe191077521bf910eb4d711c1258e3aec4871913693c67f07387d4f66de3",
@@ -2799,12 +3250,13 @@
        "name": "Dee W1103-Madeup"
       }
      ],
+     "concerns_entity": null,
      "facts": [
       {
        "state": "drafted",
        "recorded": true,
        "by": "w1103-made-up-second-person",
-       "at": "2026-11-15T23:35:28Z"
+       "at": "2026-12-26T12:36:49Z"
       },
       {
        "state": "reviewed",
@@ -2844,53 +3296,54 @@
  "second_read_a": {
   "status": 200,
   "body": {
-   "id": "agr-2bbc7409e9",
+   "id": "agr-54c5b28ec0",
    "title": "W1103 Made-up First",
    "owner": "w1103-made-up-second-person",
    "parties": [
     {
-     "party_id": "pty-be062a0633",
+     "party_id": "pty-8c16f441be",
      "role": "supplier",
      "party": {
-      "id": "pty-be062a0633",
+      "id": "pty-8c16f441be",
       "kind": "registered_body",
       "name": "W1103 Made-up Second Supplies Ltd",
       "registered_on": "a made-up register (W1081)",
       "registered_number": "W1103-0002",
       "read_from": "the made-up register's page for it",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1103-made-up-second-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:49Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1103-made-up-second-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1103-made-up-second-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     },
     {
-     "party_id": "pty-a355d5eff2",
+     "party_id": "pty-b2ef7785cf",
      "role": "customer",
      "party": {
-      "id": "pty-a355d5eff2",
+      "id": "pty-b2ef7785cf",
       "kind": "person",
       "name": "Dee W1103-Madeup",
       "registered_on": null,
       "registered_number": null,
       "read_from": "the made-up second draft",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1103-made-up-second-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:49Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1103-made-up-second-person, read from the made-up second draft on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1103-made-up-second-person, read from the made-up second draft on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     }
    ],
+   "concerns_entity": null,
    "versions": [
     {
      "version": 1,
      "hash": "sha256:8ba6fe191077521bf910eb4d711c1258e3aec4871913693c67f07387d4f66de3",
      "by": "w1103-made-up-second-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:49Z",
      "text": "W1103 made-up first agreement: the supplier supplies made-up goods."
     }
    ],
@@ -2909,12 +3362,39 @@
     "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
    },
    "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+   "premises": {
+    "recorded": false,
+    "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+    "names": {
+     "kind": "Licence or lease",
+     "term": "The term",
+     "break": "A break",
+     "repair": "Repair",
+     "insurance": "Insurance",
+     "consent_for_use": "Consent for use",
+     "consent_for_alteration": "Consent for alteration"
+    }
+   },
+   "equipment": {
+    "arrangements": [],
+    "names": {
+     "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+     "owns": "Who owns it",
+     "possesses": "Who possesses it",
+     "maintains": "Who maintains it",
+     "insures": "Who insures it",
+     "returned": "What is returned",
+     "returned_when": "When it is returned"
+    },
+    "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+    "said": "No equipment arrangement is entered on this agreement."
+   },
    "facts": [
     {
      "state": "drafted",
      "recorded": true,
      "by": "w1103-made-up-second-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:49Z",
      "version": 1,
      "hash": "sha256:8ba6fe191077521bf910eb4d711c1258e3aec4871913693c67f07387d4f66de3"
     },
@@ -2952,59 +3432,60 @@
  "second_read_b": {
   "status": 200,
   "body": {
-   "id": "agr-c91b0ed780",
+   "id": "agr-910619b059",
    "title": "W1103 Made-up Second",
    "owner": "w1103-made-up-second-person",
    "parties": [
     {
-     "party_id": "pty-be062a0633",
+     "party_id": "pty-8c16f441be",
      "role": "supplier",
      "party": {
-      "id": "pty-be062a0633",
+      "id": "pty-8c16f441be",
       "kind": "registered_body",
       "name": "W1103 Made-up Second Supplies Ltd",
       "registered_on": "a made-up register (W1081)",
       "registered_number": "W1103-0002",
       "read_from": "the made-up register's page for it",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1103-made-up-second-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:49Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1103-made-up-second-person, read from the made-up register's page for it on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1103-made-up-second-person, read from the made-up register's page for it on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     },
     {
-     "party_id": "pty-a355d5eff2",
+     "party_id": "pty-b2ef7785cf",
      "role": "customer",
      "party": {
-      "id": "pty-a355d5eff2",
+      "id": "pty-b2ef7785cf",
       "kind": "person",
       "name": "Dee W1103-Madeup",
       "registered_on": null,
       "registered_number": null,
       "read_from": "the made-up second draft",
-      "read_on": "2026-11-14",
+      "read_on": "2026-12-25",
       "entered_by": "w1103-made-up-second-person",
-      "entered_at": "2026-11-15T23:35:28Z",
+      "entered_at": "2026-12-26T12:36:49Z",
       "checked_by_this_platform": false,
-      "basis": "As entered by w1103-made-up-second-person, read from the made-up second draft on 2026-11-14. This platform did not check it against any register or document."
+      "basis": "As entered by w1103-made-up-second-person, read from the made-up second draft on 2026-12-25. This platform did not check it against any register or document."
      },
      "signatories": []
     }
    ],
+   "concerns_entity": null,
    "versions": [
     {
      "version": 1,
-     "hash": "sha256:8fa81d6100e50425a6a429e5c9f647fe34808cc97760e3b00bc1354fdc5c8735",
+     "hash": "sha256:9ef44bc0cd22c0fd9d7e595fb2dde09bfca609a51d806a8df064c758c92be7d6",
      "by": "w1103-made-up-second-person",
-     "at": "2026-11-15T23:35:28Z",
-     "text": "W1103 made-up second agreement: the supplier services the made-up goods."
+     "at": "2026-12-26T12:36:49Z",
+     "text": "W1103 made-up second agreement: the supplier supplies made-up goods."
     }
    ],
    "current": {
     "version": 1,
-    "hash": "sha256:8fa81d6100e50425a6a429e5c9f647fe34808cc97760e3b00bc1354fdc5c8735"
+    "hash": "sha256:9ef44bc0cd22c0fd9d7e595fb2dde09bfca609a51d806a8df064c758c92be7d6"
    },
    "obligations": [],
    "notice": {
@@ -3012,19 +3493,46 @@
     "said": "The notice period is not known: none has been entered from the text."
    },
    "text_kept": {
-    "chars": 72,
-    "of": 72,
+    "chars": 68,
+    "of": 68,
     "basis": "The text is kept whole, as data, on this machine: no instruction in it is followed, and nothing of it is sent to an outside service."
    },
    "date_basis": "A date here is a person's entry from the text: none is computed by this platform, and none is taken from a model.",
+   "premises": {
+    "recorded": false,
+    "said": "No premises record is entered: nothing about a right to occupy is recorded on this agreement.",
+    "names": {
+     "kind": "Licence or lease",
+     "term": "The term",
+     "break": "A break",
+     "repair": "Repair",
+     "insurance": "Insurance",
+     "consent_for_use": "Consent for use",
+     "consent_for_alteration": "Consent for alteration"
+    }
+   },
+   "equipment": {
+    "arrangements": [],
+    "names": {
+     "kind": "Purchase, hire, lease, hire-purchase or a service subscription",
+     "owns": "Who owns it",
+     "possesses": "Who possesses it",
+     "maintains": "Who maintains it",
+     "insures": "Who insures it",
+     "returned": "What is returned",
+     "returned_when": "When it is returned"
+    },
+    "basis": "Each term is as a person entered it from the document, against the clause it was read from: nothing is inferred from another term or from the supplier's label, no date is computed, and this platform decides no kind for anyone.",
+    "said": "No equipment arrangement is entered on this agreement."
+   },
    "facts": [
     {
      "state": "drafted",
      "recorded": true,
      "by": "w1103-made-up-second-person",
-     "at": "2026-11-15T23:35:28Z",
+     "at": "2026-12-26T12:36:49Z",
      "version": 1,
-     "hash": "sha256:8fa81d6100e50425a6a429e5c9f647fe34808cc97760e3b00bc1354fdc5c8735"
+     "hash": "sha256:9ef44bc0cd22c0fd9d7e595fb2dde09bfca609a51d806a8df064c758c92be7d6"
     },
     {
      "state": "reviewed",

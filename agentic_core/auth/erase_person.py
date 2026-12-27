@@ -214,6 +214,13 @@ HOOKS = {
     "qep_count_permissions.json": ("the person's permission to be counted, and a teacher's consent to their "
                                    "circle in an institution's counts, taken out: in no count from then (G48, W1910)",
                                    "the account's name", "agentic_core.religious_domain.counts:erase_hook"),
+    #  G176 (FU-3489): complaints about how a person's data is used, made by anyone
+    "data_complaints.json": ("each data complaint whose way to reach the person is this account's name or holds its email "
+                             "address: its words, that contact, the notes and the answers taken out; an administrator's "
+                             "name and id taken off the steps they recorded; its reference and "
+                             "dated steps kept; one that gave no contact names no account and is found only by its "
+                             "reference (G176, FU-3489)", "the account's name or email address, as the contact typed; its id, on a step",
+                             "agentic_core.support.data_complaints:erase_hook"),
     #  merged round G51 (W1914, W1915; P6.7): boards, events and Ask a Scholar by people (held: H64, H65, H14)
     "qep_community.json": ("the person's name replaced by \"an erased account\" on their posts, replies, reactions, "
                            "shares, RSVPs, the events they organised and their questions and answers, and their own "
@@ -366,6 +373,11 @@ SELF_DELETE_HOOKS = {
                     "was at or before the delete, taken out again; nothing kept since is touched",
                     "the account's name and id (the learner's key, and whose the name is now)",
                     "agentic_core.religious_domain.api:replay_self_delete"),
+    #  G176 (FU-3489) - a data complaint's words, removed by an administrator when the person asks. The person may have no
+    #  account, so the line's name and id are the complaint's own reference
+    "data_complaints.json": ("what one data complaint said (POST /api/v1/support/data-complaints/{complaint_reference}/"
+                             "remove): its words, contact, notes and answers taken out again", "the complaint's reference",
+                             "agentic_core.support.data_complaints:replay_removal"),
 }
 SELF_DELETED_SAID = ("journalled: a restore of a snapshot taken before this delete deletes these records again before "
                      "anything is served")
@@ -452,8 +464,9 @@ def journal_paths():
     return out
 
 
-def _append(entry) -> dict:
-    """One line, to the journal and to the mirror when it is set; fsynced. Says where it could not be written."""
+def _append(entry, paths=None) -> dict:
+    """One line, to the journal and to the mirror when it is set (or to PATHS alone); fsynced. Says where it could not be
+    written."""
     import json
     import os
     from agentic_core.ops import contracts
@@ -464,7 +477,7 @@ def _append(entry) -> dict:
         raise ValueError("; ".join(probs))
     line = json.dumps(entry, ensure_ascii=False, sort_keys=True) + "\n"
     written, failed = [], []
-    for i, p in enumerate(journal_paths()):
+    for i, p in enumerate(paths or journal_paths()):
         try:
             p.parent.mkdir(parents=True, exist_ok=True)
             with open(p, "a", encoding="utf-8") as f:
@@ -644,22 +657,28 @@ def _disk_restored() -> bool:
     """Review 2 of G06 - the mirror (off the data disk) holds an erasure the live journal does not: the data disk was
     put back from an older snapshot (the Owner's disk restore), so the replay is a FULL one (a person removed before the
     disk snapshot and erased after it has no account in the users store to be found by)."""
+    return bool(_erased_since_the_disk())
+
+
+def _erased_since_the_disk() -> str:
+    """When the newest erasure was that the mirror holds and the live journal does not; "" for none."""
     import json
     paths = journal_paths()
     if len(paths) < 2:
-        return False
+        return ""
 
     def erased_ids(p):
         if not p.exists():
-            return set()
-        out = set()
+            return {}
+        out = {}
         for ln in p.read_bytes().decode("utf-8").splitlines():
             if ln.strip():
                 e = json.loads(ln)
                 if isinstance(e, dict) and e.get("event") == "erased":
-                    out.add(e.get("id"))
+                    out[e.get("id")] = str(e.get("at") or "always")
         return out
-    return bool(erased_ids(paths[1]) - erased_ids(paths[0]))
+    here = erased_ids(paths[0])
+    return max((at for i, at in erased_ids(paths[1]).items() if i not in here), default="")
 
 
 def read_journal(strict: bool = False) -> list:
@@ -719,6 +738,13 @@ def restore_begun(what: str) -> str:
         if not was_held:
             _release()
         raise
+
+
+def restore_begun_in(root, what: str) -> None:
+    """FU-3551 - the same line in a folder a backup was restored into, not served yet: its first start replays the journal in
+    full before it serves, so a person erased since the backup is erased again."""
+    import pathlib
+    _append({"event": "restore_begun", "what": str(what)[:80]}, [pathlib.Path(root) / journal_paths()[0].name])
 
 
 def _pending_restores(lines) -> list:
@@ -849,6 +875,14 @@ def _replay(via: str, full: bool, read_users) -> dict:
             out["replayed"] += 1
             out["erased_again"].append(e.get("id"))
     if full and out["stopped"] is None:
+        try:                                     # G188 - and what a guardian's withdrawal erased of their child
+            from agentic_core.auth import child_accounts
+            if disk:
+                child_accounts.close_after_a_disk_restore(_erased_since_the_disk())
+            out["withdrawn_children"] = child_accounts.erase_withdrawn_again()
+        except Exception as exc:                 # noqa: BLE001 - stopped, held
+            out["stopped"] = f"what a guardian's withdrawal erased could not be erased again ({type(exc).__name__})"
+            return out
         for bid in pending:
             try:
                 _append({"event": "restore_replayed", "of": bid, "via": str(via)[:40]})

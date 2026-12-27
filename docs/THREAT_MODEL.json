@@ -2301,6 +2301,43 @@
    "crosswalk": [
     "OWASP ASVS 4.0: V11 Business Logic"
    ]
+  },
+  {
+   "id": "data-complaints",
+   "from": "anyone, with an account or without",
+   "to": "the data complaints store (agentic_core/support/data_complaints.py)",
+   "crosses": "a complaint's words and an optional way to reach the person; a reference and a key; an administrator's note, outcome and answer",
+   "threats": [
+    "a complaint listed, guessed or read by a stranger",
+    "the page flooded until it takes no more",
+    "a stranger's words run as code",
+    "the words in a log or in the evidence graph",
+    "removed words brought back"
+   ],
+   "controls": [
+    "agentic_core/api/data_complaints.py (bounds, the platform's own limiter, one answer for wrong and missing)",
+    "agentic_core/support/data_complaints.py (random reference; only the key's hash; a step at its turn; no account or address kept)",
+    "agentic_core/auth/erase_person.py (the erasure and the removal's replay)"
+   ],
+   "guards": [
+    "test_g176_"
+   ],
+   "attack_census": {
+    "partition": "ADMINISTRATION_ATTACKS",
+    "built_in": "G176",
+    "legs": [
+     "ADM-12",
+     "ADM-13",
+     "ADM-14",
+     "ADM-15",
+     "ADM-16",
+     "ADM-17"
+    ]
+   },
+   "crosswalk": [
+    "OWASP API Security Top 10 (2023): API1 Broken Object Level Authorization",
+    "API4 Unrestricted Resource Consumption"
+   ]
   }
  ]
 }

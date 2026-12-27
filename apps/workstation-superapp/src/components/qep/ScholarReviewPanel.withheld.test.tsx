@@ -8,7 +8,7 @@
 // w1706_capture.py: made-up accounts - an administrator, a scholar on the roster, a person who is neither - and two
 // made-up items queued through the store's writer; nothing approved; the pack's own words replaced by made-up ones).
 // An empty list over a store that holds items is said as items withheld from the reader, in the route's words.
-// Capture (W1769): Withheld.fixture.json - its capture script is not kept; how it was captured: Capture
+// Capture (W1769): Withheld.fixture.json - captured again by g168_capture.py; how it was first captured: Capture
 // Withheld.fixture.json from the app's own routes, on a fresh isolated store with sign-in ON and self-serve signup
 // on, in this process only (usage: w1706_capture.py TREE OUT). Nothing is written into the tree but OUT. Its script
 // (w1706_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned

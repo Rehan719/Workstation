@@ -10,7 +10,7 @@
 // entity and text is made up, and nothing is legal advice.
 // W1086 (P5.18 clauses 3 and 7): an obligation refused for naming one party on both sides, the obligation, a second,
 // a person's confirmation and a second one refused, and the notice period as the text states it.
-// Capture (W1769): AgreementsPanel.fixture.json - its capture script is not kept; how it was captured: Capture
+// Capture (W1769): AgreementsPanel.fixture.json - captured again by g168_capture.py; how it was first captured: Capture
 // AgreementsPanel.fixture.json from the app's own routes, on a fresh isolated store (usage: w1103_capture.py TREE
 // OUT). W1103 (FU-399 part 92): W1086's capture of the agreements, and with it each action's own refusal, taken where
 // the record stands so that nothing changes (a review of the old text, a change giving the text as it stands, a
@@ -351,11 +351,18 @@ describe('AgreementsPanel, rendered against its routes\' own answers (made-up pa
       type('The notice period, as stated', 'w1103 sixty days'); type('The notice clause', 'clause 9'); press('Record the notice period'); }],
     ['confirm', 'confirm', C.confirm_again, C.obligation, () => press('Confirm it was read from clause 3')],
   ];
+  //  G168 - each place read by its own name
+  const SAID: Record<string, () => HTMLElement> = {
+    review: () => screen.getByTestId('agreement-error-review'), text: () => screen.getByTestId('agreement-error-text'),
+    executed: () => screen.getByTestId('agreement-error-executed'), 'in-force': () => screen.getByTestId('agreement-error-in-force'),
+    signatory: () => screen.getByTestId('agreement-error-signatory'), notice: () => screen.getByTestId('agreement-error-notice'),
+    confirm: () => screen.getByTestId('agreement-error-confirm'),
+  };
   for (const [id, key, refusal, read, doIt] of REFUSALS) {
     it(`a refused ${id} is said beside its own button, in the route's words, and in no other place`, async () => {
       await opened({ [key]: [refusal] } as Plan, read);
       doIt();
-      await waitFor(() => expect(screen.getByTestId(`agreement-error-${id}`).textContent).toBe(`Not recorded: ${failed(refusal)}`));
+      await waitFor(() => expect(SAID[id]().textContent).toBe(`Not recorded: ${failed(refusal)}`));
       for (const other of ERRORS.filter(e => e !== id)) expect(screen.queryByTestId(`agreement-error-${other}`)).toBeNull();
     });
   }
@@ -376,6 +383,18 @@ describe('AgreementsPanel, rendered against its routes\' own answers (made-up pa
     fireEvent.click(screen.getByRole('button', { name: /^W1103 Made-up Second - version 1/ }));
     await waitFor(() => expect(screen.getByTestId('agreement-current').textContent).toContain(C.second_read_b.body.current.hash));
     for (const label of typed) expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe('');
+  });
+
+  it('G168 a party list, the service contracts and one agreement that could not be read are each said in their own place', async () => {
+    const isc = { ...C.list_one.body.internal_service_contracts, contracts: [], unread: C.list_unread.body.detail };
+    serve({ list: [{ status: 200, body: { ...C.list_one.body, internal_service_contracts: isc } }], parties: [C.list_unread],
+      read: [C.list_unread] });
+    render(<AgreementsPanel />);
+    await waitFor(() => expect(screen.getByTestId('agreements-parties-unread').textContent).toContain(failed(C.list_unread)));
+    await waitFor(() => expect(screen.getByTestId('agreements-service-contracts-unread').textContent).toBe(isc.unread));
+    fireEvent.click(await screen.findByRole('button', { name: /^W1081 Made-up Supply - version 1/ }));
+    await waitFor(() => expect(screen.getByTestId('agreements-open-error').textContent).toContain(failed(C.list_unread)));
+    expect(screen.queryByTestId('agreement-current')).toBeNull();
   });
 
   it('a failed read of the records says its reason, and says no record as none', async () => {

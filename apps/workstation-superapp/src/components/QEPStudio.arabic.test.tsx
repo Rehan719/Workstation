@@ -6,12 +6,12 @@
 // recitation lights it, and a lesson's named verse - is aria-hidden, the label just before it names the passage by its
 // surah and ayah and points to the human recitation, and no Arabic is left anywhere a screen reader reads. Kept in its
 // own file so W1073's nine cases stay as test_w1073 counts them.
-// Capture (W1769): QEPStudio.consent.fixture.json - its capture script is not kept; how it was captured: W1729
+// Capture (W1769): QEPStudio.consent.fixture.json - captured again by g168_capture.py; how it was first captured: W1729
 // (merged round M14): QEPStudio.consent.fixture.json captured from the app's own routes on the built tree, as W1073
 // and W1723 captured the studio's (usage: w1729_capture_consent.py TREE OUT). Its script (w1729_capture_consent.py)
 // is not kept in the tree: it imports the Quran content provider's module, which only the religious-domain API may
 // import (test_w1724's census of its uses).
-// Capture (W1769): HifzPractice.listen.fixture.json - its capture script is not kept; how it was captured: W1773
+// Capture (W1769): HifzPractice.listen.fixture.json - captured again by g168_capture.py; how it was first captured: W1773
 // (merged round M24): HifzPractice.listen.fixture.json captured from the app's own routes on the built tree, as W1723
 // and W1729 captured the practice's and the player's (usage: w1773_capture_listen.py TREE OUT). Its script
 // (w1773_capture_listen.py) is not kept in the tree: it stands in for the Quran content provider's module, which only

@@ -54,4 +54,15 @@ describe('Wallet: a held request, an applied allocation and a store not read who
       'allocations are missing from this portfolio — the fund store could not be read whole'));
     expect(screen.getByTestId('wallet-allocations-incomplete').getAttribute('title')).toBe(p.allocations_basis || null);
   });
+
+  it('G168 requests and reversals that could not be read are said, never as none, and an allocation is said to be held first', async () => {
+    const s = JSON.parse(JSON.stringify(c.after_held));
+    Object.assign(s[PF].body, { allocation_requests: null, allocation_requests_basis: 'made-up: the requests could not be read',
+      reversal_requests: null, reversal_requests_basis: 'made-up: the reversals could not be read' });
+    serve(s);
+    mount();
+    await waitFor(() => expect(screen.getByTestId('wallet-requests-unread').textContent).toBe('made-up: the requests could not be read'));
+    await waitFor(() => expect(screen.getByTestId('wallet-reversals-unread').textContent).toBe('made-up: the reversals could not be read'));
+    await waitFor(() => expect(screen.getByTestId('wallet-allocation-governed').textContent).toContain('held at Change Control for an explicit decision'));
+  });
 });

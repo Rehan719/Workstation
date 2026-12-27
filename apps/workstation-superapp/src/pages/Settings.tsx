@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { browserHears, HEARD_ELSEWHERE } from '../lib/browserSpeech';   // G185 (FU-3512)
 import { REALMS as CANON_REALMS, DOMAINS as CANON_DOMAINS, REALM_MEANS } from '../lib/taxonomy';
 import { Card, Button } from '@workstation/ui';
 import { Check, Trash2, User, Settings as SettingsIcon } from 'lucide-react';
@@ -6,6 +7,7 @@ import { interfaceLanguages, useT } from '../lib/i18n';
 import { getPrefs, setPrefs, clearPrefs, LANGUAGES, type UserPrefs } from '../lib/userPrefs';
 import { coverageFor, applyDocumentDirection } from '../lib/i18n';
 import { clearWorkspaceEverywhere, HISTORY_WORDS } from '../lib/outputHistory';
+import { DataComplaintLink } from '../components/DataComplaintLink';   // G176 (FU-3489)
 import { AskPerson } from '../components/AskPerson';   // W1797 (G14): the two acts that cannot be undone ask first
 import { signInNow, stillSignedIn } from '../lib/outputHistory';   // W1700 - the sign-in this page was loaded for
 import { SignInChanged } from '../components/SignInChanged';   // W1700 - said when another tab's sign-in stops an act
@@ -33,10 +35,9 @@ const DOMAINS = [...CANON_DOMAINS];
 // §9 — System Settings: real preferences (display name, defaults, adaptive UI) that personalise the
 // experience. Signed in, they are saved to the user's own server-side workspace and follow them
 // across devices; in auth-off single-user mode they live in this browser only.
-// W505 (P2.3 / FU-168) — the SAME expression DictateButton uses to decide whether it can run at all.
+// W505 (P2.3 / FU-168) — the SAME reading DictateButton uses to decide whether it can run at all.
 // Read here rather than assumed, so Settings cannot promise a capability the browser does not have.
-const dictationAvailable = typeof window !== 'undefined'
-  && !!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
+const dictationAvailable = browserHears();   // G185 (FU-3512): lib/browserSpeech.ts, the one file that opens it
 
 export const Settings: React.FC = () => {
   //  P3.6 clause (1) — this surface reads the translation; the fallback is the English it used to hardcode
@@ -187,9 +188,8 @@ export const Settings: React.FC = () => {
                 this comment: a guard requiring a token can be satisfied by a comment naming it. */}
             {dictationAvailable ? (
               <span className="text-ink-muted">
-                Voice dictation is <span className="font-bold">sent to your browser</span> in your chosen
-                language. Whether your browser recognises it is its own capability, which this platform
-                cannot check.{' '}
+                Voice dictation is done by <span className="font-bold">your browser</span>, in your chosen
+                language. Whether your browser recognises it is its own capability.{' '}
               </span>
             ) : (
               <span className="text-warn font-bold">
@@ -230,7 +230,8 @@ export const Settings: React.FC = () => {
             {' '}{interfaceLanguages(LANGUAGES).length} language(s), and dictation is limited by your
             browser's speech recognition rather than by us. Whether recognition exists at all, and which
             languages it covers, is your browser and operating system's business — we set the language on
-            it and nothing more.
+            it and nothing more. {dictationAvailable && <span data-testid="settings-voice-where">{HEARD_ELSEWHERE} It is not offered on
+            the pages of faith, children, care or law.</span>}
           </p>
         </div>
 
@@ -266,6 +267,12 @@ export const Settings: React.FC = () => {
         {/* W493 (FU-154, sweep S10.5, C4) - "drive the affordances shown on the domain hubs" was not
             true: only the hub badges read guidance and tone. Text size genuinely applies app-wide. */}
         <p className="text-xs text-ink-muted" data-testid="prefs-effect-basis">On save, text size takes effect across the whole app. Guidance and tone are saved and shown on the domain hubs, but nothing yet changes with them — no affordance is gated on guidance and no request carries the tone.</p>
+
+        {/* G185 (FU-3513, FU-3514) - the two pages anyone may read without an account */}
+        <p className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          <a href="/kept-in-your-browser" className="text-accent underline">What this browser keeps, how to clear it, and whether it keeps your recent pages</a>
+          <a href="/accessibility" className="text-accent underline">Accessibility: what is hard to use, and how to tell us</a>
+        </p>
 
         {/* W1776 (M29) - high contrast and a practice reminder, saved with the preferences below */}
         <LearnerDeviceSettings prefs={prefs} update={update} />
@@ -419,6 +426,7 @@ export const Settings: React.FC = () => {
           your own account and follow you across devices; in single-user mode they live only in this browser.
           Clearing removes both copies.
         </p>
+        <p className="text-sm"><DataComplaintLink to="/data-complaint" /></p>
         <Button type="button" onClick={() => setAsking(asking === 'data' ? null : 'data')}
           variant="outline" className="text-xs border-subtle text-ink-muted w-fit">
           <Trash2 size={14} /> Clear preferences & history

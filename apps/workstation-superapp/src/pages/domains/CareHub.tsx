@@ -9,6 +9,7 @@ import { DomainTool } from '../../components/DomainTool';
 import { toolsFor } from '../../lib/toolRegistry';
 import { useTab } from '../../lib/useTab';   // W1027 - the tab is in the address
 import { apiJson, errorMessage } from '../../lib/api';     // W955 (P5.13 clause 1)
+import NidirectSteps from '../../components/NidirectSteps';   // G174 (FU-3016)
 import UrgentRoutes from '../../components/UrgentRoutes';   // W1816 (P5.13 clause 3)
 
 const CARE_TABS = ['clinical', 'care-plan', 'risk', 'safeguarding'] as const;
@@ -19,6 +20,8 @@ const careFirst = (r: any) => (
   <div data-testid="care-urgent">
     {r?.danger_first && <p data-testid="care-danger-first" className="text-sm font-black text-rose-200">{r.danger_first}</p>}
     <UrgentRoutes routes={r?.urgent} />
+    {/* G174 (FU-3016) - a safeguarding answer's own block: nidirect's steps for a child or an adult at risk */}
+    {r?.northern_ireland && <NidirectSteps block={r.northern_ireland} />}
   </div>
 );
 //  W1185 (FU-1823) - the four tools whose tiers the page states together, in the order of their tabs, each with the
@@ -113,6 +116,8 @@ export const CareHub: React.FC = () => {
            </Button>
         </div>
       </header>
+      {/* G174 review 1 - typed here and always drawn: no answer, no connection or a refused form takes it away */}
+      <p data-testid="care-danger-always" className="text-sm font-bold text-danger">If anyone is in immediate danger, call 999 now.</p>
       <StartProjectCTA realm="care" domain="service" />
 
       <Card className="p-10 space-y-10">

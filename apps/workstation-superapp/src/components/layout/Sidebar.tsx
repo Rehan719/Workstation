@@ -9,6 +9,7 @@ import { useIdentity } from '../../lib/useIdentity';
 //  W2407 (P11.13) - the pages, their sections, roles and holds are the navigation registry's (lib/navRegistry.ts);
 //  this file draws them and keeps nothing of its own
 import { NAV_BY_ID, OPEN_PALETTE_EVENT, inNavFor, sidebarSections, type NavEntry } from '../../lib/navRegistry';
+import { forgetGenesisAtSignOut } from '../../lib/genesisIdea';   // G185 (FU-3513)
 import { rememberOpened } from '../../lib/recents';
 import { FeedbackBox } from '../FeedbackBox';
 
@@ -206,7 +207,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
               <>
                 <p className="text-[10px] @[160px]:text-[11px] font-black text-white uppercase tracking-wider break-words leading-tight">{identity.username}</p>
                 <button type="button"
-                  onClick={() => { clearToken(); window.location.assign('/login'); }}
+                  onClick={() => { forgetGenesisAtSignOut(); clearToken(); window.location.assign('/login'); }}
                   className="text-[8px] text-vital/70 hover:text-vital uppercase font-black tracking-[0.2em]">
                   Sign out
                 </button>

@@ -13,7 +13,7 @@ const FIELDS = ['kind', 'term', 'break', 'repair', 'insurance', 'consent_for_use
 type Field = typeof FIELDS[number];
 const KINDS = ['licence', 'lease', 'not stated'];
 const field = 'w-full p-2 rounded-lg bg-overlay border border-subtle text-xs text-ink-secondary';
-const button = 'px-3 py-1.5 rounded-lg bg-surface-raised text-xs font-semibold text-accent disabled:opacity-40';
+const button = 'px-3 py-1.5 rounded-lg bg-surface-raised text-xs font-semibold text-accent disabled:cursor-not-allowed disabled:text-ink-muted';
 
 type Term = { as_stated: string; clause: string; entered_by: string; entered_at: string };
 type Row = { id: string; names?: string[]; page?: string; read_on?: string; read_by?: string; not_read?: string;

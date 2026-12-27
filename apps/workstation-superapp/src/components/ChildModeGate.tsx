@@ -10,11 +10,15 @@
 // probe's (lib/auth.ts sendSignedOutToLogin): it clears the token and goes to sign in, which 'ws:identity' brings here.
 // And a sign-in changed in another tab of this browser ('ws:page-signin-changed') is asked about again, so a child
 // signed in there is drawn child mode here too, not the adult shell the page was showing.
+// FU-3524 (G174, the coordinator's decision of 27 December 2026) - THE WAYS TO GET HELP ON THE HOLDING SCREEN. The check cannot
+// know that a child is waiting, so the three lines of the child's page (HELP, pages/children/ChildMode.tsx) stand first there
+// for everybody: at once when the check fails or gets no answer, and when it has taken more than one second. A quick check
+// shows none, so nobody sees them flash by; once shown, they stay through a "Try again". Nothing about anyone is stored.
 import React, { useEffect, useState } from 'react';
 import { getToken, sessionBody } from '../lib/auth';
 import { PAGE_SIGN_IN_CHANGED_EVENT } from '../lib/pageSignIn';
 import { SessionAnswer } from '../lib/sessionAnswer';
-import { ChildMode } from '../pages/children/ChildMode';
+import { ChildMode, HelpFirst } from '../pages/children/ChildMode';
 import { PageSignInShell } from './PageSignInShell';
 
 type Mode = 'checking' | 'held' | 'child' | 'adult';
@@ -22,19 +26,24 @@ type Mode = 'checking' | 'held' | 'child' | 'adult';
 export const CHECKING_SAID = 'Checking who is signed in.';
 export const HELD_SAID = 'Who is signed in could not be checked just now, so nothing is shown yet. Try again in a moment.';
 
+//  a check that takes longer than this draws the ways to get help
+export const SLOW_AFTER_MS = 1_000;
+
 export function modeOf(d: any): Mode {
   return d && d.review_account && d.review_account.mode === 'child' ? 'child' : 'adult';
 }
 
 //  each state's data-testid is a literal string, so the census of declared testids (test_w909) reads both
-const Holding: React.FC<{ failed: boolean; again: () => void }> = ({ failed, again }) => (failed ? (
+const Holding: React.FC<{ failed: boolean; help?: boolean; again: () => void }> = ({ failed, help, again }) => (failed ? (
   <div data-testid="child-mode-held" role="status" className="p-10 max-w-xl">
+    <HelpFirst />
     <p className="text-base text-ink-secondary">{HELD_SAID}</p>
     <button type="button" data-testid="child-mode-held-again" onClick={again}
       className="mt-4 px-4 py-2 rounded bg-surface-raised text-info text-sm font-bold">Try again</button>
   </div>
 ) : (
   <div data-testid="child-mode-checking" role="status" className="p-10 max-w-xl">
+    {help && <HelpFirst />}
     <p className="text-base text-ink-secondary">{CHECKING_SAID}</p>
   </div>
 ));
@@ -43,6 +52,13 @@ export const ChildModeGate: React.FC<{ children: React.ReactNode }> = ({ childre
   const [mode, setMode] = useState<Mode>(() => (getToken() ? 'checking' : 'adult'));
   const [asked, setAsked] = useState(0);
   const [answer, setAnswer] = useState<unknown>(undefined);   // G62b - handed to what the gate draws
+  const [help, setHelp] = useState(false);
+  useEffect(() => {
+    if (mode === 'held') { setHelp(true); return undefined; }          // and kept while it is asked again
+    if (mode !== 'checking') { setHelp(false); return undefined; }
+    const timer = window.setTimeout(() => setHelp(true), SLOW_AFTER_MS);
+    return () => window.clearTimeout(timer);
+  }, [mode]);
   const again = () => { setMode(getToken() ? 'checking' : 'adult'); setAsked(n => n + 1); };
   useEffect(() => {
     //  another tab's sign-in: asked again, the page drawn as it is until the answer comes
@@ -63,7 +79,7 @@ export const ChildModeGate: React.FC<{ children: React.ReactNode }> = ({ childre
       .catch(() => { if (live) setMode('held'); });
     return () => { live = false; };
   }, [asked]);
-  if (mode === 'checking') return <Holding failed={false} again={again} />;
+  if (mode === 'checking') return <Holding failed={false} help={help} again={again} />;
   if (mode === 'held') return <Holding failed again={again} />;
   if (mode === 'child') return <PageSignInShell><ChildMode /></PageSignInShell>;
   return <SessionAnswer.Provider value={answer}>{children}</SessionAnswer.Provider>;

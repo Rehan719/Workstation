@@ -28,7 +28,7 @@ stated honestly (never a fabricated description). The response reports `image_se
 `image_is_external` so vision provenance is explicit. Voice: the CLIENT's own voice is heard
 only by this platform's LOCAL transcriber (FU-2915, G82: useAvatarSession posts a WAV to
 /api/v1/describe/voice, or says it does not listen) and replies are spoken by the browser's
-speechSynthesis (W325). `/transcribe`, which sent a recording to an outside provider, is RETIRED (G99, FU-3069: 410 to
+own voice (W325), which is not this platform's and may be its maker's service (G185, FU-3512: the page says so). `/transcribe`, which sent a recording to an outside provider, is RETIRED (G99, FU-3069: 410 to
 everyone, its code kept below its switch). `/speak` is the OPTIONAL external accelerant (the second provider's
 text-to-speech, 503 without a working key — honestly labelled; W2002/W2003: admitted in money before its client, and
 no model named in the tree).
@@ -63,7 +63,7 @@ DOMAIN_PROMPTS: Dict[str, str] = {
     "c-suite": "You are a C-Suite advisory avatar (CFO/CTO/COO perspective). Focus on operational and financial clarity." + NO_FIGURES,
     "coe": "You are a Center of Excellence advisory avatar. Focus on best practice, standards, and cross-team enablement.",
     "bto": "You are the BTO (Build-to-Order) Catalog avatar. Help the user configure, understand, and order BTO products.",
-    "capital": "You are the Capital Fund avatar. Help with questions on the virtual fund's own records: its allocations and reports. Give no investment advice, valuation or forecast.",
+    "capital": "You are the Capital Fund avatar. Help with questions on the practice fund's own records: its allocations and reports. It holds virtual WST only, no real money, and is not offered to anyone. Never invite or advise anyone to invest, and give no investment advice, valuation or forecast.",
     "employment": "You are the Employment Hub avatar. Help with applications, CVs, interviews, and job search.",
     "realms": "You are a Realm avatar. Help the user navigate and configure their sovereign realm.",
     "domains": "You are a Domain Suite avatar (Religion/Science/Law/Care/Education). Be domain-appropriate and precise.",
@@ -939,7 +939,7 @@ async def transcribe(request: _Request3100):
     """Real Whisper transcription — the labelled EXTERNAL accelerant: requires BOTH a working
     OpenAI key AND the explicit AI_ALLOW_EXTERNAL opt-in (§6, W335 — key presence alone
     previously shipped the user's voice recording externally with the flag off). The in-house
-    default is browser-native Web Speech in the client (W325).
+    default is this platform's local transcriber (G82).
 
     W3100 (FN1) - the recording is read only after every refusal below: as an UploadFile parameter it was parsed,
     and spooled to disk, before the handler ran, so a request this route then refused at its switch had still been
@@ -952,15 +952,15 @@ async def transcribe(request: _Request3100):
     if not openai_key or not external_allowed():
         raise HTTPException(status_code=503, detail=(
             "External voice transcription is unavailable: requires a configured OPENAI_API_KEY "
-            "AND AI_ALLOW_EXTERNAL=true (Owner-gated). The browser's own speech recognition is "
-            "the in-house path — nothing was sent externally."))
+            "AND AI_ALLOW_EXTERNAL=true (Owner-gated). This platform's local transcriber is the "
+            "in-house path where one is installed; nothing was sent externally."))
     #  W1508 - and W899's preflight, as for every external call: the recording declares no class, so it is not sent
     from agentic_core.ai import data_class as _dc1508
     _pf1508t = _dc1508.preflight("openai")
     if not _pf1508t["send"]:
         raise HTTPException(status_code=503, detail=(
             "External voice transcription was not used and the recording was not sent: " + str(_pf1508t["why"])
-            + ". The browser's own speech recognition is the in-house path - nothing was sent externally."))
+            + ". This platform's local transcriber is the in-house path where one is installed; nothing was sent externally."))
     #  W2002/W2003 (review 1) - after the class, the call admitted in money before its client is built: the runtime
     #  role's model as the Owner names it, and an audio clip, whose cost its bytes do not bound, is refused: not sent
     from agentic_core.ai import spend_ledger as _sl2003t
@@ -968,7 +968,7 @@ async def transcribe(request: _Request3100):
     if not _adm2003t["send"]:
         raise HTTPException(status_code=503, detail=(
             "External voice transcription was not used and the recording was not sent: " + str(_adm2003t["why"])
-            + ". The browser's own speech recognition is the in-house path - nothing was sent externally."))
+            + ". This platform's local transcriber is the in-house path where one is installed; nothing was sent externally."))
     from agentic_core.body_cap import AVATAR_TRANSCRIBE_CAP as _cap3100
     try:
         form = await request.form(max_files=1, max_fields=8)
@@ -1008,8 +1008,8 @@ async def transcribe(request: _Request3100):
 @router.post("/speak")
 async def speak(request: SpeakRequest):
     """Real TTS — the labelled EXTERNAL accelerant: requires BOTH a working OpenAI key AND the
-    explicit AI_ALLOW_EXTERNAL opt-in (§6, W335). The in-house default is browser-native
-    speechSynthesis in the client (W325). Returns raw MP3 audio bytes."""
+    explicit AI_ALLOW_EXTERNAL opt-in (§6, W335). The default is the browser's own
+    voice in the client (W325), which may be a service of the browser's maker (G185). Returns raw MP3 audio bytes."""
     #  W1826 (merged round M40, P5.17 clause 6) - no synthesised voice reads Arabic script: refused before anything
     #  else is read or sent, with the sentence that points to the human recitation
     from agentic_core.religious_domain.composed_text import NOT_VOICED as _not_voiced, holds_arabic_script as _ar1826
@@ -1020,15 +1020,15 @@ async def speak(request: SpeakRequest):
     if not openai_key or not external_allowed():
         raise HTTPException(status_code=503, detail=(
             "External voice output is unavailable: requires a configured OPENAI_API_KEY AND "
-            "AI_ALLOW_EXTERNAL=true (Owner-gated). The browser's speechSynthesis is the in-house "
-            "path — nothing was sent externally."))
+            "AI_ALLOW_EXTERNAL=true (Owner-gated); nothing was sent externally. The page reads "
+            "replies with the browser's own voice where the browser has one."))
     #  W1508 - and W899's preflight, as for every external call: the text to speak declares no class, so it is not sent
     from agentic_core.ai import data_class as _dc1508
     _pf1508s = _dc1508.preflight("openai")
     if not _pf1508s["send"]:
         raise HTTPException(status_code=503, detail=(
             "External voice output was not used and the text was not sent: " + str(_pf1508s["why"])
-            + ". The browser's speechSynthesis is the in-house path - nothing was sent externally."))
+            + ". The page reads replies with the browser's own voice where the browser has one; nothing was sent externally."))
     #  W2002/W2003 (review 1) - after the class, the call admitted in money before its client is built: the runtime
     #  role's model as the Owner names it, and spoken audio, whose cost no token bound covers, is refused: not sent
     from agentic_core.ai import spend_ledger as _sl2003s
@@ -1036,7 +1036,7 @@ async def speak(request: SpeakRequest):
     if not _adm2003s["send"]:
         raise HTTPException(status_code=503, detail=(
             "External voice output was not used and the text was not sent: " + str(_adm2003s["why"])
-            + ". The browser's speechSynthesis is the in-house path - nothing was sent externally."))
+            + ". The page reads replies with the browser's own voice where the browser has one; nothing was sent externally."))
     try:
         from openai import AsyncOpenAI
         client = AsyncOpenAI(api_key=openai_key)

@@ -7,7 +7,7 @@
 // signed in as a made-up person, the list over their made-up agreement, asset and project; the list after one
 // obligation was confirmed; the list when the agreement store could not be read whole; the route's own 400; and a
 // second made-up person's list, on which nothing waits. Everything in it is made up, and nothing is legal advice.
-// Capture (W1769): WaitingPanel.fixture.json - its capture script is not kept; how it was captured: Capture
+// Capture (W1769): WaitingPanel.fixture.json - captured again by g168_capture.py; how it was first captured: Capture
 // WaitingPanel.fixture.json from the app's own routes, on a fresh isolated store (usage: w1087_capture.py TREE
 // OUT_WAITING). W1087 (P5.14 clause 4): the one list of what waits on a person, read from the stores that exist. Its
 // script (w1087_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up

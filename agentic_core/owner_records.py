@@ -516,13 +516,19 @@ def record(kind: str, action: str, attestations: Optional[Dict[str, Any]] = None
     G58: refused in an AI agent's session (FU-2605); a release of a SIGNED_KINDS kind carries the Owner's signature
     over the record's canonical fields, which the pinned key verifies (FU-2710). The AI-session refusal is the command's
     (main, before anything is read: FU-2605); this function is what the command calls, and what the guards drive."""
-    from agentic_core import owner_signing
+    from pathlib import Path
+    from agentic_core import owner_signing, owner_stores
     from agentic_core.auth import entity_service as _es111
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
     if _es111.acting() is not None:                     # G111 - never while a job runs as a service identity
         raise Refused(_es111.DECIDE_REFUSAL)
     body = prepared(kind, action, attestations, confirmed, fields)
     k = KINDS[kind]()
+    #  W3528 - a release is written only where owner_stores says this kind is kept, so no snapshot, bundle or backup can bring
+    #  an older copy of it back over a withdrawal. A withdrawal is always written
+    if action == "release" and (kind not in owner_stores.PATHS or owner_stores.path_of(kind) != Path(k["path"]())):
+        raise Refused(f"where a {kind} record is kept is not in agentic_core/owner_stores.py, so a restore could bring an "
+                      "older copy back over a withdrawal; nothing was written")
     if signature is not None:
         if kind not in SIGNED_KINDS:
             raise Refused(f"a {kind} record carries no signature")

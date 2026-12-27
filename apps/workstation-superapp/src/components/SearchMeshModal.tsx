@@ -32,7 +32,7 @@ const SEARCH_INDEX: SearchEntry[] = [
   { id: 'dashboard',       label: 'Dashboard',         description: 'Command center overview',              category: 'Core',        icon: LayoutDashboard, route: '/' },
   { id: 'ceo',             label: 'AI CEO',             description: 'Consult your autonomous executive',    category: 'Productivity', icon: MessageSquare,   route: '/ceo' },
   { id: 'bto',             label: 'Build to Order',      description: 'BTO configurator & sovereign entity builder',  category: 'Productivity', icon: Package,    route: '/bto' },
-  { id: 'capital',         label: 'Capital Fund',       description: 'Investment allocation & reporting',    category: 'Productivity', icon: DollarSign,      route: '/capital' },
+  { id: 'capital',         label: 'Capital Fund',       description: 'Practice money the entities share (virtual WST)', category: 'Productivity', icon: DollarSign,      route: '/capital' },
   { id: 'synthesis',       label: 'Synthesis Studio',   description: 'Ingest knowledge & generate reports', category: 'Productivity', icon: Sparkles,        route: '/synthesis' },
   { id: 'marketplace',     label: 'Marketplace',        description: 'Agents, products & build-to-order',   category: 'Productivity', icon: ShoppingBag,     route: '/marketplace' },
   { id: 'solutions',        label: 'Solutions Platform', description: 'Design · Build · Launch AI-mediated solutions', category: 'Productivity', icon: Zap,       route: '/solutions' },
@@ -48,6 +48,8 @@ const SEARCH_INDEX: SearchEntry[] = [
   { id: 'admin',           label: 'Entity Control',     description: 'User & entity management panel',      category: 'Governance',  icon: ShieldCheck,     route: '/admin' },
   { id: 'governance-hub',  label: 'Governance Hub',     description: 'Audit, Sovereign Vault & The Sanctum',category: 'Governance',  icon: ShieldCheck,     route: '/governance-hub' },
   { id: 'forge',           label: 'The Forge',          description: 'Developer tooling & pipelines',       category: 'Advanced',    icon: Terminal,        route: '/forge-pipeline' },
+  //  G176 (FU-3489) - found by a person who types complain, data, privacy or personal
+  { id: 'data-complaint',  label: 'Complain about how your data is used', description: 'Your personal data and privacy', category: 'Governance', icon: ShieldCheck, route: '/data-complaint' },
   { id: 'settings',        label: 'System Settings',    description: 'Platform configuration & preferences',category: 'Advanced',    icon: Settings,        route: '/settings' },
 ];
 

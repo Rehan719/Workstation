@@ -1,6 +1,6 @@
 // W2210 (merged round G28; P9.10 clause 2) - the mentoring panel: expertise "declared, not verified"; the mentee
 // chooses what the mentor sees; feedback in words with no score; the safeguarding lead named.
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -36,6 +36,8 @@ describe('the mentoring panel (W2210)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Share with the mentor' }));
     expect(calls[0]).toEqual({ url: '/api/v1/org/vsb-a/mentoring/pairs/mp-aaaaaaaaaaaa/acts', body: { act: 'share', item_id: 'mi-aaaaaaaaaaaa' } });
     expect(screen.queryByLabelText(/Feedback, in words/)).toBeNull();
+    //  G168
+    await waitFor(() => expect(screen.getByTestId('safeguarding').textContent).toBe('If anything in mentoring worries you, tell the safeguarding lead (the Owner).'));
   });
 
   it('W2210 the mentor gives feedback in words only: no score is asked for or shown', async () => {

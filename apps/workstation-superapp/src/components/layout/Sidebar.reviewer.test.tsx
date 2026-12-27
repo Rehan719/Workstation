@@ -4,7 +4,7 @@
 // and the page it is on, and says kept, or the route's reason. Mounted against what the routes answered on a fresh
 // store with sign-in on (Sidebar.reviewer.fixture.json, captured by w1672_capture.py: the session of a made-up
 // reviewer, of a made-up administrator, with sign-in off, and the feedback route's answers to that reviewer).
-// Capture (W1769): Sidebar.reviewer.fixture.json - its capture script is not kept; how it was captured: W1673 -
+// Capture (W1769): Sidebar.reviewer.fixture.json - captured again by g168_capture.py; how it was first captured: W1673 -
 // capture the rendered tests' fixtures from the routes' own answers, on a fresh store, in this process only. Its
 // script (w1673_capture.py) is not kept in the tree: it names the tester sandbox's variable, which only the sandbox's
 // own two files may name.

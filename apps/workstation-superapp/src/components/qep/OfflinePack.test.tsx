@@ -4,7 +4,7 @@
 // offline use" registers the worker at the click only, the learner's own record is kept encrypted under their opt-in,
 // and "Remove the offline copy" deletes the cache, the record and the worker. The record's encryption is driven on a
 // stand-in IndexedDB: nothing of it is kept in the clear, and it is read back only for the account it was kept for.
-// Capture (W1769): QEPStudio.consent.fixture.json - its capture script is not kept; how it was captured: W1729
+// Capture (W1769): QEPStudio.consent.fixture.json - captured again by g168_capture.py; how it was first captured: W1729
 // (merged round M14): QEPStudio.consent.fixture.json captured from the app's own routes on the built tree, as W1073
 // and W1723 captured the studio's (usage: w1729_capture_consent.py TREE OUT). Its script (w1729_capture_consent.py)
 // is not kept in the tree: it imports the Quran content provider's module, which only the religious-domain API may
@@ -138,6 +138,8 @@ describe('W1775, W1776: the device features on the studio, held by H27', () => {
     expect(store.delete).toHaveBeenCalledWith(OFFLINE_PACK_CACHE);
     expect(sw.reg()!.unregister).toHaveBeenCalled();
     await waitFor(() => expect(idb.dbs.has(OFFLINE_RECORD_DB)).toBe(false));
+    //  G168
+    await waitFor(() => expect(screen.getByTestId('qep-offline-message').textContent).toBe('The offline copy was removed from this device.'));
   });
 });
 
@@ -236,6 +238,8 @@ describe('G81: changes made offline, and the offer drawn offline', () => {
     fireEvent(window, new Event('online'));
     await new Promise(r => setTimeout(r, 50));
     expect(net.sent).toHaveLength(2);                                        // each once
+    //  G168
+    await waitFor(() => expect(screen.getByTestId('qep-queue-said').textContent).toBe('1 change(s) made offline were checked again and recorded; 1 answer(s) say a change was not recorded.'));
   });
 
   it('never sends a change under another sign-in, waits when signed out, and keeps the rest when the network goes', async () => {

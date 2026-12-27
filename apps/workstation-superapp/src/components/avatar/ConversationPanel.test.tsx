@@ -172,4 +172,14 @@ describe('ConversationPanel, what each reply could not do, rendered against the 
     }
     setSendState(null);
   });
+
+  it('G168 a reply the saved profile shaped says so', async () => {
+    const c = JSON.parse(JSON.stringify(cases.floor.reply));
+    c.body.profile_applied = true;
+    serve(c);
+    mount();
+    await say(c.request.message);
+    await waitFor(() => expect(screen.getByTestId('profile-applied').textContent?.trim()).toBe('profile: applied — your saved profile shaped this answer.'));
+    expect(screen.queryByTestId('profile-not-usable')).toBeNull();
+  });
 });

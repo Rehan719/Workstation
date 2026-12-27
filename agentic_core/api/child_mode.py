@@ -176,7 +176,7 @@ async def guardian_switch_keep(child: str, req: SwitchRequest, user: dict | None
 async def guardian_withdraw(child: str, req: WithdrawRequest, user: dict | None = Depends(get_current_user)):
     """The guardian withdraws consent: the child's access ends and its records are erased."""
     g = _guardian(user if isinstance(user, dict) else None)
-    kids = {a["username"]: a for a in await _off(ca.children_of, g)}
+    kids = {a["username"]: a for a in await _off(ca.children_of, g, True)}      # G188 - also while the Owner has to ask again
     if child not in kids:
         raise HTTPException(status_code=403, detail="That is not a child of this guardian's account.")
     if req.display_name != kids[child]["child"]["display_name"]:

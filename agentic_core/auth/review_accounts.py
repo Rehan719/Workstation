@@ -78,7 +78,8 @@ REVOKE_ALL_WORDS = "revoke-all"
 CHILD_NO_PASSWORD = "none: a child signs in through its guardian's device session or the guardian's one-time code (G47)"
 USAGE = ("usage: python -m agentic_core.auth.review_accounts make-adult NAME [--reviewer [--days N] [--scope AREA]...] "
          "| make-child NAME --guardian "
-         "ADULT [--age-band " + "|".join(AGE_BANDS) + "] | list | revoke-all (passwords are asked for, twice, and "
+         "ADULT [--age-band " + "|".join(AGE_BANDS) + "] | list | ask-guardians | guardian-said CHILD yes|no | close-child-mode "
+         "| revoke-all (passwords are asked for, twice, and "
          "never taken from the command line)")
 
 
@@ -347,6 +348,9 @@ def make(name: str, *, mode: str, kind: str = OWNER_KIND, guardian: str | None =
                     acct[core.REVIEWER_ACCESS] = core.reviewer_access_record(days, scope, by=BY)
             if child is not None:
                 acct["child"] = child
+                from agentic_core.auth import child_accounts as _ca188       # G188 - the consent's own row, before the account
+                _ca188.begin(acct)
+                acct[_ca188.CONSENT_ROW] = True
             log_event({"event": "made", "account": name, "account_id": acct["user_id"], "kind": kind, "mode": mode,
                        **({"guardian": child["guardian"], "consent_at": child["consent"]["at"]} if child else {})})
             users[name] = acct
@@ -399,7 +403,10 @@ def listing(users: dict) -> list[str]:
         c = a.get("child") or {}
         extra = (f", child {c.get('display_name')} (age band {c.get('age_band')}), guardian {c.get('guardian')}, "
                  f"consent recorded {(c.get('consent') or {}).get('at', '-')}" if a.get("review_mode") == CHILD else "")
-        ended = ", ACCESS ENDED WITH ITS GUARDIAN'S" if core.guardian_refusal(a, users.get) else ""   # review 2
+        why = core.guardian_refusal(a, users.get)                                                    # review 2
+        ended = ("" if not why else ", ACCESS ENDED WITH ITS GUARDIAN'S" if why == core.CHILD_ACCESS_ENDED
+                 else ", CONSENT WITHDRAWN" if why == core.CHILD_CONSENT_WITHDRAWN
+                 else ", CLOSED UNTIL ITS GUARDIAN IS ASKED (run ask-guardians)")                     # G188
         out.append(f"{n}: kind {a.get('account_kind')}, {a.get('review_mode')} account, role {a.get('role')}, made "
                    f"{a.get('created_at', '-')}{extra}{ended}{', ACCESS REVOKED' if core.access_revoked(a) else ''}")
     return out
@@ -427,8 +434,72 @@ def _ask(prompt: str, want: str):
     return None if typed == want else "what was typed again is not the same"
 
 
+#  G188 (FU-3551) - after a restore it may not be known whether a guardian has said no since: child mode is closed, and the
+#  Owner asks each guardian and records each answer here, one child at a time
+ASKING = ("ask-guardians", "guardian-said", "close-child-mode")
+NOTHING_TO_ASK = "No guardian has to be asked: child mode is not closed to any child's account for that reason."
+
+
+def _asking(cmd: str, rest: list) -> int:
+    if len(rest) != (2 if cmd == "guardian-said" else 0) or (cmd == "guardian-said" and rest[1] not in ("yes", "no")):
+        print(USAGE, file=sys.stderr)
+        return 2
+    _users, why = _whole(_store())
+    if why:
+        return _refuse(why)
+    from fastapi import HTTPException
+    from agentic_core.auth import child_accounts as ca
+    run = ca.ASK_COMMAND
+    try:
+        if cmd == "close-child-mode":
+            log_event({"event": "child-mode-closed"})
+            ca.close_child_mode(why="the Owner's command")
+            print(f"Child mode is closed to every child's account until its guardian is asked. Next, run: {run} ask-guardians")
+            return 0
+        rows = ca.waiting_to_be_asked()
+        if cmd == "ask-guardians":
+            print(f"{len(rows)} guardian(s) to ask. Ask each one yourself: do you still agree to this child's account?" if rows
+                  else NOTHING_TO_ASK)
+            for a, stop in rows:
+                n = a["username"]
+                print(f"- the child's account {n}, whose guardian is {(a.get('child') or {}).get('guardian')}.")
+                print(f"    If they say no, or you cannot reach them and want it ended, type: {run} guardian-said {n} no")
+                print(f"    If they say yes, type: {run} guardian-said {n} yes" if not stop else
+                      "    It cannot be opened again: the guardian's own account has ended.")
+            return 0
+        name, said = rest
+        acct = {a["username"]: a for a, _w in rows}.get(name)
+        if acct is None:
+            return _refuse(f"{name!r} is not a child whose guardian has to be asked")
+        guardian = str((acct.get("child") or {}).get("guardian"))
+        why = _ask(f"The guardian said {said} for {name}. Type the child's account name again: ", name) or \
+            _ask("Type the guardian's account name, to say it was that guardian who answered: ", guardian)
+        if why:
+            return _refuse(why)
+        log_event({"event": "guardian-asked", "account": name, "account_id": acct["user_id"], "said": said})
+        ca.guardian_said(name, said, BY)
+        if said == "no":
+            print(f"Recorded: the consent for {name} is withdrawn. Its access has ended and its records are erased.")
+        else:
+            print(f"Recorded: child mode is open to {name} again, and to no other child. Every learning feature and the keeping "
+                  "of recordings are switched off, and no teacher is linked to the child. Tell the guardian to sign in, to "
+                  "switch on what they want and to look at the time limits. Link a teacher again only if the guardian agrees.")
+        left = len(ca.waiting_to_be_asked())
+        print(f"{left} guardian(s) still to ask." if left else "Every guardian has been asked.")
+        return 0
+    except ca.NotChildMode as exc:
+        return _refuse(_Said(exc))
+    except HTTPException as exc:
+        return _refuse(str(exc.detail))
+    except (OSError, ValueError) as exc:
+        return _refuse(f"the consent records could not be read or written ({type(exc).__name__}). Restore them from the latest "
+                       "backup first")
+
+
 def main(argv=None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
+    if args and args[0] in ASKING:                      # G188
+        return _asking(args[0], args[1:])
     if not args or args[0] not in ("make-adult", "make-child", "list", REVOKE_ALL_WORDS):
         print(USAGE, file=sys.stderr)
         return 2

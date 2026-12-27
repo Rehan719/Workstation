@@ -84,6 +84,13 @@ describe('RoleDetail, rendered against the role route', () => {
     expect(back).toHaveBeenCalledTimes(1);
   });
 
+  it("G168 a role's work is counted in words, and a count the server did not give is 0", async () => {
+    serve(200, { ...ENTITY, scorecard: { row: { waiting_for_a_check: 1, overdue: 2, accepted: 3, returned: 4, failed: 5 }, said: 'made-up: the work' } });
+    render(<RoleDetail scope="vsb-made-up" seatId="dir_finance" onBack={() => undefined} />);
+    await waitFor(() => expect(screen.getByTestId('role-card').textContent).toBe(
+      '1 waiting for a check, 2 overdue, 3 accepted, 4 sent back, 5 failed, 0 not independently verified.'));
+  });
+
   it('shows no violation of the rule engine', async () => {
     serve(200, ENTITY);
     const { container } = render(<RoleDetail scope="vsb-made-up" seatId="dir_finance" onBack={() => undefined} />);

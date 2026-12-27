@@ -38,6 +38,21 @@ const TOOL_SCREENS: Record<string, React.FC> = {
 
 const big = 'w-full text-left px-4 py-3 rounded-2xl bg-surface border border-subtle text-base text-ink';
 
+// G174 (FU-3521, the coordinator's decision of 27 December 2026) - THE WAYS TO GET HELP ARE DRAWN FIRST: 999, then Childline's
+// number, then the grown-up, open, larger than the page's ordinary words, at the top of the page on every screen, and again at
+// the head of the box where a message is written, because a message is never answered at once. They are the server's own lines
+// (URGENT, agentic_core/auth/child_accounts.py); while there is no answer, or it carries none, the page says the same three from
+// here (test_g174_c11 holds them equal), so a child is never left with an empty page.
+export const IN_DANGER = 'If you are in danger right now, call 999, or tell a grown-up near you.';
+export const HELP = [
+  IN_DANGER,
+  "If you're under 19, you can contact Childline, by phone on 0800 1111 or online.",
+  'You can always talk to your teacher or your parent or guardian.',
+];
+const helpOf = (t?: Tell) => (t?.urgent?.length ? t.urgent : HELP);
+//  the paddings round them are in pixels, so at 200% text on a narrow screen the room goes to the words
+const helpWords = 'text-lg text-ink space-y-2';
+
 // Whether anybody can read a message is asked again whenever the words are looked at: at each screen, when the box is opened,
 // when the child comes back to the page, and every minute. While that is not known the page promises nothing: only the ways to
 // help are shown. The answer to a message says it once more, as it stands after the message was kept (G162's review).
@@ -82,13 +97,13 @@ export function TellSomeone({ home, page }: { home: Home; page: string }) {
     } catch (e) { setSent(false); setSaid(e instanceof ApiError && e.status < 500 ? errorMessage(e) : (t.may_not_be_kept ?? errorMessage(e))); }
   };
   return (
-    <section data-testid="tell-someone" className="mt-8 p-4 rounded-2xl bg-sky-950 border border-sky-800 space-y-2">
+    <section data-testid="tell-someone" className="mt-8 p-[16px] rounded-2xl bg-sky-950 border border-sky-800 space-y-2">
+      <ul data-testid="tell-someone-urgent" className={helpWords}>
+        {helpOf(t).map((u, i) => <li key={u} className={i ? undefined : 'font-bold'}>{u}</li>)}
+      </ul>
       <button type="button" data-testid="tell-someone-open" onClick={() => { if (!open) { setSaid(''); setSent(false); void look(); } setOpen(o => !o); }}
         className="px-4 py-2 rounded-xl bg-sky-700 text-ink text-base font-bold">Tell someone</button>
       {now && <p data-testid="tell-someone-first" className={`text-sky-100 ${t.lead_named ? 'text-sm' : 'text-base font-bold'}`}>{t.said}</p>}
-      <ul data-testid="tell-someone-urgent" className="text-xs text-info list-disc ml-5">
-        {t.urgent.map(u => <li key={u}>{u}</li>)}
-      </ul>
       {now && !t.lead_named && <p data-testid="tell-someone-no-lead" className="text-sm text-info">{t.lead_said}</p>}
       {open && (
         <div className="space-y-2">
@@ -168,6 +183,16 @@ function FeatureScreen({ f }: { f: Feature }) {
   );
 }
 
+//  drawn by the sign-in check too (components/ChildModeGate.tsx, FU-3524), from the same lines at the same size
+export function HelpFirst({ tell }: { tell?: Tell }) {
+  return (
+    <ul data-testid="child-help" className={`mb-4 ${helpWords}`}>
+      <li data-testid="child-danger" className="font-bold">{helpOf(tell)[0]}</li>
+      {helpOf(tell).slice(1).map(u => <li key={u}>{u}</li>)}
+    </ul>
+  );
+}
+
 export const ChildMode: React.FC = () => {
   const [home, setHome] = useState<Home | null>(null);
   const [failed, setFailed] = useState('');
@@ -179,16 +204,17 @@ export const ChildMode: React.FC = () => {
       .catch(e => { if (live) setFailed(errorMessage(e)); });
     return () => { live = false; };
   }, []);
-  if (failed) return <div data-testid="child-mode" className="p-6"><p role="alert" data-testid="child-mode-refused" className="text-base text-ink">{failed}</p></div>;
-  if (!home) return <div data-testid="child-mode" className="p-6" />;
+  if (failed) return <div data-testid="child-mode" className="p-[24px]"><HelpFirst /><p role="alert" data-testid="child-mode-refused" className="mt-4 text-base text-ink">{failed}</p></div>;
+  if (!home) return <div data-testid="child-mode" className="p-[24px]"><HelpFirst /></div>;
   const tool = home.tools.find(t => t.id === view);
   const feature = home.learning.find(f => f.id === view);
   const Screen = tool ? TOOL_SCREENS[tool.id] : null;
   return (
     //  G47 (W1920) - the theme the guardian chose (light unless the guardian chose dark); the child cannot change it
     <div data-testid="child-mode" data-appearance={home.theme === 'dark' ? 'dark' : 'light'}
-      className="min-h-screen bg-overlay p-6 max-w-2xl mx-auto">
+      className="min-h-screen bg-overlay p-[24px] max-w-2xl mx-auto">
       <HoldMark id="H24" />
+      <HelpFirst tell={home.tell_someone} />
       <p data-testid="child-mode-band" className="text-xs uppercase tracking-widest text-warn">{home.band}</p>
       {view !== 'home' && (
         <button type="button" data-testid="child-mode-back" onClick={() => setView('home')}

@@ -5919,7 +5919,9 @@ def test_avatar_grounding_live_and_honest(client):
     assert "resolveGroundingVsb()" in hook and "prefLanguageName()" in hook
     #  CHANGED ON PURPOSE (merged round G82, FU-2915): the voice is heard by this platform's local transcriber only (the
     #  browser's recogniser may send it to its maker), so the hook names no recogniser and no outside route
-    assert "speechSynthesis" in _code_only(hook) and "axios.post(VOICE_ROUTE, formData)" in _code_only(hook)
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-3512): the browser's voices are reached through lib/browserSpeech.ts alone
+    assert "readAloud(" in _code_only(hook) and "speechSynthesis" not in _code_only(hook)
+    assert "axios.post(VOICE_ROUTE, formData)" in _code_only(hook)
     assert "SpeechRecognition" not in hook and "avatar/transcribe" not in hook, "the companion's voice can leave the platform"
     panel = open("apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
                  encoding="utf-8").read()
@@ -25742,8 +25744,9 @@ def test_w505_p23_avatar_and_profile_honesty(client):
     assert "dictationAvailable" in _code_only(settings), "the claim is not conditional on the browser's capability"
     # the EXPRESSION, not the bare identifier: my own comment used to name the identifier, so a blind
     # that removed the check left the guard green off the prose (W503 recorded this twice; C08 is the third)
-    assert ("!!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)"
-            in settings), "Settings does not check the same constructor DictateButton needs"
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-3512): the one check, lib/browserSpeech.ts's, which the button asks too
+    assert "const dictationAvailable = browserHears();" in settings, "Settings does not check what DictateButton needs"
+    assert "browserHears()" in (root / "apps/workstation-superapp/src/components/DictateButton.tsx").read_text(encoding="utf-8")
     assert "{dictationAvailable ? (" in settings, "the two dictation states are not gated"
 
 
@@ -63708,9 +63711,14 @@ def test_w683_every_mounted_route_asks_or_is_declared_public_and_the_strict_chec
     #  known; off (QEP_LAUNCH_ENABLED) and held (hold H19), it keeps only a used nonce's hash and signs no one in
     #  CHANGED ON PURPOSE (2026-12-15, merged round G47, FU-2838): a child signs in with its guardian's one-time code
     #  before any token is held; single-use, short-lived, bound to the child, counted per address, 404 with sign-in off
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-3514): a person who cannot use a page may be unable to sign in, so a
+    #  barrier is reported with no account; short text only, bounded per address, per day and in all, and sent nowhere
     assert public_writes == ["/api/v1/auth/child-code", "/api/v1/auth/refresh", "/api/v1/auth/second-factor/verify",
                              "/api/v1/auth/set-password", "/api/v1/auth/signup", "/api/v1/auth/token",
-                             "/api/v1/qep/launch"], public_writes
+                             "/api/v1/qep/launch", "/api/v1/support/accessibility-reports",
+                             #  CHANGED ON PURPOSE (2026-12-26, G176, FU-3489): anyone may complain about how their
+                             #  data is used, account or none; the second is a read whose secret rides in the body
+                             "/api/v1/support/data-complaints", "/api/v1/support/data-complaints/read"], public_writes
     #  every declared line names a route that is really mounted (a line for a route that is gone is dead weight)
     import json as _json
     #  (the two page routes are mounted only where the pages have been built - not on the build server, and not
@@ -64845,7 +64853,8 @@ def test_w692_the_perimeter_is_reported_on_a_surface_and_says_what_it_cannot_see
     #  writes the account's password hash, under a single-use link
     #  CHANGED ON PURPOSE (2026-12-13, merged round G46): POST /api/v1/qep/launch (W1922), off and held
     #  CHANGED ON PURPOSE (2026-12-15, merged round G47, FU-2838): POST /api/v1/auth/child-code, the child's sign-in
-    assert p["public_that_write"] == 7          # moved on purpose 2026-12-05: W1900 - the second step of signing in
+    #  CHANGED ON PURPOSE (2026-12-26, G176, FU-3489): the two POSTs of a data complaint, open to anyone
+    assert p["public_that_write"] == 9          # moved on purpose 2026-12-05: W1900 - the second step of signing in
     #  it does NOT claim isolation: the count of routes that ask is said not to be that
     assert "not a count of routes that isolate" in p["basis"] and "USES the answer" in p["cannot_see"]
     #  counts only - no address of any route is listed
@@ -71317,6 +71326,9 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
                     #  CHANGED ON PURPOSE (merged round G79, FU-3032): the Arabic line-height check refuses a tree with
                     #  no built SPA, and a run with fewer than five translated strings ("examined nothing", exit 1)
                     "scripts/arabic_line_height_check.mjs",
+                    #  CHANGED ON PURPOSE (merged round G180, FU-3498): the authority register's browser check refuses a tree
+                    #  with no built SPA ("examined nothing", exit 1)
+                    "scripts/centre_register_check.mjs",
                     #  CHANGED ON PURPOSE (merged round G126, P18.17, FU-3098): the supply-chain checks refuse an image,
                     #  an SBOM or a release list they cannot read, or that holds no package, file or row ("examined
                     #  nothing", exit 2)
@@ -71399,12 +71411,19 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  --check refuses, exit 1, a stale rendering); it examines no set
         "scripts/render_vision_carried.py": "renders the Phase 6 completion records and carried-at tables from their "
                                             "sources (--check exits 1 when one is stale)",
+        #  CHANGED ON PURPOSE (2026-12-27, G188 W3528): a step of the backup's restore, run by backup_stores.py alone, which
+        #  refuses an archive that lists nothing before this runs; it is handed one restore and reports on no set of its own
+        "scripts/backup_older.py": "the step of scripts/backup_stores.py restore that keeps a person's later no (never run "
+                                   "by hand)",
         "scripts/run_auth_backend.py": "boots a backend", "scripts/init_data.py": "seeds a data store",
         "scripts/install_privacy_hook.py": "installs a git hook",
         "scripts/move_to_private_store.py": "moves files on the Owner's instruction",
         "scripts/relocate_data_store.py": "moves the data store",
         "scripts/purge_memory_contamination.py": "a one-time Owner-run remediation",
         "scripts/round_tools/patch.py": "an editing helper", "scripts/followups.py": "the register CLI",
+        #  CHANGED ON PURPOSE (G174, FU-3016, 2026-12-26): takes nidirect's copied steps out of the Owner's reading and
+        #  writes, or checks to the character, the copy Care shows (test_g174_c1 runs its check)
+        "scripts/nidirect_steps.py": "copies nidirect's steps from the Owner's reading (check exits 1 on a difference)",
         #  CHANGED ON PURPOSE (2026-12-13, merged round G40, W2329): the Science demonstrations' driver: it drives the
         #  product's modules on made-up records and writes or compares their kept record (test_w2329_ drives it)
         "scripts/round_tools/science_demos.py": "drives the Science demonstrations and keeps or compares their record",
@@ -77387,7 +77406,8 @@ def test_w874_a_question_about_ones_own_case_is_routed_to_people_and_the_five_ex
     assert all(x["made_true_by_missing"] == [] for x in h["rows"]), [x["made_true_by_missing"] for x in h["rows"]]
     assert {x["id"]: x["state"] for x in h["rows"]}["oversight"] == "not met", "the rows claim a review that does not happen"
     sources = _json.loads((pathlib.Path(__file__).resolve().parents[1] / "docs" / "SOURCES.json").read_text(encoding="utf-8"))
-    assert h["source"] in _json.dumps(sources) and "summarises" in h["source_basis"]
+    #  CHANGED ON PURPOSE (G174, FU-2106, 2026-12-26): the page and both its reports were read whole
+    assert h["source"] in _json.dumps(sources) and "read whole on 26 December 2026" in h["source_basis"]
     #  ...and a row whose code is gone claims nothing more than not met
     monkeypatch.setattr(_ex874, "EXPECTATIONS", ({**_ex874.EXPECTATIONS[1], "made_true_by": ["agentic_core.api.law:no_such_symbol"]},))
     gone = _ex874.assessment()["rows"][0]
@@ -83554,8 +83574,12 @@ def test_w961_fu1181_every_silence_in_the_frontend_is_named_with_its_reason():
     #  platform's local transcriber; the browser's own speech recognition is gone from hooks/useAvatarSession.ts, and with
     #  it its two silences, each a catch holding only it (a recogniser that could not start, one already stopped)
     #  (39 -> 37, 48 -> 46). The transcriber's state read there returns null when unread, and that is said (VOICE_UNCHECKED)
-    assert len(in_catch) == 37, (len(in_catch), sorted({f for f, _ in in_catch}))
-    assert len(named) == 46 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
+    #  CHANGED ON PURPOSE (merged round G185, FU-3512 and FU-3513): four more, each a catch holding only it: a browser with
+    #  nothing being read has nothing to stop (lib/browserSpeech.ts), no recents to remove with no storage
+    #  (lib/recents.ts), and a recogniser already stopped when the subject closes (the cockpit and components/
+    #  DictateButton.tsx) (37 -> 41, 46 -> 50)
+    assert len(in_catch) == 41, (len(in_catch), sorted({f for f, _ in in_catch}))
+    assert len(named) == 50 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
     assert all(len(why) >= 30 for _, why in named), [w for _, w in named if len(w) < 30]
     kinds = {"storage": "browser storage is a per-browser convenience", "event": "an in-page event",
              "clipboard": "shows Copied only when the copy succeeded", "frame": "a stream frame that is not JSON"}
@@ -90054,7 +90078,9 @@ def test_w1070_fu1257_the_donor_statement_says_no_entity_unread_a_statement_unde
     assert 'aria-label="QEP entity"' in q and "<option key={i.id} value={i.id}>{i.name} ({i.id})</option>" in q
     #  the rendered test and its fixture
     t = (src / "QepDonorStatement.test.tsx").read_text(encoding="utf-8")
-    assert t.count("\n  it('") == 5, t.count("\n  it('")
+    #  CHANGED ON PURPOSE (G168, 2026-12-26): one case more, a waterfall from a fallback template says so
+    assert t.count("\n  it('") == 6, t.count("\n  it('")
+    assert "it('G168 a waterfall shown from a fallback template says so'" in t
     raw = (src / "QepDonorStatement.fixture.json").read_text(encoding="utf-8")
     assert not re.search(r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]", raw), "the fixture holds Arabic"
     fx = json.loads(raw)
@@ -90090,7 +90116,10 @@ def test_w1071_fu1258_the_practice_asks_the_next_word_of_the_verse_it_practises_
     #  the rendered test, and a fixture with no Quran text in it: every verse's text is a placeholder
     t = (src / "HifzPractice.test.tsx").read_text(encoding="utf-8")
     #  moved on purpose 2026-12-05: W1976 part 3 adds the refused comparison's case (test_w1071's scan)
-    assert t.count("\n  it('") == 8, t.count("\n  it('")
+    #  CHANGED ON PURPOSE (G168, 2026-12-26): two cases more, a practice not kept and a comparison not whole
+    assert t.count("\n  it('") == 10, t.count("\n  it('")
+    assert "it('G168 says a practice that was not kept, with the server\\'s reason, while the verse stays shown'" in t
+    assert "it('G168 a comparison that could not fetch every verse says how many are missing'" in t
     raw = (src / "HifzPractice.fixture.json").read_text(encoding="utf-8")
     assert not re.search(r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]", raw), "the fixture holds Arabic"
     fx = json.loads(raw)
@@ -90189,7 +90218,9 @@ def test_w1073_fu1260_the_quran_studio_says_a_verse_only_under_the_reference_ask
         assert f'data-testid="{card}"' in qs, card
     #  the rendered test, and a fixture with no Quran text in it
     t = (src / "QEPStudio.test.tsx").read_text(encoding="utf-8")
-    assert t.count("\n  it('") == 9, t.count("\n  it('")
+    #  CHANGED ON PURPOSE (G168, 2026-12-26): one case more, a lesson says why its Arabic is withheld
+    assert t.count("\n  it('") == 10, t.count("\n  it('")
+    assert "it('G168 a lesson says why its Arabic is withheld'" in t
     raw = (src / "QEPStudio.fixture.json").read_text(encoding="utf-8")
     assert not re.search(r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]", raw), "the fixture holds Arabic"
     fx = json.loads(raw)
@@ -90452,7 +90483,8 @@ def test_w1076_fu1264_the_avatar_session_is_one_conversation_for_one_person_answ
     assert hook.count("if (text) sendLatest.current(text);") == 1 and hook.count("sendLatest.current(") == 1
     assert "if (text) sendMessage(text);" not in hook
     #  no rewind offered for a reply the browser speaks
-    spoken = hook[hook.index("window.speechSynthesis.speak(u);"):hook.index("const resp = await axios.post('/api/v1/avatar/speak'")]
+    #  CHANGED ON PURPOSE (merged round G185, FU-3512): the reply is read through lib/browserSpeech.ts alone
+    spoken = hook[hook.index("        readAloud(voiceable("):hook.index("const resp = await axios.post('/api/v1/avatar/speak'")]
     assert "setHasPlayedAudio(true)" not in spoken
     #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
     #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
@@ -100195,11 +100227,15 @@ def test_w1185_fu1823_every_care_tool_says_its_tier_in_one_place_and_the_child_c
     assert asked == [], ("a child's concern was sent to a composer", asked)
     #  W1816 (2026-11-29) - moved on purpose: the answer carries Care's urgent routes first
     #  W1760 review 1 (2026-11-29) - moved on purpose: the 999 line (danger_first) opens it, before the routes
-    assert sorted(c) == sorted(["danger_first", "urgent", "triage_id", "setting", "jurisdiction", "concern_about", "guidance", "composed",
+    #  G174 (2026-12-26) - moved on purpose: nidirect's steps for a child at risk, in a block for Northern Ireland only
+    assert sorted(c) == sorted(["danger_first", "urgent", "northern_ireland", "triage_id", "setting", "jurisdiction",
+                                "concern_about", "guidance", "composed",
                                 "composed_basis", "ai_provenance", "generated_at", "disclaimer"]), sorted(c)
     #  G92 review 1 (2026-12-24) - moved on purpose: Northern Ireland's child-at-risk page follows, by its address only
-    assert c["guidance"] == care.IMMEDIATE_DANGER_FIRST + "\n\n" + care.CHILD_CONCERN + "\n\n" + care.NI_CHILD_AT_RISK, (
-        c["guidance"][:300])
+    #  G174 and its review 1 (2026-12-26) - moved on purpose: it says the steps come with the answer; then that no page is
+    #  held for Scotland or Wales, with 999 and an address
+    assert c["guidance"] == "\n\n".join((care.IMMEDIATE_DANGER_FIRST, care.CHILD_CONCERN, care.NI_CHILD_STEPS,
+                                         care.NO_PAGE_CHILD)), c["guidance"][:300]
     assert (c["composed"], c["concern_about"], c["setting"], c["jurisdiction"], c["disclaimer"]) == (
         False, "a child or young person", "community", "England (Care Act 2014)", "If a child is in immediate danger, call 999.")
     assert c["composed_basis"] == ("a child's concern goes to the children's route; nothing about it was sent to a "
@@ -101605,7 +101641,10 @@ fi
                                                                    "on a copy; sign-in on only through monkeypatch"),
                  #  CHANGED ON PURPOSE (2026-12-05, after W2204): W2204's kept capture script, the same kind
                  "scripts/round_tools/captures/w2204_capture.py": ("W2204's kept capture script, a pytest module run "
-                                                                   "on a copy; sign-in on only through monkeypatch")}
+                                                                   "on a copy; sign-in on only through monkeypatch"),
+                 #  CHANGED ON PURPOSE (G168's review, 2026-12-26): G168's kept capture script, the same kind
+                 "scripts/round_tools/captures/g168_capture.py": ("G168's kept capture script, a pytest module run "
+                                                                  "on a copy; sign-in on only through monkeypatch")}
     skip = {".git", "node_modules", "data", "logs", "__pycache__", "dist", "build", ".venv", "venv", "fidelity_runs",
             "_archive", ".pytest_cache", "integration_tests", "tests", "__tests__", "e2e", "test-results", "coverage"}
     setting_on = re.compile(r"\bAUTH_ENABLED\b[\"']?\s*[=:]\s*[\"']?\s*true\b", re.I)
@@ -113597,7 +113636,10 @@ def test_w1254_genesis_asks_before_it_registers_keeps_the_idea_and_says_where_th
 
     #  3. kept per account; the result's id fixed before sending; said where it is, with its link; My Work opens it
     assert "const PREFIX = 'ws_genesis_memory_v1:';" in lib and "localStorage.getItem(PREFIX + by)" in lib
-    assert "localStorage.setItem(PREFIX + by, JSON.stringify(next));" in lib and "sessionStorage" not in lib
+    assert "localStorage.setItem(PREFIX + by, JSON.stringify(next));" in lib
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-3513): a sign-out removes what this tab held of an idea too;
+    #  the session's store is only ever cleared there, never written or read back
+    assert not re.search(r"sessionStorage\.(?!length|key\(|removeItem\()", lib) and "sessionStorage.removeItem(k)" in lib
     #  W1700 (2026-11-28, changed on purpose): the account is read through lib/sameSignIn.ts's accountOf, the one reading
     #  of a token (test_w1700); this file holds no copy of it
     assert "import { accountOf } from './sameSignIn';" in lib and "  return accountOf(t);" in lib and "atob(" not in lib
@@ -113635,7 +113677,9 @@ def test_w1254_genesis_asks_before_it_registers_keeps_the_idea_and_says_where_th
     assert '"Go ahead anyway" sends the answers already typed, and leaves out the questions left empty' in ask
     mem = cases("pages/synthesis/GenesisJourney.memory.test.tsx")
     assert "a journey left running finishes while the person is away: it is saved in My Work and offered on return" in mem
-    assert "never shows one account\\'s idea to another" in mem and len(mem) == 7
+    assert "never shows one account\\'s idea to another" in mem and len(mem) == 8
+    #  CHANGED ON PURPOSE (G168, 2026-12-26): the eighth case, an idea only this tab kept is put back and said
+    assert "G168 an idea only this tab kept is put back, and the page says so" in mem
     assert "a journey refused because the session ended is not said, once signed in again, as one still running" in mem
     assert "opens the item named in the address and says so" in cases("pages/MyWork.test.tsx")
     old = (src / "pages/synthesis/GenesisJourney.test.tsx").read_text(encoding="utf-8")
@@ -117017,7 +117061,8 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         "agentic_core/auth/testers.py::_inside": [],
         #  CHANGED ON PURPOSE (W1956, P6.18 clauses 1 and 2, round 1956, 2026-12-04): the gate's dataset file,
         #  named by the licence row's dataset_pins under a folder the image copies (quran_arabic_gate.IMAGE_HELD)
-        "agentic_core/ai/quran_arabic_gate.py::dataset": [t for t in _qag1956.tracked_pins() if not held(t)],
+        #  G187: read by pinned_bytes, which dataset() asks
+        "agentic_core/ai/quran_arabic_gate.py::pinned_bytes": [t for t in _qag1956.tracked_pins() if not held(t)],
         #  CHANGED ON PURPOSE (merged round G158, P6.8 clause 3): the recording policy's own file, named by its dated record
         #  under docs/ (_POLICY_PATH), which the image copies; none is named today, and one that is missing holds
         "agentic_core/religious_domain/teaching_transcript.py::policy_state": [],
@@ -124752,7 +124797,8 @@ def test_w1690_an_ai_answer_that_comes_after_a_change_of_who_is_signed_in_is_set
     code = {p.relative_to(root / FE).as_posix(): _code_only(p.read_text(encoding="utf-8")) for p in files}
     assert len(code) > 100, ("this read almost nothing", len(code))
     assert not [f for f, c in code.items() if re.search(r"\bsaveOutput\s+as\b", c)], "saveOutput is saved under a name"
-    assert sorted(f for f, c in code.items() if "ws_output_history_v1" in c) == ["lib/auth.ts", "lib/outputHistory.ts"]
+    assert sorted(f for f, c in code.items() if "ws_output_history_v1" in c) == [
+        "lib/auth.ts", "lib/keptHere.generated.ts", "lib/outputHistory.ts"]     # G185 (FU-3513): the words of what is kept
     assert "localStorage.removeItem('ws_output_history_v1');" in code["lib/auth.ts"], "the sign-in's clear names it otherwise"
     head_re = re.compile(r"^( *)(?:(?:export )?const (\w+) = async \([^)\n]*\)(?:: [^=\n]+)? => \{|"
                          r"(?:export )?async function (\w+)\([^)\n]*\)[^{\n]*\{)$", re.M)
@@ -125199,8 +125245,12 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
     #  the server handed out, at the guardian's own click, as the sign-in page stores one (setToken, setRefreshToken)
     #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2862): outside sign-in's callback page stores the pair the
     #  server handed out as the sign-in page stores one (setToken, setRefreshToken); held (H10), its switch off
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-3513): lib/clearKept.ts asks for clearToken when a person clears what this
+    #  browser keeps, and lib/keptHere.generated.ts holds their names as words; neither stores one
+    assert "clearToken()" in code["lib/clearKept.ts"] and "setItem(" not in code["lib/clearKept.ts"] + code["lib/keptHere.generated.ts"]
+    assert "setToken" not in code["lib/clearKept.ts"] and "setRefreshToken" not in code["lib/clearKept.ts"]
     assert holders == ["components/GuardianPanel.tsx", "components/layout/Sidebar.tsx", "lib/auth.ts",
-                       "lib/pageSignIn.ts", "lib/useIdentity.ts",
+                       "lib/clearKept.ts", "lib/pageSignIn.ts", "lib/useIdentity.ts",
                        "pages/Login.tsx", "pages/OutsideSignInCallback.tsx", "pages/Safeguarding.tsx"], (
         "a token is stored or removed from a file this guard has not read", holders)
     assert "localStorage.setItem(" not in code["lib/pageSignIn.ts"] and "localStorage.removeItem(" not in code[
@@ -125213,7 +125263,9 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
     hook = code["lib/useIdentity.ts"]
     assert "setItem(" not in hook and "removeItem(" not in hook, "the identity hook writes the token it only reads"
     side = code["components/layout/Sidebar.tsx"]
-    assert side.count("clearToken(") == 1 and "onClick={() => { clearToken(); window.location.assign('/login'); }}" in side, (
+    assert side.count("clearToken(") == 1 and (
+        #  CHANGED ON PURPOSE (G185, FU-3513): the Genesis memory is cleared in the same press, before the token goes
+        "onClick={() => { forgetGenesisAtSignOut(); clearToken(); window.location.assign('/login'); }}") in side, (
         "the sidebar's sign-out waits before it removes the token")
     login = code["pages/Login.tsx"]
     lg = login[login.index("  const login = async () => {"):]
@@ -125233,7 +125285,7 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
             and "      if (!r.ok) { setError(refusal(r, d)); setCode(''); setBusy(false); return; }" in vf
             and vf.count("signedIn(") == 1 and login.count("signedIn(") == 2
             and login.count("setToken(") == 1 and login.count("setRefreshToken(") == 1), "the sign-in stores otherwise"
-    assert "  const logout = async () => { clearToken(); setWho(await whoami()); };" in login and login.count(
+    assert "  const logout = async () => { forgetGenesisAtSignOut(); clearToken(); setWho(await whoami()); };" in login and login.count(
         "clearToken(") == 1, "the sign-in page's sign-out waits before it removes the token"
     #  CHANGED ON PURPOSE (merged round G58, FU-2190, 2026-12-19): one more removal, whose the browser's preferences
     #  were (ws_user_prefs_for_v1), taken away with them at every change of who is signed in; it stores no token
@@ -126497,7 +126549,9 @@ def test_w1692_the_sole_trader_pack_reads_a_bank_export_counts_only_what_the_own
     assert re.findall(r"apiJson<[^(]*\(\s*`\$\{API\}([^`?]+)", page) == ["/ledger", "/summary", "/ledger/import",
                                                                          "/ledger/confirm", "/ledger/reverse"]
     spec = read("apps/workstation-superapp/src/pages/SoleTrader.test.tsx")
-    assert spec.count("\n  it('") == 7 and "import captured from './SoleTrader.fixture.json';" in spec
+    #  CHANGED ON PURPOSE (G168, 2026-12-26): one case more, a pack that could not be read is never said to be off
+    assert spec.count("\n  it('") == 8 and "import captured from './SoleTrader.fixture.json';" in spec
+    assert "it('G168 a pack that could not be read says so with the reason, never as a pack that is off'" in spec
     assert "<Route" not in spec
     fx = json.loads(read("apps/workstation-superapp/src/pages/SoleTrader.fixture.json"))
     #  the routes answer the fixture, on a fresh data root, the times aside
@@ -131636,7 +131690,9 @@ def test_w1693_the_sole_trader_pack_names_its_boxes_and_says_what_is_due_and_whe
     assert due.count("apiJson") == 4 and "method:" not in due and "fetch(" not in due, "the section does more than read"
     assert not any(w in due for w in ("parseFloat", "toFixed", "Number(", "localStorage", "alert("))
     spec = read("apps/workstation-superapp/src/pages/SoleTraderDue.test.tsx")
-    assert spec.count("\n  it('") == 6 and "import due from './SoleTraderDue.fixture.json';" in spec
+    #  CHANGED ON PURPOSE (G168, 2026-12-26): one case more, what could not be read said in its own place
+    assert "it('G168 the calendar and the checklist say what could not be read, each in its own place'" in spec
+    assert spec.count("\n  it('") == 7 and "import due from './SoleTraderDue.fixture.json';" in spec
     fx = json.loads(read("apps/workstation-superapp/src/pages/SoleTraderDue.fixture.json"))
     monkeypatch.setattr(st, "data_path", under(tmp_path / "fixture"))
     live = {}
@@ -134301,7 +134357,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                #  G159, ON PURPOSE: the bundle's entry, a later round's too
                or "(G159; P16.25)" in h
                #  2026-12-26, ON PURPOSE: an entry of the 26th that opens with its merged round is a later round's
-               or re.match(r"- \*\*2026-12-26 \(G\d", h)
+               #  2026-12-27, ON PURPOSE: and so is one of the 27th
+               or re.match(r"- \*\*2026-12-2[67] \(G\d", h)
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -135262,7 +135319,7 @@ def test_w1727_recall_is_tried_from_the_hidden_verse_card_the_pair_drill_reveals
     assert "expect(asked.filter(x => x.url === ANALYSE).map(x => x.body)).toEqual([captured.recall_ask]);" in vt
     assert "expect(screen.queryAllByTestId('hifz-pair-continues')).toHaveLength(0);" in vt
     #  moved on purpose 2026-12-05: W1976 part 3 adds the refused comparison's case (test_w1071's scan)
-    assert (src / "HifzPractice.test.tsx").read_text(encoding="utf-8").count("\n  it('") == 8
+    assert (src / "HifzPractice.test.tsx").read_text(encoding="utf-8").count("\n  it('") == 10   # G168: two more (w1071)
     fx = json.loads((src / "HifzPractice.fixture.json").read_text(encoding="utf-8"))
     assert fx["recall_ask"] == {"surah": 1, "ayah": 1, "recited_text": "placeholder1 words1"}
     assert fx["recall_1_1"]["body"]["stored_basis"] == _q.RECALL_NOT_STORED
@@ -139638,6 +139695,13 @@ def test_w1820_educations_routes_out_and_frameworks_name_their_pages_and_the_dat
                                                                         row["nation"]), r
         assert r["page"].startswith("https://www.gov.uk/") and r["nation"] and r["nation"][0] == "England", r
         assert r["subject"] and r["what_the_page_is"] and r["not_read"], r
+    #  CHANGED ON PURPOSE (G174, FU-2062, 2026-12-26): still four routes; the admissions one names a second page beside
+    #  the school one, from its own row, with its nation and level
+    beside = [b for r in body["routes"] for b in r.get("beside") or []]
+    assert [(b["source_row"], b["level"], b["nation"]) for b in beside] == [
+        ("ucas-filling-in-your-application", "university or college", ["UK"])], beside
+    assert (beside[0]["page"], beside[0]["read_on"]) == tuple(src[beside[0]["source_row"]][k] for k in ("page", "read_on"))
+    assert body["routes"][2]["level"] == "school" and "agentic_core/api/education.py" in src[beside[0]["source_row"]]["used_by"]
     for r in body["routes"]:
         read = _dt.date.fromisoformat(src[r["source_row"]]["read_on"])
         for days, fresh in ((90, True), (91, False)):
@@ -139663,7 +139727,8 @@ def test_w1820_educations_routes_out_and_frameworks_name_their_pages_and_the_dat
     #  2. NO FIGURE, CURRENCY, ELIGIBILITY, DEADLINE OR AVAILABILITY in what a route serves
     bad = re.compile(r"[£$€%]|\bGBP\b|\bper cent\b|eligib|entitle|availab|deadline|\bapply by\b|\byou (?:can|will|could) "
                      r"get\b|\bqualif(?:y|ies) for\b", re.I)
-    for r in client.get("/api/v1/education/routes-out").json()["routes"]:
+    _all = client.get("/api/v1/education/routes-out").json()["routes"]
+    for r in _all + [{"id": "beside", **b} for r in _all for b in r.get("beside") or []]:     # G174 - the second page too
         for k in ("subject", "what_the_page_is", "not_read", "status_said"):
             text = str(r.get(k) or "")[:2000]
             assert not bad.search(text), (r["id"], k, text)
@@ -139708,7 +139773,8 @@ def test_w1820_educations_routes_out_and_frameworks_name_their_pages_and_the_dat
                           ("Seven framework rows carry no publisher's page and date read (P5.12 clause 4)", False)):
         hit = [x for x in reg if x.get("title") == title]
         assert len(hit) == 1 and hit[0]["slot"] == "P5.12", (title[:60], len(hit))
-        assert hit[0]["status"] == "open" or (closes and hit[0].get("closed_by") == "W1720"), hit[0]["status"]
+        #  CHANGED ON PURPOSE (G174, FU-2061, 2026-12-26): the last framework page was read, so the row closed by it
+        assert hit[0]["status"] == "open" or hit[0].get("closed_by") == ("W1720" if closes else "W3520"), hit[0]["status"]
 
 
 # ── W1950 (P6.20, review access; a sign-in and children's round, two reviews) ─────────────────────────────────────
@@ -144405,8 +144471,10 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
                    #  and P6.20, once the Owner had re-worded its clause (2026-12-26, G143 review 2)
                    "P6.20": "W1950",
                    #  CHANGED ON PURPOSE (merged round G158, 2026-12-26): four more marked on their records, their last rows
-                   #  closed or waiting on the Owner; P6.9, P6.16, P6.17 and P6.18 stay not done (test_g158_records_)
-                   "P6.4": "W3505", "P6.6": "W3505", "P6.7": "W3505", "P6.8": "W3505"}
+                   #  closed or waiting on the Owner; P6.9, P6.16 and P6.17 stay not done (test_g158_records_)
+                   "P6.4": "W3505", "P6.6": "W3505", "P6.7": "W3505", "P6.8": "W3505",
+                   #  CHANGED ON PURPOSE (merged round G187): the Owner's text file is in the tree, pinned and quoted
+                   "P6.18": "W3527"}
     #  each item marked since G64 part 2 (P6.12 was marked by W1922 before it) carries that completion record
     _blocks_done = _fu._item_blocks(_fu.delivery_plan_body(fable))
     for _s in set(_W1949_DONE) - {"P6.12"}:
@@ -144501,7 +144569,8 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     #  CHANGED ON PURPOSE (batch 2's landing, 2026-12-24): P6.5 by W3434 (G83), so five of the twenty-one
     _n6 = f"P6 {len(_W1949_DONE)}/21"
     #  CHANGED ON PURPOSE (merged round G143, 2026-12-26): eight more marked, 13 of 21
-    assert _n6 == "P6 17/21" and _n6 in now and _n6 in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
+    #  CHANGED ON PURPOSE (merged round G187): P6.18 by W3527, 18 of 21
+    assert _n6 == "P6 18/21" and _n6 in now and _n6 in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
     assert living.count("- **2026-11-29 (W1949)**") == 1 and "\r\n- **2026-11-29 (W1949)**" in living
     #  L7
     assert not [r["id"] for r in reg["items"] if "W1949" in str(r.get("found", "")) + str(r.get("source", ""))]
@@ -154371,8 +154440,9 @@ _M29_LISTENERS = {
                       "components/LocalVoiceButton.tsx"},
     #  CHANGED ON PURPOSE (merged round G82, FU-2915): the companion's hook starts the browser's recogniser no longer; it
     #  records only where the LOCAL transcriber is installed and posts a WAV to /api/v1/describe/voice (test_g82_)
-    "speechrecognition": {"components/DictateButton.tsx", "pages/enterprise/VSBCockpit.tsx",
-                          "pages/Settings.tsx"},
+    #  CHANGED ON PURPOSE (merged round G185, FU-3512): one module opens the browser's own speech engine, for the three pages
+    #  that did (test_g185_browser_speech.py holds who may use it, and where it is closed)
+    "speechrecognition": {"lib/browserSpeech.ts"},
 }
 #  the Quran platform's own surface: none of it listens, but the one component
 _M29_QEP = ("components/QEPStudio.tsx", "components/HifzPractice.tsx", "components/QEPFlagshipFeatures.tsx",
@@ -155646,7 +155716,10 @@ def test_w1816_care_answers_carry_the_urgent_routes_first_from_the_one_list_and_
         assert [r["id"] for r in got] == list(_urg.CARE_IDS), (door, [r.get("id") for r in got])
         for r, s in zip(got, care_rows):
             assert r["steps"] == list(s["steps"]), (door, "a step is not the list's typed words", r["id"])
-            assert r["nations"] == ["England"] and r["nations_not_read"] == ["Wales", "Scotland", "Northern Ireland"]
+            #  CHANGED ON PURPOSE (G174, 2026-12-26): nidirect's steps are read for the two situations its pages match
+            #  and given in a block apart (test_g174_c3), so Northern Ireland is not read for the third only
+            assert r["nations"] == ["England"] and r["nations_not_read"] == ["Wales", "Scotland"] + (
+                ["Northern Ireland"] if r["id"] == "getting_worse" else [])
             for src in r["sources"]:
                 assert src["read"] is True and src["page"].startswith("https://www.nhs.uk/"), (door, src)
         assert "999" in got[0]["steps"][0], (door, "the first step is not the 999 line")
@@ -155684,7 +155757,8 @@ def test_w1816_care_answers_carry_the_urgent_routes_first_from_the_one_list_and_
         got = client.post("/api/v1/care/handover", json=_W1816_DOORS[-1][2]).json()["urgent"]
         assert all(not src["recently_checked"] and src["checked"].startswith("NOT RECENTLY CHECKED")
                    for r in got for src in r["sources"]), [src["checked"] for r in got for src in r["sources"]]
-    assert got[0]["not_read_said"] == _urg.NOT_READ_NATIONS.format(nations="Wales, Scotland and Northern Ireland")
+    assert got[0]["not_read_said"] == _urg.NOT_READ_NATIONS.format(nations="Wales and Scotland")
+    assert got[2]["not_read_said"] == _urg.NOT_READ_NATIONS.format(nations="Wales, Scotland and Northern Ireland")
     law = _urg.shown()
     assert [r["id"] for r in law] == list(_urg.FIXED_IDS) and not set(_urg.FIXED_IDS) & set(_urg.CARE_IDS)
     assert "nations_not_read" not in law[0], "Law's routes changed shape"
@@ -157823,8 +157897,12 @@ def test_w1970_every_marked_arabic_run_is_classified_without_calling_any_scriptu
     assert not arabic.search(held_raw) and all(re.fullmatch(r"[0-9a-f]{64}", k) for v in held["paths"].values()
                                                for k in v["runs"]), "the held list carries text"
     assert "Nothing here says a run is or is not Quran text" in held["about"] and "scholar" in held["about"]
-    assert _qs.DATASET_PINS == {} and not any(v.get("dataset") or v.get("dataset quote")
-                                              for v in res["arabic_classes"].values()), "a dataset is claimed"
+    #  CHANGED ON PURPOSE (merged round G187, FU-2164): the Owner's file is pinned: it alone is the dataset, each of its
+    #  6,236 lines, and no other file's run is called a quote of it (a run held for a scholar stays held)
+    assert list(_qs.DATASET_PINS) == ["docs/quran/tanzil-uthmani-v1.1.txt"]
+    assert {p: v["dataset"] for p, v in res["arabic_classes"].items() if v.get("dataset")} == {
+        "docs/quran/tanzil-uthmani-v1.1.txt": 6236}, "a dataset is claimed"
+    assert not any(v.get("dataset quote") for v in res["arabic_classes"].values()), "a held run was taken off the list"
     reg = json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))
     assert any(r["id"] == _qs.DATASET_ROW for r in reg["rows"]), "the dataset's licence row is not in the register"
     assert not arabic.search((root / "scripts/quran_content_scan.py").read_text(encoding="utf-8"))
@@ -158906,7 +158984,10 @@ def test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_nod
         if "node_modules" in p.parts or ".test." in p.name:
             continue
         t = p.read_text(encoding="utf-8")
-        for m in re.finditer(r"new SpeechSynthesisUtterance\(", t):
+        #  CHANGED ON PURPOSE (G185, FU-3512): the utterance is made in lib/browserSpeech.ts alone, by readAloud, and
+        #  every caller hands it voiceable()'s text
+        assert "SpeechSynthesisUtterance" not in t or p.name in ("browserSpeech.ts",), p
+        for m in re.finditer(r"(?<!function )\breadAloud\(", t):
             made.setdefault(p.relative_to(app).as_posix(), []).append(t[m.end():m.end() + 10])
         for m in re.finditer(r"axios\.post\('/api/v1/avatar/speak', ", t):
             assert t[m.end():m.end() + 30].startswith("{ text: voiceable(text).text }"), p
@@ -161776,6 +161857,22 @@ def _w1956_dataset(tmp_path):
     return fx, pins, words
 
 
+def _g187_unpinned(tmp_path):
+    """G187 (FU-2164) - a root whose register of sources is the tree's with its one pin taken away, so what W1956 and W1957
+    prove with no dataset pinned is still proved now that the tree pins the Owner's file."""
+    import json
+    import pathlib
+    real = pathlib.Path(__file__).resolve().parents[1]
+    bare = tmp_path / "g187-unpinned"
+    (bare / "docs").mkdir(parents=True, exist_ok=True)
+    src = json.loads((real / "docs/SOURCES.json").read_text(encoding="utf-8"))
+    row = next(r for r in src["rows"] if r.get("id") == "tanzil-text-licence")
+    assert row["dataset_pins"], "the tree pins nothing"
+    row["dataset_pins"] = {}
+    (bare / "docs/SOURCES.json").write_text(json.dumps(src), encoding="utf-8")
+    return bare
+
+
 def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_at_its_id(client, monkeypatch, tmp_path):
     """W1956 (P6.18 clauses 1 and 2; the Owner's ruling of 28 Nov 2026 ~20:45 UK, the safe form: the AI selects, quotes
     and explains, the Arabic shown is always the verified source, the AI never writes new Qur'anic text). Held with
@@ -161786,10 +161883,10 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
        character references (review 1: three callers parse a model's JSON after the gate), reaches the page with no
        Arabic and BLOCKED in its place; each block is in the Owner's log once with its route, why, the sha256 of its
        bytes and the bytes, and the caller's name without what a request or a record put in it; the Owner's command
-       counts per route and never prints the bytes. The tracked pins are empty, so with the
-       tree's own dataset an exact quote is blocked too (fails closed). FAILS TODAY: the gate does not exist;
+       counts per route and never prints the bytes. With the tree's one pin taken
+       away an exact quote is blocked too (fails closed; G187). FAILS TODAY: the gate does not exist;
     L2 AN EXACT QUOTE PASSES: the model's bytes are taken out and its reference stays; the renderer's route answers the
-       dataset's own bytes for that span (and its licence row), the tree's own answer says no dataset is pinned; a
+       dataset's own bytes for that span (and its licence row), with no pin the answer says no dataset is pinned; a
        format character inside the quote is not text; the stream lets out no Arabic token and ends with the whole
        answer gated; with no grant (a user, the administrator), each answer is W738's rule exactly and the route is
        a path not served (404); nothing is logged for them;
@@ -161840,13 +161937,15 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
     def logged():
         return [json.loads(x) for x in logp.read_text(encoding="utf-8").splitlines()] if logp.exists() else []
 
-    #  the tree pins no dataset: the licence row's dataset_pins (the gate's) and F01's DATASET_PINS (the scan's) are
-    #  the same pins, both empty, and the dataset the gate reads is none
+    #  CHANGED ON PURPOSE (merged round G187, FU-2164): the tree pins the Owner's one file: the licence row's dataset_pins
+    #  (the gate's) and F01's DATASET_PINS (the scan's) are the same pin; with it taken away the gate reads none
     import ast as _ast0
     scan = _ast0.parse((root / "scripts/quran_content_scan.py").read_text(encoding="utf-8"))
     scan_pins = [_ast0.literal_eval(n.value) for n in scan.body if isinstance(n, _ast0.AnnAssign)
                  and getattr(n.target, "id", "") == "DATASET_PINS"]
-    assert scan_pins == [qag.tracked_pins()] == [{}] and qag.dataset() is None, scan_pins
+    assert scan_pins == [qag.tracked_pins()] and len(scan_pins[0]) == 1 and len(qag.dataset() or ()) == 6236, scan_pins
+    unpinned = _g187_unpinned(tmp_path)
+    assert qag.tracked_pins(unpinned) == {} and qag.dataset(root=unpinned) is None
     assert all(str(k).startswith(qag.IMAGE_HELD) for k in scan_pins[0]), "a pinned file the image does not copy"
     fx, pins, words = _w1956_dataset(tmp_path)
     w = words[(1, 1)]
@@ -161877,7 +161976,7 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
     no_mark = w[0] + " " + "".join(c for c in w[1] if c != chr(0x64F))  # a vowel mark taken away
     pform = w[0] + " " + chr(0xFEE3) + w[1][1:]                         # the first letter as its presentation form
     cases = {"one letter changed": (f"Explained: {{{{quran:1:1:1-2}}}} {one_letter} and why.", "not_the_source", one_letter),
-             "a mark taken away": (f"Explained: {{{{quran:1:1:1-2}}}} {no_mark} and why.", "not_the_source", no_mark),
+             "a mark taken away": (f"Explained: {{{{quran:1:1:1-2}}}} {no_mark} and why.", "marks_differ", no_mark),
              "a presentation form": (f"Explained: {{{{quran:1:1:1-2}}}} {pform} and why.", "not_the_source", pform),
              "Extended-B": (f"A sign {chr(0x0889)}{chr(0x0898)} here.", "no_reference", chr(0x0889) + chr(0x0898)),
              "Arabic-Indic digits": (f"Verse {chr(0x0662)}{chr(0x0665)}{chr(0x0665)} here.", "no_reference",
@@ -161992,8 +162091,8 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
     o = _ensure_loop().run_until_complete(_w2909_admitted("complete", "x", agent="w1956", prefer="native"))
     assert qag.BLOCKED in o["output"] and arabic_in(o["output"]) == [] and o["arabic"]["quran_gate"]["blocked"] == 1
     _prov.set_request_user("")
-    #  with the tree's own pins (none): an exact quote is blocked, and the renderer says no dataset is pinned
-    monkeypatch.setattr(qag, "ROOT", root)
+    #  with no pin (the tree's taken away): an exact quote is blocked, and the renderer says no dataset is pinned
+    monkeypatch.setattr(qag, "ROOT", unpinned)
     out, body = ask("adult", f"Explained: {{{{quran:1:1:1-2}}}} {exact} and why.")
     assert qag.BLOCKED in out and arabic_in(body) == [] and logged()[-1]["why"] == "no_dataset"
     q0 = client.get("/api/v1/quran/quotes?refs=1:1:1-2", headers=heads["adult"]).json()
@@ -162049,7 +162148,7 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
     assert f'is_open("{qag.HOLD}", user)' in gate_src and h["held_text"] == holds.held_text_for(h)
     src_rows = {r["id"]: r for r in json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))["rows"]}
     assert "agentic_core/ai/quran_arabic_gate.py" in src_rows["tanzil-text-licence"]["used_by"]
-    assert src_rows["tanzil-text-licence"]["dataset_pins"] == {} and qag.DATASET_ROW == "tanzil-text-licence"
+    assert list(src_rows["tanzil-text-licence"]["dataset_pins"]) == ["docs/quran/tanzil-uthmani-v1.1.txt"] and qag.DATASET_ROW == "tanzil-text-licence"
     ret = {e["store"]: e for e in json.loads((root / "docs/RETENTION_REGISTER.json").read_text(encoding="utf-8"))["stores"]}
     assert ret[qag.LOG_NAME]["writer"] == ["agentic_core/ai/quran_arabic_gate.py:log_path"]
     reg = json.loads((root / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
@@ -162058,8 +162157,9 @@ def test_w1956_no_model_arabic_reaches_a_page_unless_it_is_the_dataset_s_bytes_a
     assert len(qa_rows) == 1 and (qa_rows[0]["status"] == "open" or qa_rows[0].get("closed_by") == "W1956"), qa_rows
     #  W3401 (2026-12-11), ON PURPOSE: the Owner chose the file on 4 Dec and ruled on 11 Dec (E6) that a round puts it
     #  in the tree and pins it, so the row is open at P6.18 with the Owner's words, no longer the Owner's
-    assert len(ds_rows) == 1 and ds_rows[0]["status"] == "open" and (ds_rows[0]["owner_gated"] is True or (
-        ds_rows[0]["slot"] == "P6.18" and _W3401_WORDS in ds_rows[0]["note"])), ds_rows
+    #  CHANGED ON PURPOSE (merged round G187): the Owner put the file in and pinned it, so the row is done, by that round
+    assert len(ds_rows) == 1 and (ds_rows[0]["status"], ds_rows[0]["closed_by"]) == ("done", "W3527"), ds_rows[0]["id"]
+    assert ds_rows[0]["slot"] == "P6.18" and _W3401_WORDS in ds_rows[0]["note"], ds_rows[0]["id"]
     qt = (app / "components/qep/QuotedText.tsx").read_text(encoding="utf-8")
     assert f"export const BLOCKED = '{qag.BLOCKED}';" in qt
     assert "export const QURAN_REFERENCE = /" + qag.REFERENCE.pattern + "/g;" in qt
@@ -163800,7 +163900,8 @@ def test_w1771_fu399_parts_114_and_115_the_clause_legs_are_rendered_and_each_sca
     #  ── L2: the renders ──
     #  moved on purpose 2026-12-05: W1976 part 3 adds Deliverables.qms.test.tsx's stub-flag case (test_t2_a_stub_...'s scan)
     #  and KnowledgeHub.centres.test.tsx's failed-computation case (test_w576_'s and test_w578_'s scans)
-    cases = {"pages/DashboardNew.fu399.test.tsx": 3, "pages/coe/KnowledgeHub.centres.test.tsx": 3,
+    #  moved on purpose 2026-12-26: G168 (FU-3445) adds KnowledgeHub.centres.test.tsx's cases, counted here as the file has them
+    cases = {"pages/DashboardNew.fu399.test.tsx": 3, "pages/coe/KnowledgeHub.centres.test.tsx": 4,
              "pages/cognitive/Introspection.window.test.tsx": 2, "pages/evolution/SovereignEvolution.window.test.tsx": 2,
              "pages/projects/ProjectsHub.realm.test.tsx": 2, "pages/Deliverables.qms.test.tsx": 4,
              "pages/organism/OrganismDashboard.held.test.tsx": 2, "pages/synthesis/ResourceFabric.engine.test.tsx": 3,
@@ -166626,7 +166727,7 @@ def test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_w
         assert e["exists"] is (row["state"] not in ("nothing_built", "excluded")), row["id"]
     #    a planted value is refused by --check, naming the capability; the census as generated passes it
     rc_ok, said_ok = _w2000_census(root, tmp_path / "unused.json", "--check", "--against", str(out))
-    assert rc_ok == 0 and "\nok - " in "\n" + said_ok, said_ok[-400:]
+    assert rc_ok == 0 and "\nok - " in "\n" + said_ok, said_ok[:2000]
     plant = json.loads(text)
     victim = next(e for e in plant["capabilities"] if e["verified"] == "none" and e["kind"] == "resource")
     victim["verified"] = ["test_w2000_a_planted_guard"]
@@ -169324,7 +169425,7 @@ def test_w1957_the_companion_quotes_by_id_and_explains_only_from_approved_texts(
        only as a reference in W1956's form (a passage the Qur'an has not, and a second naming of one, dropped), whose
        renderer answers the dataset's own bytes; the model's own Arabic never reaches the answer, and a run of it that
        is not the source is blocked and logged under the companion's route; a passage named by number is quoted the
-       same way, and with the tree's own pins (none) it is withheld with the renderer's sentence;
+       same way, and with no pin (the tree's taken away, G187) it is withheld with the renderer's sentence;
     L2 AN UNAPPROVED EXPLANATION IS REFUSED: a passage shows the explanation a rostered scholar approved, in its exact
        words with the scholar's line, and a passage whose explanation is only in review shows "no approved explanation
        yet" and not its text; the rendering is the named 1930 rendering's own route and row, with no text of the
@@ -169469,7 +169570,7 @@ def test_w1957_the_companion_quotes_by_id_and_explains_only_from_approved_texts(
         assert r.json()["said"] == co.BY_NUMBER and arabic_in(r.text) == [] and review_text not in r.text
     assert len(planted["prompts"]) == 1
     #  with the tree's own pins (none), a whole verse cannot be spanned: withheld with the renderer's sentence
-    monkeypatch.setattr(qag, "ROOT", root)
+    monkeypatch.setattr(qag, "ROOT", _g187_unpinned(tmp_path))   # G187: with the pin taken away
     r = client.post(C, json={"passage": "1:2"}, headers=H["la"])
     assert [(p["quote"], p["quote_withheld"]) for p in r.json()["passages"]] == [(None, qag.NO_DATASET)], r.text[:300]
     monkeypatch.setattr(qag, "ROOT", fx)
@@ -169549,7 +169650,7 @@ def test_w1957_the_companion_quotes_by_id_and_explains_only_from_approved_texts(
         ("1:2:1-2", "{{quran:1:2:1-2}}", None)], r.text[:400]
     r = client.post(C, json={"passage": "2:255"}, headers=H["la"])
     assert [(p["quote"], p["quote_withheld"]) for p in r.json()["passages"]] == [(None, qag.NO_PASSAGE)], r.text[:300]
-    monkeypatch.setattr(qag, "ROOT", root)
+    monkeypatch.setattr(qag, "ROOT", _g187_unpinned(tmp_path))   # G187: with the pin taken away
     r = client.post(C, json={"question": "w1957 review 2 a theme"}, headers=H["la"])
     assert [(p["quote"], p["quote_route"], p["quote_withheld"]) for p in r.json()["passages"]] == [
         (None, None, qag.NO_DATASET)] * 3, r.text[:400]
@@ -170206,7 +170307,9 @@ def test_w1976_every_scan_only_seen_claim_is_rendered_beside_its_scan_or_re_clas
     assert n == t["scan_only_no_open_clause"], ("L3: the row's count is not the census's", n, t)
     note = str(c.get("note") or "")
     if n == 0:
-        assert (c["status"], c.get("closed_by")) == ("done", "W1976"), c
+        #  CHANGED ON PURPOSE (G168, 2026-12-26): the count reached 0 in G168, not in this round, so the row is closed by
+        #  the round that closed it and its note keeps this round's (test_g168_seen.py holds the last 32)
+        assert c["status"] == "done" and c.get("closed_by") and "G168" in str(c.get("note")), c
     else:
         assert c["status"] == "open" and (c.get("slot"), c.get("severity"), c.get("tier")) == ("P5.1", "low", 3), c
         assert c.get("batched_into") or c.get("rides"), c
@@ -175093,7 +175196,10 @@ def test_w2403_the_appearance_is_measured_on_every_run_and_nothing_is_kept_unles
                          "CHROME_PATH", "GITHUB_STEP_SUMMARY", "GITHUB_SHA"}, env_names
     for p in (root / "agentic_core").rglob("*.py"):
         t = p.read_text(encoding="utf-8", errors="replace")
-        assert "appearance_smoke" not in t and not any(n in t for n in env_names if n.startswith("APPEARANCE_")), p
+        #  CHANGED ON PURPOSE (2026-12-27, G185, FU-3514): the accessibility page says what this script checks, and reads its words
+        #  as text; it runs nothing and reads no setting of it
+        named = p.name != "accessibility_page.py" or "subprocess" in t or "environ" in t
+        assert not (named and "appearance_smoke" in t) and not any(n in t for n in env_names if n.startswith("APPEARANCE_")), p
     dep = (root / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
     assert dep.count("`scripts/appearance_smoke.mjs`") == 1 and "kept 3 days, and nothing on a green run" in " ".join(
         dep.split())
@@ -176799,7 +176905,9 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
     assert rd.index("  forgetOtherSignIns();") < rd.index("localStorage.getItem(recentsKey())")
     assert "typeof id === 'string' && id in NAV_BY_ID" in rd and ".slice(0, RECENTS_MAX)" in rd
     rm = rec[rec.index("export function rememberOpened("):]
-    assert ("  if (!(id in NAV_BY_ID)) return;" in rm and "localStorage.setItem(RECENTS_PREFIX + signedInAs(), JSON.stringify(next))" in rm
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-3513): none is kept until the person chose it, and any kept before is removed
+    assert ("  if (getPrefs().keepRecents !== true) { forgetRecents(); return []; }" in rd)
+    assert ("  if (!(id in NAV_BY_ID) || getPrefs().keepRecents !== true) return;" in rm and "localStorage.setItem(RECENTS_PREFIX + signedInAs(), JSON.stringify(next))" in rm
             and rec.count("localStorage.setItem(") == 1)
     assert ("if (k && k.startsWith(RECENTS_PREFIX) && k !== keep) other.push(k);" in rec
             and "other.forEach(k => localStorage.removeItem(k));" in rec)
@@ -176807,7 +176915,8 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
             and "    const who = () => forgetOtherSignIns()\n" in pal)
     named = sorted(p.relative_to(fe).as_posix() for p in fe.rglob("*.ts*") if "ws:recents" in p.read_text(encoding="utf-8")   # as_posix: Windows CI
                    and not p.name.endswith((".test.ts", ".test.tsx")))
-    assert named == ["lib/recents.ts"], named
+    #  CHANGED ON PURPOSE (G185, FU-3513): the page of what this browser keeps names the item in its generated words
+    assert named == ["lib/keptHere.generated.ts", "lib/recents.ts"], named
 
     #  L6 - THE REVIEW ACCOUNT IS SAID ONLY AS /me SAYS IT; NO PALETTE IN CHILD MODE
     auth = _code_only(read("lib/auth.ts"))
@@ -184102,7 +184211,9 @@ _D03_STATES = ("Loading", "Refreshing", "Empty", "Unavailable", "Denied", "Simul
 #  D03, 6 Dec 2026): this round touches none of them (W2405 L3)
 #  CHANGED ON PURPOSE (2026-12-14, merged round G50: W1913): components/qep/Worship.tsx's one Arabic node (a dua's
 #  Arabic from its licensed source, none yet): lang="ar" dir="rtl" font-arabic, the same classes as the studio's
-_D03_QEP_DIGEST = "d12261923a7cd3e414095695d0a050a11fd71952176480177f5dc31f390998ba"
+#  CHANGED ON PURPOSE (2026-12-27, G187 review 2): a quote (components/qep/QuotedText.tsx) is drawn with the line height the
+#  other verses have (leading-loose), so its marks can be read; nothing else moved
+_D03_QEP_DIGEST = "2973a732bf8e1a1691f31637c6aacf16c9e4ce055a68b8cdb96980508845a54c"
 
 
 def _d03_tags(text, name):
@@ -187114,7 +187225,9 @@ _W3024_MERGED = {"W3427": ("P14.8", "P14.9", "P14.13"), "W3430": ("P16.24",), "W
                  "W3525": ("P16.25",),
                  #  CHANGED ON PURPOSE (G164, 2026-12-26): P14.14 on the Owner's ruling of that day, done on its record that
                  #  the revision is not published
-                 "W3521": ("P14.14",)}
+                 "W3521": ("P14.14",),
+                 #  CHANGED ON PURPOSE (merged round G187, 2026-12-26): G187 (W3527) closed P15.14's own row (FU-2346)
+                 "W3527": ("P15.14",)}
 #  the Owner's activation items: never a round's, never holding the audit, listed after it
 _W3024_OWNER_ITEMS = ("P14.15", "P14.17", "P15.20", "P15.21", "P15.22", "P15.23", "P16.26", "P16.27", "P16.28",
                       "P16.29", "P16.30", "P16.31")
@@ -187389,10 +187502,11 @@ def test_w3024_phases_14_to_16_are_chartered_every_item_parsed_and_measured_and_
     #  CHANGED ON PURPOSE (G20, 2026-12-12): P15.8 and P15.9 are done (W3005, W3006): the next open item, P15.10
     #  CHANGED ON PURPOSE (G29, 2026-12-13): P15.10-P15.12 are done (W3007, W3008) and P15.13 (W3012): the next open
     #  item, P15.14
+    #  CHANGED ON PURPOSE (merged round G187, 2026-12-26): P15.14 is done (W3527): the next open item, P15.18
     for r in reg2["items"]:
-        if r.get("slot") == "P15.14" and r.get("status") == "open":
-            r["slot"] = "P15.15"
-    assert any("P15.14 is open and no open row rides it" in p
+        if r.get("slot") == "P15.18" and r.get("status") == "open":
+            r["slot"] = "P15.19"
+    assert any("P15.18 is open and no open row rides it" in p
                for p in _w3024_problems(_fu, fable, living, notes, reg2, root))
     #  W2901 review: an item marked done by a round that is not its own, or by its own round with no row of the register
     #  closed by that round, is named
@@ -192020,7 +192134,8 @@ W2808_RELEASED_CALLERS = {
     #  G50 (W1912, W1913): reflection and worship's one gate (each hold by its `what`), the Owner's dated release first
     "agentic_core/religious_domain/reflection/__init__.py": 1,
     "agentic_core/religious_domain/immersive/articulation.py": 1,
-    "agentic_core/religious_domain/immersive/palace.py": 1,
+    #  CHANGED ON PURPOSE (2026-12-27, G187 review 1): text_for asks it too, to keep the pinned text back once H16 is released
+    "agentic_core/religious_domain/immersive/palace.py": 2,
     "agentic_core/religious_domain/screening.py": 1,
     "agentic_core/religious_domain/sourced_search.py": 2,
     "agentic_core/religious_domain/study_companion/__init__.py": 1,

@@ -44,7 +44,27 @@
      "subject": "School admissions",
      "source_row": "gov-schools-admissions",
      "what_the_page_is": "the official guide to applying for a school place in England and how admissions are decided",
-     "not_read": "the processes of Scotland, Wales and Northern Ireland, which the page names, and admissions to a university or college, whose service's page could not be read from here",
+     "level": "school",
+     "not_read": "the processes of Scotland, Wales and Northern Ireland, which the page names",
+     "beside": [
+      {
+       "subject": "University and college admissions",
+       "source_row": "ucas-filling-in-your-application",
+       "level": "university or college",
+       "what_the_page_is": "the admissions service's own guide to filling in an application",
+       "not_read": "the text of each step of the application",
+       "read": true,
+       "page": "https://www.ucas.com/applying/applying-to-university/filling-in-your-ucas-application",
+       "read_on": "2026-12-23",
+       "read_by": "the Owner's laptop session, reported 2026-12-23",
+       "nation": [
+        "UK"
+       ],
+       "status": "current",
+       "recently_checked": true,
+       "status_said": "the page was read on 2026-12-23 (the Owner's laptop session, reported 2026-12-23), within the 90-day review period"
+      }
+     ],
      "read": true,
      "page": "https://www.gov.uk/schools-admissions",
      "read_on": "2026-11-28",
@@ -127,7 +147,27 @@
      "subject": "School admissions",
      "source_row": "gov-schools-admissions",
      "what_the_page_is": "the official guide to applying for a school place in England and how admissions are decided",
-     "not_read": "the processes of Scotland, Wales and Northern Ireland, which the page names, and admissions to a university or college, whose service's page could not be read from here",
+     "level": "school",
+     "not_read": "the processes of Scotland, Wales and Northern Ireland, which the page names",
+     "beside": [
+      {
+       "subject": "University and college admissions",
+       "source_row": "ucas-filling-in-your-application",
+       "level": "university or college",
+       "what_the_page_is": "the admissions service's own guide to filling in an application",
+       "not_read": "the text of each step of the application",
+       "read": true,
+       "page": "https://www.ucas.com/applying/applying-to-university/filling-in-your-ucas-application",
+       "read_on": "2026-12-23",
+       "read_by": "the Owner's laptop session, reported 2026-12-23",
+       "nation": [
+        "UK"
+       ],
+       "status": "current",
+       "recently_checked": true,
+       "status_said": "the page was read on 2026-12-23 (the Owner's laptop session, reported 2026-12-23), within the 90-day review period"
+      }
+     ],
      "read": true,
      "page": "https://www.gov.uk/schools-admissions",
      "read_on": "2026-11-28",

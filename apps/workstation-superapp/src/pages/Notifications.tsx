@@ -7,6 +7,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { HoldMark } from '../components/HoldMark';   // G81 - this section names its hold
 import { Link } from 'react-router-dom';
 import { apiJson, errorMessage } from '../lib/api';
+import { OutsideTasks } from '../components/a2ui/OutsideTasks';   // G168 (FU-3060)
 import { NotificationPreferencesForm } from '../components/NotificationPreferences';
 
 export interface NoticeRow {
@@ -41,6 +42,7 @@ export const Notifications: React.FC = () => {
       <HoldMark id="H45" />
       <h1 className="text-xl font-black text-ink">Notices</h1>
       {refused && <p role="alert" className="text-xs text-danger">{refused}</p>}
+      <OutsideTasks />
       {answer && (
         <>
           <p className={small}>{answer.in_app_only}</p>

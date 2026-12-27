@@ -838,7 +838,10 @@ def start_on_standing_order(scope: str, starts: List[Dict[str, Any]], jobs_now: 
         return ["the loop is stopped by the Owner, so no work starts"] * len(starts)
     now_terms = standing_order.terms()
     out: List[Any] = []
-    with store_lock(_store()):
+    with store_lock(_store()), standing_order.held(scope):
+        order = standing_order.live(scope)              # review 1 of G180 - read again where the work is opened on it
+        if order is None:
+            return ["no standing order stands for this organisation"] * len(starts)
         d = read_all()
         for s in starts:
             c = d["commissions"].get(s["cid"])
@@ -847,6 +850,9 @@ def start_on_standing_order(scope: str, starts: List[Dict[str, Any]], jobs_now: 
                     or (c.get("source") or {}).get("kind") != "organisation_assignment" \
                     or (c.get("state") != "proposed" and not _left_half_opened(c, s)):
                 out.append("the commission is not this organisation's proposed work")
+                continue
+            if (s.get("seat_run") or {}).get("standing_order") not in (None, order["order_id"]):
+                out.append("the standing order it was read on was replaced meanwhile")
                 continue
             if not standing_order.covers(order, s.get("from_duty"), now_terms):
                 out.append("the standing order does not cover this duty as its record reads now")
@@ -989,7 +995,8 @@ def run_entity_job(job: Dict[str, Any]) -> str:
     text = str(native_engine.generate("Compose a short draft that answers what the entity's commission needs, from "
                                       "the material below only. Mark it a draft; decide nothing.",
                                       "entity_commission", user_text=material))[:4000]
-    with store_lock(_store()):
+    from agentic_core.org import standing_order as _so180
+    with store_lock(_store()), _so180.held(str(c["scope"])):        # review 1 of G180 - read and written under one lock
         d = read_all()
         c = d["commissions"].get(cid)
         if not c or c.get("state") != "in_progress":

@@ -60,6 +60,8 @@ describe('QuranCompanion (W1911)', () => {
     await waitFor(() => expect(screen.getByTestId('quran-companion-ruling').textContent).toContain('Ask a Scholar is not built yet'));
     expect(screen.getByTestId('quran-companion-scholar-route').textContent).toContain('made-up step');
     expect(sent.filter(x => x.method === 'POST').map(x => x.body)).toEqual([JSON.stringify({ question: 'is it allowed' })]);
+    //  G168
+    await waitFor(() => expect(screen.getByTestId('quran-companion-never').textContent).toBe('made-up: never composes'));
   });
 
   it('draws each passage as served, with its credit', async () => {
@@ -167,5 +169,16 @@ describe('QuranCompanion (W1911)', () => {
 
   it('draws the avatar in its fixed calm appearance', () => {
     expect(CALM).toEqual({ state: 'idle', amplitude: 0, size: 40 });
+  });
+
+  it('G168 a question the server refuses is said in its words, and no answer is drawn', async () => {
+    serve(false);
+    render(<QuranCompanion signedIn />);
+    await waitFor(() => expect(screen.getByTestId('quran-companion-never')).toBeTruthy());
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 429, statusText: '',
+      json: async () => ({ detail: 'made-up: too many questions, ask again in a minute' }) }) as unknown as Response));
+    fireEvent.change(screen.getByTestId('quran-companion-question'), { target: { value: 'made-up question' } });
+    fireEvent.click(screen.getByTestId('quran-companion-ask'));
+    await waitFor(() => expect(screen.getByTestId('quran-companion-error').textContent).toBe('made-up: too many questions, ask again in a minute'));
   });
 });

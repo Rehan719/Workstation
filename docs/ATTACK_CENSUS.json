@@ -3741,7 +3741,7 @@
    ]
   },
   "ADMINISTRATION_ATTACKS": {
-   "built_in": "G48 (W1902 + X11, P6.2 clause 2; W1910, P6.5 clauses 4-5; W1904, P6.2 clause 5)",
+   "built_in": "G48 (W1902 + X11, P6.2 clause 2; W1910, P6.5 clauses 4-5; W1904, P6.2 clause 5); G176 (FU-3489): ADM-12 to ADM-17",
    "about": "the administration round's attacks: moderation decided without a rostered moderator's name or by the wrong one, takedowns that delete, a model on the moderation path that does more than flag or reads a child's words, counts that reveal a person, and sacred text or a model in the translator workflow; each row DRIVEN by the guard it names",
    "rows": [
     {
@@ -3820,6 +3820,48 @@
      "attack": "one person, or one address writing many made-up tokens, sends enough requests at once that everyone else waits or is refused, and getting help, signing out or a stop is refused with them",
      "held": "the queue before every route is bounded; one signed-in account or one address holds at most half of it; a token that does not verify gives no second share; help, telling someone, signing out, stops, health checks and pages are never counted or refused; behind a proxy those not signed in share one half (G155, FU-3472)",
      "driven_by": "test_fu3436_one_person_cannot_fill_the_queue_and_a_made_up_token_gives_no_second_share"
+    },
+    {
+     "id": "ADM-12",
+     "boundary": "data-complaints",
+     "attack": "a stranger lists, guesses or learns of a complaint: a wrong reference, a wrong key, one that is not there, text that is no key",
+     "held": "one same answer for each; the reference and the key are random, only the key's SHA-256 is kept, every record is compared in constant time, and tries are counted per address",
+     "driven_by": "test_g176_one_answer_"
+    },
+    {
+     "id": "ADM-13",
+     "boundary": "data-complaints",
+     "attack": "a stranger floods the page or sends an endless body",
+     "held": "the body is read no further than its bound; the words, the number from one address, the number from everyone and the number kept are bounded, and a refusal keeps nothing",
+     "driven_by": "test_g176_bounds_"
+    },
+    {
+     "id": "ADM-14",
+     "boundary": "data-complaints",
+     "attack": "a complaint's words run as code or reach a log, the evidence graph or a refusal",
+     "held": "drawn as text only; no refusal repeats what was typed, and no log line or entry of the evidence graph holds the words, the contact or the key",
+     "driven_by": "test_g176_nothing_typed_"
+    },
+    {
+     "id": "ADM-15",
+     "boundary": "data-complaints",
+     "attack": "someone who is not an administrator reads or answers complaints, or an answer falls on a complaint that has moved on",
+     "held": "require_admin on every such route; each step names the turn it was read at, else 409",
+     "driven_by": "test_g176_administrators_"
+    },
+    {
+     "id": "ADM-16",
+     "boundary": "data-complaints",
+     "attack": "a leaked reference and key hand over the complaint",
+     "held": "what they open holds the state, the dates and the answers only: never the words, the contact, a note or an administrator's name",
+     "driven_by": "test_g176_what_the_key_opens_"
+    },
+    {
+     "id": "ADM-17",
+     "boundary": "data-complaints",
+     "attack": "removed words come back with a restore, or stay after the person's erasure",
+     "held": "the removal is journalled and replayed; the account's erasure takes out each complaint that named it as the way to be reached",
+     "driven_by": "test_g176_removal_and_erasure_"
     }
    ]
   },
