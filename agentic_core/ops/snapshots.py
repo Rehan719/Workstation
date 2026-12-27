@@ -108,6 +108,8 @@ NEVER_COPIED = {
     "child_recordings": "a child's kept recordings: kept in the child's own folder only and erased at once when the "
                         "guardian switches keeping off; a copy here would outlive that erasure",
 }
+#  no reason: a store that is written has a row in the register (FU-9906; integration_tests/test_g188_stores_copied.py)
+NOT_NAMED = "no retention register entry names it"
 OWNER_RECORDS_SAID = owner_stores.SAID
 #  ... and stores a restore of one store never puts back, though a snapshot copies them
 NEVER_RESTORED = {
@@ -309,7 +311,7 @@ def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[
                 continue
             entries = retention.entry_for(rel, reg)
             if not entries:
-                omitted.append({"path": rel, "why": "no retention register entry names it"})
+                omitted.append({"path": rel, "why": NOT_NAMED})
                 continue
             take.append((p, rel, entries))
     return take, omitted
@@ -592,13 +594,32 @@ def _nothing_ended(rel: str, copy: pathlib.Path) -> None:
                            "changed")
 
 
+def lost_since(copy: pathlib.Path, live: pathlib.Path) -> Optional[int]:
+    """How many entries or fields of the live store the copy does not hold; None when that cannot be told: the live store is
+    not there or not read whole, or is no JSON store."""
+    if live.suffix != ".json" or not live.is_file():
+        return None
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        return older_copies.lost_by(read_json_strict(copy, None), read_json_strict(live, None))
+    except StoreUnavailable:
+        return None
+
+
+def _lost_said(rel: str, n: Optional[int], taken: Any) -> str:
+    return (f"how much was added or changed in the live store since the copy of {taken} cannot be told, for it is not there or "
+            "cannot be read: every such entry is lost") if n is None else (
+        f"{n} entries or fields of the live store were added or changed since the copy of {taken}, and are lost by this")
+
+
 def ended_since(copy: pathlib.Path, live: pathlib.Path) -> Optional[str]:
     if live.suffix != ".json" or not live.is_file() or not copy.is_file():
         return None
     from agentic_core.config import StoreUnavailable, read_json_strict
     from agentic_core.migration.restore import _ended_in
     try:
-        return _ended_in(read_json_strict(copy, None), read_json_strict(live, None))
+        #  "status" too: a pay run held in the copy and released or rejected since is not held again (FU-9906)
+        return _ended_in(read_json_strict(copy, None), read_json_strict(live, None), waits=("state", "status"))
     except StoreUnavailable:
         return None
 
@@ -612,7 +633,12 @@ def _restore_args(m: Dict[str, Any], rel: str) -> Dict[str, Any]:
     if row is None:
         raise Refused(404, "the snapshot holds no such store; nothing was changed")
     _nothing_ended(rel, folder() / m["id"] / "files" / rel)
-    return {"snapshot": m["id"], "path": rel, "sha256": row["sha256"]}
+    args = {"snapshot": m["id"], "path": rel, "sha256": row["sha256"]}
+    if older_copies.is_book(rel):
+        #  FU-9906 - money: how many later entries are lost is a part of what the person approves, so a book that took one
+        #  more since is not restored under that approval
+        args["entries_lost"] = lost_since(folder() / m["id"] / "files" / rel, _root() / rel)
+    return args
 
 
 async def file_restore(sid: str, rel: str, principal: Optional[str], hours: int = 24) -> Dict[str, Any]:
@@ -625,9 +651,11 @@ async def file_restore(sid: str, rel: str, principal: Optional[str], hours: int 
     exp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(approvals._clock() + min(24, max(1, hours)) * 3600 - 60))
     payload = approvals.payload_for(ACTION, [_target(rel)], environment=env, expires_at=exp, args=args)
     return await approvals.file_approval(payload, principal,
-                                         rationale="W2114: restore one store from a verified local snapshot. What was "
-                                                   "added, changed or deleted in it since is lost; if the live store cannot "
-                                                   "be read, what a person ended in it since cannot be told")
+                                         rationale="W2114: restore one store from a verified local snapshot. "
+                                                   + _lost_said(rel, lost_since(folder() / m["id"] / "files" / rel, _root() / rel),
+                                                                m.get("taken_at"))
+                                                   + "; if the live store cannot be read, what a person ended in it since "
+                                                     "cannot be told")
 
 
 async def restore_store(sid: str, rel: str, approval_id: Optional[str], executor: Any) -> Dict[str, Any]:
@@ -649,7 +677,7 @@ async def restore_store(sid: str, rel: str, approval_id: Optional[str], executor
     dig = approvals.execution_digest(ACTION, targets, args, env)
 
     def perform() -> Dict[str, Any]:
-        return _do_restore(sid, rel, args["sha256"], approval_id)
+        return _do_restore(sid, rel, args["sha256"], approval_id, args.get("entries_lost", _ANY))
     try:
         out = await approvals.execute(ACTION, targets, args, approval_id=approval_id, digest_=dig, executor=executor,
                                       perform=perform)
@@ -660,7 +688,16 @@ async def restore_store(sid: str, rel: str, approval_id: Optional[str], executor
     return out["result"]
 
 
-def _do_restore(sid: str, rel: str, sha: str, approval_id: str) -> Dict[str, Any]:
+_ANY = object()
+
+
+def _as_approved(lost: Optional[int], approved: Any) -> None:
+    if approved is not _ANY and lost != approved:
+        raise Refused(409, "refused: this book of money took an entry after its restore was approved, and the approval names "
+                           "how many are lost; file the restore again. Nothing was changed")
+
+
+def _do_restore(sid: str, rel: str, sha: str, approval_id: str, approved_loss: Any = _ANY) -> Dict[str, Any]:
     from agentic_core.auth import erase_person
     from agentic_core.config import store_lock
     src = folder() / sid / "files" / rel
@@ -676,8 +713,11 @@ def _do_restore(sid: str, rel: str, sha: str, approval_id: str) -> Dict[str, Any
     #  W2114 review 1 - THE ORDER: (1) the journal's "restore begun" line, fsynced, before the live file is touched (it
     #  cannot be written: nothing is restored); (2) the swap, the live file kept beside it; (3) a FULL replay, which closes
     #  the line. A crash between (2) and (3) leaves the line open, and the server's start replays in full before serving.
+    _as_approved(lost_since(src, live), approved_loss)
     erase_person.restore_begun(f"snapshot {sid}")
     with store_lock(live):
+        lost = lost_since(src, live)
+        _as_approved(lost, approved_loss)                    # read again under the lock: an entry may have come in between
         if live.exists():
             kept = live.with_name(f"{live.name}.before-restore-{stamp}")
             os.replace(live, kept)
@@ -689,10 +729,11 @@ def _do_restore(sid: str, rel: str, sha: str, approval_id: str) -> Dict[str, Any
     m = manifest(sid)
     rec = {"path_sha256": hashlib.sha256(rel.encode()).hexdigest()[:16], "at": C.now_iso(), "approval": approval_id,
            "kept_beside": kept.name if kept else None, "journal_replayed": replay.get("replayed"),
-           "journal_said": replay.get("said") or replay.get("stopped")}
+           "journal_said": replay.get("said") or replay.get("stopped"), "entries_lost": lost}
     m.setdefault("restorations", []).append(rec)
     _save_manifest(sid, m)
-    return {"restored": True, "snapshot": sid, "kept_beside": rec["kept_beside"], "replay": replay}
+    return {"restored": True, "snapshot": sid, "kept_beside": rec["kept_beside"], "replay": replay,
+            "entries_lost": lost, "said": _lost_said(rel, lost, m.get("taken_at"))}
 
 
 # ── reading ────────────────────────────────────────────────────────────────────────────────────────────────────────

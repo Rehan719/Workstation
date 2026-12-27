@@ -20,6 +20,8 @@ is judged here (integration_tests/test_g188_older_copies.py): in ROWS, or in LOO
 from __future__ import annotations
 
 import fnmatch
+import json
+from collections import Counter
 from typing import Any, Dict, Optional, Tuple
 
 CLOSED, KEPT = "closed", "kept"
@@ -60,10 +62,15 @@ ROWS: Dict[str, Tuple[str, str]] = {
     "interop/*": ("a peer's task refused, and a push or a payment already ended or used", KEPT),
 }
 #  a store of the platform's own, which no person's or business's bundle carries and none may bring
+#  FU-9906 - the books of money: a copy may go back over a later entry only when a person was told how many it loses
+BOOKS = ("sole_trader_pack/*", "economy/*", "economy_*", "economy_funding/*", "economy_obligations/*", "qep_trust/*",
+         "capital_fund.json", "revenue_events.json", "people/pay_runs.json")
 PLATFORM_ALONE = ("scholar_*.json", "child_*.json", "ops_approvals.json", "organism_suspension.json", "lab/STOP",
                   "outside_signin.json", "care/reviewers.json", "teacher_vetting.json")
 #  looked at: the words are there, and the comparison with the live store, or another guard, answers for it
 LOOKED_AT: Dict[str, str] = {
+    "people/seats.json": "a seat suspended, ended or given to another person since is read by the comparison (a snapshot must give "
+                         "the seats back after a loss: FU-9906); an erased person's place, by the journal's replay",
     "agent_registry": "a retired agent keeps its row with retired_at, which the comparison with the live store reads",
     "computed:agentic_core/economy/obligations.py:_path": "a withdrawn entry keeps its row and its state, which the comparison "
                                                           "reads",
@@ -105,3 +112,22 @@ def said(rel: Any) -> Optional[str]:
 
 def platform_alone(rel: Any) -> bool:
     return any(_match(norm(rel), p) for p in PLATFORM_ALONE)
+
+
+def is_book(rel: Any) -> bool:
+    return any(_match(norm(rel), p) for p in BOOKS)
+
+
+def lost_by(was: Any, now: Any) -> int:
+    """How many entries or fields of the store as it is now an older copy of it does not hold as they are: what putting the
+    copy back would lose. A list's rows are told by their whole content, wherever they stand."""
+    if isinstance(now, dict) and isinstance(was, dict):
+        return sum(lost_by(was[k], v) if k in was else _size(v) for k, v in now.items())
+    if isinstance(now, list) and isinstance(was, list):
+        a, b = (Counter(json.dumps(r, sort_keys=True, default=str) for r in rows) for rows in (was, now))
+        return sum((b - a).values())
+    return 0 if was == now else 1
+
+
+def _size(v: Any) -> int:
+    return max(1, len(v)) if isinstance(v, (list, dict)) else 1

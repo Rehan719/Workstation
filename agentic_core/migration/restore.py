@@ -478,17 +478,21 @@ class _Live:
         return was if B.canonical(was) in self.whole else None
 
 
-def _ended_in(was: Any, now: Any, depth: int = 0) -> Optional[str]:
+def _ended_in(was: Any, now: Any, depth: int = 0, waits: Tuple[str, ...] = ("state",)) -> Optional[str]:
     """Whether a record of the business's own stores that the bundle holds in force carries a mark of its end in the live
-    store: the same record, by its place or its id, down to the rows within a row."""
+    store: the same record, by its place or its id, down to the rows within a row. WAITS: the fields read for a record that
+    waited for a decision and has it."""
     if depth > 6:
         return None
     if isinstance(was, dict) and isinstance(now, dict):
-        if was.get("state") in _PENDING and now.get("state") not in (None, was.get("state")):
+        if any(was.get(k) in _PENDING and now.get(k) not in (None, was.get(k)) for k in waits):
             return "a record that waited for a decision was decided"
         for k, v in now.items():
             if str(k).endswith("_ended") and isinstance(v, list) and len(v) > len(was.get(k) or []):
                 return "an approval was ended"
+            #  FU-9906 - a seat keeps the people who held it as its past: one more there ended since
+            if k == "past" and isinstance(v, list) and len(v) > len(was.get(k) or []):
+                return "a person's place was ended"
             if (_END_FIELD.match(str(k)) and v and not was.get(k)) or (
                     k in _STATES and isinstance(v, str) and v != was.get(k) and _END_STATE.search(v.lower())):
                 return "a record of the business was ended or withdrawn"
@@ -498,7 +502,7 @@ def _ended_in(was: Any, now: Any, depth: int = 0) -> Optional[str]:
         pairs = [(r, live.of(r)) for r in was if isinstance(r, dict)]
     else:
         return None
-    return next((why for a, c in pairs for why in [_ended_in(a, c, depth + 1)] if why), None)
+    return next((why for a, c in pairs for why in [_ended_in(a, c, depth + 1, waits)] if why), None)
 
 
 _OPEN = ("planned", "queued", "running")

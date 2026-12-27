@@ -423,6 +423,16 @@ def _say_older(o: dict, into: Path) -> None:
              "the backup stands again: before anyone is let in, end again each account and key ended since, erase again each "
              "person erased since, and set again each stop. A mirror of the erasure journal (ERASURE_JOURNAL_MIRROR) does "
              "the erasing by itself at the first start.")
+    if o.get("books"):
+        known = [f"{rel} ({n})" for rel, n in o["books"] if n is not None]
+        if known:
+            _say("MONEY, OLDER THAN THE LIVE FOLDER: these books are the archive's, and the live ones hold entries it does not (how "
+                 "many): " + ", ".join(known[:40]) + (" and more" if len(known) > 40 else "") + ". Do not use this folder before "
+                 "they are entered again or the live book is copied over.")
+        blind = [rel for rel, n in o["books"] if n is None]
+        if blind:
+            _say(f"MONEY, AS OLD AS THE BACKUP: {len(blind)} books could not be held against a live one: " + ", ".join(blind[:40])
+                 + (" and more" if len(blind) > 40 else "") + ". Any entry made since the backup is not in them.")
     if o["child"]:
         _say(f"CHILD MODE IS CLOSED: a guardian may have withdrawn consent since the backup. Ask each guardian, record what "
              f"they say, then take away {into / o['child']}.")

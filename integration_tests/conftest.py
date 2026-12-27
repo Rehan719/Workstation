@@ -1006,6 +1006,7 @@ def pytest_sessionfinish(session, exitstatus):
             _STALL_FH["f"].flush()
         except Exception:      # noqa: BLE001
             pass
+    _look_through_the_folders_left(session, exitstatus)
 
 
 # ── W889 (FU-1141) — WHAT THE GATEWAY'S RATE LIMITER COST THIS RUN ─────────────────────────────────────────────
@@ -1091,3 +1092,30 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         terminalreporter.write_line(limiter_line(figures))
     except Exception:          # noqa: BLE001 - an instrument never breaks the run it reports on
         pass
+
+
+#  FU-9906 (G188) - EVERY RUN ENDS WITH A LOOK THROUGH THE DATA FOLDERS IT LEFT: each test's own and each worker's. A file the
+#  platform wrote there that no row of docs/RETENTION_REGISTER.json names is in no snapshot, no erasure and no bundle, and
+#  nobody was told. No list foresees such a store, so the folders are read (integration_tests/stores_copied.py look).
+def _look_through_the_folders_left(session, exitstatus):
+    if hasattr(session.config, "workerinput") or session.config.getoption("collectonly", False):
+        return                                          # a worker: the run that started it looks through all of them
+    import glob
+    import stores_copied
+    factory = getattr(session.config, "_tmp_path_factory", None)
+    root = os.environ["DATA_DIR"]
+    tops = [str(factory.getbasetemp())] if factory is not None else []
+    try:
+        bare, looked = stores_copied.look([*tops, root, *glob.glob(glob.escape(root) + "__gw*")])
+    except Exception as exc:                             # noqa: BLE001 - a look that could not be made is no clean look
+        bare, looked = {f"the look could not be made ({type(exc).__name__}: {str(exc)[:200]})": 1}, 0
+    tr = session.config.pluginmanager.get_plugin("terminalreporter")
+    if bare:
+        if tr is not None:
+            tr.write_line("")
+            tr.write_line(f"STORES NOBODY NAMED (FU-9906): looked in {looked} data folders. Give each its row in "
+                          "docs/RETENTION_REGISTER.json; a file only a test makes goes in stores_copied.TESTS_OWN.", red=True)
+            for k, n in bare.items():
+                tr.write_line(f"  {k}  (in {n})")
+        if int(exitstatus) == 0:
+            session.exitstatus = 1

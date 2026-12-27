@@ -147763,16 +147763,13 @@ def test_w1716_every_store_says_whether_a_persons_data_reaches_it_and_that_its_p
     tree = pathlib.Path(__file__).resolve().parents[1]
     reg = _rt.load_register()
     walk = _rt.enumerate_stores()
-    #  M11's two stores (built in M11, in review) are listed under pending: an entry stands for its store once the walk
-    #  finds it, so the register is whole whichever of the two rounds lands first
-    pending = {e["store"]: e for e in reg["pending"]}
-    assert sorted(pending) == ["people/pay_runs.json", "people/seats.json"], sorted(pending)
-    for k, e in pending.items():
-        assert e["status"] == "built in M11 (in review)" and e["period"]["says"] == "not decided: the Owner's", e
-        assert bool(e.get("erasure")) != bool(e.get("kept")), ("L3: a pending store says neither, or both", k)
-    assert "people/seats.json" in _rt.ERASERS, "the erasure does not take M11's seats"
+    #  CHANGED ON PURPOSE (FU-9906): M11's two stores stood under pending long after they were built, so no snapshot copied
+    #  them. Nothing is pending: a store that is written is an entry, and each of the two says what the erasure does
+    assert reg["pending"] == [], reg["pending"]
     entries = {e["store"]: e for e in reg["stores"]}
-    entries.update({k: e for k, e in pending.items() if k in walk})
+    for k in ("people/pay_runs.json", "people/seats.json"):
+        assert bool(entries[k].get("erasure")) != bool(entries[k].get("kept")), ("L3: a store says neither, or both", k)
+    assert "people/seats.json" in _rt.ERASERS, "the erasure does not take M11's seats"
     reg = {**reg, "stores": list(entries.values())}
 
     #  L1. COMPLETE

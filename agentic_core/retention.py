@@ -150,6 +150,9 @@ def enumerate_stores(root: pathlib.Path = PACKAGE) -> dict:
     for f, tree in _modules(root):
         where = _functions(tree)
         consts = {}
+        beside = {t.id: _lit(n.value.args[0]) for n in tree.body if isinstance(n, ast.Assign) for t in n.targets
+                  if isinstance(t, ast.Name) and isinstance(n.value, ast.Call) and _name(n.value.func) == "data_path"
+                  and len(n.value.args) == 1 and _lit(n.value.args[0])}
         for n in tree.body:
             if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and \
                     (_lit(n.value) or "").endswith(_FILE_SUFFIXES):
@@ -174,6 +177,16 @@ def enumerate_stores(root: pathlib.Path = PACKAGE) -> dict:
                     add(consts[n.right.id], "data_root_join", f, fn)
                 else:
                     add(f"computed:{f.relative_to(base).as_posix()}:{fn}", "computed", f, fn)
+            #  FU-9906 - a folder beside another store's (Path(... data_path("projects") ...).parent / "realms")
+            elif isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div) and _lit(n.right) and isinstance(
+                    n.left, ast.Attribute) and n.left.attr == "parent" and any(
+                    isinstance(x, ast.Call) and _name(x.func) == "data_path" for x in ast.walk(n.left)):
+                add(_lit(n.right), "beside_a_store", f, fn)
+            #  FU-9906 - a file named from its store's (_STORE.with_name(_STORE.stem + "_created.json"))
+            elif isinstance(n, ast.Call) and _name(n.func) == "with_name" and n.args and isinstance(n.args[0], ast.BinOp) \
+                    and isinstance(n.args[0].left, ast.Attribute) and n.args[0].left.attr == "stem" \
+                    and getattr(n.args[0].left.value, "id", None) in beside and _lit(n.args[0].right):
+                add(pathlib.PurePosixPath(beside[n.args[0].left.value.id]).stem + _lit(n.args[0].right), "beside_a_store", f, fn)
             elif isinstance(n, ast.Call) and _name(n.func) == "with_name" and n.args and not any(
                     isinstance(x, ast.Name) and x.id == "__file__" for x in ast.walk(n.func)):
                 lit = _lit(n.args[0]) or (consts.get(n.args[0].id) if isinstance(n.args[0], ast.Name) else None)
@@ -563,12 +576,13 @@ def load_register(path: pathlib.Path = REGISTER_FILE) -> dict:
 def entry_for(relpath: str, register: dict | None = None):
     """The register's entries whose `lives` patterns match a file under the data root ([] when none does). G44a: a
     computed store's {vsb_id}, {channel_id} or {account_id} is read as any one name (it was matched letter for letter, so
-    no file of the organisation's stores was ever named, and every snapshot and every bundle left them out)."""
+    no file of the organisation's stores was ever named, and every snapshot and every bundle left them out). FU-9906: so is
+    a <32 hex>, for the same reason."""
     import fnmatch
     import re
     register = load_register() if register is None else register
     return [e["store"] for e in register["stores"]
-            if any(fnmatch.fnmatchcase(relpath, re.sub(r"\{[a-z_]+\}", "*", pat)) for pat in e.get("lives") or ())]
+            if any(fnmatch.fnmatchcase(relpath, re.sub(r"\{[a-z_]+\}|<[^>]+>", "*", pat)) for pat in e.get("lives") or ())]
 
 
 # ── the erasure ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1083,7 +1097,7 @@ def _erase_kept_terms(name, acct):
 
 
 def _erase_seats(name, acct):
-    """M11's seats (people/seats.json, built in M11, in review): a fill that names the erased account's id is taken
+    """M11's seats (people/seats.json): a fill that names the erased account's id is taken
     out, by that exact id; the seat then shows what its roster says fills it. A tree without the store erases none.
     W2202 (merged round R02) - a seat keeps its ended fills as history (its "past"): every one naming the account's id
     is taken out too, so the person's label and account id leave every membership, past and present. A seat whose
@@ -1114,6 +1128,24 @@ def _erase_seats(name, acct):
         if n:
             atomic_write_json(path, doc)
         return n
+
+
+def _erase_realms(name, acct):
+    """FU-9906 - the realms the person made (realms/, one file each, its maker by account id since W2703), each removed whole.
+    One that says it has other members is theirs too, as a business is: it stays, and its maker's name and id are taken out.
+    One that cannot be read stops the erasure here, said."""
+    from agentic_core.config import atomic_write_json
+    from agentic_core.api.v290 import realms as rl
+    uid, n = (acct or {}).get("user_id"), 0
+    for p in sorted(pathlib.Path(rl._REALMS_DIR).glob("*.json")) if uid else ():
+        doc = _strict(p, {}, dict)
+        if doc.get(rl.MAKER) == uid:
+            if doc.get("member_count") in (None, 0, 1):
+                p.unlink()
+            else:
+                atomic_write_json(p, {**doc, rl.MAKER: None, "creator_id": ERASED})
+            n += 1
+    return n
 
 
 def _erase_twins(name, acct):
@@ -1361,8 +1393,7 @@ ERASERS = {
     "care/reviewers.json": ("the person's place on the roster of clinical reviewers (W1718, W3102 review 2)",
                             REVIEWER_KEY, _erase_care_roster),
     #  review 2 (records), W2202 - the erasure takes the person from a seat's history too
-    "people/seats.json": ("a seat's person fill and the ended fills its history keeps (M11's store, built in M11, "
-                          "in review)", "the account's id",
+    "people/seats.json": ("a seat's person fill and the ended fills its history keeps (M11's store)", "the account's id",
                           _erase_seats),
     #  W2204 (merged round R03) - an entity's channels and a person's messages (held: hold H44)
     "computed:agentic_core/org/comms.py:_channels_path": (
@@ -1420,6 +1451,9 @@ ERASERS = {
                            "salt and hashes and the last time step used (W1900)", "the account's id", _erase_second_factor),
     "admin_actions.jsonl": ("the admin actions history (W1900): each act kept, the person's name replaced by \"an "
                             "erased account\"", "the account's name (on; by)", _erase_admin_actions),
+    "realms": ("the person's realms, each whole (FU-9906); one with other members stays, its maker taken out; one that names no maker is nobody's to "
+               "erase and is kept",
+               "the account's id", _erase_realms),
     "digital_twins": ("the person's digital twins, each whole with its scenarios (W1972); a twin the transformation "
                       "cascade wrote for an entity is kept with that entity's records", BY_ID,
                       _erase_twins),
@@ -1487,7 +1521,7 @@ KEPT = {
     "the single-user evidence file": ("science/evidence/_single.json, written with sign-in off, names no account, so "
                                       "no account's erasure can tell whose it is; with sign-in on only an "
                                       "administrator reaches it (W2302)"),
-    "M11's pay runs": ("people/pay_runs.json (built in M11, in review): a pay run is a ledger posting's record of the "
+    "M11's pay runs": ("people/pay_runs.json: a pay run is a ledger posting's record of the "
                        "entity it was composed for, kept with who composed it: a past record is never repriced or "
                        "removed, so its lines keep the display label each seat's holder had when it was composed (a "
                        "line names no account id)"),

@@ -1,0 +1,91 @@
+"""FU-9906 - EVERY STORE THAT IS WRITTEN IS COPIED, OR LEFT OUT WITH ITS REASON. The seats, the pay runs and the realms were
+in no snapshot, and neither were the Owner's sole-trader ledger (its register row named another folder), the nonces and keys
+whose row held a <32 hex> nobody read as any name, and the Capital Fund's witness. Driven, and by the stores' own path
+functions. All of it is made up."""
+import importlib
+import inspect
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "integration_tests"))
+
+from test_g188_owner_withdrawals import _use  # noqa: E402
+
+
+def test_g188_what_the_platform_writes_is_copied_or_left_out_with_a_reason_and_comes_back(tmp_path):
+    data = tmp_path / "data"
+    data.mkdir()
+    env = {**os.environ, "DATA_DIR": str(data), "WORKSTATION_DATA_DIR": str(data), "WORKSTATION_UEG_PATH": str(data / "meta" / "gaas_v5_ueg.json"),
+           "LISTINGS_DIR": str(data / "marketplace"), "PROJECTS_DIR": str(data / "projects"), "AI_DISABLE_LOCAL": "1",
+           "AUTH_ENABLED": "true", "PYTHONPATH": str(ROOT), "PYTHONIOENCODING": "utf-8"}
+    out = tmp_path / "out.json"
+    r = subprocess.run([sys.executable, str(ROOT / "integration_tests" / "stores_copied.py"), str(out)], cwd=str(ROOT), env=env,
+                       capture_output=True, text=True, encoding="utf-8", timeout=900)
+    assert r.returncode == 0 and out.is_file(), r.stderr[-3000:]
+    got = json.loads(out.read_text(encoding="utf-8"))
+    assert got["neither copied nor said why"] == [], "a store is written, and no retention register row names it"
+    assert got["planted"] == ["made_up_store.json"], "the drive does not see one"
+    assert got["realms"] == 2 and len(got["as it was"]) == 4, "the drive writes the three stores the register did not name"
+    assert got["not copied"] == [] and set(got["after a loss"].values()) == {"restored"} and got["the same bytes"], got
+    assert got["a backup alone"] == [] and got["a backup beside"] == "ended", got
+    for what, said in got["since"].items():
+        assert "nothing was changed" in said, (what, said)
+    money, book = got["money"], "sole_trader_pack/ledger.json"
+    assert "2 entries or fields of the live store were added or changed" in money["asked"] and money["bound"] == 2, money
+    assert "after its restore was approved" in money["one more since"] and money["unchanged"], money
+    assert "MONEY, OLDER THAN THE LIVE FOLDER" in money["a backup"] and f"{book} (2)" in money["a backup"], money
+    assert "MONEY, AS OLD AS THE BACKUP" in money["a backup alone"] and book in money["a backup alone"], money
+    assert money["restored"].startswith("4 entries or fields"), money
+    assert got["realms erased"] == 2 and [r[1] for r in got["realms left"]] == [True, False], got
+    assert got["realms left"][1] == ["a realm of several", False, "an erased account"], got["realms left"]
+
+
+def test_g188_a_register_row_names_the_path_its_writer_writes(tmp_path, monkeypatch):
+    """Each path function a row names as its writer is asked for its path, and a row matches it."""
+    from agentic_core import retention as R
+    (tmp_path / "data").mkdir()
+    _use(monkeypatch, tmp_path / "data")
+    reg = R.load_register()
+
+    def unnamed(reg):
+        asked, bad = 0, []
+        for e in reg["stores"]:
+            for w in e["writer"]:
+                f, _, fn = w.rpartition(":")
+                if not fn.strip("_").endswith(("path", "file", "dir", "root", "folder")) or not f.endswith(".py"):
+                    continue
+                got = getattr(importlib.import_module(f[:-3].replace("/", ".")), fn, None)
+                if not inspect.isfunction(got) or any(p.default is p.empty for p in inspect.signature(got).parameters.values()):
+                    continue
+                try:
+                    rel = pathlib.Path(got()).resolve().relative_to((tmp_path / "data").resolve()).as_posix()
+                except (ValueError, TypeError):              # not under the data folder in use, or no path
+                    continue
+                asked += 1
+                rel += "" if "." in rel.rsplit("/", 1)[-1] or rel == "lab/STOP" else "/x.json"         # a folder: a file in it
+                if rel != "./x.json" and not R.entry_for(rel, reg):
+                    bad.append((w, rel))
+        return asked, bad
+    asked, bad = unnamed(reg)
+    assert asked > 40 and bad == [], (asked, bad)
+    #  the blind: the three rows as they stood
+    was = json.dumps(reg)
+    for now, then in (("sole_trader_pack/*", "sole_trader/*"), ("lab/runs/*", "lab/runs"), ("ivva/returns/*", "ivva/returns/")):
+        assert now in was
+        was = was.replace(now, then)
+    assert sorted(b[1] for b in unnamed(json.loads(was))[1]) == ["ivva/returns/x.json", "lab/runs/x.json", "sole_trader_pack/ledger.json"]
+
+
+def test_g188_the_look_through_real_folders_sees_what_no_row_names(tmp_path):
+    """The look the whole suite ends with (conftest.py), on a made-up folder."""
+    import stores_copied as SC
+    d = tmp_path / "a" / "data"
+    (d / "org").mkdir(parents=True)
+    for f in ("users.json", "interactions.db", "memory.json", "made_up.json", "org/nobody.json", "new_store.json"):
+        (d / f).write_text("{}", encoding="utf-8")
+    assert SC.look([tmp_path]) == ({"new_store.json": 1, "org/nobody.json": 1}, 1)

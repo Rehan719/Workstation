@@ -43,14 +43,16 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
     consent, a returned approval, an ended account, a revoked key, an erased person. The folder is restored already, each file
     checked. Where the data folder the archive was made from is still there, the live copy of such a store is put in its place
     and the archive's is kept beside it under another name, and so is any other JSON store in which something was ended since.
-    Where it is not, nothing can tell. {"live": [...], "aside": [...], "alone": [...], "child": the marker's name or "", "same": bool}."""
+    Where it is not, nothing can tell. A book of money the archive takes back over a later entry is named, with how many it
+    loses (None: it cannot be told). {"live": [...], "aside": [...], "alone": [...], "child": the marker's name or "", "same": bool,
+    "books": [[path, how many], ...]}."""
     names = OS.names()
     stamp = BS.FROM_BACKUP + ("".join(c for c in str(manifest.get("made_at") or "") if c.isalnum())[:20] or "unknown-time")
     try:
         same = root.is_dir() and Path(str(manifest.get("data_root"))).resolve() == root and any(root.iterdir())
     except OSError:
         same = False
-    out = {"live": [], "aside": [], "alone": [], "child": "", "same": same}
+    out = {"live": [], "aside": [], "alone": [], "child": "", "same": same, "books": []}
 
     def held(rel):
         base = rel.rsplit("/", 1)[-1]
@@ -77,6 +79,10 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
         differs = True
         if BS.FROM_BACKUP in p.name:
             continue
+        if OC.is_book(rel) and not p.name.endswith(".lock"):   # FU-9906: money goes back only with its later entries said
+            n = SN.lost_since(p, live) if there else None
+            if n != 0:
+                out["books"].append([rel, n])
         if there and (held(rel) and _whole(live) or SN.ended_since(p, live)):
             aside(rel, p)
             bring(rel)
