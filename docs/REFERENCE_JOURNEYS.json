@@ -220,10 +220,10 @@
  ],
  "served": {
   "by": "python integration_tests/journeys.py --served R",
-  "on": "2026-12-26",
+  "on": "2026-12-27",
   "sandbox": {
    "configuration": "floor",
-   "code": "93fc9a1c609711d22c70491a1f1d7fe0dec13fb97391d3664ed313c36cfa60f6",
+   "code": "931c7bec41e749921cb331df7f2c86f87c1c59a4d8fc57cc30bbfccc94d6296a",
    "recipe": "w2800"
   },
   "sign_in": true,
@@ -390,7 +390,7 @@
    }
   ],
   "whole_installation_restored": {
-   "files": 901,
+   "files": 907,
    "answers": 8
   },
   "routes": [
@@ -457,7 +457,7 @@
   ],
   "subject": {
    "agentic_core/interop": "ea0c05a8ba3a16a3ccafd98245d0f91d16db1f47e8f419c035a1b0bad90606b7",
-   "agentic_core/migration": "3a9f513fbec848191f0a50e2ee0b19e7839d633086b49259510abb53e61615cd",
+   "agentic_core/migration": "00c5787654198fcbae73cfd396ffa9bf2acbe709e358cf4d95a2d3b682077565",
    "agentic_core/api/ap2_surface.py": "016d6a168bc285404670583c3c1bc06e10450396431d75cab0b236648f180cda",
    "agentic_core/api/agent_commerce.py": "e16248a7f131d597fea971da1edfa4de527e99dbdc0d5003aff8a3ad12739923",
    "agentic_core/api/migrations.py": "8d4fe13bf4e8383e2a66f952d3d32bc56321b6948e554db0277f828ea137a157",
