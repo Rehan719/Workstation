@@ -322,11 +322,14 @@ def test_g187r1_no_look_alike_invisible_joined_or_surrounded_quote_is_taken_for_
     assert Q.gate(f"{_ref(2, 1, 1, 4)} {b}", verses=data, log=False)[1]["blocked_why"] == ["opening_words"]
 
 
-def test_g187r1_no_prompt_of_the_platform_and_no_packet_for_an_outside_agent_carries_the_file(tmp_path):
+def test_g187r1_no_prompt_of_the_platform_and_no_packet_for_an_outside_agent_carries_the_file(tmp_path, monkeypatch):
     from agentic_core.ai import context_manifest as cm
     from agentic_core.interop.acp_client import fs_policy
     assert cm.KEPT_WORDS.search(cm.kept_form(PLACE)), "a send's file list would take it"
     (tmp_path / "work").mkdir()
     policy = fs_policy.Policy(str(ROOT), str(tmp_path / "work"))
+    assert policy.read_refusal(str(ROOT / PLACE)).startswith("refused")
+    #  and by the rule of this file itself: where the repository lies in the home folder (as on GitHub's Linux), that is said first
+    monkeypatch.setattr(fs_policy, "_data_roots", lambda: [])
     assert "kept on the platform" in policy.read_refusal(str(ROOT / PLACE)) or fs_policy.platform_refusal()
     assert _arabic(Q.INSTRUCTION) == 0 and _arabic(Q.instructed("made up")) == 0

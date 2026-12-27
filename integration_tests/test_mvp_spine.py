@@ -156602,6 +156602,11 @@ def test_w1753_the_entity_organs_keep_an_own_case_question_a_malformed_record_an
                 assert "the person's own legal case" in json.dumps(r.json()), (path, r.text[:400])
         #  R6 (M27's review 2) - the own-case screen is the one rule's (domain_class), so the callers that declare
         #  person_entered over the rule without a domain of their own keep it too: the native-AI console, the AI CEO's chat
+        #  the message alone is asked about here: a directive or an objective another test left (of a care entity, say) would keep
+        #  the plain message in as well, and rightly (run 52110156548, where this test came after others than before)
+        from agentic_core.api.v138 import ceo as _ceo1753
+        mp.setattr(_ceo1753, "_ceo_grounding", lambda prompt, scope, *a, **k: (
+            "", {"scope": scope, "directives": 0, "objectives": 0, "plan_score": None}))
         for path, body, plain in (("/api/v1/native-ai/complete", {"prompt": OWN}, {"prompt": PLAIN}),
                                   ("/api/v138/ceo/chat", {"message": OWN, "scope": "workstation"},
                                    {"message": PLAIN, "scope": "workstation"})):

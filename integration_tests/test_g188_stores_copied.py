@@ -103,3 +103,19 @@ def test_g188_the_look_through_real_folders_sees_what_no_row_names(tmp_path):
     d.rename(moved)
     assert conftest._who_wrote(str(moved / "new_store.json"), str(tmp_path / "elsewhere"), spans) == "test_that_wrote"
     __import__("shutil").rmtree(moved)                    # so the look at the end of this run does not meet it
+
+
+def test_fu9906_a_workers_name_of_a_store_is_judged_by_the_stores_own_name(tmp_path):
+    """Run 52110156548: with no LISTINGS_DIR given, each worker's listings are in marketplace__gwN inside its data folder, and
+    the look at the end of the run called a store the register names one that nobody named. The worker's part of the name is
+    taken off for the register alone: a store nobody named is still found under a worker's name."""
+    import stores_copied
+    for name in ("users.json", "interactions.db", "xdist_probe_gw3.txt"):
+        (tmp_path / name).write_text("{}", encoding="utf-8")
+    for folder in ("marketplace__gw3", "a_store_of_nobody__gw3"):
+        (tmp_path / folder).mkdir()
+        (tmp_path / folder / "one.json").write_text("{}", encoding="utf-8")
+    found, folders = stores_copied.look([str(tmp_path)])
+    (tmp_path / "users.json").unlink()          # or the look at the end of this very run finds the planted store as well
+    assert folders == 1
+    assert list(found) == ["a_store_of_nobody__gw#/one.json"], found
