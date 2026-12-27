@@ -977,7 +977,9 @@ def test_fu2929_the_windows_job_names_the_legs_in_its_log():
     (step,) = [s for s in win["steps"] if "FU-2929" in str(s.get("name"))]
     run = step["run"].split()
     assert {"integration_tests/test_g90_ci_rows.py", "integration_tests/test_g149_safety.py", "-v", "-rs"} <= set(run)
-    assert run[run.index("-k") + 1] == "on_windows" and "continue-on-error" not in step and "if" not in step
+    assert run[run.index("-k") + 1] == "on_windows" and "continue-on-error" not in step
+    #  CHANGED ON PURPOSE (G192, W3537): the job runs in two parts, and this step runs once, in the first
+    assert step["if"] == "${{ matrix.part == 1 }}" and 1 in win["strategy"]["matrix"]["part"], step
 
 
 # ── FU-3046 ─────────────────────────────────────────────────────────────────────────────────────────────────────

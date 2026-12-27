@@ -64254,7 +64254,11 @@ def test_the_windows_job_runs_the_same_suite_and_is_required():
 
     def runs(job):
         return [" ".join(str(s["run"]).split()) for s in job["steps"] if "run" in s]
-    assert runs(win)[-1] == runs(lin)[-1] == "python -m pytest integration_tests -q -n 4", (runs(win)[-1], runs(lin)[-1])
+    #  CHANGED ON PURPOSE (G192, W3537, 2026-12-27): each job runs in two parts, the same two on both systems
+    assert runs(win)[-1] == runs(lin)[-1] == (
+        "python -m pytest integration_tests -q -n 4 --suite-part ${{ matrix.part }}/${{ strategy.job-total }}"), (
+        runs(win)[-1], runs(lin)[-1])
+    assert win["strategy"] == lin["strategy"], (win["strategy"], lin["strategy"])
 
     def installs(job):
         text = "\n".join(str(s["run"]) for s in job["steps"] if "run" in s)
@@ -122617,7 +122621,9 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     #  CHANGED ON PURPOSE (2026-12-25, PR 501): both suites rose with the suite again (about 3,390 tests): a Windows
     #  run reached 99% with no failing test when its 120-minute step limit ended it; Linux 85 -> 100 (step 75 -> 90),
     #  Windows 130 -> 170 (step 120 -> 160)
-    limits = {"backend": 100, "backend-windows": 170, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
+    #  CHANGED ON PURPOSE (G192, W3537, 2026-12-27): each suite job is now one of two parts that run at the same time, so
+    #  their limits come down: Linux 100 -> 85 (step 90 -> 75), Windows 170 -> 135 (step 160 -> 120)
+    limits = {"backend": 85, "backend-windows": 135, "import-integrity": 5, "browser-smoke": 20, "frontend": 15,
               "lint-and-sync": 40, "release-image": 10,
               #  CHANGED ON PURPOSE (G151, 2026-12-26; FU-3045, FU-3072): act 8's and the heavy tools' limits by this rule
               #  over their own runs on GitHub (docs/ci_live_runs_2026-12-26.json; test_g151_records_ computes each)
@@ -122675,7 +122681,9 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     for n, (title, runner) in heads.items():
         job = alljobs[n]
         assert job.get("name") == title and job["runs-on"] == runner, (n, job.get("name"), job["runs-on"])
-        assert set(job) <= {"name", "runs-on", "timeout-minutes", "if", "steps"}, (n, "a job key was added",
+        #  CHANGED ON PURPOSE (G192, W3537): the two suite jobs, and no other, run in parts (test_g192_ holds the parts)
+        parted = {"strategy"} if n in ("backend", "backend-windows") else set()
+        assert set(job) <= {"name", "runs-on", "timeout-minutes", "if", "steps"} | parted, (n, "a job key was added",
                                                                                    sorted(job))
     assert spine["name"] == "Spine CI (backend suite + frontend build)" and docs["name"] == "Documentation Quality & Sync"
     #  CHANGED ON PURPOSE (2026-12-06, W2706): CI's one workflow-wide setting was onnxruntime-node's install
@@ -122689,7 +122697,9 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
     base_steps = {
         "backend": [("actions/checkout@v4", "19a6bf0668d5"), ("actions/setup-python@v5", "ee8a8309fa42"),
                     ("Install dependencies (pip / requirements.txt + test deps)", "b3810807d945"),
-                    ("Boot check", "96b0adb5ff74"),
+                    #  CHANGED ON PURPOSE (G192, W3537, 2026-12-27): the job runs in two parts. The boot check says part 1
+                    #  only; the suite step runs its own part under a lower limit; the upload's name ends in the part
+                    ("Boot check", "c9c3823495fb"),
                     #  CHANGED ON PURPOSE (W3009 in CI, 2026-12-18): one step before the suite installs bubblewrap and
                     #  lifts Ubuntu 24.04's AppArmor bar on unprivileged user namespaces, so test_w3009_snoop_ runs on
                     #  Linux CI instead of skipping; every other step, and the job's limit, unchanged; Windows untouched
@@ -122698,14 +122708,16 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                     #  folder and its own limit, and the upload of the stacks on a failure follows it (FU-301)
                     #  CHANGED ON PURPOSE (2026-12-24, PR 499): only the suite step's limit moved, 50 -> 75
                     #  CHANGED ON PURPOSE (2026-12-25, PR 501): only the suite step's limit moved, 75 -> 90
-                    ("Integration suite (AI tests auto-skip without a key)", "7ebea017c719"),
-                    ("Upload the stall watchdog's stacks (Linux, only when the suite failed)", "48a65ac7b5f6")],
+                    ("Integration suite (AI tests auto-skip without a key)", "b63d57a8d790"),
+                    ("Upload the stall watchdog's stacks (Linux, only when the suite failed)", "0904500127da")],
         "backend-windows": [("Keep line endings as committed (as on the Owner's machine)", "9917fbf02a02"),
                             ("actions/checkout@v4", "19a6bf0668d5"), ("actions/setup-python@v5", "ee8a8309fa42"),
                             ("Install dependencies (the same list the Linux job installs)", "3e6316f615c4"),
                             #  W1739 (M23), ON PURPOSE: the same watchdog, limit and upload as the Linux job
                             #  CHANGED ON PURPOSE (2026-12-13): only the suite step's limit moved, 65 -> 90
-                            ("Boot check", "96b0adb5ff74"),
+                            #  CHANGED ON PURPOSE (G192, W3537, 2026-12-27): as the Linux job; the two named legs
+                            #  below say part 1 only too
+                            ("Boot check", "c9c3823495fb"),
                             #  CHANGED ON PURPOSE (G59, FU-2421): one step before the suite runs W2907's fresh-copy
                             #  refusal through a real shared library by name, a skip failing it; the rest unchanged
                             #  CHANGED ON PURPOSE (PR 488, G58's FU-2474 on Windows): one step before them points the
@@ -122713,15 +122725,15 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                             #  record stores sit where no other account may write; the rest unchanged
                             ("Put the suite's data under the runner account's profile", "d4abd36721e4"),
                             ("The sandbox block's fresh-copy refusal through a real shared library (FU-2421)",
-                             "4a778349c8bc"),
+                             "4d975b8a32e7"),
                             #  CHANGED ON PURPOSE (G149, W3495, FU-2929): one step before the suite names the Windows
                             #  legs of the Owner's record stores in the log; the rest unchanged
-                            ("The Owner's record stores on Windows itself (FU-2929)", "5cabd95ff90a"),
+                            ("The Owner's record stores on Windows itself (FU-2929)", "73f87a58f32d"),
                             #  CHANGED ON PURPOSE (2026-12-24, PR 498): only the suite step's limit moved, 90 -> 120
                             #  CHANGED ON PURPOSE (2026-12-25, PR 501): only the suite step's limit moved, 120 -> 160
-                            ("Integration suite", "2dd0b1943d15"),
+                            ("Integration suite", "51f9eed40c8f"),
                             ("Upload the stall watchdog's stacks (Windows, only when the suite failed)",
-                             "84ea232eb5c2")],
+                             "1f418220451c")],
         "import-integrity": [("actions/checkout@v4", "766ebdf12b41"), ("actions/setup-python@v5", "ee8a8309fa42"),
                              ("Check import integrity", "8f803f9b55f6"),
                              #  CHANGED ON PURPOSE (G04, V11 and OS-01b, 2026-12-11): two offline checks, standard
@@ -151941,10 +151953,11 @@ def test_w1739_the_ci_record_closes_what_it_can_and_a_future_stall_names_its_sta
     #  (a)
     #  CHANGED ON PURPOSE (2026-12-24, PR 499): the Linux bound rose with the suite (about 3,000 tests), 60 -> 85
     #  CHANGED ON PURPOSE (2026-12-25, PR 501): Linux 85 -> 100, Windows 130 -> 170 (about 3,390 tests)
-    suites = {"backend": ("Integration suite (AI tests auto-skip without a key)", 100),
+    #  CHANGED ON PURPOSE (G192, W3537, 2026-12-27): two parts at the same time, Linux 100 -> 85, Windows 170 -> 135
+    suites = {"backend": ("Integration suite (AI tests auto-skip without a key)", 85),
               #  CHANGED ON PURPOSE (2026-12-13): the Windows bound rose with the suite (about 1,950 tests)
               #  CHANGED ON PURPOSE (2026-12-24, PR 498): and again (about 2,750 tests), 100 -> 130
-              "backend-windows": ("Integration suite", 170)}
+              "backend-windows": ("Integration suite", 135)}
     for jn, (step_name, bound) in suites.items():
         job = jobs[jn]
         assert job["timeout-minutes"] == bound, (jn, "(a) the job's bound moved", job["timeout-minutes"])
