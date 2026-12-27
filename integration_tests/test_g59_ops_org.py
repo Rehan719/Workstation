@@ -767,7 +767,7 @@ def test_fu2187_the_local_runtimes_model_list_is_read_off_the_event_loop(monkeyp
             pass
 
         def do_GET(self):
-            time.sleep(1.5)
+            time.sleep(3.5)
             body = json.dumps({"models": [{"name": "g59-made-up:latest"}]}).encode()
             self.send_response(200)
             self.send_header("Content-Length", str(len(body)))
@@ -778,7 +778,9 @@ def test_fu2187_the_local_runtimes_model_list_is_read_off_the_event_loop(monkeyp
     monkeypatch.setenv("AI_DISABLE_LOCAL", "")
     monkeypatch.delenv("AI_ALLOW_EXTERNAL", raising=False)
     monkeypatch.setenv("OLLAMA_URL", f"http://127.0.0.1:{srv.server_address[1]}/api/generate")
-    monkeypatch.setattr(_mr, "UP_CHECK_TIMEOUT_S", 1.0)
+    #  a read on the loop holds it for this whole time; the limit is half of it. It was 0.5 s of 1, and a busy Windows machine
+    #  paused the loop for 0.65 s with nothing read on it (run 52153558465)
+    monkeypatch.setattr(_mr, "UP_CHECK_TIMEOUT_S", 3.0)
     monkeypatch.setattr(_o, "_breaker_open", lambda name: False)
     monkeypatch.setattr(_shm.self_healer, "is_open", lambda *a, **k: False)
 
@@ -815,14 +817,14 @@ def test_fu2187_the_local_runtimes_model_list_is_read_off_the_event_loop(monkeyp
             assert halt is None, halt
             return await run_admitted(ticket, "complete", "g59 a made-up case", agent="g59_case")
         out, most = asyncio.run(measured(complete))
-        assert most < 0.5, ("the model list was read on the event loop", most)
+        assert most < 1.5, ("the model list was read on the event loop", most)
         assert out["served_by"] == "native" and _mr._OLLAMA_CACHE["up"] is False, out.get("served_by")
         fresh()
 
         async def up_check():
             return await asyncio.to_thread(G.in_house_reachable)
         reach, most2 = asyncio.run(measured(up_check))
-        assert reach is False and most2 < 0.5, most2
+        assert reach is False and most2 < 1.5, most2
         src = (ROOT / "agentic_core/ai/gateway.py").read_text(encoding="utf-8")
         assert "await asyncio.to_thread(in_house_reachable)" in src
     finally:

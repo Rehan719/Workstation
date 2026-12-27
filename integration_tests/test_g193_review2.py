@@ -19,7 +19,7 @@ from test_g188_older_copies import T0, _archived, _put, _restored, _world, root 
 
 CUT = b'[{"id": "gone", "text": "cut sh'
 #  stores no delete of one thing may touch: books, a consent, a no, a concern
-NEVER = ("economy/x.json", "revenue_events.json", "people/pay_runs.json", "qep_trust/x.json", "child_consent.json", "qep_consent/gone.json",
+NEVER = ("economy/x.json", "revenue_events.json", "people/pay_runs.json", "qep_trust/ledger.json", "child_consent.json", "qep_consent/gone.json",
          "qep_moderation.json", "care/holds.json", "scholar_pack_decisions.json", "safeguarding_queue.jsonl")
 
 START = r'''
