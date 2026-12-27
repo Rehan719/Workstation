@@ -89,6 +89,12 @@ NONE_FOUND = ("No passage of the text this platform has fetched so far holds the
               "not fetched yet is not searched.")
 COVERS = ("only the text this platform has already fetched from its source is searched (the search fetches nothing); "
           "a verse not yet fetched is not found")
+#  G184 - an Arabic search while the Owner's file is pinned: the whole of it is searched, and nothing was fetched
+COVERS_FILE = "the whole text of the file kept with this platform is searched (6,236 verses), and nothing is fetched"
+SEARCHED_FILE = ("Each passage holds the letters you typed, matched as a string over the file of the text kept with this "
+                 "platform; each is shown as the file has it, in the Qur'an's order. Nothing here is a reading or an "
+                 "explanation, and no passage is ranked above another.")
+NONE_IN_FILE = "No verse of the file of the text kept with this platform holds these letters."
 MATCHED_BY = ("a string match: the English as written, any case; the Arabic letters as typed, compared after W483's "
               "normalisation takes out the marks, the tatweel and the spaces (for the comparison only: the text shown "
               "is the source's)")
@@ -335,6 +341,8 @@ def fetched(kind: str) -> Dict[Tuple[int, int], Tuple[str, Optional[str]]]:
     is read from the surah file. Nothing is fetched."""
     from agentic_core.religious_domain import api as _rd
     out: Dict[Tuple[int, int], Tuple[str, Optional[str]]] = {}
+    if kind == "arabic" and _rd._from_file(ARABIC_EDITION):         # G184 - the pinned file is this edition's one source
+        return {k: (t, None) for k, t in (_rd._pinned.verses() or {}).items()}
     #  review 1 (W1911): the bound is taken over this kind's own names, not over the folder's first names in the
     #  order the disk lists them: the cache holds every edition's files, and a bound over all of them dropped fetched
     #  verses of this kind at random while the answer said the whole fetched text was searched
@@ -380,7 +388,7 @@ async def shown_arabic(raw: str, s: int, a: int) -> Tuple[str, Optional[str]]:
     Basmala separated when its reference, ayah 1:1, is held fetched). Never fetches: without that reference nothing is
     separated and the basis says so."""
     from agentic_core.religious_domain import api as _rd
-    if _rd.basmala_is_prepended(s, a) and not _rd._cache_read(f"ayah_{ARABIC_EDITION}_1_1_basmala_ref"):
+    if _rd.basmala_is_prepended(s, a) and not _rd._from_file(ARABIC_EDITION) and not _rd._cache_read(f"ayah_{ARABIC_EDITION}_1_1_basmala_ref"):
         return (raw or "").replace(_rd._BOM, "").strip(), (
             "not checked: the reference for the edition's prepended Basmala (ayah 1:1) is not fetched, so nothing was "
             "separated")
@@ -433,6 +441,8 @@ async def search(doc: Any) -> Dict[str, Any]:
         return out
     edition = ARABIC_EDITION if kind == "arabic" else RENDERING_EDITION
     text = fetched(kind)
+    from agentic_core.religious_domain import api as _rd
+    filed = kind == "arabic" and _rd._from_file(edition)            # G184
     needle = skeleton(q) if kind == "arabic" else english(q)
     hits: List[Dict[str, Any]] = []
     matched = 0
@@ -450,7 +460,7 @@ async def search(doc: Any) -> Dict[str, Any]:
         if len(hits) >= MOST_RESULTS:
             continue
         hit = {"passage_id": _pid(edition, s, a), "surah_number": s, "ayah_number": a, **_credit(edition),
-               "fetched_at": at, "source": "alquran.cloud"}
+               "fetched_at": at, "source": _rd._pinned.SOURCE if filed else "alquran.cloud"}
         if kind == "arabic":
             hit.update(text_arabic=shown, basmala_basis=basis)
         else:
@@ -459,6 +469,9 @@ async def search(doc: Any) -> Dict[str, Any]:
         hits.append(hit)
     out.update(passages=hits, matched=matched, shown=len(hits), held_fetched=len(text),
                said=SEARCHED if hits else NONE_FOUND, so_far=so_far(len(text)), of=VERSES)
+    if filed:
+        no = None if text else _rd._pinned.why()                    # held for this person, or a file that failed its check
+        out.update(covers=no or COVERS_FILE, so_far=no or COVERS_FILE, said=no or (SEARCHED_FILE if hits else NONE_IN_FILE))
     return out
 
 

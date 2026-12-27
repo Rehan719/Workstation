@@ -583,7 +583,8 @@
     "agentic_core/economy/not_for_sale.py",
     "agentic_core/religious_domain/immersive/palace.py",
     "agentic_core/religious_domain/study_companion/companion.py",
-    "agentic_core/api/quran_quotes.py"
+    "agentic_core/api/quran_quotes.py",
+    "agentic_core/religious_domain/pinned_text.py"
    ],
    "hosts": [],
    "permits": [

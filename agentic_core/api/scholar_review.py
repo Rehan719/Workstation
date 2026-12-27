@@ -372,6 +372,13 @@ def decide(content_key: str, reviewer_id: str, approve: bool, note: str = "",
             attestation not in (OWN_ACCOUNT, ATTESTED) or seen_hash is None
             or not all((extra or {}).get(_f) for _f in ("track", "spell"))):
         return {"ok": False, "record": None, "reason": "not_decidable", "detail": AUTHORED_FROM_CODE}
+    #  G184 - the edition of the Qur'an's text is confirmed only at /decide, by a person: a decision called from code, one
+    #  made as a loop principal and one made with an issued key write nothing
+    if str(content_key).startswith(EDITION_PREFIX):
+        from agentic_core.auth import loop_principals as _lp184, owner_ids as _oi184
+        if (attestation not in (OWN_ACCOUNT, ATTESTED) or seen_hash is None or _lp184.acting() is not None
+                or _oi184.request_via_key()):
+            return {"ok": False, "record": None, "reason": "not_decidable", "detail": EDITION_FROM_CODE}
     #  G51 (W1915, P6.7 clause 3) - an Ask a Scholar answer is released only at /decide (_decide_any), by its own
     #  scholar, with the footing and the fingerprint of the text shown; decide() called from code writes nothing
     if str(content_key).startswith(ASK_PREFIX) and (attestation not in (OWN_ACCOUNT, ATTESTED) or seen_hash is None
@@ -853,7 +860,7 @@ async def scholar_review_decide(req: DecisionRequest, user: dict | None = Depend
 # -- W739 (P5.21, Owner ruling 2026-10-14) - THE CHILDREN'S TOOLS' APPROVAL PACK, READ AND DECIDED AS ONE ------
 #  agentic_core/religious_domain/approval_pack.py assembles it; these routes show it whole (as data and as one
 #  document) and record one decision on the pack the scholar read. Plain def: each reads files.
-from fastapi.responses import PlainTextResponse                 # noqa: E402
+from fastapi.responses import PlainTextResponse, Response       # noqa: E402
 
 
 class PackDecisionRequest(BaseModel):
@@ -862,6 +869,25 @@ class PackDecisionRequest(BaseModel):
     seen_hash: str
     notes: str = ""
     section_notes: Dict[str, str] = {}
+
+
+@router.get("/edition-file")
+def scholar_review_edition_file(user: dict | None = Depends(get_current_user)):
+    """G184 review 2 - the whole file a scholar is asked to confirm as the edition of the Qur'an's text: its own bytes, with
+    the publisher's copyright block and terms in them, so the scholar can read it and check its fingerprint before deciding."""
+    from agentic_core.religious_domain import pinned_text as _pt
+    if not _pt.pinned():
+        raise HTTPException(status_code=404, detail="No file of the Qur'an's text is kept with this platform.")
+    try:
+        got = _pt.whole_file(user)
+    except LookupError as e:
+        raise HTTPException(status_code=409, detail=str(e)) from None
+    if got is None:
+        from agentic_core.religious_domain.api import TextNotHere, _not_here      # the hold's one answer, said in one place
+        raise _not_here(TextNotHere(_pt.HELD))
+    raw, name = got
+    return Response(raw, media_type="text/plain; charset=utf-8", headers={
+        "Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
 
 
 @router.get("/pack")
@@ -1052,11 +1078,12 @@ def refuse_not_a_tajwid_scholar(user, content_key) -> None:
     written. With sign-in off the Owner enters the named scholar's decision, attested, as every decision is entered."""
     wording = str(content_key or "").startswith(ATTESTATION_WORDING_PREFIX)     # M44 (W1828), review 2
     authored = str(content_key or "").startswith(AUTHORED_PREFIXES)            # W1905 - a lesson or an explanation
-    if not str(content_key or "").startswith(TAJWID_PREFIX) and not wording and not authored:
+    edition = str(content_key or "").startswith(EDITION_PREFIX)                # G184 - the Qur'an's edition
+    if not str(content_key or "").startswith(TAJWID_PREFIX) and not wording and not authored and not edition:
         return
     from agentic_core.religious_domain import lessons as _lessons1814
     if _lessons1814.not_a_scholars_account(user):
-        raise HTTPException(status_code=403, detail=AUTHORED_NOT_A_SCHOLAR if authored else (
+        raise HTTPException(status_code=403, detail=EDITION_NOT_A_SCHOLAR if edition else AUTHORED_NOT_A_SCHOLAR if authored else (
             WORDING_NOT_A_SCHOLAR if wording else TAJWID_NOT_A_SCHOLAR))
 
 
@@ -1107,6 +1134,13 @@ def tajwid_seen(content_key, seen_hash) -> Optional[str]:
 #  the fingerprint of the text shown (409 without it), and pinned.wording_approved shows it only on an approval
 #  entered at /decide on that exact text.
 ATTESTATION_WORDING_PREFIX = "circle-attestation-wording:"
+#  G184 - the edition of the Qur'an's text, by its file's digest (religious_domain/pinned_text.statement): as the wording above
+EDITION_PREFIX = "quran-edition:"
+EDITION_NOT_A_SCHOLAR = ("The edition of the Qur'an's text is confirmed only by a scholar on the roster from their own plain "
+                         "account: never an administrator's, a reviewer's, one of the Owner's review accounts, a child's or a "
+                         "tester's, even with its name on the roster. Nothing was recorded.")
+EDITION_FROM_CODE = ("The edition of the Qur'an's text is confirmed only at the scholar review's decide route, by a scholar in "
+                     "person, on the statement they were shown: never by code, an AI or an issued key. Nothing was recorded.")
 #  W1905 - a named author's lesson and its explanations (religious_domain/authored_lessons): decided as a tajwid rule
 #  is, only from a scholar's own plain account (403 otherwise) and only with the fingerprint of the text shown (409)
 AUTHORED_PREFIXES = ("lesson:", "explanation:", "quiz:")     # G49 (W1907) - and a lesson's quiz

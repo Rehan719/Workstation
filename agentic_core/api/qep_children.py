@@ -53,7 +53,7 @@ _EDITION = "quran-uthmani"           # the edition the adult practice routes fet
 def _said(tool: dict) -> dict:
     """W1813 - what each tool's screen draws beside its wording: who runs it, its steps and where any Arabic comes
     from, from the tool's own entry in the pack, never a second copy."""
-    return {"run_by": tool["run_by"], "steps": list(tool["steps"]), "arabic_from": tool["arabic_from"]}
+    return {"run_by": tool["run_by"], "steps": list(tool["steps"]), "arabic_from": _ap.arabic_from(tool)}
 
 
 def _screen(tool_id: str) -> dict:
@@ -244,6 +244,8 @@ async def children_teaching_sheet(surah_number: int, from_ayah: int, to_ayah: in
     if to_ayah - from_ayah + 1 > _SHEET_MOST_VERSES:
         raise HTTPException(status_code=422, detail=(f"A sheet holds at most {_SHEET_MOST_VERSES} verses, each "
                                                      "fetched from the named edition; choose a shorter portion."))
+    if _qep._from_file(_EDITION) and _qep._pinned.held():               # G184 - a sheet of a text not shown is no sheet
+        raise _qep._not_here(_qep.TextNotHere(_qep._pinned.HELD))
     verses, missing = [], []
     for ayah in range(from_ayah, to_ayah + 1):
         fetched = await _qep.fetch_ayah_arabic(surah_number, ayah)

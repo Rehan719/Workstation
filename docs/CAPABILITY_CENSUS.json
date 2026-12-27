@@ -10240,6 +10240,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/scholar-review/edition-file",
+   "kind": "route",
+   "owner": "agentic_core.api.scholar_review",
+   "sources": [
+    "agentic_core/api/scholar_review.py#GET /api/v1/scholar-review/edition-file",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/scholar-review/edition-file",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/scholar-review/pack",
    "kind": "route",
    "owner": "agentic_core.api.scholar_review",
@@ -34695,7 +34714,7 @@
     "agentic_core/religious_domain/study_companion/__init__.py#_holds.is_open(\"H23\", u)"
    ],
    "exists": true,
-   "reached": "agentic_core/religious_domain/study_companion/api.py (GET and POST /api/v1/qep/study-companion), read by components/qep/StudyCompanion.tsx, mounted once in components/QEPStudio.tsx",
+   "reached": "agentic_core/religious_domain/study_companion/api.py (GET and POST /api/v1/qep/study-companion), read by components/qep/StudyCompanion.tsx, mounted once in components/QEPStudio.tsx; and agentic_core/religious_domain/pinned_text.py (opens: the Qur'an's text from the Owner's pinned file, for this hold's readers only until a scholar confirms the file's digest)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -44081,6 +44100,7 @@
     "apps/workstation-superapp/src/components/qep/ModerationQueue.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/OwnStreak.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx",
     "apps/workstation-superapp/src/components/qep/PracticeTake.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
@@ -44096,6 +44116,7 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.breakouts.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.mute.test.tsx",
@@ -53253,6 +53274,8 @@
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePackOffer.tsx",
     "apps/workstation-superapp/src/components/qep/OwnStreak.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedTextNote.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.tsx",
     "apps/workstation-superapp/src/components/qep/PracticeTake.test.tsx",
@@ -53277,6 +53300,8 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx",
     "apps/workstation-superapp/src/components/qep/SpotChecks.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx",
@@ -54140,6 +54165,8 @@
     "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.test.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.ts",
@@ -56803,7 +56830,9 @@
     "apps/workstation-superapp/src/components/qep/LessonQuiz.test.tsx",
     "apps/workstation-superapp/src/components/qep/ModerationQueue.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/OfflineWorker.g184.test.ts",
     "apps/workstation-superapp/src/components/qep/OwnStreak.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx",
     "apps/workstation-superapp/src/components/qep/PracticeTake.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
@@ -56819,6 +56848,7 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.breakouts.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.mute.test.tsx",
@@ -75563,6 +75593,7 @@
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/retention.py",
+     "route_group:agentic_core/api/religion.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/auth/record_returns.py"
     ],
@@ -76913,6 +76944,7 @@
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/religious_domain/pinned_text.py",
      "route_group:agentic_core/api/scholar_review.py",
      "route_group:agentic_core/religious_domain/api.py"
     ],
@@ -77119,7 +77151,7 @@
    "id": "route_group:agentic_core/api/scholar_review.py",
    "kind": "route_group",
    "owner": "agentic_core.api.scholar_review",
-   "what": "10 route path(s) whose handlers are written in agentic_core/api/scholar_review.py",
+   "what": "11 route path(s) whose handlers are written in agentic_core/api/scholar_review.py",
    "sources": [
     "agentic_core/api/scholar_review.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -77132,6 +77164,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/auth/entity_service.py",
+     "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
@@ -77140,9 +77173,11 @@
      "module:agentic_core/religious_domain/circle.py",
      "module:agentic_core/religious_domain/community/scholar_questions.py",
      "module:agentic_core/religious_domain/lessons.py",
+     "module:agentic_core/religious_domain/pinned_text.py",
      "module:agentic_core/religious_domain/screening.py",
      "route_group:agentic_core/api/waiting.py",
      "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/religious_domain/api.py",
      "store:scholar_review.json",
      "store:scholar_roster.json",
      "store:scholar_roster_retired.json"
@@ -79352,6 +79387,7 @@
      "module:agentic_core/religious_domain/memorization/engine.py",
      "module:agentic_core/religious_domain/memorization/practice.py",
      "module:agentic_core/religious_domain/passages.py",
+     "module:agentic_core/religious_domain/pinned_text.py",
      "module:agentic_core/religious_domain/quran_foundation.py",
      "module:agentic_core/religious_domain/roles.py",
      "module:agentic_core/religious_domain/study_companion/__init__.py",
@@ -79633,6 +79669,7 @@
      "module:agentic_core/ai/quran_arabic_gate.py",
      "module:agentic_core/config.py",
      "module:agentic_core/religious_domain/composed_text.py",
+     "module:agentic_core/religious_domain/pinned_text.py",
      "module:agentic_core/religious_domain/roles.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/religious_domain/api.py",
@@ -82303,7 +82340,8 @@
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
-     "agentic_core/religious_domain/composed_text.py"
+     "agentic_core/religious_domain/composed_text.py",
+     "agentic_core/religious_domain/pinned_text.py"
     ],
     "stores": [
      "store:quran_arabic_blocks.jsonl"
@@ -83358,6 +83396,7 @@
      "agentic_core/ai/logger.py",
      "agentic_core/ai/memory.py",
      "agentic_core/api/_irreversible.py",
+     "agentic_core/api/religion.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/erase_person.py",
      "agentic_core/auth/owner_ids.py",
@@ -84028,7 +84067,8 @@
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/scholar_review.py",
      "agentic_core/legal/specialist.py",
-     "agentic_core/religious_domain/api.py"
+     "agentic_core/religious_domain/api.py",
+     "agentic_core/religious_domain/pinned_text.py"
     ],
     "stores": []
    },
@@ -84144,14 +84184,17 @@
      "agentic_core/api/waiting.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
+     "agentic_core/religious_domain/api.py",
      "agentic_core/religious_domain/approval_pack.py",
      "agentic_core/religious_domain/authored_lessons/store.py",
      "agentic_core/religious_domain/circle.py",
      "agentic_core/religious_domain/community/scholar_questions.py",
      "agentic_core/religious_domain/lessons.py",
+     "agentic_core/religious_domain/pinned_text.py",
      "agentic_core/religious_domain/screening.py"
     ],
     "stores": [
@@ -91342,6 +91385,7 @@
      "agentic_core/religious_domain/memorization/engine.py",
      "agentic_core/religious_domain/memorization/practice.py",
      "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/pinned_text.py",
      "agentic_core/religious_domain/quran_foundation.py",
      "agentic_core/religious_domain/recitation_scoring/__init__.py",
      "agentic_core/religious_domain/reflection/routes.py",
@@ -91364,7 +91408,8 @@
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
-     "agentic_core/preview/__init__.py"
+     "agentic_core/preview/__init__.py",
+     "agentic_core/religious_domain/pinned_text.py"
     ],
     "stores": [
      "store:owner_release_records.json",
@@ -91877,6 +91922,7 @@
      "agentic_core/religious_domain/api.py",
      "agentic_core/religious_domain/composed_text.py",
      "agentic_core/religious_domain/immersive/articulation.py",
+     "agentic_core/religious_domain/pinned_text.py",
      "agentic_core/religious_domain/roles.py"
     ],
     "stores": [
@@ -92051,6 +92097,23 @@
     "file": "agentic_core/religious_domain/passages.py",
     "is": null,
     "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/pinned_text.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/quran_arabic_gate.py",
+     "agentic_core/api/_ai_provenance.py",
+     "agentic_core/api/scholar_review.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/holds.py",
+     "agentic_core/preview/__init__.py",
+     "agentic_core/religious_domain/api.py",
+     "agentic_core/religious_domain/lessons.py",
+     "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/study_companion/__init__.py"
+    ],
     "stores": []
    },
    {
@@ -92288,6 +92351,7 @@
      "agentic_core/religious_domain/composed_text.py",
      "agentic_core/religious_domain/memorisation_extras/tips.py",
      "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/pinned_text.py",
      "agentic_core/religious_domain/reflection/prompts.py",
      "agentic_core/religious_domain/worship/duas.py"
     ],

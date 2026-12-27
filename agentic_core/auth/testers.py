@@ -185,7 +185,10 @@ _AN_OPT_IN = ("OWNER: one solicitor's engagement before anyone but you is invite
 _THE_HAZARD_SCREEN = ("OWNER: the Science reviewer's main task cannot be done until a qualified reviewer configures the "
                       "hazard screen: its four composing tools answer 503 everywhere until then")
 _CHILDREN = "/api/v1/qep/children"       # approval_pack.CHILDREN_PREFIX, which test_w1673 compares
-_QURAN_EDITION = "the Qur'an's named edition, fetched from its publisher (alquran.cloud)"
+#  G184 - the Uthmani text is read from the Owner's pinned file once there is one, and nothing outside is then asked for it
+_QURAN_EDITION = ("the Qur'an's named edition, from the file kept with this platform or, while none is pinned, fetched from "
+                  "its publisher (alquran.cloud)")
+_QURAN_RENDERING = "the named translation of the meanings, fetched from its publisher (alquran.cloud)"
 _UNREACHABLE = "; where the source cannot be reached, the answer says so and makes nothing in its place"
 _FAILS = ("A step answers another status than the one it expects, lacks a field or words it must show, or shows what "
           "its check says it must not; or the role's account is refused a step, by the reviewer's floor or as an "
@@ -506,7 +509,7 @@ _THE_ELEVEN: Tuple[Dict[str, Any], ...] = (
                   reads_outside=_QURAN_EDITION,
                   check="the chapter's text as fetched, with its edition named" + _UNREACHABLE),
             _step("translation", "GET", "/api/v1/qep/translation/{surah_number}/{ayah_number}",
-                  params={"surah_number": 1, "ayah_number": 1}, reads_outside=_QURAN_EDITION,
+                  params={"surah_number": 1, "ayah_number": 1}, reads_outside=_QURAN_RENDERING,
                   check="a named published translation, labelled as a translation of meaning" + _UNREACHABLE),
             _step("rule-lesson", "POST", "/api/v1/qep/tajweed/lesson", body={"rule_name": "qalqalah",
                                                                              "level": "beginner"},

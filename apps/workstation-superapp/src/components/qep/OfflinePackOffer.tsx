@@ -46,7 +46,7 @@ export const OfflinePackOffer: React.FC<{
 
   const keep = async () => {
     setMsg('');
-    try { await keepForOffline(); setKept(true); setMsg('The text you read from now on is kept on this device for offline use.'); }
+    try { await keepForOffline(); setKept(true); setMsg('The text you read from now on is kept on this device for offline use, where it may be kept.'); }
     catch (e) { setMsg(errorMessage(e)); }
   };
   const remove = async () => {

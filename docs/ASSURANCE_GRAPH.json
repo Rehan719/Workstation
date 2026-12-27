@@ -5205,7 +5205,7 @@
   },
   {
    "id": "quran-children-and-scholar",
-   "routes": 58,
+   "routes": 59,
    "pages": 7
   },
   {
@@ -5465,7 +5465,7 @@
   },
   {
    "id": "AC02",
-   "strength": "E2",
+   "strength": "none",
    "holds": [
     "H01",
     "H03",
@@ -5777,7 +5777,9 @@
   "AC05: H07 is named in no current release manifest",
   "AC12: H47 is named in no current release manifest"
  ],
- "problems": [],
+ "problems": [
+  "AC02: its evidence record ev-b4c4c296c45d does not resolve"
+ ],
  "coverage": [
   {
    "slice": "entities",

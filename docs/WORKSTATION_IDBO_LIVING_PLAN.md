@@ -634,6 +634,15 @@ under a lockstep test, so the API dropped with it in the same commit.
 ---
 
 ## 8. Changelog (dated, append-only)
+- **2026-12-27 (G184; P6.18; FU-3540 stays open)** — The Qur'an pages read the Uthmani text from the Owner's pinned file, with
+  no outside request, in preview only: the people hold H23 already opens for are shown it. Everybody else reads
+  that the Arabic is here but is not shown until a scholar has confirmed the edition, and no older copy or other edition stands
+  in. A scholar's dated approval of the statement naming the file's digest, on the existing review record, opens it; another
+  digest closes it again. The digest is checked at every reading, and a file that fails shows nothing and says so. The Tanzil
+  Project is credited and linked. Names, juz and page come from kept copies and are said to. The same
+  act changes the sentence beside an AI's quote and in the memory palace. Wherever a verse is drawn, and above the scholar's
+  decision, a line says that the device may not draw every letter (FU-3541) until a font is carried. No switch, no new hold, no
+  sale rule changed.
 - **2026-12-27 (G181, W3536; P4.3 and P4.2; FU-3621 closed)** — Asked whether text that people type should go to an
   outside AI only when they tick that request as OK to send, the Owner said: "Yes, tick each request". It is built: the
   tick is good for one request, no job, schedule, tool or administrator can give it, and it is read last, so every other

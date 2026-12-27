@@ -4,6 +4,7 @@ import { Card, Button } from '@workstation/ui';
 import { apiJson, asClause, errorMessage } from '../../lib/api';
 import { ChildrenApprovalPack } from './ChildrenApprovalPack';   // W739 (P5.21)
 import { AIAnswersForReview } from './AIAnswersForReview';   // G81 (FU-2997) - the kept AI answers, for a scholar to spot-check
+import { EDITION_KEY, EditionActNote } from './ScreenFontNote';   // G184
 import { DecisionCard } from '../DecisionCard';   // W1798 (G14) - the scholar's decision is put on a decision card
 
 // W669 (FU-693, Owner ruling 2026-10-11) - THE REVIEWING HALF OF THE SCHOLAR GATE, ON A SCREEN.
@@ -60,7 +61,7 @@ const queueEmptySaid = (basis: string, status: Status | null): string => {
 };
 
 //  the automated screen, drawn beside an item or a lesson, never into it (W1809; F02 for the lessons)
-const ScreenBeside: React.FC<{ s: Screen }> = ({ s }) => (
+const ScreenBeside: React.FC<{ s: Screen; named?: boolean }> = ({ s, named }) => (
   <div className="mt-2 p-2 rounded-lg border border-subtle" data-testid="scholar-item-screen">
     <p className="text-xs font-semibold text-ink-muted">Automated screen, not a review</p>
     <p className="text-xs text-ink-muted">{s.not_a_review}</p>
@@ -76,7 +77,7 @@ const ScreenBeside: React.FC<{ s: Screen }> = ({ s }) => (
         Source attached: {src.passage_id ?? src.edition ?? src.ref} · {src.basis} · {src.register_rows.length ? src.register_rows.map(rowSaid).join('; ') : 'no register row'}
       </p>
     ))}
-    {s.sources.length === 0 && <p className="text-xs text-ink-muted mt-1">No source is named by this item.</p>}
+    {s.sources.length === 0 && !named && <p className="text-xs text-ink-muted mt-1">No source is named by this item.</p>}
     {s.sources_not_listed ? <p className="text-xs text-ink-muted">{s.sources_not_listed} more source(s) named, not listed here.</p> : null}
     {Object.values(s.rules_not_read ?? {}).map((said, i) => (
       <p key={i} className="text-xs text-ink-muted mt-1" data-testid="scholar-item-rule-not-read">{said}</p>
@@ -219,13 +220,15 @@ const ScholarReviewPanel: React.FC = () => {
             {it.served_by_basis && <p className="text-xs text-warn mt-1" data-testid="scholar-item-served-by">{it.served_by_basis}</p>}
             <pre className="text-xs text-ink-secondary whitespace-pre-wrap mt-2 max-h-48 overflow-auto">{it.body}</pre>
             {/* W1809 (M40, P5.20 clause 8) - the automated screen, beside the item: labelled automated, never a review */}
-            {screens[it.content_key] && <ScreenBeside s={screens[it.content_key]} />}
+            {/* G184 review 2 - the statement on the text's edition names its source itself (the line above gives its page) */}
+            {screens[it.content_key] && <ScreenBeside s={screens[it.content_key]} named={it.content_key.startsWith(EDITION_KEY)} />}
             {it.reviewer_id && (
               <p className="text-xs text-warn mt-2" data-testid="scholar-decision">
                 {it.state} for {status?.roster?.[it.reviewer_id]?.name || it.reviewer_id} on {String(it.reviewed_at).slice(0, 10)}
                 {it.attestation ? ` — ${it.attestation}` : ''}{it.decision_note ? ` · note: ${it.decision_note}` : ''}
               </p>
             )}
+            <EditionActNote contentKey={it.content_key} />
             <div className="flex gap-2 mt-2">
               <Button type="button" disabled={busy || !chosen} onClick={() => setDeciding(it.content_key)} className="text-xs">Approve</Button>
               <Button type="button" disabled={busy || !chosen} onClick={() => setDeciding(it.content_key)} className="text-xs">Reject</Button>

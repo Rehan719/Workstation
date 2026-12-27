@@ -99,4 +99,16 @@ describe('MemoryPalace: a private memory aid, ids only, its verses the dataset b
     fireEvent.click(screen.getByTestId('memory-palace-put'));
     await waitFor(() => expect(screen.getByTestId('memory-palace-err').textContent).toContain('Nothing was kept (made-up).'));
   });
+
+  it("says a scholar's dated confirmation of the file beside the verse, in place of the sentence that none is there (G184)", async () => {
+    const DATED = 'A scholar confirmed this edition for this platform on 2026-12-28.';
+    const [first, ...rest] = PLACED.walk as { verses?: object[] }[];
+    serve({
+      'GET /api/v1/qep/immersive': { status: 200, body: { hold: 'Hxx', open: true, said: 'open (made-up)' } },
+      [`GET ${R}`]: { status: 200, body: { ...PLACED, walk: [{ ...first, verses: [{ ...first.verses?.[0], not_confirmed: null, confirmed: DATED }] }, ...rest] } },
+    });
+    render(<MemoryPalace signedIn />);
+    fireEvent.click(await screen.findByTestId('memory-palace-walk'));
+    await waitFor(() => expect(screen.getByTestId('memory-palace-not-confirmed').textContent).toBe(DATED));
+  });
 });
