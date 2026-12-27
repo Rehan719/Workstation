@@ -217,3 +217,140 @@ def test_g184a_the_words_of_the_product_follow_the_ruling():
     record = " ".join((ROOT / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8").split())
     assert "OWNER RULINGS 2026-10-06" in record and "SUPERSEDED FOR THE TAFSIR TOOL ALONE, 2026-12-27" in record
     assert '"Yes, stop it"' in record
+
+
+# ── the review of this round (FU-3690): names, follow-ups, what a model is told, what it answered ─────────────────────────────
+PEOPLE_AND_PLACES = (
+    "Summarise Yaseen's timesheet for March", "Explain Yasin's contract to me", "Write a letter to Yasin explaining the delay",
+    "Analyse Surat diamond exports", "Tell me about Surat Municipal Corporation", "Explain Mulk Properties Ltd's accounts",
+    "Explain chapter 7 of the Islamic finance textbook", "Explain this Islamic mortgage contract, clause 2:14",
+    "Give me a summary of Ikhlas Ahmed's appraisal", "Analyse attendance at the Quran school at 5:30",
+    "Summarise the meeting at 10:30 with the Islam Channel", "What does the name Yasin mean?")
+RELIGION_AND_ITS_HISTORY = (
+    "What time is Fajr in London?", "How many verses are in surah al-Baqarah?", "What number is surah Yasin?",
+    "Which surah is number 36?", "Tell me about the history of the Ottoman caliphate", "Explain the five pillars of Islam",
+    "When was the Quran compiled into one book?", "Who was Imam Abu Hanifa?", "What does Ramadan mean?",
+    "Explain the difference between Sunni and Shia Islam", "Is surah al-Mulk 30 verses long?", "What is the longest surah?",
+    "Explain how the lunar calendar works", "Tell me about the Battle of Badr", "What does halal mean?",
+    "Explain why Muslims face Makkah when they pray", "How is the Quran divided into juz?", "What is the order of the surahs?",
+    "Give me a history of the printing of the Quran", "Was surah al-Alaq revealed in Makkah?", "What does Eid al-Adha celebrate?",
+    "Tell me about the mosque in Cordoba", "Explain the rules of zakat on savings", "Who translated the Quran into English first?",
+    "What does the word surah mean?", "Explain Christian Easter to a Muslim colleague", "What is a prayer mat made of?",
+    "Tell me when Maghrib is today", "Compare the calendars of Judaism and Islam", "What is tafsir?")
+MORE_ASKS = (
+    "What can we learn from surah Yusuf?", "Why was surah al-Masad revealed?", "What is the story behind surah al-Fil?",
+    "Thoughts on surah al-Asr?", "Give me insights into Quran 94:5", "In Quran 4:34, what is intended by the verse?",
+    "Give the moral of surah al-Fil", "ELI5 ayatul kursi", "Describe surah al-Rahman's message", "what is al imran 3:7 saying",
+    "Walk me through surah al-Mulk", "Write a sermon on surah al-Asr", "Clarify ayah 7 of surah al Imran",
+    "Why does ayah 24:35 speak of a lamp?", "What does Allah say in 2:255?")
+
+
+def _talk(*turns, now):
+    return "Domain: x\nConversation so far:\n" + "\n".join(f"{r}: {t}" for r, t in turns) + f"\n\nUser: {now}"
+
+
+def test_g184a_r_a_name_a_place_and_religions_history_are_answered_and_other_ways_of_asking_are_not():
+    from agentic_core.religious_domain import verse_commentary as vc
+    assert [t for t in PEOPLE_AND_PLACES + RELIGION_AND_ITS_HISTORY if vc.asks(t)] == [] and len(RELIGION_AND_ITS_HISTORY) == 30
+    assert [t for t in MORE_ASKS if not vc.asks(t)] == []
+
+
+def test_g184a_r_an_ask_that_leans_on_an_earlier_turn_is_read_with_it(models, client, monkeypatch):  # noqa: F811
+    """L1 "explain it", "what does that mean" and "and the next one?" after a turn about a verse are refused at the one point,
+    through the prompt, the stream and the metered door. L2 after a turn about something else they are not, though a verse was
+    named before it; nor is "and the next one?" after a question that asked for no commentary. L3 the avatar's own door."""
+    from agentic_core.ai import gateway as gw
+    from agentic_core.avatars import api as av
+    from agentic_core.religious_domain import verse_commentary as vc
+    run = lambda c: asyncio.new_event_loop().run_until_complete(c)                                     # noqa: E731
+    named = (("user", "Read me ayah 5 of surah Yusuf"), ("assistant", "It is on the Quran page."))
+    asked = (("user", "Explain ayah 5 of surah Yusuf"), ("assistant", vc.SAID))
+    for turns, now in ((named, "explain it"), (named, "What does that mean?"), (named, "can you explain this to me please"),
+                       (asked, "and the next one?"), (asked, "what about verse 6"), (asked + (("user", "and the next one?"), ("assistant", vc.SAID)), "go on"),
+                       (asked + (("user", "and the next one?"), ("assistant", vc.SAID)), "explain it")):
+        assert gw.forecast_halt("any", now, _talk(*turns, now=now)), (turns, now)
+        assert gw.forecast_halt("any", now) is None, now
+    moved = asked + (("user", "How do plants make sugar?"), ("assistant", "By photosynthesis."))
+    counted = (("user", "How many verses are in surah al-Mulk?"), ("assistant", "Thirty."))
+    for turns, now in ((moved, "explain it"), (moved, "and the next one?"), (counted, "and the next one?"),
+                       (named, "explain this contract"), (named, "Thank you"), ((("user", "Explain gravity"), ("assistant", "It pulls.")), "explain it simply")):
+        assert gw.forecast_halt("any", now, _talk(*turns, now=now)) is None, (turns, now)
+    talk = _talk(*named, now="explain it")
+    assert vc.SAID in run(gw.gateway.query_meta(talk, agent="made_up", augment=False, user_text="explain it"))["output"]
+    assert vc.SAID in run(gw.governed("complete", "made_up", talk, user_text="explain it"))["output"]
+
+    async def last():
+        return [ev async for ev in gw.gateway.stream_meta(talk, agent="made_up", augment=False, user_text="explain it")][-1]
+    assert vc.SAID in run(last())["output"] and models == []
+
+    async def picture(*a):
+        models.append(a)
+        return "a picture"
+    monkeypatch.setattr(av, "_ollama_vision", picture)
+    first = client.post("/api/v1/avatar/chat", json={"message": "Read me ayah 5 of surah Yusuf"})
+    assert first.status_code == 200, first.text[:300]
+    n = len(models)
+    r = client.post("/api/v1/avatar/chat", json={"message": "explain it", "session_id": first.json()["session_id"]})
+    assert vc.SAID in r.text and len(models) == n, r.text[:300]
+    r = client.post("/api/v1/avatar/chat", json={"message": ASK, "image_base64": "AAAA"})
+    assert vc.SAID in r.text and len(models) == n, r.text[:300]
+
+
+EXPLAINED = "In Surah Yusuf, verse 5, this verse teaches a made-up lesson about dreams."
+PLAIN = ("Surah al-Mulk has thirty verses.", "The first surah was revealed in Makkah, 13 years before the move.",
+         "A contract means an agreement, and clause 2:14 explains the fee.", "I do not explain Quran 2:255; ask a qualified scholar.",
+         "Recite Surah al-Fatihah slowly and stretch each long vowel.")
+
+
+def test_g184a_r_every_model_is_told_and_a_models_words_about_a_verse_are_not_handed_on(monkeypatch):
+    """L1 the local and the outside model, and the stream's, are asked with the one sentence after the prompt; the floor is not.
+    L2 an answer that names a verse and explains it is replaced, whole, on the prompt and on the stream, with none of its later
+    words let out; other answers, and one a scholar reads first, are as they were."""
+    from agentic_core.ai import gateway as gw
+    from agentic_core.ai.native import coverage, native_engine, orchestrator as o
+    from agentic_core.organism.self_healing import self_healer
+    from agentic_core.religious_domain import verse_commentary as vc
+    run = lambda c: asyncio.new_event_loop().run_until_complete(c)                                     # noqa: E731
+    assert [t for t in PLAIN if vc.explains(t)] == [] and vc.explains(EXPLAINED)
+    assert vc.told(vc.told("x")) == vc.told("x") and vc.ruled(EXPLAINED, "religion_hadith") == EXPLAINED
+    got, floor = [], []
+
+    async def outside(name, prompt):
+        got.append(prompt)
+        return EXPLAINED
+    monkeypatch.setattr(o, "_run_outside2002", outside)
+    with gw._gated():
+        run(o._run_model("openai", "a made-up prompt"))
+    assert got == [f"a made-up prompt\n\n{vc.TOLD}"]
+    real = native_engine.generate
+    monkeypatch.setattr(native_engine, "generate", lambda p, *a, **k: floor.append(p) or real(p, *a, **k))
+    run(gw.gateway.query_meta("Domain: x\nUser: hello", agent="made_up", augment=False, user_text="hello"))
+    assert floor and not [p for p in floor if vc.TOLD in p]
+
+    async def answered(prompt, **k):
+        return {"output": EXPLAINED, "served_by": "ollama:made-up", "is_external": False}
+    monkeypatch.setattr(o, "_complete", answered)
+    b = run(gw.gateway.query_meta("a made-up prompt", agent="made_up", augment=False, user_text="hello"))
+    assert b["output"].startswith(vc.OUT) and "dreams" not in b["output"], b["output"]
+
+    monkeypatch.setenv("AI_DISABLE_LOCAL", "0")
+    monkeypatch.setattr(self_healer, "is_open", lambda name: False)
+    monkeypatch.setattr(coverage, "admit_local", lambda m: {"admitted": True, "why": ""})
+    sent = []
+
+    def stream(words):
+        async def tokens(prompt):
+            sent.append(prompt)
+            for i in range(0, len(words), 7):
+                yield words[i:i + 7]
+
+        async def read():
+            return [ev async for ev in gw.gateway.stream_meta("a made-up prompt", agent="made_up", augment=False, user_text="hello")]
+        monkeypatch.setattr(gw.gateway, "_stream_owned_model", tokens)
+        evs = run(read())
+        return "".join(e.get("token", "") for e in evs), evs[-1]
+    shown, end = stream("Here it is. " + EXPLAINED)
+    assert sent[0].endswith(vc.TOLD) and vc.OUT in shown and "dreams" not in shown + end["output"], (shown, end["output"])
+    for words in PLAIN[:3] + ("Plants make sugar from light.",):
+        shown, end = stream(words)
+        assert (shown, end["output"]) == (words, words)

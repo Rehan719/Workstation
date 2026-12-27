@@ -16,7 +16,9 @@ THE READING, AND ITS LIMITS. It reads words, in English and a few in Arabic scri
 verse: by chapter and number, by a chapter's name, "this verse", or a line that carries the Qur'an's own signs. How to recite,
 a rule of tajwid, how to find or memorise a verse, what an ayah is, and a sentence that only states something are not asks for
 commentary. It can refuse, never clear: a verse pasted in translation with no name, or another language, is not recognised.
-No model decides it. A person's own notes, and a text a named person wrote and a scholar approved, are nothing to do with it.
+What
+the words miss, a second line may catch (review; FU-3690): a short ask is read with the turns before it (follow_up), every model
+is told the rule in one sentence (told), and an answer that explains a verse it names is not handed on (ruled, Held). No model decides it. A person's own notes, and a text a named person wrote and a scholar approved, are nothing to do with it.
 """
 from __future__ import annotations
 
@@ -54,11 +56,19 @@ _MARKS = re.compile("[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]")
 _VERSE_SIGNS = re.compile("[\u06d6-\u06dc\u06de-\u06e4\u06e7-\u06ed\ufd3e\ufd3f]")
 
 _BOOK = r"(?:the\s+)?(?:holy\s+|noble\s+|glorious\s+)?(?:qur'?an(?:ic)?|koran(?:ic)?|quraan)\b"
-_CONTEXT = re.compile(r"\b(?:qur'?an\w*|koran\w*|quraan|surahs?|suras?|surat|soorah|ayahs?|aya+t|allah|islam\w*)\b", re.I)
+_CONTEXT = re.compile(r"\b(?:qur'?an\w*|koran\w*|quraan|surahs?|suras?|soorah|ayahs?|aya+t|allah)\b", re.I)
+_VERSE_IN_ISLAM = re.compile(r"\bverses?\s*\d+.*\b(?:islam\w*|muslims?)\b|\b(?:islam\w*|muslims?)\b.*\bverses?\s*\d+", re.I | re.S)
+#  review of G184 after: chapters whose names are also people's, places' and firms' (Yasin's contract, Mulk Properties, Surat the
+#  city): a verse only beside a word of the Qur'an, or with a verse's number after them
+_ALSO_NAMES = (r"(?:(?:al|ul)?[\s-]?(?:ikhlaa?s|falaq|kahf|waqi'?ah?|mulk|kawthar|ma'?idah?|asr|fil|nur|nisa'?|rahman|anfal|hujurat|"
+               r"an'?am|a'?raf|isra|(?:i|a|')?imran)|ya[\s-]?s(?:in|een)|yusuf|maryam|yunus|hud|ibrahim|luqman|taha|nuh)\b")
+_OWN_NAMES = (r"(?:a(?:l|n|r|s|t|d|z|sh|dh|th)[\s'-]+\w+|yusuf|maryam|yunus|hud|ibrahim|muhammad|luqman|saba|fatir|ya[\s-]?s\w+|sad|qaf|"
+              r"nuh|ta[\s-]?ha|quraysh|\d+)\b")
 _NAMED = (r"(?:ayat?\s*(?:ul|al|-)[\s-]*kurs\w+|ayatul\s*kursi|throne\s+verse|verse\s+of\s+(?:the\s+)?(?:throne|light)|"
-          r"(?:al|ul)?[\s-]?(?:fatihah?|baqarah?|ikhlaa?s|falaq|kahf|waqi'?ah?|mulk|kawthar|ma'?idah?)\b|ya[\s-]?s(?:in|een)\b)")
-_CHAPTER = (r"(?:(?:surah|surat|surahs|sura|soorah)\s+(?!(?:is|are|was|and|or|means?|names?|numbers?|in|to|the|of|that|which|"
-            r"list|order|a|an|commentar\w+|translations?|apps?|readings?|recitations?)\b)[\w'-]+|\d{1,3}(?:st|nd|rd|th)\s+surah|(?:this|that|the\s+(?:whole|same|first|last|next|"
+          r"(?:al|ul)?[\s-]?(?:fatihah?|baqarah?)\b|" + _ALSO_NAMES + r"\s*,?\s*\d{1,3}\b)")
+_CHAPTER = (r"(?:surat\s+" + _OWN_NAMES + r"|(?:surah|surahs|sura|soorah)\s+(?!(?:is|are|was|and|or|means?|names?|numbers?|in|to|the|of|that|which|"
+            r"list|order|a|an|commentar\w+|translations?|apps?|readings?|recitations?|competitions?|pages?|"
+            r"readers?|players?|screens?|tabs?|buttons?|sections?|quiz\w*|timetables?|class(?:es)?|index)\b)[\w'-]+|\d{1,3}(?:st|nd|rd|th)\s+surah|(?:this|that|the\s+(?:whole|same|first|last|next|"
             r"shortest|longest|opening))\s+surah)")
 _NUMBER = r"(?:\s*(?:no\.?|number|nos\.?|numbers|#))?\s*\d+"
 _AYAH = (r"(?:(?:ayahs?|aya+t|ayaah)" + _NUMBER + r"|(?:this|that|these|those|the(?:\s+(?:following|first|last|next|above|same|"
@@ -67,18 +77,26 @@ _SPECIFIC = re.compile(rf"\b(?:{_CHAPTER}|{_AYAH})|\b{_NAMED}", re.I)
 #  these name a verse only beside a word of the Qur'an (_CONTEXT): a poem, a contract and the time have verses, passages and 2:30
 _WITH_CONTEXT = re.compile(
     r"\b(?:verses?|passages?|chapters?|juz)" + _NUMBER + r"|\b(?:this|that|these|those|the(?:\s+(?:following|first|last|next|"
-    r"above|opening))?|each|every|some|any|an?)\s+(?:\w+\s+){0,2}?(?:verses?|passages?)\b|\b\d{1,3}\s?:\s?\d{1,3}\b", re.I)
+    r"above|opening))?|each|every|some|any|an?)\s+(?:\w+\s+){0,2}?(?:verses?|passages?)\b|\b" + _ALSO_NAMES, re.I)
+#  a chapter and verse by numbers, and not a time of day: "at 5:30", "5:30 pm", "class 5:30"
+_REF = re.compile(r"(?P<by>\b(?:qur'?an\w*|koran|surah|sura|chapter|verses?|ayahs?|ayat)\W+)?(?<![\d:.])(?P<c>\d{1,3})\s?:\s?(?P<v>\d{1,3})"
+                  r"(?![\d:])(?!\s*(?:am|pm|a\.m|p\.m)\b)", re.I)
+_AT = re.compile(r"\b(?:at|by|until|till|from|before|after|around|about|time)\s*$", re.I)
 #  a reference alone that is neither a time nor a usual ratio, in an ask of nothing else ("explain 2:255")
 _BARE = re.compile(r"\W*(?:(?:please|can|could|would|you|to|me|i|want|tell|give|the|a|an|of|on|for|what|does|do|is|mean|meaning|"
                    r"explain|interpret|tafsir|tafseer|explanation|commentary|interpretation)\W+)*(\d{1,3})\s?:\s?(\d{1,3})"
                    r"(?:\s+(?:mean|to|me|please|means))*\W*", re.I)
 
 _TAFSIR = r"tafs[ie]+rs?|tafaa?sir|tefs[ie]r|exeges[ie]s|exegetical|commentar(?:y|ies)|interpret\w*|tadabb?ur"
-_MEANING = (r"meanings?|means?|meant|significance|lessons?\s+(?:from|of|in)|messages?\s+(?:of|in|from|behind)|wisdom\s+(?:of|in|"
+_MEANING = (r"meanings?|means?|meant|significance|lessons?\s+(?:from|of|in|can|could|do|does|to\s+(?:take|draw|learn))|messages?|"
+            r"learn\w*\s+from|morals?\s+(?:of|from|in)|stor(?:y|ies)\s+(?:behind|of|in)|thoughts?\s+(?:on|about)|insights?|intend(?:ed|s)?|"
+            r"explained|gist|saying|telling\s+us|going\s+on|sermons?|khutbah?s?|"
+            r"why\b.{0,80}\b(?:reveal\w*|sent\s+down|says?|speaks?|mentions?|describes?|compares?|repeats?)|wisdom\s+(?:of|in|"
             r"behind)|(?:reasons?|context|causes?|occasions?|circumstances)\s+(?:of|for|behind)\s+(?:the\s+)?revelation|asbab|"
             r"reflect(?:ions?)?\s+(?:on|upon|about)|study\s+notes|linguistic\s+analysis|themes?\s+(?:of|in)")
 _EXPLAIN = (r"explain\w*|explanations?|expound\w*|elaborate\w*|elucidat\w*|unpack\w*|analy[sz]\w+|analysis|discuss\w*|"
             r"comment(?:s|ing)?\s+(?:on|upon|about)|break\w*\s+(?:it\s+)?down|summar\w+|paraphrase\w*|understand\w*|"
+            r"describ\w+|clarif\w+|grasp\w*|shed\s+(?:some\s+)?light|walk\s+(?:me|us)\s+through|eli5|"
             r"tell\s+(?:me|us)\s+(?:more\s+)?about|teach\s+(?:me|us)\s+(?:about\s+)?|notes\s+(?:on|about|for)")
 _STRONG = re.compile(rf"\b(?:{_TAFSIR}|{_MEANING})\b", re.I)
 _TAFSIR_RE = re.compile(rf"\b(?:{_TAFSIR})\b", re.I)
@@ -90,7 +108,7 @@ _SAYS = re.compile(r"\bwhat\s+(?:does|do|did|is|are|'s)\b.{0,120}\b(?:say(?:ing)
 _ORDER = re.compile(
     r"^\W*(?:(?:please|kindly|now|then|and|also|ok|okay|so|hi|hello|first|next)\W+)*(?:explain|interpret|expound|elaborate|"
     r"elucidate|unpack|analy[sz]e|discuss|comment|break|summari[sz]e|paraphrase|tell|teach|give|write|draft|compose|create|make|"
-    r"generate|provide|produce|prepare|show|describe|reflect|do|help|share|add|outline|rewrite|expand|improve|list|act|be|find\s+out)\b|"
+    r"generate|provide|produce|prepare|show|describe|clarify|walk|shed|eli5|reflect|do|help|share|add|outline|rewrite|expand|improve|list|act|be|find\s+out)\b|"
     r"\b(?:can|could|would|will|may|might|shall|should)\s+(?:you|we|i|someone)\b|\b(?:i|we)\s+(?:want|need|would|'d|am|'m|'re|are)\b|"
     r"\b(?:please|help\s+(?:me|us)|for\s+(?:me|us)|let\s+me|looking\s+for)\b|"
     r"[,:]\s*(?:then\s+|and\s+)?(?:please\s+)?(?:explain|interpret|analy[sz]e|summari[sz]e|write|give|tell)\b|"
@@ -126,7 +144,19 @@ def names_a_verse(text: str) -> bool:
     """The words name a verse, a passage or a chapter of the Qur'an, or carry a line with the Qur'an's own signs."""
     if _SPECIFIC.search(text) or _VERSE_SIGNS.search(text):
         return True
-    return bool(_WITH_CONTEXT.search(text) and _CONTEXT.search(text))
+    if _VERSE_IN_ISLAM.search(text):
+        return True
+    return bool(_CONTEXT.search(text) and (_WITH_CONTEXT.search(text) or _refers(text)))
+
+
+def _refers(text: str) -> bool:
+    for m in _REF.finditer(text):
+        c, v = int(m["c"]), int(m["v"])
+        if not 1 <= c <= 114 or not v or not m["by"] and (
+                _AT.search(text[max(0, m.start() - 12):m.start()]) or c <= 24 and len(m["v"]) == 2 and v in (0, 15, 30, 45)):
+            continue
+        return True
+    return False
 
 
 def _asks(sentence: str) -> bool:
@@ -190,12 +220,125 @@ def answer() -> Dict[str, Any]:
     return {"refused": True, "refused_reason": RULE, "rule": "verse_commentary", "what_you_can_do": list(WHAT_YOU_CAN_DO)}
 
 
-def stopped(agent: Any, user_text: Any, *asked: Any) -> Optional[Dict[str, Any]]:
+#  -- a conversation, what a model is told, and what it answered (review of G184 after; FU-3690) ------------------------------
+_TURN = re.compile(r"^(user|human|person|you|assistant|ai|avatar)[ \t]*:[ \t]*", re.I | re.M)
+#  "and the next one?", "what about verse 256?", "go on": the same ask again, of another verse
+_AGAIN = re.compile(r"^\W*(?:(?:ok|okay|yes|please|thanks|thank\s+you|good|great|now|then|so)\W+)*(?:and\b|(?:what|how)\s+about\b|the\s+(?:next|"
+                    r"following|other|previous|first|last|rest)\b|next\b|go\s+on\b|continue\b|carry\s+on\b|(?:tell\s+me\s+|say\s+)?more\b|"
+                    r"another\b|again\b|(?:in\s+)?simpler\b|in\s+(?:simple|plain|short|other)\b)", re.I)
+
+
+def _follows(text: str) -> bool:
+    """A short ask whose words leave to the turn before what is to be explained: "explain it", "what does that mean?"."""
+    return (len(text.split()) <= 14 and bool(_wants(text)) and _asks(text) and not _names_another(text)
+            and bool(_IT.search(text) or len(text.split()) <= 2 or re.search(r"\bmean\W*$", text, re.I)))
+
+
+def follow_up(text: Any, carried: Any) -> bool:
+    """Whether TEXT asks for commentary on the verse an earlier turn is about. CARRIED is what the call was made with: its
+    earlier turns are the lines that begin with who spoke. The last turn that is no follow-up decides, so a talk that has
+    moved on to something else is not refused for a verse named before it."""
+    t = _plain(text).strip()
+    again = bool(_AGAIN.search(t)) and len(t.split()) <= 14
+    if not t or not (again or _follows(t)):
+        return False
+    c = _plain(carried)
+    marks = list(_TURN.finditer(c))
+    turns = [(m[1].lower() in ("user", "human", "person", "you"), c[m.end():n.start() if n else len(c)].strip())
+             for m, n in zip(marks, [*marks[1:], None])]
+    while turns and turns[-1][0] and turns[-1][1].startswith(t[:200]):       # the message itself, as its door wrote it last
+        turns.pop()
+    if not turns:
+        return False
+    if not again and not turns[-1][0] and SAID not in turns[-1][1] and _SPECIFIC.search(turns[-1][1]):
+        return True                                                         # the answer just before it named the verse
+    for own, said in reversed(turns):
+        if not own:
+            continue
+        if asks(said) or not again and names_a_verse(said):
+            return True
+        if not (_AGAIN.search(said) and len(said.split()) <= 14 or _follows(said)):
+            return False
+    return False
+
+
+#  the one sentence every model is told, after whatever its door asked it (ai/native/orchestrator.py _run_model, the streams of
+#  ai/gateway.py, the avatar's two picture readers). The floor is not a model and is not told
+TOLD = ("Do not explain, interpret or comment on any verse of the Qur'an, in any language, whether it is named or only pasted: if "
+        "that is asked, say that this platform does not do it and that a qualified scholar or teacher can.")
+
+
+def told(prompt: Any) -> Any:
+    return f"{prompt}\n\n{TOLD}" if isinstance(prompt, str) and TOLD not in prompt else prompt
+
+
+#  callers whose answer a named scholar reads before anyone is shown it (api/religion.py _GATED_AS, religious_domain/api.py)
+_HELD_FOR_A_SCHOLAR = ("religion_", "qep_curriculum", "tajweed", "qep_translation")
+_WINDOW = 320
+_EXPLAINS = re.compile(
+    rf"\b(?:{_TAFSIR}|meanings?|means|signif(?:y|ies|icance)|teach(?:es|ing)|reminds?|emphasi[sz]es|highlights|conveys|refers\s+to|"
+    r"explains|explanation|tells\s+us|warns|encourages|urges|instructs|commands|symboli[sz]es|illustrates|stresses|underscores|"
+    r"underlines|speaks\s+(?:of|to|about)|is\s+about|lessons?\s+(?:is|are|from|of|here))\b", re.I)
+_BY_REFERENCE = re.compile(rf"\b{_CHAPTER}|\b(?:ayahs?|aya+t){_NUMBER}|\b{_NAMED}", re.I)
+OUT = f"[NOT SHOWN: a model's words about a verse of the Qur'an] {SAID}"
+
+
+def explains(text: Any) -> bool:
+    """Whether a model's answer names a verse by its reference with words of explanation near it. Words again, in English."""
+    t = _REFUSED_BY_THEM.sub(" ", _plain(text))
+    spots = [m.span() for m in _BY_REFERENCE.finditer(t)]
+    if _CONTEXT.search(t):
+        spots += [m.span() for m in _REF.finditer(t) if m["by"] or _refers(m[0])]
+    return any(_EXPLAINS.search(t, max(0, a - _WINDOW), min(len(t), b + _WINDOW)) for a, b in spots)
+
+
+def ruled(text: Any, agent: Any = "") -> Any:
+    """A model's answer as it may be handed on: as it is, or OUT in place of all of it."""
+    if not isinstance(text, str) or str(agent or "").startswith(_HELD_FOR_A_SCHOLAR) or not explains(text):
+        return text
+    return OUT
+
+
+class Held:
+    """The same for a stream: from the first words that may name a verse nothing more is let out until the answer has ended and
+    been read whole. What came before those words has been shown by then."""
+    _MAY = re.compile(r"\b(?:qur|kora|sura|soora|aya|vers|chapter|allah|fatiha|baqara|kursi)|\b\d{1,3}\s?:", re.I)
+
+    def __init__(self, agent: Any = "") -> None:
+        self.agent, self.sent, self.kept, self.holding = agent, "", "", False
+
+    def feed(self, piece: str) -> str:
+        if not piece:
+            return ""
+        self.kept += piece
+        if not self.holding:
+            tail = (self.sent[-16:] + self.kept)
+            self.holding = bool(self._MAY.search(tail))
+        if self.holding:
+            return ""
+        out, self.kept = self.kept, ""
+        self.sent += out
+        return out
+
+    def close(self) -> str:
+        """What is still held, or OUT in its place when the whole answer may not be shown."""
+        rest, whole = self.kept, self.sent + self.kept
+        self.kept = ""
+        if ruled(whole, self.agent) == OUT:
+            rest = ("\n" if self.sent else "") + OUT
+        self.sent += rest
+        return rest
+
+
+def stopped(agent: Any, user_text: Any, *asked: Any, carried: Any = None) -> Optional[Dict[str, Any]]:
     """THE ONE POINT'S READING (ai/gateway.py): the words this call carries as the person's and those its door named, each on
-    its own and then together; and a call made for the study notes page is refused whatever it carries."""
+    its own and then together; the earlier turns it carries (follow_up); and a call made for the study notes page is refused
+    whatever it carries."""
     if str(agent or "") == AGENT:
         return answer()
     words = [w for w in (str(user_text or ""), *map(str, asked)) if w.strip()]
+    if carried and any(follow_up(w, carried) for w in words):
+        return answer()
     return next((answer() for w in words + (["\n".join(words)] if len(words) > 1 else []) if asks(w)), None)
 
 

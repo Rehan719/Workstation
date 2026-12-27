@@ -540,6 +540,10 @@ class NativeOrchestrator:
             res["output"], res["arabic"] = apply_arabic_rule(_out1956, language)
             if _rec1956 is not None:
                 res["arabic"] = {**res["arabic"], "quran_gate": _rec1956}
+            #  G184 (W3543, its review) - a model's words about a verse are not handed on (religious_domain/verse_commentary.py)
+            if not str(res.get("served_by") or "native").startswith("native"):
+                from agentic_core.religious_domain import verse_commentary as _vc184
+                res["output"] = _vc184.ruled(res["output"], agent)
         return res
 
     async def _complete(self, prompt: str, agent: str = "assistant",
@@ -745,6 +749,8 @@ class NativeOrchestrator:
         #  _run_outside2002) refuses outside an admitted run, whoever reached it: no model runs, the halt is chained
         if _ungated("model", name) is not None:
             raise ResourceSkipped(name, "refused: no policy gate was consulted for this call")
+        from agentic_core.religious_domain import verse_commentary as _vc184
+        prompt = _vc184.told(prompt)            # G184 (W3543, its review) - every model, in one sentence; the floor is none
         if name == "ollama" or name.startswith("ollama:"):
             # AI_DISABLE_LOCAL=1 means NO local inference at all (deterministic deployments / the test suite),
             # even for a directly-named model route — fall through to the native floor.
