@@ -119,7 +119,7 @@ interface DomainToolProps {
   resultKey: string;         // response key holding the text result (falls back to JSON)
   submitLabel?: string;
   // W456 — a tool whose response carries MORE than its text (sourced scripture, a range cap, a floor
-  // note) renders it here, above the text; the Tafsir tab was dropping all of it on the floor.
+  // note) renders it here, above the text; the study notes tab was dropping all of it on the floor.
   renderExtra?: (result: any) => React.ReactNode;
   // W1816 (P5.13 clause 3) - what is drawn before anything else of an answer: the Care page's urgent routes, above the
   // result's heading, its badge, its score and its text. Every form that passes none keeps its order.
@@ -656,12 +656,14 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
 
           {/* Iterative refinement — advance/develop/refine this output in-house, each step builds on the last.
               W1708 review 1 - not offered where the route refuses every refine of this form's answer: said instead */}
+          {/* G184 (W3543) - under the Qur'an passage page's answer, which is no text of a model's, there is nothing to refine or to say of it */}
+          {!(result.refused === true && !refinable) && (<>
           {!refinable ? (
             <p data-testid="refine-not-offered" className="pt-3 border-t border-slate-800/60 text-xs text-ink-muted leading-relaxed">{REFINE_NOT_OFFERED}</p>
           ) : (
           <div className="pt-3 border-t border-slate-800/60 space-y-2">
             <label className="text-xs font-semibold text-ink-muted">Refine this output</label>
-            {refineNote && <p role="status" data-testid="refine-withheld" className="text-xs text-warn font-semibold leading-relaxed">Scholar review — the rewrite is withheld: {refineNote}</p>}
+            {refineNote && <p role="status" data-testid="refine-withheld" className="text-xs text-warn font-semibold leading-relaxed">{refineData?.refused === true ? 'Not rewritten: ' : 'Scholar review — the rewrite is withheld: '}{refineNote}</p>}
             {/* W806 (FU-840) - an approved rewrite says who approved it, as the original answer's note did */}
             {!refineNote && refineData?.scholar_review?.state === 'approved' && typeof refineData?.scholar_review?.basis === 'string' && (
               <p role="status" data-testid="refine-approved" className="text-xs text-ok font-semibold leading-relaxed">Scholar review — this rewrite was approved: {refineData.scholar_review.basis}</p>
@@ -679,6 +681,7 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
             {refineAside && <p role="status" className="text-xs font-bold text-warn leading-relaxed">{refineAside}</p>}
           </div>
           )}
+          </>)}
 
           {/* W965 (FU-1190) - say this answer is wrong: a claim a person decides, raised on the answer as it is shown */}
           {claimable && (

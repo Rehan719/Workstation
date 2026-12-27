@@ -2,7 +2,7 @@
 // with the real hub and tools against the routes' own answers on a fresh store with no model installed
 // (ReligionHub.floor.fixture.json, captured by w1976f_religion_capture.py: the schools route, and the jurisprudence
 // research, the hadith study and the tafsir notes, each asked with a made-up question as the forms send them). The
-// floor's note and the sections withheld are the route's words (W498); the tafsir says what it withheld (W671).
+// floor's note and the sections withheld are the route's words (W498); the passage tab, which asks no model since G184.
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import axios from 'axios';
 import React from 'react';
@@ -57,13 +57,21 @@ describe('ReligionHub: the research tools on the floor say what they withheld (c
     expect(posted).toEqual(['/api/v1/religion/fatwa-research', '/api/v1/religion/hadith-study']);
   });
 
-  it('the tafsir notes say what the floor withheld, with no Arabic composed', async () => {
+  //  G184 (W3543), CHANGED ON PURPOSE: the study notes were withheld sections; by the Owner's ruling of 27 December 2026 no AI is
+  //  asked for them, and the tab says so, with what a person can do and where their own notes are
+  it('the passage tab says that no AI writes commentary on a verse and what the person can do, with no Arabic composed', async () => {
     serve();
     mount('tafsir');
-    fireEvent.click(screen.getByRole('button', { name: /Generate tafsir/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Show the passage/ }));
     const t = c.tafsir.body;
-    await waitFor(() => expect(screen.getByTestId('tafsir-withheld').textContent).toBe(
-      t.floor_note ? `Withheld on the floor: ${t.sections_withheld.join(' · ')}` : `Removed from this reply: ${t.sections_withheld.join(' · ')}`));
+    expect(document.body.textContent).toContain('No AI here writes commentary on a verse');
+    await waitFor(() => expect(screen.getByTestId('tool-result-text').textContent).toContain('no AI here explains or interprets a verse'));
+    for (const way of t.what_you_can_do) expect(screen.getByTestId('tool-result-text').textContent).toContain(way);
+    expect(screen.getByTestId('passage-own-notes').textContent).toContain('only you read them');
+    expect(screen.queryByText('Refine this output')).toBeNull();
+    expect(screen.queryByTestId('refine-not-offered')).toBeNull();
+    expect(screen.queryByLabelText(/Approach/)).toBeNull();
+    expect(document.body.textContent).not.toMatch(/study notes/i);
     expect(t.arabic_text).toBeNull();
   });
 });

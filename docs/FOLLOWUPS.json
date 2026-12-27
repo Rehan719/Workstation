@@ -58406,6 +58406,24 @@
       "closed_by": null,
       "note": "G184 (2026-12-27): until a font is carried, every page that draws a verse says that the device may not draw every letter or mark, and so does the scholar's review page above the decision on the edition (components/qep/ScreenFontNote.tsx). The round that puts the font file into the build turns FONT_CARRIED true there; test_g184_the_font_line_ holds the two together. A scholar's confirmation does not remove the line.",
       "tier": 1
+    },
+    {
+      "id": "FU-3690",
+      "title": "The rule that no AI comments on a verse reads the words of one ask, in English and a few Arabic words",
+      "why": "agentic_core/religious_domain/verse_commentary.py refuses by code, before a model is called, an ask to explain, interpret or comment on a verse. It reads words. Not recognised: an ask in another language; a verse pasted in translation with nothing that names it as one; and \"explain it\" where the verse was named only in an earlier turn of a conversation. A question about a theme (\"what does the Qur'an say about patience\") is not read as an ask about a verse, and what a model answers to it is under the rules for religious content as before. ACCEPT: the conversation's earlier turns are read with a follow-up, or the reason they are not is recorded; an ask in each language the platform offers is refused; the list of ordinary sentences in integration_tests/test_g184_after.py still passes.",
+      "source": "W3543 (the Owner's ruling of 27 December 2026), its own notes",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/religious_domain/verse_commentary.py",
+        "integration_tests/test_g184_after.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
     }
   ],
   "routes": [

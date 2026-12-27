@@ -93,7 +93,7 @@ describe('ReligionHub, rendered against its read\'s own answers', () => {
   it('choosing a tab writes it into the address, and the first tab clears it', async () => {
     serve('answered');
     mount('/religion');
-    fireEvent.click(screen.getByRole('button', { name: 'Tafsir' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Passages' }));
     await waitFor(() => expect(at()).toBe('at: /religion?tab=tafsir'));
     expect(screen.getByText(`stub: tool ${T.tafsir.title} at /api/v1/religion/quran-tafsir`)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Wisdom' }));

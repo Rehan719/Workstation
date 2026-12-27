@@ -31,17 +31,17 @@ function serve() {
   return posted;
 }
 
-describe('ReligionHub: the tafsir tab draws the reference, the source, the range cap and the floor note (captured)', () => {
+describe('ReligionHub: the tafsir tab draws the reference, the source, and the range cap, and the refusal (captured)', () => {
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-  it('a passage past the range cap: the reference served, the Arabic source line, the range note and the floor note, in the route\'s words', async () => {
+  it('a passage past the range cap: the reference served, the Arabic source line, the range note and that no commentary is written, in the route\'s words', async () => {
     const posted = serve();
     render(<MemoryRouter initialEntries={['/religion?tab=tafsir']}><AdaptiveUIProvider><ReligionHub /></AdaptiveUIProvider></MemoryRouter>);
     const ask = c.tafsir.request!;
     fireEvent.change(screen.getByLabelText(/Surah \(1–114\)/), { target: { value: ask.surah } });
     fireEvent.change(screen.getByLabelText(/Ayah \(start\)/), { target: { value: ask.ayah_start } });
     fireEvent.change(screen.getByLabelText(/Ayah \(end/), { target: { value: ask.ayah_end } });
-    fireEvent.click(screen.getByRole('button', { name: /Generate tafsir/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Show the passage/ }));
     const t = c.tafsir.body;
     await waitFor(() => expect(within(screen.getByTestId('tafsir-extra')).getByText(t.reference)).toBeTruthy());
     const extra = within(screen.getByTestId('tafsir-extra'));
@@ -50,8 +50,9 @@ describe('ReligionHub: the tafsir tab draws the reference, the source, the range
     expect(extra.getByText(`Arabic: ${t.arabic_source}`)).toBeTruthy();
     expect(t.arabic_text).toBeNull();
     expect(extra.getByText(/the Arabic is never AI-generated, so none is shown\.$/)).toBeTruthy();
-    expect(t.floor_note).toBeTruthy();
-    expect(extra.getAllByText(t.floor_note).length).toBeGreaterThan(0);
+    //  G184 (W3543), CHANGED ON PURPOSE: no floor note, since nothing is composed on any path (the Owner, 27 December 2026)
+    expect(t.floor_note).toBeUndefined();
+    expect(screen.getByTestId('tool-result-text').textContent).toContain('no AI here explains or interprets a verse');
     expect(posted.map(p => p.url)).toEqual(['/api/v1/religion/quran-tafsir']);
     expect(posted[0].body).toMatchObject({ surah: ask.surah, ayah_start: ask.ayah_start, ayah_end: ask.ayah_end });
   });

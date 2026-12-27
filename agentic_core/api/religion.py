@@ -21,6 +21,7 @@ import functools
 
 from agentic_core.api._ai_provenance import ai_text as _ai_text, person_said, disclaimer_for
 from agentic_core.api._ai_provenance import note_withheld as _note_withheld659      # W659
+from agentic_core.api._ai_provenance import no_reply_evidence, review_said                               # G184 (W3543)
 from agentic_core.api._ai_provenance import MATERIAL_SLOT, one_line, person_material, material_cut_said    # W1821
 
 #  W637 (FU-597) — this router's domain, bound once. Every ai_text call below carries it, so the native floor
@@ -93,13 +94,6 @@ _HADITH_SECTIONS = (
     "Explanation (Sharh) — the meaning and context", "Explanation (Sharh)",
     "Application & Rulings Derived (how scholars have understood and applied it)",
     "Application & Rulings Derived", "Related Narrations")
-
-#  Tafsir has two lists, and they are different rules. The SACRED pair is removed on every path and no approval
-#  releases it (a model never translates or transliterates Qur'anic text - ruling A.9.3); the STUDY five are a
-#  model's scholarship and follow the scholar gate.
-_TAFSIR_SACRED = ("Transliteration", "Translation")
-_TAFSIR_STUDY = ("Context of Revelation", "Linguistic Analysis", "Exegesis", "Related Verses",
-                 "Key Lessons and Guidance")
 
 _HALAL_JUDGING = ("Halal Status Assessment", "Critical Issues", "Flagged Ingredients")
 _HALAL_RESEARCH = ("Recommended Certifying Bodies", "Market-Specific Requirements")
@@ -412,17 +406,21 @@ class QuranTafsirRequest(BaseModel):
     surah: int  # 1–114
     ayah_start: int
     ayah_end: int = 0  # 0 = same as start (single ayah)
-    tafsir_approach: str = "classical"  # classical | thematic | contemporary | linguistic
+    tafsir_approach: str = "classical"  # read by nothing since G184 (W3543): no notes are written; kept for older callers
     realm: str = ""          # W505 (P2.5) — the taxonomy realm; empty means "unchanged"
 
 
+#  the words the study notes' prompt carried before the ruling of 27 December 2026: questions kept before it still hold them
 VERSE_IN_PROMPT = "THE AUTHENTIC ARABIC TEXT (sourced from "
-#  each form's name in the scholars' queue (_scholar_gated's first argument), by the agent the log names it under
-_GATED_AS = {"religion_fiqh": "fatwa-research", "religion_hadith": "hadith-study", "religion_tafsir": "quran-tafsir",
+#  each form's name in the scholars' queue (_scholar_gated's first argument), by the agent the log names it under; the
+#  study notes' (quran-tafsir) is closed: verse_commentary.TOOL_KEY
+_GATED_AS = {"religion_fiqh": "fatwa-research", "religion_hadith": "hadith-study",
              "religion_halal": "halal-review", "religion_interfaith": "interfaith"}
 KEPT_VERSE = "[the Arabic of the passage: it is not shown again here, only on its own page, with its source and label]"
 KEPT_ANSWER = ("[not shown: an answer of this form is shown only where the form shows it. What a model composes on a religious "
                "matter is withheld until a named scholar has approved that exact text]")
+KEPT_COMMENTARY = ("[not shown: a model wrote this commentary on a verse, and by the Owner's ruling of 27 December 2026 this "
+                   "platform shows no commentary written by an AI. The platform's record of it is kept]")
 
 
 def kept_for_reading(agent: str, question: str, answer: str) -> "tuple[str, str]":
@@ -438,7 +436,7 @@ def kept_for_reading(agent: str, question: str, answer: str) -> "tuple[str, str]
     if body.startswith(("[CONSTITUTIONAL REFUSAL]", "[POLICY VIOLATION]", "[NOT KEPT:")) or not body:
         return q, answer or ""
     if agent == "religion_tafsir":
-        body, _cut = _withhold_sections(body, _TAFSIR_SACRED)
+        return q, KEPT_COMMENTARY          # G184 (W3543) - whatever a scholar had approved: verse_commentary.closed
     key = f"{_REVIEW_SURFACE}:{_GATED_AS.get(agent, agent)}:{_sr.body_hash(body)}"
     try:
         shown = _sr.published_body(key, body)[0] is not None
@@ -450,8 +448,10 @@ def kept_for_reading(agent: str, question: str, answer: str) -> "tuple[str, str]
 @router.post("/quran-tafsir", openapi_extra={"x-review-tool": "religion_tafsir"})
 async def quran_tafsir(req: QuranTafsirRequest):
     """
-    AI-assisted Quranic exegesis (tafsir) for a specified verse range.
+    The sourced text of a passage by its numbers. No commentary: by the Owner's ruling of 27 December 2026 no model is asked
+    to explain, interpret or comment on a verse, and the answer says what the person can do instead.
     """
+    from agentic_core.religious_domain import verse_commentary as _vc184
     # W625 (FU-513, M2 v9 R1.1) — A REFERENCE THAT DOES NOT EXIST IS REFUSED, NEVER REPLACED. This clamped: surah 200
     # served An-Nas, surah 0 Al-Fatiha, ayah -5 ayah 1, and nothing told the reader their request was swapped. §11
     # rule 2 refuses nonexistent ayaat, and every other sacred-text route here (/qep/ayah, hifz) already refuses.
@@ -465,20 +465,8 @@ async def quran_tafsir(req: QuranTafsirRequest):
     ayah_end = req.ayah_end if req.ayah_end >= ayah_start else ayah_start
     reference = f"Surah {surah}:{ayah_start}" + (f"–{ayah_end}" if ayah_end > ayah_start else "")
 
-    approach_instructions = {
-        "classical": "Apply classical tafsir methodology, drawing on Ibn Kathir, Al-Tabari, and Al-Qurtubi.",
-        "thematic": "Apply thematic (mawdu'i) tafsir, connecting this passage to related themes across the Quran.",
-        "contemporary": "Apply contemporary tafsir, addressing modern context and relevance to today's world.",
-        "linguistic": "Apply linguistic analysis: root words (Arabic root letters), grammatical structures, and rhetorical devices.",
-    }.get(req.tafsir_approach, "Apply classical tafsir methodology.")
-
-    # W439 audit catch (HIGH — constitutional): the old prompt structure asked the model for
-    # "## {reference} — Arabic Text", instructing whatever model served to EMIT Quranic Arabic
-    # from its weights — a direct violation of the immovable constraint (never AI-generate Quran
-    # Arabic; authoritative sources only). The authentic text is now FETCHED and injected as
-    # given material; the model is explicitly forbidden to produce Arabic beyond quoting it.
     from agentic_core.religious_domain.api import fetch_ayah_arabic, _AYAH_COUNTS
-    # refuter catches, round 2: (a) nonexistent ayaat used to get AI exegesis under a note blaming
+    # refuter catches, round 2: (a) nonexistent ayaat used to be answered under a note blaming
     # the network — validate against the real counts and refuse; (b) the 10-ayah cap was SILENT
     # while the reference claimed the full range — the covered range is now the reported range.
     if not 1 <= ayah_start <= _AYAH_COUNTS[surah]:
@@ -493,7 +481,7 @@ async def quran_tafsir(req: QuranTafsirRequest):
     range_note = ("; ".join(n for n in (
         (f"surah {surah} has {_AYAH_COUNTS[surah]} ayaat, so the requested end {_requested_end} was clipped to "
          f"{_AYAH_COUNTS[surah]}" if _requested_end > _AYAH_COUNTS[surah] else None),
-        (f"range capped at 10 ayaat per request — this tafsir covers {surah}:{ayah_start}-{covered_end}, not the "
+        (f"range capped at 10 ayaat per request — this answer covers {surah}:{ayah_start}-{covered_end}, not the "
          f"requested end {ayah_end}" if covered_end < ayah_end else None)) if n) or None)
     ayah_end = covered_end
     reference = f"Surah {surah}:{ayah_start}" + (f"-{ayah_end}" if ayah_end > ayah_start else "")
@@ -514,95 +502,10 @@ async def quran_tafsir(req: QuranTafsirRequest):
                   + f" only: the text of {surah}:{ayah_start + len(sourced)} is not kept here and was not read from its source")
         range_note = "; ".join(n for n in (range_note, _short) if n)
 
-    prompt = (
-        f"Claim no professional or scholarly role. "
-        f"Provide a scholarly tafsir (exegesis) of {reference}.\n\n"
-        # W475 (ledger v4 R1.1) — the floor grounds its frame in a LABELLED subject; without one it took the longest
-        # sentence — the sourced Arabic — and cut it at 220 characters mid-word under 'THE AUTHENTIC ARABIC TEXT'.
-        # The reader sees the whole sourced text above the notes (arabic_text); the notes never repeat it.
-        + (f"Subject: tafsir of {reference} — the sourced Arabic is shown to the reader above these notes and is not "
-           "repeated in them\n\n" if arabic_text else
-           # (refutation) the source was not read (G156: it may not have been asked): nothing is shown above, so the subject says so
-           f"Subject: tafsir of {reference} — the authoritative Arabic text could not be fetched and is not quoted\n\n")
-        + (f"{VERSE_IN_PROMPT}{_from184} — quote ONLY this; never "
-           f"produce Quranic Arabic from memory):\n{arabic_text}\n\n" if arabic_text else
-           "NOTE: the authoritative text is not available here. Do NOT reproduce the Arabic text "
-           "from memory — write the tafsir ABOUT the referenced passage without quoting Arabic.\n\n")
-        + f"Approach: {req.tafsir_approach}\n"
-        f"{approach_instructions}\n\n"
-        "Structure as:\n"
-        #  W671 (ledger v16 R1.3) - NEITHER SACRED SECTION IS ASKED FOR, ON ANY PATH. With a model available
-        #  this prompt asked it to transliterate and translate the ayah, while the translation tool beside it
-        #  refuses exactly that whatever model is available. By the Owner's ruling a model never translates or
-        #  transliterates Qur'anic text. A named translator's sourced rendering is served by the translation
-        #  route; the cut below removes either section if a model volunteers one.
-        + "## Context of Revelation (Asbab al-Nuzul) if applicable\n"
-        "## Linguistic Analysis (key Arabic terms, root words)\n"
-        "## Exegesis (detailed explanation)\n"
-        "## Related Verses (cross-references by NAME and number — do not quote their Arabic)\n"
-        "## Key Lessons and Guidance\n\n"
-        "Be rigorous. Cite classical scholars where relevant. "
-        "Acknowledge differing scholarly interpretations where they exist."
-    )
-
-    _model_expected = _model_available()
-    #  G184 review 1 - kept for no recall: what a model writes about a verse is shown to nobody until a scholar approves
-    #  it, and from the recall store it would have gone into the person's next conversation
-    tafsir, provenance = await ai_text(prompt, "religion_tafsir", realm=req.realm, recall=False)
-
-    # W456 (P1.8, ledger 1.8 / R1.0) — §11 rule 4 applied HERE as it is at /qep/translation: a
-    # translation must come from a model. The deterministic floor composes each requested heading
-    # out of the prompt, so on the floor the tab was showing a "## Translation" section that was
-    # scaffold over sacred text. On the floor the Transliteration and Translation sections are
-    # WITHHELD — not asked for (above) and, as a guard, cut if they somehow appear — named in
-    # `sections_withheld`, with `floor_note` saying why; the sourced Arabic and the reference stand.
-    # (W671: a model-served tafsir no longer keeps them either - see the cut below.) Refuter (W456): when a model WAS available and the floor
-    # still answered, the prompt had asked for a translation — its scaffold is already in the
-    # interaction log and the QMS record sealed the uncut text — so that case is refused outright,
-    # as /qep/translation refuses it, rather than cut and shipped under a seal of a different text.
-    sections_withheld: list[str] = []
-    floor_note = None
-    #  W671 (ledger v16 R1.3) - A MODEL'S REPLY LOSES EITHER SACRED SECTION IT VOLUNTEERED. Nothing asked for
-    #  them; what is listed is what was actually removed, so a reply that carried neither lists nothing and
-    #  its measured coverage stays the coverage of the text returned. The floor branch below runs its own,
-    #  wider cut.
-    scholar_review = None
-    review_note = None
-    if (provenance or {}).get("served_by") != "native":
-        #  ALWAYS, AND BEFORE REVIEW: the text a scholar is shown and approves never contains either sacred
-        #  section, so no approval can release one.
-        tafsir, _sacred671 = _withhold_sections(tafsir, _TAFSIR_SACRED)
-        #  REL (Owner ruling 2026-10-11) - what remains is a model's exegesis: shown only once a named scholar
-        #  has approved this exact text. The sourced Arabic, its source line and the translation pointer are
-        #  not composed and are returned on every path.
-        tafsir, _held, scholar_review, review_note = _scholar_gated(
-            "quran-tafsir", tafsir, reference, _TAFSIR_STUDY, provenance)
-        sections_withheld = list(_sacred671) + _held
-    if (provenance or {}).get("served_by") == "native":
-        if _model_expected:
-            from fastapi import HTTPException
-            raise HTTPException(status_code=503, detail=(
-                "a model resource was available but the deterministic native floor served this tafsir — "
-                "a tafsir a model was expected to serve is not served from the floor; retry"))
-        #  W637 (FU-589) — THE SIBLINGS' RULE, applied to the one tool over sacred text that lacked it.
-        #  Fatwa, hadith and interfaith withhold every research section on the floor; tafsir withheld two
-        #  and SERVED five study headings, each filled with words lifted from this handler's own "Subject:"
-        #  instruction line and labelled the reader's request terms. The floor composes headings, not
-        #  exegesis, so the five are withheld and named; the sourced Arabic, the reference and the referral
-        #  stand. Matched on leading words: the prompt's headings carry parenthetical tails.
-        tafsir, _cut = _withhold_sections(tafsir, _TAFSIR_SACRED + _TAFSIR_STUDY)
-        #  what was never requested on the floor, plus what was ACTUALLY cut — not a fixed pair, because a
-        #  list naming a section as withheld while the reply still carries it is the defect itself
-        sections_withheld = list(_TAFSIR_SACRED) + [h for h in _cut if h not in _TAFSIR_SACRED]
-        floor_note = ("served by the deterministic native floor — no translation or transliteration is "
-                      "offered (" + _TRANSLATION_BASIS + "; the floor composes headings, not meaning). "
-                      + ("The sourced Arabic above is authentic; " if arabic_text else
-                         f"{_held184} " if _held184 else
-                         "No Arabic is shown because it is not kept here and was not read from its source; ")
-                      + "no exegesis, linguistic analysis, cross-references or lessons are offered here: the "
-                        "floor composes headings, not scholarship, and those sections are withheld. Study "
-                        "this passage with a qualified teacher.")
-
+    #  G184 (W3543), CHANGED ON PURPOSE - NO MODEL IS ASKED ABOUT A VERSE (the Owner's ruling of 27 December 2026, which
+    #  supersedes that of 6 October 2026 for this tool alone: religious_domain/verse_commentary.py). The page asked a model
+    #  for study notes and withheld them until a scholar approved them; now nothing is composed and nothing is queued, on the
+    #  floor too. The sourced text, its source and its reference are returned as before, with what the person can do.
     return {
         "tafsir_id": uuid.uuid4().hex[:10],
         "reference": reference,
@@ -615,39 +518,22 @@ async def quran_tafsir(req: QuranTafsirRequest):
         "surah": surah,
         "ayah_start": ayah_start,
         "ayah_end": ayah_end,
-        "approach": req.tafsir_approach,
-        "tafsir": tafsir,
-        "sections_withheld": sections_withheld,
-        #  W671 (R1.3) - a NEW field, on every path: where a translation of the meanings comes from. A pointer,
-        #  not a fetch (a ten-ayah range would be ten more calls to the source inside this handler).
+        "tafsir": _vc184.SAID,
+        **_vc184.answer(),
+        "sections_withheld": [],
+        #  W671 (R1.3) - on every path: where a translation of the meanings comes from. A pointer, not a fetch
         "translation_source": {"composed_here": False,
                                "sourced_route": f"/api/v1/qep/translation/{surah}/{ayah_start}",
                                "basis": _TRANSLATION_BASIS},
-        **({"floor_note": floor_note} if floor_note else {}),
-        **_review_fields(review_note, scholar_review),      # REL: only when a model served
-        "ai_provenance": _note_withheld659(provenance, sections_withheld),
+        "ai_provenance": {"served_by": "none", "is_external": False, "composed": False, "routed_by": "verse_commentary",
+                          **no_reply_evidence(), "basis": _vc184.RULE, "review": review_said("religion_tafsir")},
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        # W456 — the §11 disclaimer the fatwa and halal tools carried and this one did not
-        #  W635 (FU-577) - the disclaimer says what THIS response carries: no Arabic when none was fetched, and
-        #  'a structured frame' rather than 'AI-labelled content' when the floor wrote it
         "disclaimer": (
-            "Study aid — NOT a scholarly tafsir and NOT a ruling. "
+            "The text of a passage, NOT a scholarly tafsir and NOT a ruling. "
             + (f"The Arabic is sourced from {_from184} and is never AI-generated. " if arabic_text else
                f"{_held184} It is never AI-generated. " if _held184 else
                "No Arabic is shown: it could not be fetched, and it is never AI-generated. ")
-            #  REL - three states. Withheld: nothing a model composed is shown, so there is no "it" to read.
-            #  Floor: as before, word for word. Approved: AI-labelled content, and why it is shown.
-            + ("The study notes a model composed are WITHHELD until a named scholar on the roster approves that "
-               "exact text, and nothing is shown in their place. Study this passage with the classical tafasir "
-               "and a qualified teacher. Scholarly "
-               if scholar_review and scholar_review.get("state") != "approved" else
-               ("Everything else here is a structured frame composed by the native floor, not scholarship"
-                if not scholar_review else
-                "Everything else here is AI-labelled content, shown because a named scholar approved this exact "
-                "text (" + str(scholar_review.get("basis")) + ")")
-               + " - read it with, and check it against, the classical tafasir and a qualified teacher. Scholarly ")
-            + "translations and interpretations differ; where they do, learn from a scholar."
-        ),
+            + "Study this passage with a qualified teacher."),
     }
 
 

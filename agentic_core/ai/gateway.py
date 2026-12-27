@@ -266,6 +266,12 @@ def forecast_halt(agent: str, user_text) -> "tuple | None":
     read on query_meta, on the stream and in run_admitted (complete, ensemble, swarm, tree), before any model or floor.
     (the refusal's own keys, the chained halt) when the person's words ask for a forecast figure, else None."""
     from agentic_core.ai import forecast_rule as _fr
+    #  G184 (W3543) - and the rule that no AI writes commentary on a verse of the Qur'an (the Owner's ruling of 27 December
+    #  2026), read at the same one point and answered in the same shape (religious_domain/verse_commentary.py)
+    from agentic_core.religious_domain import verse_commentary as _vc
+    verse = _vc.stopped(agent, user_text, *_fr.asked())
+    if verse:
+        return verse, _record_halt(agent, {"allowed": False, "reason": _vc.SAID, "article": _vc.RULE})
     found = _fr.stopped(user_text)
     if not found:
         return None

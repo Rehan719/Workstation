@@ -1546,8 +1546,8 @@ compose through the gateway, queue the text in `agentic_core/api/scholar_review.
 route (`religious_domain/subject_screen.py`). The LearnTeach surface says "No scholars are verified on this
 deployment", gives the roster's count, and says the registry exists and is empty. No Noorani Qaida, Tajwīd, Quranic
 Arabic or Tafsir lessons, no quizzes and no learning paths exist. On request, a named translator's sourced
-translation of the meanings is shown beside a verse; composed explanation (the Religion hub's Tafsir tool) is
-withheld on the floor and, when a model serves, until a named scholar approves it.*
+translation of the meanings is shown beside a verse; no AI explains a verse: the Owner ruled on 2026-12-27 that the
+Religion hub's Tafsir tool stops asking a model for commentary (W3543), and its page shows the sourced text alone.*
 
 *Restart scope [OWNER 2026-11-22] ("Learner curriculum"): Progress from reading foundations to Tajwīd,
 memorization, and understanding. Use named sources, short reviewed lessons, exercises, and quizzes. Delivery:
@@ -2038,7 +2038,7 @@ through the AI-CEO tool registry). Frontend: `pages/domains/QEPReligionHub.tsx` 
 
 *Status (re-measured 2026-11-10): the three defects recorded here are closed. The Tafsir tool now shows the sourced
 Arabic, its source, the reference and the range note; removes Translation and Transliteration on every path;
-withholds its five study sections on the floor and a model's notes until a named scholar approves them; and carries
+since 2026-12-27 asks no model for study notes, by the Owner's ruling (W3543), and says so; and carries
 a `disclaimer`, as all five Religion tools now do (P1.8). No non-Religion hub carries a QEP tab: QEP components
 mount only at `/qep` and on the Religion hub's QEP tab (P1.13). Floor output cannot show a QMS pass: the gate
 reports it "not assessable", drawn as a grey "QMS —", and a pass reads "QMS structure pass" in a neutral colour
@@ -2106,7 +2106,8 @@ nothing in the learner path. SCOPE: the gate covers the learner/curriculum path.
 cover the five Religion research tools was FU-448: the Owner ruled on 2026-10-06 that the gate does not extend
 to the five research tools (closed in W598), and on 2026-10-11 that what a model composes there is withheld
 until a named scholar approves that exact text — those five already withhold on the floor and already refer
-the reader to a qualified scholar.*
+the reader to a qualified scholar. On 2026-12-27 the Owner superseded this for the tafsir tool alone ("Yes, stop
+it"): no AI writes commentary on a verse, so there is none to approve (W3543).*
 
 **OWNER RULING 2026-11-22 (decisions 15 and 16; the recommendations accepted), the 2026-10-05b words above
 kept:** the gate is extended from AI-composed religious content to every publishable religious lesson,

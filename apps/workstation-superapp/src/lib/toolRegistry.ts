@@ -23,7 +23,8 @@ export const TOOL_REGISTRY: DomainTools[] = [
     // the deterministic floor, while the tool pages themselves disclosed it correctly. The card says
     // what comes out.
     form('dialogue', 'Comparative Fiqh Research', 'A structured research frame on a question of jurisprudence within a chosen madhab — AI-composed, never a fatwa; on the floor the sources and the school position are withheld.'),
-    form('tafsir', "Qur'anic Tafsir", 'AI-composed study notes on an ayah (classical, thematic, contemporary, linguistic). The Arabic is retrieved from an authorised source, never generated; the notes are not scholarship — read them against the classical tafasir.'),
+    //  G184 (W3543) - the Owner's ruling of 27 December 2026: no AI here writes commentary on a verse
+    form('tafsir', "Qur'an Passage", 'Read a passage of the Qur\'an by its chapter and verse numbers, from an authorised source, never generated. No AI here explains or interprets a verse: the page says what you can do instead.'),
     form('halal', 'Halal Certification Pre-Assessment', 'Halal pre-assessment of a product and its ingredients: flags, process concerns, certification guidance.'),
     form('hadith', 'Hadith Study (Ulum al-Hadith)', 'A study frame on a hadith — research only, never a ruling. On the deterministic floor the identification, matn, isnad, grading and sharh are withheld: a grade nothing verified is not offered at all.'),
     { tab: 'qep', kind: 'flagship', title: 'Quran Education Platform', desc: 'The Religion domain’s flagship: authentic Quran text from the recognised sources, real SM-2 hifz scheduling, honest written recall, provenance-labelled AI. Recitation is never scored.' },

@@ -400,6 +400,12 @@ async def answer(doc: Any) -> Dict[str, Any]:
         routed = routed_to_scholar()
         out.update(ruling=routed, said=routed["said"])
         return out
+    #  G184 (W3543) - a verse is not explained here by any AI, so no model is asked for passages on such an ask either: the
+    #  person is told so and what they can do (the Owner's ruling of 27 December 2026)
+    from agentic_core.religious_domain import verse_commentary as _vc184
+    if kind == "question" and _vc184.asks(value):
+        out.update(said=_vc184.SAID, **_vc184.answer())
+        return out
     if kind == "passage":
         refs, meta = [value], None
         out.update(selected_by="you, by its numbers", said=BY_NUMBER)

@@ -3338,6 +3338,11 @@ PHASE P2 — REACH AND DISCLOSURE (Tier 2; delivered_by: build; ESTIMATED ~9 rou
          than assumed: with an empty roster the gate withholds everything, so wiring those five would stop
          all five returning any content until a reviewer is engaged. Cheap to reverse if a user is ever
          observed treating a research answer as a ruling.
+         SUPERSEDED FOR THE TAFSIR TOOL ALONE, 2026-12-27 (W3543). Asked "Should the study notes page stop asking an
+         AI model to write commentary on Qur'an verses?", the Owner said "Yes, stop it". No AI, inside or outside, is
+         asked to explain, interpret or comment on a verse, at any door; a person who asks is told so by code, and what
+         they can do instead (religious_domain/verse_commentary.py). What a model wrote before is kept, shown to nobody
+         and approvable by nobody. The other four research tools stay as this ruling and that of 2026-10-11 left them.
       R2 · THE COGNITIVE/CLEARANCE AREA GETS ITS OWN ITEM (P3.28), AND P3.21 CLOSES ON ITS OWN BAR. P3.21's
          ACCEPT was met in W596 — the verifier is built and green — but it was the only open owner of an area
          whose other items (P3.12–P3.20) are all closed and whose routes were handed to it, so it was being

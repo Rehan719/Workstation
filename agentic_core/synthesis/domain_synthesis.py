@@ -4,6 +4,9 @@ from typing import Dict, Any, List, Optional
 
 logger = logging.getLogger(__name__)
 
+from agentic_core.religious_domain.verse_commentary import SAID as _NO_COMMENTARY
+
+
 class DomainGenerator:
     """ARTICLE 260: Domain-specific synthesis module."""
     def __init__(self, domain: str):
@@ -25,7 +28,7 @@ class DomainGenerator:
             "science": f"ABSTRACT: This paper investigates {context}. \nMETHODOLOGY: Controlled evolution within the v99.0 Workstation reactor. \nRESULTS: Observed significant optimization in domain parameters.",
             "law": f"CLAUSE: This agreement for {context} is governed by Article 254. \nLIABILITY: Limited to the extent permitted by the Sovereign Constitution. \nJURISDICTION: Virtual Sovereign Entity (v99.0).",
             "employment": f"OBJECTIVE: Strategic position for {context}. \nSKILLS: Transcendent Cognition, Cross-Domain Synthesis, v99.0 Mastery. \nEXPERIENCE: Ninety-nine generations of evolutionary adaptation.",
-            "religion": f"TAFSIR: Analysis of {context} within the {specs.get('madhhab', 'universal')} tradition. \nEVIDENCE: Cross-referenced with authentic chains (Articles 237/253)."
+            "religion": _NO_COMMENTARY  # G184 (W3543): no commentary on a verse is composed here
         }
 
         generated_content = content_template.get(self.domain, f"Generated {self.domain} content for {task}")

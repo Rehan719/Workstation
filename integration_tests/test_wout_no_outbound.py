@@ -166,6 +166,8 @@ def test_wout_l4_a_non_httpx_client_reaches_nothing_and_the_provider_fails_close
     assert mine and verdict, "urllib went somewhere this guard did not see"
     monkeypatch.setattr(rd, "_QURAN_CACHE", tmp_path)
     monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): off, the provider is not even tried
+    #  G184 (W3543), on purpose: red since the pages read the Owner's file; the provider is what this reads, so no file is pinned
+    monkeypatch.setattr(rd._pinned, "pinned", lambda: False)
     assert asyncio.run(rd.fetch_ayah_arabic(2, 1)) is None
     assert list(tmp_path.iterdir()) == []
     assert cf.SUITE_REFUSED_SOCKETS[since:] == []

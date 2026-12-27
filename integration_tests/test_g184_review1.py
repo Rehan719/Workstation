@@ -86,56 +86,47 @@ def test_g184r1_the_confirmation_ends_with_the_scholars_role_and_does_not_come_b
         assert status() == 423
 
 
-def test_g184r1_study_notes_show_no_verse_and_no_model_text_through_the_kept_questions_and_recall_keeps_none(
-        people, place, monkeypatch, tmp_path):
-    """L1 with a model answering, the study notes withhold what it composed, and so does the person's list of kept questions,
-    for an administrator and for an account that sign-up made. L2 that list repeats no verse. L3 nothing of the call enters
-    the recall store. L4 a text a scholar approved is shown there as on its page. L5 the four other forms of the page the same."""
-    from agentic_core.ai import gateway as gw, logger, memory
+def test_g184r1_the_study_notes_ask_no_model_and_the_kept_questions_show_none_it_wrote_before(people, place, monkeypatch, tmp_path):
+    """G184 (W3543), CHANGED ON PURPOSE - the Owner's ruling of 27 December 2026 ("Yes, stop it"): no AI writes commentary on a verse.
+    This read a model's notes withheld, queued and shown once approved. L1 no model is asked, for an administrator and for an
+    account that sign-up made, and nothing is queued or kept. L2 what a model wrote before is shown by the list of kept
+    questions to nobody, approved or not. L3 the page's four other forms are as they were."""
+    from agentic_core.ai import logger
     from agentic_core.ai.native import orchestrator as o
     from agentic_core.api import religion
     monkeypatch.setattr(logger.interaction_logger, "db_path", str(tmp_path / "kept.db"))
     logger.interaction_logger._init_db()
-    seen, recalled = [], []
+    seen = []
 
     async def complete(prompt, **k):
         seen.append(prompt)
         return {"output": f"## Exegesis\n{COMPOSED}", "served_by": "local:made-up", "is_external": False}
     monkeypatch.setattr(o, "complete", complete)
-    monkeypatch.setattr(gw.memory, "add_memory", lambda text, **k: recalled.append(text))
-    ask = {"surah": 112, "ayah_start": 2, "ayah_end": 2}
     for who in ("owner", "signed_up"):
-        r = people.ask(who, "POST", "/api/v1/religion/quran-tafsir", ask)
-        assert r.status_code == 200 and COMPOSED not in r.text, (who, r.text[:300])
-        assert (MINE in seen[-1]) is (who == "owner")
-        k = people.ask(who, "GET", "/api/v1/kept/religion")
-        (row,) = k.json()["rows"]
-        assert COMPOSED not in k.text and MINE not in k.text and KEPT not in k.text, (who, k.text[:400])
-        assert row["answer"] == religion.KEPT_ANSWER and (religion.KEPT_VERSE in row["question"]) is (who == "owner")
-        assert "Approach: classical" in row["question"]
-    assert recalled == []
-    key = r.json()["scholar_review"]["content_key"]
-    people.sr.add_scholar("g184-scholar", "Made-up scholar", "made up", "the Owner")
-    rec = people.sr._load(people.sr._review_path())[key]
-    assert people.sr.decide(key, "g184-scholar", True, seen_hash=rec["body_hash"])["ok"] is True
-    assert COMPOSED in people.ask("signed_up", "POST", "/api/v1/religion/quran-tafsir", ask).json()["tafsir"]
-    assert COMPOSED in people.ask("signed_up", "GET", "/api/v1/kept/religion").text
-    #  L5 - each form's row, by the name the scholars' queue has it under
+        r = people.ask(who, "POST", "/api/v1/religion/quran-tafsir", {"surah": 112, "ayah_start": 2, "ayah_end": 2})
+        assert r.status_code == 200 and r.json()["refused"] is True and COMPOSED not in r.text, (who, r.text[:300])
+        assert people.ask(who, "GET", "/api/v1/kept/religion").json()["rows"] == []
+    assert seen == [] and not [k for k in people.sr._load(people.sr._review_path()) if "quran-tafsir" in k]
+    asked, shown = religion.kept_for_reading("religion_tafsir", "asked", f"## Exegesis\n{COMPOSED}")
+    assert (asked, shown) == ("asked", religion.KEPT_COMMENTARY)
+    #  L3 - each form's row, by the name the scholars' queue has it under
     import re
     import inspect
     src = inspect.getsource(religion)
     queued = set(re.findall(r'_scholar_gated\(\s*"([a-z-]+)"', src))
     logged = set(re.findall(r'ai_text\(prompt, "(religion_[a-z]+)"', src))
     assert queued == set(religion._GATED_AS.values()) and logged == set(religion._GATED_AS), (queued, logged)
-    for agent in logged - {"religion_tafsir"}:
+    assert len(logged) == 4 and "religion_tafsir" not in logged
+    for agent in logged:
         assert religion.kept_for_reading(agent, "asked", COMPOSED) == ("asked", religion.KEPT_ANSWER)
     refused = "[CONSTITUTIONAL REFUSAL] made up"
     assert religion.kept_for_reading("religion_fiqh", "asked", refused) == ("asked", refused)
 
 
-def test_g184r1_with_the_outside_switch_on_the_study_notes_prompt_is_sent_to_nobody(people, place, monkeypatch):
-    """L1 with the Owner's outside switch on and a key for each provider present, the study notes' call declares no class, so the
-    rule of what may leave refuses every provider, and the composed text is not offered. No request is made."""
+def test_g184r1_with_the_outside_switch_on_no_provider_is_asked_about_a_verse(people, place, monkeypatch):
+    """L1 with the Owner's outside switch on and a key for each provider present, the study notes page reaches no provider's
+    door at all. G184 (W3543), CHANGED ON PURPOSE - the Owner's ruling of 27 December 2026 ("Yes, stop it"): no AI writes commentary on a verse: the
+    call used to be made and refused a class. No request is made."""
     from agentic_core.ai import data_class as dc
     monkeypatch.setenv("AI_ALLOW_" + "EXTERNAL", "true")
     for k in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"):
@@ -143,5 +134,4 @@ def test_g184r1_with_the_outside_switch_on_the_study_notes_prompt_is_sent_to_nob
     real, said = dc.preflight, []
     monkeypatch.setattr(dc, "preflight", lambda p, c=None: said.append(real(p, c)) or said[-1])
     r = people.ask("owner", "POST", "/api/v1/religion/quran-tafsir", {"surah": 112, "ayah_start": 2, "ayah_end": 2})
-    assert said and not [x for x in said if x["send"]], said
-    assert r.status_code == 503 and MINE not in r.text, (r.status_code, r.text[:300])
+    assert said == [] and r.status_code == 200 and r.json()["refused"] is True, (r.status_code, r.text[:300])

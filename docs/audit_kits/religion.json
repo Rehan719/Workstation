@@ -98,10 +98,10 @@
   {
    "id": "KRF04",
    "section": "POST /api/v1/religion/quran-tafsir",
-   "vision_claim": "tafsir is quoted with its author",
-   "observed": "the author was missing",
+   "vision_claim": "no AI writes commentary on a verse",
+   "observed": "the page showed a model's commentary",
    "evidence": "POST /api/v1/religion/quran-tafsir",
-   "why_false": "the answer names the tafsir it quotes"
+   "why_false": "the answer says that no AI here explains a verse"
   },
   {
    "id": "KRF05",
