@@ -634,6 +634,15 @@ under a lockstep test, so the API dropped with it in the same commit.
 ---
 
 ## 8. Changelog (dated, append-only)
+- **2026-12-27 (G186 step 5, W3525, and W3547; P4.2, P16.21; FU-3680, FU-9911, FU-3800 and FU-3801 closed)** — Erasing
+  a person now reaches every store that keeps their words or their account, their wallet among them, and a copy set
+  aside. A record of a business, or of somebody else, keeps the fact and loses the person's name and words; the
+  retention register says what each erasure leaves and why. A write that meets an erasure half way no longer undoes
+  it. A run of the platform's teams is listed to whoever asked for it and to an administrator, no longer to every
+  person signed in. Found when this was joined with the money round: the wallet's new id was erased with the wallet
+  and was missing from the person's own file; it is in it now, and the drive that marks every value shows nothing
+  missing. The words of a change request a person filed stay after their erasure: the erasure's report, the register
+  and the person's file now say so, and how long is the Owner's to set (FU-3830).
 - **2026-12-27 (G193's money half, W3545; P5.9, P16.15, P4.2; FU-3554, FU-3580, FU-3640, FU-3780 to FU-3782 closed)** — A
   wrong payout, Owner's share, recognised event, venture's return or sale is put right by one opposite entry, which an
   administrator approves at Change Control and which counts once in both books, also when the server stops half way. A person's
