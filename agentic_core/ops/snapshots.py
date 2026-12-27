@@ -612,7 +612,7 @@ def _nothing_ended(rel: str, copy: pathlib.Path) -> None:
     """FU-3551 - a store on no list, held against the live one by the rule a bundle's restore has: a copy that holds in force
     what a person ended, withdrew, refused or decided since is refused. A live store that is not there or cannot be read whole
     is what a restore is for: then nothing can tell, and the person who approves decides (file_restore says so)."""
-    why = ended_since(copy, _root() / rel)
+    why = ended_since(copy, _root() / owner_stores.as_on_disk(rel))
     if why:
         raise Refused(409, f"refused: {why} after this snapshot was taken, and restoring the store would undo that; nothing was "
                            "changed")

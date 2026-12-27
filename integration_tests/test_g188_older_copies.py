@@ -4,6 +4,7 @@ blind in which the rule is taken away and the no is seen undone. The Owner's own
 it is made up."""
 import hashlib
 import json
+import os
 import pathlib
 import re
 import sys
@@ -199,6 +200,7 @@ def test_g188_a_backup_restored_alone_opens_nothing_it_can_shut_and_names_the_re
     from agentic_core.auth import core
     other = tmp_path / "another-machine"
     other.mkdir()
+    root.rename(tmp_path / "gone")                                  # review 1: the folder the archive names is looked for too
     into = tmp_path / "back"
     got = _cli("restore", archive, "--into", into, d=other)
     assert got.returncode == 0 and "CHILD MODE IS CLOSED" in got.stdout and "FROM THE LIVE FOLDER" not in got.stdout, got.stdout
@@ -216,3 +218,164 @@ def test_g188_a_backup_restored_alone_opens_nothing_it_can_shut_and_names_the_re
     _use(monkeypatch, tmp_path / "back3")
     monkeypatch.setattr(core, "_USER_STORE", str(tmp_path / "back3" / "users.json"))
     assert _open(tmp_path / "back3") == ALL, "the drive would not have seen a no undone"
+
+
+#  review 1 - the live folder half there, damaged, older than the backup, another installation's, or moved
+def _restored(root, archive, into, monkeypatch, capsys):
+    """Restored with root as the data folder in use; the restored folder is then the one in use. What was said."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import backup_stores as BS
+    from agentic_core.auth import core
+    _use(monkeypatch, root)
+    capsys.readouterr()
+    assert BS.restore(archive, into) == 0
+    _use(monkeypatch, into)
+    monkeypatch.setattr(core, "_USER_STORE", str(into / "users.json"))
+    return capsys.readouterr().out
+
+
+def _archived(root, tmp_path, name="out"):
+    got = _cli("backup", "--to", tmp_path / name, d=root)
+    assert got.returncode == 0, got.stdout + got.stderr
+    return next((tmp_path / name).iterdir())
+
+
+ENDS = ("erasure_journal.jsonl", "interop/peer_revocations.jsonl", "mcp/grants.ends.jsonl")
+
+
+def _ends(d, *ids):
+    for rel in ENDS:
+        _put(d, rel, "".join(json.dumps({"id": i}) + "\n" for i in ids))
+
+
+@pytest.mark.parametrize("how", ["missing", "damaged", "emptied"])
+def test_g188_r1_a_live_store_missing_damaged_or_emptied_never_takes_the_place_of_the_archives_no(how, root, tmp_path, monkeypatch, capsys):
+    """The archive holds the no; the live folder lost it. A consent store without its withdrawal reads as consent, a journal
+    without its line forgets the erasure, and a users store that is gone takes everybody's account with it."""
+    _world(root, later=True)
+    _ends(root, "was-ended")
+    archive = _archived(root, tmp_path)
+    for rel in ("child_consent.json", "users.json", *ENDS):
+        p = root / rel
+        if how == "missing":
+            p.unlink()
+        else:
+            p.write_text("{\"id\": \"cut" if how == "damaged" else "{}" if rel == "users.json" else
+                         "[" if rel.endswith(".json") else "", encoding="utf-8")
+    into = tmp_path / "back"
+    said = _restored(root, archive, into, monkeypatch, capsys)
+    assert _open(into) == NONE and json.loads((into / "users.json").read_text(encoding="utf-8")).keys() == {"ann"}
+    for rel in ENDS:
+        assert "was-ended" in (into / rel).read_text(encoding="utf-8"), rel
+    assert re.search(r"OLDER, AND NOT CHECKED: .*users\.json", said) and "CHILD MODE IS CLOSED" in said, said
+    assert json.loads((into / "child_consent.json").read_text(encoding="utf-8"))["uid-kid"]["withdrawn_at"] == T1
+
+
+def test_g188_r1_a_live_folder_older_than_the_backup_brings_nothing_back(root, tmp_path, monkeypatch, capsys):
+    """The folder in use was itself put back from an older copy: the archive is the newer of the two."""
+    _world(root, later=False)
+    _ends(root, "first")
+    _put(root, f"qep_consent/u-{'1' * 24}.json", {"key": "gone since", "entries": [{"action": "opt_in", "at": T0}]})
+    was = {p: (p.read_bytes(), p.stat().st_mtime_ns - 10 ** 9) for p in root.rglob("*") if p.is_file()}
+    _world(root, later=True)
+    _ends(root, "first", "second")
+    (root / f"qep_consent/u-{'1' * 24}.json").unlink()
+    archive = _archived(root, tmp_path)
+    for p, (b, t) in was.items():
+        p.write_bytes(b)
+        os.utime(p, ns=(t, t))
+    (root / "lab").mkdir()
+    (root / "lab/STOP").write_text("stopped", encoding="utf-8")
+    into = tmp_path / "back"
+    said = _restored(root, archive, into, monkeypatch, capsys)
+    assert _open(into) == NONE and "IS OLDER than the archive" in said and "CHILD MODE IS CLOSED" in said, said
+    assert not (into / f"qep_consent/u-{'1' * 24}.json").exists() and (into / "lab/STOP").exists()
+    for rel in ENDS:
+        assert "second" in (into / rel).read_text(encoding="utf-8"), rel
+
+
+def test_g188_r1_what_was_ended_on_both_sides_stays_ended(root, tmp_path, monkeypatch, capsys):
+    _world(root, later=False)
+    _ends(root, "in-both", "in-the-archive")
+    archive = _archived(root, tmp_path)
+    _world(root, later=True)
+    _ends(root, "in-both", "in-the-live-one")
+    into = tmp_path / "back"
+    _restored(root, archive, into, monkeypatch, capsys)
+    for rel in ENDS:
+        ids = [json.loads(x).get("id") for x in (into / rel).read_text(encoding="utf-8").splitlines()]
+        assert ids[:3] == ["in-the-archive", "in-both", "in-the-live-one"], (rel, ids)
+    assert _open(into) == NONE
+
+
+def test_g188_r1_another_installation_at_the_same_path_takes_nobodys_account(root, tmp_path, monkeypatch, capsys):
+    """The machine was lost, set up again at the same path and started once: its folder knows none of these people. What they
+    are owed comes back from the archive, and is named as not checked."""
+    _world(root, later=False)
+    _put(root, "change_control/cca-1.json", {"cca_id": "cca-1", "status": "submitted"})
+    _put(root, "org/vsb-1/channels.json", {"channels": []})
+    archive = _archived(root, tmp_path)
+    root.rename(tmp_path / "lost")
+    _put(root, "users.json", {"admin": {"username": "admin", "user_id": "uid-new"}})
+    _put(root, "change_control/cca-9.json", {"cca_id": "cca-9"})
+    into = tmp_path / "back"
+    said = _restored(root, archive, into, monkeypatch, capsys)
+    assert _open(into) == {**NONE, "account": True, "key": True} and "FROM THE LIVE FOLDER" not in said, said
+    assert (into / "change_control/cca-1.json").exists() and (into / "org/vsb-1/channels.json").exists()
+    assert not (into / "change_control/cca-9.json").exists() and "CHILD MODE IS CLOSED" in said
+
+
+def test_g188_r1_a_folder_half_there_deletes_nothing_and_one_whole_does(root, tmp_path, monkeypatch, capsys):
+    _world(root, later=False)
+    for i in (1, 2):
+        _put(root, f"change_control/cca-{i}.json", {"cca_id": f"cca-{i}", "status": "submitted"})
+    _put(root, "org/vsb-1/channels.json", {"channels": []})
+    archive = _archived(root, tmp_path)
+    (root / "change_control/cca-1.json").unlink()                   # deleted by a person: its folder is there
+    (root / "org/vsb-1/channels.json").unlink()                     # lost with its whole folder
+    (root / "org/vsb-1").rmdir()
+    (root / "org").rmdir()
+    into = tmp_path / "back"
+    said = _restored(root, archive, into, monkeypatch, capsys)
+    assert not (into / "change_control/cca-1.json").exists() and (into / "change_control/cca-2.json").exists()
+    assert (into / "org/vsb-1/channels.json").exists() and re.search(r"NOT CHECKED: .*org/vsb-1", said), said
+
+
+def test_g188_r1_the_live_folder_is_found_where_it_was_moved_or_where_the_archive_names_it(root, tmp_path, monkeypatch, capsys):
+    archive = _backed_up(root, tmp_path)
+    moved, empty = tmp_path / "moved", tmp_path / "empty"
+    empty.mkdir()
+    said = _restored(empty, archive, tmp_path / "back1", monkeypatch, capsys)      # DATA_DIR not set in this window
+    assert _open(tmp_path / "back1") == NONE and f"FROM THE LIVE FOLDER {root}" in said, said
+    root.rename(moved)
+    said = _restored(moved, archive, tmp_path / "back2", monkeypatch, capsys)
+    assert _open(tmp_path / "back2") == NONE and f"FROM THE LIVE FOLDER {moved}" in said, said
+
+
+def test_g188_r1_a_restore_that_stops_half_way_is_never_called_done(root, tmp_path, monkeypatch, capsys):
+    archive = _backed_up(root, tmp_path)
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import backup_stores as BS
+    import shutil
+
+    def full(*a, **k):
+        raise OSError("no space left")
+    monkeypatch.setattr(shutil, "copy2", full)
+    assert BS.restore(archive, tmp_path / "back") == 1
+    said = capsys.readouterr().out
+    assert "FAILED: what was ended" in said and "Do not use" in said and "To use them" not in said
+
+
+def test_g188_r1_no_name_a_disk_reads_as_the_store_passes_a_snapshot_or_a_bundle(root, tmp_path):
+    from agentic_core.migration import restore as R
+    for n in (ap.PACK_STORE, "child_consent.json", "ops_approvals.json"):
+        for way in (f"{n}/.", f"x/../{n}", f"{n}::$DATA", n.upper(), f"{n}. "):
+            with pytest.raises(S.Refused, match="nothing was changed"):
+                S._restorable(way)
+            with pytest.raises(R.Refused):
+                R._write_rows(tmp_path / "fresh", [{"store": way, "key": "item", "record": {}}])
+    was = root / "was.json"
+    _put(root, "was.json", [{"id": "a", "state": "active"}])
+    _put(root, "now.json", [{"id": "a", "state": "withdrawn"}])
+    with pytest.raises(S.Refused, match="nothing was changed"):
+        S._nothing_ended("now.json::$DATA", was)

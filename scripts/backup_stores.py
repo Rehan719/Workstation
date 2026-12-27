@@ -397,13 +397,20 @@ def _put_aside(manifest: dict):
     return out
 
 
-def _whole(p: Path) -> bool:
+#  what only ever closes, a line at a time: the archive's lines and the live folder's are both kept
+ENDS = ("erasure_journal.jsonl", "interop/peer_revocations.jsonl", "mcp/grants.ends.jsonl")
+STOPS = ("lab/STOP", "organism_suspension.json")
+#  a store that never empties by itself: an empty one was damaged
+NEVER_EMPTY = ("users.json", "names_history.json")
+
+
+def _whole(p: Path, rel: str = "") -> bool:
     """Whether a live store reads whole: one that does not says nothing of what was ended in it."""
     from agentic_core.config import StoreUnavailable, read_json_strict
     try:
         if p.suffix == ".json":
-            read_json_strict(p, None)
-        elif p.suffix == ".jsonl":
+            return bool(read_json_strict(p, None)) or rel.casefold() not in NEVER_EMPTY
+        if p.suffix == ".jsonl":
             for ln in p.read_text(encoding="utf-8").splitlines():
                 if ln.strip():
                     json.loads(ln)
@@ -412,23 +419,83 @@ def _whole(p: Path) -> bool:
         return False
 
 
+def _ids(p: Path) -> set:
+    """The account ids of a users store; empty when it is not there, not whole, or holds none."""
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        d = read_json_strict(p, None)
+    except (StoreUnavailable, OSError):
+        return set()
+    return {str(a["user_id"]) for a in d.values() if isinstance(a, dict) and a.get("user_id")} if isinstance(d, dict) else set()
+
+
+def _live_folder(manifest: dict, into: Path):
+    """(the live data folder, whether its accounts prove it): the folder in use (DATA_DIR), or the one the archive was made
+    from, that holds an account of the archive's. A folder holding only other accounts is another installation's (a machine set
+    up again at the same path): it says nothing of these people. Where no account can tell, the path the archive names is
+    taken, and nothing missing from it is read as deleted. (None, False) when there is none."""
+    root, _ = _roots()
+    try:
+        named = Path(str(manifest.get("data_root"))).resolve()
+    except (OSError, ValueError, RuntimeError):
+        named = None
+    was, unknown = _ids(into / "users.json"), None
+    for p in dict.fromkeys(x for x in (root, named) if x is not None):
+        try:
+            if p == into or not p.is_dir() or not any(p.iterdir()):
+                continue
+        except OSError:
+            continue
+        now = _ids(p / "users.json")
+        if was & now:
+            return p, True
+        if p == named and not (was and now):
+            unknown = p
+    return unknown, False
+
+
+def _both(copy: Path, live: Path) -> bool:
+    """The archive's lines the live store lacks, then the live store's, written over the restored copy. True when every live
+    line was read; a damaged one is left out."""
+    def lines(p):
+        out, whole = [], True
+        for ln in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            if ln.strip():
+                try:
+                    json.loads(ln)
+                    out.append(ln)
+                except ValueError:
+                    whole = False
+        return out, whole
+    (was, _), (now, whole) = lines(copy), lines(live)
+    seen = set(now)
+    copy.write_text("".join(ln + "\n" for ln in [x for x in was if x not in seen] + now), encoding="utf-8", newline="\n")
+    return whole
+
+
+def _deleted(rel: str, live: Path) -> bool:
+    """Whether a file missing from the live folder is one a person's act deletes: one file for each thing (a business, a
+    recording, a change), in a folder that is still there. A store that is one file for everybody is never deleted."""
+    parts = rel.split("/")
+    least = {"org": 3, "migrations": 3, "notifications": 2, "qep_circle_recordings": 2, "change_control": 2}.get(parts[0])
+    return least is not None and len(parts) >= least and (live / parts[0]).is_dir()
+
+
 def _older(manifest: dict, written: dict, into: Path):
     """FU-3551 - what the archive would undo of a person's no since the backup (agentic_core/older_copies.py): a withdrawn
     consent, a returned approval, an ended account, a revoked key, an erased person. The folder is restored already, each file
-    checked. Where the data folder the archive was made from is still there, the live copy of such a store is put in its place
-    and the archive's is kept beside it under another name, and so is any other JSON store in which something was ended since.
-    Where it is not, nothing can tell. {"live": [...], "aside": [...], "alone": [...], "child": bool, "same": bool}."""
-    root, _ = _roots()
+    checked. Where the live data folder is still there (_live_folder), the live copy of such a store is put in its place and
+    the archive's is kept beside it under another name, and so is any other JSON store in which something was ended since.
+    Review 1 of G188: a live store that is missing, damaged or OLDER than the archive's (the folder was itself put back from
+    an older copy) never takes the place of the archive's, which may hold the no; what only ever closes is kept from both.
+    {"live": [...], "aside": [...], "alone": [...], "child": bool, "from": the live folder or None, "stale": bool}."""
     import shutil
     from agentic_core import older_copies as OC, owner_stores as OS
     from agentic_core.ops import snapshots as SN
     names = OS.names()
     stamp = FROM_BACKUP + ("".join(c for c in str(manifest.get("made_at") or "") if c.isalnum())[:20] or "unknown-time")
-    try:
-        same = root.is_dir() and Path(str(manifest.get("data_root"))).resolve() == root and any(root.iterdir())
-    except OSError:
-        same = False
-    out = {"live": [], "aside": [], "alone": [], "child": False, "same": same}
+    root, proven = _live_folder(manifest, into)
+    out = {"live": [], "aside": [], "alone": [], "child": False, "from": root, "stale": False}
 
     def held(rel):
         base = rel.rsplit("/", 1)[-1]
@@ -445,53 +512,72 @@ def _older(manifest: dict, written: dict, into: Path):
         p.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(root.joinpath(*rel.split("/")), p)
         out["live"].append(rel)
-    differs = not same
+    differs = root is None
     for e in manifest["files"]:
         p, rel = written[e["path"]], OC.norm(e["path"])
-        live = root.joinpath(*rel.split("/"))
-        there = same and live.is_file()
+        live = root.joinpath(*rel.split("/")) if root else None
+        there = live is not None and live.is_file()
         if there and _sha256(live) == e["sha256"]:
             continue
         differs = True
         if FROM_BACKUP in p.name:
             continue
-        if there and (held(rel) and _whole(live) or SN.ended_since(p, live)):
+        mine, t = held(rel), e.get("mtime_ns")
+        old = there and isinstance(t, int) and live.stat().st_mtime_ns < t
+        out["stale"] = out["stale"] or (mine and old)
+        if there and rel in ENDS:
+            out["live"].append(rel)
+            if not _both(p, live):
+                out["alone"].append(rel)
+        elif there and (SN.ended_since(p, live) and not (old and SN.ended_since(live, p))
+                        or mine and not old and _whole(live, rel)):
             aside(rel, p)
             bring(rel)
-        elif held(rel) and (same and not live.exists() or (OC.row(rel) or ("", ""))[1] == OC.CLOSED):
+        elif mine and ((OC.row(rel) or ("", ""))[1] == OC.CLOSED or proven and not there and _deleted(rel, root)):
             aside(rel, p)
-        elif held(rel):
+        elif mine:
             out["alone"].append(rel)
-    if same:
+    if root:
         have = {OC.norm(e["path"]) for e in manifest["files"]}
         for q in sorted(root.rglob("*")):
             rel = q.relative_to(root).as_posix()
+            #  an older live folder may still hold what was ended before the backup: only what closes is taken from it
             if rel not in have and LEFT_OUT not in rel.split("/") and "ops_snapshots" not in rel.split("/") \
-                    and q.is_file() and not q.is_symlink() and held(rel) and _whole(q):
+                    and not _inside(q, into) and q.is_file() and not q.is_symlink() and held(rel) and _whole(q, rel) \
+                    and (not out["stale"] or rel in ENDS + STOPS):
                 differs = True
                 bring(rel)
-    if differs and any(OC.norm(e["path"]) == "users.json" for e in manifest["files"]):
+    listed = {OC.norm(e["path"]).casefold() for e in manifest["files"]}
+    if differs and listed & {"users.json", "child_consent.json"}:
         from agentic_core.auth import child_accounts as CA, erase_person as EP
         EP.restore_begun_in(into, "a backup")
-        if not same or CA.CONSENT_NAME in out["alone"]:
+        if not root or out["stale"] or CA.CONSENT_NAME in out["alone"]:
             (into / CA.OLDER_COPY).write_text(CA.OLDER_COPY_SAID, encoding="utf-8")
             out["child"] = True
     return out
 
 
+def _some(names) -> str:
+    return ", ".join(sorted(names)[:40]) + (" and more" if len(names) > 40 else "")
+
+
 def _say_older(o: dict, into: Path) -> None:
     if o["live"]:
-        _say(f"FROM THE LIVE FOLDER, not the archive: {len(o['live'])} store(s) in which something may have been ended, withdrawn "
-             "or refused since the backup: " + ", ".join(sorted(o["live"])[:40]) + (" and more" if len(o["live"]) > 40 else "") + ".")
+        _say(f"FROM THE LIVE FOLDER {o['from']}, not the archive: {len(o['live'])} store(s) in which something may have been "
+             "ended, withdrawn or refused since the backup: " + _some(o["live"]) + ".")
     if o["aside"]:
-        _say(f"PUT ASIDE: {len(o['aside'])} older copies, kept under names nothing reads: "
-             + ", ".join(sorted(o["aside"])[:40]) + (" and more" if len(o["aside"]) > 40 else "") + ".")
+        _say(f"PUT ASIDE: {len(o['aside'])} older copies, kept under names nothing reads: " + _some(o["aside"]) + ". The archive "
+             "holds them too. No erasure reaches them, so one that may hold a person erased since is yours to delete.")
+    if o["stale"]:
+        _say(f"THE LIVE FOLDER {o['from']} IS OLDER than the archive in some stores: it was put back from an older copy, or the "
+             "clock was set back. What was ended after the backup cannot be told from it.")
     if o["alone"]:
         _say(f"OLDER, AND NOT CHECKED: {len(o['alone'])} store(s) could not be held against a live copy: "
-             + ", ".join(sorted(o["alone"])[:40]) + (" and more" if len(o["alone"]) > 40 else "") + ". What a person ended since "
+             + _some(o["alone"]) + ". What a person ended since "
              "the backup stands again: before anyone is let in, end again each account and key ended since, erase again each "
              "person erased since, and set again each stop. A mirror of the erasure journal (ERASURE_JOURNAL_MIRROR) does "
-             "the erasing by itself at the first start.")
+             "the erasing by itself at the first start. If the data folder used until now is on this machine, set DATA_DIR to it "
+             "and restore again into a new folder: its copies are then taken.")
     if o["child"]:
         from agentic_core.auth.child_accounts import OLDER_COPY
         _say(f"CHILD MODE IS CLOSED: a guardian may have withdrawn consent since the backup. Ask each guardian, record what "
@@ -548,7 +634,12 @@ def restore(archive: Path, into: Path) -> int:
              f"seconds, so two changed closer together than that may be listed either way round.")
     for r in refused:
         _say(f"NOT SET: the time of {r}: a page that orders by it may list it out of its order. Its bytes are whole.")
-    older = _older(manifest, at, into)
+    try:
+        older = _older(manifest, at, into)
+    except Exception as exc:                            # noqa: BLE001 - half done, the folder may bring back what was ended
+        _say(f"FAILED: what was ended since the backup could not be kept ended ({type(exc).__name__}: {exc}). Do not use {into}: "
+             f"restore again into a new folder.")
+        return 1
     _say(f"restored {manifest['file_count']} files ({manifest['total_bytes']} bytes) into {into}, each checked against "
          f"the manifest. To use them, stop the backend, set DATA_DIR to {into}, and start it again.")
     if aside:
