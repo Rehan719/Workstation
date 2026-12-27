@@ -13,8 +13,8 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 0,
-  "pages": 332,
-  "rendered_test_files": 465,
+  "pages": 333,
+  "rendered_test_files": 467,
   "testids_declared": 3137,
   "testids_exercised": 2571,
   "testids_not_exercised": 566,
@@ -7600,8 +7600,8 @@
    "unclassified": 3,
    "driving_a_route": 29,
    "rendered_tests": 8,
-   "testids": 25,
-   "testids_exercised": 24
+   "testids": 24,
+   "testids_exercised": 23
   },
   "apps/workstation-superapp/src/components/EducationRoutesOut.tsx": {
    "tests": 0,
@@ -8243,6 +8243,16 @@
    "testids": 12,
    "testids_exercised": 11
   },
+  "apps/workstation-superapp/src/components/WhyStayed.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 2,
+   "testids_exercised": 2
+  },
   "apps/workstation-superapp/src/components/a2ui/A2UISurface.tsx": {
    "tests": 0,
    "seen": 0,
@@ -8320,8 +8330,8 @@
    "unclassified": 2,
    "driving_a_route": 9,
    "rendered_tests": 1,
-   "testids": 11,
-   "testids_exercised": 11
+   "testids": 10,
+   "testids_exercised": 10
   },
   "apps/workstation-superapp/src/components/employment/ApplicationStudio.tsx": {
    "tests": 12,
@@ -27701,15 +27711,6 @@
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx"
    ]
   },
-  "avatar-kept-on-platform": {
-   "pages": [
-    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
-   ],
-   "exercised": true,
-   "queried_by": [
-    "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx"
-   ]
-  },
   "avatar-not-cleared": {
    "pages": [
     "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
@@ -34160,15 +34161,6 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx"
-   ]
-  },
-  "domain-kept-on-platform": {
-   "pages": [
-    "apps/workstation-superapp/src/components/DomainTool.tsx"
-   ],
-   "exercised": true,
-   "queried_by": [
-    "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx"
    ]
   },
   "domain-profile-not-usable": {
@@ -53541,6 +53533,24 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/live/LiveParts.test.tsx"
+   ]
+  },
+  "why-stayed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/WhyStayed.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/WhyStayed.test.tsx"
+   ]
+  },
+  "why-stayed-close": {
+   "pages": [
+    "apps/workstation-superapp/src/components/WhyStayed.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/WhyStayed.test.tsx"
    ]
   },
   "wiring-census": {

@@ -1178,7 +1178,7 @@ again. Not caught: a sort code written with hyphens that could also be a date an
 either; a bare account number with no word for it. Each page now also says why an answer stayed (FU-3774), while the switch is on.
 
 **What must be closed first (G181 review 2, 2026-12-27).** Two rows of the register: FU-3770 (the figures above, put to the
-Owner; closed 2026-12-27) and FU-3774 (each page that shows an AI answer says why a request stayed on the platform). The
+Owner; closed 2026-12-27) and FU-3774 (each page that shows an AI answer says why a request stayed on the platform; closed 2026-12-27, W3544). The
 pre-flight for the role that answers people (`python scripts/organism_preflight.py --role runtime_small`) is red while either is
 open. It is a check for whoever turns the model on: the running platform does not read it, so it stops nothing by itself.
 
