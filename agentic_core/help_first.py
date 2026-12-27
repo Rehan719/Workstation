@@ -23,8 +23,7 @@ else.
 LANGUAGE: English only is read, and no translation is composed. Where the words are not in English and the door already shows a
 line of help (HELP_LINE), the help itself is shown, saying that the words could not be read.
 
-NO PLACE FOR IT: an answer that is a bare list has no member to put help in, so it goes out as it was. Of the doors that take
-typed words only the search of the platform's own tools (GET /api/tools/discover) answers so, and no page asks it.
+A BARE LIST has no member to put help in, so its answer carries the same help in a header (HEADER); lib/helpFirst.ts reads both.
 
 NOT READ, said plainly: a file (the words typed beside it are), a picture, a recording (its words are read when they are sent on),
 a body past READ_MOST letters beyond its two ends, and what is written on a page and never sent."""
@@ -40,6 +39,7 @@ from urllib.parse import parse_qsl
 from agentic_core.gaas.v5 import distress_reading as _dr
 
 KEY = "help_first"
+HEADER = b"x-help-first"                # only on an answer that is a bare list
 UNREAD = "unread"                       # the level of words in a language the reading does not know
 PARTS_MOST = 65_536                     # bytes looked at, at each end of a file's body, for the words typed beside the file
 _TYPED_PART = re.compile(rb'content-disposition: form-data; name="[^"\r\n]*"\r\n\r\n(.*?)\r\n--', re.I | re.S)
@@ -436,8 +436,9 @@ class _First:
         if message.get("more_body"):
             return
         body = self._joined(bytes(self.body))
+        listed = [(HEADER, json.dumps(self.help).encode("ascii"))] if body == bytes(self.body) else []
         heads = [(k, v) for k, v in self.start.get("headers") or [] if k.lower() != b"content-length"]
-        await self.send({**self.start, "headers": heads + [(b"content-length", str(len(body)).encode("ascii"))]})
+        await self.send({**self.start, "headers": heads + listed + [(b"content-length", str(len(body)).encode("ascii"))]})
         await self.send({"type": "http.response.body", "body": body})
 
     def _said(self) -> bytes:

@@ -41,6 +41,12 @@ export function noteHelp(body: unknown, typing = false): void {
   set(next);
 }
 
+/** The help of an answer that is a bare list: it has no member to carry it, so its header does. */
+export function noteHeader(value: unknown, typing = false): void {
+  if (typeof value !== 'string' || !value.startsWith('{')) return;
+  try { noteHelp({ [HELP_KEY]: JSON.parse(value) }, typing); } catch { noHelpRead(); }
+}
+
 /** Whether a call can carry a person's words: one with a body, or with something in its address's query. */
 export const carriesWords = (method: string, url: string) => method.toUpperCase() !== 'GET' || url.includes('?');
 
@@ -49,6 +55,7 @@ export function noteResponse(res: Response, method: string, url: string): Respon
   try {
     if (!url.startsWith('/api') || !carriesWords(method, url) || typeof res?.clone !== 'function'
       || !(res.headers?.get?.('content-type') ?? '').startsWith('application/json')) return res;
+    noteHeader(res.headers.get('x-help-first'), method.toUpperCase() === 'GET');
     res.clone().text().then(t => { if (t.startsWith(`{"${HELP_KEY}"`)) noteHelp(JSON.parse(t), method.toUpperCase() === 'GET'); })
       .catch(noHelpRead);
   } catch { noHelpRead(); }

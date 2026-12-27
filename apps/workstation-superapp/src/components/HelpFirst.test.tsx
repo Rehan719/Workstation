@@ -71,6 +71,9 @@ describe('G190 help first', () => {
     act(() => noteComment(`: help_first ${JSON.stringify(HELP)}`));
     expect(screen.getByTestId('help-first')).toBeTruthy();
     act(() => closeHelp());
+    noteResponse(new Response('[]', { headers: { 'content-type': 'application/json', 'x-help-first': JSON.stringify(HELP) } }), 'POST', '/api/x');
+    await waitFor(() => expect(screen.getByTestId('help-first')).toBeTruthy());
+    act(() => closeHelp());
     act(() => noteComment(': ping'));
     noteResponse(json({ reply: 'help_first' }), 'POST', '/api/x');
     await new Promise(r => setTimeout(r, 5));

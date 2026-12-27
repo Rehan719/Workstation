@@ -16,7 +16,7 @@ import { newerForSameAccount } from './sameSignIn';   // W1700 - a token another
 //  W1750 (FU-2031) - the sign-in this page load acts for, and whether a call is an act it may not send now
 import { installPageSignIn, refusesAct, PAGE_SIGN_IN_CHANGED_ACT } from './pageSignIn';
 
-import { HELP_KEY, noteHelp, noteResponse } from './helpFirst';   // G190 (FU-3610) - help first, from every answer
+import { HELP_KEY, noteHeader, noteHelp, noteResponse } from './helpFirst';   // G190 (FU-3610) - help first, from every answer
 import { BUSY_TRIES, busyBody, saysBusy, waitItsTurn } from './busy';   // G155 review 2 - a busy answer is tried again
 
 const KEY = 'workstation_token';
@@ -280,6 +280,7 @@ export function installAuth(): void {
   };
   //  G190 (FU-3610) - help first: an answer that carries it is drawn by the one component, and the page is handed the rest
   const helpOf = (r: AxiosResponse | undefined) => {
+    noteHeader(r?.headers?.['x-help-first'], String(r?.config?.method ?? 'get').toUpperCase() === 'GET');
     if (!r?.data || typeof r.data !== 'object' || !(HELP_KEY in r.data)) return;
     noteHelp(r.data, String(r.config?.method ?? 'get').toUpperCase() === 'GET');
     delete r.data[HELP_KEY];

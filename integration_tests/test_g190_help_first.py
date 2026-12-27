@@ -307,6 +307,13 @@ def test_g190_a_door_that_keeps_words_keeps_them_and_shows_help_beside_its_recei
     assert SAID in c.get("/api/v1/projects/").text
 
 
+def test_g190_an_answer_that_is_a_bare_list_carries_it_too(c):
+    from agentic_core import help_first as H
+    r = c.get("/api/tools/discover", params={"query": SAID, "q": SAID, "intent": SAID})
+    assert isinstance(r.json(), list), r.text[:200]
+    assert json.loads(r.headers[H.HEADER.decode()])["first"][0].startswith("Call 999")
+
+
 def test_g190_a_stream_says_it_first_in_both_forms(c):
     from agentic_core import help_first as H
     r = c.post("/api/v138/ceo/chat", json={"message": SAID})
