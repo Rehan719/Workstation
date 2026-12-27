@@ -3,6 +3,7 @@ import { HoldMark } from './HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../lib/api';
 import { AvatarFace } from './avatar/AvatarFace';
 import { ArabicLabel, passageWords } from './qep/ArabicLabel';
+import { VerseText } from './qep/VerseText';
 import { useListening } from '../lib/listening';
 import { STOPPED_AWAY, commandsFor, engineCheck, mayListen, parseCommand, type Command, type EngineCheck } from '../lib/onDeviceSpeech';
 import { getPrefs } from '../lib/userPrefs';
@@ -231,7 +232,7 @@ export const QuranCompanion: React.FC<{ signedIn: boolean; onOpenSurah?: (n: num
               {p.text_arabic !== undefined && (
                 <>
                   <ArabicLabel passage={passageWords(`${p.surah_number}:${p.ayah_number}`)} />
-                  <blockquote lang="ar" dir="rtl" className="text-slate-100">{p.text_arabic}</blockquote>
+                  <blockquote lang="ar" dir="rtl" className="leading-verse font-arabic text-slate-100"><VerseText text={p.text_arabic} /></blockquote>
                 </>
               )}
               {p.translation_text !== undefined && <blockquote className="text-ink-secondary">{p.translation_text}</blockquote>}

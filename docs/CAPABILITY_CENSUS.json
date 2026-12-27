@@ -43850,7 +43850,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 462 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 463 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -44060,6 +44060,7 @@
     "apps/workstation-superapp/src/components/qep/TeachingSession.test.tsx",
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
     "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
+    "apps/workstation-superapp/src/components/qep/VerseText.test.tsx",
     "apps/workstation-superapp/src/components/qep/Waits.g150.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.test.tsx",
@@ -52834,7 +52835,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 800 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 802 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53241,6 +53242,8 @@
     "apps/workstation-superapp/src/components/qep/TrackPage.tsx",
     "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
     "apps/workstation-superapp/src/components/qep/TranslatorWork.tsx",
+    "apps/workstation-superapp/src/components/qep/VerseText.test.tsx",
+    "apps/workstation-superapp/src/components/qep/VerseText.tsx",
     "apps/workstation-superapp/src/components/qep/Waits.g150.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.tsx",
@@ -53675,7 +53678,7 @@
     "package-lock.json#react-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/main.tsx, apps/workstation-superapp/src/pages/Safeguarding.tsx, packages/ui/src/toaster.tsx",
+   "reached": "apps/workstation-superapp/src/components/qep/VerseText.test.tsx, apps/workstation-superapp/src/main.tsx, apps/workstation-superapp/src/pages/Safeguarding.tsx and 1 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53699,6 +53702,7 @@
    "commercial_use": "permitted",
    "advisories": [],
    "imported_by": [
+    "apps/workstation-superapp/src/components/qep/VerseText.test.tsx",
     "apps/workstation-superapp/src/main.tsx",
     "apps/workstation-superapp/src/pages/Safeguarding.tsx",
     "packages/ui/src/toaster.tsx"
@@ -56562,7 +56566,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 483 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 484 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56778,6 +56782,7 @@
     "apps/workstation-superapp/src/components/qep/TeachingSession.test.tsx",
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
     "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
+    "apps/workstation-superapp/src/components/qep/VerseText.test.tsx",
     "apps/workstation-superapp/src/components/qep/Waits.g150.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.test.tsx",

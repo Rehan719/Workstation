@@ -999,7 +999,8 @@
   "line_heights": {
    "tight": "1.35",
    "normal": "1.5",
-   "relaxed": "1.65"
+   "relaxed": "1.65",
+   "verse": "2.4"
   },
   "size_line_height": {
    "xs": "normal",

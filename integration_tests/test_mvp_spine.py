@@ -54296,7 +54296,8 @@ def test_w671_sacred_text_is_never_composed_and_a_page_shows_what_the_server_ret
     _line = _line[:_line.index("</p>")]
     assert "edition {surahMeta?.edition ?? 'not stated'}" in _line, _line
     assert "{surahMeta?.riwayah ? `riwayah ${surahMeta.riwayah}` : 'riwayah not declared'}" in _line, _line
-    for _needle in ("{surahMeta.provenance_basis}</p>", "Licence: {surahMeta.licence}</p>", "{surahMeta.basmala}</p>"):
+    for _needle in ("{surahMeta.provenance_basis}</p>", "Licence: {surahMeta.licence}</p>",
+                    "<VerseText text={surahMeta.basmala} /></p>"):    # G191 (W3535): drawn through VerseText, as every verse
         assert _needle in _reader, ("the reader does not show", _needle)
     _review = _qs[_qs.index("{reviewRef && reviewAyah && ("):_qs.index("recall quality (0 = blackout")]
     _rline = _review[_review.index('data-testid="review-provenance"'):]
@@ -67012,7 +67013,10 @@ def test_w717_a_reference_recitation_is_listened_to_and_nothing_listens_to_the_l
     assert "const wordsLight = !!listenVerse && !!shownWords && timings?.matches === true;" in flat
     assert "if (!wordsLight) return;" in flat and "words.length ===" not in flat
     assert "<ReferencePlayer verseRef={reviewRef} shownWords={shownWords} onLit={setLitWord} />" in sflat
-    assert "{litWord !== null ? shownWords.map(" in sflat and ": reviewAyah.text_arabic} </p>" in sflat
+    #  CHANGED ON PURPOSE (G191, W3535, 2026-12-27): VerseWords and VerseText draw the same words, a pause sign kept on its
+    #  word's line (components/qep/VerseText.test.tsx proves that no character of the pinned text changes)
+    assert "{litWord !== null ? <VerseWords words={shownWords} draw={(w, i) => " in sflat
+    assert ": <VerseText text={reviewAyah.text_arabic} />} </p>" in sflat
     assert "{timings.said}" in block
     #     the text shown is the fetched text, split on spaces and never rewritten
     assert "const shownWords = reviewAyah ? reviewAyah.text_arabic.trim().split(/\\s+/) : [];" in sflat
@@ -184059,7 +184063,9 @@ _D03_STATES = ("Loading", "Refreshing", "Empty", "Unavailable", "Denied", "Simul
 #  Arabic from its licensed source, none yet): lang="ar" dir="rtl" font-arabic, the same classes as the studio's
 #  CHANGED ON PURPOSE (2026-12-27, G187 review 2): a quote (components/qep/QuotedText.tsx) is drawn with the line height the
 #  other verses have (leading-loose), so its marks can be read; nothing else moved
-_D03_QEP_DIGEST = "2973a732bf8e1a1691f31637c6aacf16c9e4ce055a68b8cdb96980508845a54c"
+#  CHANGED ON PURPOSE (G191, W3535, 2026-12-27): every verse takes font-arabic, the verse's own line height (leading-verse,
+#  2.4, from the token file) and ordinary weight; test_g191_verse_drawing holds the rule itself
+_D03_QEP_DIGEST = "b36457a8540deb3a6b8a333cc8d3364d7c2399e55ba2b6c0e39efbbf5c8c64e7"
 
 
 def _d03_tags(text, name):

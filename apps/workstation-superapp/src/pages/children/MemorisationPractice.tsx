@@ -4,6 +4,7 @@ import { ChildrenToolScreen, readTool, Screened, useTool } from './ChildrenToolS
 import { PinnedTextNote } from '../../components/qep/PinnedTextNote';
 import { passageWords } from '../../components/qep/ArabicLabel';   // F02 (W1971) - the passage named by its numbers
 import { ScreenFontNote } from '../../components/qep/ScreenFontNote';   // G184
+import { VerseText } from '../../components/qep/VerseText';
 
 // W1813 (P5.21 clause 4) - memorisation practice's screen, held behind the gate (ChildrenToolScreen). Open, it draws
 // the verse's first word as the route fetched it, the route's own wording and buttons, and the edition the route
@@ -48,8 +49,8 @@ export const MemorisationPractice: React.FC = () => {
           <p data-testid="memorisation-say" className="text-sm text-ink">{w[0]}</p>
           <p className="text-xs text-ink-muted">{w[1]}</p>
           <span className="sr-only" data-testid="arabic-label">{`${passageWords(p.ref)}: ${w[5]}`}</span>
-          <p data-testid="memorisation-shown" aria-hidden="true" lang="ar" dir="rtl" className="text-2xl text-white">
-            {whole ?? [p.shown, ...more].join(' ')}
+          <p data-testid="memorisation-shown" aria-hidden="true" lang="ar" dir="rtl" className="text-2xl text-white leading-verse font-arabic">
+            <VerseText text={whole ?? [p.shown, ...more].join(' ')} />
           </p>
           <div className="flex gap-2">
             <button type="button" onClick={() => { void next(p); }} disabled={whole !== null}

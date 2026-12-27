@@ -16,6 +16,7 @@ import { useTab } from '../../lib/useTab';   // W1027 - the tab is in the addres
 import { errorMessage } from '../../lib/api';   // W1027 - a failed read said as what it was
 import { ArabicLabel, passageWords } from '../../components/qep/ArabicLabel';   // F02 (W1971) - the Arabic kept from a synthesised voice
 import { ScreenFontNote } from '../../components/qep/ScreenFontNote';   // G184
+import { VerseText } from '../../components/qep/VerseText';
 
 interface Madhab { id: string; name: string; region: string; founder: string }
 
@@ -230,7 +231,7 @@ export const ReligionHub: React.FC = () => {
                           {r.arabic_text ? (
                             <>
                               <ArabicLabel passage={passageWords(String(r.reference ?? ''))} where={HUB_RECITATION_WHERE} />
-                              <p aria-hidden="true" dir="rtl" lang="ar" className="text-xl leading-loose text-white bg-slate-950 border border-slate-900 rounded-xl p-4 whitespace-pre-wrap">{r.arabic_text}</p>
+                              <p aria-hidden="true" dir="rtl" lang="ar" className="text-xl leading-verse font-arabic text-white bg-slate-950 border border-slate-900 rounded-xl p-4 whitespace-pre-wrap"><VerseText text={r.arabic_text} /></p>
                               <ScreenFontNote />
                             </>
                           ) : r.arabic_held ? (

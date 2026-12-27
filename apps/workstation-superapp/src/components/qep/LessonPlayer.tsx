@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { ArabicLabel, passageWords } from './ArabicLabel';
+import { VerseText } from './VerseText';
 import { ReferencePlayer } from './ReferencePlayer';
 import { Articulation } from '../immersive/Articulation';   // W1918 (P6.9) - where each letter is said, offered here (held)
 import { getPrefs } from '../../lib/userPrefs';   // G49 (FU-2878) - the person's pacing, read here
@@ -44,7 +45,7 @@ const Passage: React.FC<{ p: Part; audio: boolean }> = ({ p, audio }) => {
       {ayah && (
         <>
           <ArabicLabel passage={passageWords(p.verse ?? '')} />
-          <p aria-hidden="true" lang="ar" dir="rtl" className="text-lg text-white leading-loose font-arabic">{ayah.text_arabic}</p>
+          <p aria-hidden="true" lang="ar" dir="rtl" className="text-lg text-white leading-verse font-arabic"><VerseText text={ayah.text_arabic} /></p>
           {ayah.credit && <p className="text-xs text-ink-muted">{ayah.credit}</p>}
           <ScreenFontNote />
         </>

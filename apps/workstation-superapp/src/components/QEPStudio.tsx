@@ -19,6 +19,7 @@ import { readScoringHold, SCORING_HELD, type ScoringHold } from '../lib/recitati
 import { forgetOwnRecord } from '../lib/offlinePack';   // W1776 (M29) - a deleted record leaves no offline copy
 import { forgetOpenAnswer, keptForThisSignIn, queueOwnProgress, replayOwnProgressWhenOnline, type QueueAnswer } from '../lib/offlinePack';   // G58 (FU-2879), G81 (FU-2126) - the offline queue
 import { ArabicLabel, passageWords } from './qep/ArabicLabel';   // W1826 (M40) - the Arabic kept from a synthesised voice
+import { VerseText, VerseWords } from './qep/VerseText';
 import { CirclePanel } from './qep/CirclePanel';   // W1777, W1778 (M33) - the teaching circle (hold H28)
 import { QuotedText } from './qep/QuotedText';   // W1956 (P6.18) - an AI's quote drawn from the licensed dataset's bytes
 import { CircleTeaching } from './qep/CircleTeaching';   // W1828 (M44) - the note pinned to a word, the attestation (held)
@@ -506,13 +507,13 @@ export const QEPStudio: React.FC = () => {
                 {surahMeta?.basmala && (<>
                   <ArabicLabel passage={passageWords(String(readSurah))} what="The Basmala above" />
                   <p data-testid="reader-basmala" title={surahMeta.basmala_note || undefined} aria-hidden="true" lang="ar"
-                     className="text-base text-slate-400 leading-loose font-arabic mb-2" dir="rtl">{surahMeta.basmala}</p>
+                     className="text-base text-slate-400 leading-verse font-arabic mb-2" dir="rtl"><VerseText text={surahMeta.basmala} /></p>
                 </>)}
                 {ayaat.map(a => (
                   <React.Fragment key={a.number_in_surah}>
                     <ArabicLabel passage={passageWords(`${readSurah}:${a.number_in_surah}`)} />
-                    <p aria-hidden="true" lang="ar" className="text-lg text-white leading-loose font-arabic mb-2" dir="rtl">
-                      {a.text_arabic} <span className="text-xs text-accent">({a.number_in_surah})</span>
+                    <p aria-hidden="true" lang="ar" className="text-lg text-white leading-verse font-arabic mb-2" dir="rtl">
+                      <VerseText text={a.text_arabic} /> <span className="text-xs text-accent">({a.number_in_surah})</span>
                     </p>
                   </React.Fragment>
                 ))}
@@ -627,10 +628,10 @@ export const QEPStudio: React.FC = () => {
               {/* W1826 (M40) - the verse hidden from assistive technology; its label names the passage, and the word the
                   recitation lights by its place in the verse (the reference, never a transliteration) */}
               <ArabicLabel passage={passageWords(reviewRef) + (litWord !== null ? `, word ${litWord + 1} of ${shownWords.length}, lit as the recitation plays,` : '')} />
-              <p aria-hidden="true" lang="ar" className="text-xl text-white leading-loose font-arabic mb-2" dir="rtl">
+              <p aria-hidden="true" lang="ar" className="text-xl text-white leading-verse font-arabic mb-2" dir="rtl">
                 {litWord !== null
-                  ? shownWords.map((w, i) => <span key={i} data-testid={litWord === i ? 'listen-word-lit' : undefined} className={litWord === i ? 'text-accent' : undefined}>{w}{' '}</span>)
-                  : reviewAyah.text_arabic}
+                  ? <VerseWords words={shownWords} draw={(w, i) => <span data-testid={litWord === i ? 'listen-word-lit' : undefined} className={litWord === i ? 'text-accent' : undefined}>{w}{' '}</span>} />
+                  : <VerseText text={reviewAyah.text_arabic} />}
               </p>
               <ScreenFontNote />
               <p data-testid="review-provenance" className="text-xs text-ink-muted mb-2" title={reviewAyah.provenance_basis || undefined}>
@@ -695,7 +696,7 @@ export const QEPStudio: React.FC = () => {
               )}
               <div className="pt-2 border-t border-subtle">
                 <p className="text-xs font-black uppercase text-ink-muted mb-1">written recall check — TEXT only</p>
-                <textarea aria-label="Your written recall of the verse being reviewed" value={recallText} onChange={e => setRecallText(e.target.value)} rows={2} dir="rtl"
+                <textarea aria-label="Your written recall of the verse being reviewed" value={recallText} onChange={e => setRecallText(e.target.value)} rows={2} dir="rtl" lang="ar"
                   className="w-full text-base font-arabic bg-slate-900 border border-slate-800 rounded-lg p-2 text-white mb-1.5"
                   placeholder="اكتب الآية من الذاكرة…" />
                 <Button onClick={checkRecall} disabled={busy === 'recall' || !recallText.trim()} className="bg-surface text-accent text-xs">
@@ -765,7 +766,7 @@ export const QEPStudio: React.FC = () => {
               {lesson.lesson_plan != null && (lesson.example_passages ?? []).filter(p => p.byte_checked && p.text_arabic).map(p => (
                 <div key={p.passage_id} data-testid="qep-lesson-passage" className="mt-1.5">
                   <ArabicLabel passage={passageWords(p.ref)} />
-                  <p aria-hidden="true" dir="rtl" lang="ar" className="text-base text-white leading-loose font-arabic">{p.text_arabic}</p>
+                  <p aria-hidden="true" dir="rtl" lang="ar" className="text-base text-white leading-verse font-arabic"><VerseText text={p.text_arabic} /></p>
                   <p className="text-xs text-ink-muted">{p.ref} · {p.credit}</p>
                   <ScreenFontNote />
                 </div>

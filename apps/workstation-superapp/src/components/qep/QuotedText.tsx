@@ -4,6 +4,7 @@ import { apiJson } from '../../lib/api';
 import { holdsArabicScript } from '../../lib/arabicVoice';
 import { ArabicLabel } from './ArabicLabel';
 import { ScreenFontNote } from './ScreenFontNote';   // G184
+import { VerseText } from './VerseText';
 
 //  W1956 (P6.18 clause 1) - THE RENDERER: AN AI QUOTES THE QUR'AN BY REFERENCE, AND THE ARABIC SHOWN IS THE LICENSED
 //  DATASET'S OWN BYTES. A model's text names a passage as {{quran:SURAH:AYAH:FIRST-LAST}}; each reference is drawn
@@ -104,7 +105,7 @@ export const QuotedText: React.FC<{ text: string; className?: string }> = ({ tex
           return (
             <span key={i} data-testid="qep-quote">
               <ArabicLabel passage={passage} what="The quoted Arabic of" />
-              <span lang="ar" dir="rtl" aria-hidden="true" className="text-lg leading-loose font-arabic" data-testid="qep-quote-arabic">{q.arabic}</span>
+              <span lang="ar" dir="rtl" aria-hidden="true" className="text-lg leading-verse font-arabic" data-testid="qep-quote-arabic"><VerseText text={q.arabic} /></span>
               <span data-testid="qep-quote-not-confirmed" className="text-xs text-warn"> [{answer?.confirmed || answer?.not_confirmed || NOT_CONFIRMED}]</span>
               {answer?.source && <span data-testid="qep-quote-source" className="text-xs text-ink-muted"><SourceCredit source={answer.source} /></span>}
             </span>

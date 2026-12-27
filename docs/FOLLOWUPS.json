@@ -58760,7 +58760,7 @@
     {
       "id": "FU-3541",
       "title": "OWNER: which font may the platform carry for the Qur'an's text? Without one, a device can leave a letter of a verse out",
-      "why": "THE QUESTION: which font may we put into the platform for the Qur'an's text, and will a scholar look at verses drawn with it? Today the pages use whatever font a person's device has. On a machine without a suitable one, a verse can lose a letter on the screen, with nothing to say so, though the text behind it is right. RECOMMENDED: a font made for the Qur'an's text whose licence lets us carry it, chosen by you, its licence read first; until then no release of the pages that draw this text. BACKGROUND: found by G187's second review on 2026-12-27, in a browser on Linux: the memory palace drew 112:4 from the pinned file without its last letter; the machine's usual font lacks one of the signs beside it (U+06E2, which stands 510 times in the file), and with another font on the same machine the letter was there. The font list (docs/DESIGN_TOKENS.json, type.fonts.arabic) names fonts and the platform carries none. Not known: what Windows, a phone or a Mac draws. The reader's and the practice pages use the same list. The text itself is never changed to suit a font. ACCEPT: the Owner's dated choice, and the font's licence row; the font is in the build and used wherever the text is drawn; a browser check on a machine with no Arabic font of its own finds a drawn sign for every character the file uses; a scholar has looked at drawn verses before any release.",
+      "why": "THE QUESTION: which font may we put into the platform for the Qur'an's text, and will a scholar look at verses drawn with it? Today the pages use whatever font a person's device has. On a machine without a suitable one, a verse can lose a letter on the screen, with nothing to say so, though the text behind it is right. RECOMMENDED: Scheherazade New (made by SIL; free; its licence, the SIL Open Font License 1.1, read on 2026-12-27, lets us carry it unchanged with the licence beside it), and a scholar's look above all at the shape of the sukun; until then no release of the pages that draw this text. TESTED on 2026-12-27 over all 6,236 verses, four free fonts, in one browser: none lacks a sign; in Amiri Quran some signs run into each other in about 15 verses; Scheherazade New needs a wider space between words and its own switch for the sukun, which come with the font. BACKGROUND: found by G187's second review on 2026-12-27, in a browser on Linux: the memory palace drew 112:4 from the pinned file without its last letter; the machine's usual font lacks one of the signs beside it (U+06E2, which stands 510 times in the file), and with another font on the same machine the letter was there. The font list (docs/DESIGN_TOKENS.json, type.fonts.arabic) names fonts and the platform carries none. Not known: what Windows, a phone or a Mac draws. The reader's and the practice pages use the same list. The text itself is never changed to suit a font. ACCEPT: the Owner's dated choice, and the font's licence row; the font is in the build and used wherever the text is drawn; a browser check on a machine with no Arabic font of its own finds a drawn sign for every character the file uses; a scholar has looked at drawn verses before any release.",
       "source": "G187 review 2 (W3527; P6.18, 2026-12-27), seen in a browser",
       "found": "2026-12-27",
       "files": [
@@ -58915,6 +58915,25 @@
       "status": "open",
       "closed_by": null,
       "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-3620",
+      "title": "At 200% text on a phone a long word of a verse is wider than its box, by up to 43 pixels",
+      "why": "Measured on 2026-12-27 in one browser at 375 by 667 pixels with the text at 200%: the reader's box is 181 pixels wide, since the margins of the page, the card and the box grow with the text, and in 14 of 40 verses (2:194 to 2:233) one word is wider than the line, by 4 to 43 pixels. The box scrolls sideways, so no letter is lost, but the reader has to scroll to see it. It was so before G191, which keeps a pause sign beside its word: that made one more verse too wide and added at most 9 pixels to three. ACCEPT: at 200% text on a 375-pixel phone no word of a verse is wider than its line in the reader, the memory palace and the verse card, with the font the Owner chooses (FU-3541); the margins give way first, and no word is broken.",
+      "source": "G191 (W3535), measured in a browser",
+      "found": "2026-12-27",
+      "files": [
+        "apps/workstation-superapp/src/components/QEPStudio.tsx",
+        "apps/workstation-superapp/src/index.css"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the reader and its verse text are P5.17 (the Quran platform pages), as FU-1923 and FU-1925 were",
       "tier": 2
     }
   ],

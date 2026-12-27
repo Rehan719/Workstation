@@ -132,8 +132,10 @@
 
 /* G185 (review 2; FU-3514) - A SHORT WINDOW SCROLLS AS ONE PAGE. On a narrow screen the header, the menu row and the composer
    stay put and only the page between them scrolls. In a window that is short as well (a laptop's page enlarged to 200% or
-   400%, a phone on its side) they left a strip for the page: 32 pixels of 256 at 400%. There the whole of it scrolls. */
-@media (max-height: 560px) {
+   400%, a phone on its side) they left a strip for the page: 32 pixels of 256 at 400%. There the whole of it scrolls.
+   G191 (W3535): and where the reader's own text size makes it short: at 200% text on a phone of 375 by 667 the page had 64
+   of 667 pixels. An em here is that text size, so 667 pixels are 42 lines at 100% and 21 at 200%. */
+@media (max-height: 560px), (max-height: 30em) {
   .ws-short-scrolls {
     height: auto;
     min-height: 100vh;
