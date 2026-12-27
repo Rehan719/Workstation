@@ -433,17 +433,23 @@ def test_g158_a_childs_recorder_is_offered_only_while_the_form_is_ready_and_the_
 
 # ── P6.18: the one act the Qur'an text waits for ────────────────────────────────────────────────────────────────────
 def test_g158_only_the_chosen_file_is_pinned_unchanged_and_the_gate_then_passes_its_exact_quote(tmp_path):
-    """Q1 the tree pins nothing yet. Q2 on a copy of the two registers and a made-up file of letters (chr()): other bytes,
+    """Q1 the tree pins the chosen file and no other. Q2 on a copy of the two registers and a made-up file of letters (chr()): other bytes,
     a verse missing, and a file without its publisher's notice are refused and nothing is written; Q3 the chosen file
     goes in byte for byte, CRLF kept, pinned the same in both places, and the gate reads it: an exact quote matches the
     dataset, one changed letter does not; Q4 a second pin is refused. Q5 git keeps the folder's bytes."""
     from agentic_core.ai import quran_arabic_gate as qag
     pin = _script("pin_quran_text")
-    assert qag.tracked_pins() == {} and pin.main(["--check", str(ROOT / "docs/MODELS.json")]) == 2
+    assert qag.tracked_pins() == {pin.PLACE: pin.CHOSEN_SHA256} and pin.main(["--check", str(ROOT / "docs/MODELS.json")]) == 2
     root = tmp_path / "tree"
     for rel in ("docs/SOURCES.json", pin.SCAN):
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         (root / rel).write_bytes((ROOT / rel).read_bytes())
+    #  CHANGED ON PURPOSE (merged round G187): the tree pins the Owner's file, so the copy's two pins are taken away first
+    doc = json.loads((root / "docs/SOURCES.json").read_text(encoding="utf-8"))
+    next(r for r in doc["rows"] if r["id"] == pin.ROW)["dataset_pins"] = {}
+    (root / "docs/SOURCES.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    text = (root / pin.SCAN).read_text(encoding="utf-8")
+    (root / pin.SCAN).write_text(re.sub(r"(?m)^DATASET_PINS: .*\n", lambda _: pin.NO_PINS, text), encoding="utf-8", newline="\n")
     was = {rel: (root / rel).read_bytes() for rel in ("docs/SOURCES.json", pin.SCAN)}
     word = chr(0x628) + chr(0x62A)
     good = f"# made-up notice for this test, in the place of Tanzil's\r\n1|1|{word} {word}\r\n1|2|{word}\r\n".encode()
@@ -469,7 +475,9 @@ def test_g158_only_the_chosen_file_is_pinned_unchanged_and_the_gate_then_passes_
 CLAUSES = {"P6.4": 5, "P6.6": 6, "P6.7": 3, "P6.8": 3, "P6.17": 6}
 MARKED = ("P6.4", "P6.6", "P6.7", "P6.8", "P9.12")
 #  review 2: P6.17 waits as P6.16 does, for the set its calibration is generated from (FU-2996, on the Owner's list)
-WAITING = {"P6.9": "FU-2829", "P6.16": "FU-2163", "P6.17": "FU-2996", "P6.18": "FU-2164"}
+#  CHANGED ON PURPOSE (merged round G187): P6.18's row FU-2164 is met and closed; what a scholar must say of the text (FU-3540)
+#  is on the Owner's list and stays open
+WAITING = {"P6.9": "FU-2829", "P6.16": "FU-2163", "P6.17": "FU-2996"}
 
 
 def test_g158_rows_each_clause_of_the_five_quran_items_has_a_coverage_row_naming_a_test_that_exists():
@@ -506,7 +514,7 @@ def test_g158_records_mark_only_what_is_met_and_no_hold_or_release_is_changed():
     for item, fu in WAITING.items():
         assert fus[fu]["status"] == "open" and fus[fu]["slot"] == ("OWNER" if item == "P6.17" else item), item
     for fu in ("FU-2145", "FU-2217", "FU-2855", "FU-2856", "FU-2857", "FU-2895", "FU-2933", "FU-2940", "FU-2173",
-               "FU-2996", "FU-3012", "FU-3015", "FU-3070"):
+               "FU-2996", "FU-3012", "FU-3015", "FU-3070", "FU-3540"):
         assert fus[fu]["status"] == "open" and fus[fu]["slot"] == "OWNER", fu
     for h in ("H09", "H13", "H14", "H15", "H16", "H21", "H22", "H23", "H29", "H34", "H42", "H43", "H51", "H52", "H53",
               "H54", "H62", "H64", "H65"):

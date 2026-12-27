@@ -413,7 +413,7 @@
      "page": "/qep",
      "try": "ask the study companion where to read about a theme",
      "data": "a theme of your choosing, typed in English",
-     "expect": "every ayah is quoted by reference and shown as the licensed dataset's bytes; model-written Arabic is withheld until the text file is pinned (FU-2164)"
+     "expect": "every ayah is quoted by reference and shown as the licensed dataset's bytes; Arabic a model writes that is not the pinned file's own text is withheld, and so is a verse 1 that opens with the Basmala, until a scholar says how it is named (FU-3540)"
     },
     {
      "view": "adult",

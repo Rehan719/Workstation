@@ -65,6 +65,7 @@ export type PalaceAnswer = {
   palace: { palace_id: string; made_at?: string } | null;
   rooms: { id: string; name: string; flat: { x: number; y: number; w: number; h: number } }[];
   walk: WalkStep[]; said: string; basis?: string;
+  source?: { row: string; notice: string; page: string } | null;   // G187 review 2 - whom the verses' text credits
 };
 
 /** A letter's glyph, built from its code point (no Arabic is typed in the app's source). */

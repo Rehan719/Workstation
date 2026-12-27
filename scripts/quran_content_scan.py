@@ -119,9 +119,11 @@ HELD_FOR = ("a scholar's reading: whether the run is Quran text, a name or an in
             "not a scan's, a tester's or an AI's; the register row titled \"The Arabic runs the content scan holds "
             "unclassified wait for a scholar's reading\" carries it")
 #  W1970 (F01) - the licensed dataset's files in the tree, each by its sha256, pinned when the dataset is entered with
-#  its register row (DATASET_ROW). None is in the tree yet (P6.18 brings it), so no run is a dataset quote yet
+#  its register row (DATASET_ROW). G187: the Owner's file is pinned. A run already held for a scholar's reading stays held
+#  even where the file has the same letters and marks: one word found in the text is no quote of it, and which it is stays
+#  a scholar's to say
 DATASET_ROW = "tanzil-text-licence"
-DATASET_PINS: Dict[str, str] = {}
+DATASET_PINS: Dict[str, str] = {"docs/quran/tanzil-uthmani-v1.1.txt": "7f30c647331a61100ebf24a80507dc0fcdd9f2df97f1312b5b2dfcb982a7f326"}
 CLASSES = ("dataset", "dataset quote", "test letters", "held", "new")
 #  paths that name the keys or the addresses and hold no saved answer, each with why
 ALLOWED: Dict[str, str] = {
@@ -297,7 +299,7 @@ def classify(rel: str, text: str, datasets: Dict[str, str], held: Dict[str, int]
             put("dataset", ph)
         return out
     for ph, is_built in [(x, False) for x in typed] + [(x, True) for x in made]:
-        if any(re.compile("(?<!" + _EDGE + ")" + re.escape(ph) + "(?!" + _EDGE + ")").search(d) for d in datasets.values()):
+        if room.get(run_id(ph), 0) <= 0 and any(re.compile("(?<!" + _EDGE + ")" + re.escape(ph) + "(?!" + _EDGE + ")").search(d) for d in datasets.values()):
             put("dataset quote", ph)
         elif is_built and _TEST_FILE.search(rel) and test_letters(ph) and ph in pool:
             pool.remove(ph)

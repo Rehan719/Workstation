@@ -17,7 +17,8 @@ const EMPTY = { palace: null, rooms: [{ id: 'hall', name: 'the made-up hall', fl
   walk: [step(1, 'l1', 'the made-up door', null), step(2, 'l2', 'the made-up lamp', null)], said: 'a memory aid, not a hifz certification' };
 const MADE = { ...EMPTY, palace: { palace_id: 'pal-made-up' } };
 const PLACED = { ...MADE, walk: [step(1, 'l1', 'the made-up door', { surah: 1, ayah_from: 1, ayah_to: 1, said: 'surah 1, ayah 1' },
-  [{ ref: '1:1', passage_id: 'made-up', text_arabic: VERSE, sha256: 'x', said: 'the dataset bytes' }]), EMPTY.walk[1]] };
+  [{ ref: '1:1', passage_id: 'made-up', text_arabic: VERSE, sha256: 'x', said: 'the dataset bytes' }]), EMPTY.walk[1]],
+  source: { row: 'made-up-row', notice: 'A made-up notice line\nA second made-up line', page: 'https://example.com/made-up-page' } };
 
 function serve(fixed: Record<string, { status: number; body: object }>) {
   const asked: { url: string; method: string; body?: string }[] = [];
@@ -65,8 +66,13 @@ describe('MemoryPalace: a private memory aid, ids only, its verses the dataset b
     expect(ar?.textContent).toBe(VERSE);
     expect(ar?.getAttribute('aria-hidden')).toBe('true');
     expect(verse.querySelector('[data-testid="arabic-label"]')).toBeTruthy();
+    //  G187 review 2 - the pinned file's words stand with its notice and a link to its publisher
+    const credit = screen.getByTestId('memory-palace-source');
+    expect(credit.textContent).toContain('A made-up notice line · A second made-up line');
+    expect(credit.querySelector('a')?.getAttribute('href')).toBe('https://example.com/made-up-page');
     fireEvent.click(screen.getByTestId('memory-palace-next'));
     await waitFor(() => expect(screen.getByTestId('memory-palace-place').textContent).toContain('Place 2'));
+    expect(screen.queryByTestId('memory-palace-source')).toBeNull();
     fireEvent.change(screen.getByTestId('palace-surah'), { target: { value: '2' } });
     fireEvent.change(screen.getByTestId('palace-from'), { target: { value: '1' } });
     fireEvent.change(screen.getByTestId('palace-to'), { target: { value: '5' } });

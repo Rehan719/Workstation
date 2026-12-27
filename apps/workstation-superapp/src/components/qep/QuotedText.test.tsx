@@ -49,10 +49,15 @@ describe('QuotedText: the Arabic drawn is the dataset\'s, never the model\'s (W1
     const node = screen.getByTestId('qep-quote-arabic');
     expect(node.getAttribute('aria-hidden')).toBe('true');
     expect(node.getAttribute('lang')).toBe('ar');
+    expect(node.className).toContain('text-lg');   // G187 review 2: it was drawn at 12 pixels, too small for its marks
     expect(node.previousElementSibling?.getAttribute('data-testid')).toBe('arabic-label');
     expect(node.previousElementSibling?.textContent).toContain('surah 1, ayah 1 (words 1 to 2)');
     expect(voiced(container).filter(holdsArabicScript)).toEqual([]);
     await waitFor(() => expect(screen.getByTestId('qep-quote-source').textContent).toContain('A made-up notice line · A second made-up notice line'));
+    //  G187 review 2 - the file's notice asks for a link to its publisher, and an address written as words is none
+    const link = screen.getByTestId('qep-quote-source').querySelector('a');
+    expect(link?.getAttribute('href')).toBe('https://example.com/made-up-licence-page');
+    expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
     expect(container.textContent).not.toContain('{{quran:');
   });
 

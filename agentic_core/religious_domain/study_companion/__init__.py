@@ -8,7 +8,8 @@ passages, and only the references it writes are kept from its answer: every othe
 shown. For each passage the companion answers:
 - THE QUOTE, BY ID: the passage's reference in W1956's form ({{quran:SURAH:AYAH:FIRST-LAST}}), which the page draws
   through W1956's renderer (GET /api/v1/quran/quotes, components/qep/QuotedText.tsx) with the licensed dataset's own
-  bytes, or the renderer's sentence for why it is withheld (no dataset is pinned in this tree). The model's own output
+  bytes, or the renderer's sentence for why it is withheld (the file writes the Basmala at that
+  verse 1's head, or no dataset is pinned). The model's own output
   passed W1956's gate on its way (the gateway), so any Arabic it wrote was blocked and logged for the Owner;
 - THE NAMED ENGLISH RENDERING, QUOTED: the 1930 rendering of the meanings (row pickthall-translation), fetched by the
   page from GET /api/v1/qep/translation/{surah}/{ayah} for each request; never a translation of the companion's own

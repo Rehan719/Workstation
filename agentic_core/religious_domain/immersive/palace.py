@@ -146,9 +146,12 @@ def verses(surah: int, first: int, last: int, data=None) -> List[Dict[str, Any]]
     out = []
     for a in range(first, last + 1):
         text = data.get((surah, a)) if isinstance(data, dict) else None
+        #  G187 - the file writes the Basmala at the head of this verse 1: how it is named is a scholar's to say
+        opens = bool(text) and _qag.opening_words(data, surah, a) > 0
+        text = None if opens else text
         out.append({"ref": f"{surah}:{a}", "passage_id": _q._pid(surah, a), "text_arabic": text,
                     "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest() if text else None,
-                    "said": ("the verified dataset's bytes at this verse's id" if text else NO_DATASET_SAID)})
+                    "said": ("the verified dataset's bytes at this verse's id" if text else _qag.OPENING if opens else NO_DATASET_SAID)})
     return out
 
 
@@ -172,8 +175,12 @@ def walk(rec: Optional[Dict[str, Any]], with_verses: bool = True) -> List[Dict[s
 
 
 def _answer(rec: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    from agentic_core.ai import quran_arabic_gate as _qag
+    steps = walk(rec)
+    #  G187 review 2 - the file's notice asks for its source, its notice and a link wherever its text is shown
+    shown = any(v["text_arabic"] for s in steps for v in s.get("verses") or [])
     return {"palace": None if rec is None else {"palace_id": rec["palace_id"], "made_at": rec.get("made_at")},
-            "rooms": rooms(), "walk": walk(rec), "said": NOT_A_CERTIFICATION,
+            "rooms": rooms(), "walk": steps, "source": _qag.source_said() if shown else None, "said": NOT_A_CERTIFICATION,
             "basis": ("your own palace, private to you: the places are fixed, each passage is named by its numbers "
                       "and its verses are shown only in the verified dataset's bytes; nothing here is a score")}
 

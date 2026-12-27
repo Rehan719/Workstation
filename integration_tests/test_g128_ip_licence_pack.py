@@ -66,7 +66,7 @@ def _commit(root, message, who=PERSON, day="2031-01-01", **files):
 def made(tmp_path):
     """A made-up project of seven commits: two before any LICENSE, two under the Apache one, the change, two after."""
     root = tmp_path / "made"
-    for rel in (P.CENSUS, "docs/PROTOCOL_REGISTER.json", P.GENERATOR):
+    for rel in (P.CENSUS, "docs/PROTOCOL_REGISTER.json", "docs/SOURCES.json", P.GENERATOR):      # G187: the texts it lists
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / rel, root / rel)
     _g(root, "init", "-q")

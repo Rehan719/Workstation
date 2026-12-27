@@ -47,6 +47,14 @@ export function withoutArabic(text: string): string {
   return out.join('');
 }
 
+//  G187 review 2 - THE CREDIT THE FILE'S NOTICE ASKS FOR: its own notice lines, and A LINK to the publisher ("a link is made to
+//  tanzil.net to enable users to keep track of changes"). The address was written as words, which is no link. Every word is the
+//  server's; an address that is not https is drawn as words.
+export const SourceCredit: React.FC<{ source: { notice: string; page: string } }> = ({ source }) => (
+  <> ({source.notice.split('\n').join(' · ')}; {source.page.startsWith('https://')
+    ? <a href={source.page} target="_blank" rel="noopener noreferrer" className="underline break-all">{source.page}</a> : source.page})</>
+);
+
 type Piece = { text: string } | { ref: string; s: number; a: number; w1: number; w2: number };
 
 export function pieces(text: string): Piece[] {
@@ -91,8 +99,8 @@ export const QuotedText: React.FC<{ text: string; className?: string }> = ({ tex
           return (
             <span key={i} data-testid="qep-quote">
               <ArabicLabel passage={passage} what="The quoted Arabic of" />
-              <span lang="ar" dir="rtl" aria-hidden="true" className="font-arabic" data-testid="qep-quote-arabic">{q.arabic}</span>
-              {answer?.source && <span data-testid="qep-quote-source" className="text-xs text-ink-muted"> ({answer.source.notice.split('\n').join(' · ')}; {answer.source.page})</span>}
+              <span lang="ar" dir="rtl" aria-hidden="true" className="text-lg leading-loose font-arabic" data-testid="qep-quote-arabic">{q.arabic}</span>
+              {answer?.source && <span data-testid="qep-quote-source" className="text-xs text-ink-muted"><SourceCredit source={answer.source} /></span>}
             </span>
           );
         }
