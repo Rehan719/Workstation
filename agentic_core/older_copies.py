@@ -24,6 +24,8 @@ import json
 from collections import Counter
 from typing import Any, Dict, Optional, Tuple
 
+from agentic_core.owner_stores import as_on_disk
+
 CLOSED, KEPT = "closed", "kept"
 #  the store (its path under the data folder) -> (whose no it holds, what the store is without: CLOSED or KEPT)
 ROWS: Dict[str, Tuple[str, str]] = {
@@ -90,9 +92,8 @@ def _match(rel: str, pattern: str) -> bool:
 
 
 def norm(rel: Any) -> str:
-    """A path as a disk reads it: its steps resolved, a trailing dot or space dropped from each part."""
-    parts = [p.rstrip(" .") for p in str(rel).replace("\\", "/").split("/")]
-    return "/".join(p for p in parts if p)
+    """A path as a disk reads it (agentic_core/owner_stores.py as_on_disk: the steps, a stream, a trailing dot or space)."""
+    return as_on_disk(rel)
 
 
 def row(rel: Any) -> Optional[Tuple[str, str]]:

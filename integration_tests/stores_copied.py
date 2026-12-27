@@ -123,7 +123,15 @@ def main(to):
     archive = next(aside.iterdir())
     other = data.parent / "another"
     other.mkdir()
-    run("restore", archive, "--into", data.parent / "alone", DATA_DIR=str(other), WORKSTATION_DATA_DIR=str(other))
+
+    def alone(what, into):
+        """Restored where the live folder is gone: a restore also looks where the archive names it."""
+        gone = data.rename(data.parent / "gone")
+        try:
+            return run("restore", what, "--into", into, DATA_DIR=str(other), WORKSTATION_DATA_DIR=str(other))
+        finally:
+            gone.rename(data)
+    alone(archive, data.parent / "alone")
     #  every file the look found, not the three alone
     CF._record_created(None)
     more = [pathlib.Path(p).relative_to(data).as_posix() for p in (ST.store_path(), CF._created_record_path(),
@@ -173,8 +181,20 @@ def main(to):
     st.write_text(json.dumps({"schema": 1, "lines": [], "entries": [{"entry_id": f"e-{n}"} for n in range(1, 6)]}), encoding="utf-8")
     money = next((data.parent / "out2").iterdir())
     out["money"]["a backup"] = run("restore", money, "--into", data.parent / "money")
-    out["money"]["a backup alone"] = run("restore", money, "--into", data.parent / "money2", DATA_DIR=str(other),
-                                         WORKSTATION_DATA_DIR=str(other))
+    out["money"]["a backup alone"] = alone(money, data.parent / "money2")
+    #  the live book emptied, and one of another installation at the same place: neither says that nothing is lost
+    said = st.read_bytes()
+    st.unlink()
+    out["money"]["the live book gone"] = run("restore", money, "--into", data.parent / "money3")
+    st.write_text("{}", encoding="utf-8")
+    out["money"]["the live book emptied"] = run("restore", money, "--into", data.parent / "money5")
+    st.write_bytes(said)
+    users = (data / "users.json").read_bytes()
+    (data / "users.json").write_text(json.dumps({"made-up": {"username": "made-up", "user_id": "made-up"}}), encoding="utf-8")
+    out["money"]["another installation"] = run("restore", money, "--into", data.parent / "money4")
+    (data / "users.json").write_bytes(users)
+    out["money"]["disguised"] = [SN._restore_args({**SN.manifest(sid2), "files": [{"path": n, "sha256": sha}]}, n).get("entries_lost", "not a book")
+                                 for n in (rel + "/.", rel.upper())]
     out["money"]["restored"] = SN._do_restore(sid2, rel, sha, "made-up", 4)["said"]
     #  an erased person's realms go, and another's stay
     from agentic_core import retention as R
