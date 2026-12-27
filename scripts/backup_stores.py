@@ -408,10 +408,18 @@ def _older(manifest: dict, written: dict, into: Path):
     consent, a returned approval, an ended account, a revoked key, an erased person. The folder is restored already, each file
     checked. Where the data folder the archive was made from is still there, the live copy of such a store is put in its place
     and the archive's is kept beside it under another name, and so is any other JSON store in which something was ended since.
-    Where it is not, nothing can tell. {"live": [...], "aside": [...], "alone": [...], "child": bool, "same": bool}."""
+    Where it is not, nothing can tell. {"live": [...], "aside": [...], "alone": [...], "child": bool, "same": bool}.
+
+    A CHILD (review 2 of G188). Child mode is closed until each guardian is asked wherever a store that says who may reach a
+    child (OC.CHILD_STORES) cannot be held against a live copy that is whole and newer: no live folder, a live store gone or
+    damaged, or a live folder that was itself put back from before the backup. What is only added to (OC.JOINED), and the
+    guardians' consents, are joined, so neither copy's no is lost. An older copy of a child's facts is not kept beside: what
+    was erased of a child would stay there, out of reach of every erasure."""
     root, _ = _roots()
     import shutil
     from agentic_core import older_copies as OC, owner_stores as OS
+    from agentic_core.auth import child_accounts as CA
+    from agentic_core.config import atomic_write_json
     from agentic_core.ops import snapshots as SN
     names = OS.names()
     stamp = FROM_BACKUP + ("".join(c for c in str(manifest.get("made_at") or "") if c.isalnum())[:20] or "unknown-time")
@@ -419,7 +427,7 @@ def _older(manifest: dict, written: dict, into: Path):
         same = root.is_dir() and Path(str(manifest.get("data_root"))).resolve() == root and any(root.iterdir())
     except OSError:
         same = False
-    out = {"live": [], "aside": [], "alone": [], "child": False, "same": same}
+    out = {"live": [], "aside": [], "alone": [], "child": False, "same": same, "recordings": 0, "root": root}
 
     def held(rel):
         base = rel.rsplit("/", 1)[-1]
@@ -428,6 +436,9 @@ def _older(manifest: dict, written: dict, into: Path):
         return SN.never_put_back(rel) or bool(SN.CREDENTIAL.search(base))
 
     def aside(rel, p):
+        if rel == CA.FACTS_NAME:
+            os.unlink(p)
+            return
         os.replace(p, p.with_name(p.name + stamp))
         out["aside"].append(rel + stamp)
 
@@ -436,7 +447,26 @@ def _older(manifest: dict, written: dict, into: Path):
         p.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(root.joinpath(*rel.split("/")), p)
         out["live"].append(rel)
-    differs = not same
+
+    def join(rel, was, now):
+        """What the live store lacks of the archive's added to the copy just brought: True when it lacked something."""
+        old, new = was.read_bytes(), now.read_bytes()
+        if rel == CA.CONSENT_NAME:
+            a, b = json.loads(old), json.loads(new)
+            if not isinstance(a, dict) or not isinstance(b, dict):
+                return True
+            both = CA.both_said(b, {k: v for k, v in a.items() if k != CA.CLOSED_KEY})
+            if both != b:
+                atomic_write_json(now, both)
+            return both != b
+        have = set(new.splitlines())
+        lacked = [ln for ln in old.splitlines() if ln.strip() and ln not in have]
+        if lacked:
+            seen = set(old.splitlines())
+            _write_whole(now, b"\n".join([ln for ln in old.splitlines() if ln.strip()]
+                                          + [ln for ln in new.splitlines() if ln.strip() and ln not in seen]) + b"\n")
+        return bool(lacked)
+    differs, unsure = not same, False
     for e in manifest["files"]:
         p, rel = written[e["path"]], OC.norm(e["path"])
         live = root.joinpath(*rel.split("/"))
@@ -446,13 +476,30 @@ def _older(manifest: dict, written: dict, into: Path):
         differs = True
         if FROM_BACKUP in p.name:
             continue
+        child = rel in OC.CHILD_STORES
         if there and (held(rel) and _whole(live) or SN.ended_since(p, live)):
+            #  a live store last changed before the backup was made of a later one is the older of the two
+            t = e.get("mtime_ns")
+            older = isinstance(t, int) and live.stat().st_mtime_ns < t
+            if child and (older or SN.ended_since(live, p)):
+                unsure = True
+            was = p.read_bytes() if rel in (*OC.JOINED, CA.CONSENT_NAME) else None
             aside(rel, p)
             bring(rel)
-        elif held(rel) and (same and not live.exists() or (OC.row(rel) or ("", ""))[1] == OC.CLOSED):
+            if was is not None:
+                kept = p.with_name(p.name + stamp)
+                if join(rel, kept, p):
+                    unsure = True
+                    if rel in OC.JOINED:                # every line of it is in the joined copy
+                        os.unlink(kept)
+                        out["aside"].remove(rel + stamp)
+        elif held(rel) and (same and not live.exists() and rel not in OC.LOST_NOT_ENDED
+                            or (OC.row(rel) or ("", ""))[1] == OC.CLOSED):
             aside(rel, p)
+            unsure = unsure or child
         elif held(rel):
             out["alone"].append(rel)
+            unsure = unsure or child
     if same:
         have = {OC.norm(e["path"]) for e in manifest["files"]}
         for q in sorted(root.rglob("*")):
@@ -462,12 +509,20 @@ def _older(manifest: dict, written: dict, into: Path):
                 differs = True
                 bring(rel)
     if differs and any(OC.norm(e["path"]) == "users.json" for e in manifest["files"]):
-        from agentic_core.auth import child_accounts as CA, erase_person as EP
+        from agentic_core.auth import erase_person as EP
         EP.restore_begun_in(into, "a backup")
-        if not same or CA.CONSENT_NAME in out["alone"]:
-            (into / CA.OLDER_COPY).write_text(CA.OLDER_COPY_SAID, encoding="utf-8")
+        if not same or unsure or CA._closing_files(root):
+            CA.close_child_mode(into, "a backup was restored")
             out["child"] = True
+    if same and (root / LEFT_OUT).is_dir():
+        out["recordings"] = sum(1 for q in (root / LEFT_OUT).rglob("*") if q.is_file())
     return out
+
+
+def _write_whole(p: Path, raw: bytes) -> None:
+    tmp = p.with_name("." + p.name + ".tmp")
+    tmp.write_bytes(raw)
+    os.replace(tmp, p)
 
 
 def _say_older(o: dict, into: Path) -> None:
@@ -484,9 +539,17 @@ def _say_older(o: dict, into: Path) -> None:
              "person erased since, and set again each stop. A mirror of the erasure journal (ERASURE_JOURNAL_MIRROR) does "
              "the erasing by itself at the first start.")
     if o["child"]:
-        from agentic_core.auth.child_accounts import OLDER_COPY
-        _say(f"CHILD MODE IS CLOSED: a guardian may have withdrawn consent since the backup. Ask each guardian, record what "
-             f"they say, then take away {into / OLDER_COPY}.")
+        from agentic_core.auth.child_accounts import ASK_COMMAND
+        use = f'$env:DATA_DIR = "{into}"' if os.name == "nt" else f'export DATA_DIR="{into}"'
+        _say("CHILD MODE IS CLOSED: a guardian may have said no since the backup, and this copy cannot know. No child can sign in, "
+             "be recorded or be read about until you have asked each guardian yourself. What to do: 1. open a "
+             f"terminal in the platform's folder and type: {use}   2. In the same terminal type: {ASK_COMMAND} ask-guardians   It "
+             "lists each child and its guardian. 3. Ask each guardian, then type the line it shows for their answer. Each answer opens or "
+             "ends one child's account and no other.")
+    if o["recordings"]:
+        _say(f"CHILDREN'S RECORDINGS LEFT BEHIND: {o['recordings']} file(s) are still in {o['root'] / LEFT_OUT}. They are not in "
+             "the restored folder, and once you use that folder a guardian's switch no longer erases them. When you no longer need "
+             "the old data folder, delete that one yourself.")
 
 
 def restore(archive: Path, into: Path) -> int:

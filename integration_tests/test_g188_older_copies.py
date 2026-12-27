@@ -206,8 +206,9 @@ def test_g188_a_backup_restored_alone_opens_nothing_it_can_shut_and_names_the_re
     _use(monkeypatch, into)
     monkeypatch.setattr(core, "_USER_STORE", str(into / "users.json"))
     assert _open(into) == {**NONE, "account": True, "key": True}
-    (into / CA.OLDER_COPY).unlink()                                 # the Owner, each guardian asked
-    assert _open(into)["child"] is True
+    #  review 2, CHANGED ON PURPOSE: the closing is in the consent store, not a file whose going opened every child at once;
+    #  the Owner opens one child at a time, once its guardian was asked (test_g188_children.py drives the command)
+    assert not (into / CA.OLDER_COPY).exists() and CA.consent_may_be_older("uid-kid")
     #  the blind: with the rule taken away every no is undone
     sys.path.insert(0, str(ROOT / "scripts"))
     import backup_stores as BS

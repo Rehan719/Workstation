@@ -13,7 +13,9 @@ One list, one rule, on every way back in:
 - A BACKUP ARCHIVE (scripts/backup_stores.py): where the live data folder it was made from is still there, the live copy of
   each of these goes into the restored folder and the archive's is put aside under another name. Where it is not, nothing can
   tell what was ended since: a store marked "closed" is put aside, because without it nothing is open; the rest are put back
-  and said; and child mode stays closed (child_accounts.OLDER_COPY), because a child's store with no withdrawal in it opens.
+  and said; and child mode is closed until each guardian is asked (child_accounts.close_child_mode), because a child's store
+  with no withdrawal in it opens. So is it where the live folder is there but is itself older than the archive, or lacks or
+  cannot read a store that says who may reach a child (CHILD_STORES).
 
 A store added later whose words in the retention register speak of consent, withdrawal, revocation or an end is red until it
 is judged here (integration_tests/test_g188_older_copies.py): in ROWS, or in LOOKED_AT with why the live comparison is enough."""
@@ -59,6 +61,11 @@ ROWS: Dict[str, Tuple[str, str]] = {
     "mcp/*": ("an outside tool suspended or revoked, and an approved call already made", KEPT),
     "interop/*": ("a peer's task refused, and a push or a payment already ended or used", KEPT),
 }
+#  the stores that say who may reach a child: where one of them cannot be held against a live copy, child mode is closed
+CHILD_STORES = ("child_consent.json", "child_facts.json", "users.json", "teacher_vetting.json")
+#  only added to, so two copies are joined and neither loses a line; and a live store that is gone was lost, never ended
+JOINED = ("erasure_journal.jsonl", "safeguarding_queue.jsonl")
+LOST_NOT_ENDED = ("child_consent.json", "child_facts.json", *JOINED)
 #  a store of the platform's own, which no person's or business's bundle carries and none may bring
 PLATFORM_ALONE = ("scholar_*.json", "child_*.json", "ops_approvals.json", "organism_suspension.json", "lab/STOP",
                   "outside_signin.json", "care/reviewers.json", "teacher_vetting.json")
