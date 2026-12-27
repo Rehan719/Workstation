@@ -714,6 +714,9 @@ def test_g183_a_refusal_costs_no_sandbox_and_says_what_to_do(tmp_path, monkeypat
         return capsys.readouterr().err
     ask = ("prepare", root, "floor", "--into", into, "--run", "counted")
     assert "no sandbox at ROOT" in said(*ask) and "not a tester sandbox" in said("serve", root)
+    with monkeypatch.context() as m:                           # G189: and so on a machine that has no box (Windows has none)
+        m.setattr(aa.shutil, "which", lambda *a, **k: None)
+        assert "not a tester sandbox" in said("serve", root)
     root.mkdir()
     head = {"kind": "tester-sandbox", "configuration": "floor"}
     marked = lambda **k: monkeypatch.setattr(sb, "marker", lambda r: {**head, **k})  # noqa: E731
