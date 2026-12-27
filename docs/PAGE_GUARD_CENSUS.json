@@ -8093,6 +8093,16 @@
    "testids": 16,
    "testids_exercised": 14
   },
+  "apps/workstation-superapp/src/components/SendOutside.tsx": {
+   "tests": 1,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 0,
+   "testids_exercised": 0
+  },
   "apps/workstation-superapp/src/components/ServingNow.tsx": {
    "tests": 3,
    "seen": 1,
@@ -25899,11 +25909,13 @@
   "test_w998_fu399_organism_anatomy_names_every_failed_read_and_never_shows_an_unread_log_as_empty": {
    "pages": [
     "apps/workstation-superapp/src/components/ReadFailures.tsx",
+    "apps/workstation-superapp/src/components/SendOutside.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx"
    ],
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/SendOutside.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.lab.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.nested.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.test.tsx",

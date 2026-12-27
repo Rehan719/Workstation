@@ -18353,6 +18353,26 @@
    "nature": "not classified"
   },
   {
+   "id": "route:POST /api/v1/migrations/{mandate_id}/sources/pull",
+   "kind": "route",
+   "owner": "agentic_core.api.migrations",
+   "sources": [
+    "agentic_core/api/migrations.py#POST /api/v1/migrations/{mandate_id}/sources/pull",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "agentic_core/route_inventory.py#id_census mandate_id: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "POST /api/v1/migrations/{mandate_id}/sources/pull",
+   "executes": "not run here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:POST /api/v1/migrations/{mandate_id}/sources/resume",
    "kind": "route",
    "owner": "agentic_core.api.migrations",
@@ -75893,6 +75913,7 @@
      "heartbeat",
      "module:agentic_core/api/_review_misses.py",
      "module:agentic_core/config.py",
+     "module:agentic_core/off_loop.py",
      "module:agentic_core/plan_followups.py",
      "route_group:agentic_core/api/change_control.py",
      "route_group:agentic_core/api/commissions.py",
@@ -75918,7 +75939,7 @@
    "id": "route_group:agentic_core/api/migrations.py",
    "kind": "route_group",
    "owner": "agentic_core.api.migrations",
-   "what": "46 route path(s) whose handlers are written in agentic_core/api/migrations.py",
+   "what": "47 route path(s) whose handlers are written in agentic_core/api/migrations.py",
    "sources": [
     "agentic_core/api/migrations.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -75961,6 +75982,7 @@
      "module:agentic_core/migration/spec.py",
      "module:agentic_core/migration/staging.py",
      "module:agentic_core/migration/tickets.py",
+     "module:agentic_core/off_loop.py",
      "module:agentic_core/ops/approvals.py",
      "route_group:agentic_core/api/change_control.py",
      "route_group:agentic_core/auth/core.py"
@@ -76912,6 +76934,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/off_loop.py",
      "route_group:agentic_core/auth/core.py"
     ],
     "guards": "none"
@@ -82048,7 +82071,9 @@
     "is": null,
     "imports": [
      "agentic_core/ai/figures_rule.py",
-     "agentic_core/ai/forecast_rule.py"
+     "agentic_core/ai/forecast_rule.py",
+     "agentic_core/api/_ai_provenance.py",
+     "agentic_core/auth/core.py"
     ],
     "stores": []
    },
@@ -83583,6 +83608,7 @@
      "agentic_core/api/review_options.py",
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
+     "agentic_core/off_loop.py",
      "agentic_core/organism/heartbeat.py",
      "agentic_core/plan_followups.py"
     ],
@@ -83628,6 +83654,7 @@
      "agentic_core/migration/spec.py",
      "agentic_core/migration/staging.py",
      "agentic_core/migration/tickets.py",
+     "agentic_core/off_loop.py",
      "agentic_core/ops/approvals.py"
     ],
     "stores": []
@@ -84092,7 +84119,8 @@
     "file": "agentic_core/api/registers.py",
     "is": "route_group:agentic_core/api/registers.py",
     "imports": [
-     "agentic_core/auth/core.py"
+     "agentic_core/auth/core.py",
+     "agentic_core/off_loop.py"
     ],
     "stores": []
    },
@@ -89651,7 +89679,8 @@
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/sources/files.py",
      "agentic_core/migration/sources/sql.py",
-     "agentic_core/migration/spec.py"
+     "agentic_core/migration/spec.py",
+     "agentic_core/migration/staging.py"
     ],
     "stores": []
    },
@@ -89856,6 +89885,12 @@
     "stores": [
      "store:computed:agentic_core/notifications.py:_path"
     ]
+   },
+   {
+    "file": "agentic_core/off_loop.py",
+    "is": null,
+    "imports": [],
+    "stores": []
    },
    {
     "file": "agentic_core/older_copies.py",
