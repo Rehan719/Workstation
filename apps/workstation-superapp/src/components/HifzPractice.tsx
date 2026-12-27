@@ -4,6 +4,7 @@ import { BookOpen, Eye, GitCompare, ListChecks, Loader2 } from 'lucide-react';
 import { apiJson, errorMessage } from '../lib/api';
 import { HeldStill, isHeld, PinnedTextNote, saidOf } from './qep/PinnedTextNote';
 import { ArabicLabel, passageWords } from './qep/ArabicLabel';   // W1826 (M40) - the Arabic kept from a synthesised voice
+import { VerseText } from './qep/VerseText';
 import { ReferencePlayer } from './qep/ReferencePlayer';   // W1774 (M24) - the one player, on this card too
 import { ScreenFontNote } from './qep/ScreenFontNote';   // G184
 
@@ -38,7 +39,7 @@ const inputCls = 'text-xs bg-overlay border border-subtle rounded-lg p-1.5 text-
 //  W1826 (M40, P5.17 clause 6) - where a similar verse continues: the sourced Arabic hidden from assistive technology and
 //  labelled with its passage and the human recitation; "(ends)" where the verse ends there
 const Continues: React.FC<{ text: string | null; at: string }> = ({ text, at }) => (text
-  ? <><ArabicLabel passage={passageWords(at)} what="How it continues in" /><span aria-hidden="true" dir="rtl" lang="ar" className="text-sm text-slate-200">{text}</span></>
+  ? <><ArabicLabel passage={passageWords(at)} what="How it continues in" /><span aria-hidden="true" dir="rtl" lang="ar" className="text-sm leading-verse font-arabic verse-text text-slate-200"><VerseText text={text} /></span></>
   : <>(ends)</>);
 
 //  W1772 (M14, FU-1928) - keepsFacts: the studio passes true only when the learner is signed in and their opt-in stands;
@@ -204,8 +205,8 @@ export const HifzPractice: React.FC<{ uid: string; keepsFacts?: boolean }> = ({ 
           <div data-testid="hifz-hidden">
             {/* W1826 (M40, P5.17 clause 6) - hidden from assistive technology, labelled with its passage and the recitation */}
             <ArabicLabel passage={passageWords(hidden.ref)} what={hidden.revealed ? 'The Arabic of' : 'The words shown so far of'} />
-            <p aria-hidden="true" dir="rtl" lang="ar" data-testid="hifz-hidden-text" className="text-xl text-white leading-loose mb-2">
-              {hidden.revealed && hidden.text ? hidden.text : seen.join(' ')}{!hidden.revealed && !ended ? ' …' : ''}
+            <p aria-hidden="true" dir="rtl" lang="ar" data-testid="hifz-hidden-text" className="text-xl text-white leading-verse font-arabic verse-text mb-2">
+              <VerseText text={hidden.revealed && hidden.text ? hidden.text : seen.join(' ')} />{!hidden.revealed && !ended ? ' …' : ''}
             </p>
             <p data-testid="hifz-hidden-count" className="text-xs text-ink-muted mb-2">
               {hidden.ref} · {hidden.revealed ? hidden.total_words : seen.length} of {hidden.total_words} words shown
@@ -246,7 +247,7 @@ export const HifzPractice: React.FC<{ uid: string; keepsFacts?: boolean }> = ({ 
             {/* W1727 (FU-1923) - written recall of the verse being practised; every sentence below is the answer's */}
             <div className="pt-2 mt-2 border-t border-subtle">
               <textarea aria-label="Your written recall of this verse" dir="rtl" lang="ar" rows={2} value={recallText} onChange={e => setRecallText(e.target.value)}
-                placeholder="type the verse from memory, in Arabic" className={`${inputCls} w-full mb-1.5`} />
+                placeholder="type the verse from memory, in Arabic" className={`${inputCls} font-arabic w-full mb-1.5`} />
               <Button onClick={compareRecall} disabled={busy === 'recall' || !recallText.trim() || !practising} className="bg-surface text-accent text-xs">
                 {busy === 'recall' ? <Loader2 size={11} className="animate-spin" /> : 'Compare my written recall'}
               </Button>
@@ -295,7 +296,7 @@ export const HifzPractice: React.FC<{ uid: string; keepsFacts?: boolean }> = ({ 
                 <div key={`${p.a}-${p.b}`} data-testid={`hifz-pair-${p.a}-${p.b}`} className="p-2 rounded-lg border border-subtle">
                   <p className="text-xs font-mono text-ink-muted">{p.a} and {p.b} · {p.shared_words} words shared{p.whole_verse_identical ? ' · the whole verse is the same' : ''}</p>
                   <ArabicLabel passage={`${passageWords(p.a)} and ${passageWords(p.b)}`} what="The words shared by" />
-                  <p aria-hidden="true" dir="rtl" lang="ar" className="text-base text-white leading-loose">{p.shared}</p>
+                  <p aria-hidden="true" dir="rtl" lang="ar" className="text-base text-white leading-verse font-arabic verse-text"><VerseText text={p.shared} /></p>
                   {!p.whole_verse_identical && (continuing[`${p.a}-${p.b}`] ? (
                     <p data-testid="hifz-pair-continues" className="text-xs text-ink-muted">
                       then {p.a} continues <Continues text={p.a_continues} at={p.a} /> and {p.b} continues <Continues text={p.b_continues} at={p.b} />

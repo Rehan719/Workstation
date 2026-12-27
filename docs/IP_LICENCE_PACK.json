@@ -4324,7 +4324,19 @@
     "on": "2026-12-26"
    }
   ],
-  "tracked_font_files": 0,
+  "tracked_font_files": 1,
+  "font_files": [
+   {
+    "file": "apps/workstation-superapp/src/assets/fonts/ScheherazadeNew-Regular.woff2",
+    "name": "Scheherazade New",
+    "version": "4.500",
+    "sha256": "fd12c322cd8a0033d5c30b0a9fc0432e1d51288cd065f3f04a85a7974f1de3b7",
+    "licence_declared": "OFL-1.1",
+    "licence_files": [
+     "apps/workstation-superapp/src/assets/fonts/ScheherazadeNew-OFL.txt"
+    ]
+   }
+  ],
   "separate_programs": [
    {
     "id": "outside_service:cdc",
@@ -7081,8 +7093,8 @@
   }
  ],
  "timing": {
-  "full_run_seconds": 0.4,
-  "history_read_seconds": 0.2,
+  "full_run_seconds": 0.8,
+  "history_read_seconds": 0.4,
   "basis": "one run on the machine that wrote this file; not compared by --check"
  }
 }

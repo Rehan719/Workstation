@@ -54301,7 +54301,8 @@ def test_w671_sacred_text_is_never_composed_and_a_page_shows_what_the_server_ret
     _line = _line[:_line.index("</p>")]
     assert "edition {surahMeta?.edition ?? 'not stated'}" in _line, _line
     assert "{surahMeta?.riwayah ? `riwayah ${surahMeta.riwayah}` : 'riwayah not declared'}" in _line, _line
-    for _needle in ("{surahMeta.provenance_basis}</p>", "Licence: {surahMeta.licence}</p>", "{surahMeta.basmala}</p>"):
+    for _needle in ("{surahMeta.provenance_basis}</p>", "Licence: {surahMeta.licence}</p>",
+                    "<VerseText text={surahMeta.basmala} /></p>"):    # G191 (W3535): drawn through VerseText, as every verse
         assert _needle in _reader, ("the reader does not show", _needle)
     _review = _qs[_qs.index("{reviewRef && reviewAyah && ("):_qs.index("recall quality (0 = blackout")]
     _rline = _review[_review.index('data-testid="review-provenance"'):]
@@ -67022,7 +67023,10 @@ def test_w717_a_reference_recitation_is_listened_to_and_nothing_listens_to_the_l
     assert "const wordsLight = !!listenVerse && !!shownWords && timings?.matches === true;" in flat
     assert "if (!wordsLight) return;" in flat and "words.length ===" not in flat
     assert "<ReferencePlayer verseRef={reviewRef} shownWords={shownWords} onLit={setLitWord} />" in sflat
-    assert "{litWord !== null ? shownWords.map(" in sflat and ": reviewAyah.text_arabic} </p>" in sflat
+    #  CHANGED ON PURPOSE (G191, W3535, 2026-12-27): VerseWords and VerseText draw the same words, a pause sign kept on its
+    #  word's line (components/qep/VerseText.test.tsx proves that no character of the pinned text changes)
+    assert "{litWord !== null ? <VerseWords words={shownWords} draw={(w, i) => " in sflat
+    assert ": <VerseText text={reviewAyah.text_arabic} />} </p>" in sflat
     assert "{timings.said}" in block
     #     the text shown is the fetched text, split on spaces and never rewritten
     assert "const shownWords = reviewAyah ? reviewAyah.text_arabic.trim().split(/\\s+/) : [];" in sflat
@@ -117102,6 +117106,9 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         #  CHANGED ON PURPOSE (W1956, P6.18 clauses 1 and 2, round 1956, 2026-12-04): the gate's dataset file,
         #  named by the licence row's dataset_pins under a folder the image copies (quran_arabic_gate.IMAGE_HELD)
         #  G187: read by pinned_bytes, which dataset() asks; and the pages' reader too (G184, pinned_text.py)
+        #  G191 (W3535): the font's file as the pages serve it (the image builds them) or as the tree holds it; with neither
+        #  there the Owner's command says so and queues nothing
+        "agentic_core/religious_domain/pinned_text.py::signs_statement": [],
         "agentic_core/ai/quran_arabic_gate.py::pinned_bytes": [t for t in _qag1956.tracked_pins() if not held(t)],
         #  CHANGED ON PURPOSE (merged round G158, P6.8 clause 3): the recording policy's own file, named by its dated record
         #  under docs/ (_POLICY_PATH), which the image copies; none is named today, and one that is missing holds
@@ -134809,7 +134816,9 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
                        "agentic_core/religious_domain/scholar_texts.py": 1,
                        #  CHANGED ON PURPOSE (merged round G184, P6.18): the same command queues one fixed English statement
                        #  naming the digest of the Owner's file of the Qur'an's text; it holds no Arabic and no model writes it
-                       "agentic_core/religious_domain/pinned_text.py": 1}, (
+                       #  CHANGED ON PURPOSE (G191, W3535, 2026-12-27): the same command's second question, how the carried
+                       #  font draws the signs: fixed English, no verse in it, and no model writes it
+                       "agentic_core/religious_domain/pinned_text.py": 2}, (
         "a door that queues for a scholar was added or removed: census it in the notes", callers)
     for fn in (_q.tajweed_lesson, _q.qep_curriculum):
         src = inspect.getsource(fn)
@@ -184291,7 +184300,9 @@ _D03_STATES = ("Loading", "Refreshing", "Empty", "Unavailable", "Denied", "Simul
 #  Arabic from its licensed source, none yet): lang="ar" dir="rtl" font-arabic, the same classes as the studio's
 #  CHANGED ON PURPOSE (2026-12-27, G187 review 2): a quote (components/qep/QuotedText.tsx) is drawn with the line height the
 #  other verses have (leading-loose), so its marks can be read; nothing else moved
-_D03_QEP_DIGEST = "2973a732bf8e1a1691f31637c6aacf16c9e4ce055a68b8cdb96980508845a54c"
+#  CHANGED ON PURPOSE (G191, W3535, 2026-12-27): every verse takes font-arabic, the verse's own line height (leading-verse,
+#  2.4, from the token file) and ordinary weight; test_g191_verse_drawing holds the rule itself
+_D03_QEP_DIGEST = "b36457a8540deb3a6b8a333cc8d3364d7c2399e55ba2b6c0e39efbbf5c8c64e7"
 
 
 def _d03_tags(text, name):
@@ -184553,7 +184564,7 @@ def test_w2405_every_overlay_traps_and_returns_focus_and_the_type_names_only_fon
     tp = tokens["type"]
     assert tp["sizes"] == {"xs": "0.75rem", "sm": "0.875rem", "base": "1rem", "lg": "1.125rem", "xl": "1.25rem",
                            "2xl": "1.5rem", "3xl": "1.875rem", "4xl": "2.25rem"}, tp["sizes"]
-    assert tp["line_heights"] == {"tight": "1.35", "normal": "1.5", "relaxed": "1.65"} and tp["measure"] == "72ch"
+    assert tp["line_heights"] == {"tight": "1.35", "normal": "1.5", "relaxed": "1.65", "verse": "2.4"} and tp["measure"] == "72ch"
     assert set(tp["size_line_height"]) == set(tp["sizes"]) and set(tp["size_line_height"].values()) <= set(tp["line_heights"])
     system = {"system-ui", "-apple-system", "Segoe UI", "Roboto", "Noto Sans", "Ubuntu", "Cantarell", "Helvetica Neue",
               "Arial", "sans-serif", "ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "Liberation Mono", "monospace",
@@ -184568,12 +184579,17 @@ def test_w2405_every_overlay_traps_and_returns_focus_and_the_type_names_only_fon
     assert "maxWidth: { measure: tokens.type.measure }," in cfg and "tokens.type.size_line_height[name]" in cfg
     for gone in ("Inter", "SF Pro Display", "JetBrains Mono", "Cal Sans", "display:"):
         assert gone not in _code_only(cfg) and gone not in json.dumps(tp["fonts"]), ("L2", gone)
-    assert "font-display" not in css, "L2: a class of a font family that is gone"
+    #  G191 (W3535): the class only; font-display is also the load rule's own setting, and stands there once
+    assert css.count("font-display") == css.count("\n  font-display: block;\n") == 1, "L2: a class of a font family that is gone"
     html = (app / "index.html").read_text(encoding="utf-8")
     for host_ in (html, css):
-        assert not re.search(r"<link[^>]+(fonts\.|stylesheet[^>]+https?:)|@import\s+url\(\s*['\"]?https?:|@font-face", host_), "L2"
+        assert not re.search(r"<link[^>]+(fonts\.|stylesheet[^>]+https?:)|@import\s+url\(\s*['\"]?https?:", host_), "L2"
+    #  CHANGED ON PURPOSE (G191, W3535, 2026-12-27): on the Owner's word of that day ("Yes, use this font") one font is
+    #  carried, for the Qur'an's text only; its one rule names its own file here, and no other
+    assert "@font-face" not in html and re.findall(r"@font-face \{[^}]*?src: ([^;]+);", css) == [
+        'url("./assets/fonts/ScheherazadeNew-Regular.woff2") format("woff2")'] and css.count("@font-face {") == 1, "L2"
     shipped = [p.name for d in (app / "public", src) for p in d.rglob("*") if p.suffix.lower() in (".woff", ".woff2", ".ttf", ".otf")]
-    assert shipped == [], ("L2: a font file ships", shipped)
+    assert shipped == ["ScheherazadeNew-Regular.woff2"], ("L2: another font file ships", shipped)
 
     #  L3 - QEP's Qur'anic text: its font and line-height classes and lang attributes, as they were
     qfiles = sorted([p for p in (src / "components/qep").rglob("*.tsx") if not p.name.endswith(".test.tsx")]

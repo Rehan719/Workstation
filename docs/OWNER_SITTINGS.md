@@ -357,11 +357,14 @@ reads the text, each page says that a scholar confirmed the edition and when, an
 review account and no administrator's account can record it; on a machine with sign-in off you enter the scholar's own word, and
 the page says it is attested, not verified.
 
-What a screen may leave out (FU-3541): the platform carries no font of its own yet, and one device drew a verse without its
-last letter, though the text behind it was right. So wherever a verse is drawn the page says: "This device may not draw every
-letter or mark, so do not learn or copy a verse from this screen without checking it against a printed copy." The scholar reads
-it above the decision, with a line that says the file itself is confirmed, by its fingerprint, and not what the screen shows. The
-line goes when a font is carried, not when a scholar confirms.
+How a screen draws it (FU-3541, FU-3621): one device drew a verse without its last letter, though the text behind it was right.
+On 27 December 2026 you said yes to carrying the free font Scheherazade New, so the platform now draws verses with it. Wherever
+a verse is drawn the page still says: "No scholar has yet looked at how this screen draws the letters and marks, so do not learn
+or copy a verse from it without checking it against a printed copy." If the font does not load, the line says that the device may
+not draw every letter or mark. The scholar reads the line above the decision, with one that says the file itself is confirmed, by
+its fingerprint, and not what the screen shows. The same command puts a second question in the
+scholars' queue, on the font file's own digest: whether the signs are drawn rightly (FU-3621). It is answered by itself: a yes to
+it opens no text, and a yes to the file says nothing of the drawing.
 
 What stays held afterwards: H23 (the study companion) and H34 (the AI quoting the Qur'an) both stay on, so no visitor sees
 anything new. The command cannot say that the edition is the right one: a scholar still confirms it (FU-3540),

@@ -823,10 +823,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     the records of ended permissions while the platform is stopped, it can notice only when a second record is kept on
     another disk. On the machine you will use, name a folder on another disk in INTEROP_WITNESS_DIR (or tell us which).
     Default if you say nothing: this is noticed only while the platform is running, and it says so.
-  - FU-3541 (G187 review 2, 27 Dec 2026): the platform carries no font for the Qur'an's text and uses the device's own.
-    On one machine a verse was drawn without its last letter, though the text behind it is right. Which font may the
-    platform carry, and will a scholar look at verses drawn with it? Recommended: a font made for this text whose
-    licence lets us carry it. Default if you say nothing: none is added, and the pages that draw this text wait.
+  - FU-3621 (G191, 27 Dec 2026): will you ask a scholar to look at verses drawn with the font you said yes to, before any release? The
+    questions: is each sign the right shape and on the right letter; above all, is the sukun right as drawn, open to the
+    left, or should it open down; do the small signs that stand close together still read rightly? Default if you say
+    nothing: the text stays in preview, and each page says that no scholar has looked at how it is drawn.
   - FU-2861 (G46, W1922): a launch from an institution's learning platform signs no one in; rule whether it may (a
     link only by the account's holder signed in). Default if you say nothing: a launch signs no one in.
   - FU-2863 (G46, W1901): a teacher's onboarding is a second command after naming the circle's educator; rule whether

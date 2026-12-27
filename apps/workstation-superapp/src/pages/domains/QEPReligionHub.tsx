@@ -10,12 +10,15 @@ import QepGovernance from '../../components/QepGovernance';   // G56 (W1921) - i
 import ScholarReviewPanel from '../../components/qep/ScholarReviewPanel';
 import { isHeld, PinnedTextNote, saidOf } from '../../components/qep/PinnedTextNote';
 import { ArabicLabel, passageWords } from '../../components/qep/ArabicLabel';   // W1826 (M40) - the Arabic kept from a synthesised voice
+import { VerseText } from '../../components/qep/VerseText';
 import { useTab } from '../../lib/useTab';   // W1027 - the tab is in the address
 import { ScreenFontNote } from '../../components/qep/ScreenFontNote';   // G184
+import { useVerseFont } from '../../components/qep/verseFont';
 
 const QEP_TABS = ['coach', 'mem', 'comp', 'intel', 'lab', 'review'] as const;
 
 export const QEPReligionHub: React.FC = () => {
+  useVerseFont();   // G191: the verses' font is asked for as the page opens
   //  W1027 - the tab is in the address (it was kept in state only, so no link could open the scholar review)
   const [activeTab, setActiveTab] = useTab(QEP_TABS, 'coach');
 
@@ -184,14 +187,14 @@ const TajwidCoach = () => {
                     {/* W1826 (M40, P5.17 clause 6) - each node of sourced Arabic hidden from assistive technology, labelled */}
                     {ayah.basmala && ayah.basmala_separated && (<>
                       <ArabicLabel passage={passageWords(ayah.ref)} what="The Basmala separated from" where=" (both in the Quran studio, on this page's Memorization tab)" />
-                      <p aria-hidden="true" lang="ar" className="text-2xl font-bold text-slate-400 mb-6 leading-loose font-arabic" dir="rtl"
+                      <p aria-hidden="true" lang="ar" className="text-2xl text-slate-400 mb-6 leading-verse font-arabic verse-text" dir="rtl"
                          title={ayah.basmala_basis || undefined}>
-                         {ayah.basmala}
+                         <VerseText text={ayah.basmala} />
                       </p>
                     </>)}
                     <ArabicLabel passage={passageWords(ayah.ref)} where=" (both in the Quran studio, on this page's Memorization tab)" />
-                    <p aria-hidden="true" lang="ar" className="text-4xl font-bold text-white mb-4 leading-loose font-arabic" dir="rtl">
-                       {ayah.text_arabic}
+                    <p aria-hidden="true" lang="ar" className="text-4xl text-white mb-4 leading-verse font-arabic verse-text" dir="rtl">
+                       <VerseText text={ayah.text_arabic} />
                     </p>
                     {/* W1079 - the route's own sentence on whether a prefix was separated, whatever it found: it was
                         shown only when one was separated, so "not checked ... no boundary is asserted" never reached

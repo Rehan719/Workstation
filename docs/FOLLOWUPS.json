@@ -58775,7 +58775,7 @@
     {
       "id": "FU-3541",
       "title": "OWNER: which font may the platform carry for the Qur'an's text? Without one, a device can leave a letter of a verse out",
-      "why": "THE QUESTION: which font may we put into the platform for the Qur'an's text, and will a scholar look at verses drawn with it? Today the pages use whatever font a person's device has. On a machine without a suitable one, a verse can lose a letter on the screen, with nothing to say so, though the text behind it is right. RECOMMENDED: a font made for the Qur'an's text whose licence lets us carry it, chosen by you, its licence read first; until then no release of the pages that draw this text. BACKGROUND: found by G187's second review on 2026-12-27, in a browser on Linux: the memory palace drew 112:4 from the pinned file without its last letter; the machine's usual font lacks one of the signs beside it (U+06E2, which stands 510 times in the file), and with another font on the same machine the letter was there. The font list (docs/DESIGN_TOKENS.json, type.fonts.arabic) names fonts and the platform carries none. Not known: what Windows, a phone or a Mac draws. The reader's and the practice pages use the same list. The text itself is never changed to suit a font. ACCEPT: the Owner's dated choice, and the font's licence row; the font is in the build and used wherever the text is drawn; a browser check on a machine with no Arabic font of its own finds a drawn sign for every character the file uses; a scholar has looked at drawn verses before any release.",
+      "why": "THE QUESTION: which font may we put into the platform for the Qur'an's text, and will a scholar look at verses drawn with it? Today the pages use whatever font a person's device has. On a machine without a suitable one, a verse can lose a letter on the screen, with nothing to say so, though the text behind it is right. RECOMMENDED: Scheherazade New (made by SIL; free; its licence, the SIL Open Font License 1.1, read on 2026-12-27, lets us carry it unchanged with the licence beside it), and a scholar's look above all at the shape of the sukun; until then no release of the pages that draw this text. TESTED on 2026-12-27 over all 6,236 verses, four free fonts, in one browser: none lacks a sign; in Amiri Quran some signs run into each other in about 15 verses; Scheherazade New needs a wider space between words and its own switch for the sukun, which come with the font. BACKGROUND: found by G187's second review on 2026-12-27, in a browser on Linux: the memory palace drew 112:4 from the pinned file without its last letter; the machine's usual font lacks one of the signs beside it (U+06E2, which stands 510 times in the file), and with another font on the same machine the letter was there. The font list (docs/DESIGN_TOKENS.json, type.fonts.arabic) names fonts and the platform carries none. Not known: what Windows, a phone or a Mac draws. The reader's and the practice pages use the same list. The text itself is never changed to suit a font. ACCEPT: the Owner's dated choice, and the font's licence row; the font is in the build and used wherever the text is drawn; a browser check on a machine with no Arabic font of its own finds a drawn sign for every character the file uses; a scholar has looked at drawn verses before any release.",
       "source": "G187 review 2 (W3527; P6.18, 2026-12-27), seen in a browser",
       "found": "2026-12-27",
       "files": [
@@ -58786,10 +58786,15 @@
       "severity": "high",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3535",
       "note": "G184 (2026-12-27): until a font is carried, every page that draws a verse says that the device may not draw every letter or mark, and so does the scholar's review page above the decision on the edition (components/qep/ScreenFontNote.tsx). The round that puts the font file into the build turns FONT_CARRIED true there; test_g184_the_font_line_ holds the two together. A scholar's confirmation does not remove the line.",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The Owner answered on 2026-12-27, in the coordinating session's conversation and passed on by it. Asked: \"May the platform carry the free font Scheherazade New for the Qur'an's text, unchanged and with its licence?\" Said: \"Yes, use this font\". G191 (W3535) carries the maker's own web file of 4.500, with its licence and register row (docs/SOURCES.json, sil-scheherazade-new-licence). A scholar's look at how it draws the signs is FU-3621, and no release comes before it. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3524",
@@ -59267,6 +59272,43 @@
       "note": "",
       "slot_source": "the item FU-2943 rides",
       "tier": 2
+    },
+    {
+      "id": "FU-3620",
+      "title": "At 200% text on a phone a long word of a verse can be wider than its line on the pages not measured",
+      "why": "CORRECTED by G191's review on 2026-12-27: the first measurement took the reader's box (181 pixels) for its line, which is 131 once the box's own padding is off. At 375 by 667 pixels with the text at 200% and the font carried, 37 verses of chapter 2 and 27 of chapter 4 had a word wider than the line, by up to 52 pixels (4:75, 4:127), and it ran to the left, where the page cannot be scrolled: letters were cut off, with nothing to say so. Mended there: the margins give way and a word still too wide can be scrolled to in the verse itself (index.css, max-width 16em). Still to be measured in a browser: the memory palace, the verse card, a lesson's passage, the children's pages, and a phone narrower than 375. ACCEPT: at 200% text on a 375-pixel phone every letter of every verse can be seen or scrolled to on each of those pages, the margins giving way first, and no word is broken.",
+      "source": "G191 (W3535) and its review, measured in a browser",
+      "found": "2026-12-27",
+      "files": [
+        "apps/workstation-superapp/src/components/QEPStudio.tsx",
+        "apps/workstation-superapp/src/index.css"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the reader and its verse text are P5.17 (the Quran platform pages), as FU-1923 and FU-1925 were",
+      "tier": 2
+    },
+    {
+      "id": "FU-3621",
+      "title": "OWNER/scholar: does the font the platform carries draw the Qur'an's signs rightly, above all the sukun?",
+      "why": "THE QUESTION, to put to a scholar who looks at verses drawn on the pages, before any release: (1) is each sign the right shape for this reading, and does each sit on the right letter? (2) The sukun is drawn open to the left. Is that right, or should it open down? As the font comes, the sukun and the sign over a silent letter look the same, a small ring; either opening tells them apart. (3) Where two small signs stand close together, does the word still read rightly? Until a scholar answers, the text stays in preview as it is, and each page that draws a verse says that no scholar has looked at how it is drawn. BACKGROUND: the Owner said yes on 2026-12-27 to carrying the font Scheherazade New 4.500 (FU-3541); that is a yes to the font, not to a release. Measured on 2026-12-27 over all 6,236 verses: no sign is missing. Close signs to look at: 17:7, 30:10, 53:31; hard verses: 2:282, 42:15, 2:13, 22:5, 47:4, 7:46. In the platform's terms the sukun's form is the font's own switch cv78 (1 opens down, 2 opens left) in .verse-text of index.css; it changes neither the text nor the font's file. ACCEPT: the scholar's dated answer to each is recorded; the setting is as they say; the sentence in ScreenFontNote.tsx then says what is true.",
+      "source": "G191 (W3535)",
+      "found": "2026-12-27",
+      "files": [
+        "apps/workstation-superapp/src/index.css",
+        "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx"
+      ],
+      "severity": "high",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 1
     }
   ],
   "routes": [
