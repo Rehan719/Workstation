@@ -68,4 +68,17 @@ describe('ReligionHub: the tafsir\'s sourced Arabic is hidden from a synthesised
     expect(label.startsWith('The Arabic of surah 2, ayahs 1 to 3, from its sourced edition,')).toBe(true);
     expect(label).toContain('"Listen to a reference recitation"');
   });
+
+  //  G184 review 2 - for a reader the text is not shown to, the page gave a second reason that was not so
+  it('says that the Arabic is here and not shown, once, and not that it was not read', async () => {
+    const HELD = 'made-up: here and not shown yet';
+    serve('Surah 2:1');
+    vi.spyOn(axios, 'post').mockImplementation(async () => ({ status: 200, data: {
+      tafsir: 'Made-up study notes.', reference: 'Surah 2:1', arabic_text: null, arabic_source: HELD, arabic_held: HELD } }) as never);
+    render(<MemoryRouter initialEntries={['/religion?tab=tafsir']}><AdaptiveUIProvider><ReligionHub /></AdaptiveUIProvider></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: /Generate tafsir/ }));
+    await waitFor(() => expect(screen.getByTestId('tafsir-arabic-held').textContent).toBe(HELD));
+    expect(document.body.textContent?.split(HELD).length).toBe(2);
+    expect(document.body.textContent).not.toContain('was not read from its source');
+  });
 });

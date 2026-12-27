@@ -305,7 +305,7 @@ def test_fu3514_the_page_quotes_no_count_that_goes_stale_and_says_when_it_is_not
 def test_fu3514_a_short_window_scrolls_as_one_page_and_the_entitys_composer_wraps():
     """Seen in the browser (review 2): at 400% the page had 32 pixels of 256, and at 320 wide Send was past the edge."""
     css = _text(f"{SRC}/index.css")
-    rule = css[css.index("@media (max-height: 560px) {"):]
+    rule = css[css.index("@media (max-height: 560px), (max-height: 30em) {"):]    # G191 (W3535): and at large text
     assert ".ws-short-scrolls {\n    height: auto;" in rule and ".ws-short-scrolls > main {\n    flex: none;" in rule
     assert css.index("@tailwind utilities") < css.index(".ws-short-scrolls")          # after the classes it replaces
     shell = _text(f"{SRC}/components/layout/Shell.tsx")

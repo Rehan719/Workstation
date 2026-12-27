@@ -570,6 +570,15 @@ def _tickets(user) -> tuple:
     return items, []
 
 
+def _shut_stores(user) -> list:
+    """Review 2 of G193 - a store that stays shut because a deleted thing could not be looked for in it, told to an administrator."""
+    if not _decider(user):
+        return []
+    from agentic_core.auth import erase_person as EP
+    rows = EP.shut_stores()
+    return [{"store": "a store that is shut", "said": EP.shut_said(rows)}] if rows else []
+
+
 def _data_complaints(user) -> tuple:
     """G176 (FU-3489) - a complaint about how a person's data is used waits on an administrator until it is answered. It
     is named by its reference, never by what it says. With sign-in off, or to a machine, nothing is named, as the list
@@ -876,6 +885,7 @@ async def what_waits(within_days: int = 30, user: dict | None = Depends(get_curr
         got, missed = read(user)
         items += got
         unread += missed
+    unread += _shut_stores(user)
     if _decider(user):
         from agentic_core.api import method as _md
         try:

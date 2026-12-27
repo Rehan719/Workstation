@@ -265,6 +265,14 @@ def forecast_halt(agent: str, user_text) -> "tuple | None":
     """G149 (FU-3037) - THE FORECAST-FIGURE RULE AT THE ONE POINT EVERY AI DOOR PASSES (agentic_core/ai/forecast_rule.py):
     read on query_meta, on the stream and in run_admitted (complete, ensemble, swarm, tree), before any model or floor.
     (the refusal's own keys, the chained halt) when the person's words ask for a forecast figure, else None."""
+    #  G190 (FU-3610) - and help first: where this request's words were heard as distress and its door composes nothing in
+    #  help's place, no model and no floor runs (agentic_core/help_first.py). Nothing of it is written to the ledger
+    from agentic_core import help_first as _hf3610
+    _help3610 = _hf3610.stopped()
+    if _help3610:
+        return ({"refused": True, "refused_reason": _hf3610.BASIS, "rule": _hf3610.KEY},
+                {"gate": _GATE_NAME, "pre_allowed": False, "refused_reason": _hf3610.in_words(_help3610), "help_first": True,
+                 "post_checked": False, "recorded": False, "not_recorded_because": "help was given, and no note of it is kept"})
     from agentic_core.ai import forecast_rule as _fr
     found = _fr.stopped(user_text)
     if not found:
@@ -272,11 +280,17 @@ def forecast_halt(agent: str, user_text) -> "tuple | None":
     return found, _record_halt(agent, {"allowed": False, "reason": _fr.SAID, "article": _fr.RULE})
 
 
+def _refused_words(halt: dict, words: "str | None" = None) -> str:
+    """What a refused call says: the refusal, marked as one; or help (G190), in its own words alone."""
+    said = words or halt.get("refused_reason") or "refused by the policy gate"
+    return said if halt.get("help_first") else f"[CONSTITUTIONAL REFUSAL] {said}"
+
+
 def refusal_shape(kind: str, agent: str, halt: dict, words: "str | None" = None) -> dict:
     """W2909 - a refused call in the shape its entry returns: nothing ran, `refused` is True, and the halt record
     rides along as the governance checkpoint."""
     from agentic_core.ai.native.orchestrator import REFUSED_TOKENS_BASIS
-    text = f"[CONSTITUTIONAL REFUSAL] {words or halt.get('refused_reason') or 'refused by the policy gate'}"
+    text = _refused_words(halt, words)
     base = {"refused": True, "served_by": "constitutional_policy_gate", "is_external": False,
             "governance_checkpoint": halt}
     if kind == "complete":
@@ -627,6 +641,16 @@ class ModelGateway:
     it carries and that class is not barred. The check runs before the provider's client is built
     (ai/data_class.py).
 
+    G181 (FU-2943) - the same check reads the whole prompt that would leave, and one the platform cannot place as
+    ordinary (ai/placed_text.py: it speaks of a person, or holds a word no list of ours knows) is not sent. The rulings
+    above are kept: the order, and that no caller need ask, are as they were; fewer calls may leave.
+
+    OWNER RULING 2026-12-27 (FU-3771): asked "Should text that people type go to an outside AI only when they tick that
+    request as OK to send?", the Owner said "Yes, tick each request". It changes that part of the ruling of 2026-11-22
+    above: a declared call, whether or not anybody typed in it, is sent only when that very request carries the person's own
+    tick (ai/persons_mark.py), read last by the same check. Without it the platform answers from inside. All else of the
+    earlier rulings stands: the order, the switch, the classes kept, the screens, the money limit and the hourly cap.
+
     Rate limit: GATEWAY_RPM env var (default 20 calls/min) prevents runaway spend.
     """
 
@@ -734,12 +758,15 @@ class ModelGateway:
         # distinguished from a clean one - and the rows marked `from_augmented_prompt` are only those written
         # since W507. Saying the pool is clean would be false; saying it is all blended would be false too.
         # This states which it is and why, because a recalled line is about to be read as prior knowledge.
-        return ("[native memory recall — prior Workstation interactions matched by token overlap; "
+        _head181 = ("[native memory recall — prior Workstation interactions matched by token overlap; "
                 "use only if relevant. PROVENANCE LIMIT: a recalled line written before W507 carries no "
                 "marker saying whether it was itself produced from a prompt that had another request's "
                 "content prepended (the defect W489 stopped), so it MAY contain material from a different "
                 "subject. Treat a recalled line as a prior interaction, never as established fact about "
-                f"this one]\n{RECALL_OPEN}\n{recall}\n{RECALL_CLOSE}\n\nUser: {prompt}")
+                f"this one]\n{RECALL_OPEN}\n{recall}\n{RECALL_CLOSE}\n\n")
+        from agentic_core.ai import persons_mark as _pm181
+        _pm181.leave_off(_head181)                 # OWNER RULING 2026-12-27 - earlier requests' words: not sent outside
+        return f"{_head181}User: {prompt}"
 
     # ── non-streaming ───────────────────────────────────────────────────────
 
@@ -850,7 +877,7 @@ class ModelGateway:
         _fr3037 = forecast_halt(agent, user_text)
         if _fr3037:
             _found3037, _halt3037 = _fr3037
-            return {"output": f"[CONSTITUTIONAL REFUSAL] {_halt3037['refused_reason']}",
+            return {"output": _refused_words(_halt3037),
                     "served_by": "constitutional_policy_gate", "is_external": False, **_found3037,
                     **language_verdict(language, "constitutional_policy_gate", False),
                     "recall_stored": False,
@@ -1178,7 +1205,7 @@ class ModelGateway:
         _fr3037 = forecast_halt(agent, user_text)      # G149 (FU-3037) - the one rule on the stream too: said in a
         if _fr3037:                                    # token as well, for a reader of tokens alone (stream())
             _found3037, _halt3037 = _fr3037
-            _said3037 = f"[CONSTITUTIONAL REFUSAL] {_halt3037['refused_reason']}"
+            _said3037 = _refused_words(_halt3037)
             yield {"token": _said3037}
             yield {"done": True, "served_by": "constitutional_policy_gate", "is_external": False, **_found3037,
                    "output": _said3037, "guardrail_passed": None, "profile_applied": False,
@@ -1269,11 +1296,18 @@ class ModelGateway:
         _outside2002: list = []
         from agentic_core.ai import model_roles as _mr2002, spend_ledger as _sl2003
 
+        #  OWNER RULING 2026-12-27 (ai/persons_mark.py) - what an outside model would be sent: without recall, which is what
+        #  earlier requests said, and this request's tick was not given for it. The platform's own model reads it all
+        from agentic_core.ai import persons_mark as _pm181
+        outside = _pm181.outside_text(augmented)
+
         def _may_send899(provider: str) -> bool:
             with _dc899.kept_here((_ceil1784s or {}).get("why")):     # W1784 - the ceiling's mark, outside the profile's
                 with _dc899.kept_here(_kept1682s):     # W1682 (FU-1941) - a flagged profile keeps the stream here
-                    _pf = _dc899.preflight(provider, data_class)
+                    _pf = _dc899.preflight(provider, data_class, sends=outside)     # G181 - the whole prompt read
             _dc_checks899.append({"provider": provider, "send": _pf["send"], "why": _pf["why"]})
+            if not _pf["send"]:
+                _pm181.stayed(_pf["why"])
             return _pf["send"]
 
         _cov138_held: list = []        # G138 (FU-3428) - why the coverage gate held the local model, if it did
@@ -1433,28 +1467,31 @@ class ModelGateway:
                     continue
                 if not (_key2002 and not self_healer.is_open(_srv2002) and _may_send899(_prov2002)):
                     continue                                       # W899 (FU-610) - the class first
-                _adm2003 = _sl2003.admit_call(_prov2002, augmented, max_output=self.max_tokens,
+                _adm2003 = _sl2003.admit_call(_prov2002, outside, max_output=self.max_tokens,
                                               features=("streaming",), keyed=_keyed2002, data_class=data_class)
                 _outside2002.append(_adm2003["evidence"])
                 if not _adm2003["send"]:
+                    _pm181.stayed(_adm2003.get("why") or "it was not admitted in money")
                     continue
                 if not _external_budget_allows(_prov2002):          # W869 (FU-1128) - the hourly cap
                     _sl2003.close_call(_adm2003, sent=False, reason="the hourly external cap refused it")
+                    _pm181.stayed("the hourly limit on asking an outside model is reached")
                     continue
                 _t0 = time.perf_counter()
                 _rec1762 = False
                 _sent2003 = False
                 try:
                     full = shown = ""
-                    _read8800 = _af8800.Reader(augmented, (user_text, *_fr8800.asked()))
+                    _read8800 = _af8800.Reader(outside, (user_text, *_fr8800.asked()))
                     if _prov2002 == "anthropic":
                         import anthropic
                         client = anthropic.AsyncAnthropic(api_key=_key2002)
                         _sent2003 = True
+                        _pm181.went(_prov2002)
                         async with client.messages.stream(
                             model=_adm2003["model"],
                             max_tokens=self.max_tokens,
-                            messages=[{"role": "user", "content": augmented}],
+                            messages=[{"role": "user", "content": outside}],
                         ) as s:
                             async for chunk in s.text_stream:
                                 full += chunk
@@ -1475,9 +1512,10 @@ class ModelGateway:
                         client = AsyncOpenAI(api_key=_key2002)
                         _usage2003, _model2003 = None, None    # W870 (FU-1100) - a stream reports its usage only when asked
                         _sent2003 = True
+                        _pm181.went(_prov2002)
                         async for chunk in await client.chat.completions.create(
                             model=_adm2003["model"],
-                            messages=[{"role": "user", "content": augmented}],
+                            messages=[{"role": "user", "content": outside}],
                             stream=True,
                             stream_options={"include_usage": True},
                             max_tokens=self.max_tokens,

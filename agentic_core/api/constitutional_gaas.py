@@ -420,7 +420,10 @@ async def gaas_intercept(req: InterceptRequest, user: dict | None = Depends(get_
         if _key1752 is not None:           # W1752 - whose breaker it is, said to the account it halts
             out["halted_basis"] += ("; the breaker is your account's own, so it halts no other account, and an "
                                     "administrator resets it")
-    if stamp:
+    if stamp and "clinical_care" in ((getattr(result, "guardrails", None) or {}).get("escalated_by") or ()):
+        out["recorded_by"], out["recorded_by_verified"], out["recorded_for_entities"] = None, False, []     # G190 review 2
+        out["recorded_basis"] = "the gate's record says that a request was stopped; it does not name you or say why"
+    elif stamp:
         out["recorded_by"], out["recorded_by_verified"] = stamp["by"], True
         out["recorded_for_entities"] = ([stamp["vsb_id"]] if "vsb_id" in stamp else
                                         [e["vsb_id"] for e in stamp.get("entities") or []])

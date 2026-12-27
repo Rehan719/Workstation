@@ -149,6 +149,12 @@ async def ask(*, vsb_id: str, task: str, items: Sequence[Tuple[Dict[str, Any], s
     user_text is what the asking person typed at this call (None where nothing was typed), handed to the gateway."""
     from agentic_core.ai import data_class as _dc
     from agentic_core.ai import loop_prompt, use_register
+    #  G190 review 2 (FU-3610) - help is said to the one who asked, never kept as a draft, an answer or an assignment's
+    #  output that others read (agentic_core/help_first.py)
+    from agentic_core import help_first
+    helped = help_first.stopped()
+    if helped:
+        raise Refused(409, help_first.in_words(helped))
     check(env)
     texts = [t for _, t in items]
     domain = _dc.entity_domain(vsb_id)

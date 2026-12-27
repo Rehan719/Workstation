@@ -15,6 +15,8 @@ import { toolsFor } from '../../lib/toolRegistry';
 import { useTab } from '../../lib/useTab';   // W1027 - the tab is in the address
 import { errorMessage } from '../../lib/api';   // W1027 - a failed read said as what it was
 import { ArabicLabel, passageWords } from '../../components/qep/ArabicLabel';   // F02 (W1971) - the Arabic kept from a synthesised voice
+import { ScreenFontNote } from '../../components/qep/ScreenFontNote';   // G184
+import { VerseText } from '../../components/qep/VerseText';
 
 interface Madhab { id: string; name: string; region: string; founder: string }
 
@@ -229,12 +231,15 @@ export const ReligionHub: React.FC = () => {
                           {r.arabic_text ? (
                             <>
                               <ArabicLabel passage={passageWords(String(r.reference ?? ''))} where={HUB_RECITATION_WHERE} />
-                              <p aria-hidden="true" dir="rtl" lang="ar" className="text-xl leading-loose text-white bg-slate-950 border border-slate-900 rounded-xl p-4 whitespace-pre-wrap">{r.arabic_text}</p>
+                              <p aria-hidden="true" dir="rtl" lang="ar" className="text-xl leading-verse font-arabic verse-text text-white bg-slate-950 border border-slate-900 rounded-xl p-4 whitespace-pre-wrap"><VerseText text={r.arabic_text} /></p>
+                              <ScreenFontNote />
                             </>
+                          ) : r.arabic_held ? (
+                            <p data-testid="tafsir-arabic-held" className="text-xs text-warn font-bold">{r.arabic_held}</p>
                           ) : (
                             <p className="text-xs text-warn font-bold">The authoritative Arabic is not kept here and was not read from its source — the Arabic is never AI-generated, so none is shown.</p>
                           )}
-                          {r.arabic_source && <p className="text-xs text-ink-muted">Arabic: {r.arabic_source}</p>}
+                          {r.arabic_source && !r.arabic_held && <p className="text-xs text-ink-muted">Arabic: {r.arabic_source}</p>}
                           {r.range_note && <p className="text-xs text-warn font-bold">Range: {r.range_note}</p>}
                           {r.floor_note && <p className="text-xs text-warn font-bold leading-snug">{r.floor_note}</p>}
                           {scholarReviewLines(r)}

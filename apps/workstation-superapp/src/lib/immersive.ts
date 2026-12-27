@@ -56,7 +56,7 @@ export type ArticulationAnswer = {
 };
 
 export type Verse = { ref: string; passage_id: string; text_arabic: string | null; sha256: string | null; said: string;
-  not_confirmed?: string | null };   // G187 review 1 - drawn with the Arabic
+  not_confirmed?: string | null; confirmed?: string | null };   // G187 review 1 - drawn with the Arabic
 export type WalkStep = {
   step: number; locus_id: string; name: string; room: string; room_name: string; flat: Flat; at: Vec3;
   passage: { surah: number; ayah_from: number; ayah_to: number; said: string } | null;

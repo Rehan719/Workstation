@@ -10240,6 +10240,25 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/scholar-review/edition-file",
+   "kind": "route",
+   "owner": "agentic_core.api.scholar_review",
+   "sources": [
+    "agentic_core/api/scholar_review.py#GET /api/v1/scholar-review/edition-file",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/scholar-review/edition-file",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/scholar-review/pack",
    "kind": "route",
    "owner": "agentic_core.api.scholar_review",
@@ -10855,6 +10874,47 @@
    "nature": "not classified"
   },
   {
+   "id": "route:GET /api/v1/send-outside",
+   "kind": "route",
+   "owner": "agentic_core.api.send_outside",
+   "sources": [
+    "agentic_core/api/send_outside.py#GET /api/v1/send-outside",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/send-outside",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/send-outside/requests/{mark}",
+   "kind": "route",
+   "owner": "agentic_core.api.send_outside",
+   "sources": [
+    "agentic_core/api/send_outside.py#GET /api/v1/send-outside/requests/{mark}",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)",
+    "agentic_core/route_inventory.py#id_census mark: DRIVEN"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/send-outside/requests/{mark}",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": [
+    "test_w1719_"
+   ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
    "id": "route:GET /api/v1/settings/stated/options",
    "kind": "route",
    "owner": "agentic_core.api.stated_settings",
@@ -11162,6 +11222,25 @@
    "verified": [
     "test_w1075_"
    ],
+   "effective": "not measured",
+   "native": "not classified",
+   "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
+   "nature": "not classified"
+  },
+  {
+   "id": "route:GET /api/v1/support/help-now",
+   "kind": "route",
+   "owner": "agentic_core.api.where_help",
+   "sources": [
+    "agentic_core/api/where_help.py#GET /api/v1/support/help-now",
+    "agentic_core/route_inventory.py#mounted_paths",
+    "scripts/read_census.py#the walk calls every mounted GET (streams skipped by path)"
+   ],
+   "exists": true,
+   "reached": "GET /api/v1/support/help-now",
+   "executes": "not run here",
+   "executes_basis": "called once by the read census's walk (test_w1737) on a fresh root, whatever it answered; the walk keeps no record per route, so no run is recorded here",
+   "verified": "none",
    "effective": "not measured",
    "native": "not classified",
    "native_basis": "no model call within its own module's reach (calls into other modules are not followed)",
@@ -34635,7 +34714,7 @@
     "agentic_core/religious_domain/study_companion/__init__.py#_holds.is_open(\"H23\", u)"
    ],
    "exists": true,
-   "reached": "agentic_core/religious_domain/study_companion/api.py (GET and POST /api/v1/qep/study-companion), read by components/qep/StudyCompanion.tsx, mounted once in components/QEPStudio.tsx",
+   "reached": "agentic_core/religious_domain/study_companion/api.py (GET and POST /api/v1/qep/study-companion), read by components/qep/StudyCompanion.tsx, mounted once in components/QEPStudio.tsx; and agentic_core/religious_domain/pinned_text.py (opens: the Qur'an's text from the Owner's pinned file, for this hold's readers only until a scholar confirms the file's digest)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43831,7 +43910,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 460 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 469 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43886,6 +43965,8 @@
     "apps/workstation-superapp/src/components/GuardianInsights.test.tsx",
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
     "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx",
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
@@ -43918,6 +43999,7 @@
     "apps/workstation-superapp/src/components/RichText.code.test.tsx",
     "apps/workstation-superapp/src/components/RichText.test.tsx",
     "apps/workstation-superapp/src/components/RichText.w2701.test.tsx",
+    "apps/workstation-superapp/src/components/SendOutside.test.tsx",
     "apps/workstation-superapp/src/components/StatutePanel.provision.test.tsx",
     "apps/workstation-superapp/src/components/StatutePanel.test.tsx",
     "apps/workstation-superapp/src/components/SupportClaims.test.tsx",
@@ -43927,6 +44009,7 @@
     "apps/workstation-superapp/src/components/ValueView.test.tsx",
     "apps/workstation-superapp/src/components/WaitingPanel.test.tsx",
     "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx",
+    "apps/workstation-superapp/src/components/WhyStayed.test.tsx",
     "apps/workstation-superapp/src/components/a2ui/A2UISurface.test.tsx",
     "apps/workstation-superapp/src/components/a2ui/OutsideView.test.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
@@ -43967,6 +44050,7 @@
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/SendOutsideSync.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
@@ -44018,6 +44102,7 @@
     "apps/workstation-superapp/src/components/qep/ModerationQueue.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/OwnStreak.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx",
     "apps/workstation-superapp/src/components/qep/PracticeTake.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
@@ -44033,14 +44118,17 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.breakouts.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.mute.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.test.tsx",
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
     "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
+    "apps/workstation-superapp/src/components/qep/VerseText.test.tsx",
     "apps/workstation-superapp/src/components/qep/Waits.g150.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
+    "apps/workstation-superapp/src/components/qep/verseFont.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.shown.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx",
@@ -46754,7 +46842,7 @@
     "package-lock.json#axios"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 137 more",
+   "reached": "apps/workstation-superapp/src/components/BiometricStatus.test.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 140 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -46786,8 +46874,11 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.tsx",
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx",
     "apps/workstation-superapp/src/components/LocalVoiceButton.test.tsx",
     "apps/workstation-superapp/src/components/LocalVoiceButton.tsx",
+    "apps/workstation-superapp/src/components/SendOutside.test.tsx",
+    "apps/workstation-superapp/src/components/WhyStayed.test.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.voice.test.tsx",
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
@@ -52813,7 +52904,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 796 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 816 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52905,6 +52996,10 @@
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
     "apps/workstation-superapp/src/components/HearYourself.tsx",
     "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx",
+    "apps/workstation-superapp/src/components/HelpFirst.tsx",
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx",
+    "apps/workstation-superapp/src/components/HelpLine.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
@@ -52976,6 +53071,8 @@
     "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx",
     "apps/workstation-superapp/src/components/SearchMeshModal.tsx",
     "apps/workstation-superapp/src/components/SecurityPanel.tsx",
+    "apps/workstation-superapp/src/components/SendOutside.test.tsx",
+    "apps/workstation-superapp/src/components/SendOutside.tsx",
     "apps/workstation-superapp/src/components/ServingNow.tsx",
     "apps/workstation-superapp/src/components/ShareAlikeText.tsx",
     "apps/workstation-superapp/src/components/SignInChanged.tsx",
@@ -53000,6 +53097,8 @@
     "apps/workstation-superapp/src/components/WaitingPanel.tsx",
     "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx",
     "apps/workstation-superapp/src/components/WhereHelpIs.tsx",
+    "apps/workstation-superapp/src/components/WhyStayed.test.tsx",
+    "apps/workstation-superapp/src/components/WhyStayed.tsx",
     "apps/workstation-superapp/src/components/a2ui/A2UISurface.test.tsx",
     "apps/workstation-superapp/src/components/a2ui/A2UISurface.tsx",
     "apps/workstation-superapp/src/components/a2ui/OutsideTasks.tsx",
@@ -53081,6 +53180,8 @@
     "apps/workstation-superapp/src/components/layout/Header.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/PageFoot.tsx",
+    "apps/workstation-superapp/src/components/layout/SendOutsideSync.test.tsx",
+    "apps/workstation-superapp/src/components/layout/SendOutsideSync.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
@@ -53181,6 +53282,8 @@
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePackOffer.tsx",
     "apps/workstation-superapp/src/components/qep/OwnStreak.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedTextNote.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.tsx",
     "apps/workstation-superapp/src/components/qep/PracticeTake.test.tsx",
@@ -53205,6 +53308,8 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx",
     "apps/workstation-superapp/src/components/qep/SpotChecks.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx",
@@ -53216,10 +53321,14 @@
     "apps/workstation-superapp/src/components/qep/TrackPage.tsx",
     "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
     "apps/workstation-superapp/src/components/qep/TranslatorWork.tsx",
+    "apps/workstation-superapp/src/components/qep/VerseText.test.tsx",
+    "apps/workstation-superapp/src/components/qep/VerseText.tsx",
     "apps/workstation-superapp/src/components/qep/Waits.g150.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.tsx",
     "apps/workstation-superapp/src/components/qep/circleFound.ts",
+    "apps/workstation-superapp/src/components/qep/verseFont.test.tsx",
+    "apps/workstation-superapp/src/components/qep/verseFont.ts",
     "apps/workstation-superapp/src/components/science/ScienceAtlas.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.shown.test.tsx",
@@ -53254,10 +53363,12 @@
     "apps/workstation-superapp/src/lib/i18n.tsx",
     "apps/workstation-superapp/src/lib/layoutMemory.ts",
     "apps/workstation-superapp/src/lib/listening.ts",
+    "apps/workstation-superapp/src/lib/sendOutside.ts",
     "apps/workstation-superapp/src/lib/sessionAnswer.ts",
     "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx",
     "apps/workstation-superapp/src/lib/signedOut.g62.test.tsx",
     "apps/workstation-superapp/src/lib/useIdentity.ts",
+    "apps/workstation-superapp/src/lib/whyStayed.ts",
     "apps/workstation-superapp/src/main.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.test.tsx",
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.tsx",
@@ -53650,7 +53761,7 @@
     "package-lock.json#react-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/main.tsx, apps/workstation-superapp/src/pages/Safeguarding.tsx, packages/ui/src/toaster.tsx",
+   "reached": "apps/workstation-superapp/src/components/qep/VerseText.test.tsx, apps/workstation-superapp/src/main.tsx, apps/workstation-superapp/src/pages/Safeguarding.tsx and 1 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53674,6 +53785,7 @@
    "commercial_use": "permitted",
    "advisories": [],
    "imported_by": [
+    "apps/workstation-superapp/src/components/qep/VerseText.test.tsx",
     "apps/workstation-superapp/src/main.tsx",
     "apps/workstation-superapp/src/pages/Safeguarding.tsx",
     "packages/ui/src/toaster.tsx"
@@ -53998,7 +54110,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 255 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 261 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54040,6 +54152,8 @@
     "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx",
     "apps/workstation-superapp/src/components/SearchMeshModal.tsx",
     "apps/workstation-superapp/src/components/StartProjectCTA.tsx",
+    "apps/workstation-superapp/src/components/WhyStayed.test.tsx",
+    "apps/workstation-superapp/src/components/WhyStayed.tsx",
     "apps/workstation-superapp/src/components/a2ui/OutsideTasks.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.voice.test.tsx",
@@ -54052,6 +54166,8 @@
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/SendOutsideSync.test.tsx",
+    "apps/workstation-superapp/src/components/layout/SendOutsideSync.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
@@ -54066,6 +54182,8 @@
     "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.test.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.ts",
@@ -56535,7 +56653,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 480 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 490 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56594,6 +56712,8 @@
     "apps/workstation-superapp/src/components/GuardianInsights.test.tsx",
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
     "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx",
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
@@ -56626,6 +56746,7 @@
     "apps/workstation-superapp/src/components/RichText.code.test.tsx",
     "apps/workstation-superapp/src/components/RichText.test.tsx",
     "apps/workstation-superapp/src/components/RichText.w2701.test.tsx",
+    "apps/workstation-superapp/src/components/SendOutside.test.tsx",
     "apps/workstation-superapp/src/components/StatutePanel.provision.test.tsx",
     "apps/workstation-superapp/src/components/StatutePanel.test.tsx",
     "apps/workstation-superapp/src/components/SupportClaims.test.tsx",
@@ -56635,6 +56756,7 @@
     "apps/workstation-superapp/src/components/ValueView.test.tsx",
     "apps/workstation-superapp/src/components/WaitingPanel.test.tsx",
     "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx",
+    "apps/workstation-superapp/src/components/WhyStayed.test.tsx",
     "apps/workstation-superapp/src/components/a2ui/A2UISurface.test.tsx",
     "apps/workstation-superapp/src/components/a2ui/OutsideView.test.tsx",
     "apps/workstation-superapp/src/components/a2ui/catalogue.parity.test.ts",
@@ -56676,6 +56798,7 @@
     "apps/workstation-superapp/src/components/layout/Header.notifications.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.test.tsx",
     "apps/workstation-superapp/src/components/layout/Header.w2406.test.tsx",
+    "apps/workstation-superapp/src/components/layout/SendOutsideSync.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
@@ -56726,7 +56849,9 @@
     "apps/workstation-superapp/src/components/qep/LessonQuiz.test.tsx",
     "apps/workstation-superapp/src/components/qep/ModerationQueue.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/OfflineWorker.g184.test.ts",
     "apps/workstation-superapp/src/components/qep/OwnStreak.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx",
     "apps/workstation-superapp/src/components/qep/PracticeTake.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
@@ -56742,14 +56867,17 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.breakouts.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.mute.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.test.tsx",
     "apps/workstation-superapp/src/components/qep/TrackPage.test.tsx",
     "apps/workstation-superapp/src/components/qep/TranslatorWork.test.tsx",
+    "apps/workstation-superapp/src/components/qep/VerseText.test.tsx",
     "apps/workstation-superapp/src/components/qep/Waits.g150.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
+    "apps/workstation-superapp/src/components/qep/verseFont.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.g83.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceDiscover.shown.test.tsx",
     "apps/workstation-superapp/src/components/science/ScienceGmp.g83.test.tsx",
@@ -58234,7 +58362,7 @@
     "poetry.lock#fastapi"
    ],
    "exists": true,
-   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 178 more",
+   "reached": "agentic_core/ai/spend_ledger.py, agentic_core/ai/use_register.py, agentic_core/api/_irreversible.py and 180 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -58349,6 +58477,7 @@
     "agentic_core/api/review_options.py",
     "agentic_core/api/scholar_review.py",
     "agentic_core/api/science.py",
+    "agentic_core/api/send_outside.py",
     "agentic_core/api/sole_trader.py",
     "agentic_core/api/sovereign_evolution.py",
     "agentic_core/api/stated_settings.py",
@@ -58397,6 +58526,7 @@
     "agentic_core/customers/api.py",
     "agentic_core/economy/qep_movements.py",
     "agentic_core/economy/qep_trust.py",
+    "agentic_core/help_first.py",
     "agentic_core/ingestion/api.py",
     "agentic_core/integrations/lti_launch.py",
     "agentic_core/interop/agui/adapter.py",
@@ -61651,7 +61781,7 @@
     "poetry.lock#starlette"
    ],
    "exists": true,
-   "reached": "agentic_core/api/_client_left.py, agentic_core/api/economy.py, agentic_core/api/ops.py and 11 more",
+   "reached": "agentic_core/ai/persons_mark.py, agentic_core/api/_client_left.py, agentic_core/api/economy.py and 12 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -61675,6 +61805,7 @@
    "commercial_use": "permitted",
    "advisories": [],
    "imported_by": [
+    "agentic_core/ai/persons_mark.py",
     "agentic_core/api/_client_left.py",
     "agentic_core/api/economy.py",
     "agentic_core/api/ops.py",
@@ -73640,7 +73771,8 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
-     "module:agentic_core/ai/data_class.py"
+     "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/config.py"
     ],
     "guards": "none"
    },
@@ -74108,6 +74240,7 @@
      "gateway",
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/ai/forecast_rule.py",
+     "module:agentic_core/ai/persons_mark.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/auth/access_grants.py",
@@ -74165,6 +74298,7 @@
      "module:agentic_core/config.py",
      "module:agentic_core/facts.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/org/membership.py",
      "module:agentic_core/organism/biobus.py",
      "route_group:agentic_core/api/transformation.py",
      "route_group:agentic_core/api/ueg.py",
@@ -74459,9 +74593,12 @@
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/route_inventory.py",
      "route_group:agentic_core/api/board.py",
+     "route_group:agentic_core/api/business_plan.py",
+     "route_group:agentic_core/api/change_control.py",
      "route_group:agentic_core/api/living_plan.py",
      "route_group:agentic_core/api/sovereign_evolution.py",
-     "route_group:agentic_core/api/transformation.py"
+     "route_group:agentic_core/api/transformation.py",
+     "route_group:agentic_core/auth/core.py"
     ],
     "guards": "none"
    },
@@ -74493,6 +74630,7 @@
      "module:agentic_core/cognitive/cascade_v16.py",
      "module:agentic_core/cognitive/registry.py",
      "module:agentic_core/consultation/interface.py",
+     "module:agentic_core/help_first.py",
      "module:agentic_core/mjm/mjm.py"
     ],
     "guards": "none"
@@ -75412,6 +75550,7 @@
      "module:agentic_core/ai/figures_rule.py",
      "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/api/_ai_provenance.py",
+     "module:agentic_core/help_first.py",
      "module:agentic_core/legal/specialist.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/interop/agui/adapter.py"
@@ -75476,9 +75615,11 @@
      "module:agentic_core/ai/memory.py",
      "module:agentic_core/api/_irreversible.py",
      "module:agentic_core/auth/erase_person.py",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/retention.py",
+     "route_group:agentic_core/api/religion.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/auth/record_returns.py"
     ],
@@ -75560,10 +75701,12 @@
     "depends_on": [
      "check:immune",
      "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/config.py",
      "module:agentic_core/plan_followups.py",
      "module:agentic_core/plan_priority.py",
      "module:agentic_core/route_inventory.py",
      "route_group:agentic_core/api/board.py",
+     "route_group:agentic_core/api/business_plan.py",
      "route_group:agentic_core/api/resource_fabric.py",
      "route_group:agentic_core/api/sovereign_evolution.py",
      "route_group:agentic_core/api/vsb.py",
@@ -75636,6 +75779,7 @@
     "depends_on": [
      "check:holds",
      "module:agentic_core/api/_irreversible.py",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/commercial/token_ledger.py",
      "module:agentic_core/config.py",
@@ -75891,6 +76035,7 @@
      "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/ai/native/pool.py",
      "module:agentic_core/ai/native/tiers.py",
+     "module:agentic_core/ai/persons_mark.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/capability_lifecycle.py",
      "module:agentic_core/cognition/minimax_optimizer.py",
@@ -76827,6 +76972,7 @@
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/religious_domain/pinned_text.py",
      "route_group:agentic_core/api/scholar_review.py",
      "route_group:agentic_core/religious_domain/api.py"
     ],
@@ -76865,6 +77011,7 @@
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_irreversible.py",
      "module:agentic_core/api/_strict_models.py",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/capability_scope.py",
      "module:agentic_core/config.py",
@@ -77033,7 +77180,7 @@
    "id": "route_group:agentic_core/api/scholar_review.py",
    "kind": "route_group",
    "owner": "agentic_core.api.scholar_review",
-   "what": "10 route path(s) whose handlers are written in agentic_core/api/scholar_review.py",
+   "what": "11 route path(s) whose handlers are written in agentic_core/api/scholar_review.py",
    "sources": [
     "agentic_core/api/scholar_review.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -77046,6 +77193,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/auth/entity_service.py",
+     "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
@@ -77054,9 +77202,11 @@
      "module:agentic_core/religious_domain/circle.py",
      "module:agentic_core/religious_domain/community/scholar_questions.py",
      "module:agentic_core/religious_domain/lessons.py",
+     "module:agentic_core/religious_domain/pinned_text.py",
      "module:agentic_core/religious_domain/screening.py",
      "route_group:agentic_core/api/waiting.py",
      "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/religious_domain/api.py",
      "store:scholar_review.json",
      "store:scholar_roster.json",
      "store:scholar_roster_retired.json"
@@ -77091,6 +77241,7 @@
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_irreversible.py",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
@@ -77126,6 +77277,39 @@
    },
    "exists": true,
    "reached": "the routes whose handlers are written in agentic_core/api/science.py",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "route_group:agentic_core/api/send_outside.py",
+   "kind": "route_group",
+   "owner": "agentic_core.api.send_outside",
+   "what": "2 route path(s) whose handlers are written in agentic_core/api/send_outside.py",
+   "sources": [
+    "agentic_core/api/send_outside.py#the routes whose handlers are written here",
+    "agentic_core/route_inventory.py#mounted_paths"
+   ],
+   "operations": {
+    "kind": "route_group",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every route_group",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "module:agentic_core/ai/native/model_resource.py",
+     "module:agentic_core/ai/persons_mark.py",
+     "module:agentic_core/auth/owner_ids.py",
+     "route_group:agentic_core/auth/core.py"
+    ],
+    "guards": [
+     "test_w1719_"
+    ]
+   },
+   "exists": true,
+   "reached": "the routes whose handlers are written in agentic_core/api/send_outside.py",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -77184,6 +77368,7 @@
      "check:immune",
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/persons_mark.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/capability_lifecycle.py",
      "module:agentic_core/config.py",
@@ -77343,6 +77528,7 @@
      "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/ai/native/homeostasis.py",
      "module:agentic_core/ai/native/orchestrator.py",
+     "module:agentic_core/ai/persons_mark.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
@@ -77522,6 +77708,7 @@
      "module:agentic_core/api/_strict_models.py",
      "module:agentic_core/config.py",
      "module:agentic_core/gaas/v5/__init__.py",
+     "module:agentic_core/help_first.py",
      "module:agentic_core/organism/biobus.py",
      "route_group:agentic_core/api/board.py",
      "route_group:agentic_core/api/business_plan.py",
@@ -77637,6 +77824,8 @@
      "module:agentic_core/ai/native/engine.py",
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/ai/native/orchestrator.py",
+     "module:agentic_core/ai/persons_mark.py",
+     "module:agentic_core/ai/placed_text.py",
      "module:agentic_core/ai/user_context.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/auth/owner_ids.py",
@@ -78072,6 +78261,7 @@
      "module:agentic_core/ai/forecast_rule.py",
      "module:agentic_core/ai/native/engine.py",
      "module:agentic_core/ai/native/model_resource.py",
+     "module:agentic_core/ai/persons_mark.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_review_tier.py",
      "module:agentic_core/assurance/entity.py",
@@ -78155,6 +78345,7 @@
      "module:agentic_core/api/_waiting_people.py",
      "module:agentic_core/auth/access_grants.py",
      "module:agentic_core/auth/child_accounts.py",
+     "module:agentic_core/auth/erase_person.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/avatars/core/ratifications.py",
      "module:agentic_core/config.py",
@@ -78209,6 +78400,7 @@
     "depends_on": [
      "check:holds",
      "module:agentic_core/api/_irreversible.py",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/retention.py",
@@ -78231,7 +78423,7 @@
    "id": "route_group:agentic_core/api/where_help.py",
    "kind": "route_group",
    "owner": "agentic_core.api.where_help",
-   "what": "1 route path(s) whose handlers are written in agentic_core/api/where_help.py",
+   "what": "2 route path(s) whose handlers are written in agentic_core/api/where_help.py",
    "sources": [
     "agentic_core/api/where_help.py#the routes whose handlers are written here",
     "agentic_core/route_inventory.py#mounted_paths"
@@ -78243,6 +78435,7 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
+     "module:agentic_core/help_first.py",
      "module:agentic_core/legal/directory.py",
      "module:agentic_core/legal/urgent.py"
     ],
@@ -78276,6 +78469,7 @@
      "heartbeat",
      "module:agentic_core/access_log.py",
      "module:agentic_core/ai/model_roles.py",
+     "module:agentic_core/ai/persons_mark.py",
      "module:agentic_core/ai/quran_arabic_gate.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/agui.py",
@@ -78286,6 +78480,7 @@
      "module:agentic_core/body_cap.py",
      "module:agentic_core/config.py",
      "module:agentic_core/gaas/v5/__init__.py",
+     "module:agentic_core/help_first.py",
      "module:agentic_core/horizon/membrane.py",
      "module:agentic_core/lab/ext_runner.py",
      "module:agentic_core/molecular/atp_simulator.py",
@@ -78387,6 +78582,7 @@
      "route_group:agentic_core/api/review_options.py",
      "route_group:agentic_core/api/scholar_review.py",
      "route_group:agentic_core/api/science.py",
+     "route_group:agentic_core/api/send_outside.py",
      "route_group:agentic_core/api/sole_trader.py",
      "route_group:agentic_core/api/sovereign_evolution.py",
      "route_group:agentic_core/api/stated_settings.py",
@@ -78463,6 +78659,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/ai/persons_mark.py",
      "module:agentic_core/auth/account_origin.py",
      "module:agentic_core/auth/child_accounts.py",
      "module:agentic_core/auth/entity_service.py",
@@ -78656,6 +78853,7 @@
      "module:agentic_core/ai/native/coverage.py",
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/ai/native/tiers.py",
+     "module:agentic_core/ai/persons_mark.py",
      "module:agentic_core/ai/quran_arabic_gate.py",
      "module:agentic_core/api/_irreversible.py",
      "module:agentic_core/api/_strict_models.py",
@@ -78880,6 +79078,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/api/_irreversible.py",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/body_cap.py",
      "module:agentic_core/config.py",
@@ -79155,6 +79354,7 @@
      "gateway",
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/ai/figures_rule.py",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/legal/specialist.py",
@@ -79206,6 +79406,7 @@
      "module:agentic_core/api/_irreversible.py",
      "module:agentic_core/auth/child_accounts.py",
      "module:agentic_core/auth/erase_person.py",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/entities.py",
@@ -79222,6 +79423,7 @@
      "module:agentic_core/religious_domain/memorization/engine.py",
      "module:agentic_core/religious_domain/memorization/practice.py",
      "module:agentic_core/religious_domain/passages.py",
+     "module:agentic_core/religious_domain/pinned_text.py",
      "module:agentic_core/religious_domain/quran_foundation.py",
      "module:agentic_core/religious_domain/roles.py",
      "module:agentic_core/religious_domain/study_companion/__init__.py",
@@ -79394,6 +79596,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/religious_domain/circle.py",
      "module:agentic_core/religious_domain/circle_extras/board.py",
      "module:agentic_core/religious_domain/circle_extras/competitions.py",
@@ -79503,6 +79706,7 @@
      "module:agentic_core/ai/quran_arabic_gate.py",
      "module:agentic_core/config.py",
      "module:agentic_core/religious_domain/composed_text.py",
+     "module:agentic_core/religious_domain/pinned_text.py",
      "module:agentic_core/religious_domain/roles.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/religious_domain/api.py",
@@ -79652,6 +79856,7 @@
     "depends_on": [
      "module:agentic_core/api/_irreversible.py",
      "module:agentic_core/auth/erase_person.py",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/religious_domain/reflection/__init__.py",
      "module:agentic_core/religious_domain/reflection/fitrah.py",
      "module:agentic_core/religious_domain/reflection/prompts.py",
@@ -80748,6 +80953,7 @@
      "module:agentic_core/ai/native/engine.py",
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/ai/native/orchestrator.py",
+     "module:agentic_core/ai/persons_mark.py",
      "module:agentic_core/ai/quran_arabic_gate.py",
      "module:agentic_core/ai/user_context.py",
      "module:agentic_core/capability_scope.py",
@@ -80755,6 +80961,7 @@
      "module:agentic_core/economy/usage.py",
      "module:agentic_core/gaas/v5/policy_gate.py",
      "module:agentic_core/gaas/v5/ueg.py",
+     "module:agentic_core/help_first.py",
      "module:agentic_core/religious_domain/composed_text.py",
      "provider:anthropic",
      "provider:ollama",
@@ -81892,7 +82099,10 @@
     "file": "agentic_core/ai/data_class.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/persons_mark.py",
+     "agentic_core/ai/placed_text.py",
      "agentic_core/api/vsb.py",
+     "agentic_core/gaas/v5/horizon_guardrails.py",
      "agentic_core/legal/own_case.py",
      "agentic_core/religious_domain/subject_screen.py"
     ],
@@ -81929,6 +82139,7 @@
      "agentic_core/ai/native/engine.py",
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/ai/native/orchestrator.py",
+     "agentic_core/ai/persons_mark.py",
      "agentic_core/ai/quran_arabic_gate.py",
      "agentic_core/ai/spend_ledger.py",
      "agentic_core/ai/user_context.py",
@@ -81938,6 +82149,7 @@
      "agentic_core/economy/usage.py",
      "agentic_core/gaas/v5/policy_gate.py",
      "agentic_core/gaas/v5/ueg.py",
+     "agentic_core/help_first.py",
      "agentic_core/organism/immune.py",
      "agentic_core/organism/reconfiguration.py",
      "agentic_core/organism/self_healing.py",
@@ -81997,6 +82209,7 @@
     "file": "agentic_core/ai/memory.py",
     "is": null,
     "imports": [
+     "agentic_core/auth/erase_person.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/store_paths.py"
@@ -82082,6 +82295,7 @@
      "agentic_core/ai/native/engine.py",
      "agentic_core/ai/native/homeostasis.py",
      "agentic_core/ai/native/model_resource.py",
+     "agentic_core/ai/persons_mark.py",
      "agentic_core/ai/quran_arabic_gate.py",
      "agentic_core/ai/spend_ledger.py",
      "agentic_core/api/operational_excellence.py",
@@ -82132,6 +82346,32 @@
     "stores": []
    },
    {
+    "file": "agentic_core/ai/persons_mark.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/ai/gateway.py",
+     "agentic_core/ai/model_roles.py",
+     "agentic_core/ai/native/model_resource.py",
+     "agentic_core/ai/spend_ledger.py",
+     "agentic_core/ai/user_context.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/ai/placed_text.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/data_class.py",
+     "agentic_core/ai/quran_arabic_gate.py",
+     "agentic_core/api/v200/contribute.py",
+     "agentic_core/person_names.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/ai/quran_arabic_gate.py",
     "is": null,
     "imports": [
@@ -82139,7 +82379,8 @@
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
-     "agentic_core/religious_domain/composed_text.py"
+     "agentic_core/religious_domain/composed_text.py",
+     "agentic_core/religious_domain/pinned_text.py"
     ],
     "stores": [
      "store:quran_arabic_blocks.jsonl"
@@ -82172,7 +82413,8 @@
     "file": "agentic_core/ai/use_register.py",
     "is": "route_group:agentic_core/ai/use_register.py",
     "imports": [
-     "agentic_core/ai/data_class.py"
+     "agentic_core/ai/data_class.py",
+     "agentic_core/config.py"
     ],
     "stores": []
    },
@@ -82482,6 +82724,7 @@
      "agentic_core/ai/data_class.py",
      "agentic_core/ai/forecast_rule.py",
      "agentic_core/ai/gateway.py",
+     "agentic_core/ai/persons_mark.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/_strict_models.py",
      "agentic_core/api/business_plan.py",
@@ -82523,6 +82766,7 @@
      "agentic_core/config.py",
      "agentic_core/facts.py",
      "agentic_core/legal/specialist.py",
+     "agentic_core/org/membership.py",
      "agentic_core/organism/biobus.py"
     ],
     "stores": [
@@ -82671,9 +82915,12 @@
     "is": "route_group:agentic_core/api/cognition.py",
     "imports": [
      "agentic_core/api/board.py",
+     "agentic_core/api/business_plan.py",
+     "agentic_core/api/change_control.py",
      "agentic_core/api/living_plan.py",
      "agentic_core/api/sovereign_evolution.py",
      "agentic_core/api/transformation.py",
+     "agentic_core/auth/core.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/route_inventory.py"
@@ -82688,6 +82935,7 @@
      "agentic_core/cognitive/cascade_v16.py",
      "agentic_core/cognitive/registry.py",
      "agentic_core/consultation/interface.py",
+     "agentic_core/help_first.py",
      "agentic_core/mjm/mjm.py"
     ],
     "stores": []
@@ -83168,6 +83416,7 @@
      "agentic_core/ai/gateway.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
+     "agentic_core/help_first.py",
      "agentic_core/interop/agui/adapter.py",
      "agentic_core/legal/specialist.py"
     ],
@@ -83190,8 +83439,10 @@
      "agentic_core/ai/logger.py",
      "agentic_core/ai/memory.py",
      "agentic_core/api/_irreversible.py",
+     "agentic_core/api/religion.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/erase_person.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/record_returns.py",
      "agentic_core/config.py",
@@ -83239,11 +83490,13 @@
     "is": "route_group:agentic_core/api/living_plan.py",
     "imports": [
      "agentic_core/api/board.py",
+     "agentic_core/api/business_plan.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/api/sovereign_evolution.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
      "agentic_core/organism/immune.py",
      "agentic_core/plan_followups.py",
      "agentic_core/plan_priority.py",
@@ -83279,6 +83532,7 @@
      "agentic_core/api/pricing.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/catalog/api.py",
      "agentic_core/commercial/token_ledger.py",
@@ -83403,6 +83657,7 @@
      "agentic_core/ai/native/orchestrator.py",
      "agentic_core/ai/native/pool.py",
      "agentic_core/ai/native/tiers.py",
+     "agentic_core/ai/persons_mark.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/instrument_cell.py",
      "agentic_core/api/operational_excellence.py",
@@ -83858,7 +84113,8 @@
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/scholar_review.py",
      "agentic_core/legal/specialist.py",
-     "agentic_core/religious_domain/api.py"
+     "agentic_core/religious_domain/api.py",
+     "agentic_core/religious_domain/pinned_text.py"
     ],
     "stores": []
    },
@@ -83894,6 +84150,7 @@
      "agentic_core/api/synthesis_studio.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/capability_scope.py",
      "agentic_core/catalog/api.py",
@@ -83974,14 +84231,17 @@
      "agentic_core/api/waiting.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
+     "agentic_core/religious_domain/api.py",
      "agentic_core/religious_domain/approval_pack.py",
      "agentic_core/religious_domain/authored_lessons/store.py",
      "agentic_core/religious_domain/circle.py",
      "agentic_core/religious_domain/community/scholar_questions.py",
      "agentic_core/religious_domain/lessons.py",
+     "agentic_core/religious_domain/pinned_text.py",
      "agentic_core/religious_domain/screening.py"
     ],
     "stores": [
@@ -83999,6 +84259,7 @@
      "agentic_core/api/_irreversible.py",
      "agentic_core/api/agreements.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
@@ -84029,6 +84290,17 @@
     "stores": []
    },
    {
+    "file": "agentic_core/api/send_outside.py",
+    "is": "route_group:agentic_core/api/send_outside.py",
+    "imports": [
+     "agentic_core/ai/native/model_resource.py",
+     "agentic_core/ai/persons_mark.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/api/sole_trader.py",
     "is": "route_group:agentic_core/api/sole_trader.py",
     "imports": [
@@ -84054,6 +84326,7 @@
     "imports": [
      "agentic_core/ai/data_class.py",
      "agentic_core/ai/gateway.py",
+     "agentic_core/ai/persons_mark.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/change_control.py",
      "agentic_core/api/commissions.py",
@@ -84131,6 +84404,7 @@
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/native/homeostasis.py",
      "agentic_core/ai/native/orchestrator.py",
+     "agentic_core/ai/persons_mark.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/board.py",
      "agentic_core/api/business_plan.py",
@@ -84237,6 +84511,7 @@
      "agentic_core/catalog/api.py",
      "agentic_core/config.py",
      "agentic_core/gaas/v5/__init__.py",
+     "agentic_core/help_first.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/organism/immune.py",
      "agentic_core/organism/nervous.py"
@@ -84290,6 +84565,8 @@
      "agentic_core/ai/native/engine.py",
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/ai/native/orchestrator.py",
+     "agentic_core/ai/persons_mark.py",
+     "agentic_core/ai/placed_text.py",
      "agentic_core/ai/user_context.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/board.py",
@@ -84494,6 +84771,7 @@
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/native/engine.py",
      "agentic_core/ai/native/model_resource.py",
+     "agentic_core/ai/persons_mark.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/_review_tier.py",
      "agentic_core/api/agreements.py",
@@ -84567,6 +84845,7 @@
      "agentic_core/auth/access_grants.py",
      "agentic_core/auth/child_accounts.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/erase_person.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/avatars/core/ratifications.py",
      "agentic_core/config.py",
@@ -84592,6 +84871,7 @@
     "imports": [
      "agentic_core/api/_irreversible.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
@@ -84605,6 +84885,7 @@
     "file": "agentic_core/api/where_help.py",
     "is": "route_group:agentic_core/api/where_help.py",
     "imports": [
+     "agentic_core/help_first.py",
      "agentic_core/legal/directory.py",
      "agentic_core/legal/urgent.py"
     ],
@@ -84616,6 +84897,7 @@
     "imports": [
      "agentic_core/access_log.py",
      "agentic_core/ai/model_roles.py",
+     "agentic_core/ai/persons_mark.py",
      "agentic_core/ai/quran_arabic_gate.py",
      "agentic_core/ai/spend_ledger.py",
      "agentic_core/ai/use_register.py",
@@ -84707,6 +84989,7 @@
      "agentic_core/api/review_options.py",
      "agentic_core/api/scholar_review.py",
      "agentic_core/api/science.py",
+     "agentic_core/api/send_outside.py",
      "agentic_core/api/sole_trader.py",
      "agentic_core/api/sovereign_evolution.py",
      "agentic_core/api/stated_settings.py",
@@ -84753,6 +85036,7 @@
      "agentic_core/economy/qep_movements.py",
      "agentic_core/economy/qep_trust.py",
      "agentic_core/gaas/v5/__init__.py",
+     "agentic_core/help_first.py",
      "agentic_core/horizon/membrane.py",
      "agentic_core/ingestion/api.py",
      "agentic_core/integrations/lti_launch.py",
@@ -84912,6 +85196,7 @@
     "file": "agentic_core/auth/core.py",
     "is": "route_group:agentic_core/auth/core.py",
     "imports": [
+     "agentic_core/ai/persons_mark.py",
      "agentic_core/auth/account_origin.py",
      "agentic_core/auth/child_accounts.py",
      "agentic_core/auth/entity_service.py",
@@ -84954,6 +85239,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/entity_service.py",
      "agentic_core/auth/names.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/remove_account.py",
      "agentic_core/config.py",
@@ -85009,6 +85295,27 @@
     ]
    },
    {
+    "file": "agentic_core/auth/one_delete.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/logger.py",
+     "agentic_core/ai/memory.py",
+     "agentic_core/api/kept.py",
+     "agentic_core/api/marketplace.py",
+     "agentic_core/api/resource_fabric.py",
+     "agentic_core/api/wellbeing.py",
+     "agentic_core/auth/erase_person.py",
+     "agentic_core/config.py",
+     "agentic_core/ingestion/api.py",
+     "agentic_core/projects/api.py",
+     "agentic_core/religious_domain/circle.py",
+     "agentic_core/religious_domain/reflection/writing.py",
+     "agentic_core/science/evidence.py",
+     "agentic_core/science/library.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/auth/outside_signin.py",
     "is": "route_group:agentic_core/auth/outside_signin.py",
     "imports": [
@@ -85037,6 +85344,7 @@
     "file": "agentic_core/auth/owner_ids.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/persons_mark.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/access_grants.py",
      "agentic_core/auth/core.py",
@@ -85209,6 +85517,7 @@
      "agentic_core/ai/native/coverage.py",
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/ai/native/tiers.py",
+     "agentic_core/ai/persons_mark.py",
      "agentic_core/ai/quran_arabic_gate.py",
      "agentic_core/ai/spend_ledger.py",
      "agentic_core/api/_irreversible.py",
@@ -86307,6 +86616,7 @@
     "file": "agentic_core/economy/price_catalogue.py",
     "is": null,
     "imports": [
+     "agentic_core/config.py",
      "agentic_core/economy/generation_price.py",
      "agentic_core/economy/living_vsbs.py",
      "agentic_core/economy/not_for_sale.py",
@@ -86638,9 +86948,16 @@
     "stores": []
    },
    {
+    "file": "agentic_core/gaas/v5/distress_reading.py",
+    "is": null,
+    "imports": [],
+    "stores": []
+   },
+   {
     "file": "agentic_core/gaas/v5/horizon_guardrails.py",
     "is": null,
     "imports": [
+     "agentic_core/gaas/v5/distress_reading.py",
      "agentic_core/horizon/muhasabah.py"
     ],
     "stores": []
@@ -86938,6 +87255,20 @@
     "stores": []
    },
    {
+    "file": "agentic_core/help_first.py",
+    "is": null,
+    "imports": [
+     "agentic_core/api/_ai_provenance.py",
+     "agentic_core/auth/child_accounts.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/gaas/v5/distress_reading.py",
+     "agentic_core/gaas/v5/horizon_guardrails.py",
+     "agentic_core/legal/specialist.py",
+     "agentic_core/legal/urgent.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/holds.py",
     "is": "check:holds",
     "imports": [
@@ -87034,6 +87365,7 @@
     "imports": [
      "agentic_core/api/_irreversible.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/body_cap.py",
      "agentic_core/config.py",
@@ -87234,6 +87566,7 @@
      "agentic_core/api/change_control.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/help_first.py",
      "agentic_core/interop/a2a/stream.py",
      "agentic_core/interop/a2a/types.py",
      "agentic_core/interop/admit.py",
@@ -87504,6 +87837,7 @@
     "is": null,
     "imports": [
      "agentic_core/ai/data_class.py",
+     "agentic_core/help_first.py",
      "agentic_core/interop/a2a/tasks.py",
      "agentic_core/interop/admit.py",
      "agentic_core/interop/agui/adapter.py",
@@ -88444,6 +88778,7 @@
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/where_help.py",
      "agentic_core/config.py",
+     "agentic_core/help_first.py",
      "agentic_core/legal/bundle.py",
      "agentic_core/legal/time_limits.py"
     ],
@@ -88625,6 +88960,7 @@
     "file": "agentic_core/mcp/dispatch.py",
     "is": null,
     "imports": [
+     "agentic_core/help_first.py",
      "agentic_core/mcp/wire.py"
     ],
     "stores": []
@@ -90222,7 +90558,8 @@
      "agentic_core/ai/gateway.py",
      "agentic_core/ai/loop_prompt.py",
      "agentic_core/ai/quran_arabic_gate.py",
-     "agentic_core/ai/use_register.py"
+     "agentic_core/ai/use_register.py",
+     "agentic_core/help_first.py"
     ],
     "stores": []
    },
@@ -90643,6 +90980,7 @@
     "file": "agentic_core/organism/jobs.py",
     "is": null,
     "imports": [
+     "agentic_core/ai/persons_mark.py",
      "agentic_core/ai/spend_ledger.py",
      "agentic_core/api/commissions.py",
      "agentic_core/auth/entity_service.py",
@@ -90935,6 +91273,7 @@
      "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/interop/agui/adapter.py",
@@ -91097,6 +91436,7 @@
      "agentic_core/auth/child_accounts.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/erase_person.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/economy/entities.py",
@@ -91122,6 +91462,7 @@
      "agentic_core/religious_domain/memorization/engine.py",
      "agentic_core/religious_domain/memorization/practice.py",
      "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/pinned_text.py",
      "agentic_core/religious_domain/quran_foundation.py",
      "agentic_core/religious_domain/recitation_scoring/__init__.py",
      "agentic_core/religious_domain/reflection/routes.py",
@@ -91144,7 +91485,8 @@
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
-     "agentic_core/preview/__init__.py"
+     "agentic_core/preview/__init__.py",
+     "agentic_core/religious_domain/pinned_text.py"
     ],
     "stores": [
      "store:owner_release_records.json",
@@ -91435,6 +91777,7 @@
     "is": "route_group:agentic_core/religious_domain/circle_extras/__init__.py",
     "imports": [
      "agentic_core/auth/core.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/holds.py",
      "agentic_core/religious_domain/api.py",
      "agentic_core/religious_domain/circle.py",
@@ -91657,6 +92000,7 @@
      "agentic_core/religious_domain/api.py",
      "agentic_core/religious_domain/composed_text.py",
      "agentic_core/religious_domain/immersive/articulation.py",
+     "agentic_core/religious_domain/pinned_text.py",
      "agentic_core/religious_domain/roles.py"
     ],
     "stores": [
@@ -91831,6 +92175,23 @@
     "file": "agentic_core/religious_domain/passages.py",
     "is": null,
     "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/pinned_text.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/quran_arabic_gate.py",
+     "agentic_core/api/_ai_provenance.py",
+     "agentic_core/api/scholar_review.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/holds.py",
+     "agentic_core/preview/__init__.py",
+     "agentic_core/religious_domain/api.py",
+     "agentic_core/religious_domain/lessons.py",
+     "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/study_companion/__init__.py"
+    ],
     "stores": []
    },
    {
@@ -92016,6 +92377,7 @@
      "agentic_core/api/_irreversible.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/erase_person.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/religious_domain/reflection/__init__.py",
      "agentic_core/religious_domain/reflection/fitrah.py",
      "agentic_core/religious_domain/reflection/prompts.py",
@@ -92068,6 +92430,7 @@
      "agentic_core/religious_domain/composed_text.py",
      "agentic_core/religious_domain/memorisation_extras/tips.py",
      "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/pinned_text.py",
      "agentic_core/religious_domain/reflection/prompts.py",
      "agentic_core/religious_domain/worship/duas.py"
     ],
@@ -93513,8 +93876,24 @@
     }
    },
    "fonts": {
-    "files": [],
-    "basis": "no font file is tracked: the pages use the system font stack"
+    "files": [
+     "apps/workstation-superapp/src/assets/fonts/ScheherazadeNew-Regular.woff2"
+    ],
+    "rows": [
+     {
+      "file": "apps/workstation-superapp/src/assets/fonts/ScheherazadeNew-Regular.woff2",
+      "sha256": "fd12c322cd8a0033d5c30b0a9fc0432e1d51288cd065f3f04a85a7974f1de3b7",
+      "name": "Scheherazade New",
+      "version": "4.500",
+      "licence_declared": "OFL-1.1",
+      "licence_files": [
+       "apps/workstation-superapp/src/assets/fonts/ScheherazadeNew-OFL.txt"
+      ],
+      "notice": "Copyright (c) 1994-2026, SIL Global (https://www.sil.org/),\nwith Reserved Font Names \"Scheherazade\" and \"SIL\".",
+      "source": "docs/SOURCES.json#sil-scheherazade-new-licence"
+     }
+    ],
+    "basis": "each tracked font file by its digest, its licence as the row of docs/SOURCES.json that carries the same digest records it"
    },
    "datasets": [
     {

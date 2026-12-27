@@ -21,6 +21,11 @@
  *   F2 a missing verse             - a verse whose text the source did not give and nothing caches (the route's 503)
  *   F3 a source outage             - the recitation publisher not configured (the route's 503)
  *
+ * and, at phone width, the font (G191, W3535, FU-3541): on the revealed verse the browser itself is asked which font drew
+ * it; then the same element is given every character the pinned text uses, each once and in no order of the text. Both
+ * are drawn by the platform's own file and by nothing else, and the page's line says that no scholar has looked. A BLIND
+ * goes first: with the font's file refused, the same check must say no, and the line must say what a device may leave out.
+ *
  * THE PUBLISHER IS STOOD IN BY CAPTURES: the routes that would reach the Quran text source or the recitation publisher
  * are answered in the browser from the app's own captured answers (HifzPractice.listen.fixture.json and
  * QEPStudio.consent.fixture.json, placeholder words for every verse and made-up reciters on an .invalid host, so no Quran
@@ -224,7 +229,66 @@ async function run(width) {
   await ctx.close();
 }
 
+//  G191 - which font drew the verse, as the browser reports it (never as the stylesheet asks for it)
+const FONT = 'Scheherazade New';
+let characters = [];
+try {
+  const pinned = readFileSync('docs/quran/tanzil-uthmani-v1.1.txt', 'utf-8').split('\n').map(l => l.split('|'));
+  const used = new Set(pinned.filter(p => p.length === 3 && /^\d+$/.test(p[0])).flatMap(p => [...p[2].trim()]));
+  characters = [...used].filter(c => c !== ' ').sort();
+} catch { /* said below: none examined is a failure */ }
+async function fontRun(refused) {
+  scheduled = false;
+  const ctx = await browser.newContext({ viewport: { width: WIDTHS[0], height: 812 }, serviceWorkers: 'block' });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(8000);
+  let asked = 0;
+  await page.route('**/*.woff2', route => { asked += 1; return refused ? route.abort() : route.continue(); });
+  await page.route('**/api/**', route => {
+    const u = new URL(route.request().url());
+    const a = stoodIn(route.request().method(), u.pathname, u.search) || answerFor(route.request().method(), u.pathname, TEXT);
+    return a ? route.fulfill({ status: a.status, contentType: 'application/json', body: JSON.stringify(a.body) }) : route.continue();
+  });
+  await page.goto(BASE + '/qep?tab=mem', { waitUntil: 'domcontentloaded' });
+  await page.getByTestId('hifz-practice').waitFor();
+  const close = page.getByRole('button', { name: 'Close', exact: true });
+  const type = async (el, key) => { await el.focus(); await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.press(key); };
+  try { await close.first().waitFor({ state: 'visible', timeout: 4000 }); await type(close.first(), 'Enter'); } catch { /* no tour */ }
+  for (const name of ['Surah', 'Ayah']) await type(page.getByRole('spinbutton', { name, exact: true }).first(), '1');
+  await type(page.getByRole('button', { name: 'Begin', exact: true }).first(), 'Enter');
+  const verse = page.getByTestId('hifz-hidden-text');
+  await verse.waitFor();
+  await page.waitForFunction(() => [...document.fonts].some(f => f.family.includes('Scheherazade') && (f.status === 'loaded' || f.status === 'error')));
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
+  const fonts = async () => {
+    const { root } = await cdp.send('DOM.getDocument');
+    const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-testid="hifz-hidden-text"]' });
+    return (await cdp.send('CSS.getPlatformFontsForNode', { nodeId })).fonts;
+  };
+  const ours = f => f.length === 1 && f[0].isCustomFont && f[0].familyName === FONT && f[0].glyphCount > 0;
+  const onPage = await fonts();
+  await page.waitForTimeout(100);
+  const line = page.getByTestId('hifz-hidden').getByTestId('screen-font-note');
+  const says = await line.getAttribute('data-font');
+  await verse.evaluate((n, cs) => { n.textContent = cs.map(c => (/\p{M}/u.test(c) ? String.fromCodePoint(0x628) + c : c)).join(' '); }, characters);
+  const every = await fonts();
+  await ctx.close();
+  return { ok: ours(onPage) && ours(every), says, asked, seen: [...onPage, ...every].map(f => f.familyName + (f.isCustomFont ? ' (carried)' : ' (the device\'s)')) };
+}
+async function theFont() {
+  if (characters.length < 60) return failed.push(`the font: ${characters.length} characters of the pinned text could be read, so nothing was examined`);
+  try {
+    const blind = await fontRun(true);
+    if (blind.ok || blind.says !== 'not' || !blind.asked) failed.push(`the font's blind: with the file refused the check said ${blind.ok}, the line "${blind.says}"`);
+    const real = await fontRun(false);
+    if (!real.ok || real.says !== 'drawn') failed.push(`the font: drawn by ${real.seen.join(', ') || 'nothing'}, the line "${real.says}"`);
+    else console.log(`JOURNEY ok: the verse and each of ${characters.length} characters are drawn by the carried font and no other; with its file refused the check says so`);
+  } catch (e) { failed.push(`the font: ${String(e.message).split('\n')[0]}`); }
+}
+
 for (const w of WIDTHS) await run(w);
+await theFont();
 await browser.close();
 if (failed.length) {
   console.error(`JOURNEY failed: ${failed.length} step(s)\n  ` + failed.join('\n  '));

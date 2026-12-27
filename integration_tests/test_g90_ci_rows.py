@@ -112,3 +112,5 @@ def test_g90_fu2929_the_windows_legs_run_in_the_windows_job_and_are_skipped_only
         assert not any(a == leave_out or a.startswith(leave_out + "=") for a in args), (
             "the Windows suite could leave this file out", run)
     assert "test_g90" not in run, run
+    #  G192 (W3537): the run is one part of the suite, and the parts together leave no test out (test_g192_ci_parts.py)
+    assert args == ["-q", "-n", "4", "--suite-part", "${{", "matrix.part", "}}/${{", "strategy.job-total", "}}"], run

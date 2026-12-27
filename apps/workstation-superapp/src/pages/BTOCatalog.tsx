@@ -1,3 +1,4 @@
+import { SendOutside } from '../components/SendOutside';   // FU-3771 - the person's own tick, for this one request
 import React, { useState } from 'react';
 import { qmsChip, provenanceMapBadge, provenanceBadge, errorMessage } from '../lib/api';
 import {
@@ -278,6 +279,7 @@ export const BTOCatalog: React.FC = () => {
                     {btoBuilding ? 'Building…' : 'Build to Order'}
                   </button>
                 </div>
+                <div className="mt-3 empty:hidden"><SendOutside doors={['/api/v1/bto/build']} /></div>
                 {btoResult && (
                   <div className="mt-3 space-y-2">
                     {/* W494 (FU-147) — "Delivered N" counted every product whose produce() call did not

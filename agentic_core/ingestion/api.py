@@ -107,12 +107,36 @@ class IngestionManager:
         self.registry_path = DATA_DIR / "ingestion_registry.json"
         self.upload_dir = DATA_DIR / "uploads"
         self.upload_dir.mkdir(parents=True, exist_ok=True)
-        self.registry = self._load_registry()
+        self._rows: Optional[List[Dict[str, Any]]] = None
+        try:
+            self._rows = self._load_registry()
+        except HTTPException as exc:                 # review 2 of G193: one damaged file does not keep the platform from starting
+            logger.error("%s", exc.detail)
+
+    @property
+    def registry(self) -> List[Dict[str, Any]]:
+        """The uploads' rows. A registry that could not be read is read again each time it is asked for, and refused (503) until it
+        reads whole: never taken for an empty one, and never written over."""
+        if self._rows is None:
+            self._rows = self._load_registry()
+        return self._rows
+
+    @registry.setter
+    def registry(self, rows: List[Dict[str, Any]]) -> None:
+        self._rows = rows
 
     def _load_registry(self) -> List[Dict[str, Any]]:
         if self.registry_path.exists():
-            with open(self.registry_path, "r") as f:
-                return json.load(f)
+            try:
+                with open(self.registry_path, "r", encoding="utf-8") as f:
+                    rows = json.load(f)
+            except (ValueError, RecursionError):
+                rows = None
+            if not isinstance(rows, list):
+                raise HTTPException(status_code=503, detail="The list of uploaded files cannot be read, so it stays shut and nothing "
+                                                            "in it was changed. An administrator has to put back or mend "
+                                                            f"{self.registry_path.name}.")
+            return rows
         return []
 
     def _save_registry(self):
@@ -124,6 +148,7 @@ class IngestionManager:
 
     async def ingest_file(self, file: UploadFile, category: Optional[str] = None,
                           owner_id: Optional[str] = None) -> Dict[str, Any]:
+        _ = self.registry                            # refused here while it is shut, before any byte is kept
         file_id = str(uuid.uuid4())
         #  W3100 (FN2) - THE CLIENT'S FILENAME NEVER BECOMES A PATH. It was joined into the stored path
         #  (f"{file_id}_{file.filename}"): a '../' or '..\\' segment, an absolute path, a NUL or a Windows 'name:stream'

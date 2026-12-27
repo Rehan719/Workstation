@@ -105,7 +105,7 @@ NOTHING: Dict[str, Tuple[str, ...]] = {
         "owner_release_manifests.json", "owner_release_records.json", "owner_science_held_sources.json",
         "science/hazard_screen/patterns.json", "science/hazard_screen/record.jsonl"),
     ("its records say what was done, measured, set, made or kept; none of them asks a person for an act"): (
-        "MANIFEST.json", "PREVIEW_STORE.json", "SANDBOX.json", "access_grant_log.jsonl", "admin_actions.jsonl",
+        "LAST_LOOK.json", "MANIFEST.json", "PREVIEW_STORE.json", "capital_fund_created.json", "realms", "SANDBOX.json", "access_grant_log.jsonl", "admin_actions.jsonl",
         "agent_hub_retention.json", "agent_messages", "agent_registry", "agents/acp_runs.json",
         "ask_scholar_ai_answers.json", "ask_scholar_calibration.json", "ask_scholar_calibration_set.json",
         "assembly_specifications.json", "audit_model_tag.key", "avatar_keys.json", "avatars/balance_objectives.json",

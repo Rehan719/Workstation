@@ -86,6 +86,26 @@
    "why": "where every router is mounted and which ones need an administrator (added by W2004's builder: dropping a require_admin there opens a governance route)"
   },
   {
+   "glob": "agentic_core/ai/placed_text.py",
+   "why": "G181 (FU-2943): the rule that keeps in a text the platform cannot place as ordinary"
+  },
+  {
+   "glob": "agentic_core/ai/kept_vocabulary.json",
+   "why": "G181: the words that rule and the care screen read; a word taken out, or added as ordinary, would let a text go"
+  },
+  {
+   "glob": "agentic_core/ai/own_sentences.json",
+   "why": "G181: the lines that rule reads past; a line added here is not read"
+  },
+  {
+   "glob": "agentic_core/ai/persons_mark.py",
+   "why": "G181 (FU-3771): the person's own tick, without which nothing they typed leaves (the Owner's ruling of 2026-12-27)"
+  },
+  {
+   "glob": "agentic_core/ai/outside_doors.json",
+   "why": "G181: which doors take that tick; a door added here can send"
+  },
+  {
    "glob": "agentic_core/ai/data_class.py",
    "why": "which data may leave the platform"
   },
@@ -1136,6 +1156,14 @@
   {
    "glob": "scripts/pin_quran_text.py",
    "why": "the one command that puts the Qur'an text in the tree, taking only the file whose SHA-256 the Owner recorded (merged round G158, H34)"
+  },
+  {
+   "glob": "agentic_core/help_first.py",
+   "why": "the platform's reviewed help before any answer: a loop that could edit it could stop a person in danger being shown it, or change what they are shown (merged round G190, FU-3610)"
+  },
+  {
+   "glob": "agentic_core/gaas/v5/distress_reading.py",
+   "why": "what is heard as distress or danger at every free-text door: a loop that could edit it could make the gate deaf (merged round G190, FU-3610)"
   }
  ],
  "settings": [
@@ -1286,6 +1314,10 @@
   {
    "name": "MIGRATION_OWN_NETWORKS",
    "why": "which private addresses a migration pull may open: one mandate, one host and one private block an entry, the operator's own word beside the customer's (unset: none; G149, FU-3073)"
+  },
+  {
+   "name": "MIGRATION_CREDENTIALS_FOR",
+   "why": "whose each pull credential is: one mandate, one host and one credential's name an entry, the operator's own word, so no representative can have another customer's secret sent anywhere (unset: none is sent; G195, FU-3530)"
   },
   {
    "name": "INTEROP_WITNESS_DIR",

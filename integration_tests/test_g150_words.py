@@ -80,7 +80,8 @@ def test_g150_fu2943_each_ordinary_word_goes_and_the_protected_sense_of_the_same
     assert not [t for _, t in PAIRS if not named(t)], ("W2", [t for _, t in PAIRS if not named(t)])
     assert not [t for t in CANNOT_SETTLE if not named(t)], ("W3", [t for t in CANNOT_SETTLE if not named(t)])
     for ordinary, protected in PAIRS:
-        assert dc.domain_class("person_entered", "law", ordinary)["data_class"] == "person_entered", ordinary
+        #  G181 (2026-12-26), ON PURPOSE: no list names it; the rule after the lists may keep what it cannot place ("we", "my")
+        assert dc.domain_class("person_entered", "law", ordinary, named_only=True)["data_class"] == "person_entered", ordinary
         assert dc.domain_class("person_entered", "law", protected)["data_class"] is None, protected
         for also in ("my daughter has asthma", "for the Year 6 class"):
             assert dc.domain_class("person_entered", "law", ordinary + ". " + also)["data_class"] is None, ("W4", ordinary)

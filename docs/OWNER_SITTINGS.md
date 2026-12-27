@@ -339,8 +339,35 @@ mark or line end differs; it holds 6,236 verses, each once; the publisher's noti
 bytes, enters the digest in two places, and reads the file back. If any of that fails, nothing is left written. It never
 prints or records the folder the file came from.
 
-What stays held afterwards: H23 (the study companion) and H34 (the AI quoting the Qur'an) both stay on, so no
-visitor sees anything new. The command cannot say that the edition is the right one: a scholar still confirms it (FU-3540),
+What the file changes on the pages (G184): only the preview. You, the administrators, the review accounts and the
+other accounts you made on this install (while public sign-up is off), and the one person on a machine with sign-in off, read
+the Uthmani text from this file, word for word, with no other site asked for it. The file's digest is checked at each reading;
+if it ever fails, the text is not shown and the page says why. Everybody else, and every child's account, reads one sentence in
+its place: "The Arabic is here but is not shown until a scholar has confirmed this edition." No older copy and no other edition
+stands in for it, on any page, in the search, in scoring or in the study notes. A learner's plan, review cards and record stay
+theirs and still work: a due verse is reviewed from their own printed copy. That includes pages that showed a visitor an
+older kept copy before. Chapter names, juz and page are not in the file: they come from copies already kept, or the page says
+they are not here. The children's tools need their whole pack approved again, because where their text comes from has changed.
+
+How it opens: run `python -m agentic_core.religious_domain.scholar_texts submit`, which puts one statement naming this file's
+digest in the scholars' queue. A scholar on the roster, from their own account, can download the whole file there, with the
+publisher's notice and terms in it, whether or not the pages show it to them yet; then they approve it or say no, and can come
+back and say no later. From that day everybody
+reads the text, each page says that a scholar confirmed the edition and when, and any other file closes it again. No AI, no
+review account and no administrator's account can record it; on a machine with sign-in off you enter the scholar's own word, and
+the page says it is attested, not verified.
+
+How a screen draws it (FU-3541, FU-3621): one device drew a verse without its last letter, though the text behind it was right.
+On 27 December 2026 you said yes to carrying the free font Scheherazade New, so the platform now draws verses with it. Wherever
+a verse is drawn the page still says: "No scholar has yet looked at how this screen draws the letters and marks, so do not learn
+or copy a verse from it without checking it against a printed copy." If the font does not load, the line says that the device may
+not draw every letter or mark. The scholar reads the line above the decision, with one that says the file itself is confirmed, by
+its fingerprint, and not what the screen shows. The same command puts a second question in the
+scholars' queue, on the font file's own digest: whether the signs are drawn rightly (FU-3621). It is answered by itself: a yes to
+it opens no text, and a yes to the file says nothing of the drawing.
+
+What stays held afterwards: H23 (the study companion) and H34 (the AI quoting the Qur'an) both stay on, so no visitor sees
+anything new. The command cannot say that the edition is the right one: a scholar still confirms it (FU-3540),
 and approves the explanation sources, before any release. The text is used only as Tanzil allows: exact copies, credit to
 the Tanzil Project with a link, its notice kept. Its licence page does not mention commercial use, its FAQ says "for
 non-commercial purposes", and your question to Tanzil is not answered yet, so nothing that is sold may use the text until

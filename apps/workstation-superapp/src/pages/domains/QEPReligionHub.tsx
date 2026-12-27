@@ -8,12 +8,17 @@ import QepDonorStatement from '../../components/QepDonorStatement';
 import QepBooks from '../../components/QepBooks';   // G56 (W1921) - QEP's own books as a trust (H18)
 import QepGovernance from '../../components/QepGovernance';   // G56 (W1921) - its governance, proposed (H20)
 import ScholarReviewPanel from '../../components/qep/ScholarReviewPanel';
+import { isHeld, PinnedTextNote, saidOf } from '../../components/qep/PinnedTextNote';
 import { ArabicLabel, passageWords } from '../../components/qep/ArabicLabel';   // W1826 (M40) - the Arabic kept from a synthesised voice
+import { VerseText } from '../../components/qep/VerseText';
 import { useTab } from '../../lib/useTab';   // W1027 - the tab is in the address
+import { ScreenFontNote } from '../../components/qep/ScreenFontNote';   // G184
+import { useVerseFont } from '../../components/qep/verseFont';
 
 const QEP_TABS = ['coach', 'mem', 'comp', 'intel', 'lab', 'review'] as const;
 
 export const QEPReligionHub: React.FC = () => {
+  useVerseFont();   // G191: the verses' font is asked for as the page opens
   //  W1027 - the tab is in the address (it was kept in state only, so no link could open the scholar review)
   const [activeTab, setActiveTab] = useTab(QEP_TABS, 'coach');
 
@@ -119,28 +124,31 @@ interface SourcedAyah {
   basmala?: string;
   basmala_separated?: boolean | null;
   basmala_basis?: string | null;
+  edition_note?: string; names_basis?: string; source_link?: string | null;      // G184
   credit?: string;                  // W1775 (M29) - whom the text credits, as the studio shows it (W1725)
 }
 
 const TajwidCoach = () => {
   const [ayah, setAyah] = useState<SourcedAyah | null>(null);
   const [ayahErr, setAyahErr] = useState('');
+  const [ayahHeld, setAyahHeld] = useState(false);      // G184 - here and not shown: the server's sentence stands alone
 
   useEffect(() => {
     let live = true;
     apiJson<SourcedAyah>(`/api/v1/qep/ayah/${COACH_AYAH.surah}/${COACH_AYAH.ayah}`)
       .then(d => { if (live) setAyah(d); })
-      .catch((e: unknown) => { if (live) setAyahErr(errorMessage(e)); });
+      .catch((e: unknown) => { if (live) { setAyahErr(saidOf(e)); setAyahHeld(isHeld(e)); } });
     return () => { live = false; };
   }, []);
 
   return (
     <div className="grid grid-cols-1 @[440px]:grid-cols-12 gap-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
        <div className="@[440px]:col-span-8">
-          {/* W2704 review 2 (an adviser demo) - the badges keep a band of their own: the card's top padding is below them
-              and they wrap inside the card, so "verse unavailable" no longer sits over the sentence that says why */}
-          <Card className="p-12 pt-28 border-subtle bg-overlay/20 relative min-h-[500px] flex flex-col items-center justify-center text-center" data-testid="coach-verse-card">
-             <div className="absolute top-10 left-10 right-10 flex flex-wrap items-center gap-x-4 gap-y-2">
+          {/* W2704 review 2 (an adviser demo) - the badges keep a band of their own and wrap inside the card, so "verse
+              unavailable" no longer sits over the sentence that says why. G184 - the band stands in the page's flow, above the
+              verse: laid over the card, the source's credit was drawn across the verse itself */}
+          <Card className="p-12 pt-10 border-subtle bg-overlay/20 relative min-h-[500px] flex flex-col items-center justify-center text-center" data-testid="coach-verse-card">
+             <div className="w-full mb-10 flex flex-wrap items-center gap-x-4 gap-y-2">
                 {/* The reference is the one the SOURCE returned for the text below it. The old pair
                     was two literals: a surah-ayah range the text was not, and a riwayah nothing in
                     the response states. */}
@@ -162,9 +170,11 @@ const TajwidCoach = () => {
                     </span>
                     {/* W1775 (M29) - the same credit the studio shows beside the text: the answer's own words */}
                     {ayah.credit && <span data-testid="coach-credit" className="text-xs text-ink-muted">{ayah.credit}</span>}
+                    <PinnedTextNote answer={ayah} />{/* G184 */}
+                    <ScreenFontNote />
                   </>
                 ) : (
-                  <Badge color="slate-800">{ayahErr ? 'verse unavailable' : 'retrieving verse…'}</Badge>
+                  <Badge color="slate-800">{ayahHeld ? 'verse not shown' : ayahErr ? 'verse unavailable' : 'retrieving verse…'}</Badge>
                 )}
              </div>
 
@@ -177,14 +187,14 @@ const TajwidCoach = () => {
                     {/* W1826 (M40, P5.17 clause 6) - each node of sourced Arabic hidden from assistive technology, labelled */}
                     {ayah.basmala && ayah.basmala_separated && (<>
                       <ArabicLabel passage={passageWords(ayah.ref)} what="The Basmala separated from" where=" (both in the Quran studio, on this page's Memorization tab)" />
-                      <p aria-hidden="true" lang="ar" className="text-2xl font-bold text-slate-400 mb-6 leading-loose font-arabic" dir="rtl"
+                      <p aria-hidden="true" lang="ar" className="text-2xl text-slate-400 mb-6 leading-verse font-arabic verse-text" dir="rtl"
                          title={ayah.basmala_basis || undefined}>
-                         {ayah.basmala}
+                         <VerseText text={ayah.basmala} />
                       </p>
                     </>)}
                     <ArabicLabel passage={passageWords(ayah.ref)} where=" (both in the Quran studio, on this page's Memorization tab)" />
-                    <p aria-hidden="true" lang="ar" className="text-4xl font-bold text-white mb-4 leading-loose font-arabic" dir="rtl">
-                       {ayah.text_arabic}
+                    <p aria-hidden="true" lang="ar" className="text-4xl text-white mb-4 leading-verse font-arabic verse-text" dir="rtl">
+                       <VerseText text={ayah.text_arabic} />
                     </p>
                     {/* W1079 - the route's own sentence on whether a prefix was separated, whatever it found: it was
                         shown only when one was separated, so "not checked ... no boundary is asserted" never reached
@@ -197,7 +207,7 @@ const TajwidCoach = () => {
                   </>
                 ) : (
                   <p className="max-w-md text-xs text-ink-muted font-semibold leading-relaxed" data-testid="coach-no-verse">
-                     {ayahErr
+                     {ayahHeld ? ayahErr : ayahErr
                        ? `No verse is shown: the sourced text could not be retrieved \u2014 ${ayahErr}`
                        : 'Retrieving the verse from its source\u2026'}
                   </p>

@@ -1404,9 +1404,13 @@ def user_can_access(user: dict | None, owner_id: str | None) -> bool:
     if not auth_enabled() or user is None:
         return True
     from agentic_core.auth import owner_ids as _oi3104       # W3104 - the one helper (no entity is named here)
+    mine = bool(owner_id) and owner_id == user.get("username")
     if _oi3104.admin_reach(user, None, "record"):
+        if not mine:                                     # OWNER RULING 2026-12-27 - somebody else's words come in with it,
+            from agentic_core.ai import persons_mark     # and the asker's own tick does not cover them
+            persons_mark.others_words()
         return True
-    return bool(owner_id) and owner_id == user.get("username")
+    return mine
 
 
 # ── API models ────────────────────────────────────────────────────────────────

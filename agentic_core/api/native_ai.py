@@ -1215,6 +1215,8 @@ NOT_AN_ANSWER: Dict[tuple, tuple] = {
         1, "a cadence refresh: the fields are derived by a dated rule from stored records; it answers nobody"),
     #  W1713 (2026-11-29) - the Chief's body moved from the route chief_instruct into board.instruct_chief, which both
     #  routes call, so the UEG ledger entry it writes is declared where it now is
+    ("agentic_core/api/swarm.py", "_entity_notes"): (
+        1, "a note read back from an entity's earlier runs, with what served it then; the run it is used in states its level"),
     ("agentic_core/api/board.py", "instruct_chief"): (
         1, "the ledger entry written about a directive; the directive's own answer is another block"),
     ("agentic_core/api/economy.py", "deliver_contract"): (
@@ -1754,6 +1756,9 @@ class CompleteRequest(BaseModel):
     #  W899 (FU-610) - what the prompt carries. Unset, it is what the person typed (person_entered). A caller that
     #  declares legal_matter is never sent to an external service
     data_class: str | None = None
+    #  OWNER RULING 2026-12-27 - the part of the prompt that earlier requests said, word for word as the prompt holds it: the
+    #  platform's own model reads it, and an outside one is not sent it (ai/persons_mark.py)
+    earlier: str = ""
 
 
 class EnsembleRequest(BaseModel):
@@ -1809,6 +1814,12 @@ async def native_ensemble(req: EnsembleRequest):
 @_states_level("/complete")
 async def native_complete(req: CompleteRequest):
     _refuse_nothing_asked(req.prompt, "prompt")   # W1065 - before the gates: an empty ask is not a request
+    if req.earlier and req.earlier not in req.prompt:
+        raise HTTPException(status_code=422, detail=(
+            "earlier is the part of the prompt that earlier requests said, word for word, and the prompt does not hold it. "
+            "Nothing was run."))
+    from agentic_core.ai import persons_mark as _pm181
+    _pm181.leave_off(req.earlier)
     #  G84 (FU-2903, P12.6 clause 1) - A REQUEST FOR A FORECAST FIGURE IS REFUSED, by the one stated rule
     #  (agentic_core/ai/forecast_rule.RULE), before any gate or model: refused true, its reason, and no figure
     from agentic_core.ai import forecast_rule as _fr2903

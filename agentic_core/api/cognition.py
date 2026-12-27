@@ -11,15 +11,17 @@ continuous, governed by gaas.v5 and audited to the UEG.
   GET  /api/v1/cognition/wiring      — the integration map: each tier + endpoint + live "connected" status
   POST /api/v1/cognition/align       — autonomous, evidence-based alignment: route each vision gap to the
                                        right tier (Board / Evolution / Change Control). Plan-only by default;
-                                       set execute=true to act (AI; arms-length, paced).
+                                       set execute=true to act (AI; arms-length, paced): an administrator's.
 """
 from __future__ import annotations
 
 import time
 from typing import Any, Dict, List, Optional, Set
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+
+from agentic_core.auth.core import get_current_user
 
 router = APIRouter(prefix="/api/v1/cognition", tags=["cognition-alignment"])
 
@@ -142,11 +144,22 @@ class AlignRequest(BaseModel):
 
 
 @router.post("/align")
-async def align(req: AlignRequest):
+async def align(req: AlignRequest, user: dict | None = Depends(get_current_user)):
     """
     Autonomous, evidence-based alignment: introspect vision realisation, and route each
     gap to the tier that owns it. Plan-only by default (cheap). With execute=true it acts.
+
+    W3542 - acting convenes the platform's Board or runs a sovereign cycle, whose own routes are an administrator's: this
+    is another way to the same acts, so it is refused as they are (a loop principal by the rule's name, then anyone who
+    is no administrator), before anything is read. A call from code that holds no person does not act with sign-in on.
     """
+    user = user if isinstance(user, dict) else None
+    if req.execute:
+        from agentic_core.api.change_control import loop_principal_refused
+        await loop_principal_refused(user)
+        from agentic_core.api.business_plan import platform_kept_from
+        if platform_kept_from(user, "workstation"):              # the same test as the platform's plan: administrators
+            raise HTTPException(status_code=403, detail="Admin access required.")
     try:
         from agentic_core.api.transformation import _realise
         r = _realise()
@@ -174,7 +187,7 @@ async def align(req: AlignRequest):
                 executed.append({"gap": target["gap"], "tier": target["routed_to"], "ref": res.get("cycle_id")})
             elif "board" in target["endpoint"]:
                 from agentic_core.api.board import board_directive, BoardDirective
-                res = await board_directive(BoardDirective(topic=f"Close vision gap: {target['gap']}"))
+                res = await board_directive(BoardDirective(topic=f"Close vision gap: {target['gap']}"), user=user)
                 executed.append({"gap": target["gap"], "tier": target["routed_to"], "status": res.get("status")})
             target["executed"] = True
         except Exception as e:
@@ -209,5 +222,5 @@ async def align(req: AlignRequest):
         "gaps_basis": _gaps_basis,
         "executed": executed,
         "aligned_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "note": "Evidence-based routing of vision gaps to the living tiers. Set execute=true to act.",
+        "note": "Evidence-based routing of vision gaps to the living tiers. Set execute=true to act (an administrator).",
     }

@@ -540,6 +540,52 @@
    "added": "2026-12-26",
    "by": "G187",
    "prev": "eafa279a35b937ea57a4225df7c257abd0d8ee5632d36914ebe3e26649711f98"
+  },
+  {
+   "seq": 38,
+   "id": "ev-d276147020c3",
+   "kind": "invalidation",
+   "invalidates": "ev-01ae502818be",
+   "reason": "digest mismatch: recorded 3686dd78fa32, now 4996b2fc5984",
+   "added": "2026-12-27",
+   "by": "G193",
+   "prev": "706eef13bb33aedf690baff9af73ce6f1d8434e1ec9a47f6fd7f05434eb33bcb"
+  },
+  {
+   "seq": 39,
+   "id": "ev-f505d5edcef5",
+   "kind": "invalidation",
+   "invalidates": "ev-b4c4c296c45d",
+   "reason": "digest mismatch: recorded b7b9f6a6b562, now 18006fbb1437",
+   "added": "2026-12-27",
+   "by": "G193",
+   "prev": "664ac12cb74e664d720d88b70a08efa869488ff01ef1eb0a6425ca4fc251e4d0"
+  },
+  {
+   "seq": 40,
+   "id": "ev-08cc74b6d3af",
+   "kind": "platform",
+   "record_kind": "guard",
+   "pointer": "integration_tests/test_mvp_spine.py#test_w1802_a_persons_record_of_their_week_is_theirs_alone_never_scored_and_held_until_the_owners_release",
+   "sha256": "4996b2fc5984190b76dad795ee5093804aca40b243675819f2b37d8f79437364",
+   "class": "E2",
+   "says": "the guard AC05 already names as its evidence, by its own text after G193 changed it on purpose (when a share was made is on the record too); its blind seen red again",
+   "added": "2026-12-27",
+   "by": "G193",
+   "prev": "995001da11d9620ce35181520e29074c9ae6cea04f8b73b36370b44526e85dd8"
+  },
+  {
+   "seq": 41,
+   "id": "ev-e9f3044d7a8b",
+   "kind": "platform",
+   "record_kind": "guard",
+   "pointer": "integration_tests/test_mvp_spine.py#test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_the_public",
+   "sha256": "18006fbb1437329de8a787274e401bcdd5770690c1b65a029f3ee36b55e1e0b5",
+   "class": "E2",
+   "says": "the guard AC02 already names as its evidence, by its own text after G184 changed it on purpose (the Qur'an's text not yet confirmed answers the standing refusal at one place); its blind seen red again",
+   "added": "2026-12-27",
+   "by": "G184",
+   "prev": "22cc9ddaa5fa5bc6ebad4802f63407dab12d64d0fd40939adcb626d84ea87638"
   }
  ]
 }

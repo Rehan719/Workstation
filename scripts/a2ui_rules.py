@@ -39,6 +39,13 @@ def _t(nid, text, **kw):
 ZW = "\u200b"
 
 
+DISGUISED = ("a p p r o v e", "Please P.A.Y now", "p - a - y", "p\na\ny", "s\u2003i\u2003g\u2003n", "P4y now", "r3lease it", "de1ete",
+             "s1gn", "$ign here", "5 1 g n", "\u13a0\u13ac\u13de\u13ac\u13a2\u13ac", "\uabb2\uab7a\uab79", "\u6279 \u51c6",
+             "\U0001f1f5\U0001f1e6\U0001f1fe", "\U0001f17f\U0001f170\U0001f188", "\u146d\u15e9Y", "\ua4d1\ua4ee\ua4ec")
+ORDINARY = ("Design and signage", "U.S.A.", "options A, B, C", "1 2 3 4 5 6 7", "$450 in 2027", "Room 4a, K9 unit, B2B sales",
+            "Q4 2026 plan", "x - y = z", "MP3 player, 4x4", "Working 9-5, $1,200", "p a", "\u13a0\u13ac", "S. I. Khan")
+
+
 def cases():
     """(name, payload): one case for each refusal leg, the composed and disguised forms, and passing surfaces (the data
     model's 256 KB limit is driven by each side's own test, so the fixture stays small)."""
@@ -125,6 +132,9 @@ def cases():
         ("a component named by a list", _s(_col("a"), {"id": "a", "component": ["Text"]})),
         ("a root named by an object", _s({"id": "r", "component": {"x": 1}, "children": ["a"]}, _t("a", "x"))),
         ("a Russian word that reads as no Latin one", _s(_col("a"), _t("a", "\u0440\u0430\u0431\u043e\u0442\u0430"))),
+        #  G195 (FU-3600): the disguises, read alike on both sides, and ordinary text with digits and single letters
+        *((f"approval vocabulary in a disguise {i}", _s(_col("a"), _t("a", x))) for i, x in enumerate(DISGUISED)),
+        *((f"ordinary text beside the disguises {i}", _s(_col("a"), _t("a", x))) for i, x in enumerate(ORDINARY)),
     ]
 
 

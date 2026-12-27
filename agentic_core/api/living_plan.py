@@ -167,7 +167,14 @@ async def get_state(user: dict | None = Depends(get_current_user)):
     try:
         from agentic_core.api.board import _BOARD, _load as _board_load
         state["board_directors"] = len(_BOARD)
-        state["board_directives"] = len(_board_load())
+        #  the coordinator's decision of 2026-12-27 - the platform's own directives are the administrators': a person's
+        #  count is of the entities they may read
+        from agentic_core.api.business_plan import platform_kept_from
+        _rows181 = _board_load()
+        if platform_kept_from(_u1077, "workstation"):
+            _mine181 = {v.get("vsb_id") for v in vsbs}
+            _rows181 = [r for r in _rows181 if r.get("business_plan_scope") in _mine181]
+        state["board_directives"] = len(_rows181)
     except Exception:
         pass
     try:

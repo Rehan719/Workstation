@@ -12,7 +12,8 @@
  "guards": [
   "test_w1790_",
   "test_w2800_",
-  "test_w2803_"
+  "test_w2803_",
+  "test_g196_"
  ],
- "built_by": "W1790, W2800, W2803 (G02)"
+ "built_by": "W1790, W2800, W2803 (G02), W3541 (G196)"
 }

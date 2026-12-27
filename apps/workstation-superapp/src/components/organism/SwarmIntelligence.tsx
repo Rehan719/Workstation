@@ -1,3 +1,4 @@
+import { SendOutside } from '../SendOutside';   // FU-3771 - the person's own tick, for this one request
 import React, { useState, useEffect, useRef } from 'react';
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W931
 import { qmsChip, provenanceMapBadge, complianceChip, errorMessage, layerTitle, axiosDetail, immuneReading, bodyOrNull, bodyDetail } from '../../lib/api';
@@ -256,6 +257,7 @@ const SwarmIntelligence: React.FC = () => {
         <h3 className="text-xs text-[#666] mb-3 uppercase tracking-widest flex items-center gap-1.5">
           <Cpu size={11} /> Delegate Mission to Swarm
         </h3>
+        <div className="mb-3 empty:hidden"><SendOutside doors={['/api/v1/swarm/cascade']} /></div>
         <div className="flex gap-2">
           <input
             value={task}
@@ -437,6 +439,7 @@ const SwarmIntelligence: React.FC = () => {
                 </div>
               </details>
             )}
+            {cascade.withheld && <p data-testid="cascade-withheld" className="text-xs text-ink">{cascade.withheld}</p>}
             {/* §5 — each tier manages, appraises and develops the tier below (arms-length upward pass) */}
             {cascade.appraisals && Object.keys(cascade.appraisals).length > 0 && (
               <details className="bg-black/40 rounded-lg border border-white/5">

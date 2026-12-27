@@ -29,6 +29,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 SWITCH = "MIGRATION_PULL_" + "ENABLED"
 SECRET_NAME = "MIGRATION_SECRET_G96_MADE_UP"
+FOR = "MIGRATION_CREDENTIALS_FOR"
 
 
 @pytest.fixture(autouse=True)
@@ -44,6 +45,7 @@ def _no_drivers(monkeypatch):
     monkeypatch.setattr(G, "_DRIVERS", {})
     monkeypatch.delenv(SWITCH, raising=False)
     monkeypatch.delenv(SECRET_NAME, raising=False)
+    monkeypatch.setenv(FOR, "")
 
 
 @pytest.fixture(autouse=True)
@@ -80,7 +82,10 @@ def _mandate(hosts=("127.0.0.1",)):
            "datasets": ["customers"], "operations": ["read", "stage"],
            "purposes": ["move the business's own records onto the platform"], "expires_at": _in(days=30),
            "basis_of_authority": "the business's sole director (as stated)"}
-    return M.make(doc, by=by)["mandate_id"], by
+    mid = M.make(doc, by=by)["mandate_id"]
+    #  CHANGED ON PURPOSE by G195 (FU-3530): a credential is sent only where the operator says whose it is
+    os.environ[FOR] = ",".join([os.environ.get(FOR, ""), *(f"{mid}|{h}|{SECRET_NAME}" for h in hosts)])
+    return mid, by
 
 
 class _Opened:

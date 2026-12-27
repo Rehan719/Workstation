@@ -236,6 +236,7 @@ WORK = {
     "FU-3261": ("the Owner", 0), "FU-3434": ("the Owner", 0), "FU-3435": ("AI", 1.5),
     "FU-3262": ("AI", 0.5), "FU-3255": ("AI", 1.0), "FU-3263": ("AI", 1.0), "FU-3256": ("AI", 0.75),
     "FU-3264": ("AI", 0.25), "FU-3265": ("AI", 0.75),
+    "FU-3773": ("AI", 0.25),          # G181 review 2: the licence pack lists the WordNet extract
 }
 OWNERS = ("AI", "the Owner", "a professional", "hardware")
 #  G131 review: the Owner's pending acts that are not register rows (the coordinator's own reminders), said in the

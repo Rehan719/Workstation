@@ -4043,6 +4043,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
             org_cascade = {
                 "ran": "real §5 Chief→Build-to-Order cascade",
                 "run_id": casc.get("run_id"),
+                "withheld": casc.get("withheld"),
                 "org_hierarchy": casc.get("org_hierarchy"),
                 "csuite_engaged": (casc.get("csuite_roster") or {}).get("engaged"),
                 # W495 (FU-123, S4.8) — the page headed this "your design"; it is the cascade's own

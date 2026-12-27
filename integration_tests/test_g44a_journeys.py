@@ -225,8 +225,6 @@ def test_g166_fu3457_the_rest_source_is_driven_and_nothing_else_is_reached_or_cl
     nothing new, and the credential is in no file; P3 every connection but the stand-in's own is refused; P4 the switch is
     off again after; P5 the SFTP, PostgreSQL and MySQL sources are refused for want of a driver, and the journey's row says
     they are not driven; P6 the served run on record had the step in it, connected nowhere else and was made on this code."""
-    import csv
-    import io
     import os
     import socket
     import types as T
@@ -235,18 +233,32 @@ def test_g166_fu3457_the_rest_source_is_driven_and_nothing_else_is_reached_or_cl
     from agentic_core.migration import centre  # noqa: F401 - the package whole before connect() is narrowed
     from test_g96_migration_pulls import _mandate
     monkeypatch.delenv(JR.PULL_ON, raising=False)
-    mid, _by = _mandate()
-    landed = {}
+    from agentic_core.migration import mandate as M, staging as ST
+    from agentic_core.migration.sources import remote as RS
+    mid, by = _mandate()
+
+    #  CHANGED ON PURPOSE by G195 (FU-3530): the step asks the representative's act; here by the function the route calls
+    def post(path, body, code=200):
+        assert path == "sources/pull"
+        try:
+            out = RS.pull_now(mid, body["source_id"], body["kind"], body["config"], body.get("object"), by=by)
+        except RS.Refused as e:
+            assert e.status == code, (e.status, str(e))
+            return {"detail": str(e)}
+        assert code == 200, out
+        return {"pull": out}
 
     def account(name):
-        rows = list(csv.DictReader(io.StringIO(landed[name].decode())))
+        [it] = [i for i in ST._read(mid)["items"].values() if i["name_as_stated"] == name]
+        path = M.zone_path(mid, "raw", "files", it["item_id"], it["file"])
+        rows = [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines()]
         assert [r["source_ref"] for r in rows] == [f"rest:bookings:bookings:{i}" for i in range(1, 8)]
-        assert [{**r, "seats": int(r["seats"])} for r in rows] == [
+        assert rows == [
             {"source_ref": f"rest:bookings:bookings:{i}", **b} for i, b in enumerate(JR.BOOKINGS, 1)]
         return {"count": len(rows), "dispositions": {"operational": {"count": len(rows)}}}
     data = pathlib.Path(data_path("x")).parent
     W = T.SimpleNamespace(mp=monkeypatch, data=data)
-    m = T.SimpleNamespace(id=mid, upload=landed.__setitem__, stage=lambda names: None, account=account)
+    m = T.SimpleNamespace(id=mid, post=post, items={}, pulled=M.current(mid)["versions"][-1]["doc"]["sources"][0]["source_id"], stage=lambda names: None, account=account)
     real, tried = socket.create_connection, []
     got = JR._pulled(W, m)                                                                             # P1 to P3, inside
     assert got == {"records": 7, "pages": 3, "in_the_ledger": 7, "new_on_a_second_read": 0,

@@ -123,9 +123,9 @@ def test_g187r1_the_two_pages_draw_the_sentence_with_every_piece_of_the_text():
     quoted, palace = ((APP / x).read_text(encoding="utf-8") for x in ("qep/QuotedText.tsx", "immersive/MemoryPalace.tsx"))
     assert Q.NOT_CONFIRMED == SAID and f"export const NOT_CONFIRMED = '{SAID}';" in quoted
     flat = " ".join(quoted.split())
-    assert "{q.arabic}</span> <span data-testid=\"qep-quote-not-confirmed\"" in flat and "answer?.not_confirmed || NOT_CONFIRMED" in flat
+    assert "<VerseText text={q.arabic} /></span> <span data-testid=\"qep-quote-not-confirmed\"" in flat and "answer?.not_confirmed || NOT_CONFIRMED" in flat
     flat = " ".join(palace.split())
-    assert "{v.text_arabic}</p> <p data-testid=\"memory-palace-not-confirmed\"" in flat and "v.not_confirmed || NOT_CONFIRMED" in flat
+    assert "<VerseText text={v.text_arabic} /></p> <p data-testid=\"memory-palace-not-confirmed\"" in flat and "v.not_confirmed || NOT_CONFIRMED" in flat
     assert quoted.count("{q.arabic}") == 1 and palace.count("{v.text_arabic}") == 1
 
 
@@ -322,11 +322,14 @@ def test_g187r1_no_look_alike_invisible_joined_or_surrounded_quote_is_taken_for_
     assert Q.gate(f"{_ref(2, 1, 1, 4)} {b}", verses=data, log=False)[1]["blocked_why"] == ["opening_words"]
 
 
-def test_g187r1_no_prompt_of_the_platform_and_no_packet_for_an_outside_agent_carries_the_file(tmp_path):
+def test_g187r1_no_prompt_of_the_platform_and_no_packet_for_an_outside_agent_carries_the_file(tmp_path, monkeypatch):
     from agentic_core.ai import context_manifest as cm
     from agentic_core.interop.acp_client import fs_policy
     assert cm.KEPT_WORDS.search(cm.kept_form(PLACE)), "a send's file list would take it"
     (tmp_path / "work").mkdir()
     policy = fs_policy.Policy(str(ROOT), str(tmp_path / "work"))
+    assert policy.read_refusal(str(ROOT / PLACE)).startswith("refused")
+    #  and by the rule of this file itself: where the repository lies in the home folder (as on GitHub's Linux), that is said first
+    monkeypatch.setattr(fs_policy, "_data_roots", lambda: [])
     assert "kept on the platform" in policy.read_refusal(str(ROOT / PLACE)) or fs_policy.platform_refusal()
     assert _arabic(Q.INSTRUCTION) == 0 and _arabic(Q.instructed("made up")) == 0

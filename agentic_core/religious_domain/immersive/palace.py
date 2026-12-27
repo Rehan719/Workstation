@@ -130,8 +130,8 @@ def opened(user) -> bool:
 def text_for(who) -> bool:
     """G187 review 1 - whether the file's words may be in this person's answer (opened() has been asked): until a scholar has
     confirmed the file, the hold's own readers only, so a release of H16 to the public does not carry the text with it."""
-    from agentic_core import holds as _holds
-    return not _holds.released("H16") or _hold_reader(who)
+    from agentic_core.religious_domain import pinned_text as _pt        # G184 - the one record of a scholar's confirmation
+    return _hold_reader(who) or _pt.confirmation() is not None
 
 
 def _caller(user) -> str:
@@ -162,7 +162,7 @@ def verses(surah: int, first: int, last: int, data=None, missing: Optional[str] 
     data = _qag.dataset() if data is None else data
     if not data and missing is None:             # review 1: a pinned file that is not as pinned is not said as "none is pinned"
         missing = NOT_AS_PINNED_SAID if _qag.tracked_pins() else NO_DATASET_SAID
-    out = []
+    out, said = [], _qag.edition_said() if data else {}
     for a in range(first, last + 1):
         text = data.get((surah, a)) if isinstance(data, dict) else None
         #  G187 - the file writes the Basmala at the head of this verse 1: how it is named is a scholar's to say
@@ -171,7 +171,8 @@ def verses(surah: int, first: int, last: int, data=None, missing: Optional[str] 
         out.append({"ref": f"{surah}:{a}", "passage_id": _q._pid(surah, a), "text_arabic": text,
                     "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest() if text else None,
                     "said": ("the pinned file's bytes at this verse's id" if text else _qag.OPENING if opens else missing or NO_DATASET_SAID),
-                    "not_confirmed": _qag.NOT_CONFIRMED if text else None})
+                    "not_confirmed": said.get("not_confirmed") if text else None,
+                    "confirmed": said.get("confirmed") if text else None})
     return out
 
 

@@ -162,12 +162,15 @@ def test_g165r2_the_census_knows_the_rule_by_its_import_alone():
 
 
 # ═══ F3 ten doors nobody listed, a model that always makes figures up ═══
-MADE_UP = ("## Summary\nA good plan. The market is worth \u00a34,731,000 and grows 17% a year. Your revenue in year 1 will be "
+#  no figure here is one a count of the platform's own could be (2026-12-27): with 17 kept operations the Chief's own prompt said
+#  "17 runs", a number in the prompt is a given one by the rule, and this test failed after others and passed alone. The words are as
+#  long as they were: some doors show a piece cut to a length, and a cut that falls before a mark is FU-3491
+MADE_UP = ("## Summary\nA good plan. The market is worth \u00a34,731,000 and grew 7.4% a year. Your revenue in year 1 will be "
            "\u00a3127,350 from 640 customers.\n## Costs\n- oven unit | 2 x 45.50 | 91.00\nBudget: 23,900 pounds. Typical salary range: "
-           "\u00a361,400 to \u00a372,800. The fee is \u00a349 a month.\n## ROI\nReturn on investment 34%. Payback in 14 months. Savings of "
+           "\u00a361,400 to \u00a372,800. A fee is \u00a34.95 a month.\n## ROI\nReturn on the money 4.6%. Payback: 14.5 months. Savings of "
            "$8,250. NPV 91500. Valuation: 2.3m.\n")
 #  what may stand only with the words "not in what you gave" straight after it, or not at all
-_FIGURE = ["4,731,000", "17%", "127,350", "45.50", "91.00", "23,900 pounds", "61,400", "72,800", "\u00a349", "34%", "14 months",
+_FIGURE = ["4,731,000", "7.4%", "127,350", "45.50", "91.00", "23,900 pounds", "61,400", "72,800", "\u00a34.95", "4.6%", "14.5 months",
            "8,250", "91500", "2.3m"]
 DOORS = {
     "/api/v1/employment/career-path": {"current_role": "a baker", "target_role": "a head baker"},
@@ -243,6 +246,70 @@ def test_g165r2_the_rule_marks_what_it_must_and_leaves_what_was_given():
     #  a call without the rule reads as it did: a price in an answer about no business stays as written
     plain = "A good oven's fee is \u00a349."
     assert AF.check(plain, "Which oven?", ("Which oven?",)) == (plain, None)
+
+
+def test_g195_fu3491_a_figure_cut_from_its_mark_is_made_up_still(monkeypatch):
+    """FU-3491's second half: a step that takes the first so many characters of an earlier answer cannot part a figure from
+    its mark. Whole, streamed and inside a document; the person's own words still give it."""
+    from agentic_core.ai import answer_figures as AF
+    from agentic_core.ai.forecast_rule import NO_FIGURES
+    ask = "Plan it." + NO_FIGURES
+    line = "A good start. The fee for the stall is \u00a349 a month. The oven will cost you about \u00a3950 in all."
+    answer = "Keep \u00a349 for the stall and \u00a3950 for the oven."
+    piece = "Earlier step: " + line[:line.index(" a month")]
+    monkeypatch.setattr(AF, "_LATELY", {})
+    #  with nothing marked before, a figure in the prompt is given
+    assert AF.check(answer, piece + "\n" + ask, ("a bakery",))[1]["marked"] == 1
+    for made in ("whole", "stream", "document"):
+        monkeypatch.setattr(AF, "_LATELY", {})
+        if made == "whole":
+            shown = AF.check(line, ask, ("a bakery",))[0]
+        elif made == "stream":
+            r = AF.Reader(ask, ("a bakery",))
+            shown = "".join(r.feed(line[i:i + 7]) for i in range(0, len(line), 7)) + r.close()
+        else:
+            shown = json.loads(AF.check(json.dumps({"a": "Words.", "b": line}), ask, ("a bakery",))[0])["b"]
+        assert shown.count("not in what you gave") == 2, (made, shown)
+        assert not any(isinstance(k, str) or b"stall" in k for k in AF._LATELY), "the words were kept"
+        for fig in ("\u00a349", "\u00a3950"):                              # cut straight after each figure, before its mark
+            cut = "Earlier step: " + shown[:shown.index(fig) + len(fig)]
+            assert not cut.endswith("]")
+            out, did = AF.check(f"Keep {fig} for it.", cut + "\n" + ask, ("a bakery",))
+            assert did and did["marked"] == 1, (made, fig, out)
+            assert AF.check(f"Keep {fig} for it.", cut + "\n" + ask, (f"I have {fig}",))[1] is None, (made, fig)
+        #  the same sum said elsewhere, with other words before it, is given; and a mark is forgotten in time
+        assert AF.check(own := "Keep \u00a349 for it.", "The owner wrote rent of \u00a349\n" + ask, ("a bakery",)) == (own, None)
+        old = {k: v - AF.MARKED_FOR - 1 for k, v in AF._LATELY.items()}
+        monkeypatch.setattr(AF, "_LATELY", old)
+        assert AF.check(own, "Earlier step: A good start. The fee for the stall is \u00a349\n" + ask, ("a bakery",)) == (own, None)
+    monkeypatch.setattr(AF, "_LATELY", {})
+    monkeypatch.setattr(AF, "MARKED_MOST", 3)
+    for i in range(9):
+        AF._remember("one two three four", str(100 + i))
+    assert len(AF._LATELY) == 3
+
+
+def test_g195r1_one_persons_made_up_figure_never_marks_anothers_own(monkeypatch):
+    from agentic_core.ai import answer_figures as AF
+    from agentic_core.ai.forecast_rule import NO_FIGURES
+    from agentic_core.api import _ai_provenance as P
+    from agentic_core.auth import core
+    monkeypatch.setattr(AF, "_LATELY", {})
+    monkeypatch.setattr(core, "auth_enabled", lambda: True)
+    line, own = "A good start. The fee for the stall is \u00a349 a month.", "Keep \u00a349 for it."
+    kept = "Their plan: the fee for the stall is \u00a349\n" + NO_FIGURES
+    token = P._REQUEST_USER.set("made-up-a")
+    try:
+        assert AF.check(line, "Plan it." + NO_FIGURES, ("a bakery",))[1]["marked"] == 1
+        assert AF.check(own, kept, ("my plan",))[1]["marked"] == 1
+        P.set_request_user("made-up-b")
+        assert AF.check(own, kept, ("my plan",)) == (own, None), "another person's own figure was called made up"
+        P.set_request_user("")
+        AF._LATELY.clear()
+        AF.check(line, "Plan it." + NO_FIGURES, ("a bakery",))
+        assert AF._LATELY == {}, "remembered for nobody known"
+    finally:
+        P._REQUEST_USER.reset(token)
 
 
 def test_g165r2_a_figure_marked_at_one_step_is_not_given_to_the_next():

@@ -396,7 +396,7 @@ def _mtime(p: pathlib.Path):
     from agentic_core.config import file_identity
     try:
         #  review 2: the file's identity and change time too (a file swapped in with the same size and time is seen);
-        #  G193 (FU-3570): through a descriptor
+        #  G193: through a descriptor
         return file_identity(p)
     except OSError:
         return None

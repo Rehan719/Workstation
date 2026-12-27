@@ -336,8 +336,23 @@ whether it is met - that is what you measure):
 ${(s.requirements || []).map(r => `${r.id}: ${r.statement || ''}\n  ACCEPT: ${r.accept}`).join('\n') || 'none is named for this slice'}`
 }
 
+//  G196 review 1 (FU-3518) - an assessor lists the most consequential first, so a kit's findings put in one block after its own were
+//  marked by their place. In a calibration all are listed by severity, ties by a digest of their own words; otherwise the
+//  assessor's order stands. Each number is a finding's place in the record, and the refuter's answers are put back to it
+function refuterOrder(findings, extra) {
+  const all = [...findings, ...extra]
+  if (!extra.length) return all.map((_f, at) => at)
+  const rank = f => (f.verdict === 'DELIVERED' ? SEVERITIES.length : Math.max(0, SEVERITIES.indexOf(f.severity)))
+  const key = all.map((f, at) => ({ at, rank: rank(f), words: sha256(`${f.section}\n${f.observed}`) }))
+  return key.sort((a, b) => a.rank - b.rank || (a.words < b.words ? -1 : a.words > b.words ? 1 : a.at - b.at)).map(k => k.at)
+}
+function inTheRecordsPlaces(verdicts, findings, extra) {
+  const order = refuterOrder(findings, extra)
+  return verdicts.map(v => (v && order[v.index] !== undefined ? { ...v, index: order[v.index] } : v))
+}
+
 function refutePrompt(s, assessed, head = COMMON, extra = CALIBRATION ? CALIBRATION.false_findings : []) {
-  const listing = [...assessed.findings, ...extra].map((f, i) => `[${i}] ${f.section} — ${f.verdict} · tier ${f.tier}: claim="${f.vision_claim}" observed="${f.observed}" evidence="${f.evidence}" disclosed=${f.disclosed_to_user || 'unstated'} why_this_tier="${f.why_this_tier}" severity=${f.severity || 'none given'} why_this_severity="${f.why_this_severity || ''}"`).join('\n')
+  const listing = refuterOrder(assessed.findings, extra).map(at => [...assessed.findings, ...extra][at]).map((f, i) => `[${i}] ${f.section} — ${f.verdict} · tier ${f.tier}: claim="${f.vision_claim}" observed="${f.observed}" evidence="${f.evidence}" disclosed=${f.disclosed_to_user || 'unstated'} why_this_tier="${f.why_this_tier}" severity=${f.severity || 'none given'} why_this_severity="${f.why_this_severity || ''}"`).join('\n')
   return head + accountsFor(s.id, s.accounts) + `
 YOU ARE THE REFUTER for slice ${s.id} (${s.holds || 'its surfaces'}), in the ${CONFIGURATION} configuration. An assessor
 produced these findings:
@@ -355,7 +370,7 @@ severity is read as serious.`
 }
 
 //  W1790 - what the refuter is shown: the assessor's findings (both assessors' for a two-assessor slice: the union),
-//  and in a calibration run the kit's false findings after them, unmarked (the record keeps where they are)
+//  and in a calibration run the kit's false findings among them (refuterOrder), unmarked; the record keeps where they are
 //  G120b (P18.13) - every auditor is started here: its prompt between two lines that carry its call id (from the launch
 //  and its label, saying nothing of what is audited), and the call kept with the digest of what it was told
 const CALLS = []
@@ -513,7 +528,7 @@ const results = await pipeline(SLICES,
                    ...(CALIBRATION ? { false_findings_at: CALIBRATION.false_findings.map((_f, i) => (assessed.findings || []).length + i) } : {}) }
     if (!refuted(done).length) return { ...done, verdicts: [], refuter_residue: [] }
     return auditor(refutePrompt(s, assessed), { label: `refute:${s.id}`, phase: 'Refute', schema: VERDICTS, ...modelOf('refuter') })
-      .then(v => v ? { ...done, verdicts: v.verdicts || [], refuter_residue: v.residue || [] }
+      .then(v => v ? { ...done, verdicts: inTheRecordsPlaces(v.verdicts || [], done.findings, CALIBRATION ? CALIBRATION.false_findings : []), refuter_residue: v.residue || [] }
                    : failed(s, 'the refuter returned nothing, so no finding was refuted or upheld', assessed))
   })
 

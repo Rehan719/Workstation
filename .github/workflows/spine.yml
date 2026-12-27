@@ -42,7 +42,19 @@ jobs:
     #  28 (54 for the early-November suite), inside 60.
     #  RAISED 2026-12-24 (60 -> 85, the suite step 50 -> 75; PR 499): about 3,000 tests; the day's suite steps took 28
     #  to 38 minutes, and one reached 98% with no failing test and no stall dumped when its 50-minute limit ended it.
-    timeout-minutes: 100
+    #  LOWERED 2026-12-27 (100 -> 85, the suite step 90 -> 75; G192, W3537): half the suite. The slowest whole run was cut
+    #  at 90 minutes with 97% done, so about 95; were a part to take 60% of that, 57. The rest is room for the suite to grow.
+    timeout-minutes: 85
+    #  G192 (W3537, 2026-12-27) - IN TWO PARTS AT THE SAME TIME. Each merge waited for one run of the whole suite: 47 to over
+    #  90 minutes here and 81 to 156 on Windows in the runs of 26 and 27 December (4,300 to 4,600 tests). Now each part is a
+    #  job of its own; one that fails does not stop the other (fail-fast false), so each names its own failures. Which part a
+    #  test is in is not a list but a hash of its name (--suite-part, integration_tests/conftest.py): every test is in exactly
+    #  one part, and `of` is the number of parts below, never a second number to keep in step. test_g192_ci_parts.py holds
+    #  both from this file's own text. A step that needs to run once in a run says part 1, the one with fewer tests.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,6 +80,7 @@ jobs:
           # ~13 locally at -n 4) because xdist was never installed. Pinned to the version every local round runs.
           pip install pytest-xdist==3.8.0
       - name: Boot check
+        if: ${{ matrix.part == 1 }}
         run: python -c "import agentic_core.app_mvp; print('boot ok')"
       #  W3009 (P15.14; OS-03a) - THE SNOOP RUNS HERE TOO. test_w3009_snoop_ runs the snoop fixture inside a real
       #  bubblewrap box and skips where bubblewrap is absent. Ubuntu 24.04 lets AppArmor refuse unprivileged user
@@ -83,14 +96,14 @@ jobs:
         # That is how CI stayed red for thirteen rounds on failures no local run could reproduce.
         # W622 (FU-416) — -n 4, the mode every local round of this programme measures; the per-worker store
         # isolation it relies on was delivered in W507 (FU-249) and has held across every round since.
-        run: python -m pytest integration_tests -q -n 4
+        run: python -m pytest integration_tests -q -n 4 --suite-part ${{ matrix.part }}/${{ strategy.job-total }}
         #  W1739 (merged round M23, 2026-11-29; FU-301, FU-1085) - A STALL NAMES ITS STACK. The stall watchdog (W567,
         #  integration_tests/conftest.py) is armed here: every worker writes one file into WORKSTATION_STALL_DUMP and,
         #  if no test finishes for 300 seconds (conftest's default, above the slowest test measured, 158), dumps every
-        #  thread's stack into it. The suite step has its own limit, 50 minutes, below the job's 60, so a stalled
+        #  thread's stack into it. The suite step has its own limit, below the job's, so a stalled
         #  suite ends here and the job still reaches the next step, which uploads that folder only when the suite failed:
         #  a green run uploads nothing and costs nothing more.
-        timeout-minutes: 90
+        timeout-minutes: 75
         env:
           WORKSTATION_STALL_DUMP: ${{ runner.temp }}/stall-dumps
       - name: Upload the stall watchdog's stacks (Linux, only when the suite failed)
@@ -98,7 +111,7 @@ jobs:
         if: ${{ failure() }}
         uses: actions/upload-artifact@v4
         with:
-          name: stall-dumps-linux
+          name: stall-dumps-linux-${{ matrix.part }}
           path: ${{ runner.temp }}/stall-dumps
           retention-days: 7
           if-no-files-found: ignore
@@ -124,7 +137,14 @@ jobs:
     #  RAISED 2026-12-24 (100 -> 130, the suite step 90 -> 120; PR 498): the suite has grown to about 2,750 tests; the
     #  Windows runs of 24 December took 55, 59 and 77 minutes in the suite step, and the fourth reached 99% with no
     #  failing test when the step's 90-minute limit ended it. The stall watchdog (300 s) still ends a real stall.
-    timeout-minutes: 170
+    #  LOWERED 2026-12-27 (170 -> 135, the suite step 160 -> 120; G192, W3537): half the suite. The slowest whole run took
+    #  156 minutes in the suite step (run 52085239714); were a part to take 60% of that, 94.
+    timeout-minutes: 135
+    #  G192 (W3537) - in two parts at the same time, for the reasons and by the rule the Linux job states above
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
     steps:
       #  W688 - THE FIRST RUN'S FOUR FAILURES WERE ONE CAUSE: a Windows runner checks files out with their line
       #  endings converted, and this tree's guards read bytes (the Owner's own machine has the conversion off, so
@@ -147,6 +167,7 @@ jobs:
           pip install pytest
           pip install pytest-xdist==3.8.0
       - name: Boot check
+        if: ${{ matrix.part == 1 }}
         run: python -c "import agentic_core.app_mvp; print('boot ok')"
       #  FU-2421 (merged round G59; P7.8) - W2907'S FRESH-COPY REFUSAL THROUGH A REAL SHARED-LIBRARY BUILD, ON WINDOWS
       #  TOO: Windows has no _posixsubprocess, so the leg loads one of the interpreter's own .pyd files fresh, under the
@@ -167,22 +188,24 @@ jobs:
           "LISTINGS_DIR=$(Join-Path $d 'l')" >> $env:GITHUB_ENV
           "PROJECTS_DIR=$(Join-Path $d 'pj')" >> $env:GITHUB_ENV
       - name: The sandbox block's fresh-copy refusal through a real shared library (FU-2421)
+        if: ${{ matrix.part == 1 }}
         run: python -m pytest integration_tests/test_g59_ops_org.py -q -k test_fu2421_
         env:
           WS_REQUIRE_SHARED_LIB_LEG: "1"
       #  G149 (FU-2929) - the Windows legs of the Owner's record stores, by name, so the run's log names each one and how it
       #  ended; the suite below runs them again and prints no name of a test that passed
       - name: The Owner's record stores on Windows itself (FU-2929)
+        if: ${{ matrix.part == 1 }}
         run: python -m pytest integration_tests/test_g90_ci_rows.py integration_tests/test_g149_safety.py -v -rs -k on_windows
       - name: Integration suite
-        run: python -m pytest integration_tests -q -n 4
+        run: python -m pytest integration_tests -q -n 4 --suite-part ${{ matrix.part }}/${{ strategy.job-total }}
         #  W1739 (merged round M23, 2026-11-29; FU-301, FU-1085) - A STALL NAMES ITS STACK. The stall watchdog (W567,
         #  integration_tests/conftest.py) is armed here: every worker writes one file into WORKSTATION_STALL_DUMP and,
         #  if no test finishes for 300 seconds (conftest's default, above the slowest test measured, 158), dumps every
-        #  thread's stack into it. The suite step has its own limit, 65 minutes, below the job's 75, so a stalled
+        #  thread's stack into it. The suite step has its own limit, below the job's, so a stalled
         #  suite ends here and the job still reaches the next step, which uploads that folder only when the suite failed:
         #  a green run uploads nothing and costs nothing more.
-        timeout-minutes: 160
+        timeout-minutes: 120
         env:
           WORKSTATION_STALL_DUMP: ${{ runner.temp }}/stall-dumps
       - name: Upload the stall watchdog's stacks (Windows, only when the suite failed)
@@ -190,7 +213,7 @@ jobs:
         if: ${{ failure() }}
         uses: actions/upload-artifact@v4
         with:
-          name: stall-dumps-windows
+          name: stall-dumps-windows-${{ matrix.part }}
           path: ${{ runner.temp }}/stall-dumps
           retention-days: 7
           if-no-files-found: ignore

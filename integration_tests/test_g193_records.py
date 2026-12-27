@@ -210,6 +210,45 @@ def test_g193_a_project_a_design_a_cascade_an_upload_and_a_listing_stay_deleted(
     assert EP.replay(via="g193")["stopped"] is None and EP.held() is None
 
 
+def test_g193_r1_an_imported_project_brought_again_after_its_delete_is_kept(monkeypatch, tmp_path, journal):
+    """A migration gives a project the same id each time it is brought: one brought since the delete is not the one deleted, and no
+    start takes it out; the deleted one, put back by a copy, is taken out."""
+    from agentic_core.projects import api as P
+    monkeypatch.setattr(P, "_STORE", tmp_path)
+
+    def bring():
+        return P.import_project(None, "v-1", "ws-1", "made up", "made up", mandate_id="m-1", source_ref="r-1").id
+    pid = bring()
+    P._path(pid).unlink()
+    OD.journal("project", pid, {"username": "ann", "user_id": "u-ann"})
+    at = _lines(journal)[-1]["at"]
+    import calendar
+    import time
+    day = calendar.timegm(time.strptime(at, "%Y-%m-%dT%H:%M:%SZ"))
+    assert bring() == pid, "an id given again"
+
+    def made(t):
+        P._path(pid).write_text(json.dumps({**json.loads(P._path(pid).read_text(encoding="utf-8")), "created_at": t}), encoding="utf-8")
+    made(day + 60)
+    assert not EP.replay(via="g193").get("self_deletes_replayed") and P._path(pid).is_file(), "the one brought since was taken out"
+    made(day - 60)
+    assert EP.replay(via="g193")["self_deletes_replayed"] == 1 and not P._path(pid).exists()
+
+
+@pytest.mark.parametrize("now", ["[]", "{}", '{"other": 1}'])
+def test_g193_r1_a_live_store_emptied_or_misshapen_is_named_and_never_takes_the_place_of_the_archives(now, root, tmp_path, monkeypatch, capsys):  # noqa: F811
+    """A roster without its changes reads as one where no seat was ever retired: the archive's stands, and the Owner is told."""
+    rel, was = "people/platform_roster.json", [{"seat_id": "made-up", "op": "retire", "at": T0}]
+    _world(root, later=True)
+    _put(root, rel, was)
+    archive = _archived(root, tmp_path)
+    _put(root, rel, now)
+    into = tmp_path / "back"
+    said = _restored(root, archive, into, monkeypatch, capsys)
+    assert json.loads((into / rel).read_text(encoding="utf-8")) == was
+    assert rel in next(x for x in said.splitlines() if "LACKS DECISIONS THE ARCHIVE HOLDS" in x)
+
+
 def test_g193_a_source_of_the_science_library_stays_deleted(monkeypatch, tmp_path, journal):
     from agentic_core.science import evidence as E, library as L
     import dataclasses
@@ -240,6 +279,7 @@ def test_g193_no_cache_tells_a_file_by_what_its_path_says(monkeypatch, tmp_path)
     """The scan is red on the old way, green on the tree; and a file edited in place, its size and time put back, is seen when a path
     answers as Windows does (the time it was made)."""
     import os
+    import time
     from agentic_core.config import file_identity
     assert _by_a_path("def f(p):\n    st = p.stat()\n    return st.st_size, st.st_ctime_ns\n")
     assert _by_a_path("def f(p):\n    st = os.stat(p)\n    return st.st_ctime_ns\n")
@@ -253,10 +293,14 @@ def test_g193_no_cache_tells_a_file_by_what_its_path_says(monkeypatch, tmp_path)
 
     def never(*a, **k):
         raise AssertionError("the path was asked")
+    time.sleep(0.05)              # a later tick of the clock the file system keeps: Windows may give two writes in one tick one time
     p.write_bytes(b"two")
     os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))
-    monkeypatch.setattr(os, "stat", never)
-    assert file_identity(p) != was
+    #  round the one call only: pytest asks os.stat itself when a test fails, and a raiser left in place killed its worker on Windows
+    with monkeypatch.context() as m:
+        m.setattr(os, "stat", never)
+        now = file_identity(p)
+    assert now != was
     with pytest.raises(OSError):
         file_identity(tmp_path / "none")
 
@@ -283,7 +327,7 @@ def test_g193_a_live_store_that_lacks_a_decision_the_archive_holds_is_not_taken(
     into = tmp_path / "back"
     said = _restored(root, archive, into, monkeypatch, capsys)
     lacks = "LACKS DECISIONS THE ARCHIVE HOLDS: " in said
-    assert lacks is (how in ("older", "cut")) and "IS OLDER than the archive" not in said, said
+    assert lacks is (how != "newer") and "IS OLDER than the archive" not in said, said
     if how == "newer":
         assert len(json.loads((into / pack).read_text(encoding="utf-8"))) == 3
         return
@@ -291,7 +335,7 @@ def test_g193_a_live_store_that_lacks_a_decision_the_archive_holds_is_not_taken(
     assert not held or held[-1]["decision"] != "approve"
     assert _open(into)["opt-in"] is False and _open(into)["pack"] is False
     if lacks:
-        assert pack in said and (how == "cut" or one in said) and "CHILD MODE IS CLOSED" in said
+        assert pack in said and (how != "older" or one in said) and "CHILD MODE IS CLOSED" in said
 
 
 def test_g193_each_store_that_is_only_added_to_is_read_as_it_is_written():
@@ -306,5 +350,7 @@ def test_g193_each_store_that_is_only_added_to_is_read_as_it_is_written():
     assert len(OC.ADDED_TO) == len(was) and all(OC.row(k) for k in was)
     for k in was:
         assert OC.lacks(k, was[k], now[k]) and not OC.lacks(k, now[k], was[k]) and not OC.lacks(k, was[k], was[k]), k
-        assert not OC.lacks(k, was[k], None) and not OC.lacks(k, was[k], {"other": 1}), k
+        assert not OC.lacks(k, was[k], None) and not OC.lacks(k, {"other": 1}, was[k]), k
+        #  review 1 - emptied, or of another shape: it holds none of them, and is never taken for the newer copy
+        assert all(OC.lacks(k, was[k], x) for x in ([], {}, {"other": 1})), k
     assert not OC.lacks("care/holds.json", [{"a": 1}], [])

@@ -183,7 +183,7 @@
    "function": "decide_ratification",
    "kind": "role_test",
    "n": 1,
-   "line": 899,
+   "line": 906,
    "class": "platform_op",
    "why": "the Board's ratification is an administrator's act on a change record, never an entity's record"
   },
@@ -201,7 +201,7 @@
    "function": "_may_enter_ratified",
    "kind": "role_test",
    "n": 1,
-   "line": 943,
+   "line": 969,
    "class": "platform_op",
    "why": "who may enter a ratified change: Change Control's own administration"
   },
@@ -408,7 +408,7 @@
    "function": "gaas_ueg_events",
    "kind": "everyone",
    "n": 1,
-   "line": 446,
+   "line": 449,
    "class": "listing_filtered",
    "why": "every constitutional event to an administrator: a customer business's only under a grant (listed_rows), counted likewise"
   },
@@ -417,7 +417,7 @@
    "function": "gaas_breaker_reset",
    "kind": "admin_route",
    "n": 1,
-   "line": 488,
+   "line": 491,
    "class": "platform_op",
    "why": "an account's gate breaker reset: account metadata"
   },
@@ -552,7 +552,7 @@
    "function": "extrospection_signals",
    "kind": "admin_route",
    "n": 1,
-   "line": 586,
+   "line": 595,
    "class": "platform_op",
    "why": "the platform's outward-looking signals, no business record"
   },
@@ -606,7 +606,7 @@
    "function": "_rigor_series",
    "kind": "everyone",
    "n": 1,
-   "line": 2208,
+   "line": 2217,
    "class": "platform_op",
    "why": "the administrator's own rigor monitor (values posted under no account); no business record"
   },
@@ -804,7 +804,7 @@
    "function": "_reader",
    "kind": "everyone",
    "n": 1,
-   "line": 641,
+   "line": 648,
    "class": "platform_op",
    "why": "the scholars' review pack (the platform's teaching content), no business record"
   },
@@ -813,7 +813,7 @@
    "function": "scholar_review_add",
    "kind": "role_test",
    "n": 1,
-   "line": 726,
+   "line": 733,
    "class": "platform_op",
    "why": "the scholars' roster: the platform's administration"
   },
@@ -822,7 +822,7 @@
    "function": "scholar_review_retire",
    "kind": "role_test",
    "n": 1,
-   "line": 750,
+   "line": 757,
    "class": "platform_op",
    "why": "the scholars' roster: the platform's administration"
   },
@@ -831,7 +831,7 @@
    "function": "_refuse_not_a_scholars_account",
    "kind": "role_test",
    "n": 1,
-   "line": 825,
+   "line": 832,
    "class": "platform_op",
    "why": "which account kind may review: an account rule"
   },
@@ -840,7 +840,7 @@
    "function": "scholar_review_reflection_prompt",
    "kind": "role_test",
    "n": 1,
-   "line": 933,
+   "line": 959,
    "class": "platform_op",
    "why": "the platform's own review prompts"
   },
@@ -849,7 +849,7 @@
    "function": "scholar_review_tajwid_rule",
    "kind": "role_test",
    "n": 1,
-   "line": 1026,
+   "line": 1052,
    "class": "platform_op",
    "why": "the platform's own review rules"
   },
@@ -912,7 +912,7 @@
    "function": "_scoped",
    "kind": "role_test",
    "n": 1,
-   "line": 371,
+   "line": 400,
    "class": "platform_op",
    "why": "the wording of a listing only; each row is filtered by its entity's owner check (may)"
   },
@@ -921,7 +921,7 @@
    "function": "_may_decide",
    "kind": "everyone",
    "n": 1,
-   "line": 380,
+   "line": 409,
    "class": "platform_op",
    "why": "a cascade run for the platform itself (scope workstation): the platform's own"
   },
@@ -939,7 +939,7 @@
    "function": "ceo_chat",
    "kind": "role_test",
    "n": 1,
-   "line": 1005,
+   "line": 1039,
    "class": "own_record",
    "why": "the AI CEO conversation's old unowned entries, a person's own conversation"
   },
@@ -966,7 +966,7 @@
    "function": "feedback_inbox",
    "kind": "admin_route",
    "n": 1,
-   "line": 357,
+   "line": 358,
    "class": "listing_filtered",
    "why": "every feedback item and its counts: a customer business's only under a grant (listed_rows)"
   },
@@ -975,7 +975,7 @@
    "function": "triage_feedback",
    "kind": "admin_route",
    "n": 1,
-   "line": 381,
+   "line": 382,
    "class": "listing_filtered",
    "why": "a feedback item triaged: a customer business's only under a grant (admin_reach in change)",
    "filtered_in": "triage_feedback.change"
@@ -985,7 +985,7 @@
    "function": "triage_feedback.change",
    "kind": "admin_reach",
    "n": 1,
-   "line": 395,
+   "line": 396,
    "class": "entity_record",
    "why": "a feedback item triaged: a customer business's only under a grant"
   },
@@ -994,7 +994,7 @@
    "function": "feedback_row_drafts",
    "kind": "admin_route",
    "n": 1,
-   "line": 435,
+   "line": 436,
    "class": "listing_filtered",
    "why": "the export of drafted rows: a customer business's item only under a grant (listed_rows)"
   },
@@ -1102,7 +1102,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 1,
-   "line": 600,
+   "line": 617,
    "class": "listing_filtered",
    "why": "the genome router: a genome from a customer business's project or entity only under a grant (genome._reached, list_genomes)",
    "filtered_in": "agentic_core/organism/genome.py::list_genomes"
@@ -1112,7 +1112,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 2,
-   "line": 604,
+   "line": 621,
    "class": "platform_op",
    "why": "organism status: anonymous platform-wide aggregates naming no business; the per-entity routes (/selection/{vsb_id}) pass admin_reach"
   },
@@ -1121,7 +1121,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 3,
-   "line": 607,
+   "line": 624,
    "class": "platform_op",
    "why": "the permitted-use registers: the platform's own"
   },
@@ -1130,7 +1130,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 4,
-   "line": 610,
+   "line": 627,
    "class": "platform_op",
    "why": "the AI money ledger: the platform's own spend"
   },
@@ -1139,7 +1139,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 5,
-   "line": 656,
+   "line": 673,
    "class": "platform_op",
    "why": "sovereign evolution: proposals to change the platform itself"
   },
@@ -1148,7 +1148,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 6,
-   "line": 674,
+   "line": 691,
    "class": "platform_op",
    "why": "the review cell: reviews of the platform's own tools"
   },
@@ -1157,7 +1157,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 7,
-   "line": 708,
+   "line": 726,
    "class": "platform_op",
    "why": "the Board: governance records (the emergency-access queue names a grant and its entity id, never its records)"
   },
@@ -1166,7 +1166,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 8,
-   "line": 724,
+   "line": 742,
    "class": "platform_op",
    "why": "the heartbeat: the platform's rhythm"
   },
@@ -1175,7 +1175,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 9,
-   "line": 725,
+   "line": 743,
    "class": "platform_op",
    "why": "the job queue and the loop's stop: jobs carry a kind and lease, no business record (migration.step names no entity)"
   },
@@ -1184,7 +1184,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 10,
-   "line": 771,
+   "line": 789,
    "class": "platform_op",
    "why": "ATS's stop and mode: the platform's own"
   },
@@ -1193,7 +1193,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 11,
-   "line": 773,
+   "line": 791,
    "class": "platform_op",
    "why": "the release lists: the platform's own"
   },
@@ -1202,7 +1202,7 @@
    "function": "<module>",
    "kind": "admin_route",
    "n": 12,
-   "line": 777,
+   "line": 795,
    "class": "platform_op",
    "why": "G119a: the IVVA agency's router (its record, status and the Owner's start of a run) mounted for the administrator: the platform's own assurance runs, no business or person's record"
   },
@@ -1211,7 +1211,7 @@
    "function": "_sockets_for",
    "kind": "role_test",
    "n": 1,
-   "line": 1314,
+   "line": 1335,
    "class": "platform_op",
    "why": "FU-2205 (G59): the socket count on the self-report route shown to an administrator: the platform's reading; any other account is answered its own sockets"
   },
@@ -1220,7 +1220,7 @@
    "function": "_vitals_for_listener",
    "kind": "role_test",
    "n": 1,
-   "line": 1331,
+   "line": 1352,
    "class": "platform_op",
    "why": "the socket count shown to an administrator: the platform's reading"
   },
@@ -1301,7 +1301,7 @@
    "function": "user_can_access",
    "kind": "admin_reach",
    "n": 1,
-   "line": 1406,
+   "line": 1407,
    "class": "entity_record",
    "why": "the owner check on a record by name: the one helper answers an administrator"
   },
@@ -1310,7 +1310,7 @@
    "function": "login",
    "kind": "role_test",
    "n": 1,
-   "line": 1493,
+   "line": 1497,
    "class": "platform_op",
    "why": "sign-in's own rule for an administrator's account"
   },
@@ -1319,7 +1319,7 @@
    "function": "register",
    "kind": "admin_route",
    "n": 1,
-   "line": 1749,
+   "line": 1753,
    "class": "platform_op",
    "why": "account administration"
   },
@@ -1328,7 +1328,7 @@
    "function": "list_users",
    "kind": "admin_route",
    "n": 1,
-   "line": 2046,
+   "line": 2050,
    "class": "platform_op",
    "why": "account administration: the accounts, never a business's records"
   },
@@ -1337,7 +1337,7 @@
    "function": "revoke_account_access",
    "kind": "admin_route",
    "n": 1,
-   "line": 2083,
+   "line": 2087,
    "class": "platform_op",
    "why": "account administration"
   },
@@ -1346,7 +1346,7 @@
    "function": "revoke_account_access",
    "kind": "role_test",
    "n": 1,
-   "line": 2094,
+   "line": 2098,
    "class": "platform_op",
    "why": "an account's access revoked: account administration"
   },
@@ -1355,7 +1355,7 @@
    "function": "returns_counted",
    "kind": "admin_route",
    "n": 1,
-   "line": 2162,
+   "line": 2166,
    "class": "platform_op",
    "why": "returning people counted: account metadata"
   },
@@ -1418,7 +1418,7 @@
    "function": "may_record",
    "kind": "admin_reach",
    "n": 1,
-   "line": 263,
+   "line": 271,
    "class": "entity_record",
    "why": "the owner check by a record's maker: the one helper answers an administrator"
   },
@@ -1427,7 +1427,7 @@
    "function": "may",
    "kind": "admin_reach",
    "n": 1,
-   "line": 400,
+   "line": 409,
    "class": "entity_record",
    "why": "the owner check on an entity: the one helper answers an administrator"
   },
@@ -1436,7 +1436,7 @@
    "function": "may_reach",
    "kind": "admin_reach",
    "n": 1,
-   "line": 679,
+   "line": 689,
    "class": "entity_record",
    "why": "the owner check on a record of any store: the one helper answers an administrator"
   },
@@ -1445,7 +1445,7 @@
    "function": "admin_reach",
    "kind": "role_test",
    "n": 1,
-   "line": 1223,
+   "line": 1235,
    "class": "helper",
    "why": "the one helper's own role test"
   },
@@ -1454,7 +1454,7 @@
    "function": "_reaches_customer",
    "kind": "admin_reach",
    "n": 1,
-   "line": 1339,
+   "line": 1351,
    "class": "entity_record",
    "why": "the listing filter's administrator branch (listed, listed_rows)"
   },
@@ -1499,7 +1499,7 @@
    "function": "revoke_ratification",
    "kind": "role_test",
    "n": 1,
-   "line": 482,
+   "line": 485,
    "class": "platform_op",
    "why": "an avatar's ratification revoked: the platform's administration"
   },
@@ -1508,7 +1508,7 @@
    "function": "cosign_ratification",
    "kind": "admin_route",
    "n": 1,
-   "line": 488,
+   "line": 491,
    "class": "platform_op",
    "why": "an avatar's ratification: the platform's administration"
   },
@@ -1517,7 +1517,7 @@
    "function": "put_balance_objectives",
    "kind": "admin_route",
    "n": 1,
-   "line": 506,
+   "line": 509,
    "class": "platform_op",
    "why": "the avatars' balance objectives: the platform's own"
   },
@@ -1573,7 +1573,7 @@
    "function": "ingestion_adapter_compare",
    "kind": "admin_route",
    "n": 1,
-   "line": 429,
+   "line": 457,
    "class": "platform_op",
    "why": "compares the two document adapters on the administrator's own uploaded document (W3015): the platform's ingestion configuration, no business record is read"
   },
@@ -1582,7 +1582,7 @@
    "function": "ingestion_adapter_promote",
    "kind": "admin_route",
    "n": 1,
-   "line": 445,
+   "line": 473,
    "class": "platform_op",
    "why": "a person's promotion of the document adapter the platform reads with (W3015): the platform's own configuration, no business record is read"
   },
@@ -1681,7 +1681,7 @@
    "function": "may_read",
    "kind": "admin_reach",
    "n": 1,
-   "line": 1032,
+   "line": 1036,
    "class": "entity_record",
    "why": "which of a customer business's own stores its bundle holds for an administrator who is not its owner: only under a current grant that covers the record; without one they are left out (G159 review)"
   },
@@ -1690,7 +1690,7 @@
    "function": "authorise",
    "kind": "admin_reach",
    "n": 1,
-   "line": 1591,
+   "line": 1595,
    "class": "entity_record",
    "why": "a customer business's bundle is an export of its records: an administrator who is not its owner has it only under a current grant, logged to the customer (G37, BM-18)"
   },
@@ -1870,7 +1870,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 1,
-   "line": 1517,
+   "line": 1604,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   },
@@ -1879,7 +1879,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 2,
-   "line": 1517,
+   "line": 1604,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   }

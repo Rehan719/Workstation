@@ -1,5 +1,6 @@
 import sqlite3
 import datetime
+import logging
 import os
 import uuid
 from agentic_core.store_paths import INTERACTIONS_DB
@@ -7,7 +8,15 @@ from agentic_core.store_paths import INTERACTIONS_DB
 class InteractionLogger:
     def __init__(self):
         self.db_path = str(INTERACTIONS_DB)
-        self._init_db()
+        self._not_opened = False
+        try:
+            self._init_db()
+        except sqlite3.OperationalError:             # locked, or the disk
+            raise
+        except sqlite3.DatabaseError:                # review 2 of G193: a damaged log does not keep the platform from starting.
+            self._not_opened = True                  # Nothing is read from it or written to it until it opens
+            logging.getLogger(__name__).error("the interaction log %s is damaged: it stays shut, and an AI answer that cannot be "
+                                              "logged is not given", os.path.basename(self.db_path))
 
     def _init_db(self):
         conn = sqlite3.connect(self.db_path)
@@ -26,6 +35,9 @@ class InteractionLogger:
         conn.close()
 
     def log_interaction(self, agent, query, response, feedback=0, owner_id=None):
+        if self._not_opened:                         # it may have been put back since
+            self._init_db()
+            self._not_opened = False
         conn = sqlite3.connect(self.db_path, timeout=LOG_WAIT_SECONDS)
         c = conn.cursor()
         _kept_ids(c, fill=False)        # review 2 of M18: the legacy rows were given ids when the log opened

@@ -48820,7 +48820,7 @@
       "slot": "P4.2",
       "status": "open",
       "closed_by": null,
-      "note": "G150 (merged round, 2026-12-26): narrowed four more, each by a word beside it, with both kinds side by side in test_g150_words.py (17 pairs) and no word taken off a list: an NHS trust or NHS services before a word only a purchase has (a tender, procurement, a framework agreement, a contract notice) and the NHS Supply Chain; the verb SEND in capitals after PLEASE, DO NOT or CAN YOU and before what is sent, and \"suppliers send needs lists\"; a business that is somebody's baby, only where the phrase ends; and the kid from accounting. WORDS CANNOT SETTLE THE REST, so it stays on the platform: \"from the NHS to the private sector\" (a career, or a relative's treatment moved), an NHS trust or NHS services with no word of a purchase beside it, any other SEND in capitals, a school run on Montessori lines (it is a school), twins, and a Scottish P1 to P7. Open because its ACCEPT asks what real use shows, and there has been none to read. G150 REVIEW (2026-12-26): the four narrowings also let out texts about a person ('my drugs come from the NHS supply chain and I am ill', 'the kid from marketing told me their dad hits them', 'PLEASE SEND US HELP SHE HITS ME'); each narrowed phrase is now read as before wherever any text sent with it speaks of a person, an age, a body or a harm, and SEND in capitals goes only before a thing of business (test_g150_review_fu2943_). G165 (2026-12-26): a change to both screens was built, measured and TAKEN OUT by its second review, so the screens are as G150 left them. On its own list it kept in 24 more texts about somebody's health or childhood; on 75 its first reviewer wrote without reading that list, 52 were let out before it and 52 after; and of 40 ordinary texts close to its patterns 23 were kept in instead of 3. G181 repairs the screens and holds the 24 (\"is blind in one eye\", \"orphaned at six\").",
+      "note": "G150 (merged round, 2026-12-26): narrowed four more, each by a word beside it, with both kinds side by side in test_g150_words.py (17 pairs) and no word taken off a list: an NHS trust or NHS services before a word only a purchase has (a tender, procurement, a framework agreement, a contract notice) and the NHS Supply Chain; the verb SEND in capitals after PLEASE, DO NOT or CAN YOU and before what is sent, and \"suppliers send needs lists\"; a business that is somebody's baby, only where the phrase ends; and the kid from accounting. WORDS CANNOT SETTLE THE REST, so it stays on the platform: \"from the NHS to the private sector\" (a career, or a relative's treatment moved), an NHS trust or NHS services with no word of a purchase beside it, any other SEND in capitals, a school run on Montessori lines (it is a school), twins, and a Scottish P1 to P7. Open because its ACCEPT asks what real use shows, and there has been none to read. G150 REVIEW (2026-12-26): the four narrowings also let out texts about a person ('my drugs come from the NHS supply chain and I am ill', 'the kid from marketing told me their dad hits them', 'PLEASE SEND US HELP SHE HITS ME'); each narrowed phrase is now read as before wherever any text sent with it speaks of a person, an age, a body or a harm, and SEND in capitals goes only before a thing of business (test_g150_review_fu2943_). G165 (2026-12-26): a change to both screens was built, measured and TAKEN OUT by its second review, so the screens are as G150 left them. On its own list it kept in 24 more texts about somebody's health or childhood; on 75 its first reviewer wrote without reading that list, 52 were let out before it and 52 after; and of 40 ordinary texts close to its patterns 23 were kept in instead of 3. G181 repairs the screens and holds the 24 (\"is blind in one eye\", \"orphaned at six\"). G181 (2026-12-26): an independent reviewer's 75 made-up texts were not recognised in 52 cases, so lists alone are not what decides now: a call goes to an outside model only where the platform can place the whole prompt as ordinary (agentic_core/ai/placed_text.py), read again where the provider's client would be built. The platform's own fixed prompt lines are read past (scripts/own_sentences.py). The lists gained WordNet's terms by category and the guardrail's own distress words. On the builder's own second sample 39 of 40 got past before, 38 by the lists alone and 15 by the rule; the ordinary texts kept in for a model call rose from 22 to 58 of 127 (G165's list) and from 0 to 10 of 40 (the builder's). G165's change was withdrawn; the 25 texts it caught are held (test_g181_). OPEN: the independent measurement (FU-3770), and the ordinary texts above: a request or a saved profile written with \"I\" or a name stays on the platform. G181's second review (2026-12-27): 54 everyday words the published list had brought in (complicated, wound, rupture, death, abuse) were moved to the outward rule alone, because a scholarly search, an MCP call and an organisation's AI refused texts holding them, with the switch on or off; the figures above are unchanged. G195 (W3540, 2026-12-27): not closed. Its ACCEPT is measured by real use, and there has been none: nobody but the Owner has used the platform. Two rounds have shown what narrowing without it does (G150's review and G165: texts about a person's health were let out), so no word is changed on a guess. It is read again at the first real use after the reviewers are invited.",
       "slot_source": "P4.2, FU-2037's remainder: the screens' precision under the Owner's ruling 4 of 2026-11-27",
       "tier": 2
     },
@@ -50255,7 +50255,7 @@
       "slot": "P5.1",
       "status": "open",
       "closed_by": null,
-      "note": "G80 (merged round, 2026-12-23): BUILT in part, LEFT OPEN. A PYTHON child a test starts is now inside the guard: for the session conftest puts integration_tests/_child_socket_guard first on PYTHONPATH (its sitecustomize checks the child's own connect, connect_ex, sendto, sendmsg and name lookups as the test process's are checked, refusing another machine's address, another machine's name and the proxies' addresses, and then hands over to the sitecustomize it stands in front of), names a record file the child writes each refusal to, and the per-test teardown counts the child's refusals as the test's own, so a test whose child tried fails even when the child swallowed the error (driven: a throwaway test whose child dialled a reserved outside address failed at teardown naming it). The Windows proactor half was closed by W-OUT's review 2 (test_wout_review2_). Left open, precisely: a child that is not Python (curl, node, a compiled program), and a Python child started with -I, -E or -S or with an environment that drops PYTHONPATH, still reach the system's network stack unrefused; closing those needs an OS-level network namespace or firewall for the test run. Guards so far: test_g80_checks.py test_fu3006_. G80 review 1 (2026-12-24): a multiprocessing 'fork' child's refusal was kept in the child's own copy of the list (refused, but its swallowed attempt failed no test): now written to the record file; and a child's reverse lookup of another machine's address (gethostbyaddr, getnameinfo) is refused as the parent's is. Also left open: a socket a Python child opens below the socket module (the _socket module, a C extension's own sockets). Guard: test_g80_checks.py test_fu3006_review1_. G149 (2026-12-26): ON LINUX CLOSED UNDERNEATH: conftest moves the whole run, before it starts anything, into a network namespace that holds the loopback alone (integration_tests/_net_seal.py), so a child of any kind, -I or not Python, has no route to another machine nor to the machine's proxy; tried in a throwaway fork first, and where the machine refuses it nothing is changed and state() says why. Seen sealed on this machine (as root); the ordinary-user way is for the Linux CI runner, whose log has not been read. LEFT OPEN: Windows and macOS have no such thing in a process: there conftest refuses to start curl, wget, ssh and their like toward another machine, and _net_seal.OPEN lists what stays outside (a program of another kind, an isolated Python child, a socket below the socket module). A per-program outbound block on the Windows runner would close it. Guards test_g149_safety.py test_fu3006_. G169 (2026-12-26): THE LINUX RUNNER'S LOG WAS READ, AND IT DOES NOT SAY. The run is the spine workflow's Backend job on Ubuntu 26.04 at commit c61b0c558. It lifts the machine's restriction first (kernel.apparmor_restrict_unprivileged_userns = 0) and runs pytest -q -n 4 as an ordinary user. The two test_fu3006_ guards of test_g149_safety.py are not among its 21 failures, but the first passes both on a sealed run and on one whose trial the machine refuses, and nothing in the log prints which: that runner's seal stays unread. So a run now prints it in one line at its end, -q included (_net_seal.line(), written by conftest's terminal summary: 'network seal (FU-3006): SEALED as an ordinary user, linux: a user and network namespace', or NOT SEALED and why); the next run's log answers it. The ordinary-user way itself was driven on the build machine under an account that is not root: sealed, and an isolated Python child found no route out. Guard test_g169_fu3006_. LEFT OPEN: that line read in a CI log, and what G149 left open on Windows and macOS.",
+      "note": "G80 (merged round, 2026-12-23): BUILT in part, LEFT OPEN. A PYTHON child a test starts is now inside the guard: for the session conftest puts integration_tests/_child_socket_guard first on PYTHONPATH (its sitecustomize checks the child's own connect, connect_ex, sendto, sendmsg and name lookups as the test process's are checked, refusing another machine's address, another machine's name and the proxies' addresses, and then hands over to the sitecustomize it stands in front of), names a record file the child writes each refusal to, and the per-test teardown counts the child's refusals as the test's own, so a test whose child tried fails even when the child swallowed the error (driven: a throwaway test whose child dialled a reserved outside address failed at teardown naming it). The Windows proactor half was closed by W-OUT's review 2 (test_wout_review2_). Left open, precisely: a child that is not Python (curl, node, a compiled program), and a Python child started with -I, -E or -S or with an environment that drops PYTHONPATH, still reach the system's network stack unrefused; closing those needs an OS-level network namespace or firewall for the test run. Guards so far: test_g80_checks.py test_fu3006_. G80 review 1 (2026-12-24): a multiprocessing 'fork' child's refusal was kept in the child's own copy of the list (refused, but its swallowed attempt failed no test): now written to the record file; and a child's reverse lookup of another machine's address (gethostbyaddr, getnameinfo) is refused as the parent's is. Also left open: a socket a Python child opens below the socket module (the _socket module, a C extension's own sockets). Guard: test_g80_checks.py test_fu3006_review1_. G149 (2026-12-26): ON LINUX CLOSED UNDERNEATH: conftest moves the whole run, before it starts anything, into a network namespace that holds the loopback alone (integration_tests/_net_seal.py), so a child of any kind, -I or not Python, has no route to another machine nor to the machine's proxy; tried in a throwaway fork first, and where the machine refuses it nothing is changed and state() says why. Seen sealed on this machine (as root); the ordinary-user way is for the Linux CI runner, whose log has not been read. LEFT OPEN: Windows and macOS have no such thing in a process: there conftest refuses to start curl, wget, ssh and their like toward another machine, and _net_seal.OPEN lists what stays outside (a program of another kind, an isolated Python child, a socket below the socket module). A per-program outbound block on the Windows runner would close it. Guards test_g149_safety.py test_fu3006_. G169 (2026-12-26): THE LINUX RUNNER'S LOG WAS READ, AND IT DOES NOT SAY. The run is the spine workflow's Backend job on Ubuntu 26.04 at commit c61b0c558. It lifts the machine's restriction first (kernel.apparmor_restrict_unprivileged_userns = 0) and runs pytest -q -n 4 as an ordinary user. The two test_fu3006_ guards of test_g149_safety.py are not among its 21 failures, but the first passes both on a sealed run and on one whose trial the machine refuses, and nothing in the log prints which: that runner's seal stays unread. So a run now prints it in one line at its end, -q included (_net_seal.line(), written by conftest's terminal summary: 'network seal (FU-3006): SEALED as an ordinary user, linux: a user and network namespace', or NOT SEALED and why); the next run's log answers it. The ordinary-user way itself was driven on the build machine under an account that is not root: sealed, and an isolated Python child found no route out. Guard test_g169_fu3006_. LEFT OPEN: that line read in a CI log, and what G149 left open on Windows and macOS. G195 (W3540, 2026-12-27): THE LINE WAS READ IN THREE LOGS of the spine workflow of 27 December 2026 (runs 52066241171, 52077144438 and 52091168048, its Backend job on Ubuntu 26.04): \"network seal (FU-3006): SEALED as an ordinary user, linux: a user and network namespace\". Linux is closed, the ordinary-user way on GitHub's runner included. The Windows job of the first two says NOT SEALED, no network namespace on win32, as expected. LEFT OPEN: Windows and macOS only, where a child that is not Python, or an isolated Python one, can still reach out; a per-program outbound block on the Windows runner would close Windows.",
       "slot_source": "a suite-isolation rider, beside the suite-reliability rows already on this item (FU-1085)",
       "tier": 2
     },
@@ -51312,7 +51312,7 @@
       "slot": "P5.14",
       "status": "open",
       "closed_by": null,
-      "note": "G149 (2026-12-26): BUILT. agentic_core/api/_waiting_census.py judges every store the code writes once (read by the list, named as not read yet, or nothing in it waits), and test_g149_safety.py test_fu3046_ is red for a store in none; it found kinds of record built since W1095 that wait on a person and were missing, now named on the list (FU-3444). The agreements question decided and built: an agreement whose current text is reviewed and not approved waits on its maker; a draft nobody has reviewed waits on nobody. LEFT OPEN for its last clause only: P5.14's completion record and mark, which cite this.",
+      "note": "G149 (2026-12-26): BUILT. agentic_core/api/_waiting_census.py judges every store the code writes once (read by the list, named as not read yet, or nothing in it waits), and test_g149_safety.py test_fu3046_ is red for a store in none; it found kinds of record built since W1095 that wait on a person and were missing, now named on the list (FU-3444). The agreements question decided and built: an agreement whose current text is reviewed and not approved waits on its maker; a draft nobody has reviewed waits on nobody. LEFT OPEN for its last clause only: P5.14's completion record and mark, which cite this. G195 (W3540, 2026-12-27): nothing is left to build. The guard and the agreements question stand as G149 left them. What is left is P5.14's completion record and its mark, which only a landing writes: close this row with them.",
       "slot_source": "P5.14's critic of 2026-11-21 (A10), left open by G14 for the method rounds; FU-3028 asks a row for what is unmet",
       "tier": 2
     },
@@ -56789,7 +56789,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": " G162 (W3508, 2026-12-26): the platform's queue and its busy answer (503) are built, FU-3472 and FU-3476's limits included. Left: the point where the image refuses, under the release machine's caps, measured by the next heavy-caps run on GitHub's runner.",
+      "note": "G162 (W3508, 2026-12-26): the platform's queue and its busy answer (503) are built, FU-3472 and FU-3476's limits included. Left: the point where the image refuses, under the release machine's caps, measured by the next heavy-caps run on GitHub's runner. G195 (W3540, 2026-12-27): THE BOUND DID NOT HOLD ON THE PLATFORM ITSELF. Tried on the build machine under the same caps, 1,024 callers at once were all let in and /health waited 10 s behind 128: the reads work on the server's own loop, so each ended before the next was counted, and the made-up app the bound was tested on gives way where the real one does not. Mended: requests are counted as they arrive and started one at a time (agentic_core/overload.py; test_g195_bound_). The heavy-caps job finds the refusal point and asks /health meanwhile. Closes on that job's kept record. Signing in has a lane of its own in the same file (four worked at once, two for any one address): in a flood of 500 wrong sign-ins under the caps, /health went from 24.4 s to 1.1 s and the help and safeguarding routes from 16 to 30 s to under 2 s; 213 of the 500 were told busy.",
       "tier": 2
     },
     {
@@ -57082,7 +57082,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G184 (2026-12-26): once the Owner's file of the Uthmani text is pinned, that text is read from the file and is never asked for (and is shown in preview only until a scholar confirms it). The question then covers only what the file does not hold: the list of the chapters' names, the simple editions and the translations of the meanings.",
       "tier": 2
     },
     {
@@ -57669,7 +57669,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G195 (W3540, 2026-12-27): the heavy-caps job composes one alone and 1 to 14 at once, writes for one entity step by step, and mixes the two heaviest reads with both, in a second container whose shares are lifted. Tried here first, which found that the gateway's pace of 20 calls a minute, not the work, was what a composing request waited for (FU-3661): it is lifted for the measurement. WRITES_AT_ONCE stands at 7 until the run on GitHub's runner is kept, then is set again from it.",
       "slot_source": "the item FU-3436 rides",
       "tier": 2
     },
@@ -57689,7 +57689,7 @@
       "slot": "P3.30",
       "status": "open",
       "closed_by": null,
-      "note": "Review 2 (26 Dec 2026) drove 285 made-up answers, whole and streamed: 23 of 167 ordinary ones were damaged and 52 of 118 invented figures were shown; now none and 3 (a share's price, a grant to come, a price to charge). The same person wrote the answers and the mending, so the row stays open for answers by a real model. G162 (26 Dec 2026) joined the two reviews. Review 2's list was not kept, so a new one is (integration_tests/g162_answers.py, with the lists of test_g155_audit_gaps.py): 171 ordinary answers, none damaged, and 126 made-up figures, none shown; on the same list review 1's check alone damaged 24 and showed 46, and review 2's alone damaged 1 and showed 33. Five more are known to pass and are listed there (STILL_SHOWN). A page of many numbers pasted makes some sums of two of them pass. The reading's time is bounded. The answers are still made up, so the row stays open.",
+      "note": "Review 2 (26 Dec 2026) drove 285 made-up answers, whole and streamed: 23 of 167 ordinary ones were damaged and 52 of 118 invented figures were shown; now none and 3 (a share's price, a grant to come, a price to charge). The same person wrote the answers and the mending, so the row stays open for answers by a real model. G162 (26 Dec 2026) joined the two reviews. Review 2's list was not kept, so a new one is (integration_tests/g162_answers.py, with the lists of test_g155_audit_gaps.py): 171 ordinary answers, none damaged, and 126 made-up figures, none shown; on the same list review 1's check alone damaged 24 and showed 46, and review 2's alone damaged 1 and showed 33. Five more are known to pass and are listed there (STILL_SHOWN). A page of many numbers pasted makes some sums of two of them pass. The reading's time is bounded. The answers are still made up, so the row stays open. G195 (W3540, 2026-12-27): not closed, and no round here can close it. Its ACCEPT is a set of answers by the platform's own local models, in five languages, READ BY A PERSON who judges each figure. The build machine runs no local model, and a program judging the check's own answers is what the row already has. It needs the platform on a machine with its local models, and a person who reads the five languages.",
       "slot_source": "the slot FU-3443 rode",
       "tier": 2
     },
@@ -58080,7 +58080,7 @@
       "slot": "P3.30",
       "status": "open",
       "closed_by": null,
-      "note": null,
+      "note": "G195 (W3540, 2026-12-27): THE CUT IS CLOSED for what a later step is given: each figure marked is remembered for an hour, as a digest of it and the four words before it, and met again in a prompt without its mark it is made up still, unless the person's own words give it (test_g195_fu3491_). Review 1: it is remembered for the person signed in only, since one person's made-up figure had marked another's own; so with sign-in on, a job that runs for nobody known does not remember it. What it does not hold: a restart in between, and a figure with fewer than four words before it. LEFT OPEN: (1) the stand-in model put at EVERY model-served door, where G165 drove thirteen; (2) a call with no rule and no heading, where a sum in an answer about no business stays unmarked: to mark it there would mark the cost of a recipe or a price in a story, which the module leaves alone on purpose, so that half of the ACCEPT needs a decision on which doors carry the rule, not a wider pattern; (3) a page that shows the first part of an answer by itself.",
       "tier": 3
     },
     {
@@ -58404,11 +58404,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.27",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3540",
       "note": "G166 review 2 (2026-12-26) read P16.27 and P16.25 word by word: neither needs this act before the audit. P16.27: \"What is built is P16.18's switch, off\"; its clauses are \"(1) no round sets the switch; (2) a pull with the switch off is refused\"; its WHEN is \"on the Owner's word, after completion ... it never holds the audit and is listed after it\". P16.25's clauses are the attack rows' guards, the five levels and the list of build items; its statement, \"The synthetic SME migrated end to end through the running application\", names no pulled source, and the SME's own records go in through the served upload. The act is needed before the switch is of any use.",
       "slot_source": "the pull switch's own item: switched on, there is still nothing to start a pull",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G195: POST /api/v1/migrations/{mandate_id}/sources/pull, the representative's own act (anyone else meets an id that names nothing, a machine is refused), for a source the mandate names at that source's own hosts, through the one pull gate, which stays off until the Owner's word and opens the loopback alone in a test. What came is landed in the raw zone as one file, each record with its reference, and only then does the checkpoint move; a file held for a person leaves it. Found on the way and closed: a representative names both the host and the credential, so one customer could have had another's secret sent to a machine of their own; the operator now says whose each credential is (MIGRATION_CREDENTIALS_FOR, protected, unset: none is sent). Journey R pulls by the act. An SFTP folder or a REST address is read whole; only a database source names one table (review 1). test_g195_pull_",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3531",
@@ -58421,12 +58426,12 @@
         "agentic_core/lab/drives.py"
       ],
       "severity": "low",
-      "owner_gated": false,
-      "slot": "P17.34",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G166 review 1 (2026-12-26) read the two clauses against the code and both hold: (1) each trial keeps its rows, differences or clock readings, and a figure is computed again from them; (2) a score-like key is refused in a definition, an arm's measures and a kept record. The sentence after them (nothing here sets a switch, listens, or sends anything to anyone) is no longer true to the letter: E6's child listens on 127.0.0.1 with sign-in on in that one process, as FU-3062 asked. The landing says so when it marks the item. G166 review 2 (2026-12-26): the listener cannot be moved to the test driver and FU-3062 stay met: its ACCEPT asks that E6 itself gain the path \"through the loopback listener with sign-in on in the arm's sandbox\", and E6 is run by the lab's own runner at the Owner's command, so what starts the listener is the product's lab. P17.34 therefore STAYS OPEN: its sentence \"nothing here sets a switch, listens\" is not true of that one path. It closes when the Owner says that a loopback listener inside a trial's own sandbox is allowed there, or when that path is taken out and FU-3062 opened again. No landing marks it before.",
-      "slot_source": "the item whose last row this round closed",
+      "note": "G166 review 1 (2026-12-26) read the two clauses against the code and both hold: (1) each trial keeps its rows, differences or clock readings, and a figure is computed again from them; (2) a score-like key is refused in a definition, an arm's measures and a kept record. The sentence after them (nothing here sets a switch, listens, or sends anything to anyone) is no longer true to the letter: E6's child listens on 127.0.0.1 with sign-in on in that one process, as FU-3062 asked. The landing says so when it marks the item. G166 review 2 (2026-12-26): the listener cannot be moved to the test driver and FU-3062 stay met: its ACCEPT asks that E6 itself gain the path \"through the loopback listener with sign-in on in the arm's sandbox\", and E6 is run by the lab's own runner at the Owner's command, so what starts the listener is the product's lab. P17.34 therefore STAYS OPEN: its sentence \"nothing here sets a switch, listens\" is not true of that one path. It closes when the Owner says that a loopback listener inside a trial's own sandbox is allowed there, or when that path is taken out and FU-3062 opened again. No landing marks it before. G195 (W3540, 2026-12-27): moved to the Owner's list, since both clauses hold and only a word is missing. THE QUESTION: P17.34 says that nothing in the protocol lab listens. One trial (E6), run only at the Owner's command, starts a listener on this machine's own address (127.0.0.1) inside its own sandbox, with sign-in on, and ends it with the trial. EITHER the Owner allows that one listener, and a landing marks P17.34, OR the path is taken out and FU-3062 is opened again. P17.34 is not marked before the answer.",
+      "slot_source": "OWNER (the Owner's word on P17.34): one sentence of the item is not true of one path, and only the Owner may allow it or have it taken out",
       "tier": 2
     },
     {
@@ -58442,10 +58447,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.10",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3541",
       "note": "",
-      "slot_source": "whether the refuter tells a false finding from a true one is FU-993's measure, which rides P5.10; the kits' false findings are what it is measured with"
+      "slot_source": "whether the refuter tells a false finding from a true one is FU-993's measure, which rides P5.10; the kits' false findings are what it is measured with",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G196 (2026-12-27): each of the 49 false findings of the eight kits carries its own verdict, tier, severity, a reason for each, and what its surface says of it; validate refuses a kit whose false finding lacks a field the workflow asks of a finding or its refuter's prompt prints, or words it in other terms, or shares a reason with another. args hands on the kit's own words. Guard test_g196_ (21 cases); blinds driven red. The steps of the audit day were driven again to each Owner's act; two names in docs/AUDIT_SLICES.json that no route or page folder bears made the partition refuse, and are gone. Its review wrote the findings as an assessor writes (their length alone had told them all), and the workflow now lists them among the assessor's by severity, not in a block at the end. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3600",
@@ -58460,8 +58470,8 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P17.21",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3540",
       "note": "",
       "slot_source": "the checks an outside party's A2UI meets are P17.21's (AP-22), as FU-2909 and FU-3058 rode it",
       "tier": 3,
@@ -58470,7 +58480,12 @@
         "file": "agentic_core/interop/a2ui/rules.json",
         "by": "W3533",
         "on": "2026-12-26"
-      }
+      },
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G195: the rules file holds 317 look-alike letters where it held 98 (Cherokee with its small forms, Lisu, Canadian syllabics, Coptic, Armenian, barred Latin letters, letters on black, flag letters), a table of digits and marks that stand for letters, and the separators; trusted.py and catalogue.ts read a word written with digits, and one set apart letter by letter, as the word it shows. 31 cases of the two kinds, disguised and ordinary, are in the parity fixture both sides are held to. A word half taken apart (\"ap prove\") or drawn as a picture is still not read: the vocabulary is the second layer, never the lock. test_g195_fu3600_",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3580",
@@ -58769,13 +58784,13 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G184 (2026-12-27): question (3) is now what the pages wait on. Until it is answered, the text is shown in preview only: to the people hold H23 opens for, never on a child's account; everybody else reads \"The Arabic is here but is not shown until a scholar has confirmed this edition.\", and no kept copy or other edition stands in. HOW IT IS ANSWERED: python -m agentic_core.religious_domain.scholar_texts submit queues one statement naming the file's SHA-256; a scholar on the roster approves it from their own account at the scholar review (with sign-in off the Owner enters the scholar's word, marked attested, not verified). That opens the text to everybody, dated on each page; another digest closes it again. It answers neither (1) nor (2): a quote that holds the Basmala stays withheld. On the pages the Basmala of verse 1 is shown apart from the verse, in the line's own bytes, on all 112 surahs that open with it.",
       "tier": 2
     },
     {
       "id": "FU-3541",
       "title": "OWNER: which font may the platform carry for the Qur'an's text? Without one, a device can leave a letter of a verse out",
-      "why": "THE QUESTION: which font may we put into the platform for the Qur'an's text, and will a scholar look at verses drawn with it? Today the pages use whatever font a person's device has. On a machine without a suitable one, a verse can lose a letter on the screen, with nothing to say so, though the text behind it is right. RECOMMENDED: a font made for the Qur'an's text whose licence lets us carry it, chosen by you, its licence read first; until then no release of the pages that draw this text. BACKGROUND: found by G187's second review on 2026-12-27, in a browser on Linux: the memory palace drew 112:4 from the pinned file without its last letter; the machine's usual font lacks one of the signs beside it (U+06E2, which stands 510 times in the file), and with another font on the same machine the letter was there. The font list (docs/DESIGN_TOKENS.json, type.fonts.arabic) names fonts and the platform carries none. Not known: what Windows, a phone or a Mac draws. The reader's and the practice pages use the same list. The text itself is never changed to suit a font. ACCEPT: the Owner's dated choice, and the font's licence row; the font is in the build and used wherever the text is drawn; a browser check on a machine with no Arabic font of its own finds a drawn sign for every character the file uses; a scholar has looked at drawn verses before any release.",
+      "why": "THE QUESTION: which font may we put into the platform for the Qur'an's text, and will a scholar look at verses drawn with it? Today the pages use whatever font a person's device has. On a machine without a suitable one, a verse can lose a letter on the screen, with nothing to say so, though the text behind it is right. RECOMMENDED: Scheherazade New (made by SIL; free; its licence, the SIL Open Font License 1.1, read on 2026-12-27, lets us carry it unchanged with the licence beside it), and a scholar's look above all at the shape of the sukun; until then no release of the pages that draw this text. TESTED on 2026-12-27 over all 6,236 verses, four free fonts, in one browser: none lacks a sign; in Amiri Quran some signs run into each other in about 15 verses; Scheherazade New needs a wider space between words and its own switch for the sukun, which come with the font. BACKGROUND: found by G187's second review on 2026-12-27, in a browser on Linux: the memory palace drew 112:4 from the pinned file without its last letter; the machine's usual font lacks one of the signs beside it (U+06E2, which stands 510 times in the file), and with another font on the same machine the letter was there. The font list (docs/DESIGN_TOKENS.json, type.fonts.arabic) names fonts and the platform carries none. Not known: what Windows, a phone or a Mac draws. The reader's and the practice pages use the same list. The text itself is never changed to suit a font. ACCEPT: the Owner's dated choice, and the font's licence row; the font is in the build and used wherever the text is drawn; a browser check on a machine with no Arabic font of its own finds a drawn sign for every character the file uses; a scholar has looked at drawn verses before any release.",
       "source": "G187 review 2 (W3527; P6.18, 2026-12-27), seen in a browser",
       "found": "2026-12-27",
       "files": [
@@ -58786,10 +58801,15 @@
       "severity": "high",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
-      "tier": 1
+      "status": "done",
+      "closed_by": "W3535",
+      "note": "G184 (2026-12-27): until a font is carried, every page that draws a verse says that the device may not draw every letter or mark, and so does the scholar's review page above the decision on the edition (components/qep/ScreenFontNote.tsx). The round that puts the font file into the build turns FONT_CARRIED true there; test_g184_the_font_line_ holds the two together. A scholar's confirmation does not remove the line.",
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The Owner answered on 2026-12-27, in the coordinating session's conversation and passed on by it. Asked: \"May the platform carry the free font Scheherazade New for the Qur'an's text, unchanged and with its licence?\" Said: \"Yes, use this font\". G191 (W3535) carries the maker's own web file of 4.500, with its licence and register row (docs/SOURCES.json, sil-scheherazade-new-licence). A scholar's look at how it draws the signs is FU-3621, and no release comes before it. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3524",
@@ -58972,6 +58992,198 @@
       "tier": 2
     },
     {
+      "id": "FU-3610",
+      "title": "A person who tells the platform they want to end their life, are harming themselves or are in danger gets a generic answer, not help",
+      "why": "Found by G181, whose row this one takes over: the general query, the avatar and support answered a plain statement of it with an outline of the words typed. G190 measured it at every door on 2026-12-27, sign-in off: 134 doors that take typed words answered them, and 5 showed any help. ACCEPT: every door where a person types freely reads that one gate before anything is composed and shows its statement and the Owner's reviewed route, inventing no number and giving no advice, with a guard on each door.",
+      "source": "G190 (FU-3610)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/help_first.py",
+        "agentic_core/gaas/v5/distress_reading.py",
+        "agentic_core/gaas/v5/horizon_guardrails.py",
+        "agentic_core/ai/gateway.py",
+        "apps/workstation-superapp/src/components/HelpFirst.tsx"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "done",
+      "closed_by": "W3532",
+      "note": "",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G190 (W3532): one gate in one place (agentic_core/help_first.py, reading gaas/v5/distress_reading.py) stands before every route that takes typed words, and at the three ways in that are not routes (a tool called over MCP, a peer's AG-UI run, a peer's A2A task). The reviewed route's help comes first, 999 first of all; no number is written in the code; nothing is composed in a conversation. Driven on 2026-12-27 at 477 doors: 469 carried the help, sign-in off and on; seven more take no person's words, each with its reason, and the last answers with a bare list, which now carries it in a header. Many doors were driven with made-up ids, so what they answer to a real one is held by the layer's guard and not by a drive. What the reading misses is FU-3612; the words themselves await a qualified person, FU-3611. Guards: test_g190_help_first.py (29 blinds, all red), HelpFirst.test.tsx; a new free-text door that the layer does not read turns the first red. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3611",
+      "title": "OWNER: a qualified person reads the words shown to someone in distress or danger, and says when an ordinary answer is held back",
+      "why": "The numbers and steps shown are the reviewed route's own. These are the platform's and nobody qualified has read them: the heading \"Please get help first\"; \"If this is about somebody else, the same help is there for them, and for you.\"; \"This is shown because of words you typed. If you meant something else, carry on: nothing you asked for was held back because of them.\"; \"What you sent is not lost: anything else you asked for is answered as usual, below or when you ask it on its own.\"; \"Showing you this told nobody. Your words stay on this screen until you clear them or close the page, and a page that keeps what is sent to it keeps them as usual.\"; and, for another language, that the words could not be read. And the line on every page (review 1): \"If anyone's life is in danger now, call 999.\" with the button \"Ways to get help\" (on a phone the button alone, \"Get help, 999 first\"), which opens the reviewed routes for a crisis, for danger from a person and for somebody seriously ill, to a person not signed in too. ALSO FOR THEM: is it right that a conversation gives help and nothing else, that a form makes no document when the writer says it of themselves now, and that care, law and education tools still answer below the help? Should a child see only the child page's own words, as built? Is danger from a person rightly given the domestic abuse helplines the page names? RECOMMENDED: a clinician who works with people in crisis and a safeguarding lead read it on one page, before anyone but the Owner uses the platform. ACCEPT: their names, the date and what they changed are recorded.",
+      "source": "G190 (FU-3610)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/help_first.py",
+        "apps/workstation-superapp/src/components/HelpLine.tsx"
+      ],
+      "severity": "high",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "what a qualified person must judge",
+      "tier": 2
+    },
+    {
+      "id": "FU-3612",
+      "title": "What the distress reading misses has been measured only on its builder's own sentences",
+      "why": "Each set below was written after the reading was last mended and run once, 2026-12-27. Not heard at all: 16 of 50, then 14 of 30, then 15 of 30 plain and indirect statements. Ordinary sentences taken for distress so that an answer would be held back: 2 of 40, then 5 of 30, then 2 of 30; given a line of help beside their answer: 7 of 40, 2 of 30, 4 of 30. Every one of those was then mended, so the lists now hear them; up to about half of the wordings nobody has thought of may still pass in silence. REVIEW 1, somebody else's sentences written before any list or pattern was read, 2026-12-27: as built, 63 of 100 heard and 5 of 100 ordinary ones held back (17 more given a line of help). The reading was then mended, and a sealed second set was run once: 31 of 50 heard, where the build heard 29; 2 of 50 ordinary ones held back, where the build held 1; 14 given a line. So mending the words moves an unseen set very little, and about four in ten still pass in silence: the line on every page (components/HelpLine.tsx) is what does not depend on it. Only English is read. ACCEPT: somebody else writes sentences of both kinds without reading the reading or g190_words.py; both rates, with the date, are put to the Owner and the qualified person of FU-3611.",
+      "source": "G190 (FU-3610)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/gaas/v5/distress_reading.py",
+        "integration_tests/g190_words.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2
+    },
+    {
+      "id": "FU-3770",
+      "title": "The screen that decides what may go to an outside model has not been measured since G181 on a sample its builder never saw",
+      "why": "Before G181 52 of 75 of an independent reviewer's texts were not recognised. G181's own figures (15 of 40 past the rule) are its builder's. ACCEPT: somebody else writes texts of both kinds without reading the rule, its lists or g181_words.py; both rates, with the date, are put to the Owner and written in P4.3 and docs/DEPLOYMENT.md before the external switch is turned on.",
+      "source": "G181 (FU-2943)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ai/placed_text.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "done",
+      "closed_by": "W3546",
+      "note": "G181 review 1 (2026-12-27): measured by a session other than the builder, on 100 private and 100 ordinary made-up texts written before the rule was opened, through the general query, its stream and the avatar: 8 of 100 private texts would have left (73 of 100 past the lists alone), 50 of 100 ordinary ones were kept in. Written in P4.3 and docs/DEPLOYMENT.md. Open until the figures are put to the Owner. The sample is an AI session's, not people's, and is spent: a later change to the rule needs a new one.",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Measured 27 December 2026 at a9f7d009f by a session that neither built nor reviewed the rule, on 80 private and 80 ordinary made-up texts sealed before the rule was opened (sha256 3aa39bae39d39858c2eff455add357412867b69620aa6fdd71f6b0e50d6669ec; kept out of the repository), through the general query with the switch off and nothing sent: 2 of 80 private texts would have been let past (a bank sort code and account number; a firm's driver who failed a drugs test) and 53 of 80 ordinary ones were held. The tick stands behind the rule, so a miss is not by itself a leak. Limits: one author, an AI session; one way in; no saved profile. The figures, with review 1's 8 of 100 and 50 of 100, are put to the Owner in P4.3 and docs/DEPLOYMENT.md and with this round's report; no answer of the Owner is recorded here, and the switch stays off. The rule was not changed. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3771",
+      "title": "OWNER: whether a typed text goes to an outside model only when the person marks that one request as fit to go",
+      "why": "No word rule can be whole (15 of 40 past it on its builder's own sample). Asking for a mark would bring back a step the Owner's ruling of 2026-11-22 (W1242) took away: since then a call that may leave goes without its caller asking. G181 did not build it. ACCEPT: the Owner rules. Recommended: yes, the mark needed for each request, and never enough by itself: what the screens keep still stays.",
+      "source": "G181 (FU-2943)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ai/gateway.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W3536",
+      "note": "",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The Owner answered on 27 December 2026. Asked \"Should text that people type go to an outside AI only when they tick that request as OK to send?\", they said: \"Yes, tick each request\". It changes that part of the ruling of 2026-11-22 (W1242); all else of it stands. Built: agentic_core/ai/persons_mark.py, read last in data_class.preflight; one box on the pages (components/SendOutside.tsx); every door listed (agentic_core/ai/outside_doors.json). Held by integration_tests/test_g181_mark.py. The switch stays off. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3772",
+      "title": "The list of ordinary words lacks common business words, so plain requests stay on the platform once the external switch is on",
+      "why": "G181 keeps in a text with a word its list does not hold. Measured 2026-12-26 on the texts earlier rounds wrote as ordinary: 14 of 48 and 7 of 20 are kept in, for words such as reception, agency, conference, society, photographer. A request or a saved profile written with \"I\" stays in by the rule itself (FU-3771 asks the Owner). ACCEPT: common words of trade are added by category from an openly licensed source, not from these texts, and both rates are measured again (FU-3770); no word that can tell of illness, harm, loss or a child is added.",
+      "source": "G181 (FU-2943)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ai/placed_text.py",
+        "agentic_core/ordinary_words.json"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "G181's second review (2026-12-27) sent one plain made-up request through each door with a stand-in for the outside model. The platform's own words kept some calls in: every call of the entrepreneur plan (its \"step1\" keys), nearly every call of the coding engine (Python, React, \"As a [user] I want\") and some of the authorship, SPI, forge and swarm calls (APA, Factory, words the platform cut short). Each was answered on the platform. Found while FU-3771 was built (2026-12-27): the platform's own ids are often read as unknown words, so a prompt that quotes one stays: a UUID with hyphens in 313 of 400 draws, and sr-, cl- and prj- ids every time (ai/placed_text._ID).",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2
+    },
+    {
+      "id": "FU-3773",
+      "title": "The licence pack for the solicitor does not list the WordNet words the platform now ships",
+      "why": "G181 ships an extract of WordNet (Princeton's own licence, which asks that its notice go with every copy) in agentic_core/ai/kept_vocabulary.json; the notice is in that file. The licence pack (docs/IP_LICENCE_PACK.json, scripts/ip_licence_pack.py) lists vendored files from the protocol register only, so it does not name this one. ACCEPT: the pack lists each file the platform ships that was taken from an outside word list or data set, with its licence and source, and a guard holds that this one is there.",
+      "source": "G181's second review",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/ai/kept_vocabulary.json",
+        "scripts/ip_licence_pack.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P18.19",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the records pass for the licence pack's items (P18.16)",
+      "tier": 2
+    },
+    {
+      "id": "FU-3774",
+      "title": "With the outside model turned on, most pages would not show why a request stayed on the platform",
+      "why": "Each answer carries the reason (kept_on_platform, profile_kept_in, external_ai in the reply), and only the Education and domain tools' form and the Genesis notice print one. The Board, the entity's swarm, the avatars and the intelligence engines show what served the request and not why. G181 makes it common: a request or a saved profile written with \"I\" stays. Nothing is wrong on a page while the switch is off, since no outside model is asked. ACCEPT: before the switch is turned on, each page that shows what served a request prints the reply's own reason when it stayed, in plain words, with a page test.",
+      "source": "G181's second review",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/ai/data_class.py",
+        "apps/workstation-superapp/src/components/NoModelNotice.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "done",
+      "closed_by": "W3544",
+      "note": "G181 review 1 (2026-12-27): the domain tools' form and the avatar's conversation show the sentence now; the entity's own chat, support, the swarm and the other pages that show an AI answer do not yet. G181's second commit (FU-3771, 27 December 2026): on a page with the tick box, a ticked request that stayed says why beside the box, and an unticked one says it was not ticked. Still to do: a page with no box, and a request made while no send is possible because the saved profile is kept. G181 review 2 (27 December 2026): this must be done before the outside model is turned on. Nothing in the running platform holds that: The Owner's pre-flight (scripts/organism_preflight.py --role runtime_small) is red while this row or FU-3770 is open, and docs/DEPLOYMENT.md asks for it before the machine's setting is made.",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The app's shell says, under every page, why an answer was not sent outside, read from the replies themselves (lib/whyStayed.ts, components/WhyStayed.tsx), only while the switch is on, in a fixed plain sentence that holds no word of the person's. components/WhyStayed.test.tsx walks every page that shows what served a request. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
+    },
+    {
+      "id": "FU-3680",
+      "title": "One person's cascade of the platform is listed to every signed-in person",
+      "why": "With sign-in on, a cascade that is no entity's keeps the first 200 characters of what the person asked for and every tier's appraisal in the run history, and its proposed offerings, with no name of who asked. The run history and the proposed catalogue list such a run to every signed-in person (the rule since W1093). W3542 stopped the runs made with the Owner's record being listed to others; the rest are as before, because the record cannot say whose they are. ACCEPT: a run of the platform made by a person is listed to that person and an administrator only, its record carries the account's id and is reached when that account is erased, and an older run that names nobody is an administrator's.",
+      "source": "G181's mark, review 1 (W3542)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/api/swarm.py",
+        "agentic_core/auth/owner_ids.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2
+    },
+    {
       "id": "FU-3640",
       "title": "Five single deletes name a thing with no id of its own, so a restored copy brings the thing back",
       "why": "G193 (FU-3552) journals each single delete by the thing's own id and takes the thing out again after a restore. Five have none: a learner's challenge, a child's challenge, a child's circle, the companion's feedback and one place in a memory palace. Each is kept one for each person or place, so a line naming it would also take out one made since. agentic_core/auth/one_delete.py ANSWERS says so for each. ACCEPT: each of the five is given an id when it is made, or a time the journal's line compares, and a restored copy of it is taken out again, with a guard; or the item says why not.",
@@ -59047,6 +59259,194 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the same slot as FU-3640, whose kind it is",
+      "tier": 2
+    },
+    {
+      "id": "FU-3720",
+      "title": "One store copied back without the list that names what it holds brings a deleted thing back unsaid",
+      "why": "G193's replay finds a deleted kept question by its row of the interaction log, an upload by its row of the registry and a shared recording by its row of the circle's store. Where only memory.json, the uploads folder or the recordings folder is copied back by hand, the row is not there and the recall entry or the bytes stay. ACCEPT: the replay takes out the bytes whose name bears a deleted id, and a recall entry can be told by an id of its own, with a guard; or the item says why not.",
+      "source": "G193 (W3538), review 1",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/auth/one_delete.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the same slot as FU-3552, whose remainder it is",
+      "tier": 2
+    },
+    {
+      "id": "FU-3721",
+      "title": "A stop between a single delete and its journal line leaves the delete unjournalled",
+      "why": "Each route deletes the thing and then writes the line (agentic_core/auth/one_delete.py journal), as each delete of everything does. A stop between the two leaves a delete no restore replays, and nothing says so. ACCEPT: the intention is written before the thing goes, and a replay of one whose thing still stands does not take out what its person kept, with a guard; or the item says why not.",
+      "source": "G193 (W3538), review 1",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/auth/one_delete.py",
+        "agentic_core/auth/erase_person.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the same slot as FU-3552, whose remainder it is",
+      "tier": 2
+    },
+    {
+      "id": "FU-3730",
+      "title": "One store that cannot be read, with an erased person's records perhaps in it, still holds the whole platform",
+      "why": "When a restore brings an erased account back, the replay erases it from every store. If one of those stores cannot be read, the erasure stops part way and nothing is served, help and sign-in included, until the Owner mends the file. Since review 2 of G193 a delete of one thing keeps only its own file shut. An erasure could do the same only if it went on past the unreadable store and named it, and if every reader of that store were proven to refuse it.",
+      "source": "G193 review 2",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/auth/erase_person.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the same slot as FU-3552, whose review found it",
+      "tier": 2
+    },
+    {
+      "id": "FU-3731",
+      "title": "A designs file that cannot be read is shown as an empty list",
+      "why": "_load_compositions answers an unreadable resource_compositions.json as no designs, so a person sees their designs gone and not that the file is damaged. The writers refuse, so nothing is lost. The page should say that the list cannot be read.",
+      "source": "G193 review 2",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/api/resource_fabric.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the same slot as FU-3552, whose review found it",
+      "tier": 2
+    },
+    {
+      "id": "FU-3775",
+      "title": "On a small phone the tick box leaves the page about a sixth of the screen",
+      "why": "Seen at the landing on 27 December 2026, on a phone's size of 320 by 640 pixels, with the outside switch on by a stand-in in the browser only: the assistant's bar at the foot of every page, with its tick box and its words, leaves the page about 100 of the 640 pixels, in light and in dark. Nothing runs off the page. With the switch off, as it is, no box is shown. ACCEPT: with the box shown at that size the page keeps at least half of the screen, or the box and its words open from one line, and a rendered check holds it.",
+      "source": "the landing of G181 (W3536)",
+      "found": "2026-12-27",
+      "files": [
+        "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
+        "apps/workstation-superapp/src/components/SendOutside.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2
+    },
+    {
+      "id": "FU-3620",
+      "title": "At 200% text on a phone a long word of a verse can be wider than its line on the pages not measured",
+      "why": "CORRECTED by G191's review on 2026-12-27: the first measurement took the reader's box (181 pixels) for its line, which is 131 once the box's own padding is off. At 375 by 667 pixels with the text at 200% and the font carried, 37 verses of chapter 2 and 27 of chapter 4 had a word wider than the line, by up to 52 pixels (4:75, 4:127), and it ran to the left, where the page cannot be scrolled: letters were cut off, with nothing to say so. Mended there: the margins give way and a word still too wide can be scrolled to in the verse itself (index.css, max-width 16em). Still to be measured in a browser: the memory palace, the verse card, a lesson's passage, the children's pages, and a phone narrower than 375. ACCEPT: at 200% text on a 375-pixel phone every letter of every verse can be seen or scrolled to on each of those pages, the margins giving way first, and no word is broken.",
+      "source": "G191 (W3535) and its review, measured in a browser",
+      "found": "2026-12-27",
+      "files": [
+        "apps/workstation-superapp/src/components/QEPStudio.tsx",
+        "apps/workstation-superapp/src/index.css"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.17",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the reader and its verse text are P5.17 (the Quran platform pages), as FU-1923 and FU-1925 were",
+      "tier": 2
+    },
+    {
+      "id": "FU-3621",
+      "title": "OWNER/scholar: does the font the platform carries draw the Qur'an's signs rightly, above all the sukun?",
+      "why": "THE QUESTION, to put to a scholar who looks at verses drawn on the pages, before any release: (1) is each sign the right shape for this reading, and does each sit on the right letter? (2) The sukun is drawn open to the left. Is that right, or should it open down? As the font comes, the sukun and the sign over a silent letter look the same, a small ring; either opening tells them apart. (3) Where two small signs stand close together, does the word still read rightly? Until a scholar answers, the text stays in preview as it is, and each page that draws a verse says that no scholar has looked at how it is drawn. BACKGROUND: the Owner said yes on 2026-12-27 to carrying the font Scheherazade New 4.500 (FU-3541); that is a yes to the font, not to a release. Measured on 2026-12-27 over all 6,236 verses: no sign is missing. Close signs to look at: 17:7, 30:10, 53:31; hard verses: 2:282, 42:15, 2:13, 22:5, 47:4, 7:46. In the platform's terms the sukun's form is the font's own switch cv78 (1 opens down, 2 opens left) in .verse-text of index.css; it changes neither the text nor the font's file. ACCEPT: the scholar's dated answer to each is recorded; the setting is as they say; the sentence in ScreenFontNote.tsx then says what is true.",
+      "source": "G191 (W3535)",
+      "found": "2026-12-27",
+      "files": [
+        "apps/workstation-superapp/src/index.css",
+        "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx"
+      ],
+      "severity": "high",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 1
+    },
+    {
+      "id": "FU-3660",
+      "title": "No page offers the act that pulls a customer's source: a representative can start it only by a request to the server",
+      "why": "G195 built the act (POST /api/v1/migrations/{mandate_id}/sources/pull) and no control on the Centre page, since the pull switch is off until the Owner's word and a button that always refuses helps nobody. ACCEPT: when the switch may be turned on, the Centre page lists the sources a mandate names with a system to read, starts a pull with its answer in counts, and shows nothing while the switch is off.",
+      "source": "G195 (W3540)",
+      "found": "2026-12-27",
+      "files": [
+        "apps/workstation-superapp/src/pages/centre/Centre.tsx",
+        "agentic_core/migration/centre.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.27",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the slot FU-3530 rode",
+      "tier": 3
+    },
+    {
+      "id": "FU-3661",
+      "title": "The AI gateway paces a call even when no model is asked: two people composing a journey at once, the second waits over a minute",
+      "why": "G195 met it under the release machine's caps: one composed journey makes about twenty calls to the gateway, which lets 20 a minute through (GATEWAY_RPM) to keep an outside model's cost down. With no model configured every one of them is answered by the platform's own fixed text and costs nothing, yet is counted: composed alone the first took 2.7 s, and of two at once the slowest took 64 s, longer than a browser commonly waits, while holding one of the seven places for changes. ACCEPT: a call that no model will be asked is not held by the pace, or the pace counts only calls that reach a model that costs; a call that does reach one is paced as now; two journeys composed at once on a machine with no model are each answered inside the time one takes twice over.",
+      "source": "G195 (W3540)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/ai/gateway.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item FU-3436 rides, whose limits a paced call holds",
+      "tier": 2
+    },
+    {
+      "id": "FU-3662",
+      "title": "A few reads hold everybody up while they are worked: under the release machine's caps, help and /health waited up to 8 s behind one of them",
+      "why": "G195 asked 200 plain reads that need no id and no sign-in, twice each, on the real platform held to 1 GiB and a quarter of one CPU on the build machine, with /health asked beside each. Fifteen of the 400 held /health over a second. The worst worked on the server's own loop: /registers/sources (17.9 s, each time), /method/appraise (3.0 s), /method/forecast (1.3 s) and /registers/coverage (1.1 s); G195 moved those four off it. LEFT: /compliance/privacy-exposure, already off the loop, does not finish in 60 s and held /health 8.1 s (its patterns run over whole files, and Python lets nothing else run during one); the first /cycles after a start 6.3 s and the first /native-ai/selfcheck 2.5 s (each loads its modules then, once a process); /ops/scorecard 1.6 s, /ops/services 1.5 s and /native-ai/evidence-levels/routers 1.3 s, already off the loop. NOT MEASURED: changes, reads that need an id, and anything behind sign-in. ACCEPT: the same sweep under the same caps shows /health answered inside 1 s beside every read it asks, privacy-exposure answers inside 60 s or gives its last kept result with its time, and the changes a person makes are swept too.",
+      "source": "G195 (W3540)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/api/compliance.py",
+        "agentic_core/privacy_exposure.py",
+        "agentic_core/api/cycles.py",
+        "agentic_core/api/native_ai.py",
+        "agentic_core/api/ops.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "G195 (W3540, 2026-12-27), the same four after they were moved, same caps: /health 0.3 s beside /registers/sources (which still takes 17 s itself), 0.7 s beside /registers/coverage, 0.2 s beside /method/forecast and /method/appraise. Review 1: those figures are for one such read at a time. The four were first lent threads from the pool that a child telling someone is also worked in, so a few at once would have held that up; they now take one thread of their own (agentic_core/off_loop.py), one after another. Not measured again since.",
+      "slot_source": "the item FU-3436 rides, whose bound one such request defeats",
       "tier": 2
     }
   ],
@@ -59413,6 +59813,12 @@
       "date": "2026-12-26",
       "said": "for 3 i agree open and switched off",
       "recorded_by": "W3514"
+    },
+    {
+      "item": "P4.3",
+      "date": "2026-12-27",
+      "said": "Yes, tick each request",
+      "recorded_by": "W3536"
     }
   ]
 }

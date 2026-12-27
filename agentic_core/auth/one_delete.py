@@ -3,7 +3,8 @@
 A delete of everything has been a line of the erasure journal since G58; a delete of ONE thing was written nowhere, so an older
 copy of its store (a snapshot, a backup, the disk) brought it back unsaid. Now each is one "self_deleted" line whose store is
 "one_thing": which kind of thing, its id and the account; never a word of it. The id is random and given once, so nothing
-made since can bear it, and the replay takes out exactly that thing, whenever a copy brings it back.
+made since can bear it, and the replay takes out exactly that thing, whenever a copy brings it back. One id is not: a project a
+migration brings over has the same id each time it is brought, so one made after the delete is kept (_made_since).
 
 KINDS is the table: how each kind is taken out again. ANSWERS says for every DELETE route the platform mounts whether it is
 journalled here, journalled elsewhere, or why it is not; a route added without an answer is red (test_g193_records.py)."""
@@ -26,19 +27,81 @@ def journal(kind: str, thing: Any, user: Any = None, user_id: Any = None) -> str
     return EP.journal_self_deleted(STORE, str(u.get("username") or uid), uid, f"{kind}:{thing}")
 
 
-def replay(lines: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """The lines whose thing a restored copy holds again, each taken out. One pass for each kind: a start reads each store once,
-    however many deletes the journal holds. A store that cannot be read raises: the replay stops and holds."""
+def replay(lines: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """(the lines whose thing a restored copy holds again, each taken out; the files that stay shut). One pass for each file: a start
+    reads each once, however many deletes the journal holds. Review 2 of G193: a file nobody can read shows nobody the thing either, so
+    it is named and stays shut and the rest is served (_shut). Any other failure raises: the replay stops and holds, for the thing
+    could still be shown."""
     by: Dict[str, List[Tuple[Dict[str, Any], str]]] = {}
     for e in lines:
         kind, _, thing = str(e.get("part") or "").partition(":")
         if kind not in KINDS or not thing:
             raise ValueError("a journalled delete names no kind of thing this version knows")
         by.setdefault(kind, []).append((e, thing))
-    out = []
+    out, shut = [], []
     for kind, rows in by.items():
-        out += [e for e, _thing in KINDS[kind][1](rows)]
-    return out
+        files: Dict[Any, List[Tuple[Dict[str, Any], str]]] = {}
+        for r in rows:
+            files.setdefault(FILE[kind](r[0]) if kind in FILE else None, []).append(r)
+        for p, mine in files.items():
+            try:
+                out += [e for e, _thing in KINDS[kind][1](mine)]
+            except Exception as exc:                 # noqa: BLE001 - looked at, and raised again unless the file itself is shut to all
+                why = _shut(kind, p, exc) if p is not None else None
+                if why is None:
+                    raise
+                shut.append({"kind": kind, "what": KINDS[kind][0], "file": str(p), "why": why, "seen": seen(p)})
+    return out, shut
+
+
+def seen(p) -> Any:
+    """What tells that a shut file has changed since (None: it is not there, or cannot be opened)."""
+    from agentic_core.config import file_identity
+    try:
+        return list(file_identity(p))
+    except OSError:
+        return None
+
+
+def _shut(kind: str, p: Any, exc: Exception) -> Any:
+    """Why the file P is shut to every reader, or None when that is not proven: one that is only locked for now, whose disk fails, or
+    that a tolerant reader would still show (TOLERANT), is not."""
+    import json
+    import sqlite3
+    if isinstance(exc, OSError):
+        return None
+    try:
+        with open(p, "rb") as f:
+            raw = f.read() if kind != "kept" else f.read(16)
+    except OSError:
+        return None
+    if kind == "kept":                               # the interaction log: each of its readers checks it whole first
+        if raw != b"SQLite format 3\x00":
+            return "it is not a database"
+        try:
+            c = sqlite3.connect(str(p), timeout=5)
+            try:
+                got = c.execute("PRAGMA quick_check").fetchone()
+            finally:
+                c.close()
+        except sqlite3.OperationalError:             # locked, or the disk
+            return None
+        except sqlite3.DatabaseError:
+            return "it is damaged"
+        return None if got and got[0] == "ok" else "it is damaged"
+    for enc in ("utf-8", "latin-1") if kind in TOLERANT else ("utf-8",):
+        try:
+            json.loads(raw.decode(enc))
+            break
+        except (ValueError, RecursionError):
+            continue
+    else:
+        return "it is cut short or damaged"
+    refused = getattr(exc, "status_code", None) or getattr(exc, "status", None) or type(exc).__name__
+    if kind in TOLERANT or refused not in (503, "StoreUnavailable") or \
+            any(w in f"{exc} {getattr(exc, 'detail', '')}" for w in ("locked", "Error")):
+        return None
+    return "it is not in the shape of its store"     # every reader of these asks for the shape first
 
 
 # ── the kinds ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -54,10 +117,26 @@ def _kept(rows):
         if r is None or not r["owner_id"]:
             continue
         who = {"username": r["owner_id"], "user_id": e["user_id"]}
+        _recall_read_whole(memory)
         memory.forget(r["owner_id"], (r["agent"],), prompt=r["question"], keep_if=lambda x: not kept._entry_mine(x, who))
         if log.delete_rows(r["owner_id"], (r["agent"],), rowid=thing):
             done.append((e, thing))
     return done
+
+
+def _recall_read_whole(memory) -> None:
+    """The recall store mends itself from what reads of it at the next AI call (ai/memory.py _load). It does so here first, so what it
+    saves of a damaged file is looked at too, and one small file does not hold the platform."""
+    import json
+    import os
+    from agentic_core.config import store_lock
+    with store_lock(memory.storage_path):
+        if os.path.exists(memory.storage_path):
+            try:
+                with open(memory.storage_path, encoding="utf-8") as f:
+                    json.load(f)
+            except ValueError:
+                memory._load()
 
 
 def _reflection(rows):
@@ -186,12 +265,24 @@ def _week_shares(rows):
     return done
 
 
+def _made_since(p, at: str) -> bool:
+    """Whether the project now there was made after the delete at AT (whose time is a whole second: one made in it is taken as before)."""
+    import calendar
+    import json
+    import time
+    try:
+        made = json.loads(p.read_text(encoding="utf-8")).get("created_at")
+    except (OSError, ValueError, AttributeError):
+        return False
+    return isinstance(made, (int, float)) and made >= calendar.timegm(time.strptime(at, "%Y-%m-%dT%H:%M:%SZ")) + 1
+
+
 def _files(where: Callable[[str], Any]):
     def out(rows):
         done = []
         for e, thing in rows:
             p = where(thing) if thing.isalnum() else None
-            if p is not None and p.is_file():
+            if p is not None and p.is_file() and not (where is _project and _made_since(p, str(e["at"]))):
                 p.unlink()
                 done.append((e, thing))
         return done
@@ -273,6 +364,47 @@ KINDS: Dict[str, Tuple[str, Callable]] = {
     "design": ("one saved design", _listed("_compositions_lock", "_compositions_for_write", "_save_compositions")),
     "cascade": ("one saved cascade", _listed("_swarm_lock", "_swarms_or_503", "_save_swarms")),
 }
+
+
+def _own_writing(e):
+    from agentic_core.religious_domain.reflection import writing
+    return writing.path_for(e["user_id"])
+
+
+def _own_science(e):
+    from agentic_core.science import evidence
+    return evidence._path(evidence.owner_key(None if str(e.get("part")).partition(":")[2] == e["user_id"] else e["user_id"]))
+
+
+def _of(module: str, name: str):
+    def out(_e):
+        import importlib
+        import pathlib
+        x = getattr(importlib.import_module(module), name)
+        return pathlib.Path(x() if callable(x) else x)
+    return out
+
+
+def _log_file(_e):
+    import pathlib
+    from agentic_core.ai import logger
+    return pathlib.Path(logger.interaction_logger.db_path)
+
+
+def _upload_rows(_e):
+    from agentic_core.ingestion import api
+    return api.ingestion_manager.registry_path
+
+
+#  the one file that holds a kind's things, whole: what cannot be read of it, nobody can. A project and a listing are a file each,
+#  taken out unread
+FILE: Dict[str, Callable] = {
+    "kept": _log_file, "reflection": _own_writing, "circle": _of("agentic_core.religious_domain.circle", "_path"),
+    "week_entry": _of("agentic_core.api.wellbeing", "_store_path"), "week_share": _of("agentic_core.api.wellbeing", "_store_path"),
+    "upload": _upload_rows, "science_source": _own_science, "science_collection": _own_science,
+    "design": _of("agentic_core.api.resource_fabric", "_STORE"), "cascade": _of("agentic_core.api.resource_fabric", "_SWARM_STORE")}
+#  its kinds have a reader that takes what the strict one refuses, so only a file that is no JSON at all is shut to it
+TOLERANT = ("design",)
 
 #  every DELETE route: "one:<kind>" journalled here, "all: ..." a delete of everything with its own row of the journal, or why none
 ANSWERS: Dict[str, str] = {

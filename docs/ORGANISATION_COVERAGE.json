@@ -1808,7 +1808,7 @@
     {
      "path": "agentic_core/api/scholar_review.py",
      "exists": true,
-     "census_rows": 14
+     "census_rows": 15
     }
    ],
    "capability": "in the tree",

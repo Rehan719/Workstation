@@ -10,6 +10,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { HoldMark } from './HoldMark';   // G81 - this section names its hold
 import { bodyOrNull } from '../lib/api';
+import { SendOutside } from './SendOutside';   // FU-3771 - the one tick, for each press
 
 type Row = { section: string; state: string; said: string; offers: string[]; waits_on: string | null };
 type Offer = { vsb_id: string; composer: { serves: boolean; who: string | null; said: string }; basis: string; sections: Row[] };
@@ -79,6 +80,11 @@ export const PendingSections: React.FC<{
     <div data-testid="pending-sections" className="space-y-2">
       <HoldMark id="H33" />
       <p data-testid="pending-sections-composer" className="text-xs text-ink-muted leading-relaxed">{offer.composer?.said}</p>
+      {open.some(s => s.offers.includes('compose')) && (
+        <SendOutside key={vsbId} testId="pending-send-outside" doors={['/api/v1/vsb/{vsb_id}/body/{section}/compose']}
+          without="nothing is composed, because this platform's own model is not running"
+          alsoSays="Composing sends the problem you stated and the other sections you wrote yourself" />
+      )}
       {open.map(s => (
         <div key={s.section} data-testid={`pending-section-${s.section}`} className="space-y-1">
           <p className="text-xs font-bold text-ink-secondary">{s.section} <span className="font-normal text-ink-muted">— {s.said}</span></p>

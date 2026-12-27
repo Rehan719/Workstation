@@ -733,6 +733,11 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     no rows. The QuickBooks Online profile is known not to match (its export is an Excel file with other column names),
     and Sage's probably does not. Default if you say nothing: the profiles stay marked unchecked, and none is relied on
     for a real customer.
+  - FU-3611 (G190, 27 Dec 2026): a person who types that they want to die, are being hurt or are in danger is now shown
+    999 and the reviewed crisis route first, wherever they type. The numbers are the ones you reviewed; the few sentences
+    around them are the platform's own, and each says it is a draft. Ask a qualified person to read them, and to say
+    whether it is right that a conversation then gives help and nothing else; the row has every sentence. Default if you
+    say nothing: they stay as built, marked as a draft.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.
@@ -818,10 +823,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     the records of ended permissions while the platform is stopped, it can notice only when a second record is kept on
     another disk. On the machine you will use, name a folder on another disk in INTEROP_WITNESS_DIR (or tell us which).
     Default if you say nothing: this is noticed only while the platform is running, and it says so.
-  - FU-3541 (G187 review 2, 27 Dec 2026): the platform carries no font for the Qur'an's text and uses the device's own.
-    On one machine a verse was drawn without its last letter, though the text behind it is right. Which font may the
-    platform carry, and will a scholar look at verses drawn with it? Recommended: a font made for this text whose
-    licence lets us carry it. Default if you say nothing: none is added, and the pages that draw this text wait.
+  - FU-3621 (G191, 27 Dec 2026): will you ask a scholar to look at verses drawn with the font you said yes to, before any release? The
+    questions: is each sign the right shape and on the right letter; above all, is the sukun right as drawn, open to the
+    left, or should it open down; do the small signs that stand close together still read rightly? Default if you say
+    nothing: the text stays in preview, and each page says that no scholar has looked at how it is drawn.
   - FU-2861 (G46, W1922): a launch from an institution's learning platform signs no one in; rule whether it may (a
     link only by the account's holder signed in). Default if you say nothing: a launch signs no one in.
   - FU-2863 (G46, W1901): a teacher's onboarding is a second command after naming the circle's educator; rule whether
@@ -878,6 +883,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     and held). Default if you say nothing: the word-count floor serves and no page uses embeddings.
   - FU-3483 (G163): rule whether the transcriber's own file container may be used beside GGUF and safetensors. Default if
     you say nothing: it may not, so the transcriber's coverage row stays incomplete and it is held.
+  - FU-3531 (G195): rule on P17.34's words that nothing in the lab listens. One trial, run only at your command, starts a
+    listener on this machine's own address inside its own sandbox and ends it with the trial. Default if you say nothing:
+    the trial is not run and P17.34 is not marked.
   - The two sittings (docs/OWNER_SITTINGS.md, W3402), as you ruled on 12 December: Sitting 1 about Tuesday 22
     December (the E1 lab run, FU-2683, and the agent environments' live run, FU-2684, G09 having landed; the MCP protocol
     test runs, OD-M3; the signing key, FU-2453; installing Docling, FU-2687), and Sitting 2 at build complete, about
@@ -978,6 +986,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   always-on emergency-access notice (FU-2711, P9.5). Later that day, on your word "go with your recommendations"
   (about 17:00 and 17:20 UTC), W3403 closed FU-2720 and FU-2716 as already satisfied, and W3404 removed chromadb from the
   dependencies (FU-2502, closed), declaring websockets and jsonschema at the versions already locked.
+- **Settled on 2026-12-27:** whether a typed text goes to an outside AI model only when the person marks that one request
+  (FU-3771, closed W3536). Asked "Should text that people type go to an outside AI only when they tick that request as OK
+  to send?", you said: "Yes, tick each request". It is built, the outside model stays off until you turn it on, and
+  docs/DEPLOYMENT.md says what the box does.
 
 ---
 
