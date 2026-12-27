@@ -307,7 +307,7 @@ def test_g181r1_a_number_somebody_can_be_reached_by_and_a_disguised_word_stay():
                     ("%63%61%6e%63%65%72 came back", "written as codes")):
         assert said in (pt.not_placed([t]) or ""), (t, pt.not_placed([t]))
     for t in ("Options a b c d for the panel", "Invoice 1200450 due on 12 March 2026", "Price 1,000,000 to 2,000,000",
-              "A page address with %20 in it", "Order w1242 leaves at 10am", "timetables for our y11s"):
+              "A page address with %20 in it", "Order w1242 leaves at 10am", "timetables for our y11s", "Part w1753r is late"):
         assert pt.not_placed([t]) is None, (t, pt.not_placed([t]))
 
 

@@ -65,7 +65,7 @@ _SPELLED = re.compile(r"(?<![^\W_])[a-z](?:[ .\-_*/]{1,3}[a-z]){3,}(?![^\W_])")
 #  letters written as codes: an HTML entity's number, or three or more percent-coded letters in a row
 _CODED = re.compile(r"&#(?:x[0-9a-f]{2,6}|\d{2,7});|(?:%[4-7][0-9a-f]){3}|(?:\\(?:u00|x)[4-7][0-9a-f]){3}", re.I)
 #  a figure in a letter's place inside a word (h1v, s0n, k1ll); w1242, 10am and b2b are plain references
-_FIGURE_LETTER = re.compile(r"[a-z]+[013457]+(?!s$)[a-z]+")        # y11s is a plural
+_FIGURE_LETTER = re.compile(r"[a-z]+[013457]{1,2}(?!s$)[a-z]+")        # y11s is a plural, w1753r a number
 #  a cut-off word is where a clip ended: a prompt holds a few, and a text full of them is no clip
 CUT_OFF_MOST = 20
 #  a line of ours is a whole line, or a heading: a shorter one could stand in a person's text, and an empty one would split it
