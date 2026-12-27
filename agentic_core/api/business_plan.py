@@ -347,6 +347,11 @@ def caller_may_reach(user: dict | None, scope: str) -> bool:
         return True
     from agentic_core.auth import owner_ids as _oi3104     # W3104 - a customer entity's plan: its owner, not every admin
     if _oi3104.admin_reach(user, str(scope or ""), "record"):
+        #  OWNER RULING 2026-12-27 - another person's entity's plan: may() says so to the asker's tick, which ends
+        from agentic_core.org.membership import entity_record as _ent181
+        _ent = None if str(scope or "") == "workstation" else _ent181(str(scope or ""))
+        if _ent is not None:
+            _oi3104.may(user, _ent)
         return True
     if str(scope or "") == "workstation":
         return False

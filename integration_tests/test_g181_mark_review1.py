@@ -1,0 +1,232 @@
+"""G181 (FU-9752), review 1 - words that left without a tick of their own.
+
+A tick covers the words of the person who gave it, in the request it was given for. Each test here drives a real door with
+the switch on by a stand-in and reads what the stand-in client was handed. Everything typed is made up."""
+from __future__ import annotations
+
+import asyncio
+import pathlib
+import re
+import sys
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "integration_tests"))
+from test_g181_kept_unless_placed import outside as _switch_on                                       # noqa: E402,F401
+from test_g181_mark import PLAIN, ask, outside                                                       # noqa: E402,F401
+
+from agentic_core.ai import persons_mark as pm                                                       # noqa: E402
+
+ADMIN = {"username": "made-up-admin", "role": "admin", "user_id": "uid-made-up-admin"}
+PERSON = {"username": "made-up-person", "role": "user", "user_id": "uid-made-up-person"}
+EARLIER = "Paint every fence green before the market opens."
+DOOR = "POST /api/v1/native-ai/complete"
+
+
+@pytest.fixture()
+def signed(monkeypatch):
+    """Sign-in on, by a stand-in: the switch itself is not touched."""
+    import agentic_core.auth.core as core
+    from agentic_core.api import business_plan
+    from agentic_core.api.v138 import ceo
+    from agentic_core.auth import owner_ids
+    monkeypatch.setattr(core, "auth_enabled", lambda: True)
+    monkeypatch.setattr(owner_ids, "_signed_in", lambda: True)
+    monkeypatch.setattr(business_plan, "_auth_enabled", lambda: True)
+    monkeypatch.setattr(ceo, "_auth_on1713", lambda: True)
+
+
+def _entity(vid, whose):
+    return {"vsb_id": vid, "name": "Garden Bench Works", "domain": "enterprise", "challenge": "Make garden benches to order.",
+            "owner_id": whose["username"], "owner_account_id": whose["user_id"], "created_at": "2026-12-01T00:00:00Z"}
+
+
+def _own(rec, whose):
+    from agentic_core.auth import owner_ids
+    return {**rec, owner_ids.ENTITY_ACCOUNT: whose["user_id"]}
+
+
+# ═══ somebody else's record ═══
+def test_g181r1_an_administrators_tick_never_sends_what_is_in_another_persons_record(outside, signed):  # noqa: F811
+    """Every owner check that lets an administrator in, not user_can_access alone: an entity (may), a record of any store
+    (may_reach), a maker's record (may_record) and an entity's plan (caller_may_reach). Their own record keeps the tick."""
+    from agentic_core.auth import owner_ids as oi
+    other, mine = (_own(_entity("vsb-00000181a1", w), w) for w in (PERSON, ADMIN))
+    ways = {"may": lambda r: oi.may(ADMIN, r), "may_reach": lambda r: oi.may_reach(ADMIN, r),
+            "may_record": lambda r: oi.may_record(ADMIN, r[oi.ENTITY_ACCOUNT])}
+    for name, way in ways.items():
+        with pm.given_for(DOOR):
+            assert way(mine) is True and asyncio.run(ask())["is_external"] is True, (name, "their own record ended the tick")
+            outside.clear()
+            assert way(other) is True, (name, "the reach itself changed")
+            assert asyncio.run(ask())["is_external"] is False and outside == [] and pm.missing() == pm.OTHERS, name
+    with pm.given_for(DOOR):
+        assert oi.may_reach(ADMIN, None) is True and pm.missing() is None, "no record at all ended the tick"
+
+
+def test_g181r1_an_administrators_tick_at_another_persons_entity_by_its_real_doors(outside, signed, monkeypatch):  # noqa: F811
+    from agentic_core.api import business_plan as bp, vsb
+    held = {"vsb-00000181a1": _own(_entity("vsb-00000181a1", PERSON), PERSON),
+            "vsb-00000181a2": _own(_entity("vsb-00000181a2", ADMIN), ADMIN)}
+    monkeypatch.setattr(vsb, "_load_vsb", lambda v: held.get(v))
+
+    def drive(vid):
+        with pm.given_for("POST /api/v1/vsb/{vsb_id}/chief/instruct"):
+            asyncio.run(vsb.instruct_entity_chief(vid, vsb.EntityChiefInstruction(
+                instruction="Write the price list for benches.", cascade_to_ceo=False), user=ADMIN))
+        with pm.given_for("POST /api/v1/business-plan/generate"):
+            asyncio.run(bp.generate_plan(bp.GenerateRequest(scope=vid), user=ADMIN))
+        return list(outside)
+    assert drive("vsb-00000181a1") == [], "another person's entity left on an administrator's tick"
+    assert len(drive("vsb-00000181a2")) == 2, "the leg is empty: their own entity does not leave either"
+
+
+def test_g181r1_what_a_tool_read_of_somebody_elses_counts_for_the_request_that_called_it(outside, signed, monkeypatch):  # noqa: F811
+    from agentic_core.api.v138 import ceo
+    from agentic_core.auth import core
+
+    async def reads():
+        core.user_can_access(ADMIN, "made-up-person")
+        return EARLIER
+
+    async def reads_its_own():
+        core.user_can_access(ADMIN, ADMIN["username"])
+        return EARLIER
+    monkeypatch.setitem(ceo.tool_registry.tools, "made_up_reader", reads)
+    monkeypatch.setitem(ceo.tool_registry.tools, "made_up_own", reads_its_own)
+
+    async def turn(tool):
+        said = await ceo.tool_registry.call_tool(tool)
+        return (await ask(f"Tool output: {said}\n{PLAIN}"))["is_external"]
+    with pm.given_for(DOOR):
+        assert asyncio.run(turn("made_up_own")) is True
+        outside.clear()
+        assert asyncio.run(turn("made_up_reader")) is False and outside == [], "a tool handed on what the tick does not cover"
+
+
+# ═══ what earlier requests typed, and what the platform keeps of them ═══
+def _board_row(text, scope="workstation"):
+    return {"instruction": text, "chief_directive": text, "kind": "chief_directive", "business_plan_scope": scope,
+            "scope": scope, "directive_id": "dir-made-up", "created_at": "2026-12-01T00:00:00Z", "domain": "enterprise"}
+
+
+def test_g181r1_the_chiefs_earlier_instructions_do_not_leave_with_a_later_one(outside, signed, monkeypatch):  # noqa: F811
+    from agentic_core.api import board, vsb
+    vid = "vsb-00000181a2"
+    monkeypatch.setattr(vsb, "_load_vsb", lambda v: _own(_entity(vid, ADMIN), ADMIN) if v == vid else None)
+    monkeypatch.setattr(board, "_load", lambda *_a, **_k: [_board_row(EARLIER, vid)])
+    monkeypatch.setattr(board, "_load_strict", lambda *_a, **_k: [_board_row(EARLIER, vid)])
+    monkeypatch.setattr(board, "_owner_decisions", lambda *_a, **_k: [
+        {"cca_id": "c", "decision": "ratified", "title": "Buy a second van", "at": "2026-12-02T00:00:00Z", "notes": ""}])
+    whole = board.founder_profile(vid) + board._live_intelligence(vid)
+    assert whole.count(EARLIER) == 2 and "Buy a second van" in whole, "the leg is empty: nothing earlier is in the prompt"
+    with pm.given_for("POST /api/v1/vsb/{vsb_id}/chief/instruct"):
+        asyncio.run(vsb.instruct_entity_chief(vid, vsb.EntityChiefInstruction(
+            instruction="Write the price list for gates.", cascade_to_ceo=False), user=ADMIN))
+    assert len(outside) == 1 and "price list for gates" in outside[0]
+    assert EARLIER not in outside[0] and "second van" not in outside[0], outside[0][:3000]
+
+
+@pytest.mark.parametrize("who", [PERSON, ADMIN], ids=["person", "administrator"])
+def test_g181r1_the_ceo_chat_sends_no_earlier_directive_and_nobody_else_the_platforms_plan(outside, signed, monkeypatch, who):  # noqa: F811
+    from agentic_core.api import board, business_plan as bp
+    from agentic_core.api.v138 import ceo
+    monkeypatch.setattr(board, "_load", lambda *_a, **_k: [_board_row(EARLIER)])
+    monkeypatch.setattr(bp, "_load", lambda *_a, **_k: {"executive_summary": "Sell garden benches in the north.", "objectives": []})
+
+    async def chat():
+        return [e async for e in ceo.generate_ceo_stream(PLAIN, "workstation", who["username"], admin=who is ADMIN)]
+    ground, _facts = ceo._ceo_grounding(PLAIN, "workstation", who["username"], debate=False, unowned=who is ADMIN)
+    assert EARLIER in ground and "garden benches" in ground, "the leg is empty"
+    with pm.given_for("POST /api/v138/ceo/chat"):
+        asyncio.run(chat())
+    assert len(outside) == 1 and PLAIN in outside[0]
+    assert EARLIER not in outside[0], "an earlier directive left with a later message"
+    assert ("garden benches" in outside[0]) is (who is ADMIN), "the platform's plan left on another person's tick"
+
+
+def test_g181r1_a_cascade_sends_neither_the_owners_words_nor_an_earlier_runs_notes(outside, signed, monkeypatch, tmp_path):  # noqa: F811
+    import json
+    from agentic_core import config
+    from agentic_core.api import board, business_plan as bp, swarm
+    monkeypatch.setattr(board, "_load_strict", lambda *_a, **_k: [_board_row(EARLIER)])
+    monkeypatch.setattr(bp, "_load", lambda *_a, **_k: {"objectives": [
+        {"id": "o1", "title": "Sell garden benches in the north", "status": "planned", "kpi": "orders"}]})
+    real = config.data_path
+    notes = {"tier_development.json": {"chief_appraises_board": {"action": "Ask the market for a bigger order.", "run_id": "r"}},
+             "tier_identity.json": {"chief_appraises_board": {"runs": 3, "last_appraisal": "The market plan was thin."}}}
+    for name, held in notes.items():
+        (tmp_path / name).write_text(json.dumps(held), encoding="utf-8")
+    monkeypatch.setattr(config, "data_path", lambda *a, **k: tmp_path / a[0] if a and a[0] in notes else real(*a, **k))
+    seen = []
+    gate = swarm.gateway.query_meta
+
+    async def watched(prompt, **kw):
+        seen.append(prompt)
+        return await gate(prompt, **kw)
+    monkeypatch.setattr(swarm.gateway, "query_meta", watched)
+    with pm.given_for("POST /api/v1/swarm/cascade"):
+        asyncio.run(swarm.cascade_orchestration(swarm.CascadeRequest(mission="Write a price list for fence panels.",
+                                                                     csuite_roles=["CFO"]), user=PERSON))
+    whole = "\n".join(seen)
+    for word in (EARLIER, "garden benches", "bigger order", "plan was thin"):
+        assert word in whole, ("the leg is empty", word)
+    assert outside, "the leg is empty: nothing of the cascade left"
+    for word in (EARLIER, "garden benches", "bigger order", "plan was thin"):
+        assert word not in "\n".join(outside), ("left on a tick that was not given for it", word)
+
+
+def test_g181r1_a_cycle_sends_nothing_an_earlier_cycle_was_told(outside, monkeypatch):  # noqa: F811
+    from agentic_core.api import sovereign_evolution as se
+    monkeypatch.setattr(se, "_previous_cycle", lambda: {
+        "created_at": "2026-12-01T00:00:00Z", "submissions": [],
+        "directives": [{"function": "improvement", "priority": "P1", "title": "Order paint for the market"}]})
+    monkeypatch.setattr(se, "_save_roadmap", lambda _d: None)
+    seen = []
+
+    async def asked(prompt, _agent, user_text=None):
+        seen.append((prompt, pm.outside_text(prompt)))
+        return ""
+    monkeypatch.setattr(se, "_q", asked)                # another rule keeps this prompt in today, by the words round it
+    with pm.given_for("POST /api/v1/sovereign-evolution/cycle"):
+        asyncio.run(se.run_cycle(se.CycleRequest(focus="Write clearer price lists.")))
+    whole, leaves = seen[0]
+    assert "Order paint" in whole and "clearer price lists" in leaves
+    assert "Order paint" not in leaves, "an earlier cycle's words are not taken out of a later one's"
+
+
+def test_g181r1_the_assistant_panel_names_its_earlier_turns_and_they_stay(outside, monkeypatch):  # noqa: F811
+    """The box says "What you asked before is not sent": the panel puts its earlier turns into the one prompt."""
+    from fastapi import HTTPException
+    from agentic_core.api import native_ai as na
+    earlier = f"User: {EARLIER}\n\nAssistant: Noted."
+    whole = f"Be practical.\n\n{earlier}\n\nUser: {PLAIN}\n\nAssistant:"
+    with pm.given_for(DOOR):
+        got = asyncio.run(na.native_complete(na.CompleteRequest(prompt=whole, earlier=earlier)))
+    assert got["is_external"] is True and len(outside) == 1 and PLAIN in outside[0] and EARLIER not in outside[0]
+    with pytest.raises(HTTPException) as no:            # a part the prompt does not hold would be sent all the same: refused
+        asyncio.run(na.native_complete(na.CompleteRequest(prompt=whole, earlier=earlier + " and more")))
+    assert no.value.status_code == 422 and len(outside) == 1
+    panel = (ROOT / "apps/workstation-superapp/src/components/NativeAgentPanel.tsx").read_text(encoding="utf-8")
+    assert "earlier: earlierTurns(history)" in panel and "const turns = earlierTurns(history);" in panel
+
+
+def test_g181r1_a_ticked_pages_header_is_the_only_way_in_and_a_link_cannot_send_it(outside):  # noqa: F811
+    """A page of another site cannot put the header on: it needs the browser's CORS check, which only the platform's own
+    origins pass; and the sign-in is a bearer header, never a cookie, so no link or form carries it."""
+    from starlette.applications import Starlette
+    from starlette.middleware.cors import CORSMiddleware
+    from starlette.testclient import TestClient
+    from agentic_core.request_guard import cors_arguments
+    c = TestClient(CORSMiddleware(Starlette(), **cors_arguments([])))
+
+    def asks(origin):
+        return c.options("/api/v1/native-ai/complete", headers={
+            "Origin": origin, "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": pm.HEADER}).headers.get("access-control-allow-origin")
+    assert asks("https://another.example") is None and asks("null") is None
+    assert asks("http://localhost:5173") == "http://localhost:5173"
+    cookies = [p.name for p in (ROOT / "agentic_core").rglob("*.py") if re.search(r"\.set_cookie\(", p.read_text(encoding="utf-8"))]
+    assert cookies == ["outside_signin.py"], cookies    # the one-time bind of a sign-in by another service, no sign-in itself

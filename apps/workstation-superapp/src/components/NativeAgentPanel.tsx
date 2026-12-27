@@ -46,10 +46,11 @@ const SYSTEM_PREAMBLE =
   'rather than inventing it.';
 
 /** The orchestrator takes a single prompt, so the running conversation is flattened into one. */
+const earlierTurns = (history: Msg[]): string =>
+  history.map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`).join('\n\n');
+
 function buildPrompt(history: Msg[], next: string): string {
-  const turns = history
-    .map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`)
-    .join('\n\n');
+  const turns = earlierTurns(history);
   return `${SYSTEM_PREAMBLE}\n\n${turns ? turns + '\n\n' : ''}User: ${next}\n\nAssistant:`;
 }
 
@@ -111,7 +112,8 @@ export const NativeAgentPanel: React.FC = () => {
         '/api/v1/native-ai/complete',
         {
           method: 'POST',
-          body: { prompt: buildPrompt(history, text), agent: AGENT, model: tier, timeout: 120 },
+          //  FU-9752 - the earlier turns are named: a tick is for this message, and they are not sent outside with it
+          body: { prompt: buildPrompt(history, text), earlier: earlierTurns(history), agent: AGENT, model: tier, timeout: 120 },
           headers: fromBox('agents-panel'),
         },
       );
