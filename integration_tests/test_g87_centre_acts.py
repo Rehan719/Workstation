@@ -202,7 +202,7 @@ def test_g87_fu2640_a_representative_without_admin_decides_their_own_medium_step
     held = _land(mid, who["rep"], "made-up.xlsm", _macro_book())
     args = ST.release_args(mid, held["item_id"])
     cid, dig = _file("migration.release", mid, args, who["filer"])
-    #  CHANGED ON PURPOSE (G180, FU-3493): no HIGH kind is outside "both must agree" now, so this one is the representative's
+    #  CHANGED ON PURPOSE (G180, FU-3497): no HIGH kind is outside "both must agree" now, so this one is the representative's
     #  first half, never the whole (test_g180_fu9180_ drives both)
     high, hdig = _file("migration.remediate_sensitive", mid, {"record": "made-up"}, who["filer"])
     theirs, tdig = _file("migration.exclude", other_mid, {"source": "s", "snapshot": "n", "excluded": []},

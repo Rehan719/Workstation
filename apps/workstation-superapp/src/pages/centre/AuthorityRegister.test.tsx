@@ -1,4 +1,4 @@
-// G180 (FU-3494; P16.25) - the authority register's part of the Command Centre, driven against a made-up server that keeps
+// G180 (FU-3498; P16.25) - the authority register's part of the Command Centre, driven against a made-up server that keeps
 // a register by the routes' own rules (one state at a time; a cutover and a return only by the id both agreed, once), in
 // both themes and at 375 px and 320 px. Keyboard only: every control is a native one in the tab order, a form goes by its
 // own submit and a button by its own press. The layout at those widths is measured in a real browser by
@@ -77,7 +77,7 @@ function press(el: HTMLElement) {
 const width = window.innerWidth;
 afterEach(() => { vi.unstubAllGlobals(); delete document.documentElement.dataset.appearance; window.innerWidth = width; });
 
-describe('the authority register, carried out on the page (G180, FU-3494)', () => {
+describe('the authority register, carried out on the page (G180, FU-3498)', () => {
   for (const theme of ['light', 'dark']) for (const w of [375, 320]) {
     it(`registers, plans, moves on and returns, each once, by the approval's id where one is needed (${theme}, ${w} px, keyboard)`, async () => {
       document.documentElement.dataset.appearance = theme;

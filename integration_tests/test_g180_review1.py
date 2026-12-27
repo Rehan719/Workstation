@@ -178,12 +178,13 @@ def test_g180r1_one_administrator_the_representative_asks_and_that_administrator
     stuck = r.by_hand("board", x)
     from agentic_core.migration import centre as CE
     seen = r.way()                                                                                # O2
-    assert seen["exceptions"]["join"] == {"ask": True, "basis": CE.BASIS["join_ask"]}
+    assert seen["exceptions"]["join"] == {"ask": True, "ids": False, "basis": CE.BASIS["join_ask"]}
     assert CE.vocabulary_problems({k: v for k, v in seen.items() if k != "api"}) == []
     row = seen["exceptions"]["crosswalk"][0]
     assert row["needs_both"] is True and row["candidate_ids"] == [C1, C2]
     cid = r.page("rep", x)
     assert cid not in (stuck, dead) and r.page("rep", x) == cid, "O3: answered with one nobody can confirm, or filed twice"
+    assert r.listed()[cid]["asked_by_you"] is True and r.listed()[stuck]["asked_by_you"] is False
     assert r.listed()[cid]["yours"] is True and r.join(cid, x).status_code == 403
     assert r.confirm("board", cid).status_code == 409, "the Board before the customer"
     assert r.yes("rep", cid).status_code == 200 and r.join(cid, x).status_code == 403
@@ -212,6 +213,8 @@ def test_g180r1_one_administrator_who_is_the_representative_is_told_there_is_no_
         r.account("board", **beside)
         join = r.way()["exceptions"]["join"]
         assert join["ask"] is False and "nobody but you is an administrator" in join["basis"], (beside, join)
+        #  and what can be done, on the page and in the refusal; no ids to give an administrator who could not file it
+        assert join["ids"] is False and all("name a second administrator" in w for w in (join["basis"], r.X.NOBODY_SAID)), join
         assert r.X.NOBODY_SAID in r.page("rep", x, 409) and r.X.NOBODY_SAID in r.ops("rep", x, 409)["reason"], beside
         r.account("board", role="user", suspended=False, **{testers.TESTER_ROLE_FIELD: None, testers.SYNTHETIC: None})
     #  filed by hand by themselves and by another person: they may say yes to the other's, and never confirm either
@@ -283,10 +286,11 @@ def test_g180r1_between_a_crosswalk_put_back_does_not_make_a_used_approval_good_
     out, gate, real, once = [], threading.Barrier(2), r.XW._approved_merge, threading.local()
 
     def meet(*a, **k):
-        real(*a, **k)
+        got = real(*a, **k)
         if not getattr(once, "met", False):
             once.met = True
             gate.wait(20)
+        return got
     with r.m.mp.context() as mp:
         mp.setattr(r.XW, "_approved_merge", meet)
 
@@ -302,6 +306,19 @@ def test_g180r1_between_a_crosswalk_put_back_does_not_make_a_used_approval_good_
     r.XW._path(r.mid).write_bytes(before)
     got = r.join(cid, x)
     assert got.status_code == 403 and "used" in got.json()["detail"] and not r.joined(s), ("P2", got.text[:300])
+    #  P4 - cut off after the join is written and before its use is marked: the crosswalk's own record holds the use
+    import json
+    z = r.exception(r.mid, s + "-4")
+    cid = r.ops("filer", z)
+    assert r.yes("rep", cid).status_code == 200 and r.confirm("board", cid).status_code == 200
+    with r.m.mp.context() as mp:
+        mp.setattr(r.A, "claim_exact", lambda ex: (_ for _ in ()).throw(OSError(28, "No space left on device")))
+        assert r.join(cid, z).status_code == 200, "P4: a join that was made was said not to be"
+    doc = json.loads(r.XW._path(r.mid).read_text(encoding="utf-8"))
+    next(e for e in doc["exceptions"] if e["exception_id"] == z)["state"] = "open"
+    r.XW._path(r.mid).write_text(json.dumps(doc), encoding="utf-8")
+    got = r.join(cid, z)
+    assert got.status_code == 403 and "used in this crosswalk already" in got.json()["detail"], ("P4", got.text[:300])
     y = r.exception(r.mid, s + "-2")                                                              # P3
     cid = r.ops("filer", y)
     r.XW.erase_hook(r.mid, [s + "-2"], {"journal_id": "j-made-up"}, "made-up erasure")
@@ -424,6 +441,7 @@ def test_g180r1_lock_no_agreement_ends_between_its_last_check_and_the_write(lock
         mp.setattr(r.XW, "check_chain", lambda _mid, doc, *a, **k: doc)
         mp.setattr(m.A, "authorise", lambda ex: {"approver": {"user_id": r.uid("rep")}, "ratifier": {"user_id": r.uid("board")}})
         mp.setattr(m.A, "claim_exact", lambda ex: used.append(ex["approval_id"]))
+        mp.setattr(m.A, "refuse_used", lambda ex: None)
         real, plain = r.XW._approved_reseal, config.atomic_write_json
         r.watch(r.XW, "_approved_reseal", "check")
         r.watch(config, "atomic_write_json", "write")

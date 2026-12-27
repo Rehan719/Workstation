@@ -92,7 +92,7 @@ BASIS = {
     #  G164 (FU-3454; the Owner's ruling of 26 Dec 2026, "Both must agree")
     "approval_change_both": "change {id} of kind {id} waits for you: both must agree, so say yes here with its digest "
                             "typed back, and then the Board, another person, confirms it",
-    #  G180 (FU-3493): what putting a sensitive record right would do, to a reader of this mandate only
+    #  G180 (FU-3497): what putting a sensitive record right would do, to a reader of this mandate only
     "right_filer": "change {id} of kind {id} waits: you filed it, so another person says yes or no to it",
     "right_join": "it joins the source record shown here to the existing record {id}, which settles exception {id}",
     #  G180 review 2: what cannot be taken back, what a no does, and what is ready once both agreed
@@ -387,7 +387,7 @@ def _join(user: Any) -> Dict[str, Any]:
 
 
 def _put_right(mandate_id: str, args: Any, user: Any) -> Dict[str, Any]:
-    """G180 (FU-3493): what one waiting migration.remediate_sensitive would do, in this page's sentences; a source's own
+    """G180 (FU-3497): what one waiting migration.remediate_sensitive would do, in this page's sentences; a source's own
     names fenced as the exception's row shows them, and only the reader crosswalk.reach admits gets any of it."""
     from agentic_core.migration import crosswalk as XW
     try:

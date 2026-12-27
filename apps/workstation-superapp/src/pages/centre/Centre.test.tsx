@@ -254,7 +254,7 @@ describe('the one Centre page (G41)', () => {
     });
   }
 
-  //  G180 (FU-3493): the yes to a sensitive record put right, with what it would do
+  //  G180 (FU-3497): the yes to a sensitive record put right, with what it would do
   for (const theme of ['light', 'dark']) {
     it(`a sensitive record put right: the yes shows what it would do, its names fenced; no yes to what is not open; a join goes by its approval's id (${theme})`, async () => {
       document.documentElement.dataset.appearance = theme;
@@ -301,7 +301,8 @@ describe('the one Centre page (G41)', () => {
       const [X, ORG, ws] = ['xe-00000000000000e1', 'xe-00000000000000e2', 'ws-' + 'c'.repeat(20)];
       const open_ = (id: string, more: object) => ({ exception_id: id, object_type: 'person', source: fence('files'), source_id: fence('S-1'),
         candidates: 1, candidate_ids: [ws], state: 'open', ...more });
-      const st = (ask: boolean) => ({ ...WAITING, exceptions: { staging: 0, basis: 'made-up exceptions basis', join: { ask, ids: !ask, basis: 'made-up: the way it goes here' },
+      const st = (ask: boolean) => ({ ...WAITING, approvals_waiting: [{ kind: 'change', id: 'cca-00000000j0', action: 'migration.remediate_sensitive', tier: 'high',
+        payload_sha256: DIG, yours: true, asked_by_you: true, what: { open: true, basis: 'made-up: joins' }, basis: 'made-up: waits' }], exceptions: { staging: 0, basis: 'made-up exceptions basis', join: { ask, ids: !ask, basis: 'made-up: the way it goes here' },
         crosswalk: [open_(X, { needs_both: true }), open_(ORG, { needs_both: false, object_type: 'organisation' })] } });
       const url = `/api/v1/migrations/${MID}/approvals`;
       const sent = serveActs({ ...base, [`GET /api/v1/migrations/${MID}/centre`]: [200, st(true)],
@@ -312,6 +313,7 @@ describe('the one Centre page (G41)', () => {
       for (const part of ['way', 'ask', 'ask-send']) expect(screen.queryByTestId(`centre-exception-${part}-${ORG}`)).toBeNull();
       const ask = screen.getByTestId(`centre-exception-ask-send-${X}`) as HTMLButtonElement;
       expect(ask.disabled).toBe(true);
+      expect(screen.getByTestId('centre-so-far-cca-00000000j0').textContent).toContain('you asked for it');
       expect(screen.queryByTestId(`centre-exception-ask-${X}`)).toBeNull();     // no ids to give an administrator: none files it
       fireEvent.change(screen.getByLabelText(`the existing record's id for ${X}`), { target: { value: ws } });
       fireEvent.click(ask);
@@ -376,6 +378,7 @@ describe('the one Centre page (G41)', () => {
         expect(screen.getByTestId(`centre-what-${id}`).textContent).toContain('"P-0"');
       }
       expect(screen.getByTestId(`centre-so-far-${ASK}`).textContent).toContain('the Board has not answered');
+      expect(screen.getByTestId(`centre-so-far-${ASK}`).textContent).toContain('somebody else asked for it');
       expect(screen.queryByTestId(`centre-carry-${ASK}`)).toBeNull();
       //  the connection goes: neither done nor refused, and what is shown stays, said to be old
       const served = globalThis.fetch;

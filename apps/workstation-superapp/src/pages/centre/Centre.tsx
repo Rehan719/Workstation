@@ -29,11 +29,11 @@ import { MandateWork } from './MandateWork';
 // entity's export and exit offered to its owner (exit with the entity's id typed back) and a person's own bundle, each
 // with the fixed sentences and every omission's reason shown. A restore is never offered: it is a machine command.
 // Every act is a person's, sent from their own signed-in session; the server decides whether they may.
-// G180 (FU-3493, FU-3494): the yes to a sensitive record put right, with what it would do; and the authority register's acts
+// G180 (FU-3497, FU-3498): the yes to a sensitive record put right, with what it would do; and the authority register's acts
 // (AuthorityRegister.tsx).
 
 export type Fenced = { untrusted: string };
-/** G180 (FU-3493): what putting a sensitive record right would do, read from the request itself for this mandate's reader. */
+/** G180 (FU-3497): what putting a sensitive record right would do, read from the request itself for this mandate's reader. */
 export type PutRight = { open: boolean; basis: string; exception_id?: string; ws_id?: string; object_type?: string;
   source?: Fenced; source_id?: Fenced; existing?: { source: Fenced; source_id: Fenced }[]; final?: string; no?: string };
 type Fact = { state: string; value: boolean | null; basis: string };
@@ -150,7 +150,7 @@ export function useAct(): { said: string; send: (url: string, body: unknown, don
 
 /** FU-2640: a MEDIUM step the representative decides, the payload's digest typed back; and G164 (FU-3454, the Owner's
  *  ruling "Both must agree"): the customer's yes or no to a cutover or an activation, which the Board must confirm too.
- *  G180 (FU-3493): and to a sensitive record put right, with what it would do; no yes to what is not open now. */
+ *  G180 (FU-3497): and to a sensitive record put right, with what it would do; no yes to what is not open now. */
 const PUT_RIGHT = 'migration.remediate_sensitive';
 /** What the act would do, to which record, that it is final, and what a no does (the server's sentences). */
 function WhatItDoes({ id, w }: { id?: string; w: PutRight }) {
@@ -229,7 +229,7 @@ function Release({ mid, item }: { mid: string; item: string }) {
   );
 }
 
-/** FU-2713: a crosswalk exception decided by a person as a new id; G180 (FU-3493): or joined to an existing record by its
+/** FU-2713: a crosswalk exception decided by a person as a new id; G180 (FU-3497): or joined to an existing record by its
  *  id, a person's record only on an approval both agreed to (the server decides, and says why not). Review 1 of G180: the
  *  server says who asks for that approval on this platform now, or that nobody could confirm it and what can be done; it is
  *  asked for here where the representative asks, and the ids to give an administrator are shown only where one files it. */
@@ -411,7 +411,7 @@ function Bundles({ entity }: { entity: string | null }) {
 function MandateStatus({ id }: { id: string }) {
   const url = `/api/v1/migrations/${encodeURIComponent(id)}/centre`;
   const { data, err } = useRead<Status>(url);
-  //  G180 (FU-3494): read again after an act without taking the page (and the person's place in it) away
+  //  G180 (FU-3498): read again after an act without taking the page (and the person's place in it) away
   const [again, setAgain] = useState<Status | null>(null);
   const [stale, setStale] = useState('');
   const refresh = useCallback(async (): Promise<Status | null> => {

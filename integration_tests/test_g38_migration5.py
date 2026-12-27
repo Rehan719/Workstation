@@ -52,6 +52,8 @@ NEW_BUSINESS_PINS = {
         #  CHANGED ON PURPOSE (G155, FU-3443, landed W3508, 2026-12-26): two of genesis_journey's prompts tell the model to
         #  write no figure the person did not state (figures_rule); its stages, guards and machinery are unchanged; was
         #  39a10a102233b0d2
+        #  CHANGED ON PURPOSE (G165, FU-3443, landed W3516, 2026-12-26): a third prompt, the bill of materials', ends with the
+        #  same rule on figures; its stages, guards and machinery are unchanged; was a0ae233ff1eda1af
         "genesis_establish_stream": "bf536b063df4ba50", "journey_summary1825": "11aa0d368000c6e3"},
     "agentic_core/api/vsb.py": {"_CONCEPT_TO_COMMERCIALISE_STAGES": "183a0fc842d14a4b"},
 }

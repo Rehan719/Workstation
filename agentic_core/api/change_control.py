@@ -3446,7 +3446,7 @@ def ratify_change(cca_id: str, decision: str, notes: str, principal: str, verifi
                   "Board."))
         refuse_own_decision(fresh, principal, verified, "ratified")               # W882 (FU-850)
         refuse_own_ratification(fresh, principal, verified)                       # W2111 review 1 (FU-2470)
-        refuse_filer(fresh, principal, verified, board=True)                      # G180 (FU-3493)
+        refuse_filer(fresh, principal, verified, board=True)                      # G180 (FU-3497)
         #  W1763 - a ratification binds to the body decided: a changed body is refused, naming both digests (a
         #  refusal, which rejects the change and implements nothing, is not held)
         seen["decision_body"] = refuse_changed_body(fresh, "ratified") if decision == "ratify" else body_binding(fresh)
@@ -3517,7 +3517,7 @@ IMPACT_NONE = ("No impact assessment has been composed for this change: a GET co
 #  G164 (FU-3454; OWNER RULING 2026-12-26, "Both must agree"): and the customer's half of a HIGH cutover or activation
 #  (execute.AGREED_KINDS, filed as migration_consequential): their yes then waits for the Board, another person, and
 #  nothing acts on it until the Board confirms (awaiting_board_ratification). The person who filed it decides their own
-#  side at most: the representative's here, never the Board's too. G180 (FU-3493; the coordinator's decision of 26 Dec
+#  side at most: the representative's here, never the Board's too. G180 (FU-3497; the coordinator's decision of 26 Dec
 #  2026 under the Owner's standing ruling to go with the recommendation, told to the Owner the same day):
 #  migration.remediate_sensitive needs both too, and whoever filed it decides neither side (refuse_filer).
 #  A model, a loop principal, the biobus or a key never decides (the caller is a person).
@@ -3536,7 +3536,7 @@ def representative_decides(action_id: Any, filed_as: Any) -> str | None:
 
 
 def refuse_filer(c: dict, principal: Any, verified: bool, board: bool = False) -> None:
-    """G180 (FU-3493) - a record of an execute.FILED_APART kind is decided, on either side, by someone who did not file it,
+    """G180 (FU-3497) - a record of an execute.FILED_APART kind is decided, on either side, by someone who did not file it,
     however many administrators there are. Review 1: with exactly one person able to confirm for the Board, the
     representative who asked for it says yes for their own side (execute.alone_on_the_board); the Board's side (board) is
     never its filer's, and the refusal says the way that is open, or that there is none. Raised inside the record's critical section: a refusal writes nothing."""
@@ -3593,7 +3593,7 @@ def representative_decision(cca_id: str, decision: str, typed_digest: Any, user:
         gone = _M.lapsed(_M.current(mandate_id)) or _M.put_back(mandate_id)            # G180 review 2: nor a copy put back
         if gone:
             raise HTTPException(status_code=409, detail=f"{gone}: its representative decides nothing for it")
-        refuse_filer(c, _actor(user), True)                                               # G180 (FU-3493)
+        refuse_filer(c, _actor(user), True)                                               # G180 (FU-3497)
         return p
 
     _theirs(_load_change(cca_id))

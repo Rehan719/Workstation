@@ -37,6 +37,7 @@ import base64
 import datetime
 import hashlib
 import hmac
+import json
 import re
 import secrets
 import threading
@@ -49,7 +50,7 @@ SCOPE = "person"
 CODE_SECONDS = 60
 ASK_SECONDS = 600
 TOKEN_SECONDS = 3600
-ASKS_KEPT = 64
+SPENT_KEPT = 4096
 CODES_KEPT = 256
 TOKENS_PER_PERSON = 5
 TOKEN = re.compile(r"^wsmcp_[A-Za-z0-9_-]{43}\Z")
@@ -184,13 +185,16 @@ def _mark(match: Callable[[Dict[str, Any]], bool]) -> List[str]:
     return [str(r.get("id")) for r in hit]
 
 
-def end_every_token() -> int:
-    """Remote access is off (or was found off): every token still current is revoked. Read first, written only when
-    there is one, so a refused request costs no write."""
+def end_every_token(audience: Optional[str] = None) -> int:
+    """Remote access is off (or was found off): every token still current is revoked; with an audience, only those made
+    for that resource. Read first, written only when there is one, so a refused request costs no write."""
     from agentic_core.mcp import grants
-    if not any(r.get("kind") == KIND and grants.state_word(r) == "current" for r in grants.read()):
+
+    def mine(r: Dict[str, Any]) -> bool:
+        return audience is None or r.get("audience") == audience
+    if not any(r.get("kind") == KIND and mine(r) and grants.state_word(r) == "current" for r in grants.read()):
         return 0
-    return len(_mark(lambda r: True))
+    return len(_mark(mine))
 
 
 def issue(client_id: str, grant: Dict[str, Any], acct: Dict[str, Any], audience: str) -> Tuple[str, Dict[str, Any]]:
@@ -266,17 +270,22 @@ def check(token: Any, audience: str) -> Tuple[Optional[Dict[str, Any]], Optional
 
 # ── the flow, held in this process only ──────────────────────────────────────────────────────────────────────────────
 class SignIn:
-    """The requests waiting for a person and the codes not yet spent. Both are bounded, short-lived and never written."""
+    """The requests waiting for a person and the codes not yet spent, short-lived and never written. A waiting request is
+    kept by nobody but the page: it is sealed with this process's own key, so a caller who asks for the page again and
+    again, signed in as nobody, takes no other person's place (review 2 of G166: the oldest of 64 was dropped). What is
+    kept is the digest of each decided one, so that it is decided once."""
 
     def __init__(self, resource: str, issuer: str, clock: Callable[[], float] = time.time):
         self.resource, self.issuer, self.clock = resource, issuer, clock
-        self._asks: Dict[str, Dict[str, Any]] = {}
+        self._key = secrets.token_bytes(32)
+        self._spent: Dict[str, Dict[str, Any]] = {}
         self._codes: Dict[str, Dict[str, Any]] = {}
         self._lock = threading.Lock()
 
     def close(self) -> None:
         with self._lock:
-            self._asks.clear()
+            self._key = secrets.token_bytes(32)            # every waiting request ends with the key it was sealed with
+            self._spent.clear()
             self._codes.clear()
 
     def _put(self, held: Dict[str, Dict[str, Any]], key: str, rec: Dict[str, Any], most: int) -> None:
@@ -307,16 +316,33 @@ class SignIn:
             raise Refused(400, "invalid_target", redirect=back)
         if p.get("scope") not in (None, SCOPE):            # another person's, an entity's or the platform's
             raise Refused(400, "invalid_scope", redirect=back)
-        ask = secrets.token_urlsafe(32)
-        with self._lock:
-            self._put(self._asks, _sha(ask), {"client_id": rec["id"], "redirect_uri": to, "state": state,
-                                              "challenge": p["code_challenge"],
-                                              "until": self.clock() + ASK_SECONDS}, ASKS_KEPT)
+        ask = self._sealed({"client_id": rec["id"], "redirect_uri": to, "state": state, "challenge": p["code_challenge"],
+                            "until": self.clock() + ASK_SECONDS, "once": secrets.token_urlsafe(16)})
         return {"ask": ask, "client": rec, "redirect_uri": to}
 
+    def _mac(self, text: str) -> str:
+        return hmac.new(self._key, text.encode("utf-8", "replace"), hashlib.sha256).hexdigest()
+
+    def _sealed(self, a: Dict[str, Any]) -> str:
+        text = base64.urlsafe_b64encode(json.dumps(a).encode("utf-8")).decode("ascii").rstrip("=")
+        return f"{text}.{self._mac(text)}"
+
+    def _decide(self, ask: str, until: float) -> bool:
+        """Under the lock: this request is decided now, and was not before."""
+        if _sha(ask) in self._spent:
+            return False
+        self._put(self._spent, _sha(ask), {"until": until}, SPENT_KEPT)
+        return True
+
     def asked(self, ask: Any) -> Dict[str, Any]:
+        """The request sealed in ASK, whole and undecided, or Refused."""
+        text, _, mac = str(ask or "").partition(".")
+        a = None
+        if hmac.compare_digest(mac.encode("utf-8", "replace"), self._mac(text).encode("ascii")):
+            a = json.loads(base64.urlsafe_b64decode(text + "=" * (-len(text) % 4)))
         with self._lock:
-            a = self._asks.get(_sha(str(ask or "")))
+            if _sha(str(ask or "")) in self._spent:
+                a = None
         if a is None or a["until"] <= self.clock() or client(a["client_id"]) is None:
             raise Refused(400, "invalid_request", ASK_GONE)
         return a
@@ -331,7 +357,7 @@ class SignIn:
             raise Refused(400, "invalid_request", FORM)
         if p["decision"] == "deny":
             with self._lock:
-                self._asks.pop(_sha(p["ask"]), None)
+                self._decide(p["ask"], a["until"])
             raise Refused(400, "access_denied", redirect=back)
         acct = sign_in(p.get("username"), p.get("password"), p.get("code"), address)
         grant = own_grant(acct)
@@ -339,7 +365,9 @@ class SignIn:
             raise Refused(403, "access_denied", NO_GRANT)
         code = secrets.token_urlsafe(32)
         with self._lock:
-            if self._asks.pop(_sha(p["ask"]), None) is None:            # decided once, whatever arrives together
+            #  decided once, whatever arrives together; and not after close() ended it while the password was read
+            if not hmac.compare_digest(p["ask"].partition(".")[2], self._mac(p["ask"].partition(".")[0])) \
+                    or not self._decide(p["ask"], a["until"]):
                 raise Refused(400, "invalid_request", ASK_GONE)
             self._put(self._codes, _sha(code), {
                 "client_id": a["client_id"], "redirect_uri": a["redirect_uri"], "challenge": a["challenge"],

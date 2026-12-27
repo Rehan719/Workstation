@@ -867,7 +867,7 @@ def authorise(ex: Dict[str, Any]) -> Dict[str, Any]:
             not c.get("owner_account_id") or c["owner_account_id"] == (ratifier or {}).get("user_id")
             or (c["owner_account_id"] == approver.get("user_id")
                 and not _mx180.representative_may_ask((ex.get("targets") or [None])[0], approver.get("user_id")))):
-        #  G180 (FU-3493): read again at the act; a record that does not say who filed it holds nothing. Review 1: the
+        #  G180 (FU-3497): read again at the act; a record that does not say who filed it holds nothing. Review 1: the
         #  representative's own filing holds only where one person alone could confirm for the Board, and is not they
         _refuse("filer_decided", f"change {cid} was decided by the person who filed it, or does not say who did; "
                                  f"{_mx180.FILED_APART_SAID}", ex, 403)
@@ -949,6 +949,17 @@ def claim_exact(ex: Dict[str, Any]) -> Dict[str, Any]:
     except Refused as r:
         _refuse(r.code, r.reason, ex, r.status)
     return ok
+
+
+def refuse_used(ex: Dict[str, Any]) -> None:
+    """G180 (W3530) - Refused where this approval's single use is taken already, in this module's record or on the change
+    itself; reads only. For an act that writes FIRST, its own record naming the approval, and takes the use straight after
+    (claim_exact): cut off or refused by a full disk before the write, the agreement is not used up."""
+    from agentic_core.api import change_control as CC
+    aid = ex.get("approval_id")
+    trail = (CC._load_change(str(aid)) or {}).get("audit_trail") or []
+    if aid in _read()["uses"] or any(isinstance(e, dict) and e.get("event") == USED_EVENT for e in trail):
+        _refuse("used", f"change {aid} is single-use and was used", ex, 403)
 
 
 def expiry_of(cca_id: Any) -> Optional[float]:

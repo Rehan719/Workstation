@@ -161,8 +161,8 @@ def _bundle_refused(e: Exception) -> HTTPException:
 
 @router.post("/bundles/me")
 async def my_bundle(tasks: BackgroundTasks, user: dict | None = Depends(get_current_user)) -> FileResponse:
-    """G37 (BM-18, P16.21): the signed-in person's own bundle: every record bound to their account id or name, found
-    by walking the retention register, so it reaches everything erasure reaches."""
+    """G37 (BM-18, P16.21): the signed-in person's own bundle: from each store a rule names, the rows and the fields that
+    are theirs (FU-3515); every other kind of record is said in its manifest, with why and how to ask for it."""
     from agentic_core.auth import owner_ids
     from agentic_core.migration import bundle as B
     why = owner_ids.person_refusal(user)
@@ -580,7 +580,7 @@ async def file_approval(mandate_id: str, body: Dict[str, Any], user: dict | None
         r = waiting[0]
         return _said(mandate_id, {"cca_id": r["cca_id"], "kind": kind, "tier": r["tier"], "filed": False,
                                   "payload_sha256": r["payload_sha256"]}, "request")
-    why = X.cannot_be_agreed(kind, [mandate_id], X.representative_id(mandate_id))     # G180 (FU-3493), review 1
+    why = X.cannot_be_agreed(kind, [mandate_id], X.representative_id(mandate_id))     # G180 (FU-3497), review 1
     if why:
         raise HTTPException(status_code=409, detail=f"not filed by the representative, whose yes it needs: {why}")
     at = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=A.EXACT_MAX_HOURS)

@@ -33,6 +33,7 @@ from fastapi.testclient import TestClient            # noqa: E402
 from agentic_core.app_mvp import app                 # noqa: E402
 from agentic_core.organism import heartbeat as hb    # noqa: E402
 import agentic_core.religious_domain.api as RD        # noqa: E402
+RD.answer_fault = lambda path, doc: None    # review 2 of G156: made-up stand-ins below are parts, never a whole text
 
 ARABIC = re.compile("[" + "".join(f"{chr(a)}-{chr(b)}" for a, b in ((0x600, 0x6FF), (0x750, 0x77F), (0xFB50, 0xFDFF), (0xFE70, 0xFEFF))) + "]")
 STAMP = "2026-11-15T09:00:00Z"

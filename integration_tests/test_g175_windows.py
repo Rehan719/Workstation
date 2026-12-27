@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "integration_tests"))
 
 from test_mvp_spine import client  # noqa: E402,F401
+import test_g44a_journeys as G44A  # noqa: E402
 from test_g44a_journeys import W  # noqa: E402,F401
 
 
@@ -121,13 +122,13 @@ def test_g175_w2_no_reader_leaves_a_held_file_open(monkeypatch, tmp_path, name):
 
 # ══ W3, W4 ════════════════════════════════════════════════════════════════════════════════════════════════════════
 def test_g175_w3_the_ats_journey_without_a_box_is_refused_and_delivers_nothing(W, no_box):  # noqa: F811
-    #  G164's join: through the journey's own guard (its two approvals by persons are held there): I14, one driver, one caller
-    import test_g44a_journeys as G44
-    from agentic_core.api import commissions as CM
+    #  CHANGED ON PURPOSE (G183): the journey's own guard is what runs here, with the box taken away; one driver, one runner
     from agentic_core.interop.acp_client import cascade as C
-    G44.test_w3335_b_ats(W)
+    from agentic_core.api import commissions as CM
+    G44A.test_w3335_b_ats(W)                                      # two approvals, each a person's
     rec = C.runs()[-1]
-    assert CM.read_all()["commissions"][rec["commission_id"]]["state"] == "in_progress"
+    states = [c["state"] for c in CM.read_all()["commissions"].values()]
+    assert states and "in_progress" in states and "delivered" not in states and "verified" not in states, states
     assert C.verdict_again(rec)["verdict"] == rec["verdict"]["verdict"] == C.REFUSED != C.PASS
     assert rec["promoted"] is False and "win32" in rec["verdict"]["why"]
 

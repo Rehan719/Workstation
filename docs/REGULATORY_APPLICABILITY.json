@@ -139,7 +139,7 @@
      "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a marketplace listing, the Owner's own business"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
    },
    "decision_owner": {
     "value": "the Owner, as the data controller (the one who decides how people's data is used, on whom the rule puts the duty); whoever the row names as professional advises and does not decide",
@@ -191,7 +191,7 @@
      "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a marketplace listing, the Owner's own business"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
    },
    "decision_owner": {
     "value": "the Owner, as the data controller, who registers and pays if the fee is due; the row names no professional",
@@ -342,7 +342,7 @@
      "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a marketplace listing, the Owner's own business"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
    },
    "decision_owner": {
     "value": "the Owner, as the data controller (the one who decides how people's data is used, on whom the rule puts the duty); whoever the row names as professional advises and does not decide",
@@ -907,7 +907,7 @@
      "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a marketplace listing, the Owner's own business"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
    },
    "decision_owner": {
     "value": "the Owner, in the part the rule calls the provider if it applies, with the professional the row names advising; an organisation that uses them has duties of its own",
@@ -960,7 +960,7 @@
      "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a marketplace listing, the Owner's own business"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
    },
    "decision_owner": {
     "value": "the Owner, in the part the rule calls the manufacturer (the one who markets the software under their own name) if it applies, with the professional the row names advising",
@@ -1017,12 +1017,322 @@
      "criminal_matters"
     ],
     "status": "drafted, awaiting the Owner's confirmation",
-    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a marketplace listing, the Owner's own business"
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
    },
    "decision_owner": {
     "value": "the Owner, as the trader who makes the contract with the customer, if the rule applies; the professional the row names advises",
     "status": "drafted, awaiting the Owner's confirmation",
     "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and cra-2015-part-2; dmcca-2024-part-4-chapter-2"
+   }
+  },
+  {
+   "id": "uk-device-storage-and-marketing",
+   "activity": "keeping things on a person's own device, and sending marketing messages",
+   "jurisdiction": "UK",
+   "obligation_class": "privacy in electronic communications: what may be kept on a device without asking, what a person is told, and consent before marketing",
+   "sources": [
+    "gov-duaa-pec-factsheet",
+    "gov-direct-marketing"
+   ],
+   "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
+   "status": "unresolved",
+   "covers": [
+    "privacy:device-and-marketing"
+   ],
+   "touches": "every hold: any person's browser",
+   "note": "Read from the tree on 2026-12-26 (docs/PRIVACY_FACTS.json and the page code): fifteen kinds of item in the browser's storage, one offline store and one encrypted store kept only on the person's own press, one short sign-in cookie of a switched-off sign-in, no advertising, no visit counting and no sender of marketing messages. No page tells a person what is kept. Whether each item is necessary for what the person asked is the solicitor's question. Added by round G178 (FU-3485) under the Owner's standing ruling to go with the recommendations; drafted, and the Owner has confirmed none of it.",
+   "release_item": "the applicability row uk-device-storage-and-marketing resolved by a professional's answer",
+   "holds": [],
+   "every": true,
+   "surfaces": [],
+   "basis": "any person's browser",
+   "intended_purpose": {
+    "value": "to keep a person signed in, and to keep their settings, recent pages, drafts, results and offline copy on their own device; nothing kept there is for advertising or for counting visits, and no marketing message is sent",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and docs/PRIVACY_FACTS.json; gov-duaa-pec-factsheet; gov-direct-marketing"
+   },
+   "customer_group": {
+    "value": "anyone who opens the platform in a browser, signed in or not, customer or not: adults (18 or over) in the UK; a child is not a customer while the children's tools are held (decision E1), but a child may share the device",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and gov-duaa-pec-factsheet; gov-direct-marketing"
+   },
+   "data_classes": {
+    "value": [
+     "identity_contact",
+     "religious",
+     "health",
+     "children",
+     "recording",
+     "location",
+     "posted_words",
+     "money",
+     "family",
+     "criminal_matters"
+    ],
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
+   },
+   "decision_owner": {
+    "value": "the Owner, as the one who runs the website and would send any message, on whom the rule puts the duty if it applies; the professional the row names advises",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and gov-duaa-pec-factsheet; gov-direct-marketing"
+   }
+  },
+  {
+   "id": "uk-dp-transfers-abroad",
+   "activity": "keeping or sending personal data outside the UK",
+   "jurisdiction": "UK",
+   "obligation_class": "data protection: sending personal data to another country, and the safeguard each transfer rests on",
+   "sources": [
+    "gov-uk-us-data-bridge-factsheet"
+   ],
+   "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
+   "status": "unresolved",
+   "covers": [
+    "data-protection:transfers"
+   ],
+   "touches": "every hold: any outside account's data on a machine abroad",
+   "note": "Read from the tree on 2026-12-26: the release machine, its disk and its daily copies are set in a United States region (docs/DEPLOYMENT.md, deploy/gcp/startup.sh). Outside AI, outside sign-in, record search and page fetching are each off in the shipped settings. The browser's dictation may send a voice to the browser's maker. FU-1817 already asks where other people's data may be kept. Whether the hosting provider is on the public list the factsheet names was not read. Added by round G178 (FU-3485) under the Owner's standing ruling to go with the recommendations; drafted, and the Owner has confirmed none of it.",
+   "release_item": "the applicability row uk-dp-transfers-abroad resolved by a professional's answer",
+   "holds": [],
+   "every": true,
+   "surfaces": [],
+   "basis": "any outside account's data on a machine abroad",
+   "intended_purpose": {
+    "value": "to run the platform on a rented machine, set to be in the United States, where its accounts, records and daily copies would be kept; and, only when switched on or pressed, to use an outside AI model, sign-in, record search, the reciter's audio or the browser's own dictation",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and docs/DEPLOYMENT.md; gov-uk-us-data-bridge-factsheet"
+   },
+   "customer_group": {
+    "value": "everyone whose personal data is kept, customer or not: adults (18 or over) in the UK with an account, and people they write about who have none (a client, a patient, a relative); a child is not a customer while the children's tools are held (decision E1), but a child may be written about",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and gov-data-protection-your-business; uk-gdpr-article-35"
+   },
+   "data_classes": {
+    "value": [
+     "identity_contact",
+     "religious",
+     "health",
+     "children",
+     "recording",
+     "location",
+     "posted_words",
+     "money",
+     "family",
+     "criminal_matters"
+    ],
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
+   },
+   "decision_owner": {
+    "value": "the Owner, as the data controller, who chooses where the data is kept, and checks each company abroad before it receives any if the rule applies; the professional the row names advises",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and gov-uk-us-data-bridge-factsheet"
+   }
+  },
+  {
+   "id": "uk-equality-accessibility",
+   "activity": "offering the service to the public, disabled people among them",
+   "jurisdiction": "UK",
+   "obligation_class": "equality: reasonable adjustments and fair treatment by a provider of services to the public",
+   "sources": [
+    "gov-equality-act-service-providers-disability"
+   ],
+   "professional": "a solicitor (the one engagement before launch, decision B3), within the scope the Owner engages",
+   "status": "unresolved",
+   "covers": [
+    "equality:services"
+   ],
+   "touches": "every hold: any part offered to the public",
+   "note": "The page read covers Great Britain; Northern Ireland's own law was not read. Read from the tree on 2026-12-26: a rule engine and a contrast check look at the pages for barriers before a release (scripts/a11y_axe.mjs), and their findings are no verdict; no record shows a disabled person having tried the platform, and no page says how to report a barrier or ask for another format. Added by round G178 (FU-3485) under the Owner's standing ruling to go with the recommendations; drafted, and the Owner has confirmed none of it.",
+   "release_item": "the applicability row uk-equality-accessibility resolved by a professional's answer",
+   "holds": [],
+   "every": true,
+   "surfaces": [],
+   "basis": "any part offered to the public",
+   "intended_purpose": {
+    "value": "to offer the platform to the public so that disabled people can use it, and to treat everyone who uses it fairly",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and gov-equality-act-service-providers-disability"
+   },
+   "customer_group": {
+    "value": "every member of the public who uses it or tries to, whether or not they pay: adults (18 or over) in the UK; a child is not a customer while the children's tools are held (decision E1); Northern Ireland has equality law of its own",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and gov-equality-act-service-providers-disability"
+   },
+   "data_classes": {
+    "value": [
+     "identity_contact",
+     "religious",
+     "health",
+     "children",
+     "recording",
+     "location",
+     "posted_words",
+     "money",
+     "family",
+     "criminal_matters"
+    ],
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
+   },
+   "decision_owner": {
+    "value": "the Owner, as the provider of the service, on whom the rule puts the duty if it applies; the professional the row names advises",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and gov-equality-act-service-providers-disability"
+   }
+  },
+  {
+   "id": "eu-dp-and-online-platforms",
+   "activity": "any EU audience's personal data, posts and sales",
+   "jurisdiction": "EU",
+   "obligation_class": "EU data protection law, and the EU's rules for online platforms",
+   "sources": [
+    "ec-digital-services-act",
+    "gov-using-personal-data-eu"
+   ],
+   "professional": "an EU regulatory professional, before any EU audience",
+   "status": "unresolved",
+   "covers": [
+    "eu:data-protection",
+    "eu:online-platforms"
+   ],
+   "touches": "every hold: for an EU audience only",
+   "note": "Read so far: the Commission's page on the Digital Services Act and a GOV.UK page on data and the EU; neither law's own text is read. Two laws share this row because both wait on one event, the Owner naming an EU audience; a professional may ask for them to be split. Added by round G178 (FU-3485) under the Owner's standing ruling to go with the recommendations; drafted, and the Owner has confirmed none of it.",
+   "release_item": "the applicability row eu-dp-and-online-platforms resolved by a professional's answer",
+   "holds": [],
+   "every": true,
+   "surfaces": [],
+   "basis": "for an EU audience only",
+   "trigger": "review before any EU audience",
+   "intended_purpose": {
+    "value": "not offered in the EU today: to keep the personal data of people in the EU, and to let them post, share and sell to each other",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and ec-digital-services-act; gov-using-personal-data-eu"
+   },
+   "customer_group": {
+    "value": "no one today; later, adults in the EU, only once the Owner's release manifest names an EU audience, with the people they write about and the sellers and businesses there; a child is not a customer while the children's tools are held (decision E1)",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and ec-digital-services-act"
+   },
+   "data_classes": {
+    "value": [
+     "identity_contact",
+     "religious",
+     "health",
+     "children",
+     "recording",
+     "location",
+     "posted_words",
+     "money",
+     "family",
+     "criminal_matters"
+    ],
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, the Law pages, Care's tools, the Religion page, sharing and reporting, a person's own device, a marketplace listing, the Owner's own business"
+   },
+   "decision_owner": {
+    "value": "the Owner, in the parts the rules call the controller of the data and the provider of the platform if they apply, with the professional the row names advising",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and ec-digital-services-act"
+   }
+  },
+  {
+   "id": "uk-platform-seller-reporting",
+   "activity": "reporting marketplace sellers to the tax authority",
+   "jurisdiction": "UK",
+   "obligation_class": "tax: a digital platform operator's duty to collect, check and report sellers' details",
+   "sources": [
+    "gov-hmrc-check-digital-platform-operator",
+    "gov-hmrc-collect-seller-information",
+    "gov-hmrc-selling-on-a-digital-platform"
+   ],
+   "professional": "an accountant or a solicitor, before any sale for real money",
+   "status": "unresolved",
+   "covers": [
+    "tax:platform-reporting"
+   ],
+   "touches": "H25, H38: a sale in virtual WST only at launch (decision D1)",
+   "note": "Not offered: every sale is in virtual WST and no tax detail of a seller is collected. HMRC's page names a person who only runs a platform as a sole trader among those who do not register, so forming a company (the row uk-incorporation-trigger-1) is the event to watch as well as the first real sale. Added by round G178 (FU-3485) under the Owner's standing ruling to go with the recommendations; drafted, and the Owner has confirmed none of it.",
+   "release_item": "the applicability row uk-platform-seller-reporting resolved by a professional's answer",
+   "holds": [
+    "H25",
+    "H38"
+   ],
+   "every": false,
+   "surfaces": [],
+   "basis": "a sale in virtual WST only at launch (decision D1)",
+   "intended_purpose": {
+    "value": "not offered; the row is here so it stays switched off until advice is taken: collecting sellers' tax details and reporting their sales to HMRC; every sale today is in virtual WST, and no tax detail is asked for",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and gov-hmrc-check-digital-platform-operator"
+   },
+   "customer_group": {
+    "value": "no one: it is not offered. If it ever were: adults (18 or over) in the UK and businesses who sell in the marketplace; not their buyers",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and gov-hmrc-check-digital-platform-operator; gov-hmrc-collect-seller-information"
+   },
+   "data_classes": {
+    "value": [
+     "identity_contact",
+     "posted_words",
+     "money"
+    ],
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account, a marketplace listing"
+   },
+   "decision_owner": {
+    "value": "the Owner alone may decide to offer real sales, and only after advice; the duty to report is then the platform operator's if it applies",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and gov-hmrc-check-digital-platform-operator"
+   }
+  },
+  {
+   "id": "uk-gifts-and-fundraising",
+   "activity": "taking gifts, and saying that part of a price goes to charity",
+   "jurisdiction": "UK",
+   "obligation_class": "fundraising and charity law: gifts taken, held and passed on, and statements made to givers and buyers",
+   "sources": [
+    "charity-commission-cc20"
+   ],
+   "professional": "a solicitor, before any gift of real money",
+   "status": "unresolved",
+   "covers": [
+    "charity:fundraising"
+   ],
+   "touches": "H18, H25: gifts in virtual WST only at launch (decision D1)",
+   "note": "Not offered: gifts to the Quran platform's trust ledger and an entity's charity share are in virtual WST, and hold H18 keeps the gifts from the public. The page read covers charities in England and Wales; Scotland and Northern Ireland have rules of their own. The word trust is used in the product for a ledger: whether that word may be used is the solicitor's question. Added by round G178 (FU-3485) under the Owner's standing ruling to go with the recommendations; drafted, and the Owner has confirmed none of it.",
+   "release_item": "the applicability row uk-gifts-and-fundraising resolved by a professional's answer",
+   "holds": [
+    "H18",
+    "H25"
+   ],
+   "every": false,
+   "surfaces": [],
+   "basis": "gifts in virtual WST only at launch (decision D1)",
+   "intended_purpose": {
+    "value": "not offered; the row is here so it stays switched off until advice is taken: taking gifts of real money, or telling buyers that part of a price goes to charity; the gifts built today are in virtual WST and are held from the public",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's activity and obligation class (docs/REGULATORY_APPLICABILITY.json); and charity-commission-cc20; agentic_core/economy/qep_trust.py"
+   },
+   "customer_group": {
+    "value": "no one: it is not offered. If it ever were: adults (18 or over) in the UK who give, buyers told of a gift to charity, and the charities named",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the row's jurisdiction, and the adults-only launch with the children's tools held (decisions E1 and E2, the basis of the row uk-childrens-code); and charity-commission-cc20"
+   },
+   "data_classes": {
+    "value": [
+     "identity_contact",
+     "religious",
+     "money"
+    ],
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "the census's data classes (docs/HOLDS_REGISTER.json, each hold's census) of the holds the row touches, every hold for an every-hold row; and what the row's pages and accounts keep beyond any hold (agentic_core/holds.py PLACES): an account"
+   },
+   "decision_owner": {
+    "value": "the Owner alone may decide to take gifts of real money, and only after a solicitor's advice; a charity's own trustees decide for the charity",
+    "status": "drafted, awaiting the Owner's confirmation",
+    "source": "docs/REGULATORY_APPLICABILITY.json changed_by (a row's status moves only on the Owner's dated record) and the row's professional; and charity-commission-cc20"
    }
   }
  ]

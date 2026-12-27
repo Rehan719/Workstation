@@ -119,7 +119,8 @@ def test_w3335_each_workflow_names_its_guard_and_the_register_is_the_drivers():
         assert any(t.startswith(j["guard"]) for t in everywhere) and j["simulated"].strip() and j["stages"], j["id"]
     doc = json.loads((ROOT / "docs/REFERENCE_JOURNEYS.json").read_text(encoding="utf-8"))
     assert doc["journeys"] == [{"id": j["id"], "title": j["title"], "guard": j["guard"], "stages": list(j["stages"]),
-                                "simulated": j["simulated"], "switched_on_here": j["switched_on_here"]}
+                                "simulated": j["simulated"], "by_the_driver": j["by_the_driver"],
+                                "switched_on_here": j["switched_on_here"]}
                                for j in JR.JOURNEYS.values()], "run: python integration_tests/journeys.py --write"
     osel = json.loads((ROOT / "docs/OSEL_SCENARIOS.json").read_text(encoding="utf-8"))["reference_journeys"]
     assert osel["file"] == "docs/REFERENCE_JOURNEYS.json" and osel["rows"] == [j["id"] for j in doc["journeys"]]
@@ -214,3 +215,80 @@ def test_g44a_one_driver_and_it_turns_red_on_an_empty_stage_and_past_each_tolera
                 (W.tmp / "gone").rename(W.data / "vsb_entities" / f"{vid}.json")
     finally:
         JR.JOURNEYS.pop("X", None)
+
+
+# ══ FU-3457 - a pulled source driven in the reference migration ═══════════════════════════════════════════════════════
+def test_g166_fu3457_the_rest_source_is_driven_and_nothing_else_is_reached_or_claimed(tmp_path, monkeypatch):
+    """The step of journey R that drives a pulled source, by itself (test_w3123_ and the served run drive the journey
+    whole): P1 with the switch as it stands nothing is opened; P2 the REST source's three pages are read from the
+    loopback stand-in behind a named credential, each record landed once in order and accounted, a second read brings
+    nothing new, and the credential is in no file; P3 every connection but the stand-in's own is refused; P4 the switch is
+    off again after; P5 the SFTP, PostgreSQL and MySQL sources are refused for want of a driver, and the journey's row says
+    they are not driven; P6 the served run on record had the step in it, connected nowhere else and was made on this code."""
+    import csv
+    import io
+    import os
+    import socket
+    import types as T
+    from agentic_core.adapters import pull as G
+    from agentic_core.config import data_path
+    from agentic_core.migration import centre  # noqa: F401 - the package whole before connect() is narrowed
+    from test_g96_migration_pulls import _mandate
+    monkeypatch.delenv(JR.PULL_ON, raising=False)
+    mid, _by = _mandate()
+    landed = {}
+
+    def account(name):
+        rows = list(csv.DictReader(io.StringIO(landed[name].decode())))
+        assert [r["source_ref"] for r in rows] == [f"rest:bookings:bookings:{i}" for i in range(1, 8)]
+        assert [{**r, "seats": int(r["seats"])} for r in rows] == [
+            {"source_ref": f"rest:bookings:bookings:{i}", **b} for i, b in enumerate(JR.BOOKINGS, 1)]
+        return {"count": len(rows), "dispositions": {"operational": {"count": len(rows)}}}
+    data = pathlib.Path(data_path("x")).parent
+    W = T.SimpleNamespace(mp=monkeypatch, data=data)
+    m = T.SimpleNamespace(id=mid, upload=landed.__setitem__, stage=lambda names: None, account=account)
+    real, tried = socket.create_connection, []
+    got = JR._pulled(W, m)                                                                             # P1 to P3, inside
+    assert got == {"records": 7, "pages": 3, "in_the_ledger": 7, "new_on_a_second_read": 0,
+                   "other_connections_refused": 1, "no_driver": ["sftp", "postgresql", "mysql"]}
+    with monkeypatch.context() as mp:                                                                             # P3
+        others = JR._only(mp, 9)
+        for address in (("127.0.0.1", 10), ("::1", 9), ("localhost", 9)):
+            with pytest.raises(ConnectionRefusedError, match="stand-in alone"):
+                socket.socket().connect(address)
+            tried.append(address)
+        assert others == tried
+    assert socket.create_connection is real and not G.switch_on()                                                 # P4
+    assert not os.environ.get("MIGRATION_SECRET_JOURNEY")
+    row = JR.JOURNEYS["R"]                                                                                         # P5
+    assert "pulled" in row["stages"] and row["switched_on_here"] == [] and "they are not driven" in row["simulated"]
+    for word in ("loopback stand-in", "SFTP, PostgreSQL and MySQL", "FU-3042", "FU-3530"):
+        assert word in row["simulated"], word
+    doc = json.loads((ROOT / "docs/REFERENCE_JOURNEYS.json").read_text(encoding="utf-8"))                         # P6
+    [r] = [x for x in doc["served"]["journeys"] if x["id"] == "R"]
+    assert "pulled" in r["stages"] and doc["served"]["connections_attempted"] == 0 and JR.served_problems(doc) == []
+
+
+# ══ G166 review 2 - what the driver does by itself is said ══════════════════════════════════════════════════════════════
+#  an act of the product, by the call a journey's own code makes to it -> what its row must then say
+ACTS = {r"\bE\.send\(": "A2A", r"\bC\.(ask|delegate|run)\(": "coding agent's turn", r"\bOUT\b": "outward client",
+        r"\b_agreement\(|\bF\.(propose|decide|revoke)\(": "agreement", r"\bRS\.restore\(": "restore command",
+        r"\b_pulled\(": "REST source", r"\bPE\.(add|issue_key|approve)\(": "peer",
+        r"\.initialize_user\(": "wallet", r"\b_fund\(": "fixture balance", r"\b_name_readers\(": "named reader",
+        r"\b_plant\(": "incident", r"\bprojections\.": "status", r"\bMigration\(": "source"}
+
+
+def test_g166r2_each_journey_says_what_its_driver_does_by_itself():
+    """A stage of a served journey is a request to the server, or its row says that the driver did it in its own process
+    and why; the rendered record says the same."""
+    import inspect
+    rows = {r["id"]: r for r in json.loads((ROOT / "docs/REFERENCE_JOURNEYS.json").read_text(encoding="utf-8"))["journeys"]}
+    seen = 0
+    for jid in JR.SERVED:
+        said, code = JR.JOURNEYS[jid]["by_the_driver"], inspect.getsource(JR.JOURNEYS[jid]["run"])
+        assert rows[jid]["by_the_driver"] == said
+        for call, word in ACTS.items():
+            if re.search(call, code):
+                seen += 1
+                assert word in said, (jid, call, word)
+    assert seen > 12

@@ -901,6 +901,72 @@
    "built": true,
    "status": "open",
    "hold_ids": []
+  },
+  {
+   "what": "the applicability row uk-device-storage-and-marketing resolved by a professional's answer",
+   "kind": "regulatory",
+   "where": "docs/REGULATORY_APPLICABILITY.json (row uk-device-storage-and-marketing: keeping things on a person's own device, and sending marketing messages)",
+   "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
+   "holds": "every hold: any person's browser",
+   "built": true,
+   "status": "open",
+   "hold_ids": []
+  },
+  {
+   "what": "the applicability row uk-dp-transfers-abroad resolved by a professional's answer",
+   "kind": "regulatory",
+   "where": "docs/REGULATORY_APPLICABILITY.json (row uk-dp-transfers-abroad: keeping or sending personal data outside the UK)",
+   "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
+   "holds": "every hold: any outside account's data on a machine abroad",
+   "built": true,
+   "status": "open",
+   "hold_ids": []
+  },
+  {
+   "what": "the applicability row uk-equality-accessibility resolved by a professional's answer",
+   "kind": "regulatory",
+   "where": "docs/REGULATORY_APPLICABILITY.json (row uk-equality-accessibility: offering the service to the public, disabled people among them)",
+   "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
+   "holds": "every hold: any part offered to the public",
+   "built": true,
+   "status": "open",
+   "hold_ids": []
+  },
+  {
+   "what": "the applicability row eu-dp-and-online-platforms resolved by a professional's answer",
+   "kind": "regulatory",
+   "where": "docs/REGULATORY_APPLICABILITY.json (row eu-dp-and-online-platforms: any EU audience's personal data, posts and sales)",
+   "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
+   "holds": "every hold: for an EU audience only",
+   "built": true,
+   "status": "open",
+   "hold_ids": []
+  },
+  {
+   "what": "the applicability row uk-platform-seller-reporting resolved by a professional's answer",
+   "kind": "regulatory",
+   "where": "docs/REGULATORY_APPLICABILITY.json (row uk-platform-seller-reporting: reporting marketplace sellers to the tax authority)",
+   "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
+   "holds": "H25, H38: a sale in virtual WST only at launch (decision D1)",
+   "built": true,
+   "status": "open",
+   "hold_ids": [
+    "H25",
+    "H38"
+   ]
+  },
+  {
+   "what": "the applicability row uk-gifts-and-fundraising resolved by a professional's answer",
+   "kind": "regulatory",
+   "where": "docs/REGULATORY_APPLICABILITY.json (row uk-gifts-and-fundraising: taking gifts, and saying that part of a price goes to charity)",
+   "condition": "a professional's answer recorded by the Owner's dated record (the row's status resolved-by-professional or not-identified, with a dated primary source), or the Owner's dated record that the release opens nothing the row touches; and then the Owner's sign-off of this item",
+   "holds": "H18, H25: gifts in virtual WST only at launch (decision D1)",
+   "built": true,
+   "status": "open",
+   "hold_ids": [
+    "H18",
+    "H25"
+   ]
   }
  ]
 }

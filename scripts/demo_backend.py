@@ -723,6 +723,12 @@ def prepare() -> int:
     if code != 0:
         return code
     print(PREPARE_SAYS[1], flush=True)
+    #  G156 (FU-3447): the platform asks the text's publisher only where the Owner has set QURAN_TEXT_FETCH; this command
+    #  switches nothing on, so it says what to set and keeps what it can (a text already kept answers)
+    from agentic_core.religious_domain import api as _rd156
+    if not _rd156.text_fetch_on():
+        print(f"{_rd156.TEXT_SETTING} is not set to true, so no text is fetched: only what is already kept opens. To "
+              f"fetch, set {_rd156.TEXT_SETTING}=true for this run and run prepare again.", flush=True)
     c = _client()
     for path in PREPARE_OPENS:
         try:

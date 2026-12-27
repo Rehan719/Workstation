@@ -355,6 +355,12 @@ def test_g132_review2_the_register_claims_no_erasure_of_an_entitys_assets_that_n
               #  (test_g149_the_waiting_census_opens_no_store_), so it erases nothing; a delete route in it is still read
               or "entity_assets" in p.read_text(encoding="utf-8") and p.name != "assets.py"
               and p.relative_to(ROOT).as_posix() != "agentic_core/api/_waiting_census.py"]
+    #  G183: G159's bundle READS the store, by its two tables of what a business's file holds and a person's does not: the
+    #  assets go to the business's own owner and stay as they were (driven: test_g183_the_stores_left_out_are_read_by_no_bundle_).
+    #  It erases none: its name anywhere else there, or a delete route in it, is an eraser again
+    from bundle_left_out import BUNDLE, beside_the_table
+    erases = [p for p in erases if p.relative_to(ROOT).as_posix() != BUNDLE or beside_the_table("entity_assets", carried=True)
+              or "@router.delete(" in p.read_text(encoding="utf-8")]
     assert not erases, erases
     assert "erased with the entity" not in rows[0]["kept"], rows[0]["kept"]
     assert "not built" in rows[0]["kept"]

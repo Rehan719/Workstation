@@ -40,11 +40,14 @@ from __future__ import annotations
 import datetime
 import hashlib
 import hmac
+import logging
 import re
 import uuid
 from typing import Any, Dict, List, Optional
 
 from agentic_core.migration import mandate as M
+
+logger = logging.getLogger(__name__)
 
 EVIDENCE_STATES = ("observed", "source-confirmed", "human-confirmed", "derived", "AI-inferred", "proposed", "unknown")
 #  the rules, strongest first; an exact external id is the only rule a single candidate is taken under
@@ -447,6 +450,7 @@ def decide(mandate_id: str, exception_id: str, ws_id: Optional[str], *, by: Any,
         _approved_merge(mandate_id, exception_id, ws_id, approval_id)
     target = ws_id or ws_id_for(mandate_id, exc["source"], exc["object_type"], exc["source_id"])
     from agentic_core.migration import execute as X
+    ex: Optional[Dict[str, Any]] = None
     with X.held(mandate_id), _lock(mandate_id):
         doc = _read(mandate_id)
         before = {"entries": list(doc.get("entries") or []), "exceptions": list(doc.get("exceptions") or [])}
@@ -456,9 +460,10 @@ def decide(mandate_id: str, exception_id: str, ws_id: Optional[str], *, by: Any,
         if ws_id is not None and x.get("source_id") == ERASED:
             raise Refused(ERASED_SAID, 409)
         if exc["object_type"] in PEOPLE and ws_id is not None:
-            #  review 1 of G180 - read again where it takes effect, and its single use taken: a record put back does
-            #  not make a used approval good again
-            _approved_merge(mandate_id, exception_id, ws_id, approval_id, use=True)
+            #  review 1 of G180 - read again where it takes effect, and its single use taken with the write: a record put
+            #  back does not make a used approval good again
+            ex = _approved_merge(mandate_id, exception_id, ws_id, approval_id)
+            _unused(ex, doc, "merge")
         e = _append(doc, {"entry_id": "xe-" + uuid.uuid4().hex[:16], "source": exc["source"],
                           "object_type": exc["object_type"], "source_id": exc["source_id"], "ws_id": target,
                           "rule": "decided by a person" + (" (a new id)" if ws_id is None else ""),
@@ -468,11 +473,13 @@ def decide(mandate_id: str, exception_id: str, ws_id: Optional[str], *, by: Any,
         x["state"] = "decided"
         x["decision"] = {"entry_id": e["entry_id"], "at": e["at"]}
         _write(mandate_id, doc, before)
+        if ex is not None:
+            _use_up(ex)
         return e
 
 
 def to_put_right(mandate_id: str, args: Any, user: Any) -> Optional[Dict[str, Any]]:
-    """G180 (FU-3493) - what one waiting migration.remediate_sensitive would put right, read from its own arguments for a
+    """G180 (FU-3497) - what one waiting migration.remediate_sensitive would put right, read from its own arguments for a
     reader of this mandate (reach: anyone else meets the unknown id's 404): a join's exception and the id it would be
     joined to, a re-seal's entries, or a plan step. None where they name nothing that is open here now."""
     reach(mandate_id, user)
@@ -497,8 +504,32 @@ def merge_args(exception_id: str, ws_id: str) -> Dict[str, Any]:
     return {"exception_id": exception_id, "ws_id": ws_id}
 
 
-def _approved_merge(mandate_id: str, exception_id: str, ws_id: str, approval_id: Optional[str], use: bool = False) -> None:
-    """The join's approval read now, or Refused; with use, its single use is taken too (ops/approvals.claim_exact)."""
+def _unused(ex: Dict[str, Any], doc: Dict[str, Any], what: str) -> None:
+    """Review 1 of G180 - Refused where the approval was used: by the approvals' own record, or by this crosswalk's (each
+    write names its approval, so an act cut off between its write and _use_up is still never done twice on one)."""
+    from agentic_core.ops import approvals as A
+    aid = ex["approval_id"]
+    if any(r.get("approval_id") == aid for k in ("entries", "reseals") for r in doc.get(k) or []):
+        raise Refused(f"the {what}'s approval does not hold (used): it was used in this crosswalk already", 403)
+    try:
+        A.refuse_used(ex)
+    except A.Refused as r:
+        raise Refused(f"the {what}'s approval does not hold ({r.code}): {r.reason}"[:300], 403) from None
+
+
+def _use_up(ex: Dict[str, Any]) -> None:
+    """The single use taken, straight after the write it stood for and under the same locks: a full disk or a kill before
+    the write uses nothing up (review 2). The act is made by now, so a failure here is no refusal of it: the crosswalk's
+    own record names the approval, and _unused reads that."""
+    from agentic_core.ops import approvals as A
+    try:
+        A.claim_exact(ex)
+    except Exception as e:                              # noqa: BLE001 - said in the log; the write itself names the approval
+        logger.warning("crosswalk: a used approval was not marked used (%s)", e.__class__.__name__)
+
+
+def _approved_merge(mandate_id: str, exception_id: str, ws_id: str, approval_id: Optional[str]) -> Dict[str, Any]:
+    """The join's approval read now, or Refused; the execution it stands for."""
     from agentic_core.migration import execute as X
     from agentic_core.ops import approvals as A
     kind = "migration.remediate_sensitive"
@@ -518,11 +549,7 @@ def _approved_merge(mandate_id: str, exception_id: str, ws_id: str, approval_id:
     why = X._standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"), kind)       # both must agree (G180)
     if why:
         raise Refused(why, 403)
-    if use:
-        try:
-            A.claim_exact(ex)
-        except A.Refused as r:
-            raise Refused(f"the merge's approval does not hold ({r.code}): {r.reason}"[:300], 403) from None
+    return ex
 
 
 ERASED_SAID = "the source record was erased: a data subject's erased record is never joined to another"
@@ -580,7 +607,8 @@ def reseal(mandate_id: str, *, by: Any, reason: str, approval_id: Optional[str])
         except FD.Refused:
             raise Refused("the mandate's key is gone (or was never made): no seal can be made", 409) from None
         args = reseal_args(mandate_id, doc)
-        _approved_reseal(mandate_id, args, approval_id)
+        ex = _approved_reseal(mandate_id, args, approval_id)
+        _unused(ex, doc, "re-seal")
         before = args["chain_head"]
         #  review 1 of G89: a subject erased before the re-seal (their entry made before G37, so only superseded, the
         #  source id left in place) is never sealed with that source id: the re-seal completes the erasure, tombstoning
@@ -609,10 +637,11 @@ def reseal(mandate_id: str, *, by: Any, reason: str, approval_id: Optional[str])
         check_chain(mandate_id, doc, k)
         from agentic_core.config import atomic_write_json
         atomic_write_json(_path(mandate_id), doc)
+        _use_up(ex)
     return rec
 
 
-def _approved_reseal(mandate_id: str, args: Dict[str, Any], approval_id: Optional[str]) -> None:
+def _approved_reseal(mandate_id: str, args: Dict[str, Any], approval_id: Optional[str]) -> Dict[str, Any]:
     from agentic_core.migration import execute as X
     from agentic_core.ops import approvals as A
     if not approval_id:
@@ -630,10 +659,7 @@ def _approved_reseal(mandate_id: str, args: Dict[str, Any], approval_id: Optiona
     why = X._standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"), RESEAL_KIND)   # both (G180)
     if why:
         raise Refused(why, 403)
-    try:
-        A.claim_exact(ex)                               # review 1 of G180 - its single use, as a join takes it
-    except A.Refused as r:
-        raise Refused(f"the re-seal's approval does not hold ({r.code}): {r.reason}"[:300], 403) from None
+    return ex
 
 
 # ── a data subject's erasure (FU-2712, G16's own; P16.32) ─────────────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 {
- "about": "HAND-WRITTEN STAND-INS, not recordings taken from any payment processor (G97, FU-2794, P17.27): requests and answers shaped to a processor's test API, with made-up ids, amounts in whole minor units and livemode false throughout. No key, person, card or address is in this file. FU-3059 replaces them with real test-mode recordings once the Owner has chosen a processor.",
+ "about": "HAND-WRITTEN STAND-INS, not recordings taken from any payment processor (G97, FU-2794, P17.27): made-up ids, amounts in whole minor units, test mode throughout. No key, person, card or address is in this file. G166: each answer now carries only members a processor's own published sample object has, each of the same kind or empty there (processor_samples.json); the requests are this adapter's own words, and which answer follows which request is still from memory. FU-3059 replaces them with real test-mode recordings once the Owner has chosen a processor.",
  "basis": "from memory; the export shape is unverified",
  "verified": "not verified against the live service",
  "exchanges": [
@@ -14,11 +14,11 @@
     "id": "cs_test_standin0001",
     "object": "checkout.session",
     "livemode": false,
-    "amount": 1250,
+    "amount_total": 1250,
     "currency": "gbp",
     "payment_status": "unpaid",
     "payment_intent": "pi_standin0001",
-    "reference": "order-0001"
+    "client_reference_id": "order-0001"
    }
   },
   {
@@ -35,7 +35,9 @@
     "amount": 1250,
     "currency": "gbp",
     "status": "requires_confirmation",
-    "reference": "order-0001"
+    "metadata": {
+     "reference": "order-0001"
+    }
    }
   },
   {
@@ -65,7 +67,8 @@
     "currency": "gbp",
     "status": "requires_payment_method",
     "last_payment_error": {
-     "code": "card_declined"
+     "code": "card_declined",
+      "type": "card_error"
     }
    }
   },
@@ -78,7 +81,6 @@
    "response": {
     "id": "re_standin0001",
     "object": "refund",
-    "livemode": false,
     "amount": 500,
     "currency": "gbp",
     "payment_intent": "pi_standin0001",

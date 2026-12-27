@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { errorMessage } from '../../lib/api';
 import { HELD, readDeviceHold, type DeviceHold } from '../../lib/deviceHold';
-import { readScoringHold, sendPracticeTake, SCORING_HELD, type ScoringHold, type ScoringResult } from '../../lib/recitationScoring';
+import { assessedSaid, readScoringHold, sendPracticeTake, SCORING_HELD, type ScoringHold, type ScoringResult } from '../../lib/recitationScoring';
 import { HearYourself } from '../HearYourself';
 import { AiLabel, aiLabelOf, type AiLabelBlock } from './AiLabel';
 
@@ -44,7 +44,8 @@ export const PracticeTake: React.FC<{ eventId: string; label: AiLabelBlock | nul
       {result && aiLabelOf(result) && (
         <div data-testid="qep-practice-result" className="text-xs text-ink-secondary">
           <AiLabel block={aiLabelOf(result)} />
-          <p>verse {result.verse}, shown to you only: {result.findings.length === 0 ? 'no finding within the stated scope' : ''}</p>
+          <p>verse {result.verse}, shown to you only.</p>
+          <p data-testid="qep-practice-assessed" className="text-ink">{assessedSaid(result)}</p>
           <ul>
             {result.findings.map((f, i) => <li key={`${f.rule}-${f.word}-${i}`} data-testid="qep-practice-finding">word {f.word}: {f.said} Confidence {f.confidence.toFixed(2)}{f.calibrated === true ? '' : ', not calibrated'}.</li>)}
           </ul>

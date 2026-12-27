@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { AskApproval, FencedText, cutoverOf, useAct, type Status } from './Centre';
 
-// G180 (FU-3494; P16.25, P16.10) - THE AUTHORITY REGISTER'S PART OF THE COMMAND CENTRE, carried out as well as asked for:
+// G180 (FU-3498; P16.25, P16.10) - THE AUTHORITY REGISTER'S PART OF THE COMMAND CENTRE, carried out as well as asked for:
 // an object type registered, a function planned over registered object types, one function moved one state on, and one
 // returned to the source. Each is the representative's own press, sent once (one act at a time; a second press while one is
 // on its way does nothing), and the server decides it: the cutover and the return go only by the id of an approval that the
