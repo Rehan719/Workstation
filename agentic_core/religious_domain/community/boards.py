@@ -138,7 +138,7 @@ _ENGLISH = frozenset((
 _SHARED = frozenset("on in is was will so no me as an am all do come day we us use may be at first".split())
 _ELSEWHERE = frozenset((
     "je tu il nous vous peut peux puis est sont les des une pour avec dans sans que qui quand mon mes ou permis interdit "
-    "interdite puedo puede podemos es esta los las una para por con sin como cuando si se rezar pecado permitido "
+    "interdite puedo puede podemos es esta los las una para por con sin como cuando el del sobre necesito quiero si se rezar pecado permitido "
     "ich wenn und der das ein eine mit ist nicht kann darf muss auf beim oder wir verboten erlaubt "
     "che non sono posso puo della nel per sul lecito vietato het een mag ik niet met voor toegestaan "
     "posso pode podemos eu voce sem ve ile icin bir miyim misin midir "

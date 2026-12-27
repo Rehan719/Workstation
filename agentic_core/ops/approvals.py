@@ -951,16 +951,17 @@ def claim_exact(ex: Dict[str, Any]) -> Dict[str, Any]:
     return ok
 
 
-def end_unused(aid: str, by: str) -> None:
+def end_unused(aid: str) -> None:
     """G194 (FU-3581) - an approval whose own person took their yes back can carry out nothing from now on: its single use is
-    taken here, under the lock every act takes it under, with who took it back and nothing run. So the act or the taking back
+    taken here, under the lock every act takes it under, and nothing is run. Who took it back is on the change's own record,
+    and not here: no erasure reaches a name in this store (review 2). So the act or the taking back
     comes first, never both, and an older copy of the change that still says approved holds nothing. Refused once it is used."""
     with store_lock(store_path()), _LOCK:
         d = _read()
         was = d["uses"].get(aid)
-        if was and not was.get("taken_back_by"):
+        if was and not was.get("taken_back"):
             raise Refused("used", f"change {aid} was carried out at {was.get('at')}")
-        d["uses"][aid] = {"at": _iso(_clock()), "digest": None, "executor": None, "taken_back_by": by}
+        d["uses"][aid] = {"at": _iso(_clock()), "digest": None, "executor": None, "taken_back": True}
         atomic_write_json(store_path(), d)
 
 

@@ -4549,7 +4549,7 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "holds": "ATS's standing-approval record (W2111, P8.10): the uses of single-use approvals (a Change Control id, an instant, the execution's digest and the account name of whoever executed it), the runs of the last six hours (action and target ids, instants), the failures in a row and the circuits (who closed one, by account id), the refusals with their reasons (the newest 500) and per UK day the reserve admissions and the refusals counted. Of a person it keeps only the account name or id of an administrator who executed an action or closed a circuit"
+   "holds": "ATS's standing-approval record (W2111, P8.10): the uses of single-use approvals (a Change Control id, an instant, the execution's digest and the account name of whoever executed it, or that the yes was taken back, with no name), the runs of the last six hours (action and target ids, instants), the failures in a row and the circuits (who closed one, by account id), the refusals with their reasons (the newest 500) and per UK day the reserve admissions and the refusals counted. Of a person it keeps only the account name or id of an administrator who executed an action or closed a circuit"
   },
   {
    "store": "recovery_slot.json",

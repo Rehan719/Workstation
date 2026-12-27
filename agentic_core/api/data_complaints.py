@@ -189,7 +189,9 @@ async def make_data_complaint(request: Request):
 async def keep_one(request: Request, from_a_child: bool = False) -> Dict[str, str]:
     """One complaint read, counted and kept, for this door and for child mode's (api/child_mode.py, G194): the same bounds."""
     body = await _body(request)
-    if set(body) - {"words", "contact"}:
+    #  review 2 of G194: a child's takes no way to be reached. An erasure takes out each complaint whose way to be reached is
+    #  the erased account's, and a child who wrote a grown-up's name there would lose a complaint about that grown-up with them
+    if set(body) - ({"words"} if from_a_child else {"words", "contact"}):
         raise HTTPException(status_code=422, detail=NOT_JSON)
     who = overload.caller_of(request.scope)        # "account:..." for a sign-in this platform made, else "address:..."
     lane = who.split(":", 1)[0]

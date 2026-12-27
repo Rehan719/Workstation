@@ -3682,7 +3682,7 @@ def representative_takes_back(cca_id: str, payload_sha256: Any, user: Any, manda
         if _XW.names_approval(mandate_id, cca_id):
             raise HTTPException(status_code=409, detail=ACT_MADE)
         try:
-            _A.end_unused(cca_id, _actor(user))
+            _A.end_unused(cca_id)
         except _A.Refused:
             raise HTTPException(status_code=409, detail=ACT_MADE) from None
         c = _update_change(cca_id, _back)
