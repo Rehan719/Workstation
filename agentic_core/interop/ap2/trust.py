@@ -48,7 +48,7 @@ def _dir(parts):
 
 def _write_0600(p, data: bytes) -> None:
     tmp = p.with_name(p.name + f".{secrets.token_hex(4)}.tmp")
-    fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600)
     try:
         os.write(fd, data)
     finally:
