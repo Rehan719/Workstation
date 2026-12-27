@@ -247,17 +247,19 @@ def test_g166r2_a_full_listener_refuses_the_next_and_lets_go_of_a_caller_who_say
     whole = head_of(f, G95, a, len(own)) + own
     monkeypatch.setattr(R, "HEAD_SECONDS", 3.0, raising=False)
     with opened(f) as mine, opened(f) as silent, opened(f) as half, opened(f) as slow:
+        #  G189: both are sent as they are opened. Sent after the four requests below, a busy machine had already ended them
+        slow.sendall(whole[:-5])                                                                                      # F3
+        half.sendall(whole[:40])                                                                                      # F2
         mine.sendall(whole)
         assert answered(mine)[0] == 200
-        monkeypatch.setattr(R, "CONNECTIONS_KEPT", 3, raising=False)                                                  # F1
+        #  two, not three: on a slow machine silent and half may have been ended already, and mine and slow alone are full
+        monkeypatch.setattr(R, "CONNECTIONS_KEPT", 2, raising=False)                                                  # F1
         with opened(f) as more:
             more.settimeout(20)
             status, head, _said = answered(more)
             assert status == 503 and head["cache-control"] == "no-store" and head["connection"] == "close"
         mine.sendall(whole)
         assert answered(mine)[0] == 200
-        slow.sendall(whole[:-5])                                                                                      # F3
-        half.sendall(whole[:40])                                                                                      # F2
         mine.sendall(whole[:40])
         for s in (silent, half, mine):
             s.settimeout(20)
