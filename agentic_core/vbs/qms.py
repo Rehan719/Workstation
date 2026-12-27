@@ -120,7 +120,7 @@ class QualityManagementSystem:
 
     # ── persistent state (lazy: data_path resolves the live DATA_DIR at first use) ──
     def _load_state(self) -> Dict[str, Any]:
-        #  FU-9911 - an erasure takes a person's words out of this file, in this process or by a command in another one: a
+        #  FU-3826 - an erasure takes a person's words out of this file, in this process or by a command in another one: a
         #  copy held in memory from before would write them back at the next defect, so a file that has changed is read again
         from agentic_core.config import data_path
         self._at = data_path(self._store_name)

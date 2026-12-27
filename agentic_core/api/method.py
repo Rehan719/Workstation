@@ -345,7 +345,7 @@ def _register_statuses() -> Optional[Dict[str, str]]:
 
 
 def _filed_by(user: Any) -> Dict[str, str]:
-    """FU-9911 - whose words a kept amendment or breach is, for their erasure and their file; {} with sign-in off."""
+    """FU-3826 - whose words a kept amendment or breach is, for their erasure and their file; {} with sign-in off."""
     from agentic_core.auth.core import auth_enabled
     return {"filed_by": user["username"]} if auth_enabled() and isinstance(user, dict) and user.get("username") else {}
 

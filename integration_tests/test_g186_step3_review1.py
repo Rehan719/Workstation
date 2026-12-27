@@ -24,7 +24,7 @@ def _parts(z, store):
 
 
 def test_g186_s3r1_a_guardians_file_says_kept_recordings_are_never_in_it_and_never_whether_there_are_any(client, monkeypatch, tmp_path):  # noqa: F811
-    """FU-9907 (the Owner's standing word to go with the recommendation): promised to the child alone. The file of a guardian
+    """FU-3822 (the Owner's standing word to go with the recommendation): promised to the child alone. The file of a guardian
     whose child kept three is, but for its own ids and times, the file of one whose child kept none."""
     from agentic_core.auth import child_accounts as CA
     from agentic_core.migration import bundle as B

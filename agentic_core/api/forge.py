@@ -123,7 +123,7 @@ def _add(run: Dict[str, Any]) -> None:
 
 def _save(rows: List[Dict[str, Any]]) -> None:
     from agentic_core import made_files
-    made_files.refuse_ended()                         # FU-9911 - erased while this ran: nothing of theirs comes back
+    made_files.refuse_ended()                         # FU-3826 - erased while this ran: nothing of theirs comes back
     _STORE.parent.mkdir(parents=True, exist_ok=True)
     atomic_write_json(_STORE, rows[-100:])
 

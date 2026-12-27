@@ -89,10 +89,10 @@ ADDED_TO: Dict[str, Any] = {
     "scholar_review.json": lambda d: [{"key": k, "state": h.get("state"), "at": h.get("reviewed_at")} for k, r in d.items()
                                       if isinstance(r, dict) for h in [*(r.get("history") or []), r] if h.get("reviewed_at")],
 }
-#  FU-9906 - the books of money: a copy may go back over a later entry only when a person was told how many it loses
+#  FU-3821 - the books of money: a copy may go back over a later entry only when a person was told how many it loses
 BOOKS = ("sole_trader_pack/*", "economy/*", "economy_*", "economy_funding/*", "economy_obligations/*", "qep_trust/*",
          "capital_fund.json", "revenue_events.json", "people/pay_runs.json", "token_ledger_snapshot.json")
-#  review 1 of FU-9906 - the books that hold the two sides of one act (a pay run and its postings, a transfer and what it queued, an
+#  review 1 of FU-3821 - the books that hold the two sides of one act (a pay run and its postings, a transfer and what it queued, an
 #  allocation): one of them from another day than the rest is two books that disagree
 JOINT = ("economy/*", "economy_invoices.json", "economy_owner_payments.json", "economy_owner_accruals_pending.json",
          "economy_pending_transfers.json", "economy_ventures_portfolio.json", "qep_trust/ledger.json", "capital_fund.json",
@@ -104,7 +104,7 @@ PLATFORM_ALONE = ("scholar_*.json", "child_*.json", "ops_approvals.json", "organ
 #  looked at: the words are there, and the comparison with the live store, or another guard, answers for it
 LOOKED_AT: Dict[str, str] = {
     "people/seats.json": "a seat suspended, ended or given to another person since is read by the comparison (a snapshot must give "
-                         "the seats back after a loss: FU-9906); an erased person's place, by the journal's replay",
+                         "the seats back after a loss: FU-3821); an erased person's place, by the journal's replay",
     "agent_registry": "a retired agent keeps its row with retired_at, which the comparison with the live store reads",
     "computed:agentic_core/economy/obligations.py:_path": "a withdrawn entry keeps its row and its state, which the comparison "
                                                           "reads",
@@ -185,7 +185,7 @@ def is_joint(rel: Any) -> bool:
     return not r.casefold().endswith((".lock", ".tmp")) and any(_match(r, p) for p in JOINT)
 
 
-#  review 2 of FU-9906 - the refusal's way out, by book. Invoices alone have none of their own
+#  review 2 of FU-3821 - the refusal's way out, by book. Invoices alone have none of their own
 _HELD = "; a person decides it at Change Control"
 _BOOK = "(POST /api/v1/economy/{{entity}}/books/{}/{{entry}}/reverse)"
 REVERSED_BY = {
@@ -227,7 +227,7 @@ def _reversals(v: Any) -> set:
 
 
 def moved_since(was: Any, now: Any) -> Optional[str]:
-    """Review 1 of FU-9906 - whether money moved in a joint book after the copy was taken, so that the copy would hold it unspent, or
+    """Review 1 of FU-3821 - whether money moved in a joint book after the copy was taken, so that the copy would hold it unspent, or
     count it a second time, while its other side stands in another book. None when nothing moved."""
     said = "money was paid, posted or allocated"
     if isinstance(now, dict):
@@ -268,7 +268,7 @@ def _ids(rows: Any) -> set:
 
 
 def held_again(was: Any, now: Any) -> Optional[str]:
-    """Review 1 of FU-9906 - whether the copy of the seats (people/seats.json) gives a seat back to a person who does not hold it
+    """Review 1 of FU-3821 - whether the copy of the seats (people/seats.json) gives a seat back to a person who does not hold it
     now: the holder is compared, not the length of the seat's past, which an erasure shortens."""
     for ent, seats in was.items() if isinstance(was, dict) and isinstance(now, dict) else ():
         for seat, a in seats.items() if isinstance(seats, dict) and isinstance(now.get(ent), dict) else ():

@@ -1131,7 +1131,7 @@ def _change1734(change, owner: Optional[str] = None, trim: bool = True) -> List[
     from agentic_core.config import store_lock
     _STORE.parent.mkdir(parents=True, exist_ok=True)
     with store_lock(_STORE):
-        made_files.refuse_ended()                     # FU-9911 - under the lock their erasure takes: nothing comes back after it
+        made_files.refuse_ended()                     # FU-3826 - under the lock their erasure takes: nothing comes back after it
         rows = _load()
         change(rows)
         kept, dropped = _trim1734(rows, owner) if trim else (rows, [])

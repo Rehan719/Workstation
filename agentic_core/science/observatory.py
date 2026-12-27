@@ -489,7 +489,7 @@ def _due_drop(key: str) -> None:
 
 
 def erase_due(owner_id: str) -> int:
-    """FU-9911 - an erased person's rows of the index: each stands under a digest of their account's id, and one left behind
+    """FU-3826 - an erased person's rows of the index: each stands under a digest of their account's id, and one left behind
     would stay for good while the Owner's switch is off."""
     if not _due_path().exists():
         return 0

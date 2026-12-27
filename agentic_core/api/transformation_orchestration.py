@@ -71,7 +71,7 @@ def _save_run(run: Dict[str, Any]) -> None:
     #  and fsynced, then os.replace), so a kill mid-write never leaves a run record half written for the listing to
     #  meet; a write that fails leaves the folder as it was
     from agentic_core import made_files
-    made_files.refuse_ended()                         # FU-9911 - erased while this ran: nothing of theirs comes back
+    made_files.refuse_ended()                         # FU-3826 - erased while this ran: nothing of theirs comes back
     from agentic_core.config import atomic_write_json
     atomic_write_json(_RUNS / f"{run['transformation_id']}.json", run)
 
@@ -570,7 +570,7 @@ async def orchestrate(req: OrchestrateRequest, user: dict | None = Depends(get_c
     run = {
         "transformation_id": f"tx-{uuid.uuid4().hex[:10]}",
         "scope": req.scope, "objective": objective,
-        #  FU-9911 - who asked for the run, for their erasure and their file (none with sign-in off)
+        #  FU-3826 - who asked for the run, for their erasure and their file (none with sign-in off)
         **({"asked_by": user["username"]} if auth_enabled() and isinstance(user, dict) and user.get("username") else {}),
         "realisation_before": realisation.get("overall_realisation"),
         "cascade": cascade, "digital_twin": twin,

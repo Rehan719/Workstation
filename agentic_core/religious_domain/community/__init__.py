@@ -368,7 +368,7 @@ def erase_person(name: str, uid: Optional[str] = None) -> int:
             if mine(e, "organiser", "organiser_id"):
                 e.update({"organiser": ERASED, "organiser_id": None, "address": None, "title": ERASED_WORDS})
                 if e.get("note"):
-                    e["note"] = None                        # FU-9911 - their words of the event stood
+                    e["note"] = None                        # FU-3826 - their words of the event stood
                 n += 1
         for q in d["questions"]:
             if mine(q, "asker", "asker_id"):
@@ -380,7 +380,7 @@ def erase_person(name: str, uid: Optional[str] = None) -> int:
                 a.update({"scholar_account": ERASED, "scholar_account_id": None, "text": ERASED_WORDS,
                           "passages": []})
                 if a.get("scholar"):
-                    a["scholar"] = ERASED                   # FU-9911 - the name shown beside the answer stood
+                    a["scholar"] = ERASED                   # FU-3826 - the name shown beside the answer stood
                 keys.append(a["key"])
                 n += 1
         return n

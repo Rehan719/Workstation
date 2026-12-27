@@ -29,7 +29,7 @@ def test_g186_the_erasures_own_table_and_the_files_rules_say_the_same(monkeypatc
     from agentic_core.migration import bundle as B
     assert wrong() == []
     #  three rows take nothing of a person's that is not elsewhere: said here, so a fourth is a decision
-    #  CHANGED ON PURPOSE (G186 step 5, FU-9911): the rows an Owner's script set aside, which the file says are not in it
+    #  CHANGED ON PURPOSE (G186 step 5, FU-3826): the rows an Owner's script set aside, which the file says are not in it
     assert [k for k, v in ERASED_AND_CARRIED.items() if not v] == ["pricing_terms_kept.json", "quarantine", "migration_bundles"]
     #  a store added tomorrow to either half of the erasure's table is red until it is in one of the two
     assert wrong(erasers={**R.ERASERS, "tomorrow.json": 1}) and wrong(hooks={**EP.HOOKS, "tomorrow": 1})
@@ -130,7 +130,7 @@ def test_g186_a_childs_records_are_in_its_own_guardians_file_as_the_page_shows_t
     got = _childs(z)
     assert set(got) == {(CONSENT, N["c1"]), (DAYS, N["c1"])}
     page = client.get(f"/api/v1/child-mode/guardian/{N['c1']}/view", headers=hd["g1"]).json()
-    #  CHANGED ON PURPOSE (step 3 review 1; FU-9907, the Owner's word): the page, less what it says of kept recordings
+    #  CHANGED ON PURPOSE (step 3 review 1; FU-3822, the Owner's word): the page, less what it says of kept recordings
     assert any(d.pop("recorded") for d in page["days"]) and "reading(s) kept" in page["digest"].pop()
     assert got[DAYS, N["c1"]] == {**page, "recordings": CA.KEPT_NEVER_IN_A_FILE} and page["days"], "wider or narrower than the page"
     kid = next(k for k in client.get("/api/v1/child-mode/guardian", headers=hd["g1"]).json()["children"] if k["child"] == N["c1"])
@@ -346,7 +346,7 @@ def test_g186_an_erasure_says_in_its_own_record_what_it_could_not_reach(biz, mon
 
 
 def test_g186_a_seat_is_in_its_holders_file_when_it_stands_and_when_it_ended(biz):  # noqa: F811
-    """A snapshot copies people/seats.json (FU-9906), so it is read there, once."""
+    """A snapshot copies people/seats.json (FU-3821), so it is read there, once."""
     me, b = biz["rep"], biz["who"]["b"]
 
     def seat(p, word, state):

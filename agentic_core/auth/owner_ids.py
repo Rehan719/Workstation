@@ -582,7 +582,7 @@ STORES = (
     ("agreement_parties.json", "list", "agreement_parties.json", "owner"),
     ("assets.json", "list", "assets.json", "owner"),
     ("care/holds.json", "list", "care/holds.json", "owner"),
-    #  G186 step 4 (FU-9909) - after the projects and the journeys, whose owner an earlier version's take (made_files.adopt)
+    #  G186 step 4 (FU-3824) - after the projects and the journeys, whose owner an earlier version's take (made_files.adopt)
     ("made_files", "dir", "made_files", "owner_id"),
     ("proposals", "dir", ("agentic_core.projects.api", "_PROPOSALS_DIR"), "owner_id"),
     ("journey_artefacts", "dir", "journey_artefacts", "owner_id"),
@@ -835,7 +835,7 @@ class Gone(RuntimeError):
 
 
 def as_it_stands(path: Any, record: dict, field: str = "owner_id", kept: bool = False) -> dict:
-    """RECORD with the owner its file gives now (FU-9911): a run that read it before a give-back does not write the old account
+    """RECORD with the owner its file gives now (FU-3826): a run that read it before a give-back does not write the old account
     back. Called with the lock given_back_stores takes on the store's folder; a file that cannot be read is not written over.
     KEPT: the record was read from its file. One that has none since, or whose maker an erasure has taken out since, is refused
     (Gone), whoever is writing it: a buyer or an administrator does not bring an erased person's record back."""
@@ -973,7 +973,7 @@ def given_back_stores(old_id: Any, new_id: Any) -> int:
         if p0 is None or not p0.exists():
             continue
         if kind == "dir":
-            with store_lock(p0):                     # FU-9911 - no writer's old copy lands between the read and the write
+            with store_lock(p0):                     # FU-3826 - no writer's old copy lands between the read and the write
                 for p in sorted(p0.glob("*.json")):
                     try:
                         rec = json.loads(p.read_text(encoding="utf-8"))

@@ -327,7 +327,7 @@ def test_g186_r2_who_changed_a_setting_and_why_is_an_administrators_to_read(monk
 
 def test_g186_r2_the_runs_in_no_download_stand_as_an_open_row():
     rows = {x["id"]: x for x in json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
-    row = rows["FU-9910"]
+    row = rows["FU-3825"]
     assert row["status"] == "open" and "ACCEPT:" in row["why"] and "business" in row["title"]
 
 

@@ -1,4 +1,4 @@
-"""G186 step 5 (FU-9911) - WHAT OF A PERSON IS LEFT ANYWHERE ON THE DISK ONCE THEY ARE ERASED. Not a test module.
+"""G186 step 5 (FU-3826) - WHAT OF A PERSON IS LEFT ANYWHERE ON THE DISK ONCE THEY ARE ERASED. Not a test module.
 
 left(data, marks) reads every file under the data folder, and every file's name, for the person's account name, their account's
 id and the words they typed (each made-up person's words carry a mark of their own). A file may still hold one of them only

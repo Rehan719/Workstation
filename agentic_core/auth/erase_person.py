@@ -60,7 +60,7 @@ def main(argv=None) -> int:
     if _es111.looks_like(acct):                                # G111 - not a person: revoked and kept, never erased
         return _ra._refuse(_es111.NOT_ERASED)
     from agentic_core import retention
-    print(retention.before_said(acct))                         # FU-9906 review 2: what goes, before the act
+    print(retention.before_said(acct))                         # FU-3821 review 2: what goes, before the act
     try:
         typed = input(f"{username}: role {acct.get('role', '-')}, made {acct.get('created_at', '-')}"
                       f"{' (removed before; its records stayed under the name)' if removed_before else ''}. Its "

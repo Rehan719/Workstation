@@ -956,7 +956,7 @@ class OrganismHeartbeat:
         except Exception as _swallowed:   # FU-461 — recorded, never swallowed
             self._step_failed("jobs", _swallowed)
 
-        #  G188 (FU-9906; MQ10) - the local snapshots past their 7 days, looked at once an hour: on the beat itself and no job's
+        #  G188 (FU-3821; MQ10) - the local snapshots past their 7 days, looked at once an hour: on the beat itself and no job's
         #  switch, for how long a person's records are kept hangs on none
         try:
             from agentic_core.ops import snapshots as _snpmq10

@@ -82,7 +82,7 @@ class Listing(BaseModel):
     owner_account_id: Optional[str] = Field(default=None, exclude=True)
     owner_account_basis: Optional[str] = Field(default=None, exclude=True)
     owner_account_bound_at: Optional[str] = Field(default=None, exclude=True)
-    _kept: bool = PrivateAttr(default=False)     # FU-9911 - it was read from its file: one erased since is never written back
+    _kept: bool = PrivateAttr(default=False)     # FU-3826 - it was read from its file: one erased since is never written back
     # W392 — where this listing came from, so the UI never has to guess:
     #   "catalog" → derived from a REAL registered product; identity is a fact, price is unset.
     #   "user"    → created by someone through POST /listings, with a price they chose.
@@ -147,7 +147,7 @@ def _load(listing_id: str) -> Listing:
 def _save(listing: Listing) -> Listing:
     listing.updated_at = time.time()
     from agentic_core.config import store_lock
-    with store_lock(_LISTINGS_DIR):                   # FU-9911 - its owner as it stands now; one erased since stays erased
+    with store_lock(_LISTINGS_DIR):                   # FU-3826 - its owner as it stands now; one erased since stays erased
         try:
             atomic_write_json(_listing_path(listing.id), _oi2707.as_it_stands(_listing_path(listing.id), {
                 **listing.model_dump(), **_oi2707.keys_of(listing)}, "creator_id", kept=listing._kept))   # W2707

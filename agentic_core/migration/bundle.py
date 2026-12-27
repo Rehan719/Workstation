@@ -269,7 +269,7 @@ PERSON_STORES = (
     ("genesis_journeys/*.json", None, ("owner_id",),
         ("journey_id", "recorded_at", "candidates", "tie", "candidates_distinct", "selection_basis",
         "stage_verifications", "ai_provenance", "established_vsb", "vsb_id")),
-    #  G186 step 4 (FU-9909) - whole, as the erasure takes each whole; the documents' own text is in own_parts (file_parts)
+    #  G186 step 4 (FU-3824) - whole, as the erasure takes each whole; the documents' own text is in own_parts (file_parts)
     ("made_files/*.json", None, ("owner_id",),
         ALL),
     ("proposals/*.json", None, ("owner_id",),
@@ -384,7 +384,7 @@ PERSON_STORES = (
         ALL),
     ("ask_scholar_ai_answers.json", "answers", ("asker_id", "asker"),
         ("id", "asked_at", "question", "type")),
-    #  G186 step 5 (FU-9911) - whole, as the erasure takes each whole (agentic_core/person_rows.py TAKEN)
+    #  G186 step 5 (FU-3826) - whole, as the erasure takes each whole (agentic_core/person_rows.py TAKEN)
     ("handoffs/*.json", None, ("filed_by",),
         ALL),
     ("agent_messages/*.json", None, ("posted_by",),
@@ -511,7 +511,7 @@ PERSON_PARTS = (
     ("ops_action_runs.json", ("executor", "requested_by"), DID),
     ("ops_support_consents.json", ("by",), DID),
     ("ops_entity_actions.json", ("by", "for", "offered_by", "accepted_by", "applied_by"), ("for", *DID)),
-    #  G186 step 5 (FU-9911) - what the erasure takes out of a record that stays (agentic_core/person_rows.py DENAMED)
+    #  G186 step 5 (FU-3826) - what the erasure takes out of a record that stays (agentic_core/person_rows.py DENAMED)
     ("board_directives.json", ("owner", "instructed_by"), ("instruction", "owner_as_requested", "business_plan_scope", *DID)),
     ("board_directives.json", ("asked_by",), ("topic", "domain", *DID)),
     ("delivery_acceptances.json", ("accepted_by",), ("run_id", "scope", "delivery_sha256", *DID)),

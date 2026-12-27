@@ -354,7 +354,7 @@ def erase(account_id: Optional[str]) -> int:
             for k in keys:
                 if row.get(k) == account_id:
                     if k == "by" and row.get("for") and not _AN_ACCOUNT.match(str(row["for"])):
-                        row["for"] = ERASED              # FU-9911 - words this person typed where an account's id goes
+                        row["for"] = ERASED              # FU-3826 - words this person typed where an account's id goes
                     row[k] = ERASED
                     n += 1
         if n:

@@ -505,7 +505,7 @@ def _ended_in(was: Any, now: Any, depth: int = 0, waits: Tuple[str, ...] = ("sta
         for k, v in now.items():
             if str(k).endswith("_ended") and isinstance(v, list) and len(v) > len(was.get(k) or []):
                 return "an approval was ended"
-            #  FU-9906 - a seat keeps the people who held it as its past: one more there ended since
+            #  FU-3821 - a seat keeps the people who held it as its past: one more there ended since
             if k == "past" and isinstance(v, list) and len(v) > len(was.get(k) or []):
                 return "a person's place was ended"
             if (_END_FIELD.match(str(k)) and v and not was.get(k)) or (

@@ -9,7 +9,7 @@
   "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
  },
  "process_memory": "agentic_core/retention.py PROCESS_MEMORY",
- "not_yet_listed": "Every store the walk finds has its entry under stores; pending is empty since FU-9906 (M11's two stores, people/seats.json and people/pay_runs.json, are built and are entries as the others).",
+ "not_yet_listed": "Every store the walk finds has its entry under stores; pending is empty since FU-3821 (M11's two stores, people/seats.json and people/pay_runs.json, are built and are entries as the others).",
  "stores": [
   {
    "store": "SANDBOX.json",
@@ -3559,7 +3559,7 @@
     "method": "agentic_core.retention.erase: the documents the platform wrote for the person, of their projects and in the studio, and the text of any composed for somebody else from a file they sent (G186)",
     "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    },
-   "holds": "the text of each document the platform wrote for a person: a project's output or the studio's. Whose each is stands in made_files (G186, FU-9909). One of an earlier version whose project is gone names nobody: an administrator's only, counted in every erasure's report, deleted by the Owner alone (python -m agentic_core.made_files)"
+   "holds": "the text of each document the platform wrote for a person: a project's output or the studio's. Whose each is stands in made_files (G186, FU-3824). One of an earlier version whose project is gone names nobody: an administrator's only, counted in every erasure's report, deleted by the Owner alone (python -m agentic_core.made_files)"
   },
   {
    "store": "tier_development.json",
@@ -6849,6 +6849,6 @@
   }
  ],
  "pending": [],
- "about_leaves": "G186 (FU-9911): \"leaves\" says what of a person's words an erasure leaves in a store it does reach, and why; \"kept\" says why a store is not reached at all. An erasure's walk of the whole disk (integration_tests/test_g186_step5.py) finds a mark of the person nowhere else.",
- "set_aside": "G186 (FU-9911): quarantine/* and _pruned_*, where a command of the Owner's sets rows or whole stores aside. The erasure looks in every JSON file and every interaction log there and takes out the person's rows, by the rules of the store each came from. A file there of another kind (a chroma folder) cannot be read by row: the erasure's report counts such files, and nothing deletes one by itself."
+ "about_leaves": "G186 (FU-3826): \"leaves\" says what of a person's words an erasure leaves in a store it does reach, and why; \"kept\" says why a store is not reached at all. An erasure's walk of the whole disk (integration_tests/test_g186_step5.py) finds a mark of the person nowhere else.",
+ "set_aside": "G186 (FU-3826): quarantine/* and _pruned_*, where a command of the Owner's sets rows or whole stores aside. The erasure looks in every JSON file and every interaction log there and takes out the person's rows, by the rules of the store each came from. A file there of another kind (a chroma folder) cannot be read by row: the erasure's report counts such files, and nothing deletes one by itself."
 }

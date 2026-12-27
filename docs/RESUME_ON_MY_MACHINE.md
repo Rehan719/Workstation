@@ -747,12 +747,12 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     around them are the platform's own, and each says it is a draft. Ask a qualified person to read them, and to say
     whether it is right that a conversation then gives help and nothing else; the row has every sentence. Default if you
     say nothing: they stay as built, marked as a draft.
-  - FU-9905 (G186, 26 Dec 2026): how long to keep an older prompt with nobody's name on it. Every prompt is now kept under
+  - FU-3820 (G186, 26 Dec 2026): how long to keep an older prompt with nobody's name on it. Every prompt is now kept under
     the name of the person who sent it, and an erasure reaches it; what was kept before with no name may hold anyone's
     words, so an erasure cannot reach it, and says so. Give the number of days. Recommended: 30, as an AG-UI run (the
     same kind of record) is kept. Default if you say nothing: nothing ages them out, and every erasure and every
     person's own file goes on saying that they may hold the person's words.
-  - FU-9907 (G186, 26 Dec 2026): what a person takes once they are no longer a child. While they are one, their records
+  - FU-3822 (G186, 26 Dec 2026): what a person takes once they are no longer a child. While they are one, their records
     go to their own guardian alone, and that ends with the guardian's link. Nothing on the platform turns a child's
     account into an adult's yet, so nobody waits on this. Say whether the grown person takes their own old records.
     Recommended: yes. Default if you say nothing: those records are in nobody's file. (Settled 27 Dec 2026, as recommended:

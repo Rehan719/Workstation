@@ -129,7 +129,7 @@ def _add(row: Dict[str, Any]) -> None:
 
 def _save(rows: List[Dict[str, Any]]) -> None:
     from agentic_core import made_files
-    made_files.refuse_ended()                         # FU-9911 - erased while this ran: nothing of theirs comes back
+    made_files.refuse_ended()                         # FU-3826 - erased while this ran: nothing of theirs comes back
     from agentic_core.config import atomic_write_json
     atomic_write_json(_STORE, rows)
 
@@ -1433,7 +1433,7 @@ async def board_directive(req: BoardDirective, user: dict | None = Depends(get_c
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     if auth_enabled() and isinstance(user, dict) and user.get("username"):
-        record["asked_by"] = user["username"]        # FU-9911 - whose topic it is, so their erasure and their file find it
+        record["asked_by"] = user["username"]        # FU-3826 - whose topic it is, so their erasure and their file find it
     # W270 — board deliberations PERSIST (previously the resolution evaporated at response time).
     _add(record)
     return record

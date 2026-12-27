@@ -513,7 +513,7 @@ async def mark_listing_used(req: UseListingRequest, user: dict | None = Depends(
             + f"\n{req.description}\n")
     entry = ingestion_manager.ingest_text(text, filename=f"illustrative-listing-{(req.title or 'role')[:40]}.md",
                                           category="job_ad",
-                                          #  FU-9911 - whose it is: it was kept with no owner, so no erasure reached it
+                                          #  FU-3826 - whose it is: it was kept with no owner, so no erasure reached it
                                           owner_id=request_owner_id(user) if isinstance(user, dict) else None)
     return {"status": "attached", "listing_id": req.listing_id or None, "file_id": entry.get("file_id"),
             "category": "job_ad", "title": req.title, "illustrative": True}

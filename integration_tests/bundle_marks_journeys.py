@@ -306,7 +306,7 @@ class Journeys:
             "deliverable_id": self.v.get("deliverable-alice"), "reviewed": self.w("alice", "reviewed"), "date": "2026-12-20",
             "lapses_on": "2027-11-01"})
 
-    # ── G186 review 2 (FU-9908): the routes that keep a person's words and answered nobody ──
+    # ── G186 review 2 (FU-3823): the routes that keep a person's words and answered nobody ──
     def words(self):
         """Each names what its journey made just before, so it is taken by hand; a refusal is said, as every step's is."""
         go, w, n, seat = self.go, self.w, self.d.names, self.d.seat

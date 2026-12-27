@@ -672,7 +672,7 @@ def erase_person(name: str, uid: Optional[str] = None) -> int:
             hit = False
             if c.get("reporter") == name:
                 if c.get("kind") == "account" and not c.get("subject_id") and c.get("ref") != ERASED:
-                    c["ref"] = "[erased]"               # FU-9911 - it named no account: words the reporter typed
+                    c["ref"] = "[erased]"               # FU-3826 - it named no account: words the reporter typed
                 c.update({"reporter": ERASED, "reporter_id": None, "words": None})
                 hit = True
             if c.get("kind") == "account" and c.get("ref") == name:

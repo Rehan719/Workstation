@@ -54,7 +54,7 @@ def _save_run(run: dict) -> None:
     from agentic_core import made_files
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
     with store_lock(_RUNS_STORE):
-        made_files.refuse_ended()                     # FU-9911 - under the lock their erasure takes: nothing comes back after it
+        made_files.refuse_ended()                     # FU-3826 - under the lock their erasure takes: nothing comes back after it
         runs = read_json_strict(_RUNS_STORE, [], expect=list)
         runs.append(run)
         atomic_write_json(_RUNS_STORE, runs[-50:])
@@ -492,7 +492,7 @@ async def curate_proposed_item(run_id: str, req: CurateProposalRequest,
         author=req.curator, category="Product", price_wst=max(0.0, float(req.price_wst)),
         creator_id=req.curator, vsb_id=req.vsb_id), user)   # W1093 (FU-1271): W311's check reads the curator
     from agentic_core.config import store_lock as _lock186
-    with _lock186(store):                  # FU-9911 - as the store stands now: a row erased since the read stays erased
+    with _lock186(store):                  # FU-3826 - as the store stands now: a row erased since the read stays erased
         rows = _rjs(store, list, expect=list)
         prop = next((p for p in rows if p.get("run_id") == run_id), None)
         if prop is not None:
@@ -1254,7 +1254,7 @@ async def cascade_orchestration(req: CascadeRequest,
         from agentic_core.config import store_lock as _lock186
         _cat_store = data_path("proposed_catalogue.json")
         with _lock186(_cat_store):
-            made_files.refuse_ended()                 # FU-9911 - under the lock their erasure takes
+            made_files.refuse_ended()                 # FU-3826 - under the lock their erasure takes
             _cat = read_json_strict(_cat_store, list, expect=list)      # W472 (FU-053) — refused, never replaced
             _cat.append({"run_id": run_id, "mission": req.mission[:160], "domain": req.domain, **_whose3547,
                          "status": ("not_proposed_floor_served" if _cat_floor else "proposed"),
@@ -1698,7 +1698,7 @@ async def cascade_orchestration(req: CascadeRequest,
         from agentic_core.config import store_lock as _lock186
         _runs_store = data_path("org_cascade_runs.json")
         with _lock186(_runs_store):
-            made_files.refuse_ended()                 # FU-9911 - under the lock their erasure takes
+            made_files.refuse_ended()                 # FU-3826 - under the lock their erasure takes
             _runs = read_json_strict(_runs_store, list, expect=list)    # W472 (FU-053) — refused, never replaced
             _runs.append({**_reply_evidence(provenance['served_by']), 
                 "run_id": run_id, "mission": req.mission[:200], "domain": req.domain, **_whose3547,

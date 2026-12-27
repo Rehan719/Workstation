@@ -1,4 +1,4 @@
-"""merged round G186, step 4 (FU-9909, P16.21 clause 4) - WHAT THE PLATFORM WROTE FOR A PERSON IS THEIRS, AND SAYS SO: a project's
+"""merged round G186, step 4 (FU-3824, P16.21 clause 4) - WHAT THE PLATFORM WROTE FOR A PERSON IS THEIRS, AND SAYS SO: a project's
 and the studio's documents, stage proposals and journey bills are erased with their owner's records and carried in their file;
 what an earlier version left with nobody's name is counted, an administrator's alone, and deleted by the Owner's command only;
 and no store the code writes goes unsaid (store_census.py). Every person is made up, sign-in is on in the drive's own process.

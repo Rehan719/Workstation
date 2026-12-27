@@ -1599,7 +1599,7 @@ KEPT_NEVER_IN_A_FILE = ("Recordings your child chose to keep are never in this f
 
 
 def file_view(user, child_name: str) -> dict:
-    """The guardian's view as a file the guardian takes away holds it (FU-9907, G186 step 3): the same facts, and of kept
+    """The guardian's view as a file the guardian takes away holds it (FU-3822, G186 step 3): the same facts, and of kept
     recordings only that they are never here, in the same words whether or not there are any."""
     v = view(user, child_name)
     days = [{k: x for k, x in d.items() if k != "recorded"} for d in v["days"]]

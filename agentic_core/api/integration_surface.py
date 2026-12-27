@@ -39,7 +39,7 @@ def _store(name: str) -> Path:
 
 
 def _whose(user: Any) -> Dict[str, Any]:
-    """FU-9911 - the signed-in person a record kept here is of: their account's name and its binding by the account's id
+    """FU-3826 - the signed-in person a record kept here is of: their account's name and its binding by the account's id
     (owner_ids.binding); {} with sign-in off or from code that names nobody."""
     from agentic_core.auth import owner_ids
     from agentic_core.auth.core import auth_enabled
@@ -533,7 +533,7 @@ async def user_activity(req: Activity, user: dict | None = Depends(get_current_u
     #  folder: an id that would name a file anywhere else is refused before anything is read or written.
     from agentic_core.config import StoreUnavailable, atomic_write_json, read_json_strict, store_lock
     from agentic_core import made_files
-    #  FU-9911 - with sign-in on the log is the signed-in person's, never the id the caller sent, and each row says whose
+    #  FU-3826 - with sign-in on the log is the signed-in person's, never the id the caller sent, and each row says whose
     who = _whose(user)
     name = f"activity_{who.get('owner_id') or req.user_id}.json"
     p = _store(name)
@@ -874,7 +874,7 @@ async def bounty_submit(req: BountySubmission, user: dict | None = Depends(get_c
         entry = {"id": f"bb-{len(subs)+1:04d}", "title": req.title, "severity": req.severity,
                  "description": req.description, "reporter": req.reporter, "status": "received",
                  "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-        subs.append({**entry, **_whose(user)})              # FU-9911 - whose words they are, for their erasure and their file
+        subs.append({**entry, **_whose(user)})              # FU-3826 - whose words they are, for their erasure and their file
         #  W1517 (FU-1913) - written whole by replace (atomic_write_json), never emptied in place first
         atomic_write_json(p, subs[-200:])
     return entry

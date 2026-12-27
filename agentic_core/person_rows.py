@@ -1,4 +1,4 @@
-"""G186 step 5 (FU-9911) - WHAT A PERSON'S ERASURE TAKES OUT OF THE STORES WHOSE ROWS ONE RULE CAN READ.
+"""G186 step 5 (FU-3826) - WHAT A PERSON'S ERASURE TAKES OUT OF THE STORES WHOSE ROWS ONE RULE CAN READ.
 
 Two rules, and which store is under which is TAKEN and DENAMED below, nowhere else:
   TAKEN    the record is the person's own (a work-order they filed, a message, a design, what they typed to be observed): it

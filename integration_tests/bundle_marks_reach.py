@@ -151,7 +151,7 @@ def missing(root, name, handed_over=False):
 
 def set_aside(root):
     """An older copy of each store whose rows one rule reads, as an Owner's script would have moved it into quarantine/ and
-    _pruned_*/: an erasure looks there too (FU-9911)."""
+    _pruned_*/: an erasure looks there too (FU-3826)."""
     import shutil
     from agentic_core import person_rows as P
     from agentic_core.migration import bundle as B

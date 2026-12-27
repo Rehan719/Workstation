@@ -138,7 +138,7 @@ def record(journey_id: str, text: str, floor_served: bool, owner_id: Optional[st
 
     THE ARTEFACT IS STORED so clause (2) can be satisfied by its EXISTENCE rather than by the stage having
     run — the item is explicit that those are different things.
-    G186 step 4 (FU-9909) - the file names its owner, the journey's, so it is erased and carried with the journey.
+    G186 step 4 (FU-3824) - the file names its owner, the journey's, so it is erased and carried with the journey.
     """
     from agentic_core.auth import owner_ids
     from agentic_core.config import atomic_write_json, store_lock

@@ -373,7 +373,7 @@ def record_outcome(kind: str, resource: str, *, served_by: str = "native",
     #  observer. `model_attempt` is deliberately NOT observed — see membrane.NOT_OBSERVED_KINDS.
     try:
         from agentic_core.horizon import membrane as _membrane
-        #  FU-9911 - the seam's record names nobody, so a label a person typed is said there as every reader is shown it
+        #  FU-3826 - the seam's record names nobody, so a label a person typed is said there as every reader is shown it
         _membrane.observe_outcome(kind, _shown_as(resource), served_by=served_by, success=_produced)
     except Exception:                            # noqa: BLE001 — guards the import; the seam counts its own
         pass
@@ -644,7 +644,7 @@ def _not_anothers(rows: List[Dict[str, Any]], user: dict | None) -> List[Dict[st
 
 
 def _typed_by(resource: Any) -> Dict[str, str]:
-    """FU-9911 - WHOSE WORDS A TYPED LABEL IS: the signed-in person whose request this is, kept on the row and answered to nobody,
+    """FU-3826 - WHOSE WORDS A TYPED LABEL IS: the signed-in person whose request this is, kept on the row and answered to nobody,
     so their erasure takes the words out (agentic_core/person_rows.py); {} for a name of the platform's own, for its own
     work and with sign-in off."""
     from agentic_core.api import _ai_provenance as _ap

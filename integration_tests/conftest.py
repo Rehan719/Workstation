@@ -1187,7 +1187,7 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         pass
 
 
-#  FU-9906 (G188) - EVERY RUN ENDS WITH A LOOK THROUGH THE DATA FOLDERS IT LEFT: each test's own and each worker's. A file the
+#  FU-3821 (G188) - EVERY RUN ENDS WITH A LOOK THROUGH THE DATA FOLDERS IT LEFT: each test's own and each worker's. A file the
 #  platform wrote there that no row of docs/RETENTION_REGISTER.json names is in no snapshot, no erasure and no bundle, and
 #  nobody was told. No list foresees such a store, so the folders are read (integration_tests/stores_copied.py look).
 HOW_TO_NAME_ONE = (
@@ -1235,7 +1235,7 @@ def _look_through_the_folders_left(session, exitstatus):
     if bare:
         if tr is not None:
             tr.write_line("")
-            tr.write_line(f"STORES NOBODY NAMED (FU-9906): looked in {looked} data folders. " + HOW_TO_NAME_ONE, red=True)
+            tr.write_line(f"STORES NOBODY NAMED (FU-3821): looked in {looked} data folders. " + HOW_TO_NAME_ONE, red=True)
             for k, paths in bare.items():
                 by = sorted({_who_wrote(p, tops[0] if tops else root, _SPANS) for p in paths[:50]})
                 tr.write_line(f"  {k}  in {len(paths)} place(s), written by: {', '.join(by[:5]) or 'not known'}")

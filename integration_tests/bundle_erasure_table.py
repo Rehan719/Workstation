@@ -8,7 +8,7 @@ from __future__ import annotations
 
 ERASED_AND_CARRIED = {
     "user_workspace": ("user_workspace/*.json",), "projects": ("projects/*.json",),
-    #  G186 step 4 (FU-9909)
+    #  G186 step 4 (FU-3824)
     "synthesis_outputs": ("synthesis_outputs/*",), "made_files": ("made_files/*.json",), "proposals": ("proposals/*.json",),
     "journey_artefacts": ("journey_artefacts/*.json",), "realms": ("realms/*.json",),
     "support_tickets.json": ("support_tickets.json",), "user_satisfaction.json": ("user_satisfaction.json",),
@@ -48,7 +48,7 @@ ERASED_AND_CARRIED = {
     "ingestion_adapter": ("ingestion/adapter.json",),
     "org_cascade_runs.json": ("org_cascade_runs.json",), "proposed_catalogue.json": ("proposed_catalogue.json",),
     "swarm_runs.json": ("swarm_runs.json",), "qep_intel": ("qep_intel/adaptation_registry.json",),
-    #  G186 step 5 (FU-9911): agentic_core/person_rows.py's two tables, and the stores with a rule of their own
+    #  G186 step 5 (FU-3826): agentic_core/person_rows.py's two tables, and the stores with a rule of their own
     "handoffs": ("handoffs/*.json",), "agent_messages": ("agent_messages/*.json",), "horizon/lessons.json": ("horizon/lessons.json",),
     "horizon/intent.json": ("horizon/intent.json",), "horizon/consumption.json": ("horizon/consumption.json",),
     "resource_compositions.json": ("resource_compositions.json",), "composition_runs.json": ("composition_runs.json",),

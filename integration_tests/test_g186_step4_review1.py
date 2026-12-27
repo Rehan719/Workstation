@@ -1,4 +1,4 @@
-"""merged round G186, step 4, review 1 (FU-9909) - WHAT WENT AROUND THE RECORD OF WHOSE EACH DOCUMENT IS, each driven here:
+"""merged round G186, step 4, review 1 (FU-3824) - WHAT WENT AROUND THE RECORD OF WHOSE EACH DOCUMENT IS, each driven here:
 the Owner's deletion takes what was counted and nothing newer; an adoption gives no one's document to another and is waited
 for by an erasure and a give-back; a request that ends after its account did keeps nothing; and a store written by a path
 the guard's walk for data_path() does not see is red. Every person is made up."""

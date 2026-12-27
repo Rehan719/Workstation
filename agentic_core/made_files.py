@@ -1,4 +1,4 @@
-"""G186 step 4 (FU-9909; P16.21, P4.2) - WHOSE EACH DOCUMENT THE PLATFORM WROTE FOR A PERSON IS, KNOWN WHERE IT IS WRITTEN.
+"""G186 step 4 (FU-3824; P16.21, P4.2) - WHOSE EACH DOCUMENT THE PLATFORM WROTE FOR A PERSON IS, KNOWN WHERE IT IS WRITTEN.
 
 A project's output and the studio's are plain files (synthesis_outputs/<id>.txt, .md, .json, .html): nothing in one says whose
 it is, a project's list of its outputs went with the project, and the studio's list was this process's memory. So a person's

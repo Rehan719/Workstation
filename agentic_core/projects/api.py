@@ -171,7 +171,7 @@ class Project(BaseModel):
     #  where it came from {mandate_id, ws_id, source_ref}. A project made here carries neither.
     vsb_id: Optional[str] = None
     imported: Optional[dict] = None
-    _kept: bool = PrivateAttr(default=False)     # FU-9911 - it has a file: one gone since is never written back
+    _kept: bool = PrivateAttr(default=False)     # FU-3826 - it has a file: one gone since is never written back
 
 
 class CreateProjectRequest(BaseModel):
@@ -237,7 +237,7 @@ GONE186 = "the project was deleted while this ran, so nothing was kept"
 
 
 def _owner_now(project: Project) -> None:
-    """FU-9911 - whose the project is now, read from its file: a run begun before a give-back held the old account."""
+    """FU-3826 - whose the project is now, read from its file: a run begun before a give-back held the old account."""
     now = _oi2707.as_it_stands(_path(project.id), {})
     for k, v in now.items():
         setattr(project, k, v)
@@ -296,7 +296,7 @@ def _save_output(project: Project, text: str,
     if not _path(project.id).exists():
         raise RuntimeError("the project was deleted while its document was being written, so nothing was kept")
     _owner_now(project)
-    from agentic_core import made_files as _mf186      # G186 step 4 (FU-9909) - whose it is, kept before the text is
+    from agentic_core import made_files as _mf186      # G186 step 4 (FU-3824) - whose it is, kept before the text is
     _mf186.record(output_id, out_path.name, project.owner_id, _oi2707.keys_of(project), kind="project",
                   project_id=project.id, title=project.title)
     out_path.write_text(f"_[{_basis}]_\n\n{text}", encoding="utf-8")
@@ -336,8 +336,8 @@ class Proposal(BaseModel):
     #  review 1 of G14 (W1798): who decided the proposal and when (the decision card says the vote is recorded as theirs)
     decided_by: Optional[str] = None
     decided_at: Optional[float] = None
-    _kept: bool = PrivateAttr(default=False)     # FU-9911 - it was read from its file, as a project's says
-    #  G186 step 4 (FU-9909) - whose it is: its project's owner, so that it can be erased and carried with their records and
+    _kept: bool = PrivateAttr(default=False)     # FU-3826 - it was read from its file, as a project's says
+    #  G186 step 4 (FU-3824) - whose it is: its project's owner, so that it can be erased and carried with their records and
     #  is theirs still once the project is deleted. The binding is kept on the file, never answered (as a project's is)
     owner_id: Optional[str] = None
     owner_account_id: Optional[str] = Field(default=None, exclude=True)
@@ -358,7 +358,7 @@ DIRECT_ADVANCE_RETIRED = True
 def _save_proposal(p: Proposal) -> None:
     #  W1517 (FU-1919) - written whole by replace, as a project's record is
     from agentic_core.config import store_lock
-    with store_lock(_PROPOSALS_DIR):                  # FU-9911 - its owner as it stands now; one erased since stays erased
+    with store_lock(_PROPOSALS_DIR):                  # FU-3826 - its owner as it stands now; one erased since stays erased
         try:
             atomic_write_json(_PROPOSALS_DIR / f"{p.id}.json", _oi2707.as_it_stands(
                 _PROPOSALS_DIR / f"{p.id}.json", {**json.loads(p.model_dump_json()), **_oi2707.keys_of(p)}, kept=p._kept))

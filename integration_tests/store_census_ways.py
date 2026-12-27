@@ -1,4 +1,4 @@
-"""G186 step 4, review 1 (FU-9909) - THE WAYS OF WRITING A STORE THAT A WALK FOR data_path() DOES NOT SEE. Not a test module;
+"""G186 step 4, review 1 (FU-3824) - THE WAYS OF WRITING A STORE THAT A WALK FOR data_path() DOES NOT SEE. Not a test module;
 store_census.wrong() calls ways().
 
 A store can be opened by a path joined another way: open(os.path.join(DATA_DIR, "x.json"), "w"), an f-string over the

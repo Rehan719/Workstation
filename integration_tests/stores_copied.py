@@ -1,4 +1,4 @@
-"""FU-9906 - WHAT IS WRITTEN, AND WHAT A SNAPSHOT AND A BACKUP DO WITH IT. Not a test module: run by test_g188_stores_copied.py
+"""FU-3821 - WHAT IS WRITTEN, AND WHAT A SNAPSHOT AND A BACKUP DO WITH IT. Not a test module: run by test_g188_stores_copied.py
 in a process of its own on a fresh data folder. The made-up people of bundle_marks_drive.py use the platform; then a seat is
 filled, a pay run kept, a realm made, and the platform's own writers write the files no register row matched before. Then: which
 file is neither copied nor left out with a reason; the three stores lost and restored; and each no said since, held against the
@@ -27,7 +27,7 @@ TESTS_OWN = ("xdist_probe_gw*.txt", "l/*", "l__gw*/*", "listings/*", "pj/*", "pj
 def look(tops):
     """{a file's path with its ids blanked: each such file} over every data folder under TOPS that a run of the platform
     left (one with accounts and calls in it): each file that no register row names and no rule of the snapshot leaves out. And
-    how many folders were looked in. This is how FU-9906's other three were found: a real folder shows what no list foresaw."""
+    how many folders were looked in. This is how FU-3821's other three were found: a real folder shows what no list foresaw."""
     import fnmatch
     import re
     from agentic_core import owner_stores, retention

@@ -30,7 +30,7 @@ def _owner887(user) -> Optional[str]:
 
 
 def _keep_whose186(output_id: str, name: str, user, title: str, senders: List[str]) -> None:
-    """G186 step 4 (FU-9909) - whose the file about to be written is, kept beside it: the history that said so was this
+    """G186 step 4 (FU-3824) - whose the file about to be written is, kept beside it: the history that said so was this
     process's memory. Raises when it cannot be kept, and then nothing is written."""
     from agentic_core import made_files
     from agentic_core.auth import owner_ids

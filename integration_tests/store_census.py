@@ -1,4 +1,4 @@
-"""G186 step 4 (FU-9909) - WHOSE EVERY STORE IS: NO STORE THE CODE WRITES GOES UNSAID. Not a test module.
+"""G186 step 4 (FU-3824) - WHOSE EVERY STORE IS: NO STORE THE CODE WRITES GOES UNSAID. Not a test module.
 
 Two of the stores that kept a person's words after their erasure stood in the retention register and in the bundle's own
 table with a reason, and the reason was not so; the third's writer did not know an owner at all. So nothing here guesses from
@@ -19,7 +19,7 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MARK = "computed:agentic_core/vbs/dcms.py:_marker_path"
-OPEN: dict = {}     # step 5 mended the last twelve (FU-9911): a store named here again has its open register row beside it
+OPEN: dict = {}     # step 5 mended the last twelve (FU-3826): a store named here again has its open register row beside it
 NOBODYS = {
     "a key, a lock, a mark or a counter: no person's words and no account": (
         "SANDBOX.json", "avatar_keys.json", "audit_model_tag.key", "jwt_secret.key", "economy_gate_locks", "lab/STOP", MARK,

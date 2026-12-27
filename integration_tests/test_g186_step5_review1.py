@@ -1,4 +1,4 @@
-"""merged round G186, step 5's first review (FU-9911, P16.21 clause 4) - A RUN BEGUN BEFORE AN ERASURE LEAVES NOTHING AFTER IT.
+"""merged round G186, step 5's first review (FU-3826, P16.21 clause 4) - A RUN BEGUN BEFORE AN ERASURE LEAVES NOTHING AFTER IT.
 Two made-up people each start a long run of the AI organisation over its route and are erased while it runs; the whole disk is read
 once it ends. Then an erasure runs while other people's records are written, and neither waits for ever. What a writer does under
 which lock, and a record somebody else had read before its owner was erased, are held one by one below.

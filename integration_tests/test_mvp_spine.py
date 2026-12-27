@@ -130238,7 +130238,7 @@ def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each
             "agentic_core/auth/record_returns.py": (
                 "an administrator offers an allocation or a request that is no one's to the account holding the name it "
                 "is kept beside; that person is shown its times and state, never another's, and no figure"),
-            #  CHANGED ON PURPOSE (2026-12-27, G186 step 5, FU-9911): a person's own rows are erased and carried
+            #  CHANGED ON PURPOSE (2026-12-27, G186 step 5, FU-3826): a person's own rows are erased and carried
             "agentic_core/migration/bundle.py": (
                 "a person's own file carries the rows that name their account as the owner, and no one else's; driven: "
                 "test_g186_step5_the_persons_file_carries_each_and_nobody_elses"),
@@ -139246,7 +139246,7 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         #  CHANGED ON PURPOSE (G169 review 1, FU-3256): whether an outside user can sign in, for a latent seat's condition
         "agentic_core/org/design.py": "G169 review 1 (FU-3256) - an AI tester's account is no outside user, so it never "
                                       "meets a seat's condition; it reads to leave out",
-        #  CHANGED ON PURPOSE (merged round G186, FU-9909): a person's own bundle carries their own account's row
+        #  CHANGED ON PURPOSE (merged round G186, FU-3824): a person's own bundle carries their own account's row
         "agentic_core/migration/bundle.py": "G186 - the tester role is one of the fields of a person's own account that "
                                             "their own file carries; nothing is decided by it",
         #  CHANGED ON PURPOSE (2026-12-19, merged round G49, FU-2075): the vetting record refuses a tester's account
@@ -148079,7 +148079,7 @@ def test_w1716_every_store_says_whether_a_persons_data_reaches_it_and_that_its_p
     tree = pathlib.Path(__file__).resolve().parents[1]
     reg = _rt.load_register()
     walk = _rt.enumerate_stores()
-    #  CHANGED ON PURPOSE (FU-9906): M11's two stores stood under pending long after they were built, so no snapshot copied
+    #  CHANGED ON PURPOSE (FU-3821): M11's two stores stood under pending long after they were built, so no snapshot copied
     #  them. Nothing is pending: a store that is written is an entry, and each of the two says what the erasure does
     assert reg["pending"] == [], reg["pending"]
     entries = {e["store"]: e for e in reg["stores"]}
@@ -148224,7 +148224,7 @@ def test_w1717_an_administrators_erasure_of_one_made_up_person_reaches_every_sto
     left = _rt.canary_reach(root, ca)
     for f in left:
         hit = _rt.entry_for(f, reg)
-        #  CHANGED ON PURPOSE (2026-12-27, G186 step 5, FU-9911): an erasure now reaches a business's stores for the names and
+        #  CHANGED ON PURPOSE (2026-12-27, G186 step 5, FU-3826): an erasure now reaches a business's stores for the names and
         #  words that are the person's alone, and the entry's "leaves" says what of a business's record stays, and why
         assert hit and (hit[0] in kept or len(entries[hit[0]].get("leaves") or "") > 40), (
             "L1: an erasable store still holds the erased person's canary, and no entry says why", f, hit)
@@ -170678,7 +170678,7 @@ def test_w2202_a_seats_holder_is_a_member_only_while_the_seat_says_and_authority
         doc = json.loads(seats_p.read_text(encoding="utf-8"))
         assert doc[ea].pop("cascade_cto") == {"kind": "none", "past": [earlier]}, "L3: the erasure took another's past"
         seats_p.write_text(json.dumps(doc), encoding="utf-8")
-        pend = {e["store"]: e for e in _rt.load_register()["stores"]}       # FU-9906: an entry as the others, no longer pending
+        pend = {e["store"]: e for e in _rt.load_register()["stores"]}       # FU-3821: an entry as the others, no longer pending
         assert "history" in pend["people/seats.json"]["erasure"]["method"], pend["people/seats.json"]["erasure"]
         assert "display label" in pend["people/pay_runs.json"]["holds"] and "display label" in pend[
             "people/pay_runs.json"]["kept"] and "display label" in _rt.KEPT["M11's pay runs"], (
@@ -186960,7 +186960,7 @@ W3101R2_NAME_COMPARES_JUDGED = {
         (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/memorisation_extras/plans.py", "erase_person", "owner == name"):
         (1, _W3101R2_ERASE),
-    #  CHANGED ON PURPOSE (2026-12-27, G186 step 5, FU-9911)
+    #  CHANGED ON PURPOSE (2026-12-27, G186 step 5, FU-3826)
     ("agentic_core/person_rows.py", "is_them", "x == who.name"): (
         1, "the erasure, in a copy set aside that no page reads: only where no other account ever held the name"),
     ("agentic_core/person_rows.py", "sweep_locks", "said == who.name"): (
@@ -195895,7 +195895,7 @@ def test_w2114_a_snapshot_is_verified_by_a_restore_and_an_erased_person_stays_er
     assert [o for o in m["omitted"] if o["path"] == "users.json" and "credentials" in o["why"]], m["omitted"][:5]
     om = [o for o in m["omitted"] if o["path"] == "w2114_made_up.key"]
     assert om and "credential" in om[0]["why"], om
-    #  review 2 of FU-9906 - one store only sounds like one: the wallets. It is named here, and holds these fields and no other
+    #  review 2 of FU-3821 - one store only sounds like one: the wallets. It is named here, and holds these fields and no other
     named = [p for p in paths if S.CREDENTIAL.search(pathlib.Path(p).name)]
     assert S.NO_CREDENTIAL == ("token_ledger_snapshot.json",)
     assert not set(named) - set(S.NO_CREDENTIAL), "L1: a credential was copied"
@@ -196061,7 +196061,7 @@ def test_w2114_a_snapshot_is_verified_by_a_restore_and_an_erased_person_stays_er
     assert EP.replay(via="the server's start")["full"] is False and seen == []
     ssrc = (root / "agentic_core/ops/snapshots.py").read_text(encoding="utf-8")
     body2114 = ssrc[ssrc.index("def _do_restore"):]
-    #  review 1 of FU-9906 - the live file is kept under a second name first, and is never away
+    #  review 1 of FU-3821 - the live file is kept under a second name first, and is never away
     assert "os.replace(live, kept)" not in body2114
     assert body2114.index("restore_begun(") < body2114.index("_keep_beside(live, kept)") < body2114.index("os.replace(tmp, live)") < body2114.index(
         "replay(via=\"snapshot restore\", full=True)"), "L5: the order of a restore"

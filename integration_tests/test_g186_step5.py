@@ -1,4 +1,4 @@
-"""merged round G186, step 5 (FU-9911, P16.21 clause 4) - AN ERASURE LEAVES NOTHING OF THE PERSON BUT WHAT THE REGISTER SAYS.
+"""merged round G186, step 5 (FU-3826, P16.21 clause 4) - AN ERASURE LEAVES NOTHING OF THE PERSON BUT WHAT THE REGISTER SAYS.
 The last stores that held a person's rows and that no erasure reached: each erased, or its business's record kept without the
 person's account; what an Owner's script set aside looked into as well; and the whole disk read afterwards (erasure_marks.py).
 Two made-up people write the same rows, as each store's writer writes them; one of them is erased. The same reading runs after

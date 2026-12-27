@@ -1,4 +1,4 @@
-"""FU-9906, review 2 (G188) - AN ERASED PERSON STAYS ERASED IN THE STORES A SNAPSHOT NOW CARRIES, AND WHAT IS LEFT OUT IS SAID.
+"""FU-3821, review 2 (G188) - AN ERASED PERSON STAYS ERASED IN THE STORES A SNAPSHOT NOW CARRIES, AND WHAT IS LEFT OUT IS SAID.
 The drive below runs in a process of its own on a fresh data folder; its people and their words are made up."""
 import contextlib
 import io

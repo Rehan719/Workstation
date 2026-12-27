@@ -380,7 +380,7 @@ def erase_hook(name_, acct) -> int:
 
 def erase_person(who: str) -> int:
     """The person taken off the roster; an approved proposal keeps its words under ERASED (it ships in the interface); one
-    nobody decided goes, and a returned one keeps the decision without its words (FU-9911); a review keeps its decision under ERASED,
+    nobody decided goes, and a returned one keeps the decision without its words (FU-3826); a review keeps its decision under ERASED,
     without the note."""
     if not who or not _path().exists():
         return 0

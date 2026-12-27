@@ -207,7 +207,7 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
     (OC.CHILD_STORES) cannot be held against a live copy that is whole and newer. The guardians' consents are joined, as what
     only ever closes is, so neither copy's no is lost. An older copy of a child's facts is not kept beside: what was erased of
     a child would stay there, out of reach of every erasure.
-    A book of money the archive takes back over a later entry is named, with how many it loses (FU-9906; None: it cannot be
+    A book of money the archive takes back over a later entry is named, with how many it loses (FU-3821; None: it cannot be
     told, for the live book is not there, not whole, or in a folder no account proves to be this installation's).
     {"live": [...], "aside": [...], "alone": [...], "reopened": [...], "child": whether child mode is closed, "marker": whether
     the file that closes it has to stay, "from": the live folder or "", "stale": bool, "recordings": children's recordings left
@@ -217,7 +217,7 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
     G193 (FU-3553): a live copy of a store that is only added to which lacks a decision the archive holds is an older copy, though its
     file bears a later day, or was cut: it is not taken, and "lacked" names it. The rest of the live folder is judged by its own times,
     and not called older for it.
-    Review 1 of FU-9906 - the books that share entries (OC.JOINT) are taken from one place: where a pay run or another of them ended
+    Review 1 of FU-3821 - the books that share entries (OC.JOINT) are taken from one place: where a pay run or another of them ended
     since is the live folder's, so are the rest that read whole there; "two_days" names each that is not. A book the live folder
     alone holds is named too."""
     names = OS.names()

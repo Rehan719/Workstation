@@ -32,7 +32,7 @@ NEW_BUSINESS_PINS = {
         "JourneyRequest": "bec1ed17afd3be45", "genesis_status": "96bd142ebb7f2012",
         "genesis_journey": "957f8fa94bbea31a", "EstablishRequest": "727e9a1b12246a20",
         "_save_claimed1736": "344c0d43b8a39485", "genesis_establish": "a3b8e501f1fa89c2",
-        #  CHANGED ON PURPOSE (merged round G186, FU-9909, 2026-12-27): genesis_journey hands the bill's writer the journey's
+        #  CHANGED ON PURPOSE (merged round G186, FU-3824, 2026-12-27): genesis_journey hands the bill's writer the journey's
         #  owner; its stages, guards and machinery are unchanged; was ac75acc051861eac
         #  CHANGED ON PURPOSE (merged round G165, W3516, 2026-12-26; pinned at G164's join): the bill of materials' prompt
         #  says what a figure may be (_FIGURES); the journey's stages and machinery are unchanged; was a0ae233ff1eda1af

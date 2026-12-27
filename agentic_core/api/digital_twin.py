@@ -128,7 +128,7 @@ def _save_twin(model: dict) -> None:
     from agentic_core.auth import owner_ids
     from agentic_core.config import atomic_write_json, store_lock
     with store_lock(_TWIN_STORE):
-        made_files.refuse_ended()                     # FU-9911 - under the lock their erasure takes: nothing comes back after it
+        made_files.refuse_ended()                     # FU-3826 - under the lock their erasure takes: nothing comes back after it
         atomic_write_json(_twin_path(model["model_id"]), owner_ids.as_it_stands(_twin_path(model["model_id"]), model))
 
 
