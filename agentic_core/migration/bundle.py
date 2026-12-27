@@ -460,7 +460,7 @@ LEFT_OUT = {
         "ops_knowledge.json", "ops_support_consents.json", "ops_action_runs.json", "ops_entity_actions.json",
         "ops_diagnoses.json", "request_log.jsonl", "law_reads/reads.jsonl", "people/platform_roster.json",
         "ivva/runs.json", "ivva/returns/*", "ingestion/adapter.json", "ops_snapshots/**",
-        "ops_snapshots/*/MANIFEST.json", "migration_bundles/**", "science/hazard_screen/record.jsonl",
+        "ops_snapshots/*/MANIFEST.json", "ops_snapshots/LAST_LOOK.json", "migration_bundles/**", "science/hazard_screen/record.jsonl",
         "meeting_log.json", "token_ledger_snapshot.json", "horizon/consumption.json", "horizon/intent.json",
         "horizon/lessons.json", "jobs/jobs.history-*.jsonl", "jobs/jobs.jsonl", "jobs/jobs.jsonl.rolling",
         "jobs/jobs.lock", "jobs/jobs.torn-*.jsonl", "jobs/loop_exercises/attacks-proposed-*.json",
