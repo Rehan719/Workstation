@@ -632,7 +632,7 @@ under a lockstep test, so the API dropped with it in the same commit.
 ---
 
 ## 8. Changelog (dated, append-only)
-- **2026-12-27 (G176, W3531; P5.20 and P2.40; FU-3488 and FU-3489 closed)** — Anyone, with an account or without, can now complain
+- **2026-12-26 (G176, W3531; P5.20 and P2.40; FU-3488 and FU-3489 closed)** — Anyone, with an account or without, can now complain
   about how their data is used (/data-complaint) and read the answer with a reference and a key shown once. Only administrators,
   as people who are signed in, read and answer; with sign-in off nobody does. The pages that show the Capital Fund say it is
   offered to nobody. Open: FU-3590 (the Owner's three answers), FU-3591, FU-3592, FU-3593, FU-3594.

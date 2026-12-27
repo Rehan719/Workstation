@@ -321,7 +321,7 @@ def erase_hook(name, acct) -> int:
         n, uid = 0, (acct or {}).get("user_id")
         for r in rows:
             marks = [m for m in [*(r.get("steps") or []), *(r.get("answers") or [])]
-                     if (uid and m.get("by_account_id") == uid) or (m.get("by_account_id") and m.get("by") == name)]
+                     if uid and m.get("by_account_id") == uid]   # by the id alone: a name may be another account's later
             for m in marks:
                 m["by"] = "an erased account"
                 m.pop("by_account_id", None)

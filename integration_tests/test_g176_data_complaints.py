@@ -387,6 +387,7 @@ def test_g176_a_full_disk_and_two_at_once(client, fresh, monkeypatch):
 def test_g176_an_erased_administrators_name_goes_and_the_steps_stay(client, fresh):
     m = _make(client, contact=None)
     fresh.answer(m["reference"], 1, "agreed", "a made-up answer", "g176-admin", "uid-g176")
+    assert fresh.erase_hook("g176-admin", {"user_id": "uid-of-another"}) == 0   # the same name, another account
     assert fresh.erase_hook("g176-admin", {"user_id": "uid-g176"}) == 1
     row = fresh._read()[0]
     assert "g176-admin" not in json.dumps(row) and "uid-g176" not in json.dumps(row)
