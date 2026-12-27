@@ -128,6 +128,8 @@ import { CircleTotal } from './pages/children/CircleTotal';
 import { Login } from './pages/Login';
 import { SetPassword } from './pages/SetPassword';   // W1671 - the page an invitation's link opens
 import { DataComplaint } from './pages/DataComplaint';   // G176 (FU-3489) - anyone's complaint about how their data is used
+import { KeptHere } from './pages/KeptHere';   // G185 (FU-3513) - what this browser keeps; no account asked
+import { Accessibility } from './pages/Accessibility';   // G185 (FU-3514) - what is hard to use, and how to say so
 import { OutsideSignInCallback } from './pages/OutsideSignInCallback';   // G58 (FU-2862) - outside sign-in's return (H10)
 import { TrustedPayment } from './pages/payments/TrustedPayment';   // merged round G36 (W3329) - the trusted payment surface (never A2UI)
 import { installAuth, sendSignedOutToLogin } from './lib/auth';
@@ -284,6 +286,8 @@ function App() {
           <Route path="/login"    element={<Login />} />
           <Route path="/set-password" element={<SetPassword />} />
           <Route path="/data-complaint" element={<DataComplaint />} />
+          <Route path="/kept-in-your-browser" element={<KeptHere />} />
+          <Route path="/accessibility" element={<Accessibility />} />
           <Route path="/signin/outside/callback" element={<OutsideSignInCallback />} />
 
           {/* ── Extended (wired, reachable by URL) ───────────────────── */}

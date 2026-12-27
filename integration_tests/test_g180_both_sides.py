@@ -281,7 +281,7 @@ def test_g180_layout_the_register_by_the_keyboard_in_a_browser_at_375_and_320_in
 
 def test_g180_records_the_coordinators_decision_is_recorded_as_theirs_and_never_as_the_owners_words():
     """What is built rests on the coordinator's decision, dated, under the Owner's standing ruling, told to the Owner the same
-    day; no record calls it the Owner's ruling or words. FU-3451 is closed, and P15.14 waits only for the Owner's laptop.
+    day; no record calls it the Owner's ruling or words. FU-3451 is closed, and P15.14 waited only for the Owner's laptop (its runs came, and G187 marked it).
     CHANGED ON PURPOSE (G180's landing, 2026-12-27): FU-3497's ACCEPT is the Owner's dated answer and there is none, so the
     row is open, the Owner's, and both lists ask it with what is built now."""
     from agentic_core import plan_followups as fu
@@ -303,7 +303,7 @@ def test_g180_records_the_coordinators_decision_is_recorded_as_theirs_and_never_
     for where in (fable, resume):
         said = " ".join(where.split())
         assert "FU-3497 (G164, G180" in said and "the coordinator's decision, not your words. Is it your ruling too?" in said
-    assert [r["id"] for r in rows.values() if r["slot"] == "P15.14" and r["status"] == "open"] == ["FU-2346", "FU-2954"]
+    assert [r["id"] for r in rows.values() if r["slot"] == "P15.14" and r["status"] == "open"] == []     # G187 closed both
     #  the run, as the joined item records it (G173's sitting and W3504's record; reworded at the join with G164's head)
     assert "FU-3451 closed. Run 51941245579" in text["P15.14"] and "open on FU-2954 alone" in text["P15.14"] and "NOT marked done" in text["P15.14"]
     assert "51941245579" in rows["FU-3451"]["close_note"] and (ROOT / "docs/agent_runs_2026-12-26_w3504.json").is_file()

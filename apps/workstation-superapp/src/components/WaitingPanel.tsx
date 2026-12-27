@@ -69,7 +69,7 @@ export default function WaitingPanel() {
         </p>
       )}
       <button type="button" disabled={busy} onClick={read}
-        className="px-3 py-1.5 rounded-lg bg-surface-raised text-xs font-semibold text-accent disabled:opacity-40">
+        className="px-3 py-1.5 rounded-lg bg-surface-raised text-xs font-semibold text-accent disabled:cursor-not-allowed disabled:text-ink-muted">
         Read it again
       </button>
     </div>

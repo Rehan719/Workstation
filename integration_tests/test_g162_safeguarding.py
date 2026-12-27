@@ -521,6 +521,7 @@ def test_fu3444_each_of_the_other_eighteen_kinds_is_shown_to_nobody_but_whoever_
             "mentor": ("bo",),
             "minutes": ("q",),
             "aidraft": ("bo",),
+            "barrier": ("adm", "adm2",),               # G185 (FU-3514): an accessibility report, to an administrator
         }
         sees = {f"zq{k}zq": set(who) for k, who in waits_on.items()}
 
@@ -599,7 +600,11 @@ def test_fu3444_each_of_the_other_eighteen_kinds_is_shown_to_nobody_but_whoever_
             "invitees": [ids["ann"]], "state": "scheduled", "drafts": [{"draft_id": "dr-1", "made_at": THEN}]}]})
         put("ai_roles.json", {"roles": [], "drafts": [{"draft_id": kind("aidraft"), "asked_by": ids["bo"],
                                                        "channel_id": group["channel_id"], "made_at": THEN}]})
-        assert len(WC.READ_KINDS) == 20, "a kind was added: ask for it here as well"
+        from agentic_core.api import accessibility as AX
+        monkeypatch.setattr(AX, "kept_reports", lambda: [{"id": kind("barrier"), "about": AX.BARRIER, "words": "zqbarrierwordszq",
+                                                          "page": "", "reply_to": "", "left_at": THEN, "state": AX.WAITING}])
+        sees["zqbarrierwordszq"] = set()                                # its words: on the list to nobody
+        assert len(WC.READ_KINDS) == 21, "a kind was added: ask for it here as well"
 
         #  every caller by a real request: each account, and the issued key of each person something waits on
         def key_of(name, n):

@@ -15,7 +15,7 @@ const FIELDS = ['kind', 'owns', 'possesses', 'maintains', 'insures', 'returned',
 type Field = typeof FIELDS[number];
 const KINDS = ['purchase', 'hire', 'lease', 'hire-purchase', 'service subscription', 'not stated'];
 const field = 'w-full p-2 rounded-lg bg-overlay border border-subtle text-xs text-ink-secondary';
-const button = 'px-3 py-1.5 rounded-lg bg-surface-raised text-xs font-semibold text-accent disabled:opacity-40';
+const button = 'px-3 py-1.5 rounded-lg bg-surface-raised text-xs font-semibold text-accent disabled:cursor-not-allowed disabled:text-ink-muted';
 
 type Stated = { as_stated: string; clause: string };
 type Term = Stated & { entered_by: string; entered_at: string };

@@ -1008,7 +1008,7 @@ export const GenesisJourney: React.FC = () => {
             <AttachDocument
               hint="bring your own data — research report, brief, dataset (read in-browser, stays with this request)"
               onText={block => setProblem(p => appendDocBlock(p, block))} />
-            <DictateButton lang={getPrefs().dictationLanguage || getPrefs().language || 'en-US'} onTranscript={text => setProblem(p => (p ? p + ' ' : '') + text)} />
+            <DictateButton subject={domain} lang={getPrefs().dictationLanguage || getPrefs().language || 'en-US'} onTranscript={text => setProblem(p => (p ? p + ' ' : '') + text)} />
             <DescribeMedia onText={block => setProblem(p => appendDocBlock(p, block))} />
           </div>
         </div>

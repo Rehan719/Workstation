@@ -13,15 +13,15 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 0,
-  "pages": 322,
-  "rendered_test_files": 456,
-  "testids_declared": 3083,
-  "testids_exercised": 2522,
-  "testids_not_exercised": 561,
-  "testids_acts_not_exercised": 7,
-  "testids_says_not_exercised": 192,
+  "pages": 326,
+  "rendered_test_files": 459,
+  "testids_declared": 3104,
+  "testids_exercised": 2535,
+  "testids_not_exercised": 569,
+  "testids_acts_not_exercised": 9,
+  "testids_says_not_exercised": 196,
   "testids_control_not_exercised": 113,
-  "testids_structure_not_exercised": 249,
+  "testids_structure_not_exercised": 251,
   "testid_templates": 221,
   "testid_templates_exercised": 160
  },
@@ -7585,13 +7585,13 @@
   },
   "apps/workstation-superapp/src/components/DictateButton.tsx": {
    "tests": 2,
-   "seen": 0,
+   "seen": 1,
    "source": 1,
-   "unclassified": 1,
+   "unclassified": 0,
    "driving_a_route": 1,
-   "rendered_tests": 1,
-   "testids": 2,
-   "testids_exercised": 2
+   "rendered_tests": 2,
+   "testids": 4,
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/components/DomainTool.tsx": {
    "tests": 40,
@@ -7659,7 +7659,7 @@
    "source": 1,
    "unclassified": 0,
    "driving_a_route": 2,
-   "rendered_tests": 3,
+   "rendered_tests": 4,
    "testids": 0,
    "testids_exercised": 0
   },
@@ -7752,6 +7752,16 @@
    "rendered_tests": 0,
    "testids": 4,
    "testids_exercised": 3
+  },
+  "apps/workstation-superapp/src/components/KeepRecents.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 1,
+   "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/KeptQuestions.tsx": {
    "tests": 0,
@@ -8270,7 +8280,7 @@
    "unclassified": 3,
    "driving_a_route": 10,
    "rendered_tests": 4,
-   "testids": 0,
+   "testids": 1,
    "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/avatar/VoiceVisualizer.tsx": {
@@ -8602,6 +8612,16 @@
    "rendered_tests": 4,
    "testids": 6,
    "testids_exercised": 2
+  },
+  "apps/workstation-superapp/src/components/layout/PageFoot.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 1,
+   "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/layout/Shell.tsx": {
    "tests": 11,
@@ -9343,6 +9363,16 @@
    "testids": 0,
    "testids_exercised": 0
   },
+  "apps/workstation-superapp/src/pages/Accessibility.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 9,
+   "testids_exercised": 8
+  },
   "apps/workstation-superapp/src/pages/Accounts.tsx": {
    "tests": 2,
    "seen": 1,
@@ -9442,6 +9472,16 @@
    "rendered_tests": 3,
    "testids": 0,
    "testids_exercised": 0
+  },
+  "apps/workstation-superapp/src/pages/KeptHere.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 4,
+   "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/LivingOrganisationHub.tsx": {
    "tests": 2,
@@ -9544,13 +9584,13 @@
    "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/Settings.tsx": {
-   "tests": 21,
+   "tests": 20,
    "seen": 17,
    "source": 3,
-   "unclassified": 1,
-   "driving_a_route": 17,
+   "unclassified": 0,
+   "driving_a_route": 16,
    "rendered_tests": 5,
-   "testids": 6,
+   "testids": 7,
    "testids_exercised": 5
   },
   "apps/workstation-superapp/src/pages/SoleTrader.tsx": {
@@ -10074,13 +10114,13 @@
    "testids_exercised": 8
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx": {
-   "tests": 84,
+   "tests": 83,
    "seen": 52,
    "source": 15,
-   "unclassified": 17,
-   "driving_a_route": 64,
+   "unclassified": 16,
+   "driving_a_route": 63,
    "rendered_tests": 21,
-   "testids": 120,
+   "testids": 123,
    "testids_exercised": 100
   },
   "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.tsx": {
@@ -16067,7 +16107,6 @@
   },
   "test_w1804_an_invoice_between_two_registered_entities_is_settled_once_through_their_transfer_and_read_settled_only_from_the_posting": {
    "pages": [
-    "apps/workstation-superapp/src/components/DictateButton.tsx",
     "apps/workstation-superapp/src/components/HearYourself.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.tsx",
     "apps/workstation-superapp/src/components/LocalVoiceButton.tsx",
@@ -16076,15 +16115,12 @@
     "apps/workstation-superapp/src/components/QepDonorStatement.tsx",
     "apps/workstation-superapp/src/components/org/LiveMeeting.tsx",
     "apps/workstation-superapp/src/pages/CEOChat.tsx",
-    "apps/workstation-superapp/src/pages/Settings.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx",
-    "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx"
    ],
    "drives_route": true,
    "kind": "unclassified",
    "rendered_tests": [
-    "apps/workstation-superapp/src/components/DictateButton.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HearYourself.test.tsx",
     "apps/workstation-superapp/src/components/HearYourselfShare.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.arabic.test.tsx",
@@ -16112,8 +16148,6 @@
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
-    "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
-    "apps/workstation-superapp/src/pages/Settings.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.cited.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.disclosures.test.tsx",
@@ -16124,25 +16158,6 @@
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.actions.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.blank.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.board.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chat.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chief.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.deliverables.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.draft.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.gates.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.hold.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.journey.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.lifecycle.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.listed.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.org.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.repo.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.richtext.test.tsx",
-    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.test.tsx",
-    "apps/workstation-superapp/src/seen/enterprise.g168.test.tsx",
     "apps/workstation-superapp/src/seen/religion.g168.test.tsx",
     "apps/workstation-superapp/src/seen/scans.g168.test.tsx"
    ]
@@ -16792,6 +16807,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
+    "apps/workstation-superapp/src/lib/browserSpeech.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -17473,6 +17489,7 @@
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
+    "apps/workstation-superapp/src/pages/Accessibility.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.fu399.test.tsx",
     "apps/workstation-superapp/src/pages/DashboardNew.test.tsx",
     "apps/workstation-superapp/src/pages/DataComplaint.test.tsx",
@@ -17605,6 +17622,7 @@
    "kind": "source",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/FirstRunTour.w2701.test.tsx",
+    "apps/workstation-superapp/src/pages/Accessibility.test.tsx",
     "apps/workstation-superapp/src/pages/DataComplaint.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Login.session.test.tsx",
@@ -19777,6 +19795,7 @@
   },
   "test_w505_p23_avatar_and_profile_honesty": {
    "pages": [
+    "apps/workstation-superapp/src/components/DictateButton.tsx",
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
     "apps/workstation-superapp/src/components/conversation/ConversationView.tsx",
     "apps/workstation-superapp/src/pages/Settings.tsx"
@@ -19784,10 +19803,12 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/DictateButton.arabic.test.tsx",
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
     "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
+    "apps/workstation-superapp/src/lib/browserSpeech.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
@@ -27601,6 +27622,14 @@
     "apps/workstation-superapp/src/pages/Settings.test.tsx"
    ]
   },
+  "avatar-read-where": {
+   "pages": [
+    "apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "says"
+  },
   "avatar-send-error": {
    "pages": [
     "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
@@ -27620,6 +27649,86 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.voice.test.tsx"
+   ]
+  },
+  "ax-checked": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Accessibility.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Accessibility.test.tsx"
+   ]
+  },
+  "ax-kept": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Accessibility.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "says"
+  },
+  "ax-known": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Accessibility.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Accessibility.test.tsx"
+   ]
+  },
+  "ax-other-way": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Accessibility.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Accessibility.test.tsx"
+   ]
+  },
+  "ax-receipt": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Accessibility.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Accessibility.test.tsx"
+   ]
+  },
+  "ax-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Accessibility.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Accessibility.test.tsx"
+   ]
+  },
+  "ax-reports": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Accessibility.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Accessibility.test.tsx"
+   ]
+  },
+  "ax-save": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Accessibility.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Accessibility.test.tsx"
+   ]
+  },
+  "ax-send": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Accessibility.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Accessibility.test.tsx"
    ]
   },
   "ayah-translation": {
@@ -31371,6 +31480,14 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.chief.test.tsx"
    ]
   },
+  "cockpit-composer": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "structure"
+  },
   "cockpit-configuration-error": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
@@ -31991,6 +32108,14 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.fee.test.tsx"
    ]
   },
+  "cockpit-read-where": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "says"
+  },
   "cockpit-repo": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
@@ -32213,6 +32338,14 @@
    "exercised": false,
    "queried_by": [],
    "carries": "structure"
+  },
+  "cockpit-voice-where": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "says"
   },
   "cockpit-website": {
    "pages": [
@@ -33604,6 +33737,15 @@
     "apps/workstation-superapp/src/components/ui/Dialog.test.tsx"
    ]
   },
+  "dictate-closed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DictateButton.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/lib/browserSpeech.test.tsx"
+   ]
+  },
   "dictate-not-for-arabic": {
    "pages": [
     "apps/workstation-superapp/src/components/DictateButton.tsx"
@@ -33620,6 +33762,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/DictateButton.arabic.test.tsx"
+   ]
+  },
+  "dictate-where": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DictateButton.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/lib/browserSpeech.test.tsx"
    ]
   },
   "directive-defaulted": {
@@ -38729,6 +38880,15 @@
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.summary.test.tsx"
    ]
   },
+  "keep-recents": {
+   "pages": [
+    "apps/workstation-superapp/src/components/KeepRecents.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/KeptHere.test.tsx"
+   ]
+  },
   "kept-act-failed": {
    "pages": [
     "apps/workstation-superapp/src/components/KeptQuestions.tsx"
@@ -38745,6 +38905,15 @@
    "exercised": false,
    "queried_by": [],
    "carries": "says"
+  },
+  "kept-clear": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/KeptHere.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/KeptHere.test.tsx"
+   ]
   },
   "kept-delete": {
    "pages": [
@@ -38782,6 +38951,15 @@
     "apps/workstation-superapp/src/components/KeptQuestions.test.tsx"
    ]
   },
+  "kept-item": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/KeptHere.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/KeptHere.test.tsx"
+   ]
+  },
   "kept-loading": {
    "pages": [
     "apps/workstation-superapp/src/components/KeptQuestions.tsx"
@@ -38799,6 +38977,14 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/KeptQuestions.test.tsx"
    ]
+  },
+  "kept-now": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/KeptHere.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "acts"
   },
   "kept-question": {
    "pages": [
@@ -38844,11 +39030,13 @@
   },
   "kept-said": {
    "pages": [
-    "apps/workstation-superapp/src/components/KeptQuestions.tsx"
+    "apps/workstation-superapp/src/components/KeptQuestions.tsx",
+    "apps/workstation-superapp/src/pages/KeptHere.tsx"
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/KeptQuestions.test.tsx"
+    "apps/workstation-superapp/src/components/KeptQuestions.test.tsx",
+    "apps/workstation-superapp/src/pages/KeptHere.test.tsx"
    ]
   },
   "knowledge-answer": {
@@ -43203,6 +43391,14 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.pack.test.tsx"
    ]
+  },
+  "page-foot": {
+   "pages": [
+    "apps/workstation-superapp/src/components/layout/PageFoot.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "structure"
   },
   "page-signin-changed": {
    "pages": [
@@ -50182,6 +50378,14 @@
    "exercised": false,
    "queried_by": [],
    "carries": "says"
+  },
+  "settings-voice-where": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Settings.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "acts"
   },
   "share-alike-credit": {
    "pages": [

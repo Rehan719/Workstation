@@ -27,7 +27,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from agentic_core.api import _waiting_census, _waiting_people
 #  G155 (FU-3444) - the nineteen kinds G149's census found, each read through its own module (_waiting_people.py)
-from agentic_core.api._waiting_people import (_access_requests, _care_holds, _commissions, _explanations, _invoices,
+from agentic_core.api._waiting_people import (_access_requests, _accessibility, _care_holds, _commissions, _explanations, _invoices,
                                               _migrations, _moderation, _notices, _operations, _organisation,
                                               _record_returns, _safeguarding, _sole_trader, _translations)
 from agentic_core.auth.core import auth_enabled, get_current_user
@@ -135,7 +135,7 @@ _RANK = {"falls_due": 0, "evidence_lapses": 0, "evidence_lapsed": 0, "decision":
          #  G155 (FU-3444) - a safeguarding concern comes before everything, whatever its date
          _waiting_people.KIND_URGENT: -1,
          **{k: 1 for k in ("consent", "moderate", "explain", "work", "judge", "mentor", "adopt", "acknowledge", "send",
-                           "categorise", "release", "exception", "match", "end", "operate")}}
+                           "categorise", "release", "exception", "match", "end", "operate", "barrier")}}
 
 
 def _iso(ts) -> str:
@@ -871,7 +871,7 @@ async def what_waits(within_days: int = 30, user: dict | None = Depends(get_curr
     unread += missed
     #  G155 (FU-3444) - the other kinds G149's census found, each to whoever its own module lets act on it
     for read in (_access_requests, _record_returns, _care_holds, _moderation, _translations, _explanations, _notices,
-                 _sole_trader, _migrations, _commissions, _operations,
+                 _sole_trader, _migrations, _commissions, _operations, _accessibility,
                  lambda u: _organisation(u, names), lambda u: _invoices(u, owners, names, _theirs)):
         got, missed = read(user)
         items += got

@@ -79,7 +79,7 @@ DRAFTS_READ = {
     "docs/compliance/ONLINE_SAFETY_NOTES_DRAFT.md":
         "65a06d433dfa3383bd41f7d64246ae76321379349cfefede64a138608afd6161",
     "docs/compliance/PROCESSORS_AND_DPO_QUESTIONS_DRAFT.md":
-        "0fa807797e74dc004c17508a07fdb6217a730e821383df20208cacca43b65324",
+        "32351198ac74aa953201bbed846de7cd81ae3b4e2a6e7dfaf0ba4e8fde42f199",
     "docs/compliance/CONSUMER_INFORMATION_QUESTIONS_DRAFT.md":
         "a4d32aaeaf353a4681c987165f6976aeb1386bd1f86dde847caaac73a1233c02",
     "docs/compliance/CARE_INTENDED_PURPOSE_DRAFT.md":

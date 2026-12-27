@@ -507,6 +507,8 @@ export const Support: React.FC = () => {
       </section>
       {/* W953 (P5.20 clause 6) - the one page of where help is: a qualified scholar, legal help, how to complain */}
       <WhereHelpIs />
+      {/* G185 (FU-3514) - a barrier, or another format, told to the Owner without an account */}
+      <p className="text-sm text-ink-secondary"><a href="/accessibility" className="text-accent underline">Is something hard to use, or do you need another format? Tell us</a></p>
       {/* G88 (FU-2941, P8.9) - the administrator's recovery actions, folded until opened */}
       <RecoveryActions />
     </div>

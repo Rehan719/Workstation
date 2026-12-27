@@ -328,6 +328,9 @@ ROUTE_CLASS.update({
     ("POST", "/api/v1/law/matter/artefacts/{artefact_id}/approve"): (
         PLATFORM, "the Owner's own legal matter's filing-shaped artefact, approved by the administrator only "
                   "(require_admin) and served only on the Owner's own install (W1742)"),
+    ("POST", "/api/v1/support/accessibility-reports/{report_id}/answered"): (
+        PLATFORM, "closing a barrier someone reported is the administrator's: " + _ADMIN + "the store is read; the report "
+                  "names no account (G185)"),
     ("POST", "/api/v200/contribute/feedback/{feedback_id}/triage"): (
         PLATFORM, "triaging feedback is the administrator's inbox action: " + _ADMIN + "the store is read"),
     ("PUT", "/api/v1/economy/{vsb_id}/profile"): (DRIVEN, _F04_DRIVEN["vsb_id"], "vsb_id"),

@@ -352,7 +352,7 @@ def test_fu3444_every_kind_the_census_found_is_read_and_none_was_moved_to_where_
     by a function the route calls, none was dropped into the stores where nothing waits, and none is left unread."""
     from agentic_core.api import _waiting_census as WC, waiting as W
     from agentic_core.interop import admit
-    assert len(WC.READ_KINDS) == 20 and WC.NOT_READ == {}       # the nineteen, a notice told apart from an announcement
+    assert len(WC.READ_KINDS) == 21 and WC.NOT_READ == {}       # the nineteen, a notice told apart from an announcement, and G185's accessibility reports
     route = next(f for f in ast.parse(pathlib.Path(W.__file__).read_text(encoding="utf-8")).body
                  if isinstance(f, ast.AsyncFunctionDef) and f.name == "what_waits")
     called = {n.id for n in ast.walk(route) if isinstance(n, ast.Name)}

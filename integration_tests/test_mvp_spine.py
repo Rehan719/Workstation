@@ -5919,7 +5919,9 @@ def test_avatar_grounding_live_and_honest(client):
     assert "resolveGroundingVsb()" in hook and "prefLanguageName()" in hook
     #  CHANGED ON PURPOSE (merged round G82, FU-2915): the voice is heard by this platform's local transcriber only (the
     #  browser's recogniser may send it to its maker), so the hook names no recogniser and no outside route
-    assert "speechSynthesis" in _code_only(hook) and "axios.post(VOICE_ROUTE, formData)" in _code_only(hook)
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-3512): the browser's voices are reached through lib/browserSpeech.ts alone
+    assert "readAloud(" in _code_only(hook) and "speechSynthesis" not in _code_only(hook)
+    assert "axios.post(VOICE_ROUTE, formData)" in _code_only(hook)
     assert "SpeechRecognition" not in hook and "avatar/transcribe" not in hook, "the companion's voice can leave the platform"
     panel = open("apps/workstation-superapp/src/components/avatar/ConversationPanel.tsx",
                  encoding="utf-8").read()
@@ -25742,8 +25744,9 @@ def test_w505_p23_avatar_and_profile_honesty(client):
     assert "dictationAvailable" in _code_only(settings), "the claim is not conditional on the browser's capability"
     # the EXPRESSION, not the bare identifier: my own comment used to name the identifier, so a blind
     # that removed the check left the guard green off the prose (W503 recorded this twice; C08 is the third)
-    assert ("!!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)"
-            in settings), "Settings does not check the same constructor DictateButton needs"
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-3512): the one check, lib/browserSpeech.ts's, which the button asks too
+    assert "const dictationAvailable = browserHears();" in settings, "Settings does not check what DictateButton needs"
+    assert "browserHears()" in (root / "apps/workstation-superapp/src/components/DictateButton.tsx").read_text(encoding="utf-8")
     assert "{dictationAvailable ? (" in settings, "the two dictation states are not gated"
 
 
@@ -63708,9 +63711,11 @@ def test_w683_every_mounted_route_asks_or_is_declared_public_and_the_strict_chec
     #  known; off (QEP_LAUNCH_ENABLED) and held (hold H19), it keeps only a used nonce's hash and signs no one in
     #  CHANGED ON PURPOSE (2026-12-15, merged round G47, FU-2838): a child signs in with its guardian's one-time code
     #  before any token is held; single-use, short-lived, bound to the child, counted per address, 404 with sign-in off
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-3514): a person who cannot use a page may be unable to sign in, so a
+    #  barrier is reported with no account; short text only, bounded per address, per day and in all, and sent nowhere
     assert public_writes == ["/api/v1/auth/child-code", "/api/v1/auth/refresh", "/api/v1/auth/second-factor/verify",
                              "/api/v1/auth/set-password", "/api/v1/auth/signup", "/api/v1/auth/token",
-                             "/api/v1/qep/launch",
+                             "/api/v1/qep/launch", "/api/v1/support/accessibility-reports",
                              #  CHANGED ON PURPOSE (2026-12-26, G176, FU-3489): anyone may complain about how their
                              #  data is used, account or none; the second is a read whose secret rides in the body
                              "/api/v1/support/data-complaints", "/api/v1/support/data-complaints/read"], public_writes
@@ -83541,8 +83546,12 @@ def test_w961_fu1181_every_silence_in_the_frontend_is_named_with_its_reason():
     #  platform's local transcriber; the browser's own speech recognition is gone from hooks/useAvatarSession.ts, and with
     #  it its two silences, each a catch holding only it (a recogniser that could not start, one already stopped)
     #  (39 -> 37, 48 -> 46). The transcriber's state read there returns null when unread, and that is said (VOICE_UNCHECKED)
-    assert len(in_catch) == 37, (len(in_catch), sorted({f for f, _ in in_catch}))
-    assert len(named) == 46 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
+    #  CHANGED ON PURPOSE (merged round G185, FU-3512 and FU-3513): four more, each a catch holding only it: a browser with
+    #  nothing being read has nothing to stop (lib/browserSpeech.ts), no recents to remove with no storage
+    #  (lib/recents.ts), and a recogniser already stopped when the subject closes (the cockpit and components/
+    #  DictateButton.tsx) (37 -> 41, 46 -> 50)
+    assert len(in_catch) == 41, (len(in_catch), sorted({f for f, _ in in_catch}))
+    assert len(named) == 50 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
     assert all(len(why) >= 30 for _, why in named), [w for _, w in named if len(w) < 30]
     kinds = {"storage": "browser storage is a per-browser convenience", "event": "an in-page event",
              "clipboard": "shows Copied only when the copy succeeded", "frame": "a stream frame that is not JSON"}
@@ -90446,7 +90455,8 @@ def test_w1076_fu1264_the_avatar_session_is_one_conversation_for_one_person_answ
     assert hook.count("if (text) sendLatest.current(text);") == 1 and hook.count("sendLatest.current(") == 1
     assert "if (text) sendMessage(text);" not in hook
     #  no rewind offered for a reply the browser speaks
-    spoken = hook[hook.index("window.speechSynthesis.speak(u);"):hook.index("const resp = await axios.post('/api/v1/avatar/speak'")]
+    #  CHANGED ON PURPOSE (merged round G185, FU-3512): the reply is read through lib/browserSpeech.ts alone
+    spoken = hook[hook.index("        readAloud(voiceable("):hook.index("const resp = await axios.post('/api/v1/avatar/speak'")]
     assert "setHasPlayedAudio(true)" not in spoken
     #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
     #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
@@ -113561,7 +113571,10 @@ def test_w1254_genesis_asks_before_it_registers_keeps_the_idea_and_says_where_th
 
     #  3. kept per account; the result's id fixed before sending; said where it is, with its link; My Work opens it
     assert "const PREFIX = 'ws_genesis_memory_v1:';" in lib and "localStorage.getItem(PREFIX + by)" in lib
-    assert "localStorage.setItem(PREFIX + by, JSON.stringify(next));" in lib and "sessionStorage" not in lib
+    assert "localStorage.setItem(PREFIX + by, JSON.stringify(next));" in lib
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-3513): a sign-out removes what this tab held of an idea too;
+    #  the session's store is only ever cleared there, never written or read back
+    assert not re.search(r"sessionStorage\.(?!length|key\(|removeItem\()", lib) and "sessionStorage.removeItem(k)" in lib
     #  W1700 (2026-11-28, changed on purpose): the account is read through lib/sameSignIn.ts's accountOf, the one reading
     #  of a token (test_w1700); this file holds no copy of it
     assert "import { accountOf } from './sameSignIn';" in lib and "  return accountOf(t);" in lib and "atob(" not in lib
@@ -124682,7 +124695,8 @@ def test_w1690_an_ai_answer_that_comes_after_a_change_of_who_is_signed_in_is_set
     code = {p.relative_to(root / FE).as_posix(): _code_only(p.read_text(encoding="utf-8")) for p in files}
     assert len(code) > 100, ("this read almost nothing", len(code))
     assert not [f for f, c in code.items() if re.search(r"\bsaveOutput\s+as\b", c)], "saveOutput is saved under a name"
-    assert sorted(f for f, c in code.items() if "ws_output_history_v1" in c) == ["lib/auth.ts", "lib/outputHistory.ts"]
+    assert sorted(f for f, c in code.items() if "ws_output_history_v1" in c) == [
+        "lib/auth.ts", "lib/keptHere.generated.ts", "lib/outputHistory.ts"]     # G185 (FU-3513): the words of what is kept
     assert "localStorage.removeItem('ws_output_history_v1');" in code["lib/auth.ts"], "the sign-in's clear names it otherwise"
     head_re = re.compile(r"^( *)(?:(?:export )?const (\w+) = async \([^)\n]*\)(?:: [^=\n]+)? => \{|"
                          r"(?:export )?async function (\w+)\([^)\n]*\)[^{\n]*\{)$", re.M)
@@ -125129,8 +125143,12 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
     #  the server handed out, at the guardian's own click, as the sign-in page stores one (setToken, setRefreshToken)
     #  CHANGED ON PURPOSE (2026-12-19, merged round G58, FU-2862): outside sign-in's callback page stores the pair the
     #  server handed out as the sign-in page stores one (setToken, setRefreshToken); held (H10), its switch off
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-3513): lib/clearKept.ts asks for clearToken when a person clears what this
+    #  browser keeps, and lib/keptHere.generated.ts holds their names as words; neither stores one
+    assert "clearToken()" in code["lib/clearKept.ts"] and "setItem(" not in code["lib/clearKept.ts"] + code["lib/keptHere.generated.ts"]
+    assert "setToken" not in code["lib/clearKept.ts"] and "setRefreshToken" not in code["lib/clearKept.ts"]
     assert holders == ["components/GuardianPanel.tsx", "components/layout/Sidebar.tsx", "lib/auth.ts",
-                       "lib/pageSignIn.ts", "lib/useIdentity.ts",
+                       "lib/clearKept.ts", "lib/pageSignIn.ts", "lib/useIdentity.ts",
                        "pages/Login.tsx", "pages/OutsideSignInCallback.tsx", "pages/Safeguarding.tsx"], (
         "a token is stored or removed from a file this guard has not read", holders)
     assert "localStorage.setItem(" not in code["lib/pageSignIn.ts"] and "localStorage.removeItem(" not in code[
@@ -125143,7 +125161,9 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
     hook = code["lib/useIdentity.ts"]
     assert "setItem(" not in hook and "removeItem(" not in hook, "the identity hook writes the token it only reads"
     side = code["components/layout/Sidebar.tsx"]
-    assert side.count("clearToken(") == 1 and "onClick={() => { clearToken(); window.location.assign('/login'); }}" in side, (
+    assert side.count("clearToken(") == 1 and (
+        #  CHANGED ON PURPOSE (G185, FU-3513): the Genesis memory is cleared in the same press, before the token goes
+        "onClick={() => { forgetGenesisAtSignOut(); clearToken(); window.location.assign('/login'); }}") in side, (
         "the sidebar's sign-out waits before it removes the token")
     login = code["pages/Login.tsx"]
     lg = login[login.index("  const login = async () => {"):]
@@ -125163,7 +125183,7 @@ def test_w1691_a_renewal_answered_after_a_change_of_who_is_signed_in_stores_noth
             and "      if (!r.ok) { setError(refusal(r, d)); setCode(''); setBusy(false); return; }" in vf
             and vf.count("signedIn(") == 1 and login.count("signedIn(") == 2
             and login.count("setToken(") == 1 and login.count("setRefreshToken(") == 1), "the sign-in stores otherwise"
-    assert "  const logout = async () => { clearToken(); setWho(await whoami()); };" in login and login.count(
+    assert "  const logout = async () => { forgetGenesisAtSignOut(); clearToken(); setWho(await whoami()); };" in login and login.count(
         "clearToken(") == 1, "the sign-in page's sign-out waits before it removes the token"
     #  CHANGED ON PURPOSE (merged round G58, FU-2190, 2026-12-19): one more removal, whose the browser's preferences
     #  were (ws_user_prefs_for_v1), taken away with them at every change of who is signed in; it stores no token
@@ -154298,8 +154318,9 @@ _M29_LISTENERS = {
                       "components/LocalVoiceButton.tsx"},
     #  CHANGED ON PURPOSE (merged round G82, FU-2915): the companion's hook starts the browser's recogniser no longer; it
     #  records only where the LOCAL transcriber is installed and posts a WAV to /api/v1/describe/voice (test_g82_)
-    "speechrecognition": {"components/DictateButton.tsx", "pages/enterprise/VSBCockpit.tsx",
-                          "pages/Settings.tsx"},
+    #  CHANGED ON PURPOSE (merged round G185, FU-3512): one module opens the browser's own speech engine, for the three pages
+    #  that did (test_g185_browser_speech.py holds who may use it, and where it is closed)
+    "speechrecognition": {"lib/browserSpeech.ts"},
 }
 #  the Quran platform's own surface: none of it listens, but the one component
 _M29_QEP = ("components/QEPStudio.tsx", "components/HifzPractice.tsx", "components/QEPFlagshipFeatures.tsx",
@@ -158796,7 +158817,10 @@ def test_w1826_no_arabic_script_reaches_a_synthesised_voice_and_every_arabic_nod
         if "node_modules" in p.parts or ".test." in p.name:
             continue
         t = p.read_text(encoding="utf-8")
-        for m in re.finditer(r"new SpeechSynthesisUtterance\(", t):
+        #  CHANGED ON PURPOSE (G185, FU-3512): the utterance is made in lib/browserSpeech.ts alone, by readAloud, and
+        #  every caller hands it voiceable()'s text
+        assert "SpeechSynthesisUtterance" not in t or p.name in ("browserSpeech.ts",), p
+        for m in re.finditer(r"(?<!function )\breadAloud\(", t):
             made.setdefault(p.relative_to(app).as_posix(), []).append(t[m.end():m.end() + 10])
         for m in re.finditer(r"axios\.post\('/api/v1/avatar/speak', ", t):
             assert t[m.end():m.end() + 30].startswith("{ text: voiceable(text).text }"), p
@@ -176686,7 +176710,9 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
     assert rd.index("  forgetOtherSignIns();") < rd.index("localStorage.getItem(recentsKey())")
     assert "typeof id === 'string' && id in NAV_BY_ID" in rd and ".slice(0, RECENTS_MAX)" in rd
     rm = rec[rec.index("export function rememberOpened("):]
-    assert ("  if (!(id in NAV_BY_ID)) return;" in rm and "localStorage.setItem(RECENTS_PREFIX + signedInAs(), JSON.stringify(next))" in rm
+    #  CHANGED ON PURPOSE (2026-12-26, merged round G185, FU-3513): none is kept until the person chose it, and any kept before is removed
+    assert ("  if (getPrefs().keepRecents !== true) { forgetRecents(); return []; }" in rd)
+    assert ("  if (!(id in NAV_BY_ID) || getPrefs().keepRecents !== true) return;" in rm and "localStorage.setItem(RECENTS_PREFIX + signedInAs(), JSON.stringify(next))" in rm
             and rec.count("localStorage.setItem(") == 1)
     assert ("if (k && k.startsWith(RECENTS_PREFIX) && k !== keep) other.push(k);" in rec
             and "other.forEach(k => localStorage.removeItem(k));" in rec)
@@ -176694,7 +176720,8 @@ def test_w2407_one_registry_names_every_route_and_the_main_navigation_shows_only
             and "    const who = () => forgetOtherSignIns()\n" in pal)
     named = sorted(p.relative_to(fe).as_posix() for p in fe.rglob("*.ts*") if "ws:recents" in p.read_text(encoding="utf-8")   # as_posix: Windows CI
                    and not p.name.endswith((".test.ts", ".test.tsx")))
-    assert named == ["lib/recents.ts"], named
+    #  CHANGED ON PURPOSE (G185, FU-3513): the page of what this browser keeps names the item in its generated words
+    assert named == ["lib/keptHere.generated.ts", "lib/recents.ts"], named
 
     #  L6 - THE REVIEW ACCOUNT IS SAID ONLY AS /me SAYS IT; NO PALETTE IN CHILD MODE
     auth = _code_only(read("lib/auth.ts"))

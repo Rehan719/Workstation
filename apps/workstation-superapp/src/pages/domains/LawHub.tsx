@@ -271,12 +271,12 @@ export const LawHub: React.FC = () => {
       )}
 
       <Card className="p-10 space-y-10">
-         <div className="flex justify-between items-center border-b border-white/5 pb-8">
-            <h3 className="text-2xl font-black text-ink flex items-center gap-4 uppercase tracking-tight">
+         <div className="flex flex-wrap justify-between items-center gap-4 border-b border-white/5 pb-8">
+            <h3 className="min-w-0 text-2xl font-black text-ink flex items-center gap-4 uppercase tracking-tight">
                <Layers size={24} className="text-accent" />
                Forms that need a model
             </h3>
-            <div className="flex gap-4 p-1 rounded-2xl bg-surface border border-subtle">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 p-1 rounded-2xl bg-surface border border-subtle">
                <button type="button" onClick={() => setActiveTab('compliance')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'compliance' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Compliance</button>
                <button type="button" onClick={() => setActiveTab('draft')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'draft' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Draft</button>
                <button type="button" onClick={() => setActiveTab('research')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'research' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Research</button>
