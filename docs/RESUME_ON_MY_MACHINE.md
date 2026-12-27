@@ -748,10 +748,6 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     account into an adult's yet, so nobody waits on this. Say whether the grown person takes their own old records.
     Recommended: yes. Default if you say nothing: those records are in nobody's file. (Settled 27 Dec 2026, as recommended:
     a guardian's file says recordings the child chose to keep are never in it, and not whether there are any.)
-  - FU-3497 (G164, 26 Dec 2026): you ruled "Both must agree" for a customer's final switch-over and going live. A third
-    HIGH act of the same kind, putting right an identity, finance, legal, staff or regulated record while a customer
-    moves in, was not in the question and stays as built: only a representative who is an administrator can have one
-    approved. Does the same rule cover it? Default if you say nothing: as built, so an ordinary representative has none.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.

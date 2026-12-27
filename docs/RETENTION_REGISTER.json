@@ -2454,7 +2454,6 @@
     "agentic_core/api/swarm.py:cascade_runs",
     "agentic_core/api/swarm.py:cascade_orchestration",
     "agentic_core/api/swarm.py:accept_delivery",
-    "agentic_core/api/swarm.py:_entity_notes",
     "agentic_core/api/waiting.py:_deliveries",
     "agentic_core/api/waiting.py:_catalogue",
     "agentic_core/mcp/projections.py:entity_cascades"

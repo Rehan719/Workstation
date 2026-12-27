@@ -79,7 +79,8 @@ STARTS = {
     "avatars/output/multimodal_renderer.py": ("none", 2), "avatars/tools/event_bus.py": ("platform", 1),
     "interop/agui/adapter.py": ("carries", 3), "ivva/capacity.py": ("none", 4),
     "mcp/wire.py": ("none", 1), "organism/heartbeat.py": ("platform", 1), "organism/host_observation.py": ("none", 1),
-    "organism/jobs.py": ("platform", 1), "religious_domain/recitation_scoring/acoustic_runtime.py": ("none", 1),
+    "organism/jobs.py": ("platform", 1), "off_loop.py": ("carries", 3), "overload.py": ("none", 2),       # G195
+    "religious_domain/recitation_scoring/acoustic_runtime.py": ("none", 1),
     "sandbox/contain.py": ("none", 4), "sandbox/runner.py": ("none", 2), "sandbox/verifier.py": ("none", 1),
     "science/runs.py": ("none", 1), "swarm/signaling_protocol.py": ("none", 1)}
 STARTERS = ("create_task", "ensure_future", "Thread", "ThreadPoolExecutor", "run_in_executor", "add_task", "Timer",

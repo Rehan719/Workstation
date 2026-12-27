@@ -672,10 +672,6 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     account into an adult's yet, so nobody waits on this. Say whether the grown person takes their own old records.
     Recommended: yes. Default if you say nothing: those records are in nobody's file. (Settled 27 Dec 2026, as recommended:
     a guardian's file says recordings the child chose to keep are never in it, and not whether there are any.)
-    FU-3497 (G164, 26 Dec 2026): you ruled "Both must agree" for a customer's final switch-over and going live. A third
-    HIGH act of the same kind, putting right an identity, finance, legal, staff or regulated record while a customer
-    moves in, was not in the question and stays as built: only a representative who is an administrator can have one
-    approved. Does the same rule cover it? Default if you say nothing: as built, so an ordinary representative has none.
     FU-3449 (W3498, G44b's review 1): one command at your own terminal takes the made-up person's name, e-mail addresses
     and telephone number out of the published commerce schema kept here (scripts/protocol_register.py vendor --rule); the
     exact command is in the row. Or rule that a publisher's own samples may stay.

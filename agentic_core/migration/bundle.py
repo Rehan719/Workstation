@@ -556,17 +556,15 @@ PERSON_READ = {"uploads/*": "files", "synthesis_outputs/*": "files", "qep_circle
 #  erasure's own table is of which kind, and which of these rules carries every other, is held by
 #  integration_tests/bundle_erasure_table.py: a row in neither is red, and so is a rule named there that is gone here
 THE_EXCEPTION = (                                       # (kind, what it holds, why it is left out)
-    ("security", "your password, the keys that let a program sign in as you, where you are signed in now, and a key that signs a payment",
-     "a copy could open your account or act in your name"),
+    ("security", "your second factor and password, your sign-ins, links to another sign-in and keys, which tools may read for you, "
+     "who made a business's programs' sign-in, and a key that signs a payment",
+     "a copy could open an account, act in your name or let something read your records"),
     ("administration", "whether you are named as a clinical reviewer, a scholar, a teacher or a lesson author, by whom and why",
      "they decide who may release a score, teach or approve a teaching, and hold another person's words about you"),
     ("administration", "an administrator's acts on your account, how it was made, an offer of a record back; your own acts as an administrator (settings, stops, models, abilities, approvals, AI reviews)",
      "they let those acts be checked, with any reason typed for one; the offer itself is on your page"),
     ("safety", "a teacher's vetting and which child they may reach; reports of harm, and what a moderator decided",
      "they keep children, and whoever reported or was reported, safe"),
-    ("security", "your second factor (the code asked after your password), your links to another sign-in, which tools may read for you, "
-     "and who made the sign-in a business's own programs use",
-     "a copy could open an account or let something read your records"),
 )
 FILES_MOST = 400 * 1024 * 1024                          # of all a person's files in one bundle, before base64
 #  G186 review 2: both said the file "is on its own page, as it was sent"; no page and no route gives an upload's bytes back
@@ -582,6 +580,7 @@ FILE_SECRET_SAID = ("your file holds words shaped like a password, a token or a 
                     "own_parts and not in it. It stays here, and no page gives it back yet. " + ASK)
 #  every register store with no rule, by kind: (the kind as a person's bundle says it, why, why a business's bundle does
 #  not hold it, the stores). A store is named, never matched: one added tomorrow is in none, and the census goes red
+ORGANISATIONS = "org: an organisation's own channels, messages, meetings, knowledge, seats and standing order"     # one row: one reason
 LEFT_OUT = {
     "credentials": ("sign-in, permission and key records", CREDENTIALS_SAID, ELSEWHERE_SAID,
         ("jwt_secret.key", "second_factor.json", "second_factor.key", "users.json", "outside_signin.json",
@@ -600,7 +599,7 @@ LEFT_OUT = {
     "barriers": ("reports of what is hard to use", BARRIERS_SAID, ELSEWHERE_SAID, ("accessibility_reports.json",)),
     "children": ("a child's account: consents, sittings, recordings and codes", CHILDREN_SAID, ELSEWHERE_SAID,
         ("child_consent.json", "child_facts.json", "child_recordings/*", "child_codes.json")),
-    "organisation": ("org: an organisation's own channels, messages, meetings, knowledge and seats", ORGANISATION_SAID, PRIVATE_SAID,
+    "organisation": (ORGANISATIONS, ORGANISATION_SAID, PRIVATE_SAID,
         ("org/{vsb_id}/channels.json", "org/{vsb_id}/messages/{channel_id}/head.json",
         "org/{vsb_id}/messages/{channel_id}/seg/*.json", "org/{vsb_id}/messages/{channel_id}/ids/*.json",
         "org/{vsb_id}/messages/{channel_id}/keys/*.json", "org/{vsb_id}/messages/{channel_id}/repairs.json",
@@ -608,7 +607,7 @@ LEFT_OUT = {
         "org/{vsb_id}/knowledge.json", "org/{vsb_id}/meeting_records.json", "org/{vsb_id}/mentoring.json",
         "org/{vsb_id}/challenges.json", "org/{vsb_id}/observations.json", "org/{vsb_id}/pathways.json",
         "org/{vsb_id}/vital_setpoints.json", "org_between/*", "people/seats.json", "people/pay_runs.json")),
-    "order": ("org: the standing order an organisation's owner gave for its roles' duties", ORGANISATION_SAID, ORDER_SAID,
+    "order": (ORGANISATIONS, ORGANISATION_SAID, ORDER_SAID,
         ("org/{vsb_id}/standing_order.json",)),
     "business": ("a business's own records", BUSINESS_SAID, None,
         ("business_plans/*", "entity_profiles/*.json", "economy/*", "economy_funding/*.json", "economy_funding/*",
