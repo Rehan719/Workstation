@@ -344,12 +344,15 @@ other accounts you made on this install (while public sign-up is off), and the o
 the Uthmani text from this file, word for word, with no other site asked for it. The file's digest is checked at each reading;
 if it ever fails, the text is not shown and the page says why. Everybody else, and every child's account, reads one sentence in
 its place: "The Arabic is here but is not shown until a scholar has confirmed this edition." No older copy and no other edition
-stands in for it, on any page, in the search, in scoring or in the study notes. That includes pages that showed a visitor an
+stands in for it, on any page, in the search, in scoring or in the study notes. A learner's plan, review cards and record stay
+theirs and still work: a due verse is reviewed from their own printed copy. That includes pages that showed a visitor an
 older kept copy before. Chapter names, juz and page are not in the file: they come from copies already kept, or the page says
 they are not here. The children's tools need their whole pack approved again, because where their text comes from has changed.
 
 How it opens: run `python -m agentic_core.religious_domain.scholar_texts submit`, which puts one statement naming this file's
-digest in the scholars' queue. A scholar on the roster, from their own account, approves it there. From that day everybody
+digest in the scholars' queue. A scholar on the roster, from their own account, can download the whole file there, with the
+publisher's notice and terms in it, whether or not the pages show it to them yet; then they approve it or say no, and can come
+back and say no later. From that day everybody
 reads the text, each page says that a scholar confirmed the edition and when, and any other file closes it again. No AI, no
 review account and no administrator's account can record it; on a machine with sign-in off you enter the scholar's own word, and
 the page says it is attested, not verified.

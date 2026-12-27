@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { BookOpen, Eye, GitCompare, ListChecks, Loader2 } from 'lucide-react';
 import { apiJson, errorMessage } from '../lib/api';
-import { PinnedTextNote, saidOf } from './qep/PinnedTextNote';
+import { HeldStill, isHeld, PinnedTextNote, saidOf } from './qep/PinnedTextNote';
 import { ArabicLabel, passageWords } from './qep/ArabicLabel';   // W1826 (M40) - the Arabic kept from a synthesised voice
 import { ReferencePlayer } from './qep/ReferencePlayer';   // W1774 (M24) - the one player, on this card too
 import { ScreenFontNote } from './qep/ScreenFontNote';   // G184
@@ -31,7 +31,7 @@ interface RecallAnswer {
   measures?: string; stored_basis?: string;
 }
 interface Pair { a: string; b: string; shared_words: number; shared: string; a_continues: string | null; b_continues: string | null; whole_verse_identical: boolean }
-interface Similar { pairs: Pair[]; pairs_found: number; pairs_returned: number; verses_examined: number; verses_not_available: number; complete_for_these_surahs: boolean; basis: string; scholar_reviewed_basis: string }
+interface Similar { pairs: Pair[]; pairs_found: number; pairs_returned: number; verses_examined: number; verses_not_available: number; complete_for_these_surahs: boolean; basis: string; scholar_reviewed_basis: string; credit?: string; edition_note?: string; source_link?: string | null }
 
 const TRACK_LABEL: Record<string, string> = { new_lesson: 'New lesson', recent_revision: 'Recent revision', old_revision: 'Old revision' };
 const inputCls = 'text-xs bg-overlay border border-subtle rounded-lg p-1.5 text-ink-secondary';
@@ -102,14 +102,14 @@ export const HifzPractice: React.FC<{ uid: string; keepsFacts?: boolean }> = ({ 
   };
   const openHidden = async (reveal = false) => {
     const at = reveal && practising ? practising : { surah, ayah };
-    setBusy('hidden'); setHiddenErr('');
+    setBusy('hidden'); setHiddenErr(''); setTextHeld(false);
     try {
       const r = await apiJson<Hidden>(`/api/v1/qep/hifz/practice/${at.surah}/${at.ayah}${reveal ? '?reveal=true' : ''}`);
       setHidden(r); setPractising(at);
       keepFact(reveal ? 'verse_revealed' : 'verse_opened', at);
       if (!reveal) { setSeen(r.shown ? [r.shown] : []); setEnded(r.hidden_words === 0); }
       if (!reveal) { setRecall(null); setRecallText(''); setLessons(null); }
-    } catch (e) { setHidden(null); setPractising(null); setHiddenErr(saidOf(e)); }
+    } catch (e) { setHidden(null); setPractising(null); setHiddenErr(saidOf(e)); setTextHeld(isHeld(e)); }
     setBusy('');
   };
   const nextWord = async () => {
@@ -136,6 +136,7 @@ export const HifzPractice: React.FC<{ uid: string; keepsFacts?: boolean }> = ({ 
   };
 
   // ── similar verses ──
+  const [textHeld, setTextHeld] = useState(false);      // G184 review 2
   const [surahs, setSurahs] = useState('');
   const [similar, setSimilar] = useState<Similar | null>(null);
   //  W1727 (FU-1923) - THE PAIR DRILL. The route returns where each verse of a pair continues; the page holds both back,
@@ -197,6 +198,7 @@ export const HifzPractice: React.FC<{ uid: string; keepsFacts?: boolean }> = ({ 
           </Button>
         </div>
         {hiddenErr && <p role="alert" data-testid="hifz-hidden-error" className="text-xs text-danger mb-2">{hiddenErr}</p>}
+        {textHeld && <HeldStill />}{/* G184 review 2 */}
         {factMsg && <p data-testid="hifz-fact-message" className="text-xs text-warn mb-2">{factMsg}</p>}
         {hidden && (
           <div data-testid="hifz-hidden">
@@ -285,6 +287,8 @@ export const HifzPractice: React.FC<{ uid: string; keepsFacts?: boolean }> = ({ 
               <p data-testid="hifz-similar-incomplete" className="text-xs text-danger mb-2">{similar.verses_not_available} verse(s) could not be fetched, so this list does not cover the whole of these surahs.</p>
             )}
             <p className="text-xs text-ink-muted mb-2">{similar.pairs_returned} of {similar.pairs_found} pair(s) shown · {similar.verses_examined} verse(s) examined</p>
+            {/* G184 review 2 - the words of a verse are never drawn without their source, its page and its notice */}
+            {similar.pairs.length > 0 && <PinnedTextNote answer={similar} credit />}
             {similar.pairs.length > 0 && <ScreenFontNote />}
             <div className="space-y-2">
               {similar.pairs.map(p => (

@@ -6,7 +6,7 @@ import { apiJson, bodyDetail, errorMessage } from '../lib/api';
 import { refusalOf } from '../lib/agui';   // W1025 - the surah list's refusal by its reason
 import { whoami } from '../lib/auth';
 import { HifzPractice } from './HifzPractice';
-import { isHeld, PinnedTextNote, saidOf } from './qep/PinnedTextNote';
+import { HeldStill, isHeld, PinnedTextNote, saidOf } from './qep/PinnedTextNote';
 import { AskPerson } from './AskPerson';   // W968 (P5.14 clause 6)
 import { ReferencePlayer } from './qep/ReferencePlayer';   // W1774 (M24) - the one player, here and on the hidden-verse card
 import { HearYourself } from './HearYourself';   // W1775 (M29) - hear yourself, on this device only (hold H27)
@@ -221,13 +221,14 @@ export const QEPStudio: React.FC = () => {
     } catch (e) { setRecordMsg(errorMessage(e)); }
   };
 
+  const [readerHeld, setReaderHeld] = useState(false);
   const loadSurah = async (n: number) => {
-    setBusy('surah'); setReaderErr(''); setAyaat(null); setSurahMeta(null);
+    setBusy('surah'); setReaderHeld(false); setReaderErr(''); setAyaat(null); setSurahMeta(null);
     try {
       const d = await apiJson(`/api/v1/qep/surah/${n}`);
       setAyaat(d.ayaat || []);
       setSurahMeta(d); setReadSurah(n);
-    } catch (e) { setReaderErr(isHeld(e) ? e.detail : `Surah ${n} was not read: ${errorMessage(e)}`); }
+    } catch (e) { setReaderHeld(isHeld(e)); setReaderErr(isHeld(e) ? e.detail : `Surah ${n} was not read: ${errorMessage(e)}`); }
     setBusy('');
   };
 
@@ -281,7 +282,9 @@ export const QEPStudio: React.FC = () => {
   //  for this text, word for word)
   const [litWord, setLitWord] = useState<number | null>(null);
   const shownWords = reviewAyah ? reviewAyah.text_arabic.trim().split(/\s+/) : [];
+  const [reviewHeld, setReviewHeld] = useState(false);      // G184 review 2
   const openReview = async (ref: string) => {
+    setReviewHeld(false);
     reviewing.current = ref;
     setReviewRef(ref); setReviewAyah(null); setReviewResult(null); setRecall(null); setRecallText(''); setMeaning(null);
     setLitWord(null); setReviewErr('');
@@ -290,7 +293,7 @@ export const QEPStudio: React.FC = () => {
     try {
       const d = await apiJson(`/api/v1/qep/ayah/${s}/${a}`);
       if (reviewing.current === ref) setReviewAyah(d);
-    } catch (e) { if (reviewing.current === ref) setReviewErr(isHeld(e) ? e.detail : `The verse ${ref} could not be read: ${errorMessage(e)}`); }
+    } catch (e) { if (reviewing.current === ref) setReviewHeld(isHeld(e)); if (reviewing.current === ref) setReviewErr(isHeld(e) ? e.detail : `The verse ${ref} could not be read: ${errorMessage(e)}`); }
   };
   const submitReview = async (quality: number) => {
     if (!reviewRef) return;
@@ -376,6 +379,18 @@ export const QEPStudio: React.FC = () => {
     setBusy('');
   };
 
+  //  one drawing of the 0-5 answer, under a verse that is shown and under the sentence where it is not (G184 review 2)
+  const recallQuality = (
+    <>
+      <p className="text-xs text-ink-muted mb-2">{reviewRef} · recall quality (0 = blackout, 5 = perfect):</p>
+      <div className="flex gap-1.5 mb-2">
+        {[0, 1, 2, 3, 4, 5].map(q => (
+          <button key={q} type="button" onClick={() => submitReview(q)} disabled={busy === 'review'}
+            className={`w-8 h-8 rounded-lg text-xs font-black border transition-colors ${q >= 3 ? 'border-ok/30 text-ok hover:bg-ok/10' : 'border-warn/30 text-warn hover:bg-warn/10'}`}>{q}</button>
+        ))}
+      </div>
+    </>
+  );
   const selSurah = (suwar ?? []).find(s => s.number === surahNo);
 
   return (
@@ -466,6 +481,8 @@ export const QEPStudio: React.FC = () => {
             ? <span data-testid="reader-arabic-held">{arabicFrom.arabic_held}</span>
             : arabicFrom.arabic_from
             ? <span data-testid="reader-arabic-from">Arabic text: {arabicFrom.arabic_from}, never AI-generated. {arabicFrom.names_basis}</span>
+            : suwar === null       /* G184 review 2 - no source is named before an answer names it */
+            ? (suwarFailed ? 'The list of surahs was not read, so the source of the Arabic text is not said here.' : 'Reading where the Arabic text is from…')
             : 'Arabic text from alquran.cloud (constitutional source) — never AI-generated. Unreachable source reports 503 honestly.'}</p>
           <div className="flex items-center gap-2 mb-3 flex-wrap">
             {/* W1774 (M24) - every control the adult journey drives has an accessible name (scripts/qep_journey.mjs) */}
@@ -532,6 +549,7 @@ export const QEPStudio: React.FC = () => {
             </Button>
           </div>
           {readerErr && <p role="alert" data-testid="qep-reader-error" className="text-danger text-xs font-bold mt-2">{readerErr}</p>}
+          {readerHeld && <HeldStill />}{/* G184 review 2 */}
         </Card>
 
         {/* ── Hifz reviews — real SM-2 ── */}
@@ -598,6 +616,14 @@ export const QEPStudio: React.FC = () => {
             )}
           </div>
           {reviewErr && <p role="alert" data-testid="qep-review-error" className="text-danger text-xs font-bold mb-2">{reviewErr}</p>}
+          {/* G184 review 2 - a due verse whose text is not shown to this learner is still theirs to review, from their own copy */}
+          {reviewRef && reviewHeld && (
+            <div data-testid="review-held" className="p-3 rounded-xl bg-overlay border border-subtle mb-2">
+              <HeldStill />
+              {recallQuality}
+              {reviewResult && <p className="text-xs text-ok">next review in {reviewResult.new_interval_days} day(s) ({reviewResult.next_review_date})</p>}
+            </div>
+          )}
           {queueSaid && <p role="status" data-testid="qep-queue-said" className="text-xs font-bold mb-2">{queueSaid}</p>}
           {queueAnswers.length > 0 && (
             <ul data-testid="qep-queue-answers" className="text-xs text-ink-secondary mb-2">
@@ -652,13 +678,7 @@ export const QEPStudio: React.FC = () => {
                   <p className="text-xs text-ink-muted mt-1">{meaning.register_note}. Licence basis: {meaning.licence_basis}</p>
                 </div>
               )}
-              <p className="text-xs text-ink-muted mb-2">{reviewRef} · recall quality (0 = blackout, 5 = perfect):</p>
-              <div className="flex gap-1.5 mb-2">
-                {[0, 1, 2, 3, 4, 5].map(q => (
-                  <button key={q} type="button" onClick={() => submitReview(q)} disabled={busy === 'review'}
-                    className={`w-8 h-8 rounded-lg text-xs font-black border transition-colors ${q >= 3 ? 'border-ok/30 text-ok hover:bg-ok/10' : 'border-warn/30 text-warn hover:bg-warn/10'}`}>{q}</button>
-                ))}
-              </div>
+              {recallQuality}
               {reviewResult && (
                 <>
                 {/* P3.9 — the SM-2 state a learner is entitled to see: the interval AND the e-factor it

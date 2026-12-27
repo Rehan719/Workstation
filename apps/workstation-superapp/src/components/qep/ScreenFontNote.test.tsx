@@ -1,7 +1,7 @@
 // G184 (FU-3541) - the line on what a device may leave out of a verse: beside a verse whatever the answer says of a scholar's
 // confirmation, not where nothing is drawn, and above a scholar's decision on the edition, with what that act is of. The verses
 // are placeholders; the review panel is given its fixture's own answers, the item's key changed.
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,10 +9,12 @@ import { MemorisationPractice } from '../../pages/children/MemorisationPractice'
 import kids from '../../pages/children/ChildrenScreens.fixture.json';
 import { MemoryRouter } from 'react-router-dom';
 import { QuotedText } from './QuotedText';
-import { CONFIRMS_THE_FILE, EDITION_KEY, FONT_NOTE } from './ScreenFontNote';
+import { CONFIRMS_THE_FILE, EDITION_CHOICES, EDITION_FILE, EDITION_KEY, FONT_NOTE } from './ScreenFontNote';
 import captured from './ScholarReviewPanel.fixture.json';
 import ScholarReviewPanel from './ScholarReviewPanel';
 
+const saved = vi.hoisted(() => vi.fn());
+vi.mock('../../lib/download', () => ({ downloadExport: saved }));
 vi.mock('./ChildrenApprovalPack', () => ({ ChildrenApprovalPack: () => <p>stand-in</p> }));
 
 function serve(answers: Record<string, unknown>) {
@@ -57,6 +59,13 @@ describe('the line on what this device may leave out', () => {
     expect(other.querySelector('[data-testid="edition-act-note"]')).toBeNull();
     const note = edition.querySelector('[data-testid="edition-act-note"]') as HTMLElement;
     expect(note.textContent).toBe(FONT_NOTE + CONFIRMS_THE_FILE);
+    //  review 2 - the whole file to read, a refusal said, and how a yes is taken back
+    expect(edition.textContent).toContain(EDITION_CHOICES);
+    expect(other.querySelector('[data-testid="edition-file"]')).toBeNull();
+    saved.mockRejectedValueOnce(new Error('made-up refusal'));
+    fireEvent.click(screen.getByRole('button', { name: /Download the whole file, with its publisher/ }));
+    await waitFor(() => expect(screen.getByTestId('edition-file-refused').textContent).toContain('made-up refusal'));
+    expect(saved.mock.calls[0][0]).toBe(EDITION_FILE);
     for (const b of Array.from(edition.querySelectorAll('button'))) {
       expect(note.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }

@@ -22,4 +22,7 @@ export const PinnedTextNote: React.FC<{ answer: PinnedText | null | undefined; c
 // G184 - a 423 is the text here and not shown to this reader: the server's plain sentence stands alone, with no "failed" and no
 // other reason before it. Any other failure is said as before.
 export const isHeld = (e: unknown): e is ApiError => e instanceof ApiError && e.status === 423;
+// G184 review 2 - under that sentence, where a learner keeps something: what is still theirs and still works without the text
+export const HELD_STILL = 'What you saved here (your plan, your cards and your record) is kept and still works. Read from your own printed copy, and go on with your plan and reviews here.';
+export const HeldStill: React.FC = () => <p data-testid="held-still" className="text-xs text-ink-secondary mb-2">{HELD_STILL}</p>;
 export const saidOf = (e: unknown): string => (isHeld(e) ? e.detail : errorMessage(e));
