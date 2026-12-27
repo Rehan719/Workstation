@@ -192,7 +192,8 @@ def test_g181r1_a_cascade_carries_the_platforms_records_for_an_administrator_onl
     assert (EARLIER in whole, "garden benches" in whole, out["withheld"]) == (admin, admin, None if admin else bp.PLATFORM_KEPT)
     assert board._STANDING_CANON in whole, "the platform's canon is everybody's"
     assert (out["plan_binding"]["result"] == "objective_not_found") is (not admin) and (admin or wrote == [])
-    assert "bigger order" in whole and "plan was thin" in whole, "the leg is empty"
+    #  W3542 - the platform's notes for its next cascade follow the same line, on the own model too
+    assert ("bigger order" in whole, "plan was thin" in whole) == (admin, admin)
     assert left and ("garden benches" in left) is admin, "the leg is empty, or the plan left on another person's tick"
     for word in (EARLIER, "bigger order", "plan was thin"):
         assert word not in left, ("left on a tick that was not given for it", word)
@@ -302,3 +303,104 @@ def test_g181r1_a_ticked_pages_header_is_the_only_way_in_and_a_link_cannot_send_
     assert asks("http://localhost:5173") == "http://localhost:5173"
     cookies = [p.name for p in (ROOT / "agentic_core").rglob("*.py") if re.search(r"\.set_cookie\(", p.read_text(encoding="utf-8"))]
     assert cookies == ["outside_signin.py"], cookies    # the one-time bind of a sign-in by another service, no sign-in itself
+
+
+# ═══ W3542: other ways to the same acts and the same words ═══
+def test_w3542_acting_on_the_alignment_is_an_administrators_as_the_routes_it_passes_round_are(signed, monkeypatch):
+    from fastapi import HTTPException
+    from agentic_core.api import board, cognition as cg, sovereign_evolution as se, transformation as tr
+    acts, gap = [], {}
+    monkeypatch.setattr(tr, "_realise", lambda: {"overall_realisation": 0.5, "measure": "made up", "pillars": [
+        {"id": gap["id"], "pillar": "A made-up gap", "status": "partial", "realisation": 0.1, "evidence": []}]})
+
+    async def directive(req, user=None):
+        acts.append(("board", user))
+        return {"status": "made up"}
+
+    async def cycle(req):
+        acts.append(("cycle", None))
+        return {"cycle_id": "made-up"}
+    monkeypatch.setattr(board, "board_directive", directive)
+    monkeypatch.setattr(se, "run_cycle", cycle)
+
+    def ask_it(user, execute):
+        return asyncio.run(cg.align(cg.AlignRequest(execute=execute), user=user))
+    for gap["id"], act in (("economy", ("board", ADMIN)), ("biomimetic", ("cycle", None))):
+        for who in (PERSON, None):
+            with pytest.raises(HTTPException) as e:
+                ask_it(who, True)
+            assert e.value.status_code == 403 and acts == [], (who, "it acted for somebody who may not")
+            assert ask_it(who, False)["executed"] == [] and acts == [], "the plan alone is still anybody's, and acts on nothing"
+        assert ask_it(ADMIN, True)["executed"] and acts == [act], acts
+        acts.clear()
+    #  the route hands the person on: a door that dropped them would refuse everybody or nobody
+    from agentic_core.auth.core import get_current_user
+    import inspect
+    assert inspect.signature(cg.align).parameters["user"].default.dependency is get_current_user
+
+
+def test_w3542_the_sovereign_directives_titles_are_the_administrators_and_others_are_told_how_many(signed, monkeypatch):
+    from agentic_core.api import integration_surface as sf, sovereign_evolution as se
+    title = "Order paint for the market"
+    monkeypatch.setattr(se, "_load_roadmap", lambda: {"ceo_directives": [{"id": "d1", "function": "improvement", "title": title}]})
+    assert asyncio.run(sf.evo_trajectories(user=ADMIN))["trajectories"][0]["title"] == title
+    for who in (PERSON, None):
+        got = asyncio.run(sf.evo_trajectories(user=who))
+        assert title not in json.dumps(got) and got["trajectories"] == [] and got["held"] == 1, got
+        assert "for the Owner and administrators" in got["withheld"]
+
+
+def test_w3542_a_cascades_notes_go_on_only_among_those_who_may_read_what_it_was_told(signed, monkeypatch, tmp_path):
+    """Real runs one after another over one made-up store: the platform's for an administrator, for a person, and two
+    entities' own. Each appraisal says whose run wrote it, and is looked for in every later prompt and listing."""
+    from agentic_core import config
+    from agentic_core.api import board, business_plan as bp, swarm, vsb
+    ents = {f"vsb-00000181a{n}": _own(_entity(f"vsb-00000181a{n}", PERSON), PERSON) for n in (1, 2)}
+    monkeypatch.setattr(vsb, "_load_vsb", lambda v: ents.get(v))
+    monkeypatch.setattr(board, "_load_strict", lambda *_a, **_k: [])
+    monkeypatch.setattr(bp, "_load", lambda *_a, **_k: {"objectives": []})
+    real = config.data_path
+    ours = ("tier_development.json", "tier_identity.json", "org_cascade_runs.json", "proposed_catalogue.json")
+    monkeypatch.setattr(config, "data_path", lambda *a, **k: tmp_path / a[0] if a and a[0] in ours else real(*a, **k))
+    monkeypatch.setattr(swarm, "data_path", config.data_path)
+    #  a run of the first entity from before the notes were kept apart: it could carry another's words, so it is not read
+    (tmp_path / "org_cascade_runs.json").write_text(json.dumps([
+        {"run_id": "old", "business_plan_scope": "vsb-00000181a1", "appraisals": {"chief_appraises_board": "words of an old run"}},
+        {"run_id": "old-platform", "business_plan_scope": "workstation", "appraisals": {}, "mission": "made up"}]), encoding="utf-8")
+    seen, tag = [], {}
+
+    async def model(prompt, agent="", **_k):
+        seen.append(prompt)
+        return {"output": f"## Appraisal\nmark-{tag['now']}\n## Development Action\ndo-{tag['now']}", "served_by": "made-up", "is_external": False}
+    monkeypatch.setattr(swarm.gateway, "query_meta", model)
+
+    def run(name, who, scope="workstation"):
+        seen.clear()
+        tag["now"] = name
+        out = asyncio.run(swarm.cascade_orchestration(
+            swarm.CascadeRequest(mission="Write a price list for fence panels.", csuite_roles=["CFO"], scope=scope), user=who))
+        said = "\n".join(seen)
+        assert "old run" not in said
+        return out["run_id"], {n for n in ("owner", "person", "one", "two") if n != name and (f"mark-{n}" in said or f"do-{n}" in said)} | (
+            {"itself, earlier"} if "YOUR TIER IDENTITY" in said and f"set after the previous cycle" in said.replace("\n", " ") else set())
+    ids = {}
+    ids["owner"], _first = run("owner", ADMIN)
+    ids["person"], got = run("person", PERSON)
+    assert got == set(), ("another person's cascade was given the Owner's notes", got)
+    ids["one"], got = run("one", PERSON, "vsb-00000181a1")
+    assert got == set(), ("an entity's cascade was given somebody else's notes", got)
+    ids["two"], got = run("two", PERSON, "vsb-00000181a2")
+    assert got == set(), ("an entity's cascade was given another entity's notes", got)
+    assert run("person", PERSON)[1] == set(), "a run that belongs to no reader left notes"
+    #  the leg is not empty: each that has notes is given its own, and only those
+    assert run("owner", ADMIN)[1] == {"itself, earlier"} and run("one", PERSON, "vsb-00000181a1")[1] == {"itself, earlier"}
+    kept = (tmp_path / "tier_development.json").read_text() + (tmp_path / "tier_identity.json").read_text()
+    assert "mark-owner" in kept and not any(f"{w}-{n}" in kept for w in ("mark", "do") for n in ("person", "one", "two"))
+    #  the same appraisals, in the run history and among the proposed offerings
+    for who, may in ((ADMIN, True), (PERSON, False)):
+        listed = asyncio.run(swarm.cascade_runs(limit=50, user=who))
+        runs = {r["run_id"] for r in listed["runs"]}
+        assert (ids["owner"] in runs, "old-platform" in runs, "mark-owner" in json.dumps(listed)) == (may,) * 3, who
+        assert {ids["person"], ids["one"], ids["two"]} <= runs, who
+        offers = {r["run_id"] for r in asyncio.run(swarm.proposed_catalogue(limit=50, user=who))["proposed"]}
+        assert ids["person"] in offers and (ids["owner"] in offers) is may, (who, offers)
