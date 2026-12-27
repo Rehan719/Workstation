@@ -59798,6 +59798,44 @@
       "closed_by": "W3539",
       "tier": 2,
       "note": "The Owner ruled on 27 December 2026. Asked \"When a child's worry or complaint is about the safeguarding lead, may another administrator read it instead?\", the Owner answered \"No, lead only\". So nobody else is named, and what this row asked for beyond that is not built. Built instead: before writing, beside each of the three boxes the lead reads, the child is told that nobody else here reads it, not to write there about the lead, and to tell another grown-up they trust, Childline on 0800 1111, or 999 in danger; the grown-ups' pages say the same (test_g194r1_)."
+    },
+    {
+      "id": "FU-3840",
+      "title": "An account named after a Windows device (con, nul, aux) may keep no practice there",
+      "why": "Sign-up takes such a name, and the practice stores name a file after it (hifz_progress/con.json). Some Windows versions read that as a device, so what is written may go nowhere. Nobody else's records are reached. Read in the code, not driven on Windows. ACCEPT: the names Windows reserves, in any case, are refused where an account is made, or keep their files under the derived key.",
+      "source": "The second review of G186 on Windows (2026-12-27)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/auth/names.py",
+        "agentic_core/religious_domain/api.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "found by the review of G186, whose rows ride P5.1",
+      "tier": 2
+    },
+    {
+      "id": "FU-3842",
+      "title": "The erasure of one of two accounts whose names share files on Windows does not say so before it runs",
+      "why": "No such pair can be made now, and the accounts' list says on both what removing one takes and that both should download their own file first. The erasure command itself says nothing of it, and on Windows or macOS it removes the practice file the two share. ACCEPT: the command names the twin and what will go, and asks for a word before it erases; a replay does not ask.",
+      "source": "The second review of G186 on Windows (2026-12-27)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/auth/erase_person.py",
+        "agentic_core/auth/names.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "found by the review of G186, whose rows ride P5.1",
+      "tier": 3
     }
   ],
   "routes": [

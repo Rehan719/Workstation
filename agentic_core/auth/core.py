@@ -1724,6 +1724,9 @@ def _reserved_name_refusal(username: str, *, admin_register: bool, returning: bo
                 f"would be shown every one of them: it cannot be an account's name. Nothing was created.")
     if name == SIGN_IN_OFF_ASKER:                # W1706 - at every path, the administrator's register too
         return ASKER_REFUSED
+    from agentic_core.auth import names as _names_key
+    if _names_key.is_a_key(username):            # at every path: a name that is a key made from another account's
+        return _names_key.A_KEY_REFUSED
     owner = str(single_user_owner().get("owner_id") or "").casefold()
     if not admin_register and owner and name == owner:
         return ("that is the name records made while sign-in was off are owned under (this deployment's single-user "

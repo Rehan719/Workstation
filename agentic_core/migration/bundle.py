@@ -2479,8 +2479,9 @@ def export(scope: Dict[str, Any], *, by: Any, resume: Optional[str] = None,
             man = _manifest(work, prog, scope, meta, omissions, before, C, SN)
             _zip(work, out)
         except FileNotFoundError:
-            _still_wanted(work)
-            raise
+            #  a part of it is gone, so an erasure took the folder: one that met a part between its write and its saved
+            #  progress has progress.json back again, with the later parts, and an error here kept those for a resume
+            raise Refused(TAKEN_AWAY_SAID, 409) from None
         #  G186 step 3 review 1: a large file is long in the packing, and a link or an account may end meanwhile
         if _erasure_since(prog.get("erasures_known") or []) or "person" in scope and _children_changed(prog, scope["person"]):
             out.unlink(missing_ok=True)

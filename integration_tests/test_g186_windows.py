@@ -119,3 +119,54 @@ def test_g186_no_account_is_made_whose_name_is_anothers_file_on_windows(client, 
     rows = {u["username"]: u.get("name_shared") for u in asyncio.run(core.list_users({"role": "admin"}))["users"]}
     assert rows == {held: names.TWIN_HELD, asked: names.TWIN_HELD, "zed": None}
     assert "names.twin(users, email)" in pathlib.Path(invite.__file__).read_text(encoding="utf-8")
+
+
+def test_g186_no_account_is_made_under_the_key_another_persons_practice_is_kept_by(client, monkeypatch):  # noqa: F811
+    """Its review, on any system: the practice of a person whose name is an email address is kept under a key worked out from the
+    address, and that key could be typed as a name. The account so named read the person's Quran practice and wrote over it."""
+    import asyncio
+    from fastapi import HTTPException
+    from agentic_core.auth import core, names, owner_ids, review_accounts
+    from agentic_core.religious_domain import api as qep
+    person = "made.up.person@example.test"
+    their_key = qep.learner_key_for(person)
+    keys = [their_key, their_key.upper(), "made-up-ann" + owner_ids.acct_key("u-1")]
+    assert qep.learner_key_for(their_key) == their_key, "the two would no longer be one record"
+    kept = {person: {"username": person, "user_id": "u-1", "role": "user"}}
+    monkeypatch.setattr(core, "_load_users_strict", lambda *a, **k: {**kept})
+    monkeypatch.setattr(core, "_save_users", kept.update)
+    monkeypatch.setattr(core, "core_gate_refusal", lambda **k: "")
+    monkeypatch.setattr(core, "self_serve_signup_enabled", lambda: True)
+    monkeypatch.setattr(core, "auth_enabled", lambda: True)
+    for asked in keys:
+        for call in (core.register(core.RegisterRequest(username=asked, password="made-up-pass-1"), {"username": "admin", "role": "admin"}),
+                     core.self_serve_signup(core.SignupRequest(username=asked, password="made-up-pass-1"))):
+            with pytest.raises(HTTPException) as e:
+                asyncio.run(call)
+            assert e.value.status_code == 409 and e.value.detail == names.A_KEY_REFUSED, asked
+        assert "form of the keys" in str(review_accounts._name_refusal(kept, asked.lower())), asked
+    assert list(kept) == [person]
+    for free in (person, "u-made-up", "u-" + "a" * 23, "u-" + "g" * 24, "ann.acct-1", "made-up-ann"):
+        assert not names.is_a_key(free), free
+    asyncio.run(core.register(core.RegisterRequest(username="u-made-up", password="made-up-pass-1"), {"username": "admin", "role": "admin"}))
+    assert "u-made-up" in kept
+
+
+@pytest.mark.parametrize("part", [0, 2])
+def test_g186_an_erasure_between_a_parts_write_and_its_saved_progress_leaves_nothing(client, monkeypatch, tmp_path, part):  # noqa: F811
+    """Its review: saving the progress made the folder an erasure had just taken away again, the later parts of the person's file
+    went into it, and the error at the end kept it for a resume, after the erasure had said that nothing is held."""
+    from agentic_core.migration import bundle as B
+    _n, _hd, _a, file = BE._family_files(client, monkeypatch, tmp_path)
+    real, met = B._save_progress, []
+
+    def save(work, prog):
+        if sum(p["done"] for p in prog["parts"].values()) == part + 1 and not met:
+            met.append(B._erase_all())
+        real(work, prog)
+    monkeypatch.setattr(B, "_save_progress", save)
+    try:
+        assert file("g1") == 409
+    finally:
+        assert met and met[0] > 0, "the erasure never met the file being made"
+        assert not list(B.folder().iterdir()), "a part of the person's file outlived the erasure"
