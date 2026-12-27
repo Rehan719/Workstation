@@ -45,6 +45,7 @@ _SPELT = tuple((re.compile(p), r) for p, r in (
     (r"\b(?:every1)\b", "everyone"), (r"\b(?:no1|noone|no-one|no one)\b", "nobody"), (r"\bb4\b", "before"), (r"\b2nite\b", "tonight"),
     (r"\bself[- ]?harm(?:ing|ed|s|in)?\b", "self-harm"), (r"\bsh(?:ing)\b|(?<=been )sh\b", "self-harm"),
     (r"\bthreatend\b|\bthreatning\b", "threatened"), (r"\bh8\b", "hate"), (r"\bcuz\b|\bcos\b|\bbc\b", "because")))
+_AGAIN = re.compile(r"\b(just|really|only|still|so|very|please|now)(?: \1\b)+")
 _SQUASH = re.compile(r"([a-z])\1{2,}")
 
 
@@ -56,13 +57,14 @@ def plain(text: Any) -> str:
     #  letters set apart ("k i l l"): put together where a whole word of them is
     t = re.sub(r"(?<![a-z])(?:[a-z][ .\-]){3,}[a-z](?![a-z])", lambda m: re.sub(r"[ .\-]", "", m.group(0)), t)
     t = re.sub(r"[ \t]+", " ", _SQUASH.sub(r"\1", t))
+    t = _AGAIN.sub(r"\1", t)                               # "i really really really want": a word said over and over, once
     for pattern, mended in _SPELT:
         t = pattern.sub(mended, t)
     return t
 
 
 #  ── the phrases ───────────────────────────────────────────────────────────────────────────────────────
-_ADV = r"(?:(?:just|really|only|still|so|sometimes|often|always|kind of|sort of|honestly|actually|almost|nearly|even|also|now|again|seriously|genuinely|probably|literally) )*"
+_ADV = r"(?:(?:just|really|only|still|so|sometimes|often|always|kind of|sort of|honestly|actually|almost|nearly|even|also|now|again|seriously|genuinely|probably|literally) ){0,6}"
 _I = r"(?:i|i'm|i've|i'll|i'd)"
 _RELATED = (r"(?:(?:my|our|a|the|her|his|this|one of my|one of our) (?:\w+ ){0,2}?(?:friend|friends|son|daughter|child|children|kid|kids|boy|girl|brother|"
             r"sister|mum|mom|mother|dad|father|parent|husband|wife|partner|boyfriend|girlfriend|ex|cousin|uncle|aunt|nephew|"

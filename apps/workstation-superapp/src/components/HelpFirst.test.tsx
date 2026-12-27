@@ -65,7 +65,9 @@ describe('G190 help first', () => {
   it('is read from a fetch answer, a refusal and a stream, and the page still reads its own answer whole', async () => {
     render(<HelpFirst />);
     const res = noteResponse(json({ help_first: HELP, reply: 'r' }), 'POST', '/api/x');
-    expect((await res.json()).reply).toBe('r');
+    expect(await res.json()).toEqual({ reply: 'r' });                       // the page keeps no note of it
+    const said = noteResponse(json({ help_first: HELP, reply: 'r' }), 'POST', '/api/x');
+    expect(JSON.parse(await said.text())).toEqual({ reply: 'r' });
     await waitFor(() => expect(screen.getByTestId('help-first')).toBeTruthy());
     act(() => closeHelp());
     act(() => noteComment(`: help_first ${JSON.stringify(HELP)}`));
@@ -95,6 +97,14 @@ describe('G190 help first', () => {
     act(() => closeHelp());
     await axios.post('/api/x', { a: 1 }, { adapter: adapter(409) as any }).catch(() => undefined);
     await waitFor(() => expect(screen.getByTestId('help-first')).toBeTruthy());
+  });
+
+  it('is closed when who is signed in changes, so the next person never sees it', () => {
+    render(<HelpFirst />);
+    act(() => noteHelp({ help_first: HELP }));
+    expect(screen.getByTestId('help-first')).toBeTruthy();
+    act(() => { window.dispatchEvent(new CustomEvent('ws:identity')); });
+    expect(screen.queryByTestId('help-first')).toBeNull();
   });
 
   it('is mounted once, outside the gate that draws a child\'s page', () => {

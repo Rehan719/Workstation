@@ -50,12 +50,28 @@ export function noteHeader(value: unknown, typing = false): void {
 /** Whether a call can carry a person's words: one with a body, or with something in its address's query. */
 export const carriesWords = (method: string, url: string) => method.toUpperCase() !== 'GET' || url.includes('?');
 
-/** A fetch answer: its copy is read beside the page's own read, which is left as it was. */
+/** The page's own read is handed the answer without the help, as an axios answer is: a page that saves, downloads or sends
+ *  back what it was answered would otherwise keep a note that the person was in distress. */
+function withoutHelp(res: Response): void {
+  const json = res.json.bind(res), text = res.text.bind(res);
+  const bare = (d: unknown) => {
+    if (d && typeof d === 'object' && HELP_KEY in d) delete (d as Record<string, unknown>)[HELP_KEY];
+    return d;
+  };
+  res.json = async () => bare(await json());
+  res.text = async () => {
+    const t = await text();
+    return t.startsWith(`{"${HELP_KEY}"`) ? JSON.stringify(bare(JSON.parse(t))) : t;
+  };
+}
+
+/** A fetch answer: its copy is read beside the page's own read, which is handed the rest. */
 export function noteResponse(res: Response, method: string, url: string): Response {
   try {
     if (!url.startsWith('/api') || !carriesWords(method, url) || typeof res?.clone !== 'function'
       || !(res.headers?.get?.('content-type') ?? '').startsWith('application/json')) return res;
     noteHeader(res.headers.get('x-help-first'), method.toUpperCase() === 'GET');
+    withoutHelp(res);
     res.clone().text().then(t => { if (t.startsWith(`{"${HELP_KEY}"`)) noteHelp(JSON.parse(t), method.toUpperCase() === 'GET'); })
       .catch(noHelpRead);
   } catch { noHelpRead(); }

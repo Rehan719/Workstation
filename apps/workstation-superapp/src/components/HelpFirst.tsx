@@ -43,6 +43,8 @@ export function HelpFirst() {
   const [now, setNow] = useState(helpNow());
   const words = useRef<HTMLDivElement>(null);
   useEffect(() => onHelp(() => setNow(helpNow())), []);
+  //  the next person at this device is never shown that the last one was given help (lib/auth.ts says who is signed in changed)
+  useEffect(() => { window.addEventListener('ws:identity', closeHelp); return () => window.removeEventListener('ws:identity', closeHelp); }, []);
   const plain = !!now && now.help.level === 'first' && !now.typing;
   //  a browser opens a dialog with its first control focused, and Dialog keeps that; here focus goes to the words
   useEffect(() => { if (plain) words.current?.focus(); }, [plain, now]);

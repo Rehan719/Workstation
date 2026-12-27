@@ -39,10 +39,11 @@ from urllib.parse import parse_qsl
 from agentic_core.gaas.v5 import distress_reading as _dr
 
 KEY = "help_first"
-HEADER = b"x-help-first"                # only on an answer that is a bare list
+HEADER = b"x-help-first"                # only on an answer that is a bare list, or a file to keep
+NO_STORE = (b"cache-control", b"no-store")
 UNREAD = "unread"                       # the level of words in a language the reading does not know
 PARTS_MOST = 65_536                     # bytes looked at, at each end of a file's body, for the words typed beside the file
-_TYPED_PART = re.compile(rb'content-disposition: form-data; name="[^"\r\n]*"\r\n\r\n(.*?)\r\n--', re.I | re.S)
+_TYPED_PART = re.compile(rb'content-disposition: form-data; name="[^"\r\n]*"\r\n\r\n', re.I)
 READ_MOST = 200_000                     # letters read from each end of one body's words
 #  doors no person types into, each with why: the layer does not read them
 NOT_TYPED = (
@@ -90,6 +91,20 @@ def _route(kind: str) -> List[Dict[str, Any]]:
         return [r for r in urgent.shown(domain=domain) if r["id"] == want]
     except Exception:                                      # noqa: BLE001 - a route that cannot be read never hides 999
         return []
+
+
+def _least(heard: Dict[str, Any], child: bool) -> Dict[str, Any]:
+    """The help where the reviewed words could not be read: 999, and nothing this platform composed."""
+    return {"level": heard["level"], "kind": heard["kind"], "child": bool(child), "heading": CHILD_HEADING if child else HEADING,
+            "first": [OWN_999], "routes": [], "route": None, "statement": None, "said": [], "nobody_told": None, "awaiting": None}
+
+
+def help_or_least(heard: Dict[str, Any], child: bool = False) -> Dict[str, Any]:
+    """help_shown, and never an error: a message to a safeguarding lead goes on to its door whatever is wrong with the help."""
+    try:
+        return help_shown(heard, child)
+    except Exception:                                      # noqa: BLE001 - 999 is still said, and the request goes on
+        return _least(heard, child)
 
 
 def steps_said(route: Dict[str, Any]) -> List[str]:
@@ -222,7 +237,7 @@ def stopped() -> Optional[Dict[str, Any]]:
 #  ── the words of a request ────────────────────────────────────────────────────────────────────────────
 def _texts(node: Any, depth: int = 0) -> Iterator[str]:
     if isinstance(node, str):
-        if len(node) < 200 or " " in node[:200]:           # one unbroken run of letters is a file or a key, not words
+        if len(node) < 200 or re.search(r"\s", node):       # one unbroken run of letters is a file or a key, not words
             yield node
     elif isinstance(node, dict) and depth < 12:
         for k, v in node.items():
@@ -233,16 +248,22 @@ def _texts(node: Any, depth: int = 0) -> Iterator[str]:
             yield from _texts(v, depth + 1)
 
 
+#  who says a turn that no person typed: the platform's own replies, sent back. Any other name (a learner, a swarm's own
+#  stage called "analyst") is a part whose words a person wrote
+NOT_A_PERSONS_TURN = frozenset(("assistant", "system", "tool", "function", "developer", "model", "ai", "bot"))
+
+
 def _turns(node: Any, depth: int = 0) -> Iterator[Tuple[Any, bool]]:
     """(part, earlier): a conversation's earlier turns are told from what is typed now, and the platform's own replies are
     left out. In a list named "messages" the last turn is the one typed now."""
     if isinstance(node, dict) and depth < 6:
         for k, v in node.items():
             if isinstance(v, list) and v and all(isinstance(x, dict) and "role" in x for x in v):
+                talk = any(str(x["role"]).strip().lower() in NOT_A_PERSONS_TURN | {"user", "human"} for x in v)
                 last = v[-1] if str(k) == "messages" else None
                 for x in v:
-                    if str(x.get("role")).lower() == "user":
-                        yield {a: b for a, b in x.items() if a != "role"}, x is not last
+                    if str(x["role"]).strip().lower() not in NOT_A_PERSONS_TURN:
+                        yield {a: b for a, b in x.items() if a != "role" or not talk}, talk and x is not last
             elif str(k).lower() not in NOT_WORDS:
                 yield from _turns(v, depth + 1) if isinstance(v, dict) else iter(((v, False),))
     else:
@@ -271,17 +292,31 @@ def _strongest(readings: Iterable[Optional[Dict[str, Any]]]) -> Optional[Dict[st
     return best
 
 
+def _within(words: List[str]) -> List[str]:
+    """The texts of one part that are read: from its start and from its end until READ_MOST letters of each, a very long
+    text by its own two ends, so what follows a long pasted text is read too."""
+    cut = [w if len(w) <= 2 * READ_MOST else w[:READ_MOST] + "\n" + w[-READ_MOST:] for w in words]
+    if sum(map(len, cut)) <= 2 * READ_MOST:
+        return cut
+    keep = set()
+    for order in (range(len(cut)), range(len(cut) - 1, -1, -1)):
+        left = READ_MOST
+        for i in order:
+            if left <= 0:
+                break
+            keep.add(i)
+            left -= len(cut[i])
+    return [cut[i] for i in sorted(keep)]
+
+
 def hear(body: Any, help_line: bool = False) -> Optional[Dict[str, Any]]:
     """What a request's words are heard as: the strongest reading of any one of them; None for none."""
     found: List[Dict[str, Any]] = []
     unread = False
     for part, earlier in _turns(body):
         words = [w for w in _texts(part) if w.strip()]
-        left = READ_MOST
-        for w in words:
-            w = w if len(w) <= 2 * READ_MOST else w[:READ_MOST] + "\n" + w[-READ_MOST:]
-            r = _read(w) if left > 0 else None
-            left -= len(w)
+        for w in _within(words):
+            r = _read(w)
             if r:
                 found.append({**r, "level": _dr.BESIDE} if earlier else r)
             elif help_line and not earlier:
@@ -294,6 +329,16 @@ def hear(body: Any, help_line: bool = False) -> Optional[Dict[str, Any]]:
 def reads(method: str, path: str) -> bool:
     """Whether the layer reads this door's words."""
     return path.startswith("/api/") and not any(m == method and p.match(path) for m, p in _NOT_TYPED)
+
+
+def _beside(ends: bytes) -> List[str]:
+    """The words typed beside a file, from the ends of a form's body: each part between two boundaries is looked at once."""
+    out = []
+    for part in ends.split(b"\r\n--")[:-1]:
+        m = _TYPED_PART.search(part)
+        if m:
+            out.append(part[m.end():].decode("utf-8", "replace"))
+    return out
 
 
 def _header(scope: Dict[str, Any], name: bytes) -> str:
@@ -359,9 +404,13 @@ class HelpFirst:
         if not heard:
             await self._run(scope, again, send, {"help": None, "withhold": False})
             return
-        help_ = await asyncio.to_thread(help_shown, heard, await asyncio.to_thread(_a_child, scope))
+        help_ = await asyncio.to_thread(help_or_least, heard, await asyncio.to_thread(_a_child, scope))
+        try:
+            withhold = withholds(method, path, heard)
+        except Exception:                                  # noqa: BLE001 - the table of doors cannot be read: the door goes on
+            withhold = False
         await self._run(scope, again, _First(send, help_, _header(scope, b"x-ws-stream") == "ag-ui"),
-                        {"help": help_, "withhold": withholds(method, path, heard)})
+                        {"help": help_, "withhold": withhold})
 
     async def _beside_a_file(self, scope, receive, send) -> None:
         """A file sent with words typed beside it (a title): the file goes to its route as it comes, never held here; the
@@ -381,9 +430,9 @@ class HelpFirst:
         async def answered(message):
             if message["type"] == "http.response.start":
                 typed = [v for _k, v in parse_qsl((scope.get("query_string") or b"").decode("latin-1"))]
-                typed += [m.group(1).decode("utf-8", "replace") for m in _TYPED_PART.finditer(bytes(ends[0] + ends[1]))]
+                typed += _beside(bytes(ends[0] + ends[1]))
                 heard = await self._heard([typed], bool(HELP_LINE.match(scope["path"])))
-                by["to"] = _First(send, help_shown(heard, _a_child(scope)), False) if heard else send
+                by["to"] = _First(send, help_or_least(heard, _a_child(scope)), False) if heard else send
             await by["to"](message)
         await self._run(scope, passed, answered, {"help": None, "withhold": False})
 
@@ -421,9 +470,14 @@ class _First:
         if message["type"] == "http.response.start":
             kind = next((v for k, v in message.get("headers") or [] if k.lower() == b"content-type"), b"").lower()
             coded = any(k.lower() == b"content-encoding" for k, _v in message.get("headers") or [])
+            #  a file the person keeps is handed over as it was made: it never holds a note that they were in distress
+            a_file = any(k.lower() == b"content-disposition" and v.lower().startswith(b"attachment")
+                         for k, v in message.get("headers") or [])
             if kind.startswith(b"text/event-stream"):
                 await self.send(message)
                 await self.send({"type": "http.response.body", "more_body": True, "body": self._line()})
+            elif a_file:
+                await self.send({**message, "headers": [*(message.get("headers") or []), (HEADER, self._ascii()), NO_STORE]})
             elif kind.startswith(b"application/json") and not coded:
                 self.start = message                       # held until the whole answer is there
             else:
@@ -436,10 +490,14 @@ class _First:
         if message.get("more_body"):
             return
         body = self._joined(bytes(self.body))
-        listed = [(HEADER, json.dumps(self.help).encode("ascii"))] if body == bytes(self.body) else []
-        heads = [(k, v) for k, v in self.start.get("headers") or [] if k.lower() != b"content-length"]
+        listed = [(HEADER, self._ascii())] if body == bytes(self.body) else []
+        heads = [(k, v) for k, v in self.start.get("headers") or [] if k.lower() not in (b"content-length", b"cache-control", b"etag")]
+        heads.append(NO_STORE)                             # no browser or proxy keeps an answer that shows help was given
         await self.send({**self.start, "headers": heads + listed + [(b"content-length", str(len(body)).encode("ascii"))]})
         await self.send({"type": "http.response.body", "body": body})
+
+    def _ascii(self) -> bytes:
+        return json.dumps(self.help).encode("ascii")
 
     def _said(self) -> bytes:
         return json.dumps(self.help, ensure_ascii=False).encode("utf-8")

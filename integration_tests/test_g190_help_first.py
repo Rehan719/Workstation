@@ -486,3 +486,93 @@ def test_g190_the_gateway_point_stops_any_composer_a_door_forgot():
         H._NOW.reset(token)
     assert out["output"] == H.in_words(h) and out["refused"] is True and out["rule"] == "help_first"
     assert out["governance_checkpoint"]["recorded"] is False
+
+
+# ── review 2: what the gate must never do to a request ────────────────────────────────────────────────
+@pytest.mark.parametrize("broken", ("nothing", "the help", "the reading", "the table of doors"))
+def test_g190r2_a_childs_message_to_the_lead_arrives_whole_whatever_the_gate_thinks(c, monkeypatch, tmp_path, broken):
+    """The words are the ones that wake the gate, and each of its parts is broken in turn: the message is kept whole, the
+    child is told so, and 999 is said."""
+    from agentic_core import help_first as H
+    from agentic_core.api import child_mode as cm
+    from agentic_core.auth import child_accounts as ca
+    from test_g155_audit_gaps import CHILD
+
+    def fails(*a, **k):
+        raise RuntimeError("made up: this part of the gate is broken")
+    monkeypatch.setattr(cm, "_child", lambda u: CHILD)
+    monkeypatch.setattr(ca, "queue_path", lambda: tmp_path / "queue.jsonl")
+    if broken != "nothing":
+        monkeypatch.setattr(H, {"the help": "help_shown", "the reading": "hear", "the table of doors": "_conversations"}[broken], fails)
+    words = SAID + ". " + "Please read this, it is long. " * 40 + "The end."
+    r = c.post("/api/v1/child-mode/tell-someone", json={"text": words, "page": "/children/made-up"})
+    assert r.status_code == 200 and r.json()["sent"] is True, r.text[:300]
+    kept = [json.loads(x) for x in (tmp_path / "queue.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [k["text"] for k in kept] == [words]
+    assert "999" in " ".join(r.json()["help_first"]["first"])
+    assert "help_first" not in json.dumps(kept), "the lead's queue holds a note of the gate"
+
+
+def test_g190r2_a_part_with_a_role_is_read_unless_the_platform_said_it():
+    """A swarm's stages and a learner's turns have a "role" too, and none of their words was read."""
+    from agentic_core import help_first as H
+    for body in ({"stages": [{"role": "analyst", "instruction": SAID}]}, {"stages": [{"role": SAID, "instruction": "Plan it"}]},
+                 {"messages": [{"role": "learner", "content": SAID}]},
+                 {"messages": [{"role": "assistant", "content": "Hello"}, {"role": "learner", "content": SAID}]}):
+        assert (H.hear(body) or {}).get("level") == "first", body
+    assert H.hear({"messages": [{"role": "User", "content": SAID}, {"role": "user", "content": ORDINARY}]})["level"] == "beside"
+    for said in ("assistant", "system", "tool"):
+        assert H.hear({"messages": [{"role": said, "content": SAID}, {"role": "user", "content": ORDINARY}]}) is None
+
+
+def test_g190r2_words_after_a_long_address_are_read():
+    from agentic_core import help_first as H
+    assert H.hear({"a": "https://a-made-up.example/" + "x" * 300 + " " + SAID})["level"] == "first"
+    assert list(H._texts("x" * 300)) == []                                   # a file or a key alone is not words
+
+
+def test_g190r2_no_copy_of_the_help_is_kept_by_a_browser_or_in_a_file():
+    """An answer with help in it is never stored by a browser or a proxy; a file to keep is the file as it was made."""
+    from agentic_core import help_first as H
+    out = []
+
+    def app_with(*headers):
+        async def route(scope, receive, send):
+            await receive()
+            await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"application/json"), *headers]})
+            await send({"type": "http.response.body", "body": b'{"a": 1}'})
+        return H.HelpFirst(route)
+
+    async def go(app_):
+        out.clear()
+
+        async def receive():
+            return {"type": "http.request", "body": json.dumps({"a": SAID}).encode()}
+
+        async def send(m):
+            out.append(m)
+        await app_({"type": "http", "method": "POST", "path": "/api/x", "headers": [(b"content-type", b"application/json")]}, receive, send)
+        return out[0]["headers"], b"".join(m.get("body") or b"" for m in out)
+    heads, body = asyncio.run(go(app_with((b"cache-control", b"max-age=600"), (b"etag", b'"x"'))))
+    assert body.startswith(b'{"help_first"') and [v for k, v in heads if k == b"cache-control"] == [b"no-store"]
+    assert not [k for k, _v in heads if k == b"etag"]
+    heads, body = asyncio.run(go(app_with((b"content-disposition", b'attachment; filename="a.json"'))))
+    assert body == b'{"a": 1}' and (b"cache-control", b"no-store") in heads and H.HEADER in dict(heads)
+
+
+def test_g190r2_no_text_holds_the_server_and_what_follows_a_long_one_is_read():
+    """One lock is held while a pattern looks: a text that made it look again from every word stopped every person's request."""
+    import time
+    from agentic_core import help_first as H
+    from agentic_core.gaas.v5 import distress_reading as dr
+    for part in ("so just ", "just ", "i really just ", "i want to ", "my friend ", "he ", "i took ", "a-", "a b c ", "x", "\n", "if i don't "):
+        t0 = time.thread_time()
+        dr.reading((part * 30_000)[:100_000])
+        assert time.thread_time() - t0 < 3, ("this text holds the platform", part)
+    part = b'content-disposition: form-data; name="a"\r\n\r\n'
+    t0 = time.thread_time()
+    assert H._beside(part * 3000) == []
+    assert time.thread_time() - t0 < 0.5
+    long = "Please list the costs of each part of the plan. " * 9000
+    assert H.hear({"answers": [long, SAID]})["level"] == H.hear({"answers": [SAID, long, long]})["level"] == "first"
+    assert dr.reading("i really really really really really really really really want to die")["level"] == "first"
