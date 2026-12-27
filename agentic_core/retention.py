@@ -1613,6 +1613,9 @@ KEPT = {
                        "entity it was composed for, kept with who composed it: a past record is never repriced or "
                        "removed, so its lines keep the display label each seat's holder had when it was composed (a "
                        "line names no account id)"),
+    "older rows that name nobody": ("a run's label, a transformation run, a security report, a method record and an example listing "
+                                    "written before G186 do not say whose they are, so no erasure can tell: each store's entry in the "
+                                    "register says so (FU-9911)"),
     "approved lesson versions": ("a version of a lesson or an explanation a scholar on the roster approved is kept "
                                  "with its author shown as a former author: the record of what learners were "
                                  "shown (A.12.3; W1905)"),

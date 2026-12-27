@@ -1714,7 +1714,8 @@
    "erasure": {
     "method": "agentic_core.retention.erase: what the person typed to be observed goes whole; their words on another record are taken out",
     "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
-   }
+   },
+   "older": "a row an earlier version wrote does not say whose words are in the label of a run it watched, so no erasure can tell whose it is: it stays, and the erasure's report says so"
   },
   {
    "store": "horizon/lessons.json",
@@ -1764,7 +1765,8 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record."
+   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record.",
+   "older": "a row an earlier version wrote does not say who used an example listing, so no erasure can tell whose it is: it stays, and the erasure's report says so"
   },
   {
    "store": "integration",
@@ -1787,7 +1789,8 @@
     "method": "agentic_core.retention.erase: the person's activity and preferences files; a security report they sent stays as the record that one was received, without their words or name",
     "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    },
-   "leaves": "that a security report was received, when and its state"
+   "leaves": "that a security report was received, when and its state",
+   "older": "a row an earlier version wrote does not say who sent a security report, so no erasure can tell whose it is: it stays, and the erasure's report says so"
   },
   {
    "store": "interactions.db",
@@ -2239,7 +2242,8 @@
    "erasure": {
     "method": "agentic_core.retention.erase: that a batch of lessons was filed, and its change record's id, stays; who filed it is taken out, with the title they typed",
     "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
-   }
+   },
+   "older": "a row an earlier version wrote does not say who filed one, so no erasure can tell whose it is: it stays, and the erasure's report says so"
   },
   {
    "store": "method_breaches.json",
@@ -2261,7 +2265,8 @@
    "erasure": {
     "method": "agentic_core.retention.erase: that a rule was recorded as broken, and in which round, stays, for the count acts; who recorded it is taken out, with what they wrote",
     "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
-   }
+   },
+   "older": "a row an earlier version wrote does not say who recorded one, so no erasure can tell whose it is: it stays, and the erasure's report says so"
   },
   {
    "store": "model_baselines.json",
@@ -2381,7 +2386,8 @@
     "method": "agentic_core.retention.erase: a run's figures stay; the words the person typed in its label (a specialism, a kind of document, a composition's name) are taken out",
     "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    },
-   "leaves": "the figures of each run"
+   "leaves": "the figures of each run",
+   "older": "a row an earlier version wrote does not say whose words are in a label, so no erasure can tell whose it is: it stays, and the erasure's report says so"
   },
   {
    "store": "org_cascade_runs.json",
@@ -3568,7 +3574,8 @@
     "method": "agentic_core.retention.erase: a business's transformation run stays with it (decision 19), and the platform's own is an administrator's; who asked for it is taken out",
     "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    },
-   "leaves": "a business's run, with the objective as it was put. It is the record of a business, which an erasure of its owner keeps (decision 19)."
+   "leaves": "a business's run, with the objective as it was put. It is the record of a business, which an erasure of its owner keeps (decision 19).",
+   "older": "a row an earlier version wrote does not say who asked for a run, so no erasure can tell whose it is: it stays, and the erasure's report says so"
   },
   {
    "store": "ueg_audit.log",
