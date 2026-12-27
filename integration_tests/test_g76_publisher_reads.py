@@ -225,7 +225,9 @@ def test_g76_r8_the_follow_ups_closed_carry_their_rest_and_those_read_in_part_st
     #  CHANGED ON PURPOSE (Owner's reading sitting, 2026-12-26): FU-2754 closed (each row names a dated source)
     assert fus["FU-2754"]["status"] == "done" and "G76 (2026-12-22)" in fus["FU-2754"]["note"]
     for fid in ("FU-3010", "FU-3011", "FU-3016"):
-        assert fus[fid]["status"] == "open" and fus[fid]["slot"].startswith("P"), fid
+        #  CHANGED ON PURPOSE (G174, 2026-12-26): the two export profiles wait on the Owner's own exports, so their slot is OWNER
+        slot = fus[fid]["slot"]
+        assert fus[fid]["status"] == "open" and (slot.startswith("P") if fid == "FU-3016" else slot == "OWNER"), fid
     for fid in ("FU-3014", "FU-3018"):
         assert fus[fid]["status"] == "done" and fus[fid]["closed_by"] == "W3419", fid
 

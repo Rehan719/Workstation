@@ -150,8 +150,14 @@ def test_g174_c2_a_999_line_stands_first_and_the_platforms_own_is_never_said_as_
             assert "999" not in b["text"], "a 999 line was put in nidirect's words"
 
 
-def test_g174_c3_no_northern_ireland_number_is_given_as_englands_nor_englands_as_northern_irelands(care):
+def test_g174_c3_no_northern_ireland_number_is_given_as_englands_nor_englands_as_northern_irelands(care, monkeypatch):
+    from types import SimpleNamespace
+    from agentic_core.api import care as C
     from agentic_core.legal import urgent as U
+    #  each answer's own id is ten random hex characters, and one that held "101" read as a telephone number (red once in
+    #  a while): the id is made that one here, and only the id is left out of what is read
+    unlucky = "f101bcdefa"
+    monkeypatch.setattr(C, "uuid", SimpleNamespace(uuid4=lambda: SimpleNamespace(hex=unlucky + "0" * 22)))
     copied = _copied()
     #  every telephone number of the four texts (999 is every nation's)
     phones = {n for t in copied.values() for n in re.findall(r"\b0\d{2,4}(?: \d{2,4}){1,3}\b|\b116 123\b|\b101\b", t)}
@@ -162,7 +168,8 @@ def test_g174_c3_no_northern_ireland_number_is_given_as_englands_nor_englands_as
     for name, j in _answers(care):
         assert list(j)[:2] == ["danger_first", "urgent"], (name, list(j)[:3])
         outside, inside = _split(j)
-        out = "\n".join(outside)
+        assert outside.count(unlucky) == 1, (name, "the answer's own id")
+        out = "\n".join(x for x in outside if x != unlucky)
         for n in phones:
             assert not re.search(rf"(?<!\d){re.escape(n)}(?!\d)", out), (name, n, "outside Northern Ireland's block")
         assert not [ln for ln in lines if ln in out], (name, "nidirect's words outside Northern Ireland's block")
