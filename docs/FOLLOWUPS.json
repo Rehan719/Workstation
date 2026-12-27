@@ -57600,11 +57600,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P6.17",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3539",
       "note": "",
       "slot_source": "P6.7 is marked; P6.17 is the open item whose own-case check reads the same lists",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Eight listed languages and four that are not, with no question mark; a ruling that names no act of worship the list knows is still posted, and boards.py says so. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3470",
@@ -57773,11 +57778,11 @@
         "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx"
       ],
       "severity": "high",
-      "owner_gated": false,
-      "slot": "P5.15",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "Security review of G162 (26 Dec 2026): the first half is built. The lead is told above every page that one waits, and nothing of it, from the same line of the session's answer as 'no lead is known'; it is asked again at each page, after an act and every five minutes (test_fu3475_, Safeguarding.test.tsx). Left: how long it has waited is said on the list alone, and nothing reaches a lead who is not signed in: the Owner decides whether anything is sent, and through what. THE LIMIT, IN PLAIN WORDS: a lead who is not signed in here is not told that a child has written, however long it waits. Telling them needs something sent outside the platform (an email, a text message or a call), nothing here sends one, and sending one is the Owner's to decide. Until then the child's page says that the lead can read a message and that nobody can say when.",
+      "note": "Security review of G162 (26 Dec 2026): the first half is built. The lead is told above every page that one waits, and nothing of it, from the same line of the session's answer as 'no lead is known'; it is asked again at each page, after an act and every five minutes (test_fu3475_, Safeguarding.test.tsx). Left: how long it has waited is said on the list alone, and nothing reaches a lead who is not signed in: the Owner decides whether anything is sent, and through what. THE LIMIT, IN PLAIN WORDS: a lead who is not signed in here is not told that a child has written, however long it waits. Telling them needs something sent outside the platform (an email, a text message or a call), nothing here sends one, and sending one is the Owner's to decide. Until then the child's page says that the lead can read a message and that nobody can say when. G194 (W3539, 27 Dec 2026): the first half is whole: the line above every page now says for how long the longest has waited, and that this is not known where a time cannot be read (test_fu3477_). Left, the Owner's alone: whether anything is sent to a lead who is not signed in, and through what. Until then nothing is sent.",
       "slot_source": "the item FU-3475 rides",
       "tier": 1
     },
@@ -58530,11 +58535,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3539",
       "note": "",
       "slot_source": "P5.1: a business's path carried through by its own person on the page; P16.25 is marked, and none of its clauses names a page",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The representative's own yes, before or after the Board's; test_fu3581_ and Centre.test.tsx in both themes. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3582",
@@ -58548,11 +58558,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P2.40",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3539",
       "note": "",
       "slot_source": "P2.40 holds the pages' open truth rows; the shell's own item (P11.9) is done",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The page is mounted once and moved between the two trees; Shell.turn.g194.test.tsx crosses three times in both themes. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3519",
@@ -58731,7 +58746,7 @@
       "slot": "P5.20",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G194 (W3539, 27 Dec 2026): an administrator is now shown on the complaints list that people were turned away, how often since the server started, when last and why (test_fu3592_). Left: a limit by address at the front (deploy/gcp/startup.sh runs a front with no such limit), and the numbers looked at against real use, which there is none of before public opening.",
       "slot_source": "P5.20 holds the way to complain; the limit is that page's",
       "tier": 2
     },
@@ -58746,11 +58761,11 @@
         "agentic_core/api/data_complaints.py"
       ],
       "severity": "medium",
-      "owner_gated": false,
-      "slot": "P5.20",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G194 (W3539, 27 Dec 2026): a removal now says why, the reason stays with the dated and named step, and the person who complained reads it (test_fu3593_). Left, and waiting on the Owner's answer to FU-3590: who the second named person is when a complaint is about the administrator who answers it.",
       "slot_source": "P5.20 holds the way to complain; who may close a complaint is that page's",
       "tier": 2
     },
@@ -58768,11 +58783,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.20",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3539",
       "note": "",
       "slot_source": "P5.20 holds the way to complain; a child's way is that page's gap",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The coordinator's decision of 27 December 2026 under the Owner's standing ruling: a signed-in child makes a complaint about what is known of them, says what is hard to use and reads what the device remembers from child mode, in a child's words, the ways to get help first. The safeguarding lead alone reads it. The Owner's word on that is asked in FU-3561, before the children's hold opens. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3540",
@@ -58993,7 +59013,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G194 (W3539, 27 Dec 2026): built under the Owner's standing ruling by the coordinator's decision, with FU-3594: the three pages are on the child's own screens, in a child's words, the ways to get help first, and only the safeguarding lead reads what a child writes there. Left: the Owner says whether that is how they want it, before the children's hold opens. The Owner ruled on 27 December 2026. Asked \"When a child's worry or complaint is about the safeguarding lead, may another administrator read it instead?\", the Owner answered \"No, lead only\". That part is settled: the child is told so before writing, and whom to tell instead (FU-3740).",
       "tier": 2
     },
     {
@@ -59367,7 +59387,13 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the slot FU-3530 rode",
-      "tier": 3
+      "tier": 3,
+      "batched_into": {
+        "round": "W3548",
+        "file": "agentic_core/migration/centre.py",
+        "by": "W3540",
+        "on": "2026-12-27"
+      }
     },
     {
       "id": "FU-3661",
@@ -59490,11 +59516,11 @@
       ],
       "severity": "low",
       "owner_gated": false,
-      "slot": "P16.15",
+      "slot": "P5.9",
       "status": "open",
       "closed_by": null,
       "note": "",
-      "slot_source": "the slot of QEP's own ledger and its published books",
+      "slot_source": "the slot FU-3554 rode, the reversals it was found on; P16.15, QEP's own ledger, is done",
       "tier": 2
     },
     {
@@ -59724,6 +59750,44 @@
       "note": "",
       "slot_source": "a period of keeping is the Owner's",
       "tier": 2
+    },
+    {
+      "id": "FU-3690",
+      "title": "The rule that no AI comments on a verse reads the words of one ask, in English and a few Arabic words",
+      "why": "agentic_core/religious_domain/verse_commentary.py refuses by code, before a model is called, an ask to explain, interpret or comment on a verse. It reads words. Since its review a short ask that leans on an earlier turn (\"explain it\", \"and the next one?\") is read with the turns the call carries; every model is told in one sentence not to comment on a verse; and an answer that names a verse by reference with words of explanation near it is not handed on. Still missed: an ask in another language, or of a verse pasted in translation with nothing that names it as one, is not refused by code (the model is told, and may not obey); an answer in another language, or one that names no reference, is not caught; an earlier turn the page holds and does not send to the model (the AI CEO chat) is not read; on a stream, words before the first that may name a verse have been shown already; and the answers of the religion research tools and the study plan are not read for it, because a named scholar reads them before anyone is shown them. A question about a theme (\"what does the Qur'an say about patience\") is not read as an ask about a verse, and what a model answers to it is under the rules for religious content as before. ACCEPT: an ask in each language the platform offers is refused; the list of ordinary sentences in integration_tests/test_g184_after.py still passes.",
+      "source": "W3543 (the Owner's ruling of 27 December 2026), its own notes",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/religious_domain/verse_commentary.py",
+        "integration_tests/test_g184_after.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.20 is the open item on what a named scholar and a published commentary are for; the rule sends a reader to both",
+      "tier": 2
+    },
+    {
+      "id": "FU-3740",
+      "title": "A child's Tell someone message about the safeguarding lead reaches only the lead",
+      "why": "The box Tell someone, on every child screen, puts a message in a queue that the safeguarding lead alone reads. A child who writes there that the lead is the one who hurt them reaches nobody else, and is not told so. The same words in the box for something hard to use go to the lead too. The complaint box has a tick for this since review 1 of G194; these two do not, because the Owner has ruled that nobody but the lead reads the queue. 999, Childline and a trusted grown-up stand first on the screen meanwhile, and no child who is not made up has an account. ACCEPT: before the children's hold opens, the Owner has named who reads a concern about the lead, such a concern reaches that person and not the lead, and the child is told before writing.",
+      "source": "G194 review 1 (the child; 2026-12-27)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/auth/child_accounts.py",
+        "agentic_core/api/child_mode.py",
+        "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
+      ],
+      "severity": "high",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "done",
+      "closed_by": "W3539",
+      "tier": 2,
+      "note": "The Owner ruled on 27 December 2026. Asked \"When a child's worry or complaint is about the safeguarding lead, may another administrator read it instead?\", the Owner answered \"No, lead only\". So nobody else is named, and what this row asked for beyond that is not built. Built instead: before writing, beside each of the three boxes the lead reads, the child is told that nobody else here reads it, not to write there about the lead, and to tell another grown-up they trust, Childline on 0800 1111, or 999 in danger; the grown-ups' pages say the same (test_g194r1_)."
     }
   ],
   "routes": [

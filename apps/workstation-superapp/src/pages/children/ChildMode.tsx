@@ -7,6 +7,7 @@ import { TeachingAids } from './TeachingAids';
 import { PrivateReflection } from './PrivateReflection';
 import { SelfCheckIn } from './SelfCheckIn';
 import { ChildRecitation, type RecorderWords } from './ChildRecitation';   // G158 (FU-2938)
+import { ChildWay, WAY_IDS, type Ways } from './ChildWays';                // G194 (FU-3594, FU-3561)
 
 // W1958 (P6.19; W1958 and W1959 as one round) - CHILD MODE: WHAT A MADE-UP CHILD'S REVIEW ACCOUNT SEES, in place of the
 // adult app (App.tsx draws this instead of the shell when /api/v1/auth/me says child mode). Its own small set of
@@ -18,12 +19,13 @@ import { ChildRecitation, type RecorderWords } from './ChildRecitation';   // G1
 
 export interface Feature { id: string; name: string; does: string; label: string; on: boolean; coming: boolean; said: string; ready?: boolean; recorder?: RecorderWords }
 //  `lead_named`: somebody can read a message now. `saw_here`: the same of what a child saw on the platform (TellAModerator)
-export interface Tell { said: string; lead_named: boolean; lead_said: string; urgent: string[]; sent_said?: string; kept_only?: string; may_not_be_kept?: string; saw_here?: string }
+export interface Tell { said: string; lead_named: boolean; lead_said: string; urgent: string[]; sent_said?: string; kept_only?: string; may_not_be_kept?: string; about_reader?: string; saw_here?: string }
 export interface Home {
   display_name: string; age_band: string; band: string; hello: string;
   tools: { id: string; path: string; name: string }[];
   learning: Feature[];
   tell_someone: Tell;
+  ways?: Ways;             // G194 - what the child may say about the platform itself
   no_ranking: string; privacy: string;
   theme?: string;          // G47 (W1920) - the guardian's choice of theme for child mode
 }
@@ -105,6 +107,7 @@ export function TellSomeone({ home, page }: { home: Home; page: string }) {
         className="px-4 py-2 rounded-xl bg-sky-700 text-ink text-base font-bold">Tell someone</button>
       {now && <p data-testid="tell-someone-first" className={`text-sky-100 ${t.lead_named ? 'text-sm' : 'text-base font-bold'}`}>{t.said}</p>}
       {now && !t.lead_named && <p data-testid="tell-someone-no-lead" className="text-sm text-info">{t.lead_said}</p>}
+      {t.about_reader && <p data-testid="tell-someone-about-reader" className="text-base text-ink">{t.about_reader}</p>}
       {open && (
         <div className="space-y-2">
           <textarea data-testid="tell-someone-text" value={text} onChange={e => setText(e.target.value)} rows={3}
@@ -208,6 +211,7 @@ export const ChildMode: React.FC = () => {
   if (!home) return <div data-testid="child-mode" className="p-[24px]"><HelpFirst /></div>;
   const tool = home.tools.find(t => t.id === view);
   const feature = home.learning.find(f => f.id === view);
+  const way = WAY_IDS.find(id => id === view);
   const Screen = tool ? TOOL_SCREENS[tool.id] : null;
   return (
     //  G47 (W1920) - the theme the guardian chose (light unless the guardian chose dark); the child cannot change it
@@ -237,8 +241,19 @@ export const ChildMode: React.FC = () => {
               </button>
             ))}
           </div>
+          {home.ways && (
+            <>
+              <h2 className="text-lg font-bold text-ink-secondary">About this place</h2>
+              <div className="space-y-2">
+                {WAY_IDS.map(id => (
+                  <button key={id} type="button" data-testid="child-mode-way" onClick={() => setView(id)} className={big}>{home.ways![id].name}</button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       )}
+      {way && home.ways && <ChildWay key={way} id={way} ways={home.ways} />}
       {Screen && <div data-testid="child-mode-tool-screen"><Screen /></div>}
       {feature && <div className="mt-3"><FeatureScreen f={feature} /></div>}
       <TellSomeone home={home} page={view} />

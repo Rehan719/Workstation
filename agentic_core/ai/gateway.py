@@ -261,7 +261,7 @@ def admit(agent: str) -> tuple:
     return None, t
 
 
-def forecast_halt(agent: str, user_text) -> "tuple | None":
+def forecast_halt(agent: str, user_text, carried=None) -> "tuple | None":
     """G149 (FU-3037) - THE FORECAST-FIGURE RULE AT THE ONE POINT EVERY AI DOOR PASSES (agentic_core/ai/forecast_rule.py):
     read on query_meta, on the stream and in run_admitted (complete, ensemble, swarm, tree), before any model or floor.
     (the refusal's own keys, the chained halt) when the person's words ask for a forecast figure, else None."""
@@ -274,6 +274,13 @@ def forecast_halt(agent: str, user_text) -> "tuple | None":
                 {"gate": _GATE_NAME, "pre_allowed": False, "refused_reason": _hf3610.in_words(_help3610), "help_first": True,
                  "post_checked": False, "recorded": False, "not_recorded_because": "help was given, and no note of it is kept"})
     from agentic_core.ai import forecast_rule as _fr
+    #  G184 (W3543) - and the rule that no AI writes commentary on a verse of the Qur'an (the Owner's ruling of 27 December
+    #  2026), read at the same one point and answered in the same shape (religious_domain/verse_commentary.py)
+    from agentic_core.religious_domain import verse_commentary as _vc
+    #  `carried` is the prompt as its door made it: the earlier turns of a conversation in it are read with a follow-up
+    verse = _vc.stopped(agent, user_text, *_fr.asked(), carried=carried)
+    if verse:
+        return verse, _record_halt(agent, {"allowed": False, "reason": _vc.SAID, "article": _vc.RULE})
     found = _fr.stopped(user_text)
     if not found:
         return None
@@ -327,7 +334,7 @@ async def run_admitted(ticket, kind: str, *args, **kw):
     if not isinstance(ticket, _Ticket) or ticket not in _TICKETS:
         return await fn(*args, **kw)
     _TICKETS.discard(ticket)
-    _fr3037 = forecast_halt(ticket.agent, kw.get("user_text"))
+    _fr3037 = forecast_halt(ticket.agent, kw.get("user_text"), _words_in((args, {k: v for k, v in kw.items() if k != "user_text"})))
     if _fr3037:                                 # G149 (FU-3037) - an ask for a forecast figure runs no model at any door
         found, halt = _fr3037
         return {**refusal_shape(kind, ticket.agent, halt), **found}
@@ -918,7 +925,7 @@ class ModelGateway:
                                                                    "article": "A.9.5: no AI gives a religious ruling"}),
                     "model_tokens": None, "model_tokens_basis": REFUSED_TOKENS_BASIS}   # W741 (S18.1)
         #  G149 (FU-3037) - and an ask for a forecast figure, by the one rule, in the same shape
-        _fr3037 = forecast_halt(agent, user_text)
+        _fr3037 = forecast_halt(agent, user_text, prompt)
         if _fr3037:
             _found3037, _halt3037 = _fr3037
             return {"output": _refused_words(_halt3037),
@@ -1246,7 +1253,7 @@ class ModelGateway:
                                                                    "article": "A.9.5: no AI gives a religious ruling"}),
                    "model_tokens": None, "model_tokens_basis": REFUSED_TOKENS_BASIS}   # W741 (S18.1)
             return
-        _fr3037 = forecast_halt(agent, user_text)      # G149 (FU-3037) - the one rule on the stream too: said in a
+        _fr3037 = forecast_halt(agent, user_text, prompt)      # G149 (FU-3037) - the one rule on the stream too: said in a
         if _fr3037:                                    # token as well, for a reader of tokens alone (stream())
             _found3037, _halt3037 = _fr3037
             _said3037 = _refused_words(_halt3037)
@@ -1360,6 +1367,10 @@ class ModelGateway:
         #  stays the model's own count of what it wrote
         from agentic_core.ai import answer_figures as _af8800, forecast_rule as _fr8800
         _figures8800: list = [None]
+        #  G184 (W3543, its review) - a model is told to comment on no verse, and its stream is held from the first words that
+        #  may name one until the answer is whole and read (religious_domain/verse_commentary.py). The floor is told nothing
+        from agentic_core.religious_domain import verse_commentary as _vc184
+        _told184 = _vc184.told(augmented)
         def _final(full: str, served_by: str, is_external: bool, model_tokens: int | None = None,
                    model_tokens_basis: str | None = None, unchecked_post: dict | None = None) -> dict:
             """The terminal frame — and the guardrail is applied BEFORE anything is persisted (refuter
@@ -1441,17 +1452,18 @@ class ModelGateway:
             try:
                 full = shown = ""
                 _read8800 = _af8800.Reader(augmented, (user_text, *_fr8800.asked()))
+                _verse184 = _vc184.Held(agent)
                 _count = None     # W741 (S18.1) - the zero-length CountedText the stream ends with, if any
-                async for token in self._stream_owned_model(augmented):
+                async for token in self._stream_owned_model(_told184):
                     if getattr(token, "model_tokens_basis", None):   # the server's count, not text
                         _count = token
                         continue
                     full += token
-                    _show = _read8800.feed(token)
+                    _show = _verse184.feed(_read8800.feed(token))
                     if _show:
                         shown += _show
                         yield {"token": _show}
-                _show = _read8800.close()
+                _show = _verse184.feed(_read8800.close()) + _verse184.close()
                 if _show:
                     shown += _show
                     yield {"token": _show}
@@ -1511,7 +1523,7 @@ class ModelGateway:
                     continue
                 if not (_key2002 and not self_healer.is_open(_srv2002) and _may_send899(_prov2002)):
                     continue                                       # W899 (FU-610) - the class first
-                _adm2003 = _sl2003.admit_call(_prov2002, outside, max_output=self.max_tokens,
+                _adm2003 = _sl2003.admit_call(_prov2002, _vc184.told(outside), max_output=self.max_tokens,
                                               features=("streaming",), keyed=_keyed2002, data_class=data_class)
                 _outside2002.append(_adm2003["evidence"])
                 if not _adm2003["send"]:
@@ -1527,6 +1539,7 @@ class ModelGateway:
                 try:
                     full = shown = ""
                     _read8800 = _af8800.Reader(outside, (user_text, *_fr8800.asked()))
+                    _verse184 = _vc184.Held(agent)
                     if _prov2002 == "anthropic":
                         import anthropic
                         client = anthropic.AsyncAnthropic(api_key=_key2002)
@@ -1535,11 +1548,11 @@ class ModelGateway:
                         async with client.messages.stream(
                             model=_adm2003["model"],
                             max_tokens=self.max_tokens,
-                            messages=[{"role": "user", "content": outside}],
+                            messages=[{"role": "user", "content": _vc184.told(outside)}],
                         ) as s:
                             async for chunk in s.text_stream:
                                 full += chunk
-                                _show = _read8800.feed(chunk)
+                                _show = _verse184.feed(_read8800.feed(chunk))
                                 if _show:
                                     shown += _show
                                     yield {"token": _show}
@@ -1559,7 +1572,7 @@ class ModelGateway:
                         _pm181.went(_prov2002)
                         async for chunk in await client.chat.completions.create(
                             model=_adm2003["model"],
-                            messages=[{"role": "user", "content": outside}],
+                            messages=[{"role": "user", "content": _vc184.told(outside)}],
                             stream=True,
                             stream_options={"include_usage": True},
                             max_tokens=self.max_tokens,
@@ -1571,11 +1584,11 @@ class ModelGateway:
                             #  the chunk that carries the usage carries no choices
                             delta = (chunk.choices[0].delta.content or "") if chunk.choices else ""
                             full += delta
-                            _show = _read8800.feed(delta) if delta else ""
+                            _show = _verse184.feed(_read8800.feed(delta)) if delta else ""
                             if _show:
                                 shown += _show
                                 yield {"token": _show}
-                    _show = _read8800.close()
+                    _show = _verse184.feed(_read8800.close()) + _verse184.close()
                     if _show:
                         shown += _show
                         yield {"token": _show}

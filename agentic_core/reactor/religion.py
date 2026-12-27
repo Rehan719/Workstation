@@ -29,18 +29,14 @@ class ReligionReactor(DigitalReactor):
         # 2. Isnad Authentication (NetworkX functional logic)
         isnad_data = self._generate_isnad_graph(hadith_res.get("hadith", {}).get("text", ""))
 
-        # 2. Deep Tafsir synthesis
-        tafsir = await self.generator.generate({
-            "task": "deep_tafsir",
-            "verse": input_data,
-            "isnad_integrity": isnad_data["integrity_score"]
-        })
+        # G184 (W3543) - no commentary on the verse is asked for or composed (the Owner's ruling of 27 December 2026)
+        from agentic_core.religious_domain.verse_commentary import SAID
 
         # 3. Comparative clustering (Simulated NLP)
-        clusters = await self.generator.generate({"task": "comparative_theology_clustering", "context": tafsir})
+        clusters = await self.generator.generate({"task": "comparative_theology_clustering", "context": str(input_data)})
 
         return {
-            "scholarly_tafsir": tafsir,
+            "commentary": None, "commentary_said": SAID,
             "isnad_audit": isnad_data,
             "thematic_clusters": clusters,
             "status": "SCHOLARLY_READY"

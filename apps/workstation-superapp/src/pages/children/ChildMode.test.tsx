@@ -81,12 +81,24 @@ describe('W1958 child mode', () => {
 
   it('G193: a child whose record cannot be read is told so, and has the ways to get help and tell someone, and no empty headings', async () => {
     const hello = 'Your page cannot be opened just now.';
-    const calls = network(url => (url === '/api/v1/child-mode/home' ? [200, { ...HOME, hello, tools: [], learning: [] }] : childNet(url)));
+    const box = (name: string) => ({ name, about: `About: ${name}`, ask: 'Write it here', who: 'The lead.', not_for_danger: 'Not for danger.',
+      no_names: 'No names.', grown_up: 'Ask a grown-up.' });
+    const ways = { my_information: box('Say it was wrong'), hard_to_use: box('Say it is hard'), kept_here: { name: 'Kept here', about: ['Made up.'] } };
+    const calls = network(url => (url === '/api/v1/child-mode/home' ? [200, { ...HOME, hello, tools: [], learning: [], ways }] : childNet(url)));
     render(<MemoryRouter><ChildMode /></MemoryRouter>);
-    expect((await screen.findByTestId('child-mode-home')).textContent).toBe(hello);
+    //  the message, G194's one heading with its three buttons, and not a word more
+    await waitFor(() => expect(screen.getByTestId('child-mode-home').textContent).toBe(
+      `${hello}About this place${ways.my_information.name}${ways.hard_to_use.name}${ways.kept_here.name}`));
     expect(screen.getByTestId('child-mode').textContent?.startsWith(IN_DANGER)).toBe(true);
     expect(screen.getByTestId('tell-someone-urgent').textContent).toContain('999');
     expect(calls.every(c => c.url.startsWith('/api/v1/child-mode/'))).toBe(true);
+    //  G194's ways are offered on the shut page too, and open: such a child may complain about just that
+    for (const w of [ways.my_information, ways.hard_to_use]) {
+      fireEvent.click(await screen.findByRole('button', { name: w.name }));
+      expect(await screen.findByText(w.about)).toBeTruthy();
+      expect(screen.getByTestId('tell-someone-urgent').textContent).toContain('999');
+      fireEvent.click(screen.getByRole('button', { name: /back/i }));
+    }
   });
 
   it('carries tell someone on every one of its screens, and each feature its computer label', async () => {
@@ -407,7 +419,7 @@ describe('the ways to get help on the sign-in check', () => {
 
 describe('W1958 the guardian\'s page', () => {
   it('shows the consent record and each feature\'s notice, switches it, and shows the headings with no claim', async () => {
-    const page = { no_ranking: 'No ranking.', privacy: 'High privacy.',
+    const page = { no_ranking: 'No ranking.', from_a_child: 'made-up: what a child writes', privacy: 'High privacy.',
       headings: [{ n: 1, heading: 'Best interests of the child', built: 'Child mode only.', test: 'test_w1958_' }],
       children: [{ child: 'w1958-child', display_name: 'Made-up Child One', age_band: '8-10', who: 'w1958-adult',
         when: '2026-11-29T09:00:00Z', how_verified: 'the Owner\'s command', what_for: ['Recitation scoring (AI-generated)'],
@@ -423,6 +435,7 @@ describe('W1958 the guardian\'s page', () => {
     expect(screen.getByTestId('guardian-feature-ai').textContent).toContain('AI-generated');
     expect(screen.getByTestId('guardian-feature-coming').textContent).toContain('W1951-W1953');
     expect(screen.getByTestId('childrens-code-headings').textContent).not.toMatch(/complian/i);
+    expect(screen.getByTestId('guardian-from-a-child').textContent).toBe('made-up: what a child writes');   // the Owner, 27 December 2026 (FU-3740)
     fireEvent.click(screen.getAllByTestId('guardian-switch')[0]);
     fireEvent.click(screen.getAllByTestId('guardian-switch')[1]);
     await waitFor(() => expect(calls.filter(c => c.method === 'POST').length).toBe(2));

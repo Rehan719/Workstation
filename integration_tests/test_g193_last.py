@@ -154,6 +154,30 @@ def test_g193_l_child_mode_is_never_open_to_a_child_whose_record_cannot_be_read_
     assert other["user_id"] != kid["user_id"] and "an old sign-in" not in w.reached("stays")
 
 
+@pytest.mark.parametrize("whose", ["the child's", "the guardian's"])
+def test_g193_l_a_child_whose_record_is_damaged_can_still_complain_read_the_answer_and_say_what_is_hard(world, whose):
+    """G193 met G194: the refusal was written before the three doors were, so a damaged record would have shut them."""
+    from agentic_core.api import qep_children as Q
+    from agentic_core.auth import child_ways as cw
+    w, signed = world, world.sign_in("stays")
+    whole = w.c.get(f"{H}/home", headers=signed).json()["ways"]
+    p = pathlib.Path(Q._record_path((w.K["stays"] if whose == "the child's" else w.G["stays"])["username"]))
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(CUT)
+    assert w.c.post(f"{H}/ask", headers=signed, json={"question": "what is a vowel"}).status_code == 403, "the record is not shut"
+    home = w.c.get(f"{H}/home", headers=signed).json()
+    assert home["tools"] == home["learning"] == [] and whole and home["ways"] == whole, home
+    made = w.c.post(f"{H}/my-information", headers=signed, json={"words": "made up: my page is shut"})
+    assert made.status_code == 200 and made.json()["number"] and made.json()["key"], made.text
+    read = w.c.post(f"{H}/my-information/answer", headers=signed, json={"reference": made.json()["number"], "key": made.json()["key"]})
+    assert read.status_code == 200 and read.json() == {"said": cw.stands("received"), "answers": []}, read.text
+    hard = w.c.post(f"{H}/hard-to-use", headers=signed, json={"words": "made up: I cannot open my page"})
+    assert hard.status_code == 200 and hard.json()["number"], hard.text
+    queue = CA.queue_path().read_text(encoding="utf-8")
+    assert made.json()["number"] in queue and hard.json()["number"] in queue, "the lead is not told of both"
+    assert p.read_bytes() == CUT
+
+
 # ── FU-3781 ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("taken", [False, True])
 def test_g193_l_a_reversed_cost_is_not_on_the_books_so_the_next_sale_posts_it_once(biz, taken):  # noqa: F811

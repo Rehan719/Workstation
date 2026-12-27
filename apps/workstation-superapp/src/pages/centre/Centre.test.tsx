@@ -413,6 +413,36 @@ describe('the one Centre page (G41)', () => {
     });
   }
 
+  //  G194 (FU-3581): a yes taken back by the person who gave it, while nothing is carried out
+  for (const theme of ['light', 'dark']) {
+    it(`my own yes is taken back after one question, and nobody else's is offered (${theme})`, async () => {
+      document.documentElement.dataset.appearance = theme;
+      const [HALF, BOTH, OTHER] = ['cca-0000000b01', 'cca-0000000b02', 'cca-0000000b03'];
+      const row = (kind: string, id: string, mine: boolean) => ({ kind, id, action: 'migration.cutover', tier: 'high', yours: false, basis: `made-up: ${kind}`,
+        ...(mine ? { take_back: true, payload_sha256: DIG } : {}) });
+      const st = { ...WAITING, approvals_waiting: [row('half', HALF, true), row('agreed', BOTH, true), row('half', OTHER, false)] };
+      const url = `/api/v1/migrations/${MID}/approvals/${BOTH}/take-back`;
+      const routes = { ...base, [`GET /api/v1/migrations/${MID}/centre`]: [200, st], [`POST ${url}`]: [409, { detail: 'made-up: carried out already' }] } as typeof base;
+      const sent = serveActs(routes);
+      await open();
+      expect(screen.getByTestId(`centre-back-${HALF}`)).toBeTruthy();
+      expect(screen.queryByTestId(`centre-back-${OTHER}`)).toBeNull();
+      fireEvent.click(screen.getByTestId(`centre-back-${BOTH}`));
+      expect(document.activeElement).toBe(screen.getByTestId(`centre-back-no-${BOTH}`));
+      fireEvent.click(screen.getByTestId(`centre-back-no-${BOTH}`));
+      expect(sent.filter(x => x.method === 'POST')).toEqual([]);
+      fireEvent.click(screen.getByTestId(`centre-back-${BOTH}`));
+      fireEvent.click(screen.getByTestId(`centre-back-yes-${BOTH}`));
+      await waitFor(() => expect(screen.getByTestId(`centre-back-said-${BOTH}`).textContent).toContain('made-up: carried out already'));
+      routes[`POST ${url}`] = [200, { taken_back: { said: 'made-up: your yes is taken back' } }];
+      routes[`GET /api/v1/migrations/${MID}/centre`] = [200, { ...st, approvals_waiting: [st.approvals_waiting[0]] }];
+      fireEvent.click(screen.getByTestId(`centre-back-yes-${BOTH}`));
+      await waitFor(() => expect(screen.getByTestId('centre-approvals-said').textContent).toBe('made-up: your yes is taken back'));
+      expect(sent.filter(x => x.method === 'POST').map(x => [x.url, x.body])).toEqual([[url, { payload_sha256: DIG }], [url, { payload_sha256: DIG }]]);
+      expect(screen.queryByTestId(`centre-back-${BOTH}`)).toBeNull();
+    });
+  }
+
   it('drawn anew (a reload, a phone turned, the browser zoomed), it comes back to the open mandate, and opens nobody else\'s', async () => {
     serveActs(base);
     let at = '';

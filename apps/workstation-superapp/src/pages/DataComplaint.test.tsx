@@ -11,7 +11,7 @@ import { DataComplaint } from './DataComplaint';
 
 const FIRST = { said: 'If anyone is in immediate danger, call 999 now. Nobody watches this page all the time.', routes: [],
   a_child: 'A made-up line about a child.', a_child_elsewhere: 'A made-up line for Northern Ireland.',
-  if_you_are_a_child: 'A made-up line for a child.' };
+  if_you_are_a_child: 'A made-up line for a child.', from_a_child: 'A made-up line on what a child writes.' };
 const REGULATOR = { said: 'You may also go to the regulator.', page: 'https://regulator.invalid/', name: 'A page of theirs', read_on: '2026-11-20' };
 const ABOUT = { first: FIRST, who_reads: 'The administrators read it.', what_happens: ['They record the outcome.'],
   no_date: 'We cannot tell you a day.', kept: 'It is kept.', contact_said: 'You need not say.', regulator: REGULATOR,
@@ -106,6 +106,7 @@ describe('a complaint about how a person\'s data is used', () => {
     show();
     await waitFor(() => expect(screen.getByTestId('data-complaint-lost-key').textContent).toContain(ABOUT.lost_key));
     expect(screen.getByText(FIRST.if_you_are_a_child)).toBeTruthy();
+    expect(screen.getByTestId('data-complaint-from-child-mode').textContent).toBe(FIRST.from_a_child);
     say('A first made-up complaint');
     fireEvent.click(screen.getByRole('button', { name: 'Send the complaint' }));
     const again = await screen.findByRole('button', { name: 'I have kept both. Make another complaint' });

@@ -859,9 +859,12 @@ CHILD_CONSENT_WITHDRAWN = ("Access ended: the guardian withdrew consent for this
 CHILD_MODE_PREFIXES = ("/api/v1/child-mode/", "/api/v1/qep/children/")
 CHILD_MODE_CALLS = (("GET", "/api/v1/auth/me"), ("POST", "/api/v1/auth/sign-out-everywhere"))
 #  G193 (FU-3782) - what still answers a child whose practice record cannot be read: its page, which then holds the ways to get help and
-#  nothing else, telling someone, and the two calls above. Every other child route is refused, so child mode is not open to it
+#  the two things it may say about the platform (G194: a child whose record is damaged can complain about that), telling someone, and
+#  the two calls above. Every other child route is refused, so child mode is not open to it
 CHILD_ALWAYS = (*CHILD_MODE_CALLS, ("GET", "/api/v1/child-mode/home"), ("POST", "/api/v1/child-mode/tell-someone"),
-                ("POST", "/api/v1/child-mode/moderation/tell-someone"))
+                ("POST", "/api/v1/child-mode/moderation/tell-someone"),
+                ("POST", "/api/v1/child-mode/my-information"), ("POST", "/api/v1/child-mode/my-information/answer"),
+                ("POST", "/api/v1/child-mode/hard-to-use"))
 CHILD_MODE_ONLY = ("This is a child's account in child mode: it reaches only the child's own screens, so this part of "
                    "the platform is closed to it.")
 

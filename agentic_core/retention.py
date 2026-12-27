@@ -426,6 +426,8 @@ PROCESS_MEMORY = {
     #  W2005 (P7.6) - the protected-path register's last reading, keyed on what the file is (path, inode, size, mtime, ctime)
     "agentic_core/api/change_control.py:_PROTECTED_CACHE": _pm(False, "the protected-path register's last reading; "
                                                                        "the platform's own file, no person's data"),
+    "agentic_core/api/data_complaints.py:_AWAY": _pm(False, "how many times the complaints page turned somebody away since "
+        "this server started, and when last: a number and a time, never who or what was typed"),
     #  G83 (FU-2994) - the plan register's read, kept per the digest of the plan files, and the reads running now
     "agentic_core/api/living_plan.py:_READ_CACHE": _pm(False, "the follow-up register's read and the plan's counts, "
                                                               "the platform's own files; no person's data"),

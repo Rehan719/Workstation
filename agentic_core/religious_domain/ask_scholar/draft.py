@@ -68,6 +68,7 @@ GUARDIAN_NOT_READY = ("Built, and not answering yet: no answer type is calibrate
                       "has not been supplied), so your child is told to ask their teacher and nothing is answered.")
 CHILD_GROWN_UP = ("That is a question for a grown-up who knows you. Please ask your teacher or your parent or "
                   "guardian.")
+CHILD_VERSE = "The computer does not explain what a verse means. Please ask your teacher."
 CHILD_NO_SOURCE = "I could not find that in the lessons I can read. Please ask your teacher."
 CHILD_BLOCKED = "I could not answer that properly, so I will not guess. Please ask your teacher."
 #  grown-up topics a child's question is not answered on (age-appropriate learning topics only): sent to a person
@@ -179,6 +180,10 @@ async def answer(doc: Any, user: Optional[Dict[str, Any]]) -> Dict[str, Any]:
             "refused": None, "sentences": [], "sources": [], "kept": False, "answer_id": None}
     if _own.is_own_case(question):
         return {**base, **_own.refusal()}
+    #  G184 (W3543) - nor does the platform's model explain a verse, from any source (the Owner's ruling of 27 December 2026)
+    from agentic_core.religious_domain import verse_commentary as _vc184
+    if _vc184.asks(question):
+        return {**base, "refused": "verse_commentary", "said": _vc184.SAID, "scholar_route": _ct._scholar_route()}
     kind = kind_of(question)
     st = _cal.state()
     base["type"] = kind
@@ -247,6 +252,9 @@ async def child_answer(acct: Dict[str, Any], question: Any) -> Dict[str, Any]:
         return {**out, "said": "Write your question in a few words, then press send."}
     if _own.is_own_case(q) or CHILD_NOT_TOPICS.search(q):
         return {**out, "said": CHILD_GROWN_UP}
+    from agentic_core.religious_domain import verse_commentary as _vc184            # G184 (W3543), as answer()
+    if _vc184.asks(q):
+        return {**out, "said": CHILD_VERSE}
     kind = kind_of(q)
     cst = _cal.state()
     if not (cst["types"].get(kind) or {}).get("shown"):

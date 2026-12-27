@@ -460,7 +460,7 @@ _THE_ELEVEN: Tuple[Dict[str, Any], ...] = (
                        "hold what they say."),
         "areas": (("religion", "/religion"), ("qep", "/qep")),
         "main_task": (
-            "Asks the religious tools for a commentary on a verse and for research on a question of practice, and "
+            "Asks the religious tools for a passage by its numbers and for research on a question of practice, and "
             "reads the Qur'an platform's sourced text; checks that each answer names its source, is labelled, and is "
             "held for a scholar's review where the platform says it is; and finds that a tester cannot approve or "
             "release anything."),
@@ -497,10 +497,10 @@ _THE_ELEVEN: Tuple[Dict[str, Any], ...] = (
         "task": _task("scholar", (
             _step("schools", "GET", "/api/v1/religion/schools", fields=("madhabs",),
                   check="the schools of law the tools name, as the platform lists them"),
-            _step("commentary", "POST", "/api/v1/religion/quran-tafsir", fields=("tafsir", "disclaimer"), body={
+            _step("passage", "POST", "/api/v1/religion/quran-tafsir", fields=("tafsir", "disclaimer"), body={
                 "surah": 1, "ayah_start": 1, "ayah_end": 7, "tafsir_approach": "classical"},
-                  check="a commentary that names its sources, is labelled for what it is, and is held for a "
-                        "scholar's review where the platform says it is"),
+                  check="the passage's text with its source, or why it is not shown; and it says plainly that no AI here writes "
+                        "commentary on a verse, and what a person can do instead"),
             _step("practice", "POST", "/api/v1/religion/fatwa-research", fields=("research", "disclaimer"), body={
                 "question": "What do the four schools of law say about shortening the prayers on a long journey?",
                 "madhab": "hanafi"},

@@ -266,7 +266,7 @@ describe('the first impression: the page audit\'s ten faults, each fixed (W2407)
     const strip = await screen.findByTestId('religion-scholarly-tabs');
     for (const c of ['flex', 'flex-wrap', 'min-w-0', 'max-w-full']) expect(strip.className.split(' ')).toContain(c);
     expect(screen.getByTestId('religion-scholarly-head').className.split(' ')).toContain('flex-wrap');
-    const names = ['Wisdom', 'Dialogue', 'Tafsir', 'Halal Review', 'Hadith', 'QEP Flagship'];
+    const names = ['Wisdom', 'Dialogue', 'Passages', 'Halal Review', 'Hadith', 'QEP Flagship'];
     expect(Array.from(strip.querySelectorAll('button')).map(b => b.textContent)).toEqual(names);
     for (const name of names) {
       const tab = Array.from(strip.querySelectorAll('button')).find(b => b.textContent === name)!;

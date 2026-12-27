@@ -2,8 +2,8 @@
 w1976g_tafsir_capture.py TREE OUT).
 
 W1976g (F06, part 7): what the tafsir tab is answered for a passage longer than the range the route serves (W456: the
-reference, where the Arabic was to come from, the range cap and the floor's note each reach the screen). Asked as the
-hub's own form sends it, for surah 2, verses 1 to 20, on the deterministic floor (no model installed). Captures reach
+reference, where the Arabic was to come from, the range cap each reach the screen; since G184 it says that no AI writes commentary on a verse). Asked as the
+hub's own form sends it, for surah 2, verses 1 to 20, with no model installed or asked. Captures reach
 no outside host, so the route's Arabic source is unreachable here and it sends no Arabic: it says so in arabic_source
 (the Arabic is never composed). No passage text is typed. Sign-in off (the install's defaults; no switch is given a
 value)."""
@@ -20,6 +20,8 @@ sys.path.insert(0, TREE)
 os.chdir(TREE)
 from fastapi.testclient import TestClient            # noqa: E402
 from agentic_core.app_mvp import app                 # noqa: E402
+from agentic_core.religious_domain import pinned_text  # noqa: E402
+pinned_text.pinned = lambda: False                   # G184 (W3543) - a fixture carries no verse: as on a machine with no file pinned
 
 out = {}
 with TestClient(app, raise_server_exceptions=False) as c:
@@ -31,6 +33,6 @@ with TestClient(app, raise_server_exceptions=False) as c:
 
 b = out["tafsir"]["body"]
 assert out["tafsir"]["status"] == 200, (out["tafsir"]["status"], str(b)[:300])
-assert b.get("range_note") and b.get("floor_note") and b.get("reference") and b.get("arabic_source"), sorted(b)
+assert b.get("range_note") and b.get("refused") is True and b.get("reference") and b.get("arabic_source"), sorted(b)
 open(OUT, "w", encoding="utf-8", newline="\n").write(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
 print({k: str(b.get(k))[:120] for k in ("reference", "range_note", "arabic_source", "arabic_text", "ayah_end")})

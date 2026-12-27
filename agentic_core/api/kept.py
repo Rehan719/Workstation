@@ -50,7 +50,7 @@ PAGES: Dict[str, Dict[str, Any]] = {
     "religion": {"label": "the Religion page", "tools": {
         "religion_fiqh": "the fiqh research form", "religion_hadith": "the hadith study form",
         "religion_halal": "the halal pre-assessment form", "religion_interfaith": "the interfaith dialogue form",
-        "religion_tafsir": "the tafsir form"}},
+        "religion_tafsir": "the study notes form, which has asked no model since 27 December 2026"}},
 }
 THIS_ROUTER = ("care", "education", "science", "employment", "religion")
 

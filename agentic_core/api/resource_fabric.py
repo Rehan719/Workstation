@@ -1230,7 +1230,7 @@ _FORMS: List[Dict[str, Any]] = [
     },
     {
         "id": "form_rel_tafsir",
-        "name": "Tafsir of retrieved verses",
+        "name": "A passage of the Qur'an by its numbers, with no commentary written",
         "domain": "religion",
         "module": "agentic_core.api.religion",
         "handler": "quran_tafsir",
@@ -1364,7 +1364,8 @@ async def _run_form(form: Dict[str, Any], cfg: Dict[str, Any]) -> Dict[str, Any]
     #  faith-ruling screen reads each form's own words, and its refusal comes back as the form's text. It is
     #  recognised as religion._scholar_gated recognises it, by what the gate itself writes: nothing is offered as
     #  the form's output, the gate's text is the reason, and the row keeps what served it and the gate's evidence
-    if prov.get("served_by") == _REFUSAL_GATE or text.startswith("[CONSTITUTIONAL REFUSAL]"):
+    #  G184 (W3543) - and the study notes form's own: no AI writes commentary on a verse, so it hands a composition nothing
+    if prov.get("served_by") == _REFUSAL_GATE or text.startswith("[CONSTITUTIONAL REFUSAL]") or out.get("refused") is True:
         return {"resource": form["id"], "ran": form["endpoint"], "refused": True, "detail": text,
                 "output": None, **served}
     return {"resource": form["id"], "ran": form["endpoint"], "refused": False,
@@ -3313,9 +3314,8 @@ _FACILITY_PERSISTS.update({
     "form_rel_fiqh_research": ("records", _SCHOLAR_QUEUED),
     "form_rel_hadith": ("records", _SCHOLAR_QUEUED),
     "form_rel_halal": ("records", _SCHOLAR_QUEUED),
-    "form_rel_tafsir": ("records", ("it caches the sourced Arabic of each ayah not fetched before, on every path and "
-                                    "before anything is composed; and " + _SCHOLAR_QUEUED.replace(
-                                        "the composed text is", "the composed exegesis, its sacred sections cut first, is"))),
+    "form_rel_tafsir": ("records", ("it caches the sourced Arabic of each ayah not fetched before; it composes nothing and "
+                                    "queues nothing (G184: no AI writes commentary on a verse)")),
 })
 #  the other twenty-one domain forms: each calls its form's own route function, which makes one completion call
 #  through the shared AI wrapper and writes nothing of its own
@@ -3405,7 +3405,7 @@ def _resource_outcome(rid: str, r: Dict[str, Any]) -> str:
     if rid in _FORM_BY_ID and not str(r.get("output") or "").strip():
         return "withheld"
     #  W1186 (its review) - a form whose every section the floor withheld returns the floor's marker as its text
-    #  (form_rel_hadith, form_rel_tafsir on the floor): the marker is no output, and the withheld list says so
+    #  (form_rel_hadith on the floor): the marker is no output, and the withheld list says so
     if rid in _FORM_BY_ID and r.get("withheld"):
         from agentic_core.ai.native.engine import _MARKER as _floor_marker1186
         if str(r.get("output") or "").strip() == _floor_marker1186.strip():
