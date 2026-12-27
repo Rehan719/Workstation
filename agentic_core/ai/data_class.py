@@ -645,9 +645,6 @@ def mark_legal_matter_read(document: str) -> None:
 
 
 OUTSIDE_MODELS = ("anthropic", "openai")
-#  OWNER RULING 2026-12-27 - set by by_rule alone, for a call its caller says holds nothing a person typed
-_NOBODY_TYPED: contextvars.ContextVar[bool] = contextvars.ContextVar("g181_nobody_typed", default=False)
-_NOT_SAID = object()
 
 
 def preflight(provider: str, data_class: Optional[str] = None, *, sends: Any = None) -> Dict[str, Any]:
@@ -680,9 +677,9 @@ def preflight(provider: str, data_class: Optional[str] = None, *, sends: Any = N
         return {"provider": provider, "declared": cls, "send": False, "barred_class": None,
                 "why": f"not sent: what it sends {_unfit}, and {NOT_PLACED_CLAUSE}"}
     #  OWNER RULING 2026-12-27 (FU-9752) - THE PERSON'S OWN TICK, READ LAST: everything above holds whether or not it is
-    #  there. Every class needs it, a class a request names itself included; only a caller that says nobody typed
-    #  anything it sends (by_rule's `typed`) does not. ai/persons_mark.py says what gives a tick and how long it lasts
-    if (sends is not None or provider in OUTSIDE_MODELS) and not _NOBODY_TYPED.get():
+    #  there. Every class needs it, a class a request names itself included, and (the coordinator's decision of that day)
+    #  so does a prompt nobody typed anything in. ai/persons_mark.py says what gives a tick and how long it lasts
+    if sends is not None or provider in OUTSIDE_MODELS:
         from agentic_core.ai import persons_mark
         _unticked = persons_mark.missing()
         if _unticked:
@@ -1150,12 +1147,8 @@ def declares_by_domain(read: _Callable1508[[Dict[str, Any]], Any], confirmable: 
                 if not d or (confirmable and d in LEAVES_ON_CONFIRMATION):
                     return await fn(*args, **kwargs)
                 cls = domain_class("person_entered", d, *(texts or ()))
-            _typed_token = _NOBODY_TYPED.set(False)         # a caller of its own: what it sends may be typed
-            try:
-                with declared_exactly(cls["data_class"]), kept_here(cls["kept_in"]):
-                    out = await fn(*args, **kwargs)
-            finally:
-                _NOBODY_TYPED.reset(_typed_token)
+            with declared_exactly(cls["data_class"]), kept_here(cls["kept_in"]):
+                out = await fn(*args, **kwargs)
             if cls["kept_in"]:
                 said = out[1] if isinstance(out, tuple) and len(out) == 2 else out
                 if isinstance(said, dict):
@@ -1361,20 +1354,13 @@ def own_case_named(*texts: Any) -> bool:
 
 
 @contextlib.contextmanager
-def by_rule(domains: Any, *texts: Any, typed: Any = _NOT_SAID) -> Iterator[Dict[str, Any]]:
+def by_rule(domains: Any, *texts: Any) -> Iterator[Dict[str, Any]]:
     """W1753/W1754 - ONE WRAPPER AT A GATEWAY CALL: the enclosed calls declare exactly the class the one rule gives
     (entity_class over `domains` and the texts the call sends), over any outer declaration, and a call the rule keeps is
-    kept here (kept_here) with the rule's reason, so nothing made inside it leaves either. Yields the rule's answer.
-    OWNER RULING 2026-12-27 - `typed` is given only by a caller whose prompt holds the platform's own readings and nothing
-    else but what it passes here: with nothing in it, nobody typed what is sent and no tick is asked for. Not given, what
-    is sent is taken to be typed, and leaves only with the person's tick (test_g181_mark lists who gives it)."""
+    kept here (kept_here) with the rule's reason, so nothing made inside it leaves either. Yields the rule's answer."""
     cls = entity_class(domains, *texts)
-    token = _NOBODY_TYPED.set(typed is not _NOT_SAID and not str(typed if typed is not None else "").strip())
-    try:
-        with declared_exactly(cls["data_class"]), kept_here(cls["kept_in"]):
-            yield cls
-    finally:
-        _NOBODY_TYPED.reset(token)
+    with declared_exactly(cls["data_class"]), kept_here(cls["kept_in"]):
+        yield cls
 
 
 #  W1754 - THE CALLERS THAT DECLARE NO CLASS, EACH WITH WHY (module, function): a function here carries needs_no_class,

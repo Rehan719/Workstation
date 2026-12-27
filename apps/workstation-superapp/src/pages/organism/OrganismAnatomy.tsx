@@ -634,6 +634,8 @@ export const OrganismAnatomy: React.FC = () => {
               {history?.note && <p className="text-xs text-ink-muted italic mt-1">{history.note}</p>}
             </div>
           )}
+          <div className="mb-2 empty:hidden"><SendOutside doors={['/api/v1/organism/config/ai-suggest']} testId="send-outside-suggest"
+            more={() => 'You type nothing for this one: what would be sent is the platform\'s own readings and settings.'} /></div>
           <div className="flex items-center gap-2 mb-2">
             <Button onClick={runSuggest} disabled={busy === 'suggest'} className="flex items-center gap-1.5 bg-surface text-ink-secondary text-xs">
               {busy === 'suggest' ? <Loader2 size={11} className="animate-spin" /> : <Sparkles size={11} />} AI-suggest changes

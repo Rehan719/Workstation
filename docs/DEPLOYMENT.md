@@ -1136,7 +1136,9 @@ answer the page says whether anything left. A caller of the API gives the tick a
 cannot give it. Without it the API answers from inside, never with an error for want of a tick, and each such answer says in the header
 `X-Workstation-Outside` whether anything left, and why not. (Composing an entity's pending section never
 keeps the built-in frame, so there, as before, the answer is 409 and says that no model was asked.) A tick is never enough by itself: everything above still
-holds. The ids already used are kept in the running process, not on disk: the platform runs as one process, and a restart
+holds. By the coordinator's decision of the same day (on the ruling, and not the Owner's words), a request in which nobody typed
+anything, such as the platform's own readings read back to a model, goes outside only on the person's tick as well, and work
+with no person behind it (a job, a schedule) stays inside. The ids already used are kept in the running process, not on disk: the platform runs as one process, and a restart
 forgets them.
 
 **What the AI CEO and a cascade are told of the platform's own records (the coordinator's decision of 27 December 2026, on the

@@ -1,5 +1,5 @@
 {
- "about": "Every door that can reach an AI model, found from the code by scripts/outside_doors.py (check). tick: it takes the person's own tick for that one request (the Owner's ruling of 27 December 2026), and the pages that offer it; none listed means no page offers it, and a caller of the API may give it. stays: it takes none, so nothing a person typed leaves by it, and why.",
+ "about": "Every door that can reach an AI model, found from the code by scripts/outside_doors.py (check). tick: it takes the person's own tick for that one request (the Owner's ruling of 27 December 2026), and the pages that offer it; none listed means no page offers it, and a caller of the API may give it. stays: it takes none, so nothing leaves by it, and why.",
  "doors": {
   "POST /api/ai/query": {
    "tick": []
@@ -333,7 +333,9 @@
    "stays": "the organisation's AI is kept on the platform: it reads what several people wrote"
   },
   "POST /api/v1/organism/config/ai-suggest": {
-   "stays": "nobody types what it sends: the platform's own wiring and settings, read back to it"
+   "tick": [
+    "pages/organism/OrganismAnatomy.tsx"
+   ]
   },
   "POST /api/v1/organism/genome/encode": {
    "tick": [

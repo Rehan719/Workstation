@@ -633,7 +633,7 @@ class ModelGateway:
 
     OWNER RULING 2026-12-27 (FU-9752): asked "Should text that people type go to an outside AI only when they tick that
     request as OK to send?", the Owner said "Yes, tick each request". It changes that part of the ruling of 2026-11-22
-    above: a declared call that holds words a person typed is sent only when that very request carries that person's own
+    above: a declared call, whether or not anybody typed in it, is sent only when that very request carries the person's own
     tick (ai/persons_mark.py), read last by the same check. Without it the platform answers from inside. All else of the
     earlier rulings stands: the order, the switch, the classes kept, the screens, the money limit and the hourly cap.
 

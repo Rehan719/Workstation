@@ -575,7 +575,7 @@ async def ai_suggest_config(req: AISuggestRequest):
 
     #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the platform's state and the person's context
     from agentic_core.ai import data_class as _dc1754
-    with _dc1754.by_rule(["platform operations"], prompt, typed=req.context):   # the platform's readings, and the context typed
+    with _dc1754.by_rule(["platform operations"], prompt):
         meta = await gateway.query_meta(prompt, agent="reconfiguration_engine", augment=False, user_text=(req.context or None))
     raw = meta.get("output") or ""
 
