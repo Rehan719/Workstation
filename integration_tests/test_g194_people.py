@@ -215,6 +215,10 @@ def test_fu3581_a_yes_is_taken_back_until_the_act_dated_named_and_an_older_copy_
     m.post("board", back, body, 404)
     m.post(m.key("rep"), back, body, 403)
     m.post("rep", back, {"payload_sha256": "0" * 64}, 409)
+    from fastapi import HTTPException
+    with pytest.raises(HTTPException) as e:                          # and at Change Control's own door, whatever the route let in
+        m.CC.representative_takes_back(cid, r["payload_sha256"], {"username": m.full["a"], "user_id": f"{m.full['a']}-id", "role": "user"}, t.mid)
+    assert e.value.status_code == 404
     assert m.CC._load_change(cid) == older
     got = m.post("rep", back, body)["taken_back"]
     assert got["said"] == m.CC.TAKEN_BACK
@@ -238,10 +242,15 @@ def test_fu3581_a_yes_is_taken_back_until_the_act_dated_named_and_an_older_copy_
     t.join(again)
 
 
-def test_fu3581_a_yes_whose_act_is_made_is_not_taken_back_and_nothing_is_changed(two):                       # noqa: F811
+@pytest.mark.parametrize("cut", [False, True])
+def test_fu3581_a_yes_whose_act_is_made_is_not_taken_back_and_nothing_is_changed(two, cut):                  # noqa: F811
+    """`cut`: the act was written and the server stopped before the yes was marked used; the act's own record names it."""
     t, m = two, two.m
     r = t.both()
-    t.join(r)
+    with m.mp.context() as mp:
+        if cut:
+            mp.setattr(t.XW, "_use_up", lambda ex: None)
+        t.join(r)
     was = m.CC._load_change(r["cca_id"])
     out = m.post("rep", f"{t.base}/approvals/{r['cca_id']}/take-back", {"payload_sha256": r["payload_sha256"]}, 409)
     assert out["detail"] == m.CC.ACT_MADE and m.CC._load_change(r["cca_id"]) == was

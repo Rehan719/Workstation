@@ -458,7 +458,9 @@ def pending(mandate_id: str, user: Any = None) -> List[Dict[str, Any]]:
             out.append({"kind": "agreed", "id": r["cca_id"], "action": r["kind"], "tier": r["tier"], "yours": False,
                         **_back(r), "what": what, "basis": BASIS["approval_change_agreed"].replace("{id}", r["cca_id"], 1).replace(
                             "{id}", r["kind"], 1).replace("{id}", str(r["expires_at"]), 1)})
-        elif r["kind"] in X.AGREED_KINDS and not r["used"]:  # G194: anything else both agreed to, so that the yes can be taken back
+        elif r["used"] or r["kind"] in X.FILED_APART and not what.get("open"):    # carried out, whatever was cut off after it
+            continue
+        elif r["kind"] in X.AGREED_KINDS:                    # G194: anything else both agreed to, so that the yes can be taken back
             out.append({"kind": "agreed", "id": r["cca_id"], "action": r["kind"], "tier": r["tier"], "yours": False,
                         **_back(r), "basis": BASIS["approval_change_ready"].replace("{id}", r["cca_id"], 1).replace(
                             "{id}", r["kind"], 1).replace("{id}", str(r["expires_at"]), 1)})
