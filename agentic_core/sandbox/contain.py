@@ -72,6 +72,8 @@ SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "SELF_SERVE_SIGNUP_ENABLED", "A
             #  G149 (FU-3073): the operator's allowances of private addresses for a pull, unset; (FU-3074) the folder on
             #  another disk where the ledger's witnesses are kept, unset. Settings, not switches: neither is ever handed on
             "MIGRATION_OWN_NETWORKS", "INTEROP_WITNESS_DIR",
+            #  G195 (FU-3530): which mandate and host each pull credential is for, unset; a setting, never handed on
+            "MIGRATION_CREDENTIALS_FOR",
             #  merged round G98 (W3013, OS-04b; P15.15): the evaluation harness's own environment, off
             #  (agentic_core/lab/harness.py; installing and pinning it is the Owner's act at a Sitting)
             "WORKER_INSPECT_AI",

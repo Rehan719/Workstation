@@ -40,6 +40,7 @@ import hashlib
 import io
 import json
 import re
+import threading
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 from agentic_core.adapters import pull as G
@@ -272,6 +273,69 @@ def _resume_key(mandate_id: str, key: str, *, by: Any, reason: str) -> Dict[str,
         e["count"] = None
         SQ._cursors_write(mandate_id, d)
     return {"resumed": True, "checkpoint": "kept"}
+
+
+# ── a person's act: one source read once, landed, then its checkpoint (G195, FU-3530) ────────────────────────────
+
+_PULLING: set = set()                            # the sources being read now in this process
+_PULLING_LOCK = threading.Lock()
+HELD = ("the records were kept in quarantine for a person to look at, so the checkpoint was not moved: the next pull reads "
+        "them again")
+
+
+def pull_now(mandate_id: str, source_id: Any, kind: Any, config: Any, obj: Any = None, *, by: Any) -> Dict[str, Any]:
+    """One source of the mandate read through the pull gate by its representative, a person. What is new is landed as one
+    file in the mandate's raw zone, each record with its own reference; ONLY THEN is the checkpoint moved. Refused, with
+    nothing landed and nothing moved, for whatever the gate or the source refuses."""
+    from agentic_core.migration import staging as ST
+    from agentic_core.migration.spec import person_refusal
+    why = person_refusal(by)
+    if why:
+        raise Refused(why, 403)
+    rec = M.current(mandate_id) if M.valid_id(mandate_id) else None
+    if rec is None or not M.is_representative(by, rec):
+        raise Refused("no such mandate", 404)
+    if not G.switch_on():                                       # said before anything of the request is read
+        raise Refused(G.OFF, 403)
+    made = {c.KIND: c for c in (RestSource, SftpSource, ServerSqlSource)}.get(kind if isinstance(kind, str) else "")
+    if made is None:
+        raise Refused(f"a pulled source is one of {', '.join(KINDS)}")
+    named = next((s for s in (rec["versions"][-1].get("doc") or {}).get("sources") or [] if isinstance(s, dict)
+                  and s.get("source_id") == source_id and s.get("hosts")), None)
+    if named is None:
+        raise Refused("the mandate names no such source with a system to read", 422)
+    src = made(mandate_id, config)
+    host = _gate(G._split, src.config.get("url"))[1] if kind == "rest" else src.config.get("host")
+    if str(host or "").lower() not in {h.lower() for h in named["hosts"] if isinstance(h, str)}:
+        raise Refused(G.OFF_LIST, 403)
+    if obj is not None and (not isinstance(obj, str) or not obj) or kind == "sql_server" and obj is None:
+        raise Refused("a database source is read one table at a time: name it as object")
+    one = (mandate_id, kind, src.source, obj)
+    with _PULLING_LOCK:
+        if one in _PULLING:
+            raise Refused("this source is being read now: wait for that pull to end", 409)
+        _PULLING.add(one)
+    try:
+        got = src.read_changes(obj) if kind != "rest" else src.read_changes()
+        name = f"{re.sub(r'[^A-Za-z0-9_-]+', '-', src.source).strip('-') or kind}-{_now().replace(':', '')}.jsonl"
+        out: Dict[str, Any] = {"kind": kind, "source": src.source, "records": len(got), "file": None, "item": None,
+                               "checkpoint": "moved", "said": "nothing new since the last pull"}
+        if got:
+            field = "source_ref"
+            while any(field in r["values"] for r in got):           # never written over a field of the customer's own
+                field = "pulled_" + field
+            item = ST.land_lines(mandate_id, name, ({field: r["source_ref"], **r["values"]} for r in got), by=by)
+            out.update(file=name, item=item, reference_field=field, said="landed in the mandate's raw zone")
+            if item.get("zone") != "raw":
+                return {**out, "checkpoint": "kept", "said": HELD}
+        src.checkpoint()
+        return out
+    except ST.Refused as e:
+        raise Refused(str(e), e.status) from None
+    finally:
+        with _PULLING_LOCK:
+            _PULLING.discard(one)
+        src.close()
 
 
 class _Base:

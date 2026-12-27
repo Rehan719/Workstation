@@ -51,6 +51,7 @@
                                               is decided by filing), /{id}/files/charset (FU-3041: the charset of an
                                               upload read under a guess, stated by a person), /{id}/sources/resume
                                               (FU-3044: a paused source, by the id the page was given)
+  G195 (FU-3530): POST /{id}/sources/pull     (one source the mandate names, read by its representative; off with the pull switch)
   G44a (P16.23, P16.25): GET /{id}/finance, POST /{id}/finance/{read|import|reconcile|propose|decide|review} (FU-2749);
   GET  /{id}/products, POST /{id}/products/{run|roundtrip}, GET /{id}/products/{run_id}/table (FU-2849);
   GET  /{id}/readers, POST /{id}/readers/{person|record} (FU-2815: a person names who reads what was imported);
@@ -861,6 +862,23 @@ async def source_resume(mandate_id: str, body: Dict[str, Any], user: dict | None
                      "source")
     except RS.Refused as e:
         raise HTTPException(status_code=e.status, detail=str(e)) from None
+
+
+@router.post("/{mandate_id}/sources/pull")
+async def source_pull(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)) -> dict:
+    """G195 (FU-3530): the representative reads one source their mandate names ({source_id, kind, config, object}), through the
+    one pull gate, which is off until the Owner's word. A credential is named, never given. To anyone else the id names
+    nothing."""
+    import asyncio
+
+    from agentic_core.migration.sources import remote as RS
+    b = _body(body, {"source_id", "kind", "config", "object"}, {"source_id", "kind", "config"})
+    _centre_hold(user)
+    try:
+        return _said(mandate_id, await asyncio.to_thread(RS.pull_now, mandate_id, b["source_id"], b["kind"], b["config"],
+                                                         b.get("object"), by=user), "pull")
+    except RS.Refused as e:
+        raise _g87_refused(e) from None
 
 
 # FU-2743 - export and exit offered on the page: the fixed sentences it shows before anything is made

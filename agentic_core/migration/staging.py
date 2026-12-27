@@ -32,11 +32,12 @@ from __future__ import annotations
 
 import datetime
 import hashlib
+import json
 import os
 import pathlib
 import shutil
 import uuid
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from agentic_core.migration import contract as C
 from agentic_core.migration import mandate as M
@@ -177,6 +178,20 @@ def new_upload(mandate_id: str) -> Tuple[str, pathlib.Path]:
     if why:
         raise Refused(why, 507)
     return item, q / f"{item}.upload"
+
+
+def land_lines(mandate_id: str, name: str, rows: Iterable[Dict[str, Any]], *, by: Any) -> Dict[str, Any]:
+    """G195 (FU-3530): records already read, written as one .jsonl upload and landed; nothing is left behind if it cannot be."""
+    item_id, path = new_upload(mandate_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            for r in rows:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        return land(mandate_id, item_id, name, by=by)
+    except BaseException:
+        path.unlink(missing_ok=True)
+        raise
 
 
 def land(mandate_id: str, item_id: str, name: Any, *, by: Any) -> Dict[str, Any]:
