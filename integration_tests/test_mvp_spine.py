@@ -144383,7 +144383,8 @@ def test_w1949_phase_6_is_in_the_plan_twenty_items_each_parsed_with_its_accept_i
     #  CHANGED ON PURPOSE (batch 2's landing, 2026-12-24): P6.5 by W3434 (G83), so five of the twenty-one
     _n6 = f"P6 {len(_W1949_DONE)}/21"
     #  CHANGED ON PURPOSE (merged round G143, 2026-12-26): eight more marked, 13 of 21
-    assert _n6 == "P6 17/21" and _n6 in now and _n6 in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
+    #  CHANGED ON PURPOSE (merged round G187): P6.18 by W3527, 18 of 21
+    assert _n6 == "P6 18/21" and _n6 in now and _n6 in _fu._block(living, _fu.PLAN_BEGIN, _fu.PLAN_END), now[-200:]
     assert living.count("- **2026-11-29 (W1949)**") == 1 and "\r\n- **2026-11-29 (W1949)**" in living
     #  L7
     assert not [r["id"] for r in reg["items"] if "W1949" in str(r.get("found", "")) + str(r.get("source", ""))]
@@ -187222,10 +187223,11 @@ def test_w3024_phases_14_to_16_are_chartered_every_item_parsed_and_measured_and_
     #  CHANGED ON PURPOSE (G20, 2026-12-12): P15.8 and P15.9 are done (W3005, W3006): the next open item, P15.10
     #  CHANGED ON PURPOSE (G29, 2026-12-13): P15.10-P15.12 are done (W3007, W3008) and P15.13 (W3012): the next open
     #  item, P15.14
+    #  CHANGED ON PURPOSE (merged round G187, 2026-12-26): P15.14 is done (W3527): the next open item, P15.18
     for r in reg2["items"]:
-        if r.get("slot") == "P15.14" and r.get("status") == "open":
-            r["slot"] = "P15.15"
-    assert any("P15.14 is open and no open row rides it" in p
+        if r.get("slot") == "P15.18" and r.get("status") == "open":
+            r["slot"] = "P15.19"
+    assert any("P15.18 is open and no open row rides it" in p
                for p in _w3024_problems(_fu, fable, living, notes, reg2, root))
     #  W2901 review: an item marked done by a round that is not its own, or by its own round with no row of the register
     #  closed by that round, is named

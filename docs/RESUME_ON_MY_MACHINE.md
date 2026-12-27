@@ -887,6 +887,7 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
         sudo apt-get install -y nodejs npm && python -m pytest integration_tests/test_g72_mcp_sandbox.py -k fu2622 -rs
 
     Wanted: 2 passed, none skipped.
+    (Done on 26 December 2026, as the laptop session reports: 2 passed, none skipped; kept here for a later run.)
   - (Done on 26 December 2026: it finished in 94.6 seconds of its 120, one run; kept here for a later measurement.)
     AE02 measured once on the slot it timed out on (FU-3423, G153), in PowerShell, on the development worker. The lab
     sends only what you signed, and your signature is in the data folder of the clone you signed in

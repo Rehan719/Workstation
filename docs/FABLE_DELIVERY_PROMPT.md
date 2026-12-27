@@ -10496,8 +10496,8 @@ PHASE P6 — THE WHOLE VISION, IN THE FORMS THE RULINGS ALLOW (Tier 6; delivered
       made-up letters only, and the licensed file itself is not in the tree (FU-2164). Built now: the one command that
       pins it, which takes the Owner's chosen file and no other, unchanged: test_g158_only_the_chosen_.
       COMPLETION RECORD (merged round G187, 2026-12-26): its ACCEPT read clause by clause against each guard it cites
-      and the tree. The Owner put the text file in and pinned it (FU-2164 closed). (1) Rows, guards and blinds: the rows of W1956 and W1957
-      and FU-2164; test_w1956_, test_w1957_ and test_g187_; the blinds of G187 each seen red. (2) A planted output with
+      and the tree. The Owner put the text file in and pinned it (FU-2164 closed). (1) Rows, guards and blinds: the
+      rows of W1956 and W1957 and FU-2164; test_w1956_, test_w1957_ and test_g187_; the blinds of G187 each seen red. (2) A planted output with
       one changed letter, built with chr(), is blocked and logged: test_w1956_ on made-up letters,
       test_g187_one_letter_or_mark_ on the real file, with a changed or missing mark, a wrong reference, a joined or cut
       quote and another edition. (3) A quote matching the dataset passes: test_g187_an_exact_quote_, the file's own bytes

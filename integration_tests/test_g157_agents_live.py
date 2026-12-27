@@ -300,6 +300,7 @@ def test_g157_p12_7_p12_10_p14_14_what_is_still_open_says_who_it_waits_for():
     for rid, words in {"FU-3432": "the Owner", "FU-2982": "the Owner's one sentence",
                        "FU-2954": "the Owner's laptop", "FU-2951": "the Owner"}.items():
         #  CHANGED ON PURPOSE (G164, the Owner's ruling of 2026-12-26): two are settled by it
-        want = {"FU-3432": "done", "FU-2951": "dropped"}.get(rid, "open")
+        #  and (merged round G187) FU-2954's two runs were made on the Owner's laptop, as its session reports
+        want = {"FU-3432": "done", "FU-2951": "dropped", "FU-2954": "done"}.get(rid, "open")
         assert rows[rid]["status"] == want and "G157 (2026-12-26)" in rows[rid]["note"] and words in \
             rows[rid]["note"].split("G157 (2026-12-26)", 1)[1], rid

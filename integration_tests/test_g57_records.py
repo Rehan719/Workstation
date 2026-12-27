@@ -348,7 +348,8 @@ def test_g57_the_p6_records_are_rendered_fresh_and_cite_every_guard(tmp_path, mo
     #  and G158's landing put review 1's residual on it: a question no word list reads (FU-3469)
     assert f["items"]["P6.17"]["open_rows"] == ["FU-2996", "FU-3469"]
     assert {"test_g54_", "test_g158_"} <= set(f["items"]["P6.17"]["guards"])
-    assert sorted(k for k, v in f["items"].items() if not v["complete"]) == ["P6.16", "P6.17", "P6.18", "P6.9"]
+    #  CHANGED ON PURPOSE (merged round G187): P6.18 is complete: the Owner's text file is in the tree, pinned and quoted
+    assert sorted(k for k, v in f["items"].items() if not v["complete"]) == ["P6.16", "P6.17", "P6.9"]
     assert "test_g57_" in f["items"]["P6.14"]["guards"] and "test_g57_" in f["items"]["P6.21"]["guards"]
     #  CHANGED ON PURPOSE (G143): P6.20's text also cites the guards of its other clauses, and its record is COMPLETE
     #  since the Owner re-worded the clause on the administrator's acts (2026-12-26)
