@@ -60,6 +60,21 @@ describe('BoardOfDirectors, rendered against the board routes\' own answers', ()
     expect(text('board-ratification-count')).toBe('0');
   });
 
+  //  G164 review 2 - the Owner's ruling of 26 Dec 2026, "Both must agree", as the Board meets it
+  it('a customer\'s switch-over waiting for the Board says whose yes it has and that both must agree, never a review\'s', async () => {
+    const both = "the customer's representative said yes at their own sign-in; both must agree";
+    serve({ ratifications: ok({ pending: [{ cca_id: 'CCA-7', title: 'made-up cutover', impact_tier: 'HIGH',
+      change_type: 'migration_consequential', decision_source: 'mandate_representative', both_must_agree: both,
+      would_do: 'made-up: it joins one record; it cannot be undone here' }] }) });
+    render(<BoardOfDirectors />);
+    const row = await screen.findByTestId('board-ratification-row');
+    expect(within(row).getByTestId('ratification-both').textContent).toContain(both);
+    expect(within(row).getByTestId('ratification-would-do').textContent).toContain('cannot be undone here');   // G180 review 2
+    expect(within(row).queryByTestId('ratification-prevalidation')).toBeNull();          // it is never implemented from here
+    expect(row.textContent).toContain('approved by: the customer\u2019s own representative, at their own sign-in');
+    expect(row.textContent).not.toContain('mandate_representative');
+  });
+
   it('a Chief carrying your record says how many of your instructions and decisions it holds', async () => {
     const m = captured.model_twin;
     serve({ model: ok(m), status: ok(captured.status_after_instruction) });

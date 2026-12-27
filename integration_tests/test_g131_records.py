@@ -59,13 +59,16 @@ def test_g131_fu3257_the_check_is_green_on_the_tree_and_refuses_a_mark_without_a
     #  every item marked today carries its record
     assert {i["slot"] for i in f["items"] if i["done"]} >= {"P18.1", "P18.12"}
     #  a mark with no record, with a record citing no guard the suite holds, with one naming no blind: each refused
+    bare = re.sub(r"(?m)^( P18\.7 )✅ DONE W\d+ ", r"\1", text)
+    at = bare.index("      COMPLETION RECORD", bare.index("\n P18.7 "))
+    bare = bare[:at] + bare[re.compile(r"(?m)^ P18\.8 ").search(bare, at).start():]
     for record, says in (("", "no completion record"),
                          ("held by test_g999_nothing_here, a blind seen red.", "cites no guard"),
                          ("held by test_g116_fu3194_.", "names no blind")):
-        planted = _mark(text, "P18.13", record)
-        assert next(i for i in pf.plan_items(planted) if i["slot"] == "P18.13")["done"]
+        planted = _mark(bare, "P18.7", record)           # G164 marked it, with its record: read here as before its mark
+        assert next(i for i in pf.plan_items(planted) if i["slot"] == "P18.7")["done"]
         got = W.mark_problems(planted, f["defined"])
-        assert any("P18.13" in p and says in p for p in got), (record, got)
+        assert any("P18.7" in p and says in p for p in got), (record, got)
     #  with a held guard and a blind the mark passes P18.19's clause 1 ...
     #  CHANGED ON PURPOSE (G147, then G153): P18.11, P18.17 and (G146) P18.16 are marked; P18.19 is the open one
     ok = _mark(text, "P18.19", "held by test_g124_fu3243_sent_is_refused_ (G124's: a blind seen red).")
@@ -94,7 +97,7 @@ def test_g131_fu3257_the_marks_are_exactly_the_met_items_and_each_open_one_is_sa
             assert done[slot]["done_by"] == "W3481" and "Marked done W3481." in " ".join(blocks[slot].split()), slot
             assert all(c["held"] for c in W.clause_state(slot, f["defined"])), slot
         if slot in MARKED_G145:
-            by = "W3951" if slot == "P18.4" else "W3950"             # G164 marked P18.4, on the Owner's ruling
+            by = "W3521"                    # G145 and G164, one landing
             assert done[slot]["done_by"] == by and f"Marked done {by}." in " ".join(blocks[slot].split()), slot
         if slot not in done:
             st = W.clause_state(slot, f["defined"])

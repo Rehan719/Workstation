@@ -57,7 +57,7 @@ HIGH_KINDS = ("migration.activate", "migration.cutover", "migration.remediate_se
 #  confirms it, another person (ops/approvals.authorise refuses one person as both). Neither alone; an administrator
 #  who is not the representative never stands for the customer; no key, model or machine counts; with sign-in off there
 #  is one person only, so nothing is agreed.
-#  THE COORDINATOR'S DECISION 2026-12-26 (G180, FU-9180), under the Owner's standing ruling to go with the
+#  THE COORDINATOR'S DECISION 2026-12-26 (G180, FU-3493), under the Owner's standing ruling to go with the
 #  recommendation, and told to the Owner the same day; these are not the Owner's words: putting right a customer's
 #  identity, finance, legal, staff or regulated record (migration.remediate_sensitive) needs both too, never one alone,
 #  and whoever FILED it decides neither side (FILED_APART), however many administrators there are.
@@ -237,6 +237,15 @@ def _standing(rec: Dict[str, Any], approver: Dict[str, Any], ratifier: Optional[
     if kind in AGREED_KINDS and (not auth_enabled() or ratifier is None
                                  or ratifier.get("user_id") == approver.get("user_id")):
         return BOTH_SAID
+    if kind in AGREED_KINDS and M.lapsed(rec):          # review 1 of G164 - no one speaks for the customer under it now
+        return f"{M.lapsed(rec)}, so the customer's yes no longer stands"
+    if kind in AGREED_KINDS and M.put_back(rec.get("mandate_id")):     # G180 review 2 - nor under an older copy put back
+        return M.PUT_BACK
+    if kind in AGREED_KINDS:                            # review 1 of G164 - nor is an AI tester's account either of them
+        from agentic_core.auth import testers
+        for who in (approver, ratifier):
+            if not testers.counts_as_decision(owner_ids.account_by_id(who.get("user_id"))):
+                return testers.NOT_A_DECISION
     if auth_enabled():
         if not approver.get("user_id") or approver.get("user_id") != rep.get("account_id"):
             return "the person who approved this step is no longer the mandate's representative"
@@ -530,6 +539,10 @@ def activate(mandate_id: Any, vsb_id: Any, approval_id: Any, *, by: Any) -> Dict
            "approver": (ok.get("approver") or {}).get("user_id"),
            "ratified_by": (ok.get("ratifier") or {}).get("user_id"),
            "blueprint_digest": bp["digest"], "mandate_id": mandate_id}
+    #  G164 review 2 - both who agreed, and the mandate, read again just before the write (they may go while this was made)
+    why = _standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"), ACTIVATE_KIND)
+    if why:
+        raise Refused(why, 403)
     ent = _V._load_vsb(vsb_id)
     if not isinstance(ent, dict) or ent.get("restricted") is not True:
         raise Refused("the business is not restricted: it is activated once", 409)

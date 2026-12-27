@@ -11,6 +11,7 @@ import { downloadExport } from '../../lib/download';
 // every other surface does rather than inventing its own wording
 import { axiosDetail, provenanceBadge, provenanceLine } from '../../lib/api';   // W1011: axiosDetail
 import { aguiPost } from '../../lib/agui';   // W1012 (refusalOf's sentence); W3315 (AP-16) - the one AG-UI client
+import { RunKept } from '../../components/RunKept';   // G160 (P17.16) - the page says its run is kept
 import { AskPerson } from '../../components/AskPerson';   // W968 (P5.14 clause 6)
 import {
   Plus, Play, Square, ChevronRight, Download, Loader2, Trash2,
@@ -497,6 +498,7 @@ const DetailPanel: React.FC<DetailPanelProps> = ({ project, onUpdate, onDelete }
           </button>
         )}
       </div>
+      <RunKept className="shrink-0" />
 
       {error && (
         <div className={`shrink-0 flex items-start gap-2 rounded-xl border px-3 py-2 ${error.startsWith('✓') ? 'border-ok/30 bg-ok/10' : 'border-danger/30 bg-danger/10'}`}>

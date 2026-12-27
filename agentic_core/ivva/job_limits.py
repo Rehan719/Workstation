@@ -17,14 +17,15 @@ from typing import Any, Dict
 #  G153 review - each kept run of --jobs, the latest last: a kind's figure is its slowest over all of them, so a quicker run
 #  later never lowers a limit under a time that was really seen
 RECORDS = ("docs/capacity_2026-12-26_g153.json", "docs/capacity_2026-12-26_g153r.json",
-           "docs/capacity_2026-12-26_w3494.json")        # the merged tree, with G138's model_coverage check
+           "docs/capacity_2026-12-26_w3494.json",        # the merged tree, with G138's model_coverage check
+           "docs/capacity_2026-12-26_w3503.json")        # and with G120's calibration_currency check
 RECORD = RECORDS[-1]
 MARGIN = 2.0                             # stated: a machine busier than the one measured, a register that grows
 ROUND_TO = 60
 
 #  kind -> the slowest measured seconds of its work, and which work that was
 MEASURED: Dict[str, Dict[str, Any]] = {
-    "ivva.check": {"seconds": 303.3, "of": "followups_register, with the read-only copy a re-verification makes"},
+    "ivva.check": {"seconds": 352.3, "of": "supply_chain_dependency_audit, with the read-only copy a re-verification makes"},
     "ivva.request": {"seconds": 1.5, "of": "a packet of the most files a request may carry"},
     "ivva.ingest": {"seconds": 0.1, "of": "one sealed record"},
     "ivva.entity_check": {"seconds": 2.4, "of": "entity_repository_tests"},

@@ -41,7 +41,8 @@ INPUTS = {
     "agentic_core/org/comms.py read_channels": ("channel_id", "kind"),
     "agentic_core/org/comms.py read_messages": ("needs_ack", "acks (counted)", "tombstone"),
     "agentic_core/org/meetings.py _read": ("state", "minutes (present or not)"),
-    "agentic_core/org/knowledge.py _read": ("state", "review_by"),
+    "agentic_core/org/knowledge.py _read": ("state", "review_by", "scope (one kept for a channel the owner does not "
+                                            "read is not counted)"),
 }
 SENTENCES = {
     "vacant_seats": "{n} seat(s) are vacant",
@@ -130,6 +131,7 @@ def observe(vsb_id: str, here, today: str = "") -> Dict[str, Any]:
         for x in [_only(m, ("state", "minutes"))] if x["state"] == "held" and not x["minutes"])
     counts["knowledge_past_review"] = sum(
         1 for r in knowledge._read(vsb_id)["records"]
+        if not knowledge.of_an_unread_channel(r, vsb_id, here.owner_id, here)       # review 1 of G164
         for x in [_only(r, ("state", "review_by"))] if x["state"] == "active" and str(x["review_by"] or "9999") < day)
     return {"vsb_id": vsb_id, "by": AI_CEO, "at": day,
             "observations": [{"kind": k, "count": counts[k],

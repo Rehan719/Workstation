@@ -952,7 +952,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 
 The question as its register words it:
 
-> The licence of 37 packages (36 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service?
+> The licence of 36 packages (35 of them used at run time) is recorded as unknown. Which of them need their licence read before the product is distributed or offered as a service?
 
 Asked: The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.
 

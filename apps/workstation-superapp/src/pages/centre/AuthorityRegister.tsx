@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { AskApproval, FencedText, cutoverOf, useAct, type Status } from './Centre';
 
-// G180 (FU-9181; P16.25, P16.10) - THE AUTHORITY REGISTER'S PART OF THE COMMAND CENTRE, carried out as well as asked for:
+// G180 (FU-3494; P16.25, P16.10) - THE AUTHORITY REGISTER'S PART OF THE COMMAND CENTRE, carried out as well as asked for:
 // an object type registered, a function planned over registered object types, one function moved one state on, and one
 // returned to the source. Each is the representative's own press, sent once (one act at a time; a second press while one is
 // on its way does nothing), and the server decides it: the cutover and the return go only by the id of an approval that the
@@ -26,11 +26,12 @@ function FunctionRow({ mid, f, act }: { mid: string; f: Status['authority']['fun
       <FencedText f={f.function} />: {f.state}
       {f.object_types.length > 0 && <span> (over {f.object_types.map((o, i) => <React.Fragment key={i}>{i > 0 && ', '}<FencedText f={o} /></React.Fragment>)})</span>}
       {direction && <AskApproval mid={mid} of={{ function: fn, direction }} />}
-      {direction && <label className="block">{direction === 'forward' ? 'The approval id of its cutover, once both agreed' : 'The approval id of its return, once both agreed'}
+      {direction && <label className="block">{f.state === 'authorised' ? 'A new approval id, only if one of the two who agreed no longer stands and both were asked again'
+        : direction === 'forward' ? 'The approval id of its cutover, once both agreed' : 'The approval id of its return, once both agreed'}
         <input data-testid={`centre-approval-${fn}`} value={aid} onChange={e => setAid(e.target.value)} className={`block ${FIELD}`} /></label>}
       <span className="flex flex-wrap gap-2">
         {next && <button type="button" data-testid={`centre-advance-${fn}`} disabled={next === 'authorised' && !id} className={PRESS}
-          onClick={() => act('advance', { function: fn, to: next, ...(next === 'authorised' ? { approval_id: id } : {}) },
+          onClick={() => act('advance', { function: fn, to: next, ...(next === 'authorised' || (next === 'transferred' && id) ? { approval_id: id } : {}) },
             `Moved on: it is ${next} now.`)}>Move it on to {next}</button>}
         {direction === 'revert' && <button type="button" data-testid={`centre-revert-${fn}`} disabled={!id} className={PRESS}
           onClick={() => act('revert', { function: fn, approval_id: id },
@@ -41,7 +42,7 @@ function FunctionRow({ mid, f, act }: { mid: string; f: Status['authority']['fun
   );
 }
 
-export function AuthorityRegister({ mid, a, refresh }: { mid: string; a: Status['authority']; refresh: () => Promise<void> }) {
+export function AuthorityRegister({ mid, a, refresh }: { mid: string; a: Status['authority']; refresh: () => Promise<unknown> }) {
   const { said, send } = useAct();
   const [ot, setOt] = useState('');
   const [held, setHeld] = useState('source');

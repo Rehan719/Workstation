@@ -178,7 +178,10 @@ def test_w2324_only_the_owners_dated_record_clears_and_the_design_is_filed_high(
         imports = re.findall(r"^\s*(?:from\s+[\w.]*owner_records\b|import\s+[\w.]*owner_records\b|"
                              r"from\s+agentic_core\s+import\s+[^\n]*\bowner_records\b)", src, re.M)
         assert not imports, rel
-        assert I.CLEARANCE_STORE not in src or rel == "agentic_core/science/instruments.py", rel
+        #  CHANGED ON PURPOSE (batch P landing): G149's waiting census names every store in a table and opens none
+        #  (test_g149_the_waiting_census_opens_no_store_)
+        assert I.CLEARANCE_STORE not in src or rel in ("agentic_core/science/instruments.py",
+                                                       "agentic_core/api/_waiting_census.py"), rel
 
 
 def test_w2324_a_clearance_refuses_a_rejected_withdrawn_or_superseded_filing(tmp_path, monkeypatch):
@@ -302,7 +305,9 @@ def test_w2811_each_case_names_a_defeater_and_its_residual_uncertainty_and_no_cl
     assert one(claim="Children's tools are certified for the public.") == [
         "AC02: the claim says 'certified', wider than any evidence here can carry"]
     assert one(evidence=[{"kind": "guard", "ref": "test_w0_none_", "class": "E2"}]) == [
-        "AC02: its evidence guard test_w0_none_ does not resolve"]
+        "AC02: its evidence guard test_w0_none_ does not resolve",
+        #  CHANGED ON PURPOSE (G120, P18.13 clause 5): a case whose evidence cites no record is refused for that too
+        "AC02: cites no record of the evidence index"]
     wide = one(scope={"holds": ["H01"], "audience": "public"})
     assert wide == ["AC02: claimed for the public over holds not released by the Owner and named in a current "
                     "manifest: H01"]
@@ -409,9 +414,16 @@ def test_w2804_the_index_is_append_only_refuses_a_persons_detail_and_takes_e4_an
         with pytest.raises(ei.Refused):
             ei.add(doc, kind, ptr, cls, "g11", "W2804", root=root)
     run_id = "r" * 32
-    rec = {"kind": "reproduction", "reproducer": {"slot": ar.REPRODUCER_SLOT, "context": "own"},
+    #  CHANGED ON PURPOSE (G120, P18.13): a reproduction is E4 only from environment C, and a calibration E5 only with
+    #  the Owner's burn mark on its holdout's commitment (made up here)
+    import test_g120_audit_evidence as g120
+    g120.trust(monkeypatch)                 # CHANGED ON PURPOSE (G120b): signed, and each with its auditors' scan
+    rec = {"kind": "reproduction", "measured_commit": g120.COMMIT, "environment": g120.environment("C", "2"),
+           "run_ids": [g120.RUN_ID], "run_sandboxes": ["1" * 16], "reproducer": {"slot": ar.REPRODUCER_SLOT, "context": "own"},
            "results": [{"finding": f"{run_id} care#0", "reproduced": False, "class": "E3"},
                        {"finding": f"{run_id} care#1", "reproduced": True, "class": "E4"}]}
+    rec["auditors"] = g120.scan_of("reproduction", rec, rec["environment"])
+    g120.write(root, "docs/fidelity_runs/r.json", g120.counted_run())        # G120 review 1: of a run that happened
     (root / "docs/assurance/reproductions").mkdir(parents=True)
     (root / "docs/assurance/reproductions/r.json").write_text(json.dumps(rec), encoding="utf-8")
     with pytest.raises(ei.Refused):
@@ -419,15 +431,20 @@ def test_w2804_the_index_is_append_only_refuses_a_persons_detail_and_takes_e4_an
                root=root)
     ei.add(doc, "reproduction", f"docs/assurance/reproductions/r.json#{run_id} care#1", "E4", "g11", "W2813",
            root=root)
-    fp = {"digest": "f" * 64}
-    results = [{"kind": "calibration", "passed": True, "fingerprint": fp}]
+    fp = g120.fingerprint()                 # G120 review 1: its own digest, and dated in the Owner's order
+    ptr = "docs/AUDIT_CALIBRATION_RESULTS.json#" + fp["digest"]
+    results = [g120.calibrated({"kind": "calibration", "passed": True, "date": "2026-12-26", "fingerprint": fp})]
     (root / "docs/AUDIT_CALIBRATION_RESULTS.json").write_text(json.dumps(results), encoding="utf-8")
     with pytest.raises(ei.Refused):
-        ei.add(doc, "calibration_result", "docs/AUDIT_CALIBRATION_RESULTS.json#" + "f" * 64, "E5", "g11", "W2804",
+        ei.add(doc, "calibration_result", ptr, "E5", "g11", "W2804",
                root=root)
-    results.append({"kind": "holdout", "passed": True, "fingerprint": fp})
+    held = g120.commitment(3)
+    results.append(g120.calibrated({"kind": "holdout", "passed": True, "date": "2026-12-26", "fingerprint": fp,
+                                    "commitment_sha256": g120.am.commitment_digest(held)}, "7"))
     (root / "docs/AUDIT_CALIBRATION_RESULTS.json").write_text(json.dumps(results), encoding="utf-8")
-    ei.add(doc, "calibration_result", "docs/AUDIT_CALIBRATION_RESULTS.json#" + "f" * 64, "E5", "g11", "W2804",
+    g120.write(root, "docs/AUDIT_HOLDOUT_COMMITMENTS.json", {"about": "g11", "commitments": [held], "burned": [
+        {"seed_sha256": held["seed_sha256"], "burned_on": "2026-12-26"}]})
+    ei.add(doc, "calibration_result", ptr, "E5", "g11", "W2804",
            root=root)
     with pytest.raises(ei.Refused):        # an outside document the Owner has not recorded
         ei.add(doc, "external_document", "owner_records:external-document#" + "a" * 64, "E6", "g11", "W2804",

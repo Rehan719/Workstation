@@ -49,6 +49,7 @@ def _require_deliverable_access(d: Dict[str, Any], user: dict | None) -> None:
     if not _oi2707.may_reach(u, d, "owner_id", _STORE):         # W2707 - by the account id, never the name
         raise HTTPException(status_code=404, detail=f"Deliverable {d.get('id')} not found.")
 
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 from agentic_core.ai.gateway import gateway
 from agentic_core.taxonomy import REALM_LABELS, normalise_realm, realm_directive
 from agentic_core.vbs.quality import assure_delivery
@@ -1173,6 +1174,56 @@ def _grounding(vsb_id: Optional[str]) -> str:
         return ""
 
 
+def _grounding_as_read(vsb_id: Optional[str], *beside: Any) -> str:
+    """G165 (FU-3470) - the grounding as the teaching rule reads it: word for word, but for the entity's own name in the
+    place this module puts it, read by subject_screen.business_name_as_read. Its domain and mission, and the name again
+    in either, are a person's words and are read as they are."""
+    said = _grounding(vsb_id)
+    if not said or not vsb_id:
+        return said
+    from agentic_core.api.vsb import _load_vsb
+    from agentic_core.religious_domain.subject_screen import business_name_as_read
+    name = str((_load_vsb(vsb_id) or {}).get("name") or "")
+    before, at, after = said.partition(f"in the live VSB: {name} (")
+    return before + at.replace(name, business_name_as_read(name, *beside, after)) + after if name and at else said
+
+
+def _asks_for_teaching(d_type: Any, title: Any, brief: Any, domain: Any, secs: Any) -> bool:
+    """Whether _refuse_asks1685 read a teaching ask in these fields: the same readings of the same words."""
+    typed = None if d_type in _TYPES else d_type
+    return bool(any(teaching_asked(w) for w in (title, brief, typed, f"{title or ''} {brief or ''}") if w)
+                or teaching_asked(f"a {d_type or ''} on {brief or ''}", True, False)
+                or any(teaching_asked(w, False, True) for w in (domain, *(secs or [])) if w))
+
+
+PRIOR_IN_PROMPT = 6000          # how much of an earlier draft a prompt is given
+
+
+def _grounding_in_prompt(vsb_id: Optional[str], prior: str, d_type: Any, title: Any, brief: Any, domain: Any,
+                         secs: Any) -> Tuple[str, str, bool]:
+    """G165's review (FU-3470) - the grounding and the prior draft a prompt is given. Where teaching is asked for and the
+    rule read past the entity's own name, THE MODEL IS NOT GIVEN THE NAME EITHER, so "a lesson plan on the passage our shop
+    honours" finds nothing in the prompt to teach: no list of words that point at a name is ever whole. Every other
+    document is given the name as it is.
+
+    THE EARLIER DRAFT IS READ TOO (second review). A teaching document made again was given its last draft, which no screen
+    had read: a text somebody pasted, or a name spelled another way, came back to the model as something to improve. A draft
+    the teaching rule flags is left out, the document is composed from the brief alone, and the third value says so."""
+    said = _grounding(vsb_id)
+    if not _asks_for_teaching(d_type, title, brief, domain, secs):
+        return said, prior, False
+    from agentic_core.religious_domain.subject_screen import _words, business_name_as_read, screen_subject
+    read = _grounding_as_read(vsb_id, title, brief, d_type, domain, *(secs or [])) if said else said
+    if read != said:
+        from agentic_core.api.vsb import _load_vsb
+        name = str((_load_vsb(vsb_id) or {}).get("name") or "")
+        prior = re.sub(re.escape(name), lambda _m: business_name_as_read(name), prior, flags=re.I)
+    kept = prior[:PRIOR_IN_PROMPT]
+    if kept.strip() and screen_subject(kept, _words(kept))["flagged"]:
+        return read, "", True
+    return read, prior, False
+
+
 def _weakest_sections(content: str, secs: List[str]) -> List[str]:
     """The declared sections a draft does NOT actually cover — the concrete thing an improvement
     pass should attack. Measured from the draft, never guessed."""
@@ -1237,7 +1288,8 @@ def _refuse_asks1685(subject: str, act: str, title: Any, brief: Any, d_type: Any
         if said:
             from agentic_core.religious_domain.subject_screen import refuse_if_religious_teaching
             from agentic_core.religious_domain.subject_screen import _words as _marks_dropped   # W1242c's reading
-            parts = (title, brief, d_type, domain, *secs, _grounding(vsb_id))
+            parts = (title, brief, d_type, domain, *secs,
+                     _grounding_as_read(vsb_id, title, brief, d_type, domain, *secs))      # G165 (FU-3470)
             #  W1720 - a teaching ask that names RE or RS as the subject's name (W1699's reading, typed: a capital R and
             #  no colon) is refused by the Owner's ruling of 2026-10-12, whatever its topic
             import unicodedata as _ud1720
@@ -1276,6 +1328,7 @@ async def _generate(d_type: str, title: str, brief: str, domain: str,
     from agentic_core.religious_domain.composed_text import refuse_faith_ruling, withhold_arabic
     refuse_faith_ruling(f"{title} {brief}", "brief")
     secs = sections or _TYPES.get(d_type, _TYPES["report"])
+    grounding, prior, left_out = _grounding_in_prompt(vsb_id, prior, d_type, title, brief, domain, secs)     # G165's review
     # §17.1 (W427) — the realm directive is IMPERATIVE, never a persona: engine.py:90 takes the
     # first "You are/As a" match, so a persona sentence prepended here would replace this caller's
     # own role. `Realm:` is its own Title-Case line because engine.py:81 reads a field to end of
@@ -1285,8 +1338,9 @@ async def _generate(d_type: str, title: str, brief: str, domain: str,
     prompt = (
         _rd
         + f"Produce a {d_type} titled '{title or _title_of(brief)}'.\n"
-        + f"Brief: {brief}\nDomain: {domain}{_grounding(vsb_id)}\n\n"
+        + f"Brief: {brief}\nDomain: {domain}{grounding}\n\n"
         + "\n".join(f"## {s}" for s in secs)
+        + NO_FIGURES                                     # G165's review: a price, a market and a traction are asked for here
     )
     # §13 (W425) — a regeneration used to be a fresh roll of the dice: the model never saw the draft
     # it was replacing, so "every deliverable is ALIVE" meant only that a version record existed and
@@ -1300,11 +1354,11 @@ async def _generate(d_type: str, title: str, brief: str, domain: str,
         prompt = (
             _rd
             + f"IMPROVE the existing {d_type} below. Keep what is already strong; do not restart.\n"
-            + f"Brief: {brief}\nDomain: {domain}{_grounding(vsb_id)}\n\n"
+            + f"Brief: {brief}\nDomain: {domain}{grounding}\n\n"
             + focus
             + "Return the FULL improved document under these headings:\n"
             + "\n".join(f"## {s}" for s in secs)
-            + "\n\n--- CURRENT DRAFT ---\n" + prior[:6000]
+            + "\n\n--- CURRENT DRAFT ---\n" + prior[:PRIOR_IN_PROMPT] + "\n--- END OF THE DRAFT ---\n" + NO_FIGURES
         )
     #  W1753 (M27; W1508's row, part 1) - THE ORGAN DECLARES BY THE ONE RULE: the entity's recorded domain (a record that
     #  cannot be read keeps the call on the platform) and the domain the request names, with what the call sends read by
@@ -1332,8 +1386,13 @@ async def _generate(d_type: str, title: str, brief: str, domain: str,
             "posture": "in-house-first",
             "served_by": meta.get("served_by", "native"),
             "is_external": bool(meta.get("is_external")),
+            **({"draft_left_out": DRAFT_LEFT_OUT} if left_out else {}),
         },
     }
+
+
+DRAFT_LEFT_OUT = ("The earlier draft holds religious teaching, which is not composed here, so it was not given to the model: this "
+                  "version was made from the brief alone. The earlier draft is kept in the history.")
 
 
 def _gate_served_by(gen: Dict[str, Any]) -> Any:

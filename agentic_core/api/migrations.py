@@ -66,6 +66,7 @@ against ^[0-9a-f-]{36}$ before any path is joined. A platform administrator who 
 mandate only as a customer entity's records are reached (owner_ids.admin_reach: a current grant of P16.33, logged)."""
 from __future__ import annotations
 
+import contextlib
 from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
@@ -479,6 +480,20 @@ def _g87_enter(user: Any, mandate_id: str, act: bool) -> Dict[str, Any]:
     return rec
 
 
+@contextlib.contextmanager
+def _kept_or_said():
+    """G180 review 2 - a full disk or a store that is not read whole, said. Each act under it makes one write, whole or not at
+    all, as its last step, so a failure of it changed nothing; the person was told only that "the cause is not established"
+    and could not know whether a join that cannot be undone had been made."""
+    from agentic_core.config import StoreUnavailable
+    try:
+        yield
+    except (OSError, StoreUnavailable):
+        raise HTTPException(status_code=503, detail=(
+            "The record could not be read or written whole, so nothing was changed and no agreement was used up. Try "
+            "again; if this is said again, tell the platform's administrator.")) from None
+
+
 def _body(body: Any, allowed: set, required: set) -> Dict[str, Any]:
     b = body if isinstance(body, dict) else {}
     extra = sorted(set(b) - allowed)
@@ -535,7 +550,7 @@ async def file_approval(mandate_id: str, body: Dict[str, Any], user: dict | None
         if st.get("state") not in ("planned", "blocked", "stopped_by_authority"):
             raise HTTPException(status_code=409, detail=f"the step is {st.get('state')}: it waits on no approval")
         kind, args = st["kind"], X.execution_args(mandate_id, st)
-        if kind in X.FILED_APART:                           # G180 (FU-9180): their own filing would bar their own yes
+        if kind in X.FILED_APART:                           # G180 (FU-3493): their own filing would bar their own yes
             raise HTTPException(status_code=409, detail=f"not filed by the representative, whose yes it needs: "
                                                         f"{X.FILED_APART_SAID}")
     elif "item_id" not in b:                                # G164 (FU-3454)
@@ -591,8 +606,9 @@ async def decide_approval(mandate_id: str, cca_id: str, body: Dict[str, Any],
     from agentic_core.api import change_control as CCA
     b = _body(body, {"decision", "payload_sha256"}, {"decision", "payload_sha256"})
     _g87_enter(user, mandate_id, act=True)
-    return _said(mandate_id, CCA.representative_decision(cca_id, b["decision"], b["payload_sha256"], user,
-                                                         mandate_id), "decision")
+    with _kept_or_said():
+        done = CCA.representative_decision(cca_id, b["decision"], b["payload_sha256"], user, mandate_id)
+    return _said(mandate_id, done, "decision")
 
 
 # FU-2713 - release, a crosswalk exception decided, a spec line accepted, a spec run over the zones
@@ -618,10 +634,11 @@ async def decide_exception(mandate_id: str, body: Dict[str, Any],
     b = _body(body, {"exception_id", "ws_id", "approval_id"}, {"exception_id", "ws_id"})
     _g87_enter(user, mandate_id, act=True)
     try:
-        return _said(mandate_id, XW.decide(mandate_id, str(b["exception_id"]), b["ws_id"], by=user,
-                                           approval_id=b.get("approval_id")), "entry")
+        with _kept_or_said():
+            done = XW.decide(mandate_id, str(b["exception_id"]), b["ws_id"], by=user, approval_id=b.get("approval_id"))
     except XW.Refused as e:
         raise _g87_refused(e) from None
+    return _said(mandate_id, done, "entry")
 
 
 @router.post("/{mandate_id}/crosswalk/confirm")
@@ -704,14 +721,15 @@ async def authority_act(mandate_id: str, act: str, body: Dict[str, Any],
     b = _body(body, *shapes[act])
     _g87_enter(user, mandate_id, act=True)
     try:
-        if act == "register":
-            out = AU.register(mandate_id, b["object_type"], b.get("system_of_record") or "source", by=user)
-        elif act == "plan":
-            out = AU.plan_function(mandate_id, b["function"], b["object_types"], by=user)
-        elif act == "advance":
-            out = AU.advance(mandate_id, b["function"], b["to"], by=user, approval_id=b.get("approval_id"))
-        else:
-            out = AU.revert(mandate_id, b["function"], b["approval_id"], by=user)
+        with _kept_or_said():
+            if act == "register":
+                out = AU.register(mandate_id, b["object_type"], b.get("system_of_record") or "source", by=user)
+            elif act == "plan":
+                out = AU.plan_function(mandate_id, b["function"], b["object_types"], by=user)
+            elif act == "advance":
+                out = AU.advance(mandate_id, b["function"], b["to"], by=user, approval_id=b.get("approval_id"))
+            else:
+                out = AU.revert(mandate_id, b["function"], b["approval_id"], by=user)
     except AU.Refused as e:
         raise _g87_refused(e) from None
     return _said(mandate_id, out, "authority")

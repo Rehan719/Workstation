@@ -39,6 +39,7 @@ interface Contract {
                kpi_gate?: { applied?: boolean; basis?: string } } | null;   // W672 (ledger v16 R6.9)
   // W465 — outcome says what the last settle attempt was: paid | held | rejected | blocked | gate_error |
   // decided_concurrently | unknown (a contract settled before W465 carries only transfer_id)
+  not_for_sale?: { held: boolean; said: string };       // G165 (FU-3441) - held, and why, in the server's words
   settlement?: { transfer_id?: string; held?: boolean; outcome?: string; rejected_by?: string; cca_id?: string;
                  governance?: { status?: string } | null } | null;
   settling?: { since?: string } | null;
@@ -335,6 +336,7 @@ export const ServiceContracts: React.FC<{ entities: Entity[] }> = ({ entities })
                   </span>
                 </div>
                 <p className="text-xs text-ink-muted leading-relaxed">{c.brief}</p>
+                {c.not_for_sale?.said && <p role="note" data-testid="contract-not-for-sale" className="text-xs text-warn font-bold leading-relaxed">{c.not_for_sale.said}</p>}
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2 flex-wrap text-xs font-semibold text-ink-muted">
                     <span className="text-accent">{c.price_wst.toLocaleString()} WST</span>

@@ -205,7 +205,10 @@ def cutover_request(mandate_id: str, function: Any, direction: Any) -> Dict[str,
     parallel, back once authority was transferred."""
     args = cutover_args(mandate_id, function if isinstance(function, str) else "", direction)
     at = _read(mandate_id)["functions"][function]["state"]
-    if at not in (("parallel",) if direction == "forward" else ("transferred", "stabilised", "accepted")):
+    #  review 1 of G164 - authorised, and one of the two no longer stands: both are asked again
+    again = direction == "forward" and at == "authorised" and _agreement_lost(
+        mandate_id, (_read(mandate_id)["functions"][function].get("authorised") or {}).get("approval_id"))
+    if not again and at not in (("parallel",) if direction == "forward" else ("transferred", "stabilised", "accepted")):
         raise Refused(f"the function is {at}: a cutover {direction} is not asked for from there", 409)
     return args
 
@@ -231,6 +234,25 @@ def _cutover_refusal(mandate_id: str, args: Dict[str, Any], approval_id: Any, us
     return X._standing(M.current(mandate_id), ok["approver"], ok.get("ratifier"), CUTOVER_KIND)
 
 
+def _agreement_lost(mandate_id: str, approval_id: Any) -> Optional[str]:
+    """Review 1 of G164 ("Both must agree") - why a cutover both agreed to earlier is agreed to no longer: read again
+    where authority moves, since a function may wait between "authorised" and "transferred", and a snapshot takes time. Its
+    expiry and its arguments were read when it was used; the fences are held apart."""
+    from agentic_core.api import change_control as CC
+    from agentic_core.migration import execute as X
+    from agentic_core.ops import approvals as A
+    c = CC._load_change(approval_id) if isinstance(approval_id, str) and CC._valid_cca_id(approval_id) else None
+    if not isinstance(c, dict):
+        return "the cutover's approval could not be read"
+    try:
+        said_yes, board = A.persons_decision(c), A._ratified_by_a_person(c)
+    except A.Refused as r:
+        return f"the cutover's approval no longer holds ({r.code}): {r.reason}"[:300]
+    if CC.body_binding(c)["same_body"] is not True:
+        return "the cutover's approval no longer holds: its body is not the body decided"
+    return X._standing(M.current(mandate_id), said_yes, board, CUTOVER_KIND)
+
+
 def _snapshot_before(mandate_id: str, function: str, direction: str) -> Dict[str, Any]:
     """A08 - THE ONE CALL: a snapshot of the stores, verified by a restore into an isolated copy, before authority
     moves. A snapshot that cannot be taken or does not verify stops the cutover (nothing moved)."""
@@ -248,7 +270,8 @@ def _snapshot_before(mandate_id: str, function: str, direction: str) -> Dict[str
 def advance(mandate_id: str, function: str, to: str, *, by: Any, approval_id: Optional[str] = None
             ) -> Dict[str, Any]:
     """One function one state forward, by a person. authorised needs the cutover approval (forward); transferred
-    takes the verified snapshot and moves authority; nothing is skipped."""
+    takes the verified snapshot and moves authority, while both who agreed still stand (review 1 of G164: else both
+    are asked again, and the new approval's id is given here); nothing is skipped."""
     who = _person(mandate_id, by)
     if to not in STATES:
         raise Refused(f"a function's state is one of {', '.join(STATES)}")
@@ -267,8 +290,17 @@ def advance(mandate_id: str, function: str, to: str, *, by: Any, approval_id: Op
         if why:
             raise Refused(why, 403)
         extra = {"approval_id": approval_id, "args": args}
-    snap = None
+    snap, anew = None, None
     if to == "transferred":
+        first = (f.get("authorised") or {}).get("approval_id")
+        if approval_id is not None and approval_id != first:
+            args = cutover_args(mandate_id, function, "forward")
+            why = _cutover_refusal(mandate_id, args, approval_id, list(doc.get("approvals_used") or []))
+            anew = {"approval_id": approval_id, "fences": args["fences"]}
+        else:
+            why = _agreement_lost(mandate_id, first)
+        if why:
+            raise Refused(why, 403)
         snap = _snapshot_before(mandate_id, function, "forward")
         extra = {"snapshot": snap}
     with _lock(mandate_id):
@@ -282,6 +314,14 @@ def advance(mandate_id: str, function: str, to: str, *, by: Any, approval_id: Op
             doc.setdefault("approvals_used", []).append(approval_id)
             f["authorised"] = {"approval_id": approval_id, "fences": extra["args"]["fences"]}
         if to == "transferred":
+            if anew:
+                if approval_id in (doc.get("approvals_used") or []):
+                    raise Refused("this approval was used for a cutover already", 403)
+                doc.setdefault("approvals_used", []).append(approval_id)
+                f["authorised"] = anew
+            why = _agreement_lost(mandate_id, (f.get("authorised") or {}).get("approval_id"))     # after the snapshot
+            if why:
+                raise Refused(why, 403)
             fences = (f.get("authorised") or {}).get("fences") or {}
             for o in f["object_types"]:
                 row = doc["objects"][o]
@@ -320,6 +360,9 @@ def revert(mandate_id: str, function: str, approval_id: str, *, by: Any) -> Dict
         f = doc["functions"][function]
         if approval_id in (doc.get("approvals_used") or []):
             raise Refused("this approval was used for a cutover already", 403)
+        why = _agreement_lost(mandate_id, approval_id)  # review 1 of G164 - read again after the snapshot
+        if why:
+            raise Refused(why, 403)
         for o in f["object_types"]:
             row = doc["objects"][o]
             if row["fence"] != args["fences"][o]:

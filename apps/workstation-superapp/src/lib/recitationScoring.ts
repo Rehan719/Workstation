@@ -1,4 +1,4 @@
-import { apiJson } from '../lib/api';   // the app's one reader of an answer, imported as every page imports it (test_w927)
+import { ApiError, apiJson, bodyDetail, bodyOrNull } from '../lib/api';   // the app's one reader of an answer, imported as every page imports it (test_w927)
 import type { ForYourTeacher } from '../components/qep/SpotChecks';   // G81
 import type { AiLabelBlock } from '../components/qep/AiLabel';   // W1953 - the one AI-generated label's block
 
@@ -108,4 +108,20 @@ export async function sendPracticeTake(eventId: string, verseRef: string, take: 
   const wav = await takeAsWav(take);
   return apiJson<ScoringResult>(`/api/v1/qep/circle/events/${encodeURIComponent(eventId)}/practice/${s}/${a}`,
     { method: 'POST', body: { take_wav_base64: base64(wav) } });
+}
+
+/** G158 (P6.16 clause 5) - what the child's form answers (recitation_scoring.child_score), in a child's words. */
+export interface ChildScore {
+  scored: boolean; kept: boolean; said?: string; verse?: string; tips?: string[]; kept_said?: string; ai_label?: AiLabelBlock;
+}
+export const CHILD_RECORDING_ROUTE = '/api/v1/child-mode/recording';
+
+/** A child's one take of the verse they chose, sent once when they press Send, as WAV bytes, to child mode's own route
+ *  (the child's consent, the guardian's switch and the hold asked there); the answer, or the server's sentence thrown. */
+export async function sendChildTake(verseRef: string, take: Blob): Promise<ChildScore> {
+  const wav = await takeAsWav(take);
+  const res = await fetch(`${CHILD_RECORDING_ROUTE}?verse=${encodeURIComponent(verseRef)}`,
+    { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: wav as BodyInit });
+  if (!res.ok) throw new ApiError(res.status, bodyDetail(await bodyOrNull(res), res.statusText || 'request failed'));
+  return res.json() as Promise<ChildScore>;
 }

@@ -1,4 +1,4 @@
-"""G180 - A SENSITIVE RECORD PUT RIGHT NEEDS BOTH (FU-9180), AND THE AUTHORITY REGISTER CARRIED OUT ON THE PAGE (FU-9181).
+"""G180 - A SENSITIVE RECORD PUT RIGHT NEEDS BOTH (FU-3493), AND THE AUTHORITY REGISTER CARRIED OUT ON THE PAGE (FU-3494).
 
     test_g180_fu9180_  migration.remediate_sensitive: the customer's representative AND the Board, never one alone, whoever
                        filed it deciding neither side; what it would do shown only to who may read the mandate already
@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import json
 import pathlib
-import re
 import shutil
 import subprocess
 import sys
@@ -96,7 +95,13 @@ def test_g180_fu9180_a_sensitive_record_is_put_right_only_when_the_representativ
     #  R3: a third administrator overrides, another ratifies: neither is the representative
     _role(m, "a", "admin")
     r3 = filed()
-    m.override("a", r3["cca_id"])
+    #  (CHANGED ON PURPOSE at the join with G164 review 2: Change Control refuses the override itself now; the act still
+    #  refuses a record approved without that refusal)
+    assert "representative" in m.post("a", f"/api/v1/cca/{r3['cca_id']}/review", {
+        "override_decision": "approved", "reviewer_notes": "made-up", "board_ratification_requested": True}, 403)["detail"], "R3"
+    with m.mp.context() as mp:
+        mp.setattr(CC, "refuse_for_the_customer", lambda c, u: None)
+        m.override("a", r3["cca_id"])
     m.ratify("board", r3["cca_id"])
     assert "representative" in join(r3["cca_id"])["detail"], "R3: an administrator stood for the customer"
     _role(m, "a", "user")
@@ -239,7 +244,7 @@ def test_g180_fu9181_the_pages_rendered_tests(tmp_path):
         assert page.count(f"act({act}") == 1, act
     assert "<AuthorityRegister " in _read("apps/workstation-superapp/src/pages/centre/Centre.tsx")
     for rel, need in (("pages/centre/AuthorityRegister.test.tsx", ("[375, 320]", "'light', 'dark'")),
-                      ("pages/centre/Centre.test.tsx", ("G180 (FU-9180)",))):
+                      ("pages/centre/Centre.test.tsx", ("G180 (FU-3493)",))):
         src = _read("apps/workstation-superapp/src/" + rel)
         assert all(n in src for n in need), rel
         cases = _m02_vitest(ROOT, rel, "", tmp_path)
@@ -271,14 +276,14 @@ def test_g180_layout_the_register_by_the_keyboard_in_a_browser_at_375_and_320_in
 
 
 def test_g180_records_the_coordinators_decision_is_recorded_as_theirs_and_never_as_the_owners_words():
-    """FU-9180 is closed by the coordinator's decision, dated, under the Owner's standing ruling, told to the Owner the same
+    """FU-3493 is closed by the coordinator's decision, dated, under the Owner's standing ruling, told to the Owner the same
     day; no record calls it the Owner's ruling or words, and no list still asks the Owner. FU-3451 is closed, and P15.14
     waits only for the Owner's laptop."""
     from agentic_core import plan_followups as fu
     fable, resume = _read("docs/FABLE_DELIVERY_PROMPT.md"), _read("docs/RESUME_ON_MY_MACHINE.md")
     rows = {r["id"]: r for r in json.loads(_read("docs/FOLLOWUPS.json"))["items"]}
     text = {k: " ".join(v.split()) for k, v in fu._item_blocks(fu.delivery_plan_body(fable)).items()}
-    asked, page = rows["FU-9180"], rows["FU-9181"]
+    asked, page = rows["FU-3493"], rows["FU-3494"]
     assert asked["status"] == page["status"] == rows["FU-3451"]["status"] == "done"
     plan = " ".join(_read("docs/WORKSTATION_IDBO_LIVING_PLAN.md").split())
     code = " ".join(_read("agentic_core/migration/execute.py").replace("\n#", "\n").split())
@@ -289,6 +294,8 @@ def test_g180_records_the_coordinators_decision_is_recorded_as_theirs_and_never_
         assert "26 december 2026" in part or "2026-12-26" in part, where
         for need in ("standing ruling to go with the recommendation", "told to the owner the same day", "not the owner's words"):
             assert need in part, (where, need)
-    assert "FU-9180 (G164" not in fable and "FU-9180" not in resume, "a list still asks the Owner"
+    assert "FU-3493 (G164" not in fable and "FU-3493" not in resume, "a list still asks the Owner"
     assert [r["id"] for r in rows.values() if r["slot"] == "P15.14" and r["status"] == "open"] == ["FU-2346", "FU-2954"]
-    assert re.search(r"passed \(run 51941245579\)", text["P15.14"]) and "NOT marked done" in text["P15.14"]
+    #  the run, as the joined item records it (G173's sitting and W3504's record; reworded at the join with G164's head)
+    assert "FU-3451 closed. Run 51941245579" in text["P15.14"] and "open on FU-2954 alone" in text["P15.14"] and "NOT marked done" in text["P15.14"]
+    assert "51941245579" in rows["FU-3451"]["close_note"] and (ROOT / "docs/agent_runs_2026-12-26_w3504.json").is_file()

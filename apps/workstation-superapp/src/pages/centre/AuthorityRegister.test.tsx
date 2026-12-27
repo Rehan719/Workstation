@@ -1,4 +1,4 @@
-// G180 (FU-9181; P16.25) - the authority register's part of the Command Centre, driven against a made-up server that keeps
+// G180 (FU-3494; P16.25) - the authority register's part of the Command Centre, driven against a made-up server that keeps
 // a register by the routes' own rules (one state at a time; a cutover and a return only by the id both agreed, once), in
 // both themes and at 375 px and 320 px. Keyboard only: every control is a native one in the tab order, a form goes by its
 // own submit and a button by its own press. The layout at those widths is measured in a real browser by
@@ -77,7 +77,7 @@ function press(el: HTMLElement) {
 const width = window.innerWidth;
 afterEach(() => { vi.unstubAllGlobals(); delete document.documentElement.dataset.appearance; window.innerWidth = width; });
 
-describe('the authority register, carried out on the page (G180, FU-9181)', () => {
+describe('the authority register, carried out on the page (G180, FU-3494)', () => {
   for (const theme of ['light', 'dark']) for (const w of [375, 320]) {
     it(`registers, plans, moves on and returns, each once, by the approval's id where one is needed (${theme}, ${w} px, keyboard)`, async () => {
       document.documentElement.dataset.appearance = theme;
@@ -147,6 +147,21 @@ describe('the authority register, carried out on the page (G180, FU-9181)', () =
       expect(Array.from(screen.getByTestId('centre-authority').querySelectorAll('[tabindex]'))).toEqual([said()]);
     });
   }
+
+  //  G180 review 2: at the join with G164's review, a function both let go forward and one of them no longer stands had no way on here
+  it('authorised, and one of the two gone since: both can be asked again here, and the new approval goes with the transfer', async () => {
+    const { reg, sent } = server();
+    reg.objects.push({ object_type: 'invoice', system_of_record: 'source', fence: 1 });
+    reg.functions.push({ function: FN, state: 'authorised', object_types: ['invoice'] });
+    render(<MemoryRouter initialEntries={['/centre?tab=migration']}><Centre /></MemoryRouter>);
+    fireEvent.click(await screen.findByText(MID));
+    expect(await screen.findByTestId(`centre-ask-forward-${FN}`)).toBeTruthy();
+    expect(screen.getByTestId(`centre-function-${FN}`).textContent).toContain('only if one of the two who agreed no longer stands');
+    type(screen.getByTestId(`centre-approval-${FN}`), 'cca-anew');
+    fireEvent.click(screen.getByTestId(`centre-advance-${FN}`));
+    await waitFor(() => expect(said().textContent).toBe('Moved on: it is transferred now.'));
+    expect(sent.map(x => x.body)).toEqual([{ function: FN, to: 'transferred', approval_id: 'cca-anew' }]);
+  });
 
   it('one act at a time: while one is on its way, no other act of the register is sent', async () => {
     const { reg, sent, gate } = server();

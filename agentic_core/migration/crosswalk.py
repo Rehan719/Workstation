@@ -463,7 +463,7 @@ def decide(mandate_id: str, exception_id: str, ws_id: Optional[str], *, by: Any,
 
 
 def to_put_right(mandate_id: str, args: Any, user: Any) -> Optional[Dict[str, Any]]:
-    """G180 (FU-9180) - what one waiting migration.remediate_sensitive would put right, read from its own arguments for a
+    """G180 (FU-3493) - what one waiting migration.remediate_sensitive would put right, read from its own arguments for a
     reader of this mandate (reach: anyone else meets the unknown id's 404): a join's exception and the id it would be
     joined to, a re-seal's entries, or a plan step. None where they name nothing that is open here now."""
     reach(mandate_id, user)
@@ -472,7 +472,10 @@ def to_put_right(mandate_id: str, args: Any, user: Any) -> Optional[Dict[str, An
         x = next((x for x in _read(mandate_id).get("exceptions") or [] if x.get("exception_id") == a["exception_id"]), None)
         if x is None or x.get("state") != "open" or a["ws_id"] not in (x.get("candidates") or []):
             return None
-        return {"join": x, "ws_id": a["ws_id"]}
+        rows = _read(mandate_id).get("entries") or []
+        gone = {e.get("supersedes") for e in rows if e.get("supersedes")}
+        return {"join": x, "ws_id": a["ws_id"], "existing": [
+            e for e in rows if e.get("ws_id") == a["ws_id"] and e["entry_id"] not in gone and "tombstone" not in e][:20]}
     if "reseal" in a:
         return {"reseal": len(a["entries"])} if a == reseal_args(mandate_id) and a["entries"] else None
     from agentic_core.migration import execute as X

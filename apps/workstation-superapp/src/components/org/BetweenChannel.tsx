@@ -16,6 +16,8 @@ interface BetweenAnswer {
 }
 
 const PAGE = 200;
+//  the server could not read part of the record: the answer the repair is offered on
+const torn = (e: unknown) => e instanceof ApiError && e.status === 503;
 
 function keyOf(): string {
   return `b-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
@@ -45,6 +47,8 @@ export const BetweenChannel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
 
   useEffect(() => { setOther(''); setTyped(''); setDraft(''); key.current = null; }, [vsbId]);
 
+  //  G164 review 2 - it can be read and not written in (part of its record is torn): the repair is offered then too
+  const failed = (e: unknown) => { setSaid(errorMessage(e)); if (torn(e)) setLost(true); };
   const load = useCallback((since: number) => {
     const asked = `${vsbId} ${other}`;
     apiJson<BetweenAnswer>(`${path}?since_seq=${since}&limit=${PAGE}`)
@@ -60,7 +64,7 @@ export const BetweenChannel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
       })
       .catch(e => {
         if (now.current !== asked) return;
-        setRows(null); setSaid(errorMessage(e)); setLost(e instanceof ApiError && e.status === 503);
+        setRows(null); setSaid(errorMessage(e)); setLost(torn(e));
       });
   }, [other, path, vsbId]);
 
@@ -94,7 +98,7 @@ export const BetweenChannel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
         setSaid(''); setRemoving(null);
         setRows(prev => (prev || []).map(x => x.message_id === m.message_id ? r.message : x));
       })
-      .catch(e => { if (now.current === asked) setSaid(errorMessage(e)); })
+      .catch(e => { if (now.current === asked) failed(e); })
       .finally(() => setBusy(false));
   };
 
@@ -111,7 +115,7 @@ export const BetweenChannel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
         setDraft(''); setSaid(r.said || '');
         setRows(prev => (prev || []).some(m => m.message_id === r.message.message_id) ? prev : [...(prev || []), r.message]);
       })
-      .catch(e => { if (now.current === asked) setSaid(errorMessage(e)); })
+      .catch(e => { if (now.current === asked) failed(e); })
       .finally(() => setSending(false));
   };
 

@@ -533,6 +533,7 @@ def amend(mandate_id: str, changes: Any, *, by: Any) -> Dict[str, Any]:
         before = json.loads(json.dumps(rec))
         rec["versions"].append(_version(last, len(rec["versions"]) + 1, d, rep))
         _write(mandate_id, rec, before)
+        put_back(mandate_id)
     return rec
 
 
@@ -555,6 +556,35 @@ def lapsed(rec: Optional[Dict[str, Any]]) -> Optional[str]:
     return None
 
 
+PUT_BACK = ("the mandate's record is older than what this platform last read of it (an older copy was put back, or its witness "
+            "is not read), so what was withdrawn since may be missing: the customer's yes does not stand until the newest "
+            "copy is back")
+
+
+def put_back(mandate_id: Any) -> Optional[str]:
+    """G180 review 2 - why nothing is agreed under this mandate's record now: an older copy of it put back over a revocation
+    (or over a change of representative) read as current, and an agreement withdrawn with it held again. The record's
+    versions and its events, each only appended to, are held to interop/witness.py (FU-3074's): in this process's memory,
+    and in the operator's folder on another disk where one is named; its limits are said there."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.interop import witness
+    if not valid_id(mandate_id) or not _file(mandate_id).exists():
+        return None
+
+    def rows(key: str) -> List[Dict[str, Any]]:
+        out, h = [], ""
+        for x in (_read(mandate_id) or {}).get(key) or []:
+            h = _digest([h, x])
+            out.append({"h": h})
+        return out
+    try:
+        for key in ("versions", "events"):
+            witness.chained(f"{_file(mandate_id)}.{key}", lambda key=key: rows(key))
+    except (witness.Broken, VersionRewritten, StoreUnavailable, OSError):
+        return PUT_BACK
+    return None
+
+
 def revoke(mandate_id: str, *, by: Any, reason: str) -> Dict[str, Any]:
     """Revocation, appended. Queued steps stop at their next check."""
     from agentic_core.config import store_lock
@@ -570,6 +600,7 @@ def revoke(mandate_id: str, *, by: Any, reason: str) -> Dict[str, Any]:
         rec.setdefault("events", []).append({"event": "revoked", "at": _stamp(_now()),
                                              "reason": str(reason or "")[:TEXT_MOST]})
         _write(mandate_id, rec, before)
+        put_back(mandate_id)                            # its witness moved on at once
     return rec
 
 

@@ -235,9 +235,9 @@ _REGISTRY: List[Dict[str, Any]] = [
               _need_completion("each passage is a completion"),
               _need_model("on the floor viability is not assessable: the floor does not judge it")]),
     _R("experimentation", "Reactor · Experimentation", "digital_resource", "experimentation",
-       "The §7 Reactor's what-if engine: projects + compares the outcomes of user-defined scenarios, "
+       "The §7 Reactor's what-if engine: describes + compares the outcomes of user-defined scenarios, "
        "ranked against fitness criteria — on the native fabric (in-house), QMS-gated.",
-       ["what-if scenarios", "outcome projection", "scenario comparison", "ranking"],
+       ["what-if scenarios", "outcomes in words", "scenario comparison", "ranking"],
        {"subject": "str", "scenarios": "list (one what-if per line)", "domain": "str"},
        "/api/v1/reactor/experiment", ["synthesis", "design", "development", "forge", "evolution"],
        needs=[_need_module("agentic_core.api.products", "reactor_experiment", "the handler calls it"),
@@ -626,12 +626,12 @@ _REGISTRY: List[Dict[str, Any]] = [
        needs=[_need_module("agentic_core.api.mesh", "mesh_status", "the handler reads the mesh posture through it")]),
 
     # Workstation's OWN mega-project synthesis — redone honestly on the native fabric (the original
-    # returned fabricated figures); surfaced so the swarm/delivery can produce investor-grade
-    # deliverables for large concepts (agentic_core.mega_project).
+    # returned fabricated figures); surfaced so the swarm/delivery can produce planning
+    # documents for large concepts (agentic_core.mega_project).
     _R("mega_project", "Mega-Project Synthesiser", "process_intelligence", "synthesiser",
-       "Investor-grade deliverables for a large-scale concept (business plan · market · feasibility · "
-       "capital plan · roadmap · risks), produced on the native fabric — honest (no invented figures; "
-       "valuations/ROI framed as to-be-modelled).",
+       "Planning documents for a large-scale concept (business plan · market · feasibility · "
+       "capital plan · roadmap · risks), produced on the native fabric, for the person planning it: "
+       "no invented figure and no valuation, and never for investors.",
        ["business plan", "feasibility", "capital plan", "roadmap", "risk"],
        {"concept": "str", "domain": "str"}, "/api/v1/mega-project/synthesise",
        ["synthesis", "commercialisation", "delivery", "forge"],

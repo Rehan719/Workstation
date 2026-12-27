@@ -1,6 +1,6 @@
-// W2408 (merged round G12, D06; P11.16) - EACH CHART SAYS WHAT IT SHOWS AND HAS A TABLE. The three charts the pages draw
-// from data are mounted as their pages draw them: the business-model simulation's projections (against the
-// simulation route's answers W1019 captured, BusinessModelDashboard.fixture.json), the Reactor studio's chart of a
+// W2408 (merged round G12, D06; P11.16) - EACH CHART SAYS WHAT IT SHOWS AND HAS A TABLE. The two charts the pages draw
+// from data are mounted as their pages draw them (the simulation's chart of projected revenue is gone: G155, FU-3443, no
+// model can know those figures and no prompt asks for them): the Reactor studio's chart of a
 // series the person typed (against the studio route's answer W1026 captured, ReactorStudio.fixture.json), and the swarm
 // hub's QMS scatter (against the hub's captured answers, SwarmIntelligence.fixture.json, its run list given one
 // made-up run the quality gate assessed, since the capture's list is empty). Each says its title, units and source,
@@ -11,10 +11,8 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import model from '../pages/synthesis/BusinessModelDashboard.fixture.json';
 import studio from '../pages/synthesis/ReactorStudio.fixture.json';
 import swarm from './organism/SwarmIntelligence.fixture.json';
-import { BusinessModelDashboard } from '../pages/synthesis/BusinessModelDashboard';
 import { ReactorStudio } from '../pages/synthesis/ReactorStudio';
 import SwarmIntelligence from './organism/SwarmIntelligence';
 import { CHART_CATEGORICAL, chartColour } from './ChartFrame';
@@ -29,21 +27,6 @@ beforeEach(() => { vi.stubGlobal('ResizeObserver', class { observe() {} unobserv
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe('the charts (W2408, P11.16)', () => {
-  it('the projections: simulated, dashed, with their source, and the table holds each projected figure', () => {
-    const { answer } = model.model;
-    const data = JSON.parse(answer.content);
-    render(<BusinessModelDashboard data={data} servedBy={answer.served_by} isExternal={answer.is_external} />);
-    const frame = screen.getByTestId('projections-chart');
-    expect(within(frame).getByTestId('chart-basis').textContent).toBe('Simulated');
-    expect(within(frame).getByTestId('chart-title').textContent).toBe('Projected revenue, years 1, 3 and 5');
-    expect(within(frame).getByTestId('chart-units').textContent).toContain('no currency is stated');
-    expect(within(frame).getByTestId('chart-source').textContent).toContain('projected, not measured');
-    expect(tableOf(frame)).toEqual([['Year 1', String(data.projections.year_1)], ['Year 3', String(data.projections.year_3)],
-                                    ['Year 5', String(data.projections.year_5)]]);
-    fireEvent.click(within(frame).getByTestId('chart-table-toggle'));
-    expect(within(frame).queryByTestId('chart-table')).toBeNull();      // and back to the chart
-  });
-
   it('the studio\'s chart: the series as the person entered it, said so, and its table holds each point', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, statusText: '', json: async () => studio.drawn.body })));
     render(<MemoryRouter><ReactorStudio /></MemoryRouter>);
