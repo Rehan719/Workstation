@@ -341,12 +341,15 @@ def test_g188_r1_an_archive_whose_names_hide_a_store_puts_each_aside(root, tmp_p
         assert not [p for p in on if ":" in p], (way, on)
         _use(monkeypatch, into)
         assert not I.cleared("CUS"), way
-    #  a second archive over the first, and a path that steps up or names a drive: refused, nothing written
+    #  a second archive over the first, and a path that steps up: refused, nothing written
     first = sorted(p.name for p in into.iterdir())
     assert BS.restore(tmp_path / "0.zip", into) == 2 and sorted(p.name for p in into.iterdir()) == first
-    for i, way in enumerate((f"x/../{n}", f"C:{n}", "/" + n)):
-        assert BS.restore(_archive(tmp_path / f"r{i}.zip", {way: was}), tmp_path / f"no{i}") == 1
-        assert not (tmp_path / f"no{i}").exists()
+    assert BS.restore(_archive(tmp_path / "up.zip", {f"x/../{n}": was}), tmp_path / "up") == 1 and not (tmp_path / "up").exists()
+    #  one that names a drive, or starts at the top, is the Owner's all the same: put aside inside the folder
+    for i, way in enumerate((f"C:{n}", "/" + n)):
+        into = tmp_path / f"top{i}"
+        assert BS.restore(_archive(tmp_path / f"top{i}.zip", {way: was}), into) == 0, way
+        assert [p.name.split(".from-backup-") for p in into.iterdir()] == [[n, "20261226T000000Z"]], way
     capsys.readouterr()
 
 
