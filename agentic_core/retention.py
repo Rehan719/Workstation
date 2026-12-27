@@ -1585,7 +1585,8 @@ ERASERS = {
     #  G186 step 5 (FU-9911) - the stores no erasure reached: whose rule and what stays are person_rows.py's two tables
     **{k: (row[-1], BY_ID, person_rows.run(k)) for k, row in {**person_rows.TAKEN, **person_rows.DENAMED}.items()},
     "evolution_proposals.json": ("the proposals composed from the person's own context; one an administrator has decided stays as "
-                                 "that fact, its words and its maker taken out", BY_ID, person_rows.erase_proposals),
+                                 "that fact, its words and its maker taken out, and the change filed from it loses the same words",
+                                 BY_ID, person_rows.erase_proposals),
     "integration": ("the person's activity and preferences files; a security report they sent stays as the record that one was "
                     "received, without their words or name", BY_ID, person_rows.erase_integration),
     "marketplace": ("the person's listings: one sold, or a business's own, stays for the receipts and the books that name it, with "

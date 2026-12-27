@@ -127,6 +127,43 @@ def test_g186_step5_locks_a_decision_does_not_write_back_a_proposal_erased_meanw
     assert evolution._decide(GONE, status="approved") is False and path.read_text(encoding="utf-8") == "[]"
 
 
+@pytest.mark.parametrize("when", ["filed earlier", "while it is filed"])
+def test_g186_step5_locks_a_change_filed_from_an_erased_persons_proposal_loses_its_words(when, tmp_path, monkeypatch):
+    from agentic_core import person_rows as P
+    from agentic_core.api import change_control as cc
+    from agentic_core.api.v191 import evolution
+    (tmp_path / "cca").mkdir()
+    monkeypatch.setattr(cc, "_CCA_STORE", tmp_path / "cca")
+    monkeypatch.setattr(P, "_root", lambda: tmp_path)
+    monkeypatch.setattr(evolution, "_STORE", tmp_path / "evolution_proposals.json")
+    words = {"title": "nmwords title", "description": "nmwords described", "rationale": "nmwords reasoned"}
+    evolution._save([{"id": "ep-a", "status": "pending", "impact": "Low", "maker_account_id": "uid-gone", **words},
+                     {"id": "ep-b", "status": "pending", "impact": "Low", "title": "another's", "maker_account_id": "uid-other"}])
+    erase, submit = (lambda: P.erase_proposals("nmgone0", {"user_id": "uid-gone"})), cc.submit_change
+
+    async def filed_as_they_go(req, *a, **k):
+        got = await submit(req, *a, **k)
+        erase()
+        return got
+    other = asyncio.run(evolution.approve_proposal("ep-b", user={}))
+    if when == "while it is filed":
+        monkeypatch.setattr(cc, "submit_change", filed_as_they_go)
+    said = asyncio.run(evolution.approve_proposal("ep-a", user={}))
+    path = cc._cca_path(said["cca_id"])
+    if when == "filed earlier":
+        assert "nmwords" in path.read_text(encoding="utf-8")
+        held = path.read_bytes()
+        assert erase() == 2 and erase() == 0
+        path.write_bytes(held)                            # a restore of the changes alone brings it back
+        assert erase() == 1
+    left = json.loads(path.read_text(encoding="utf-8"))
+    assert "nmwords" not in json.dumps([left, said if when != "filed earlier" else 0]) and left["words_erased"], left
+    assert left["status"] == "submitted" and left["submitted_by"] == "evolution:v191" and left["title"] == "[erased]"
+    assert "nmwords" not in (tmp_path / "evolution_proposals.json").read_text(encoding="utf-8")
+    kept = json.loads(cc._cca_path(other["cca_id"]).read_text(encoding="utf-8"))
+    assert "another's" in kept["title"] and "words_erased" not in kept
+
+
 def test_g186_step5_locks_nothing_is_kept_of_an_upload_whose_sender_has_ended(tmp_path, monkeypatch):
     import io
     from fastapi import UploadFile

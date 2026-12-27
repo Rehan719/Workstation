@@ -394,8 +394,47 @@ def _hub_counts(who: Who) -> int:
 # ── the stores with a rule of their own ───────────────────────────────────────────────────────────────────────────
 def erase_proposals(name: str, acct: Any) -> int:
     """evolution_proposals.json: a proposal composed from the person's own context goes; one an administrator has decided or sent to
-    Change Control stays as that fact, its words and its maker taken out."""
-    return _proposals(_root() / "evolution_proposals.json", Who(name, acct))
+    Change Control stays as that fact, its words and its maker taken out, and the change filed from it loses the same words."""
+    p, filed = _root() / "evolution_proposals.json", []
+    n = _proposals(p, Who(name, acct))
+
+    def erased(doc: Any) -> Tuple[int, Any]:
+        #  every erased row's change and not only this person's: one brought back by a restore is taken out again by the replay
+        filed.extend(str(r["cca_id"]) for r in doc if isinstance(r, dict) and r.get("cca_id") and r.get("maker_account_id") == ERASED)
+        return 0, doc
+    if p.exists():
+        _changed(p, erased)
+    return n + sum(change_words(c) for c in filed)
+
+
+def change_words(cca_id: str) -> int:
+    """change_control/<id>.json, filed from a person's proposal (FU-3800): its title, description, rationale and what a review wrote
+    of them are taken out, and wherever else the record repeats them. What was asked, by whom and what was decided stay. A decision's
+    digest stays as it was taken, so a change decided and not yet applied is refused from here on: its body is not the one decided."""
+    from agentic_core.api import change_control
+    if not change_control._valid_cca_id(cca_id):
+        return 0
+    path = pathlib.Path(change_control._cca_path(cca_id))
+
+    def fn(doc: Any) -> Tuple[int, Any]:
+        if not isinstance(doc, dict) or doc.get("words_erased"):
+            return 0, doc
+        title = str(doc.get("title") or "")
+        said = sorted({w for w in (title, title.partition("] ")[2], doc.get("description"), doc.get("rationale"))
+                       if isinstance(w, str) and len(w) > 3}, key=len, reverse=True)
+
+        def out(v: Any) -> Any:
+            if isinstance(v, str):
+                for w in said:
+                    v = v.replace(w, WORDS)
+                return v
+            return {k: out(x) for k, x in v.items()} if isinstance(v, dict) else [out(x) for x in v] if isinstance(v, list) else v
+        doc = out(doc)
+        for w in ("title", "description", "rationale", "review_result"):
+            _blank(doc, w)
+        doc["words_erased"] = "the person whose proposal this was filed from was erased, and the proposal's words with them"
+        return 1, doc
+    return _changed(path, fn) if path.exists() else 0
 
 
 def _proposals(p: pathlib.Path, who: Who) -> int:

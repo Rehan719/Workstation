@@ -411,7 +411,7 @@
     "$.title",
     "$.owner_account_id"
    ],
-   "kept": "a change request is the platform's record of what was decided, attested in the UEG chain; not decided: the Owner's. W3102 review 2 (FU-2423): the change is kept, and its submitter's name (submitted_by) and the asker's of a fund request it carries (fund_request and reversal_request requested_by) become \"an erased account\", the account id W3102 stamped beside each taken out (agentic_core.retention.erase: the submitter of a change and the asker of a fund request a change carries (W3102 review 2): each change kept, the record of what was decided; submitted_by and requested_by become \"an erased account\" and the id beside each is taken out; the decided body is untouched; by the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)); the decided body is untouched (its digest binds it), and who reviewed and decided it (audit_trail[*].by) is kept as before",
+   "kept": "a change request is the platform's record of what was decided, attested in the UEG chain; not decided: the Owner's. W3102 review 2 (FU-2423): the change is kept, and its submitter's name (submitted_by) and the asker's of a fund request it carries (fund_request and reversal_request requested_by) become \"an erased account\", the account id W3102 stamped beside each taken out (agentic_core.retention.erase: the submitter of a change and the asker of a fund request a change carries (W3102 review 2): each change kept, the record of what was decided; submitted_by and requested_by become \"an erased account\" and the id beside each is taken out; the decided body is untouched; by the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)); the decided body is untouched (its digest binds it), but for a change filed from an erased person's evolution proposal, which loses the proposal's words (agentic_core.person_rows.change_words); and who reviewed and decided it (audit_trail[*].by) is kept as before",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -1394,7 +1394,7 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "erasure": {
-    "method": "agentic_core.retention.erase: the proposals composed from the person's own context; one an administrator has decided stays as that fact, its words and its maker taken out",
+    "method": "agentic_core.retention.erase: the proposals composed from the person's own context; one an administrator has decided stays as that fact, its words and its maker taken out, and the change filed from it loses the same words",
     "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },

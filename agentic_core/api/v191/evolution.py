@@ -280,7 +280,11 @@ async def approve_proposal(proposal_id: str, user: dict = Depends(require_admin)
             p["cca_id"] = cca.get("cca_id")
             p["resolved_at"] = (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
                                 if p["status"] == "approved" else None)
-            _decide(proposal_id, status=p["status"], cca_id=p["cca_id"], resolved_at=p["resolved_at"])
+            if not _decide(proposal_id, status=p["status"], cca_id=p["cca_id"], resolved_at=p["resolved_at"]):
+                #  FU-3800 - its maker was erased while the change was filed: the change just filed loses their words too
+                from agentic_core.person_rows import change_words
+                change_words(str(p["cca_id"]))
+                p["title"] = None
             return {"status": p["status"], "proposal_id": proposal_id, "title": p.get("title"),
                     "cca_id": p["cca_id"], "impact_tier": cca.get("impact_tier"),
                     "governance": "arms-length via the Change Control Agency"}
