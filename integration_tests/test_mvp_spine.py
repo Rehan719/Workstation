@@ -134260,7 +134260,7 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                or "(G159; P16.25)" in h
                #  2026-12-26, ON PURPOSE: an entry of the 26th that opens with its merged round is a later round's
                #  2026-12-27, ON PURPOSE: and so is one of the 27th
-               or re.match(r"- \*\*2026-12-2[67] \(G\d", h)
+               or re.match(r"- \*\*2026-12-(26 \(G\d|27 \()", h)
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
