@@ -71,7 +71,7 @@
  "totals": {
   "yes": 13,
   "no": 0,
-  "not_streaming": 377
+  "not_streaming": 380
  },
  "religion_children": {
   "about": "P17.16 ACCEPT (2): the religion, Qur'an and children's pages, each held to the label, Arabic and interrupt rules (see the script); 'applies when built': no page of the set streams today",
@@ -157,6 +157,7 @@
   {"path": "apps/workstation-superapp/src/components/SafeguardingLeadNotice.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/SearchMeshModal.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/SecurityPanel.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/SendOutside.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/ServingNow.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/ShareAlikeText.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/SignInChanged.tsx", "agui": "not_streaming"},
@@ -215,6 +216,7 @@
   {"path": "apps/workstation-superapp/src/components/layout/FourthColumn.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/layout/Header.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/layout/PageFoot.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/layout/SendOutsideSync.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/layout/Shell.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/layout/Sidebar.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/layout/WorkspaceSync.tsx", "agui": "not_streaming"},
@@ -335,6 +337,7 @@
   {"path": "apps/workstation-superapp/src/lib/reminders.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/roles.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/sameSignIn.ts", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/lib/sendOutside.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/sessionAnswer.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/taxonomy.ts", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/lib/toolRegistry.ts", "agui": "not_streaming"},

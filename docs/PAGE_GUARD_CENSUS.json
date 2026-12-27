@@ -13,12 +13,12 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 0,
-  "pages": 326,
-  "rendered_test_files": 460,
-  "testids_declared": 3104,
-  "testids_exercised": 2545,
-  "testids_not_exercised": 559,
-  "testids_acts_not_exercised": 0,
+  "pages": 328,
+  "rendered_test_files": 461,
+  "testids_declared": 3106,
+  "testids_exercised": 2546,
+  "testids_not_exercised": 560,
+  "testids_acts_not_exercised": 1,
   "testids_says_not_exercised": 196,
   "testids_control_not_exercised": 113,
   "testids_structure_not_exercised": 250,
@@ -7600,8 +7600,8 @@
    "unclassified": 3,
    "driving_a_route": 29,
    "rendered_tests": 8,
-   "testids": 24,
-   "testids_exercised": 23
+   "testids": 25,
+   "testids_exercised": 24
   },
   "apps/workstation-superapp/src/components/EducationRoutesOut.tsx": {
    "tests": 0,
@@ -8300,7 +8300,7 @@
    "unclassified": 2,
    "driving_a_route": 9,
    "rendered_tests": 1,
-   "testids": 10,
+   "testids": 11,
    "testids_exercised": 10
   },
   "apps/workstation-superapp/src/components/employment/ApplicationStudio.tsx": {
@@ -27588,6 +27588,14 @@
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx"
    ]
   },
+  "avatar-kept-on-platform": {
+   "pages": [
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "acts"
+  },
   "avatar-not-cleared": {
    "pages": [
     "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
@@ -34018,6 +34026,15 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx"
+   ]
+  },
+  "domain-kept-on-platform": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DomainTool.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx"
    ]
   },
   "domain-profile-not-usable": {
