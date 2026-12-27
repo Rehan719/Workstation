@@ -818,6 +818,16 @@ def keys_of(obj: Any) -> dict:
     return {k: getattr(obj, k, None) for k in KEYS} if is_bound(obj) else {}
 
 
+def as_it_stands(path: Any, record: dict, field: str = "owner_id") -> dict:
+    """RECORD with the owner its file gives now (FU-9911): a run that read it before a give-back does not write the old account
+    back. Called with the lock given_back_stores takes on the store's folder; a file that cannot be read is not written over."""
+    p = pathlib.Path(path)
+    now = json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+    if isinstance(now, dict) and ENTITY_ACCOUNT in now:
+        record.update({k: now.get(k) for k in (field, *KEYS)})
+    return record
+
+
 def _store_path(where: Any) -> Optional[pathlib.Path]:
     try:
         if isinstance(where, tuple):
@@ -943,15 +953,16 @@ def given_back_stores(old_id: Any, new_id: Any) -> int:
         if p0 is None or not p0.exists():
             continue
         if kind == "dir":
-            for p in sorted(p0.glob("*.json")):
-                try:
-                    rec = json.loads(p.read_text(encoding="utf-8"))
-                except (OSError, ValueError):
-                    continue
-                if isinstance(rec, dict) and rec.get(ENTITY_ACCOUNT) == old_id:
-                    rec[ENTITY_ACCOUNT], rec[ENTITY_BASIS], rec[ENTITY_BOUND_AT] = new_id, GIVEN_BACK, _stamp()
-                    atomic_write_json(p, rec)
-                    moved += 1
+            with store_lock(p0):                     # FU-9911 - no writer's old copy lands between the read and the write
+                for p in sorted(p0.glob("*.json")):
+                    try:
+                        rec = json.loads(p.read_text(encoding="utf-8"))
+                    except (OSError, ValueError):
+                        continue
+                    if isinstance(rec, dict) and rec.get(ENTITY_ACCOUNT) == old_id:
+                        rec[ENTITY_ACCOUNT], rec[ENTITY_BASIS], rec[ENTITY_BOUND_AT] = new_id, GIVEN_BACK, _stamp()
+                        atomic_write_json(p, rec)
+                        moved += 1
             continue
         with store_lock(p0):
             try:

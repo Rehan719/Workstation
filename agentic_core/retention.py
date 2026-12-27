@@ -669,11 +669,12 @@ def _erase_workspace(name, acct):
 def _erase_projects(name, acct):
     from agentic_core.projects import api as pa
     n = 0
-    for p in sorted(pathlib.Path(pa._STORE).glob("*.json")):
-        doc = _strict(p, {}, dict)
-        if _theirs(name, acct, "owner_id", p)(doc):            # W2707 - by the account id
-            p.unlink()
-            n += 1
+    with store_lock(pa._STORE):                                # FU-9911 - a run that is writing one waits
+        for p in sorted(pathlib.Path(pa._STORE).glob("*.json")):
+            doc = _strict(p, {}, dict)
+            if _theirs(name, acct, "owner_id", p)(doc):        # W2707 - by the account id
+                p.unlink()
+                n += 1
     return n
 
 
@@ -1544,7 +1545,8 @@ ERASERS = {
     "org_cascade_runs.json": ("the runs of the AI organisation the person asked for, for no business (G186)", BY_ID,
                               _erase_rows_by_id("org_cascade_runs.json", "owner_id")),
     "proposed_catalogue.json": ("the offerings such a run proposed (G186)", BY_ID,
-                                _erase_rows_by_id("proposed_catalogue.json", "owner_id")),
+                                lambda name, acct: _erase_rows_by_id("proposed_catalogue.json", "owner_id")(name, acct)
+                                + person_rows.erase_catalogue_acts(name, acct)),
     "swarm_runs.json": ("the person's delegations to the AI organisation (W1094)", BY_ID,
                         _erase_rows_by_id("swarm_runs.json", "owner_id")),
     "qep_intel": ("the patterns the person asked to have adapted (qep_intel/adaptation_registry.json, G186)", BY_ID,

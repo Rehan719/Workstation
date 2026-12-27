@@ -24,19 +24,20 @@ NOBODYS = {
     "a key, a lock, a mark or a counter: no person's words and no account": (
         "SANDBOX.json", "avatar_keys.json", "audit_model_tag.key", "jwt_secret.key", "economy_gate_locks", "lab/STOP", MARK,
         "recovery_slot.json", "science/egress_counts.json", "demo_seed.json"),
-    "the platform's settings, models, figures, catalogues and its own work: at most the name of the administrator who changed one": (
-        "agent_hub_retention.json", "avatars/balance_objectives.json", "training_lineage.json", "chroma_db",
+    "the platform's settings, models, figures, catalogues and its own work: no person's name (step 5 read each against its writer)": (
+        "agent_hub_retention.json", "training_lineage.json", "chroma_db",
         "computed:agentic_core/api/economy.py:name_protected_entities", "governance/protected_entities.json",
         "frontier/platform_sessions.json", "genome_engine/constitution.json", "genomes", "l7_registry.json",
-        "lab/requests_signature.json", "model_baselines.json", "model_health_baselines.json", "model_lifecycle.json",
-        "organism_autonomy.json", "organism_config.json", "organism_config_history.json", "organism_suspension.json",
-        "sovereign_evolution_roadmap.json", "tier_development.json", "tier_identity.json", "science/hazard_screen/patterns.json",
-        "science/calibration_set.json", "capability_evaluations.json", "capability_decisions.json", "capability_proposals.json",
-        "horizon/asset_index.json", "horizon/inbox", "logs",
-        "meta/genome_ledger.json", "meta/ueg_graph.json", "review_misses.json",
-        "review_calibration_runs.json", "review_tier_records.json", "ops_observations.json",
-        "ops_briefs.json", "ops_sandbox/sink.jsonl", "ops_sandbox/dead_letter.jsonl", "ops_approvals.json", "request_log.jsonl",
+        "lab/requests_signature.json", "model_baselines.json", "model_health_baselines.json",
+        "organism_autonomy.json", "sovereign_evolution_roadmap.json", "tier_development.json", "tier_identity.json", "science/hazard_screen/patterns.json",
+        "capability_evaluations.json", "capability_proposals.json",
+        "horizon/asset_index.json", "logs",
+        "meta/genome_ledger.json", "meta/ueg_graph.json",
+        "review_calibration_runs.json", "ops_observations.json",
+        "ops_sandbox/sink.jsonl", "ops_sandbox/dead_letter.jsonl", "request_log.jsonl",
         "science/hazard_screen/record.jsonl", "law_reads/reads.jsonl"),
+    "put there by hand, by the Owner; no code writes it: an outside reviewer's or labeller's name is no account's": (
+        "review_tier_records.json", "science/calibration_set.json", "horizon/inbox"),
 }
 #  what the wider walk meets that no register entry names: a path the platform never writes under its data folder, or one that
 #  a named store holds under another root

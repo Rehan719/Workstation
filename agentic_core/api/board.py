@@ -119,6 +119,8 @@ def _load_for_write() -> List[Dict[str, Any]]:
 
 
 def _save(rows: List[Dict[str, Any]]) -> None:
+    from agentic_core import made_files
+    made_files.refuse_ended()                         # FU-9911 - erased while this ran: nothing of theirs comes back
     from agentic_core.config import atomic_write_json
     atomic_write_json(_STORE, rows)
 

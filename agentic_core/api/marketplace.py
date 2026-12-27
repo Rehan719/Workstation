@@ -143,7 +143,10 @@ def _load(listing_id: str) -> Listing:
 
 def _save(listing: Listing) -> Listing:
     listing.updated_at = time.time()
-    atomic_write_json(_listing_path(listing.id), {**listing.model_dump(), **_oi2707.keys_of(listing)})   # W2707
+    from agentic_core.config import store_lock
+    with store_lock(_LISTINGS_DIR):                   # FU-9911 - its owner as it stands now
+        atomic_write_json(_listing_path(listing.id), _oi2707.as_it_stands(
+            _listing_path(listing.id), {**listing.model_dump(), **_oi2707.keys_of(listing)}, "creator_id"))   # W2707
     return listing
 
 def _all_listings() -> list[Listing]:

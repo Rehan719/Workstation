@@ -168,6 +168,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the objectives stay in force; who set them is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -227,6 +231,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: that a capability was decided on, how and when, stays; which administrator decided is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -2320,6 +2328,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: what happened to a model stays; which administrator decided is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -2455,6 +2467,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the platform's settings stay in force; who changed one last is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -2473,6 +2489,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: each change of a setting stays, with its values and time; who made it is taken out, with the reason they typed",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -2492,7 +2512,12 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: a stop stays in force; who stopped it is taken out, with the reason they typed",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "that a stop is in force, and since when"
   },
   {
    "store": "owner_release_records.json",
@@ -3997,7 +4022,12 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: what an AI reviewer missed stays, for the count acts; who entered it is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "what an AI reviewer missed, as it was entered: the platform's own record of its reviewers"
   },
   {
    "store": "qep_circle.json",
@@ -4430,7 +4460,11 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "holds": "the Owner's morning briefs (W2105, P8.6), one per UK day, the newest 30 kept: each section's lines, each a sentence built from a record (an alert's id and title, a probe's id and state, the ATS mode and who set it by account id, a day's alert counts, a ticket's id and state, the support rate's basis) with the record's kind and id. No name, no ticket's words, no person's figure; a review account's ticket is listed by its id under \"counted apart\""
+   "holds": "the Owner's morning briefs (W2105, P8.6), one per UK day, the newest 30 kept: each section's lines, each a sentence built from a record (an alert's id and title, a probe's id and state, the ATS mode and who set it by account id, a day's alert counts, a ticket's id and state, the support rate's basis) with the record's kind and id. No name, no ticket's words, no person's figure; a review account's ticket is listed by its id under \"counted apart\"",
+   "erasure": {
+    "method": "agentic_core.retention.erase: each day's brief stays; who stopped ATS, and the reason they typed, are taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   }
   },
   {
    "store": "ops_sandbox/sink.jsonl",
@@ -4732,7 +4766,11 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "holds": "ATS's standing-approval record (W2111, P8.10): the uses of single-use approvals (a Change Control id, an instant, the execution's digest and the account name of whoever executed it), the runs of the last six hours (action and target ids, instants), the failures in a row and the circuits (who closed one, by account id), the refusals with their reasons (the newest 500) and per UK day the reserve admissions and the refusals counted. Of a person it keeps only the account name or id of an administrator who executed an action or closed a circuit"
+   "holds": "ATS's standing-approval record (W2111, P8.10): the uses of single-use approvals (a Change Control id, an instant, the execution's digest and the account name of whoever executed it), the runs of the last six hours (action and target ids, instants), the failures in a row and the circuits (who closed one, by account id), the refusals with their reasons (the newest 500) and per UK day the reserve admissions and the refusals counted. Of a person it keeps only the account name or id of an administrator who executed an action or closed a circuit",
+   "erasure": {
+    "method": "agentic_core.retention.erase: that an approval was used or a circuit closed, and when, stays; who did it is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   }
   },
   {
    "store": "recovery_slot.json",

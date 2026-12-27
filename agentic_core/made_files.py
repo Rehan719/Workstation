@@ -52,6 +52,12 @@ def asker_ended() -> bool:
     return words_owner.of().basis == words_owner.ENDED
 
 
+def refuse_ended() -> None:
+    """Called by each writer of what a long run made: a run begun before its asker's erasure writes nothing after it."""
+    if asker_ended():
+        raise Ended("the account that asked has ended, so nothing was kept")
+
+
 def lock():
     """Held while whose each document is, is read and written: an erasure, a give-back and the Owner's deletion each wait
     for an adoption that began before them, so none is written back behind them."""
@@ -73,8 +79,7 @@ def _path(output_id: str) -> pathlib.Path:
 def record(output_id: str, name: str, owner_id: Optional[str], binding: Dict[str, Any], *, kind: str,
            project_id: Optional[str] = None, title: str = "", from_accounts: Any = (), made_at: Optional[str] = None) -> None:
     """Whose the file about to be written is. Raises when it cannot be kept: no document is written without it."""
-    if asker_ended():
-        raise Ended("the account that asked has ended, so nothing was kept")
+    refuse_ended()
     _record(output_id, name, owner_id, binding, kind=kind, project_id=project_id, title=title, from_accounts=from_accounts,
             made_at=made_at)
 

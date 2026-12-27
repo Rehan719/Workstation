@@ -288,3 +288,92 @@ def test_g186_step5_a_quality_record_erased_in_another_process_is_not_written_ba
 
 if __name__ == "__main__":
     main(sys.argv[1])
+
+
+# ── a run that began before (the coordinator's words of 2026-12-27) ───────────────────────────────────────────────────
+@pytest.fixture
+def runs(tmp_path, monkeypatch):
+    """A made-up person's project, its page reached through the store itself."""
+    from agentic_core import made_files as MF
+    from agentic_core.auth import owner_ids as oi
+    from agentic_core.projects import api as pa
+    for d in ("projects", "proposals", "texts", "made_files"):
+        (tmp_path / d).mkdir()
+    monkeypatch.setattr(pa, "_STORE", tmp_path / "projects")
+    monkeypatch.setattr(pa, "_PROPOSALS_DIR", tmp_path / "proposals")
+    monkeypatch.setattr(pa, "_OUTPUTS_DIR", tmp_path / "texts")
+    monkeypatch.setattr(MF, "_folder", lambda: tmp_path / "made_files")
+    stores = tuple((*s[:2], tmp_path / s[0], s[3]) for s in oi.STORES if s[0] in ("projects", "proposals"))
+    monkeypatch.setattr(oi, "STORES", stores)
+    monkeypatch.setattr(oi, "_store_path", lambda w: w)
+    monkeypatch.setattr(oi, "_given_back_names_kept_with_ids", lambda *_a: 0)
+    p = pa.Project(title="made up", description="made up", owner_id="made-up-a", owner_account_id="old", owner_account_basis="b",
+                   owner_account_bound_at="t")
+    pa._save(p)
+    return pa, oi, p, tmp_path
+
+
+def test_g186_step5_a_run_begun_before_a_give_back_keeps_the_owner_as_it_stands_now(runs):
+    pa, oi, p, root = runs
+    q = pa.Proposal(project_id=p.id, project_title="t", from_stage="concept", to_stage="prototype", owner_id="made-up-a",
+                    owner_account_id="old", owner_account_basis="b")
+    pa._save_proposal(q)
+    running, voted = pa._load(p.id), pa._load_proposal(q.id)
+    assert oi.given_back_stores("old", "new") == 2
+    out = pa._save_output(running, "words")
+    running.status = "done"
+    pa._save(running)
+    pa._save_proposal(voted)
+    now = json.loads((root / "projects" / f"{p.id}.json").read_text())
+    assert (now["owner_account_id"], now["status"], len(now["outputs"])) == ("new", "done", 1)
+    assert json.loads((root / "made_files" / f"{out.output_id}.json").read_text())["owner_account_id"] == "new"
+    assert json.loads((root / "proposals" / f"{q.id}.json").read_text())["owner_account_id"] == "new"
+
+
+def test_g186_step5_a_run_begun_before_an_erasure_brings_nothing_back(runs, monkeypatch):
+    import inspect
+    pa, _oi, p, root = runs
+    running = pa._load(p.id)
+    (root / "projects" / f"{p.id}.json").unlink()                               # the erasure took it
+    with pytest.raises(RuntimeError, match="deleted"):
+        pa._save(running)
+    assert not list((root / "projects").glob("*.json"))
+    #  each writer of what a long run made, called for an account that has ended
+    from agentic_core import made_files as MF
+    from agentic_core.api import board, deliverables, digital_twin, forge, resource_fabric, swarm
+    from agentic_core.api import transformation_orchestration as tr
+    monkeypatch.setattr(MF, "asker_ended", lambda: True)
+    for write in (lambda: board._save([]), lambda: forge._save([]), lambda: deliverables._change1734(lambda rows: None),
+                  lambda: digital_twin._save_twin({"model_id": "made-up"}), lambda: tr._save_run({"transformation_id": "made-up"}),
+                  lambda: resource_fabric._save_swarms([]), lambda: resource_fabric._finish_run_row({"run_id": "made-up"})):
+        with pytest.raises(MF.Ended):
+            write()
+    assert inspect.getsource(swarm).count("made_files.refuse_ended()") == 3     # its delegation, its catalogue, its run
+
+
+def test_g186_step5_an_administrators_name_on_the_platforms_settings_goes_and_the_setting_stays():
+    from agentic_core import person_rows as P
+
+    class W(P.Who):
+        def __init__(self):
+            self.name, self.uid, self.sure, self.alone = "made-up-adm", "id-adm", {"id-adm"}, True
+            from agentic_core.auth import owner_ids
+            self.oi = owner_ids
+    at = "2026-12-01T00:00:00Z"
+    rows = {"capability_decisions.json": [{"decided_by": "made-up-adm", "decided_by_id": "id-adm", "ratified_by": "other", "at": at}],
+            "model_lifecycle.json": {"events": [{"event": "retired", "decided_by": "made-up-adm"}]},
+            "ops_approvals.json": {"uses": {"x": {"executor": "made-up-adm", "at": at}}, "circuits": {"c": {"closed_by": "made-up-adm"}}},
+            "review_misses.json": [{"entered_by": "made-up-adm", "what": "w"}],
+            "avatars/balance_objectives.json": {"objectives": [1], "set_by": "made-up-adm"},
+            "organism_config.json": {"organism": {"rpm_limit": 3}, "updated_by": "made-up-adm"},
+            "organism_config_history.json": [{"updated_by": "made-up-adm", "reason": "made-up-adm typed this", "new_value": 3}],
+            "organism_suspension.json": {"ats": {"mode": "OFF", "set_by": "user:made-up-adm", "reason": "made-up-adm typed this"}},
+            "ops_briefs.json": {"briefs": {"d": {"sections": {"mode": {"lines": [
+                {"text": f"Stopped by user:made-up-adm at {at}: made-up-adm typed this"},
+                {"text": f"ATS mode OFF, set by user:made-up-adm at {at}"}, {"text": f"Stopped by other at {at}: theirs"}]}}}}}}
+    for store, doc in rows.items():
+        n = (P._brief(doc, W()) if store == "ops_briefs.json" else 0) + P.denamed(doc, W(), P.DENAMED[store][1])
+        assert n and "made-up-adm" not in json.dumps(doc) and "id-adm" not in json.dumps(doc), (store, doc)
+    assert rows["capability_decisions.json"][0]["ratified_by"] == "other" and rows["organism_config.json"]["organism"] == {"rpm_limit": 3}
+    assert rows["organism_suspension.json"]["ats"]["mode"] == "OFF"
+    assert rows["ops_briefs.json"]["briefs"]["d"]["sections"]["mode"]["lines"][2]["text"] == f"Stopped by other at {at}: theirs"

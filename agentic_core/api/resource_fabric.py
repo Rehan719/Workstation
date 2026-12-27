@@ -1806,6 +1806,8 @@ def _start_run_row(row: Dict[str, Any]) -> Dict[str, Any]:
 def _finish_run_row(row: Dict[str, Any]) -> None:
     """W1762 - complete this run's own started row in place (its started_at kept); append when the history no longer
     holds it (the cap dropped it, or it was never written). Raises as the write it replaces did."""
+    from agentic_core import made_files
+    made_files.refuse_ended()                         # FU-9911 - erased while this ran: nothing of theirs comes back
     from agentic_core import config as _cfg
     from agentic_core.config import atomic_write_json, store_lock
     _st = data_path("composition_runs.json")
@@ -4359,6 +4361,8 @@ _SWARM_CAP = 200
 
 
 def _save_swarms(rows: List[Dict[str, Any]]) -> None:
+    from agentic_core import made_files
+    made_files.refuse_ended()                         # FU-9911 - erased while this ran: nothing of theirs comes back
     from agentic_core.config import atomic_write_json
     atomic_write_json(_SWARM_STORE, rows[-_SWARM_CAP:])
 

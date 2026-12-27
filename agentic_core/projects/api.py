@@ -35,7 +35,7 @@ from typing import AsyncIterator, Literal, Optional
 from fastapi import APIRouter, Depends, HTTPException, Request
 from agentic_core.interop.agui.adapter import respond as agui_respond   # W3313 (G21): the one adapter call
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
 
 from agentic_core.auth.core import get_current_user, request_owner_id, user_can_access
 from agentic_core.ai.figures_rule import SAID_TO_THE_MODEL as _FIGURES   # G155 (FU-3443): no invented figure
@@ -171,6 +171,7 @@ class Project(BaseModel):
     #  where it came from {mandate_id, ws_id, source_ref}. A project made here carries neither.
     vsb_id: Optional[str] = None
     imported: Optional[dict] = None
+    _kept: bool = PrivateAttr(default=False)     # FU-9911 - it has a file: one gone since is never written back
 
 
 class CreateProjectRequest(BaseModel):
@@ -203,7 +204,9 @@ def _load(project_id: str) -> Project:
     p = _path(project_id)
     if not p.exists():
         raise HTTPException(status_code=404, detail=f"Project {project_id} not found")
-    return Project(**json.loads(p.read_text()))
+    project = Project(**json.loads(p.read_text()))
+    project._kept = True
+    return project
 
 
 def _load_scoped(project_id: str, user: dict | None) -> Project:
@@ -230,7 +233,27 @@ def project_for_caller(project_id: str, user: dict | None) -> Project:
     return _load_scoped(project_id, user)
 
 
+GONE186 = "the project was deleted while this ran, so nothing was kept"
+
+
+def _owner_now(project: Project) -> None:
+    """FU-9911 - whose the project is now, read from its file: a run begun before a give-back held the old account."""
+    now = _oi2707.as_it_stands(_path(project.id), {})
+    for k, v in now.items():
+        setattr(project, k, v)
+
+
 def _save(project: Project) -> None:
+    from agentic_core.config import store_lock
+    with store_lock(_STORE):                         # the lock an erasure, a deletion and a give-back take
+        if project._kept and not _path(project.id).exists():
+            raise RuntimeError(GONE186)
+        _owner_now(project)
+        _write(project)
+        project._kept = True
+
+
+def _write(project: Project) -> None:
     project.updated_at = time.time()
     #  W1517 (FU-1919) - WRITTEN WHOLE BY REPLACE (atomic_write_json: a temporary file in the same folder, flushed and
     #  fsynced, then os.replace), as the model's own JSON gives the record; write_text emptied the file first, so a
@@ -276,6 +299,7 @@ def _save_output(project: Project, text: str,
     #  document is left behind it, and the project is not written back
     if not _path(project.id).exists():
         raise RuntimeError("the project was deleted while its document was being written, so nothing was kept")
+    _owner_now(project)
     from agentic_core import made_files as _mf186      # G186 step 4 (FU-9909) - whose it is, kept before the text is
     _mf186.record(output_id, out_path.name, project.owner_id, _oi2707.keys_of(project), kind="project",
                   project_id=project.id, title=project.title)
@@ -336,7 +360,10 @@ DIRECT_ADVANCE_RETIRED = True
 
 def _save_proposal(p: Proposal) -> None:
     #  W1517 (FU-1919) - written whole by replace, as a project's record is
-    atomic_write_json(_PROPOSALS_DIR / f"{p.id}.json", {**json.loads(p.model_dump_json()), **_oi2707.keys_of(p)})
+    from agentic_core.config import store_lock
+    f = _PROPOSALS_DIR / f"{p.id}.json"
+    with store_lock(_PROPOSALS_DIR):                  # FU-9911 - its owner as it stands now
+        atomic_write_json(f, _oi2707.as_it_stands(f, {**json.loads(p.model_dump_json()), **_oi2707.keys_of(p)}))
 
 
 def _load_proposal(proposal_id: str) -> Proposal:
@@ -583,7 +610,9 @@ async def delete_project(project_id: str, confirm_title: str | None = None,
         raise HTTPException(status_code=409, detail=(
             "Not deleted: deleting a project cannot be undone, so it needs the project's title typed back exactly "
             "(confirm_title), and it was not."))
-    _path(project_id).unlink()
+    from agentic_core.config import store_lock
+    with store_lock(_STORE):
+        _path(project_id).unlink(missing_ok=True)
     #  W678 - a proposal still pending for this project is told so, with the time. Nothing else about it changes:
     #  approving it already refuses (the project is gone), and now the record says why.
     for _p in _all_proposals():

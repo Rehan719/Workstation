@@ -86,6 +86,10 @@ LEFT_OUT_OF = {
     "teacher_vetting.json": "a teacher's vetting", "qep_moderation.json": "a teacher's vetting",
     "second_factor.json": "your second factor", "outside_signin.json": "your second factor", "mcp": "your second factor",
     "g111_service_identities": "your second factor",
+    #  the name of the administrator who acted on the platform's own settings
+    **dict.fromkeys(("capability_decisions.json", "model_lifecycle.json", "ops_approvals.json", "review_misses.json",
+                     "avatars/balance_objectives.json", "organism_config.json", "organism_config_history.json",
+                     "organism_suspension.json", "ops_briefs.json"), "an administrator's acts"),
 }
 
 

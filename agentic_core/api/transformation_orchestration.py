@@ -70,6 +70,8 @@ def _save_run(run: Dict[str, Any]) -> None:
     #  W1517 (FU-1917) - WRITTEN WHOLE BY REPLACE (atomic_write_json: a temporary file in the same folder, flushed
     #  and fsynced, then os.replace), so a kill mid-write never leaves a run record half written for the listing to
     #  meet; a write that fails leaves the folder as it was
+    from agentic_core import made_files
+    made_files.refuse_ended()                         # FU-9911 - erased while this ran: nothing of theirs comes back
     from agentic_core.config import atomic_write_json
     atomic_write_json(_RUNS / f"{run['transformation_id']}.json", run)
 

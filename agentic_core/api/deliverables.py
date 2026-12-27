@@ -1127,6 +1127,8 @@ def _change1734(change, owner: Optional[str] = None, trim: bool = True) -> List[
     whole-by-replace write, as the fabric's refused-run path does. `change(rows)` edits the list in place. Returns the
     rows the cap dropped. Review 1: a produce or a regenerate passes its owner, so only that owner's rows are trimmed
     and named; the heartbeat's re-screen trims nothing (trim=False), so it never drops a row no answer names."""
+    from agentic_core import made_files
+    made_files.refuse_ended()                         # FU-9911 - erased while this ran: nothing of theirs comes back
     from agentic_core.config import store_lock
     _STORE.parent.mkdir(parents=True, exist_ok=True)
     with store_lock(_STORE):

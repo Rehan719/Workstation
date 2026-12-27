@@ -51,6 +51,8 @@ def _load_runs() -> list[dict]:
 def _save_run(run: dict) -> None:
     """W1094 (FU-1273) - one delegation appended atomically, under the store's lock. A store that cannot be read
     whole is refused (StoreUnavailable), so what it held is never written over (W472)."""
+    from agentic_core import made_files
+    made_files.refuse_ended()                         # FU-9911 - erased while this ran: nothing of theirs comes back
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
     with store_lock(_RUNS_STORE):
         runs = read_json_strict(_RUNS_STORE, [], expect=list)
@@ -1238,6 +1240,8 @@ async def cascade_orchestration(req: CascadeRequest,
         _cat_floor = _floor615(_served_by_agent.get("cascade_catalogue"))
         if _cat_floor:
             catalogue_items = []
+        from agentic_core import made_files
+        made_files.refuse_ended()                         # FU-9911 - erased while this ran: nothing of theirs comes back
         _cat_store = data_path("proposed_catalogue.json")
         _cat = read_json_strict(_cat_store, list, expect=list)      # W472 (FU-053) — refused, never replaced
         _cat.append({"run_id": run_id, "mission": req.mission[:160], "domain": req.domain, **_whose186,
@@ -1680,6 +1684,8 @@ async def cascade_orchestration(req: CascadeRequest,
     # their appraisals and Development Actions — evaporated at response time). Compact + capped + atomic;
     # a non-colliding store (swarm_cascades.json holds fabric cascade DEFINITIONS, not runs).
     try:
+        from agentic_core import made_files
+        made_files.refuse_ended()                         # FU-9911 - erased while this ran: nothing of theirs comes back
         _runs_store = data_path("org_cascade_runs.json")
         _runs = read_json_strict(_runs_store, list, expect=list)    # W472 (FU-053) — refused, never replaced
         _runs.append({**_reply_evidence(provenance['served_by']), 

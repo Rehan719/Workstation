@@ -23,7 +23,8 @@ ERASED = "an erased account"
 WORDS = "[erased]"
 #  a time a row states under a key of its own, beside the migration's own keys (owner_ids.MADE_KEYS)
 TIMES = ("declared_at", "added_at", "accepted_at", "approved_at", "edited_at", "generated_at", "offered_at", "decided_at",
-         "purchased_at", "filed_at", "reflection_tag_at", "corrected_at")
+         "purchased_at", "filed_at", "reflection_tag_at", "corrected_at", "entered_at", "closed_at", "set_at", "applied_at", "last_updated")
+_STOPPED = re.compile(r"(Stopped by |ATS mode \w+, set by )(.+?) at (\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:\d\d)|None)(: .*)?\Z", re.S)
 _BUSINESS = re.compile(r"vsb-[0-9a-z]+\Z")
 
 
@@ -214,6 +215,24 @@ DENAMED: Dict[str, Tuple[str, tuple, str]] = {
     "transformation_runs": ("transformation_runs/*.json", (("asked_by", ()),),
                             "a business's transformation run stays with it (decision 19), and the platform's own is an "
                             "administrator's; who asked for it is taken out"),
+    "capability_decisions.json": ("capability_decisions.json", (("decided_by", ()), ("decided_by_id", ()), ("ratified_by", ())),
+                                  "that a capability was decided on, how and when, stays; which administrator decided is taken out"),
+    "model_lifecycle.json": ("model_lifecycle.json", (("decided_by", ()),),
+                             "what happened to a model stays; which administrator decided is taken out"),
+    "ops_approvals.json": ("ops_approvals.json", (("executor", ()), ("closed_by", ())),
+                           "that an approval was used or a circuit closed, and when, stays; who did it is taken out"),
+    "review_misses.json": ("review_misses.json", (("entered_by", ()),),
+                           "what an AI reviewer missed stays, for the count acts; who entered it is taken out"),
+    "avatars/balance_objectives.json": ("avatars/balance_objectives.json", (("set_by", ()),),
+                                        "the objectives stay in force; who set them is taken out"),
+    "organism_config.json": ("organism_config.json", (("updated_by", ()),),
+                             "the platform's settings stay in force; who changed one last is taken out"),
+    "organism_config_history.json": ("organism_config_history.json", (("updated_by", ("reason",)),),
+                                     "each change of a setting stays, with its values and time; who made it is taken out, with the "
+                                     "reason they typed"),
+    "organism_suspension.json": ("organism_suspension.json", (("set_by", ("reason",)),),
+                                 "a stop stays in force; who stopped it is taken out, with the reason they typed"),
+    "ops_briefs.json": ("ops_briefs.json", (), "each day's brief stays; who stopped ATS, and the reason they typed, are taken out"),
 }
 #  a row of the person's that is a business's too, by the field that names it: it stays with the business (decision 19)
 WITH_A_BUSINESS = {"genesis_journeys/*.json": "established_vsb", "digital_twins/*.json": "entity_scope",
@@ -278,11 +297,33 @@ def _dename(store: str, p: pathlib.Path, who: Who) -> int:
             n, doc = _without(doc, lambda r, _k: who.owns(r, ("owner_id",)), False)
         if store == "transformation_runs":
             n += _charter(doc, who)
+        if store == "ops_briefs.json":
+            n += _brief(doc, who)
         n += denamed(doc, who, DENAMED[store][1])
         if store == "avatars/ratifications.json" and n:
             _ended(doc)
         return n, doc
     return _changed(p, fn)
+
+
+def erase_catalogue_acts(name: str, acct: Any) -> int:
+    """A business's proposal stays with it (decision 19); who curated an offering or declined it, and why, is taken out."""
+    who, p = Who(name, acct), _root() / "proposed_catalogue.json"
+    return _changed(p, lambda doc: (denamed(doc, who, (("by", ("reason",)),)), doc))
+
+
+def _brief(doc: Any, who: Who, day: Any = None) -> int:
+    """The brief is sentences: "ATS mode OFF, set by <who> at <when>" and "Stopped by <who> at <when>: <their reason>"."""
+    n = 0
+    if isinstance(doc, dict):
+        for k, v in doc.items():
+            m = _STOPPED.match(v) if isinstance(v, str) else None
+            if m and who.named(m[2], m[3]):
+                doc[k] = f"{m[1]}{ERASED} at {m[3]}" + (": [erased]" if m[4] else "")
+                n += 1
+    for v in doc.values() if isinstance(doc, dict) else doc if isinstance(doc, list) else ():
+        n += _brief(v, who)
+    return n
 
 
 def _charter(doc: Any, who: Who) -> int:
