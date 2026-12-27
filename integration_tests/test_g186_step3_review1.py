@@ -166,6 +166,11 @@ def test_g186_s3r1_a_person_whose_name_and_id_are_part_of_anothers_takes_nothing
     users = core._load_users()
     near = [(me["username"] + "x", me["user_id"] + "x"), (me["username"][:-1], me["user_id"][:-1]),
             (me["username"].upper(), me["user_id"].upper())]
+    #  a disk that does not tell capitals apart keeps one file for the last pair, and no such second account can be made
+    #  (test_g186_windows.py): the pair is of two made before, on a disk that does
+    (biz["tmp"] / "a-disk").write_text("", encoding="utf-8")
+    if (biz["tmp"] / "A-DISK").exists():
+        near.pop()
     for n, i in near:
         users[n] = {**users[me["username"]], "username": n, "user_id": i}
     core._save_users(users)
@@ -185,7 +190,7 @@ def test_g186_s3r1_a_person_whose_name_and_id_are_part_of_anothers_takes_nothing
     z, _man = _person(biz)
     text = _whole(z)
     assert "MINE-PART-" in text and "MINE-0-" in text
-    assert "THEIRS" not in text and not [n for n, _i in (near[0], near[2]) if n in text]
+    assert "THEIRS" not in text and not [n for n, _i in (near[0], *near[2:]) if n in text]
 
 
 def test_g186_s3r1_a_person_with_large_files_restores_equal(biz, monkeypatch):  # noqa: F811

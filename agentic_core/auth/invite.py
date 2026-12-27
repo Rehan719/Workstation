@@ -266,7 +266,8 @@ async def invite(req: InviteRequest, admin: dict = Depends(core.require_admin)):
     exp = now + LINK_TTL_S
     with core._users_mutation():
         users = _store_whole()
-        if any(k != email and str(k).lower() == email for k in users):
+        from agentic_core.auth import names
+        if names.twin(users, email):
             raise _refused(409, "An account already holds this email address written another way: nothing was "
                                 "changed.")
         acct = users.get(email)

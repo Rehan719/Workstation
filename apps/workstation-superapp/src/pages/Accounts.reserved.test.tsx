@@ -44,4 +44,18 @@ describe('Accounts, rendered against the listing the administrator is given', ()
     expect(within(card).getByRole('button', { name: 'Revoke access' })).toBeTruthy();
     expect(held[0].name_reserved).toContain('is kept, not deleted');
   });
+
+  it('says on both of two accounts whose names are one file on a Windows disk, and on no other', async () => {
+    const said = "Another account's name differs from this one only in capitals, blanks or accents.";
+    const [one] = captured.users.body.users.filter(u => u.username !== 'anonymous' && u.role !== 'admin');
+    const users = [...captured.users.body.users.filter(u => u !== one),
+                   ...[one.username, one.username.toUpperCase()].map(username => ({ ...one, username, name_shared: said }))];
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, statusText: '',
+                                                json: async () => ({ ...captured.users.body, users }) }) as unknown as Response));
+    render(<Accounts />);
+    await waitFor(() => expect(screen.getAllByTestId('account-name-shared')).toHaveLength(2));
+    for (const name of [one.username, one.username.toUpperCase()]) {
+      expect(within(screen.getByTestId(`account-${name}`)).getByTestId('account-name-shared').textContent).toBe(said);
+    }
+  });
 });

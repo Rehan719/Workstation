@@ -39,6 +39,27 @@ def key(name) -> str:
     return " ".join(str(name or "").split()).casefold()
 
 
+def one_file(name) -> str:
+    """The name as a disk that does not tell capitals apart reads it (Windows; macOS, which also composes accents)."""
+    import unicodedata
+    return key(unicodedata.normalize("NFC", key(name)).upper())
+
+
+TWIN_REFUSED = ("An account already holds this name written another way (in capitals, blanks or accents). Some records are kept in a file "
+                "named after the account, and on Windows the two would share one, so one person would be shown the other's: choose another "
+                "name. Nothing was created.")
+TWIN_HELD = ("Another account's name differs from this one only in capitals, blanks or accents. On a Windows or macOS machine the two "
+             "share the files kept under a name, their practice records among them, so each may be shown the other's. Both are kept: "
+             "remove one of them on the machine (python -m agentic_core.auth.remove_account NAME), and make that person an account "
+             "under another name.")
+
+
+def twin(users, name) -> "str | None":
+    """The name of another account that is NAME to such a disk, or None. Every route that makes an account asks it."""
+    want = one_file(name)
+    return next((str(k) for k in users if str(k) != str(name) and one_file(k) == want), None)
+
+
 def path() -> pathlib.Path:
     from agentic_core.auth import core
     return pathlib.Path(core._USER_STORE).with_name("names_history.json")

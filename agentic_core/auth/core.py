@@ -1754,9 +1754,14 @@ def reserved_name_held(username) -> str | None:
     return why[:-len(_NOTHING_CREATED)] if why and why.endswith(_NOTHING_CREATED) else why
 
 
-def _name_held_said(username) -> dict:
-    """W1706 - the account listing's mark on an account under a name no account may hold, or nothing at all."""
+def _name_held_said(username, twins=()) -> dict:
+    """W1706 - the account listing's mark on an account under a name no account may hold, or nothing at all. TWINS: the names, as
+    a Windows disk reads them, that more than one account holds; none can be made now, and one made before is said."""
     why = reserved_name_held(username)
+    if twins and not why:
+        from agentic_core.auth import names as _names_tw
+        if _names_tw.one_file(username) in twins:
+            return {"name_shared": _names_tw.TWIN_HELD}      # a mark of its own: this name may be held, beside no twin
     return {"name_reserved": NAME_HELD_SAID.format(why=why)} if why else {}
 
 
@@ -1792,6 +1797,9 @@ async def register(req: RegisterRequest, _admin: dict = Depends(require_admin)):
         users = _load_users_strict()             # W1710 - never written over a store not read whole
         if req.username in users:
             raise HTTPException(status_code=409, detail=f"Username '{req.username}' already exists.")
+        from agentic_core.auth import names as _names_tw
+        if _names_tw.twin(users, req.username):
+            raise HTTPException(status_code=409, detail=_names_tw.TWIN_REFUSED)
         users[req.username] = {
             "user_id": str(uuid.uuid4()),
             "username": req.username,
@@ -1922,6 +1930,9 @@ async def self_serve_signup(req: SignupRequest, request: Request = None):
         if _names_r2.removed_record(req.username) is not None:
             _attempt_count(_addr_su865)
             raise HTTPException(status_code=409, detail=_names_r2.REMOVED_REFUSED)
+        if _names_r2.twin(users, req.username):
+            _attempt_count(_addr_su865)          # it says a name is held, as the 409 above does
+            raise HTTPException(status_code=409, detail=_names_r2.TWIN_REFUSED)
         users[req.username] = {
             "user_id": str(uuid.uuid4()),
             "username": req.username.strip(),
@@ -2063,6 +2074,9 @@ async def list_users(_admin: dict = Depends(require_admin)):
     from agentic_core.auth import entity_service as _es111
     from agentic_core.auth import testers as _testers  # W1673
     users = _load_users_strict()                 # W1710 - an unreadable store is said, never listed as empty
+    from collections import Counter
+    from agentic_core.auth import names as _names_tw
+    _twins = {k for k, n in Counter(_names_tw.one_file(n) for n in users).items() if n > 1}
     return {
         "users": [
             {
@@ -2079,7 +2093,7 @@ async def list_users(_admin: dict = Depends(require_admin)):
                 #  W1950 - review 2: a review account is said as one in the list (its kind and mode), no key on any other
                 **({"review_account": f"{_review_kind_of(u)} {u.get('review_mode')}"} if _review_kind_of(u) else {}),
                 #  W1706 - an account under a name no account may hold is said, and kept (no key on any other)
-                **_name_held_said(u["username"]),
+                **_name_held_said(u["username"], _twins),
                 #  W1900 - a suspended account is said as one (no key on any other)
                 **({"suspended": True, "suspended_at": u.get("suspended_at")} if is_suspended(u) else {}),
                 #  G111 - a service identity is listed as one (its kind and scope), and never counted as a person

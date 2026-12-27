@@ -79,6 +79,7 @@ import re
 import secrets
 import shutil
 import sqlite3
+import time
 import uuid
 import zipfile
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
@@ -2473,9 +2474,13 @@ def export(scope: Dict[str, Any], *, by: Any, resume: Optional[str] = None,
         #  G193 review 1 (FU-3580) - an export is long: whoever lost the entity, the grant or their account meanwhile gets no bundle
         authorise(scope, by)
         M.standing(Refused, by)
-        man = _manifest(work, prog, scope, meta, omissions, before, C, SN)
         out = folder() / f"{bid}.zip"
-        _zip(work, out)
+        try:
+            man = _manifest(work, prog, scope, meta, omissions, before, C, SN)
+            _zip(work, out)
+        except FileNotFoundError:
+            _still_wanted(work)
+            raise
         #  G186 step 3 review 1: a large file is long in the packing, and a link or an account may end meanwhile
         if _erasure_since(prog.get("erasures_known") or []) or "person" in scope and _children_changed(prog, scope["person"]):
             out.unlink(missing_ok=True)
@@ -2502,37 +2507,68 @@ def _stream(work, prog, name, rows, omissions, keys, shapes, hook) -> None:
                 _strip_credential_fields(row["record"], omissions, row.get("store") or name)
         return
     p = work / "files" / "bundle" / f"{name}.jsonl"
+    _still_wanted(work)
     p.parent.mkdir(parents=True, exist_ok=True)
     if not p.exists():
         p.write_bytes(b"")
-    with open(p, "r+b") as f:
-        f.truncate(st["bytes"])
-        f.seek(st["bytes"])
-        skip = st["count"]
-        n = 0
-        for row in rows:
-            n += 1
-            where = row.get("store") if isinstance(row, dict) and row.get("store") else name
-            if isinstance(row, dict) and "record" in row:
-                row = {**row, "record": _strip_credential_fields(row["record"], omissions, where)}
-            if n <= skip:
-                continue
-            what = secret_in(row, keys, shapes)
-            if what:
-                raise Refused(f"a secret-shaped string ({what}) is in the {name} partition: the bundle is refused "
-                              "whole and nothing was kept", 422)
-            if hook is not None:
-                hook(name, n)
-            f.write((canonical(row) + "\n").encode("utf-8"))
-            if n % CHECKPOINT_EVERY == 0:
+    at, waiting = st["bytes"], []
+
+    def put(sync: bool) -> int:
+        """What waits, written where the part ends. The part is open only here: on Windows a file that is open cannot be
+        removed, so an erasure left a part of a person's file, or of a child's, behind while it was being made."""
+        nonlocal at
+        _still_wanted(work)
+        try:
+            with open(p, "r+b") as f:
+                f.truncate(at)
+                f.seek(at)
+                for line in waiting:
+                    f.write(line)
                 f.flush()
-                os.fsync(f.fileno())
-                st.update({"count": n, "bytes": f.tell()})
-                _save_progress(work, prog)
-        f.flush()
-        os.fsync(f.fileno())
-        st.update({"done": True, "count": n, "bytes": f.tell()})
+                if sync:
+                    os.fsync(f.fileno())
+                at = f.tell()
+        except FileNotFoundError:
+            raise Refused(TAKEN_AWAY_SAID, 409) from None
+        waiting.clear()
+        return at
+    put(False)
+    skip = st["count"]
+    n = size = 0
+    for row in rows:
+        n += 1
+        where = row.get("store") if isinstance(row, dict) and row.get("store") else name
+        if isinstance(row, dict) and "record" in row:
+            row = {**row, "record": _strip_credential_fields(row["record"], omissions, where)}
+        if n <= skip:
+            continue
+        what = secret_in(row, keys, shapes)
+        if what:
+            raise Refused(f"a secret-shaped string ({what}) is in the {name} partition: the bundle is refused "
+                          "whole and nothing was kept", 422)
+        if hook is not None:
+            hook(name, n)
+        waiting.append((canonical(row) + "\n").encode("utf-8"))
+        size += len(waiting[-1])
+        if n % CHECKPOINT_EVERY == 0:
+            st.update({"count": n, "bytes": put(True)})
+            _save_progress(work, prog)
+            size = 0
+        elif size > 1 << 20:                            # a person's own files may be large: they do not gather in memory
+            put(False)
+            size = 0
+    st.update({"done": True, "count": n, "bytes": put(True)})
     _save_progress(work, prog)
+
+
+TAKEN_AWAY_SAID = ("this bundle was taken away while it was made: an erasure, or a change to what a child's own rules give, ends every "
+                   "bundle held here. Make a new bundle")
+
+
+def _still_wanted(work: pathlib.Path) -> None:
+    """Refused once an erasure has taken the working folder away: nothing is written into a new one in its place."""
+    if not (work / "progress.json").is_file():
+        raise Refused(TAKEN_AWAY_SAID, 409)
 
 
 def _manifest(work, prog, scope, meta, omissions, before, C, SN) -> Dict[str, Any]:
@@ -2582,13 +2618,17 @@ def _manifest(work, prog, scope, meta, omissions, before, C, SN) -> Dict[str, An
 
 def _zip(work: pathlib.Path, out: pathlib.Path) -> None:
     tmp = out.with_name(out.name + ".partial")
-    with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED) as z:
-        z.write(work / "MANIFEST.json", "MANIFEST.json")
-        for name in PARTITIONS:
-            #  a person's own files may be any bytes: stored as they are, no member is ever taken for a bomb at the restore
-            z.write(work / "files" / "bundle" / f"{name}.jsonl", f"files/bundle/{name}.jsonl",
-                    zipfile.ZIP_STORED if name == "own_parts" else None)
-    os.replace(tmp, out)
+    try:
+        with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED) as z:
+            z.write(work / "MANIFEST.json", "MANIFEST.json")
+            for name in PARTITIONS:
+                #  a person's own files may be any bytes: stored as they are, no member is ever taken for a bomb at the restore
+                z.write(work / "files" / "bundle" / f"{name}.jsonl", f"files/bundle/{name}.jsonl",
+                        zipfile.ZIP_STORED if name == "own_parts" else None)
+        os.replace(tmp, out)
+    except BaseException:                                   # half a person's file is not left beside the finished ones
+        tmp.unlink(missing_ok=True)
+        raise
     if os.name == "posix":
         os.chmod(out, 0o600)
 
@@ -2627,17 +2667,39 @@ def _erase_all() -> int:
     return _empty(folder()) + _empty(folder().with_name(NOT_EXPORTED_DIRS[0]))
 
 
+class StillOpen(OSError):
+    """A held bundle that could not be removed: a request that is packing or fetching it has it open (Windows)."""
+
+
+HELD_WAIT = 3.0
+
+
 def _empty(base: pathlib.Path) -> int:
-    n = 0
+    """Every bundle under BASE removed. One that a request has open cannot be on Windows: it is tried again until HELD_WAIT is
+    over, and then this raises, once the rest are gone. It was left without a word, and the erasure called itself complete."""
+    n, left = 0, []
     if not base.is_dir() or base.is_symlink():
         return 0
     for p in sorted(base.iterdir()):
-        if p.is_dir() and not p.is_symlink():
-            n += sum(1 for x in p.rglob("*") if x.is_file())
-            shutil.rmtree(p, ignore_errors=True)
-        elif p.is_file() or p.is_symlink():
-            p.unlink()
-            n += 1
+        whole = p.is_dir() and not p.is_symlink()
+        n += sum(1 for x in p.rglob("*") if x.is_file()) if whole else 1
+        left.append(p)
+    until = time.monotonic() + HELD_WAIT
+    while left:
+        for p in list(left):
+            if p.is_dir() and not p.is_symlink():
+                shutil.rmtree(p, ignore_errors=True)
+            else:
+                try:
+                    p.unlink(missing_ok=True)
+                except PermissionError:
+                    pass
+            if not os.path.lexists(p):
+                left.remove(p)
+        if left and time.monotonic() >= until:
+            raise StillOpen(f"{len(left)} bundle(s) held on the server are being packed or fetched at this moment and could not be removed")
+        if left:
+            time.sleep(0.05)
     return n
 
 

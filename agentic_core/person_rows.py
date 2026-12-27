@@ -689,7 +689,7 @@ def _unnamed(doc: Any, who: Who) -> Tuple[int, Any]:
 def sweep_locks(name: str, acct: Any) -> int:
     """What is left named for the person: their emptied notices file, and locks. A store named for the
     person leaves its lock's file behind, with their name or their account's id in it. Once the account is gone nothing writes such a store again (its sign-ins and keys ended first), so the lock goes too, taken before it is removed."""
-    from agentic_core.config import store_lock
+    from agentic_core.config import remove_lock
     who, n = Who(name, acct), 0
     if who.uid:                                         # an emptied notices file, whose name is the account's id
         from agentic_core import notifications as nt
@@ -698,18 +698,25 @@ def sweep_locks(name: str, acct: Any) -> int:
         except nt.Refused:
             p = None
         n += _changed(p, lambda doc: (1, None) if doc == nt._new() else (0, doc)) if p is not None and p.exists() else 0
+    return n + sum(remove_lock(store) is True for store in _locked_names(who))
+
+
+LOCKS_LEFT = ("{n} empty lock file(s) named after the account could not be removed: another program had them open. They hold nothing "
+              "but the name; running the erasure again removes them")
+
+
+def locks_left(name: str, acct: Any) -> int:
+    """How many locks named for the person stand after sweep_locks: a program had each open for longer than it waits."""
+    return len(_locked_names(Who(name, acct)))
+
+
+def _locked_names(who: "Who") -> List[pathlib.Path]:
+    """Every store that is gone and whose lock is named for the person."""
+    out = []
     for lock in sorted(_root().rglob("*.lock")):
         store = lock.with_name(lock.name[:-len(".lock")])
         stem = pathlib.PurePosixPath(store.name).stem
         said = stem.partition("_")[2] if stem.startswith(("activity_", "prefs_")) else stem
-        if store.exists() or not (said in who.sure or said == who.name and who.alone):
-            continue
-        with store_lock(store):
-            if store.exists():
-                continue
-            try:
-                lock.unlink()
-                n += 1
-            except OSError:                              # an open lock file cannot be removed on Windows: it holds no words
-                pass
-    return n
+        if not store.exists() and (said in who.sure or said == who.name and who.alone):
+            out.append(store)
+    return out

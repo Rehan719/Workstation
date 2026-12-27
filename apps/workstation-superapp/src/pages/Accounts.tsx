@@ -11,6 +11,7 @@ type Account = {
   username: string; role: string; created_at?: string; api_keys_count?: number;
   access_revoked?: boolean; revoked_at?: string | null;
   name_reserved?: string;   // W1706 - the route's sentence, on an account under a name no account may hold
+  name_shared?: string;   // G186 - the route's sentence, on two accounts whose names are one file on a Windows disk
   tester_role?: string | null; synthetic?: boolean;   // W1673 - none, and false, for a person in no tester role
 };
 //  W1673 - a synthetic AI tester's account is labelled in agentic_core/auth/testers.py's AI_SIMULATED_LABEL, word for
@@ -84,6 +85,9 @@ export const Accounts: React.FC = () => {
               )}
               {a.name_reserved && (
                 <p data-testid="account-name-reserved" className="text-xs text-warn break-words">{a.name_reserved}</p>
+              )}
+              {a.name_shared && (
+                <p data-testid="account-name-shared" className="text-xs text-warn break-words">{a.name_shared}</p>
               )}
               {a.role !== 'admin' && !a.access_revoked && asking !== a.username && (
                 <button type="button" disabled={busy === a.username} onClick={() => setAsking(a.username)}

@@ -619,6 +619,41 @@ class store_lock:
         return False
 
 
+#  whether the system refuses to remove a file that any program has open. A name of its own, so that a test elsewhere can stand in
+_OPEN_STAYS = os.name == "nt"
+LOCK_REMOVE_WAIT = 2.0
+
+
+def remove_lock(store) -> "bool | None":
+    """The lock file of a store that is gone for good, removed, because its NAME holds whose the store was (person_rows.sweep_locks).
+    True when it is gone, None when the store stands (its lock is then needed), False when a program still has it open.
+    Under the lock where an open file may be removed, so nobody holds what is taken away. Windows refuses that, this process's
+    own handle first of all: there it is removed once the lock is let go, for no file any other has open can be, and tried
+    until LOCK_REMOVE_WAIT is over."""
+    import time as _time
+    held = store_lock(store)
+    lock = held._lockpath
+    try:
+        with held:
+            if held._store.exists():
+                return None
+            if not _OPEN_STAYS:
+                lock.unlink(missing_ok=True)
+                return True
+        until = _time.monotonic() + LOCK_REMOVE_WAIT
+        while not held._store.exists():
+            try:
+                lock.unlink(missing_ok=True)
+                return True
+            except PermissionError:
+                if _time.monotonic() >= until:
+                    return False
+            _time.sleep(0.05)
+        return None
+    except OSError:                         # its holder never let go, or the folder may not be changed
+        return False
+
+
 def mutate_json(path, mutator, default):
     """§12 (W349) — the atomic read-modify-write a hot store needs: acquire the per-store lock, load
     the current value (corruption-tolerant), apply `mutator(current) -> new_value`, and atomic-write

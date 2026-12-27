@@ -1977,7 +1977,7 @@ def erase(name: str, journal: bool = True) -> dict:
         report.setdefault("hooks", []).append({"store": key, "what": what, "by": by, "removed": n})
     if already:
         report["account"] = "already removed before this erasure: its name is in the names' history as removed"
-        report["locks"] = person_rows.sweep_locks(name, acct)
+        _sweep(report, name, acct)
         return _journalled(report, name, acct, journal)
     from agentic_core.auth import remove_account
     removed, why = remove_account.remove(name)
@@ -1985,10 +1985,17 @@ def erase(name: str, journal: bool = True) -> dict:
         report["stopped"] = {"store": "users.json", "why": "the account could not be removed: " +
                              _unnamed(str(why), name)}
         return report
-    report["locks"] = person_rows.sweep_locks(name, acct)    # FU-3826 - a lock's file is named as its store was
+    _sweep(report, name, acct)                               # FU-3826 - a lock's file is named as its store was
     report["account"] = ("removed from the users store with its API keys; its tokens are refused from their next "
                          "request; " + remove_account.RULE)
     return _journalled(report, name, acct, journal)
+
+
+def _sweep(report: dict, name: str, acct) -> None:
+    report["locks"] = person_rows.sweep_locks(name, acct)
+    left = person_rows.locks_left(name, acct)
+    if left:
+        report["locks_left"] = person_rows.LOCKS_LEFT.format(n=left)
 
 
 def _journalled(report: dict, name: str, acct, journal: bool) -> dict:

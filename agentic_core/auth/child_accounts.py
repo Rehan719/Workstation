@@ -606,12 +606,16 @@ def _withdraw(acct: dict, by) -> dict:
         erased.append("the child's facts, limits and theme, any recordings kept, and any code issued for it")
     #  G186 (FU-3516): the guardian's own file may hold them: none made or part made outlives the withdrawal
     from agentic_core.migration import bundle as _b186
-    if _b186.erase_account_hook(acct["username"], acct):
-        erased.append("every bundle held on the server until fetched")
+    fetched = ""
+    try:
+        if _b186.erase_account_hook(acct["username"], acct):
+            erased.append("every bundle held on the server until fetched")
+    except _b186.StillOpen:                     # its own request ends it: one being packed is refused at its end, one sent is removed
+        fetched = "; a bundle that was being packed or fetched at this moment, until its request ends"
     return {"child": acct["username"], "withdrawn_at": d[acct["user_id"]]["withdrawn_at"], "erased": erased,
             "kept": ("the withdrawal itself (who and when); any message the child sent with tell someone, a "
                      "safeguarding record kept for the safeguarding lead"
-                     + ("" if can_be_read() else "; no lead is known yet, so nobody here can read it"))}
+                     + ("" if can_be_read() else "; no lead is known yet, so nobody here can read it") + fetched)}
 
 
 def _erase_practice(name: str) -> int:

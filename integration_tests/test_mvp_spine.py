@@ -186963,7 +186963,7 @@ W3101R2_NAME_COMPARES_JUDGED = {
     #  CHANGED ON PURPOSE (2026-12-27, G186 step 5, FU-3826)
     ("agentic_core/person_rows.py", "is_them", "x == who.name"): (
         1, "the erasure, in a copy set aside that no page reads: only where no other account ever held the name"),
-    ("agentic_core/person_rows.py", "sweep_locks", "said == who.name"): (
+    ("agentic_core/person_rows.py", "_locked_names", "said == who.name"): (
         1, "the erasure: a lock left beside no store, named for the person, only where no other account ever held the name"),
     ("agentic_core/retention.py", "_erase_memory", "r['metadata'].get('owner_id') == name"): (1, _W3101R2_ERASE),
     ("agentic_core/retention.py", "_erase_workspace", "doc.get('owner_id') != name"): (1, _W3101R2_ERASE),

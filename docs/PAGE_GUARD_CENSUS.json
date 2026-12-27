@@ -15,8 +15,8 @@
   "scan_only_no_open_clause": 0,
   "pages": 338,
   "rendered_test_files": 473,
-  "testids_declared": 3172,
-  "testids_exercised": 2605,
+  "testids_declared": 3173,
+  "testids_exercised": 2606,
   "testids_not_exercised": 567,
   "testids_acts_not_exercised": 0,
   "testids_says_not_exercised": 203,
@@ -9460,8 +9460,8 @@
    "unclassified": 0,
    "driving_a_route": 2,
    "rendered_tests": 3,
-   "testids": 7,
-   "testids_exercised": 6
+   "testids": 8,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/pages/BTOCatalog.tsx": {
    "tests": 8,
@@ -26015,6 +26015,15 @@
    ]
   },
   "account-name-reserved": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Accounts.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Accounts.reserved.test.tsx"
+   ]
+  },
+  "account-name-shared": {
    "pages": [
     "apps/workstation-superapp/src/pages/Accounts.tsx"
    ],
