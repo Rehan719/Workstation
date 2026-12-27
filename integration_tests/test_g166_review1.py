@@ -176,7 +176,7 @@ def test_g166r1_one_persons_ended_sessions_never_keep_another_out(two):
 
 
 @pytest.mark.skipif(os.name == "nt", reason="the lab's child runs on POSIX only (it says so: NotRun)")
-@pytest.mark.parametrize("how", [signal.SIGKILL, signal.SIGINT])
+@pytest.mark.parametrize("how", ["SIGKILL", "SIGINT"])            # by name: Windows has no SIGKILL, and this file is read there
 def test_g166r1_the_labs_listener_ends_with_what_started_it(tmp_path, how):
     """A run of the lab's listener killed while it is timed leaves no process and no port behind: its child sees the one
     that started it is gone and ends by itself. While it stands it listens on 127.0.0.1 and nowhere else."""
@@ -204,7 +204,7 @@ def test_g166r1_the_labs_listener_ends_with_what_started_it(tmp_path, how):
         stands = _sockets(held[0][1])
         assert stands
         time.sleep(1)
-        p.send_signal(how)
+        p.send_signal(getattr(signal, how))
         p.wait(30)
         end = time.monotonic() + 15
         while time.monotonic() < end and _alive(child):
@@ -253,7 +253,12 @@ def _sockets(port):
 def _ports(pid):
     """The addresses a process listens on: [(host, port)]."""
     try:
-        mine = {os.readlink(x) for x in pathlib.Path(f"/proc/{pid}/fd").iterdir()}
+        mine = set()
+        for x in pathlib.Path(f"/proc/{pid}/fd").iterdir():
+            try:                                        # a file it closed while this was read says nothing of its ports
+                mine.add(os.readlink(x))
+            except FileNotFoundError:
+                pass
         rows = [r.split() for r in pathlib.Path(f"/proc/{pid}/net/tcp").read_text(encoding="utf-8").splitlines()[1:]]
         six = pathlib.Path(f"/proc/{pid}/net/tcp6")
         if six.exists():

@@ -3097,8 +3097,8 @@ async def implement_change(cca_id: str, force: bool = False,
     §17.5 invariant: HIGH/CRITICAL changes REQUIRE a
     recorded pre-validation PASS (run at review-approval, or via POST /{cca_id}/twin-prevalidate); a
     FAIL blocks implementation unless an admin overrides with ?force=true (audit-trailed). With auth
-    enabled, a change that sets a governed live lever (or resets the config) is implemented only by an
-    admin — the same bar as /immune-reconfigure.
+    enabled, a change that sets any setting (or resets the config) is implemented only by an
+    admin — the same bar as /immune-reconfigure and /organism/config/update.
 
     W1763 (merged round M23) - another person's change is answered as one that does not exist (W1077), and a change
     whose body is no longer the body decided is refused 409 naming both digests, implementing nothing."""
@@ -3217,6 +3217,9 @@ def _implement_locked(cca_id: str, force: bool, principal: str, verified: bool,
         raise HTTPException(status_code=403, detail=(
             "Only an admin may implement a change to a governed live lever (or a config reset) — "
             "the same bar as the immune reflex that applies those levers."))
+    if c.get("config_change") and not is_admin:       # G186 - a setting nothing reads is an administrator's to change too
+        raise HTTPException(status_code=403, detail=(
+            "Only an administrator may implement a change to a setting. Nothing was applied."))
 
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     _major = effective_tier(c) in ("HIGH", "CRITICAL")   # W464 — the effective tier (a re-tiered type needs it too)

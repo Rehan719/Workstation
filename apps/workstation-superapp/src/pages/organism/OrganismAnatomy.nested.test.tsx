@@ -24,12 +24,12 @@ const ok = (body: unknown): Reply => ({ status: 200, body });
 const UPDATE = '/api/v1/organism/config/update';
 const HISTORY = '/api/v1/organism/config/history';
 
-function serve(history: Reply = changed.history_after as Reply) {
+function serve(history: Reply = changed.history_after as Reply, config: object = captured.config) {
   const answers: Record<string, Reply> = {
     '/api/v1/organism/health-summary': ok(captured.health), '/api/v1/organism/lifecycle': ok(captured.life),
     '/api/v1/organism/systems': ok(captured.systems), '/api/v1/organism/nervous/signals?n=25': ok(captured.signals),
     '/api/v1/organism/self-healing/log': ok(captured.heal_log), '/api/v1/organism/genome': ok(captured.genome),
-    '/api/v1/organism/config': ok(captured.config),
+    '/api/v1/organism/config': ok(config),
     [UPDATE]: changed.update_nested as Reply, [HISTORY]: history,
   };
   const sent: { url: string; body: unknown }[] = [];
@@ -116,5 +116,20 @@ describe('OrganismAnatomy, a setting of several values shown and changed readabl
     await waitFor(() => expect(screen.getByTestId('config-history-left-out').textContent).toBe(left));
     expect(screen.getByText(/gateway\.max_tokens: /).textContent).toBe('2026-12-27T09:00:00 · gateway.max_tokens: → 4097');
     expect(document.body.textContent).not.toMatch(/· by|undefined/);
+  });
+
+  //  G186 - the server says whether this reader may change a setting; no control that it would refuse is shown
+  it('says who may change a setting, and shows edit and reset only to a reader who may', async () => {
+    const rule = 'Only an administrator changes a setting.';
+    for (const may of [false, true]) {
+      serve(undefined, { ...captured.config, may_change: may, change_rule: rule });
+      const page = render(<OrganismAnatomy />);
+      await waitFor(() => expect(screen.getByTestId('config-change-rule').textContent).toBe(rule));
+      expect(screen.queryAllByRole('button', { name: 'edit' }).length > 0).toBe(may);
+      expect(screen.queryAllByRole('button', { name: 'Reset to defaults' })).toHaveLength(may ? 1 : 0);
+      expect(screen.getAllByRole('button', { name: 'propose' }).length).toBeGreaterThan(0);      // anyone may propose
+      page.unmount();
+      vi.unstubAllGlobals();
+    }
   });
 });

@@ -28,6 +28,7 @@ from scripts import coverage_producers as cp  # noqa: E402
 from scripts import test_machine as tm  # noqa: E402
 
 SLOT, LABEL = "lead_model_1", "test-machine-0123abcd"
+NEVER_ANSWERS_S = 5.0
 
 
 def _tag():
@@ -42,14 +43,17 @@ def bench(tmp_path, monkeypatch):
     for i in range(1, 9):
         monkeypatch.delenv(f"WS_MODEL_SLOT_LEAD_MODEL_{i}", raising=False)
     orc = importlib.import_module("agentic_core.ai.native.orchestrator")
-    monkeypatch.setattr(orc, "local_model_budget_s", lambda: 1.5)
+    open_, whole = [], orc.local_model_budget_s
+    #  G189: a runtime that answers has the platform's own time, however busy the machine (on Windows one answer took more than
+    #  the 1.5 s every case had here); the short time is for a runtime that never answers, which waits it out
+    monkeypatch.setattr(orc, "local_model_budget_s", lambda: whole() if any(
+        os.environ.get("OLLAMA_URL", "").startswith(r.base + "/") and r.mode != "slow" for r in open_) else NEVER_ANSWERS_S)
     from agentic_core.organism.self_healing import self_healer
     monkeypatch.setattr(self_healer, "is_open", lambda *a, **k: False)
     folder = tmp_path / "ws-test"
     folder.mkdir()
     cp.write_json(folder / cp.MARKER, {"kind": cp.MARKER_KIND, "label": LABEL, "clone": "clone", "machine": {"gpu_used": False}})
     cp.write_json(folder / "state.json", {"runtime_pid": os.getpid()})
-    open_ = []
 
     def start(mode="honest"):
         r = standin.Runtime(tmp_path / f"model-{mode}", _tag(), mode)
@@ -99,7 +103,7 @@ def test_g163_fu3430_each_producer_runs_its_check_on_the_slot_served_and_writes_
     assert c["memory_peak_mib"] > 10 and c["latency_s"] > 0
     f = _finished(cp.make("fallback", SLOT, "llm", folder))
     assert {k: v["floor_served"] for k, v in f["cases"].items()} == {"absent": True, "slow": True, "refused": True}
-    assert f["cases"]["slow"]["seconds"] >= 1.4                       # the slow case waited for the platform's own budget
+    assert f["cases"]["slow"]["seconds"] >= NEVER_ANSWERS_S - 0.1                       # the slow case waited for the platform's own budget
     monkeypatch.setattr(cp, "_journey", lambda: {"calls": {f"ollama:{_tag()}": 2} if not os.environ.get("AI_DISABLE_LOCAL")
                                                   else {"native": 2}, "failed_calls": 0, "stages": {"concept": {}}})
     k = _finished(cp.make("consumers", SLOT, "llm", folder))
@@ -708,12 +712,14 @@ def test_g163_what_a_command_started_is_ended_with_what_it_started_and_one_left_
 def test_g163_review_ctrl_c_waits_for_what_was_started_to_be_stopped(tmp_path, monkeypatch):
     """The person's Ctrl-C reaches both programs. The first one waits: it never kills the second in the middle of stopping
     the runtime and the step. G183: a Windows process group can be sent Ctrl-Break alone, so there both programs hear it as
-    they hear Ctrl-C; and a run started in a shell's background is born deaf to Ctrl-C, so both listen for it by name."""
+    they hear Ctrl-C; and a run started in a shell's background is born deaf to Ctrl-C, so both listen for it by name.
+    G189: the second sleeps in short steps. On Windows Python's sleep is woken by Ctrl-C and never by Ctrl-Break, which is
+    heard when the sleep is over: a minute, and the test waited half of one."""
     nt = os.name == "nt"
     hears = "import signal; signal.signal(signal.%s, signal.default_int_handler)\n" % ("SIGBREAK" if nt else "SIGINT")
     child = tmp_path / "child.py"
     child.write_text(hears + "import pathlib, sys, time\nhere = pathlib.Path(sys.argv[1])\ntry:\n    (here / 'up').write_text('x')\n"
-                     "    time.sleep(60)\nexcept KeyboardInterrupt:\n    time.sleep(1.5)\n    (here / 'cleaned').write_text('x')\n"
+                     "    for _ in range(600):\n        time.sleep(0.1)\nexcept KeyboardInterrupt:\n    time.sleep(1.5)\n    (here / 'cleaned').write_text('x')\n"
                      "    sys.exit(130)\n")
     outer = (hears + f"import pathlib, sys; sys.path.insert(0, {str(ROOT)!r}); from scripts import test_machine as tm; "
              f"tm.__file__ = {str(child)!r}; tm.venv_python = lambda f: pathlib.Path(sys.executable); "
@@ -728,6 +734,53 @@ def test_g163_review_ctrl_c_waits_for_what_was_started_to_be_stopped(tmp_path, m
     assert p.wait(30) == 130 and (tmp_path / "cleaned").exists()
     text = (ROOT / "scripts" / "test_machine.py").read_text(encoding="utf-8")
     assert "subprocess.run([str(venv_python(folder)), str(pathlib.Path(__file__)" not in text      # and no other way in
+
+
+def test_g189_a_stop_is_heard_while_a_step_that_hears_nothing_goes_on(tmp_path):
+    """A step runs in a group of its own, so the person's stop never reaches it; the run must hear it and end the step. On
+    Windows a wait for a process cannot be interrupted, so the stop was heard when the step ended. Here Linux is made to
+    wait the same way (the signal held back for the length of one wait); Windows is driven as it is."""
+    nt = os.name == "nt"
+    folder = tmp_path / "ws-test"
+    (folder / "work").mkdir(parents=True)
+    prog = tmp_path / "deaf.py"
+    prog.write_text(
+        "import os, pathlib, signal, subprocess, sys, time\n"
+        f"sys.path.insert(0, {str(ROOT)!r})\n"
+        "from scripts import test_machine as tm\n"
+        f"name, folder = {'SIGBREAK' if nt else 'SIGINT'!r}, pathlib.Path({str(folder)!r})\n"
+        "signal.signal(getattr(signal, name), signal.default_int_handler)\n"
+        "real, began = subprocess.Popen, []\n"
+        "class Popen(real):\n"
+        "    def __init__(self, args, **kw):\n"
+        "        if 'make' in args:\n"
+        "            args = [sys.executable, '-c', 'import time; time.sleep(60)']\n"
+        "            began.append(self)\n"
+        "        super().__init__(args, **kw)\n"
+        "        if began == [self]:\n"
+        "            (folder / 'up').write_text(str(self.pid), encoding='utf-8')\n"
+        "    if os.name != 'nt':\n"
+        "        def wait(self, timeout=None):\n"
+        "            signal.pthread_sigmask(signal.SIG_BLOCK, [signal.SIGINT])\n"
+        "            try:\n                return super().wait(timeout)\n"
+        "            finally:\n                signal.pthread_sigmask(signal.SIG_UNBLOCK, [signal.SIGINT])\n"
+        "subprocess.Popen = Popen\n"
+        "try:\n    tm.step(folder, 'capacity', 'lead_model_1', 'llm', {})\n"
+        "except KeyboardInterrupt:\n    sys.exit(0 if began[0].poll() is not None else 9)\n"
+        "sys.exit(8)\n", encoding="utf-8")
+    alone = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if nt else {"start_new_session": True}
+    p = subprocess.Popen([sys.executable, str(prog)], cwd=str(tmp_path), **alone)
+    try:
+        for _ in range(600):
+            if (folder / "up").exists() or p.poll() is not None:
+                break
+            time.sleep(0.1)
+        assert p.poll() is None and (folder / "up").exists()
+        time.sleep(1)                                                     # it waits for the step now
+        os.kill(p.pid, signal.CTRL_BREAK_EVENT) if nt else os.killpg(p.pid, signal.SIGINT)
+        assert p.wait(40) == 0, "the stop was not heard, or the step was left running"
+    finally:
+        tm.stop_process(p)
 
 
 def test_g163_review_a_step_and_an_installs_runtime_left_by_a_closed_window_are_ended(tmp_path, monkeypatch):
