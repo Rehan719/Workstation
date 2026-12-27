@@ -65,9 +65,13 @@ describe('BoardOfDirectors, rendered against the board routes\' own answers', ()
     const both = "the customer's representative said yes at their own sign-in; both must agree";
     serve({ ratifications: ok({ pending: [{ cca_id: 'CCA-7', title: 'made-up cutover', impact_tier: 'HIGH',
       change_type: 'migration_consequential', decision_source: 'mandate_representative', both_must_agree: both,
-      would_do: 'made-up: it joins one record; it cannot be undone here' }] }) });
+      would_do: 'made-up: it joins one record; it cannot be undone here' },
+      { cca_id: 'CCA-8', title: 'made-up ordinary change', impact_tier: 'HIGH', change_type: 'policy',
+        decision_source: 'admin_override' }] }) });
     render(<BoardOfDirectors />);
-    const row = await screen.findByTestId('board-ratification-row');
+    const [row, ordinary] = await screen.findAllByTestId('board-ratification-row');
+    //  G180 and G168 joined: a change that is implemented from here says whether it has its pre-validation
+    expect(within(ordinary).getByTestId('ratification-prevalidation').textContent).toContain('none recorded');
     expect(within(row).getByTestId('ratification-both').textContent).toContain(both);
     expect(within(row).getByTestId('ratification-would-do').textContent).toContain('cannot be undone here');   // G180 review 2
     expect(within(row).queryByTestId('ratification-prevalidation')).toBeNull();          // it is never implemented from here

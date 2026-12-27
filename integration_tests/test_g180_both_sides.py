@@ -293,7 +293,7 @@ def test_g180_records_the_coordinators_decision_is_recorded_as_theirs_and_never_
     assert (asked["status"], asked["slot"], asked["owner_gated"], asked["closed_by"]) == ("open", "OWNER", True, None)
     plan = " ".join(_read("docs/WORKSTATION_IDBO_LIVING_PLAN.md").split())
     code = " ".join(_read("agentic_core/migration/execute.py").replace("\n#", "\n").split())
-    for where, said in (("the row", asked["note"]), ("P16.10", text["P16.10"]), ("the changelog", plan), ("the code", code)):
+    for where, said in (("the row", asked["note"]), ("P16.10", text["P16.10"]), ("the changelog", plan[plan.index("2026-12-26 (G180"):]), ("the code", code)):
         low = said.lower()
         i = low.index("the coordinator's decision") if "the coordinator's decision" in low else low.index("coordinator's decision")
         part = low[i:i + 420]
