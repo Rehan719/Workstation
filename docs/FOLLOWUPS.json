@@ -58446,6 +58446,25 @@
       "note": "",
       "slot_source": "the records pass for the licence pack's items (P18.16)",
       "tier": 2
+    },
+    {
+      "id": "FU-9755",
+      "title": "With the outside model turned on, most pages would not show why a request stayed on the platform",
+      "why": "Each answer carries the reason (kept_on_platform, profile_kept_in, external_ai in the reply), and only the Education and domain tools' form and the Genesis notice print one. The Board, the entity's swarm, the avatars and the intelligence engines show what served the request and not why. G181 makes it common: a request or a saved profile written with \"I\" stays. Nothing is wrong on a page while the switch is off, since no outside model is asked. ACCEPT: before the switch is turned on, each page that shows what served a request prints the reply's own reason when it stayed, in plain words, with a page test.",
+      "source": "G181's second review",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/ai/data_class.py",
+        "apps/workstation-superapp/src/components/NoModelNotice.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item FU-2943 rides",
+      "tier": 2
     }
   ],
   "routes": [
