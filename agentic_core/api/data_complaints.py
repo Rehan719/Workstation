@@ -186,10 +186,11 @@ async def make_data_complaint(request: Request):
                   "no_date": NO_DATE, "regulator": _regulator()})
 
 
-async def keep_one(request: Request, from_a_child: bool = False) -> Dict[str, str]:
+async def keep_one(request: Request, from_a_child: bool = False) -> Dict[str, Any]:
     """One complaint read, counted and kept, for this door and for child mode's (api/child_mode.py, G194): the same bounds."""
     body = await _body(request)
-    if set(body) - {"words", "contact"}:
+    about = body.pop("about_the_reader", False) if from_a_child else False      # the child's own tick, from child mode only
+    if set(body) - {"words", "contact"} or not isinstance(about, bool):
         raise HTTPException(status_code=422, detail=NOT_JSON)
     who = overload.caller_of(request.scope)        # "account:..." for a sign-in this platform made, else "address:..."
     lane = who.split(":", 1)[0]
@@ -206,7 +207,8 @@ async def keep_one(request: Request, from_a_child: bool = False) -> Dict[str, st
     core._attempt_count(addr)
     core._attempt_count(everyone)
     try:
-        return await run_in_threadpool(dc.make, text, reach, lane == "account", from_a_child)
+        made = await run_in_threadpool(dc.make, text, reach, lane == "account", from_a_child, about)
+        return {**made, "about_the_lead": about} if from_a_child else made
     except dc.Refused as exc:
         if exc.status == 503 and exc.why == dc.FULL:
             _turned_away("full")

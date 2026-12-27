@@ -6,7 +6,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 
 export const WAY_IDS = ['my_information', 'hard_to_use', 'kept_here'] as const;
-type Box = { name: string; about: string; ask: string; who: string; not_for_danger: string; no_names: string; grown_up: string };
+type Box = { name: string; about: string; ask: string; who: string; not_for_danger: string; no_names: string; grown_up: string;
+  unsafe?: string; unsafe_button?: string; about_reader?: string; about_reader_who?: string };
 export interface Ways { my_information: Box; hard_to_use: Box; kept_here: { name: string; about: string[] } }
 
 const box = 'w-full rounded-xl p-2 bg-surface text-ink border border-subtle text-base';
@@ -15,19 +16,29 @@ const said = (e: unknown) => (e instanceof ApiError && e.detail ? e.detail : err
 
 type Sent = { number: string; key?: string; said: string; keep: string };
 
-function WriteIt({ w, to }: { w: Box; to: string }) {
+function WriteIt({ w, to, page }: { w: Box; to: string; page: string }) {
   const [words, setWords] = useState('');
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState('');
   const [sent, setSent] = useState<Sent | null>(null);
-  const at = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (sent) at.current?.focus(); }, [sent]);
+  const [about, setAbout] = useState(false);                 // it is about the grown-up who reads these: they are not shown it
+  const [told, setTold] = useState('');
+  const at = useRef<HTMLDivElement & HTMLParagraphElement>(null);
+  useEffect(() => { if (sent || told) at.current?.focus(); }, [sent, told]);
   const send = async () => {
     if (busy) return;
     setBusy(true); setWrong('');
-    try { setSent(await apiJson<Sent>(to, { method: 'POST', body: { words } })); setWords(''); } catch (e) { setWrong(said(e)); }
+    try { setSent(await apiJson<Sent>(to, { method: 'POST', body: { words, ...(about ? { about_the_reader: true } : {}) } })); setWords(''); } catch (e) { setWrong(said(e)); }
     setBusy(false);
   };
+  //  review 1 of G194 - the same words, the concern's way (what the box at the foot of the page does), for a child who is not safe
+  const tellSomeone = async () => {
+    if (busy) return;
+    setBusy(true); setWrong('');
+    try { setTold((await apiJson<{ said: string }>('/api/v1/child-mode/tell-someone', { method: 'POST', body: { text: words, page } })).said); setWords(''); } catch (e) { setWrong(said(e)); }
+    setBusy(false);
+  };
+  if (told) return <p ref={at} tabIndex={-1} role="status" data-testid="child-way-told" className="p-4 rounded-2xl border border-subtle bg-surface text-base font-bold text-ink">{told}</p>;
   if (sent) {
     return (
       <div ref={at} tabIndex={-1} data-testid="child-way-sent" className="space-y-2 p-4 rounded-2xl border border-subtle bg-surface text-base text-ink">
@@ -44,8 +55,20 @@ function WriteIt({ w, to }: { w: Box; to: string }) {
         <textarea data-testid="child-way-words" value={words} rows={5} maxLength={2000} autoComplete="off" dir="auto"
           onChange={e => setWords(e.target.value)} className={`${box} mt-1 font-normal`} />
       </label>
+      {w.about_reader && (
+        <div className="space-y-1">
+          <label className="flex gap-3 items-start text-base text-ink">
+            <input type="checkbox" data-testid="child-way-about-reader" checked={about} onChange={e => setAbout(e.target.checked)} className="mt-1 h-5 w-5 shrink-0" />
+            <span>{w.about_reader}</span></label>
+          <p role="status" data-testid="child-way-about-reader-who" className="text-base font-bold text-ink">{about ? w.about_reader_who : ''}</p>
+        </div>)}
       <p className="text-base text-ink-secondary">{w.no_names}</p>
       <button type="button" data-testid="child-way-send" disabled={busy || !words.trim()} onClick={() => { void send(); }} className={button}>Send</button>
+      {w.unsafe && !about && (                                //  not offered for one about the reader: this way goes to them
+        <div className="space-y-2 pt-2">
+          <p className="text-base font-bold text-ink">{w.unsafe}</p>
+          <button type="button" data-testid="child-way-unsafe" disabled={busy || !words.trim()} onClick={() => { void tellSomeone(); }} className={button}>{w.unsafe_button}</button>
+        </div>)}
       {wrong && <p role="alert" data-testid="child-way-wrong" className="text-base font-bold text-ink">{wrong}</p>}
     </div>
   );
@@ -95,7 +118,7 @@ export function ChildWay({ id, ways }: { id: typeof WAY_IDS[number]; ways: Ways 
       <p className="text-base text-ink">{w.about}</p>
       <p data-testid="child-way-who" className="text-base font-bold text-ink">{w.who}</p>
       <p className="text-base text-ink">{w.not_for_danger}</p>
-      <WriteIt w={w} to={id === 'my_information' ? '/api/v1/child-mode/my-information' : '/api/v1/child-mode/hard-to-use'} />
+      <WriteIt w={w} page={id} to={id === 'my_information' ? '/api/v1/child-mode/my-information' : '/api/v1/child-mode/hard-to-use'} />
       <p className="text-base text-ink-secondary">{w.grown_up}</p>
       {id === 'my_information' && <ReadTheAnswer />}
     </div>

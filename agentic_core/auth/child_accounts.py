@@ -703,7 +703,7 @@ def tell_someone_said() -> dict:
 
 def _ways_said() -> dict:
     from agentic_core.auth import child_ways
-    return child_ways.said(can_be_read())
+    return child_ways.said(can_be_read(), another_reads())
 
 
 def home(acct: dict) -> dict:
@@ -773,6 +773,21 @@ def tell(acct: dict, text: str, page: str) -> dict:
             "lead_named": now["lead_named"], "lead_said": now["lead_said"], "urgent": now["urgent"]}
 
 
+#  review 1 of G194 - WHAT A CHILD WRITES IN THE OTHER BOXES OF CHILD MODE MAY BE A CONCERN OF HARM (auth/child_ways.py). No
+#  machine reads it to decide: each one is put before the lead here, the concern's way, the moment it is kept. The words stay
+#  where they are kept (so that taking them out there takes them out), and who wrote it is not known here either.
+WROTE = ("A child wrote to us in child mode. Read it now, for danger first. Its number is {number}. You can find it {where}. Which "
+         "child wrote it was not kept.")
+WHERE_COMPLAINT = "in the Feedback inbox, under the complaints about data"
+WHERE_HARD = "with the accessibility reports"
+
+
+def a_child_wrote(number: str, where: str) -> None:
+    _append({"at": _now(), "child": "not kept", "display_name": "A child; which one was not kept", "page": "",
+             "text": WROTE.format(number=number, where=where), "to": "the safeguarding lead", "lead_named": can_be_read(),
+             "id": f"sg-{_secrets.token_hex(8)}"})
+
+
 def _append(line: dict) -> None:
     """One line added to the queue, whole. Nothing in the queue is ever changed or taken out."""
     from agentic_core.config import store_lock
@@ -821,6 +836,17 @@ def lead_known() -> bool:
         return any(is_the_lead(a) and not core.access_revoked(a) and not core.is_suspended(a)
                    for a in core._load_users_strict().values() if isinstance(a, dict))
     except Exception:                                   # noqa: BLE001 - not known
+        return False
+
+
+def another_reads() -> bool:
+    """Whether an administrator who is a person and not the lead stands here: who reads a child's complaint about the lead."""
+    from agentic_core.auth import core
+    try:
+        return core.auth_enabled() and any(
+            a.get("role") == "admin" and _a_person(a) and not is_the_lead(a) and not core.access_revoked(a) and not core.is_suspended(a)
+            for a in core._load_users_strict().values() if isinstance(a, dict))
+    except Exception:                                   # noqa: BLE001 - not known, so not promised
         return False
 
 

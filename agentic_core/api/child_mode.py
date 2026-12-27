@@ -175,7 +175,20 @@ async def child_complains(request: Request, user: dict | None = Depends(get_curr
         made = await dca.keep_one(request, from_a_child=True)
     except HTTPException as exc:
         raise _in_a_childs_words(exc) from None
-    return dca._said({"number": made["reference"], "key": made["key"], **cw.kept(ca.can_be_read(), key=True)})
+    about = made["about_the_lead"]                      # the lead is not told of one that is about the lead
+    if not about:
+        await _put_before_the_lead(made["reference"], ca.WHERE_COMPLAINT)
+    readable = await _off(ca.another_reads if about else ca.can_be_read)
+    return dca._said({"number": made["reference"], "key": made["key"], **cw.kept(readable, key=True, another=about)})
+
+
+async def _put_before_the_lead(number: str, where: str) -> None:
+    """The line in the safeguarding queue. One that cannot be written is never left as told: the child is told to tell a
+    grown-up now."""
+    try:
+        await _off(ca.a_child_wrote, number, where)
+    except (HTTPException, OSError):
+        raise HTTPException(status_code=503, detail=ca.MAY_NOT_BE_KEPT) from None
 
 
 @router.post("/my-information/answer")
@@ -188,7 +201,7 @@ async def child_reads_the_answer(request: Request, user: dict | None = Depends(g
         found = await dca.read_one(request)
     except HTTPException as exc:
         raise _in_a_childs_words(exc) from None
-    return dca._said({"said": cw.stands(found["state"]), "answers": [f"{a['outcome']} {a['answer']}" for a in found["answers"]]})
+    return dca._said({"said": cw.stands(found["state"]), "answers": [f"{cw.decided(a['outcome'])} {a['answer']}".strip() for a in found["answers"]]})
 
 
 @router.post("/hard-to-use")
@@ -202,6 +215,7 @@ async def child_says_what_is_hard(req: HardRequest, request: Request, user: dict
         row = await asyncio.to_thread(ax.keep_one, ax.Report(about=ax.BARRIER, words=req.words), request, True)
     except HTTPException as exc:
         raise _in_a_childs_words(exc) from None
+    await _put_before_the_lead(row["id"], ca.WHERE_HARD)
     return {"number": row["id"], **cw.kept(ca.can_be_read(), key=False)}
 
 

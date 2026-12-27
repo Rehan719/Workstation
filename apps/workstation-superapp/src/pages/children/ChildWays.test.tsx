@@ -82,4 +82,29 @@ describe('a child\'s own way to the open pages', () => {
     expect(screen.getByTestId('child-way-kept').textContent).toContain('made-up: signed in');
     expect(screen.queryByTestId('child-way-words')).toBeNull();
   });
+
+  // review 1 of G194: who reads it changes with the tick, before anything is sent, and a child who is not safe goes the concern's way
+  it('one about the reader is marked so and the child told who reads it; the button for danger sends the same words to tell someone', async () => {
+    const { sent, st } = net();
+    const w = HOME.ways.my_information as any;
+    Object.assign(w, { about_reader: 'made-up: about them', about_reader_who: 'made-up: another reads', unsafe: 'made-up: not safe?', unsafe_button: 'made-up tell' });
+    try {
+      fireEvent.click((await home())[0]);
+      fireEvent.change(screen.getByTestId('child-way-words'), { target: { value: 'made-up words' } });
+      expect(screen.getByTestId('child-way-about-reader-who').textContent).toBe('');
+      fireEvent.click(screen.getByTestId('child-way-about-reader'));
+      expect(screen.getByTestId('child-way-about-reader-who').textContent).toBe('made-up: another reads');
+      expect(screen.queryByTestId('child-way-unsafe')).toBeNull();
+      fireEvent.click(screen.getByTestId('child-way-send'));
+      await waitFor(() => expect(sent[0].body).toEqual({ words: 'made-up words', about_the_reader: true }));
+      await screen.findByTestId('child-way-sent');
+      fireEvent.click(screen.getByTestId('child-mode-back'));
+      Object.assign(st, { body: { said: 'made-up: told' } });
+      fireEvent.click((await screen.findAllByTestId('child-mode-way'))[0]);
+      fireEvent.change(screen.getByTestId('child-way-words'), { target: { value: 'made-up danger' } });
+      fireEvent.click(screen.getByTestId('child-way-unsafe'));
+      await waitFor(() => expect(screen.getByTestId('child-way-told').textContent).toBe('made-up: told'));
+      expect(sent[1]).toEqual({ url: '/api/v1/child-mode/tell-someone', body: { text: 'made-up danger', page: 'my_information' } });
+    } finally { for (const k of ['about_reader', 'about_reader_who', 'unsafe', 'unsafe_button']) delete w[k]; }
+  });
 });

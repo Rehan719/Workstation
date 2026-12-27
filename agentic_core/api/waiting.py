@@ -585,7 +585,9 @@ def _data_complaints(user) -> tuple:
     return [{"source": "data_complaint", "kind": "data_complaint", "what": "an answer to a complaint about how a person's data is used",
              "on": f"the data complaint {r['reference']}", "ref": None, "where": WHERE["data_complaint"],
              "since": r["since"], "said": _ago(r["since"])} for r in rows
-            if not r["from_a_child"] or child_accounts.may_read_queue(user) or not child_accounts.lead_known()], []
+            #  a child's is the lead's, or, when it is about the lead, everybody's but the lead's
+            if (not child_accounts.is_the_lead(user) if r["about_the_lead"] else
+                not r["from_a_child"] or child_accounts.may_read_queue(user) or not child_accounts.lead_known())], []
 
 
 def _defects(user) -> tuple:
