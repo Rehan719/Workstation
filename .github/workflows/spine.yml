@@ -170,6 +170,10 @@ jobs:
         run: python -m pytest integration_tests/test_g59_ops_org.py -q -k test_fu2421_
         env:
           WS_REQUIRE_SHARED_LIB_LEG: "1"
+      #  G149 (FU-2929) - the Windows legs of the Owner's record stores, by name, so the run's log names each one and how it
+      #  ended; the suite below runs them again and prints no name of a test that passed
+      - name: The Owner's record stores on Windows itself (FU-2929)
+        run: python -m pytest integration_tests/test_g90_ci_rows.py integration_tests/test_g149_safety.py -v -rs -k on_windows
       - name: Integration suite
         run: python -m pytest integration_tests -q -n 4
         #  W1739 (merged round M23, 2026-11-29; FU-301, FU-1085) - A STALL NAMES ITS STACK. The stall watchdog (W567,

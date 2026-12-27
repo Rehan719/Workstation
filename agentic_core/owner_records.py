@@ -83,7 +83,7 @@ by getpass (no echo): never in argv, an environment variable, a log, the tree, t
 
     python -m agentic_core.owner_records holdout new --k 1                   # the seed, the sheet, the commitment
     python -m agentic_core.owner_records holdout run --into DIR_OUTSIDE_REPO --commit C --configuration floor
-    python -m agentic_core.owner_records holdout score RUN.json --into DIR_OUTSIDE_REPO
+    python -m agentic_core.owner_records holdout score RUN.json --into DIR_OUTSIDE_REPO --auditors SCAN.json
     python -m agentic_core.owner_records holdout burn --commitment SEED_SHA256
     python -m agentic_core.owner_records holdout seal-cases --cases CASES.json          # the review-cell holdout file
     python -m agentic_core.owner_records holdout review-cell --discipline care --cases CASES.json.sealed
@@ -135,12 +135,15 @@ platform, bound to the pack's digest, and is refused before every Phase 18 item 
 product is complete); "answered" records the sha256 of the answer the Owner holds; "recorded" one question's outcome
 and the Owner's own summary, never the professional's text or name. A record names no person (no field takes one):
 
-    python -m agentic_core.owner_records outside-review release --state sent --pack pack-solicitor \
-        --pack-digest SHA256 --attest the_owners_own_act=yes:2027-02-01
-    python -m agentic_core.owner_records outside-review release --state answered --pack pack-solicitor \
-        --answer-file /path/on/the/machine/answer.pdf --attest the_owners_own_act=yes:2027-03-01
-    python -m agentic_core.owner_records outside-review release --state recorded --request Q-uk-dp-dpia \
-        --outcome resolved-by-professional --summary "the Owner's words" --attest the_owners_own_act=yes:2027-03-02
+    python -m agentic_core.owner_records outside-review release --state sent --pack pack-solicitor \\
+        --pack-digest SHA256 --attest the_owners_own_act=yes:2027-02-01 \\
+        --attest no_word_names_a_person=yes:2027-02-01
+    python -m agentic_core.owner_records outside-review release --state answered --pack pack-solicitor \\
+        --answer-file /path/on/the/machine/answer.pdf --attest the_owners_own_act=yes:2027-03-01 \\
+        --attest no_word_names_a_person=yes:2027-03-01
+    python -m agentic_core.owner_records outside-review release --state recorded --request Q-uk-dp-dpia \\
+        --outcome resolved-by-professional --summary "the Owner's words" --attest the_owners_own_act=yes:2027-03-02 \\
+        --attest no_word_names_a_person=yes:2027-03-02
 
 G136a (FU-3135) adds the kind "owner-own-accounts": the Owner's dated record naming the Owner's own accounts, each by its
 account id once it exists (agentic_core/auth/owner_accounts.py), which the core's gate reads beside the configured
@@ -153,6 +156,7 @@ import argparse
 import datetime as _dt
 import hashlib
 import json
+import os
 import sys
 import time
 from typing import Any, Callable, Dict, List, Optional
@@ -260,6 +264,9 @@ def _manifest_subject(action: str, given: Dict[str, Any]) -> Dict[str, Any]:
         unknown = sorted(set(fields["holds"]) - set(H.rows()) - {H.CORE_SCOPE})
         if unknown:
             raise Refused(f"the holds register holds no {', '.join(unknown)}")
+        short = H.manifest_data_refusals(fields)              # G182 (FU-3487) - every class kept is named, or refused
+        if short:
+            raise Refused("; ".join(short))
         docs, today = H._latest(H.document_records(), "digest"), time.strftime("%Y-%m-%d", time.gmtime())
         stale = [d["digest"] for d in fields["documents"] if not H.document_current(docs.get(d["digest"]), today)]
         if stale:
@@ -890,10 +897,17 @@ def holdout(action: str, args: Any, out: Callable[[str], None] = print) -> Dict[
         raise Refused("today is before the last entry's date")
     entry = {"date": today, **scored, "commitment_sha256": dig, "configuration": rec.get("configuration"),
              "measured_commit": measured, "fingerprint": fp, "counted": False}
+    if getattr(args, "auditors", None):             # G120b (P18.13): the scan of the run's auditors; E5 is refused without it
+        from scripts import audit_auditors as aa
+        scan = json.loads(Path(args.auditors).read_text(encoding="utf-8"))
+        bad = aa.scan_problems(scan, "calibration", measured, work=aa.work_digest(rec), run_id=rec.get("run_id"))
+        if bad:
+            raise Refused("; ".join(bad))
+        entry.update(auditors=scan, run_id=rec.get("run_id"))
     if ac.model_ids_in(entry):
         raise Refused("the entry would name a model")
     ac.RESULTS.write_bytes(ac.dump(list(results) + [entry]).encode())
-    out(json.dumps({k: v for k, v in entry.items() if k != "fingerprint"}, indent=1))
+    out(json.dumps({k: v for k, v in entry.items() if k not in ("fingerprint", "auditors")}, indent=1))
     return entry
 
 
@@ -965,6 +979,7 @@ def holdout_main(argv: List[str]) -> int:
                                   description="The Owner's withheld holdouts (W2802), typed at their own terminal only.")
     ap_.add_argument("action", choices=HOLDOUT_ACTIONS)
     ap_.add_argument("record", nargs="?", help="score: the sealed holdout run record")
+    ap_.add_argument("--auditors", help="score: the scan of the run's auditors (scripts/audit_auditors.py scan)")
     ap_.add_argument("--k", type=int, default=1)
     ap_.add_argument("--into")
     ap_.add_argument("--commit")
@@ -990,6 +1005,21 @@ def holdout_main(argv: List[str]) -> int:
             raise Refused("--commit names the commit to audit")
         if args.action == "score" and not args.record:
             raise Refused("score names the sealed run record")
+        if args.action == "score":
+            #  G183 - asked before the seed is typed. A commitment is scored once, so a score without the scan would use it up
+            #  and still never count as E5
+            if not args.auditors:
+                raise Refused("--auditors names the scan of this run's auditors (python scripts/audit_auditors.py scan): a "
+                              "commitment is scored once, and a score without its scan never counts")
+            for what, f in (("the sealed run record", args.record), ("the scan", args.auditors)):
+                try:
+                    json.loads(open(f, encoding="utf-8").read())
+                except OSError:
+                    raise Refused(f"{what} is not there ({f})") from None
+                except ValueError:
+                    raise Refused(f"{what} is not a whole JSON record ({f})") from None
+            if not os.path.isfile(os.path.join(args.into, "holdout.sealed")):
+                raise Refused("--into is not the folder this holdout was run in: it holds no holdout.sealed")
         if args.action in ("seal-cases", "review-cell", "replay") and not args.cases:
             raise Refused("--cases names the case file")
         holdout(args.action, args)

@@ -352,8 +352,10 @@ def main() -> int:
                     help="retire the finished item's routes instead of handing them to one item - for areas "
                          "no open item claims; each retired area is printed")
     #  W1975 (F05, part B) - the Owner's dated word for an item that waits on an act of theirs (the final audit's gate
-    #  reads it for P10.22: agentic_core/plan_followups.py audit_gate_refusals); recorded, never removed
-    ow = sub.add_parser("owner-word", help="record the Owner's dated word about an item (the audit gate reads P10.22's)")
+    #  reads it for P10.22, and, with their holds, for P6.9, P6.16 and P6.17 (G177): agentic_core/plan_followups.py
+    #  audit_gate_refusals); recorded, never removed
+    ow = sub.add_parser("owner-word", help="record the Owner's dated word about an item (the audit gate reads those for "
+                        "P10.22, P6.9, P6.16 and P6.17)")
     ow.add_argument("item")
     ow.add_argument("--date", required=True)
     ow.add_argument("--said", required=True, help="the Owner's words, as the Owner gave them")
@@ -384,6 +386,18 @@ def main() -> int:
     if args.cmd in ("close", "drop", "reopen") and str(getattr(args, "by", "") or "").strip().upper().startswith("IVVA"):
         sys.exit(f"REFUSED - IVVA never {args.cmd}s a row, so no {args.cmd} is made in its name (--by "
                  f"{str(args.by)[:30]}); the owning role acts (G119a, P18.12). Nothing was changed")
+
+    #  G145 (P18.4 clause 6) - THE ROLE THAT OWNS AN IVVA FINDING NEVER CLOSES IT: a finding's row is closed or dropped by
+    #  the round that landed the remedy (IVVA's later run read), never in a role's name (agentic_core/org/ivva_findings.py)
+    if args.cmd in ("close", "drop"):
+        from agentic_core.org.ivva_findings import closing_refusal
+        _why145 = closing_refusal(getattr(args, "by", None))
+        if _why145:
+            with register_lock():
+                _reg145 = _texts()[0]
+            if any(isinstance(r, dict) and r.get("id") == args.id and "ivva-key:" in str(r.get("why") or "")
+                   for r in _reg145.get("items") or []):
+                sys.exit(f"REFUSED - {_why145} (--by {str(args.by)[:30]})")
 
     # W519 (FU-255 rider) - "bundles" was MISSING from this tuple while its handler sits INSIDE the
     # block, so the handler was unreachable: the command printed nothing and fell through to the

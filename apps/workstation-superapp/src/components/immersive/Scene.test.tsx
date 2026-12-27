@@ -51,7 +51,8 @@ describe('Scene: a flat view and a keyboard text equivalent, always (W1918)', ()
     fireEvent.keyDown(items[1], { key: 'Enter' });
     await waitFor(() => expect(screen.getByTestId('scene-chosen').textContent).toBe('Chosen: Made-up point A. what A says'));
     expect(items[1].getAttribute('aria-current')).toBe('true');
-    expect(flat.querySelector('[data-object="a"]')?.getAttribute('class')).toContain('text-amber-300');
+    //  CHANGED ON PURPOSE (G144): the page draws the semantic name, so the test reads it
+    expect(flat.querySelector('[data-object="a"]')?.getAttribute('class')).toContain('text-warn');
     expect(screen.getByTestId('scene').getAttribute('data-motion')).toBe('full');
   });
 

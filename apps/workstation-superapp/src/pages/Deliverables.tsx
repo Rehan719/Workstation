@@ -299,8 +299,8 @@ export const Deliverables: React.FC = () => {
                               stub_marker_found: d.stub_marker_found, substantive_length: d.substantive_length };
                     const c = qmsChip(q933); const f933 = c && c.verdict === 'not assessable' ? qmsStubFlag(q933) : '';
                     return c && (<>
-                    <span className={c.verdict === 'pass' ? 'text-slate-200' : c.verdict === 'fail' ? 'text-vital' : 'text-ink-muted'} title={`Living-QMS structure gate: ${c.verdict} — ${c.title}`}>● QMS structure</span>
-                    {f933 && <span className="text-amber-300" data-testid="deliv-row-stub-flag">{f933}</span>}
+                    <span className={c.verdict === 'pass' ? 'text-ink-secondary' : c.verdict === 'fail' ? 'text-danger' : 'text-ink-muted'} title={`Living-QMS structure gate: ${c.verdict} — ${c.title}`}>● QMS structure</span>
+                    {f933 && <span className="text-warn" data-testid="deliv-row-stub-flag">{f933}</span>}
                   </>); })()}
                   {d.compliance_overall === 'fail' && <span className="px-1.5 py-0.5 rounded bg-danger/15 text-danger" title="§11 compliance FAIL — routed to Change Control; every export carries the verdict on page one">compliance FAIL</span>}
                 </p>
@@ -340,7 +340,7 @@ Document-controlled under the QMS (DCMS) · record ${selected.quality_assurance.
                   {/* §10 (W419) — the bar's real shape ON the surface, not only in the sealed record. */}
                   {/* W1257 - the quality bar in plain words; its "§10 bar:" chip is a technical label */}
                   {(() => { const plain = qualityBarPlain(selected.quality_assurance.quality.bar_measured); return plain && (
-                    <p data-testid="deliverable-quality-plain" className="w-full text-[10px] text-slate-300 leading-relaxed">{plain}</p>
+                    <p data-testid="deliverable-quality-plain" className="w-full text-xs text-ink-secondary leading-relaxed">{plain}</p>
                   ); })()}
                   {selected.quality_assurance.quality?.bar_measured && (
                     <Technical>

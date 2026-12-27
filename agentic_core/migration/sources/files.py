@@ -238,14 +238,26 @@ def _delimited(path: pathlib.Path, obj: str, ref0: str) -> Iterator[Dict[str, An
 
 # ── xlsx ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+@contextlib.contextmanager
+def _workbook(path: pathlib.Path, data_only: bool) -> Iterator[Any]:
+    """The workbook, over a handle this module opens and always closes. openpyxl given a path opens it itself and leaves
+    it open when the workbook cannot be read (a broken part raises before a workbook exists to close), and Windows then
+    refuses to move or delete the held upload."""
+    import openpyxl
+    with open(path, "rb") as f:
+        wb = openpyxl.load_workbook(f, read_only=True, data_only=data_only, keep_links=False)
+        try:
+            yield wb
+        finally:
+            wb.close()
+
+
 def _xlsx_sheets(path: pathlib.Path) -> List[Tuple[str, Optional[str]]]:
     """(sheet title, why it cannot be read or None)."""
-    import openpyxl
     import openpyxl.xml
     if not getattr(openpyxl.xml, "DEFUSEDXML", False):
         raise LimitPassed("xml", "openpyxl would parse without defusedxml; the workbook is not read")
-    wb = openpyxl.load_workbook(str(path), read_only=True, data_only=True, keep_links=False)
-    try:
+    with _workbook(path, data_only=True) as wb:
         names = list(wb.sheetnames)
         if len(names) > XLSX_SHEETS_MAX:
             raise LimitPassed("sheets", f"more than {XLSX_SHEETS_MAX} sheets")
@@ -255,15 +267,10 @@ def _xlsx_sheets(path: pathlib.Path) -> List[Tuple[str, Optional[str]]]:
             out.append((n, None if ws.__class__.__name__ == "ReadOnlyWorksheet"
                         else f"a {ws.__class__.__name__} holds no rows of cells"))
         return out
-    finally:
-        wb.close()
 
 
 def _xlsx(path: pathlib.Path, sheet: str, obj: str, ref0: str) -> Iterator[Dict[str, Any]]:
-    import openpyxl
-    vals_wb = openpyxl.load_workbook(str(path), read_only=True, data_only=True, keep_links=False)
-    form_wb = openpyxl.load_workbook(str(path), read_only=True, data_only=False, keep_links=False)
-    try:
+    with _workbook(path, data_only=True) as vals_wb, _workbook(path, data_only=False) as form_wb:
         vs, fs = vals_wb[sheet], form_wb[sheet]
         cols: Optional[List[str]] = None
         i = 0
@@ -295,9 +302,6 @@ def _xlsx(path: pathlib.Path, sheet: str, obj: str, ref0: str) -> Iterator[Dict[
             if cached:
                 extra["from_formula_cache"] = cached
             yield _record(f"{ref0}:{i}", obj, out, "read", **extra)
-    finally:
-        vals_wb.close()
-        form_wb.close()
 
 
 # ── json and json lines ───────────────────────────────────────────────────────────────────────────────────────────
@@ -344,11 +348,22 @@ def _json_check(v: Any) -> Any:
     return v
 
 
+def _pairs(pairs: List[Tuple[str, Any]]) -> Dict[str, Any]:
+    """G44b's review 1: a member named twice in one object is said, never read as its last value alone."""
+    out = dict(pairs)
+    if len(out) != len(pairs):
+        raise LimitPassed("json_member", "an object that names one member twice: which value is meant is not guessed")
+    return out
+
+
 def _parse_json(raw: bytes) -> Any:
     if json_depth(raw) > JSON_DEPTH_MAX:
         raise LimitPassed("json_depth", f"JSON nested deeper than {JSON_DEPTH_MAX}")
     try:
-        return json.loads(raw.decode("utf-8-sig"), parse_float=Decimal, parse_constant=lambda c: None)
+        return json.loads(raw.decode("utf-8-sig"), parse_float=Decimal, parse_constant=lambda c: None,
+                          object_pairs_hook=_pairs)
+    except LimitPassed:
+        raise
     except (ValueError, UnicodeDecodeError, RecursionError):
         raise LimitPassed("json", "not JSON text") from None
 

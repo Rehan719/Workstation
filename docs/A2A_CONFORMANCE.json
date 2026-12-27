@@ -1,16 +1,18 @@
 {
- "about": "A2A 1.0 conformance (W3312, AP-13, P17.13; merged round G32), written by scripts/a2a_conformance.py render. The SDK legs are recorded only from the a2a-sdk's own environment, which the Owner's sitting installs (FU-2768; pinned at Sitting 1); until a round runs them from there (FU-2874) each reads \"not recorded (the Owner's step)\". The stand-in legs are a hand-written stand-in for the a2a-sdk samples (integration_tests/fixtures/a2a_ref/), NOT the SDK; driven in-process by the guard. A stand-in pass is not an SDK pass.",
+ "about": "A2A 1.0 conformance (W3312, AP-13, P17.13; merged round G32), written by scripts/a2a_conformance.py render. The SDK legs are read from the kept run of the official a2a-sdk in its own environment on GitHub's runner (docs/ci_live_runs_2026-12-26.json; FU-2874); one with no passing line there reads \"not recorded\". The stand-in legs are a hand-written stand-in for the a2a-sdk samples (integration_tests/fixtures/a2a_ref/), NOT the SDK; driven in-process by the guard. A stand-in pass is not an SDK pass. The schema legs are this platform's own side of the case (its server's answer, its client's request) read against both vendored files: the published bundle a2a.json and the schema made from the vendored a2a.proto, which marks what the proto requires. Not an SDK pass.",
  "protocol": "A2A",
  "version": "1.0",
  "sdk": {
   "package": "a2a-sdk==1.4.1",
   "environment": "locks/worker/a2a.txt",
   "state": "present",
-  "installed_in_the_product": false
+  "installed_in_the_product": false,
+  "run": 51915937256,
+  "job": "heavy-a2a"
  },
  "tck": {
   "result": "not run: needs the network",
-  "why": "the A2A TCK fetches what it runs; nothing here reaches the network"
+  "why": "the A2A TCK fetches what it runs, and it signs no request, so this platform's server would answer each of its cases 401; nothing here reaches the network"
  },
  "nothing_outbound": "every leg runs in-process or on the loopback literals; the guard's socket spy fails any connection",
  "directions": [
@@ -21,44 +23,56 @@
     {
      "case": "send",
      "minimum": true,
-     "sdk": "not recorded (the Owner's step)",
+     "sdk": "passed",
      "stand_in": "passed",
-     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves",
+     "schema": "passed",
+     "schema_held_by": "integration_tests/test_g44b_audit_ready.py::test_g44b_fu2852_every_answer_and_request_holds_in_both_vendored_a2a_files"
     },
     {
      "case": "stream",
      "minimum": true,
-     "sdk": "not recorded (the Owner's step)",
+     "sdk": "passed",
      "stand_in": "passed",
-     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves",
+     "schema": "passed",
+     "schema_held_by": "integration_tests/test_g44b_audit_ready.py::test_g44b_fu2852_every_answer_and_request_holds_in_both_vendored_a2a_files"
     },
     {
      "case": "get",
      "minimum": true,
-     "sdk": "not recorded (the Owner's step)",
+     "sdk": "passed",
      "stand_in": "passed",
-     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves",
+     "schema": "passed",
+     "schema_held_by": "integration_tests/test_g44b_audit_ready.py::test_g44b_fu2852_every_answer_and_request_holds_in_both_vendored_a2a_files"
     },
     {
      "case": "list",
      "minimum": true,
-     "sdk": "not recorded (the Owner's step)",
+     "sdk": "passed",
      "stand_in": "passed",
-     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves",
+     "schema": "passed",
+     "schema_held_by": "integration_tests/test_g44b_audit_ready.py::test_g44b_fu2852_every_answer_and_request_holds_in_both_vendored_a2a_files"
     },
     {
      "case": "cancel",
      "minimum": true,
-     "sdk": "not recorded (the Owner's step)",
+     "sdk": "passed",
      "stand_in": "passed",
-     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves",
+     "schema": "passed",
+     "schema_held_by": "integration_tests/test_g44b_audit_ready.py::test_g44b_fu2852_every_answer_and_request_holds_in_both_vendored_a2a_files"
     },
     {
      "case": "resubscribe",
      "minimum": false,
-     "sdk": "not recorded (the Owner's step)",
+     "sdk": "passed",
      "stand_in": "passed",
-     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves",
+     "schema": "passed",
+     "schema_held_by": "integration_tests/test_g44b_audit_ready.py::test_g44b_fu2852_every_answer_and_request_holds_in_both_vendored_a2a_files"
     }
    ]
   },
@@ -69,44 +83,56 @@
     {
      "case": "send",
      "minimum": true,
-     "sdk": "not recorded (the Owner's step)",
+     "sdk": "passed",
      "stand_in": "passed",
-     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves",
+     "schema": "passed",
+     "schema_held_by": "integration_tests/test_g44b_audit_ready.py::test_g44b_fu2852_every_answer_and_request_holds_in_both_vendored_a2a_files"
     },
     {
      "case": "stream",
      "minimum": true,
-     "sdk": "not recorded (the Owner's step)",
+     "sdk": "passed",
      "stand_in": "passed",
-     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves",
+     "schema": "passed",
+     "schema_held_by": "integration_tests/test_g44b_audit_ready.py::test_g44b_fu2852_every_answer_and_request_holds_in_both_vendored_a2a_files"
     },
     {
      "case": "get",
      "minimum": true,
-     "sdk": "not recorded (the Owner's step)",
+     "sdk": "passed",
      "stand_in": "passed",
-     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves",
+     "schema": "passed",
+     "schema_held_by": "integration_tests/test_g44b_audit_ready.py::test_g44b_fu2852_every_answer_and_request_holds_in_both_vendored_a2a_files"
     },
     {
      "case": "list",
      "minimum": true,
-     "sdk": "not recorded (the Owner's step)",
+     "sdk": "passed",
      "stand_in": "passed",
-     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves",
+     "schema": "passed",
+     "schema_held_by": "integration_tests/test_g44b_audit_ready.py::test_g44b_fu2852_every_answer_and_request_holds_in_both_vendored_a2a_files"
     },
     {
      "case": "cancel",
      "minimum": true,
-     "sdk": "not recorded (the Owner's step)",
+     "sdk": "passed",
      "stand_in": "passed",
-     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves",
+     "schema": "passed",
+     "schema_held_by": "integration_tests/test_g44b_audit_ready.py::test_g44b_fu2852_every_answer_and_request_holds_in_both_vendored_a2a_files"
     },
     {
      "case": "resubscribe",
      "minimum": false,
-     "sdk": "not recorded (the Owner's step)",
+     "sdk": "passed",
      "stand_in": "passed",
-     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves"
+     "held_by": "integration_tests/test_g32_a2a.py::test_w3312_both_directions_pass_the_minimum_on_the_stand_in_and_nothing_leaves",
+     "schema": "passed",
+     "schema_held_by": "integration_tests/test_g44b_audit_ready.py::test_g44b_fu2852_every_answer_and_request_holds_in_both_vendored_a2a_files"
     }
    ]
   }
@@ -135,6 +161,14 @@
   {
    "what": "client signature",
    "reason": "This platform's client does not sign its requests (the instance key is AP-12's); its server requires the peer signature of every caller (G13), so an unsigned sample client is refused 401 there."
+  },
+  {
+   "what": "resuming a stream",
+   "reason": "The SDK's server gives its events no id (W3498's run), so a stream cut from it is resumed by subscribing to the task again, never after a Last-Event-ID; this platform's own server gives ids and the SDK's client resumes after one."
+  },
+  {
+   "what": "the card's address",
+   "reason": "This platform's card names its paths and no host (P17.43 publishes one), so the SDK's client is given the address beside the card; the card itself is read whole by the SDK's own type."
   },
   {
    "what": "redirects",

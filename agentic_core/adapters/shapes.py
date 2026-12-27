@@ -126,6 +126,8 @@ def compare(service: str, recording: Dict[str, Any], seen: List[Tuple[str, str, 
             rf, lf = r["fields"], lv["fields"]
             row["missing_live"] = sorted(set(rf) - set(lf))
             row["only_live"] = sorted(set(lf) - set(rf))
+            if row["only_live"]:                    # G151: their kinds too, so a recording is corrected from one run
+                row["only_live_kinds"] = {k: lf[k] for k in row["only_live"]}
             row["kinds_differ"] = [{"field": k, "recorded": rf[k], "live": lf[k]}
                                    for k in sorted(set(rf) & set(lf)) if rf[k] != lf[k]]
         row["same"] = bool(r and lv and r["statuses"] == lv["statuses"] and not row["missing_live"]
@@ -147,7 +149,7 @@ def lines(report: Dict[str, Any]) -> List[str]:
         for k in e.get("missing_live") or []:
             out.append(f"    missing live: {k}")
         for k in e.get("only_live") or []:
-            out.append(f"    only live: {k}")
+            out.append(f"    only live: {k} ({'/'.join((e.get('only_live_kinds') or {}).get(k) or ['kind not said'])})")
         for d in e.get("kinds_differ") or []:
             out.append(f"    kinds differ: {d['field']} recorded {'/'.join(d['recorded'])}, live {'/'.join(d['live'])}")
     return out

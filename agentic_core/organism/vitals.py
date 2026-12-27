@@ -20,6 +20,13 @@ THE ENTITY'S OWN RECORDS, AND NO OTHER (entity isolation). Each source is read f
     its jobs             agentic_core/organism/jobs.py, the job store's live rows, only the jobs whose commission is one
                          of this entity's commissions (G110a's seat runs and G110b's duties run through that one path)
     its errors           the failures recorded on its own assignments and its own jobs that ended failed or abandoned
+    its standing duties  its own assignments that a role's standing duty filed, counted by outcome (never by who holds
+                         the seat)
+    its economy          agentic_core/economy/ledger.py: its own books (virtual WST, never real money), read only
+    its screen           agentic_core/economy/living_vsbs.py: its own entry of the compliance history
+    its tickets          agentic_core/support/tickets.py: the support tickets opened about it, counted by state; no asker
+                         named
+    its requests         agentic_core/customers/records.py: its customers' requests, counted by state; no customer named
 A source that cannot be read whole makes its signs "not measured" with the reason; it never reads as zero.
 
 SETPOINTS ARE STATED, NEVER INFERRED (FU-3191). Each sign's target range is a setpoint the entity's OWNER states (a
@@ -60,8 +67,20 @@ SIGNS: Dict[str, Dict[str, Any]] = {
     #  commissions read above; no forecast, no value, no money
     "bd_opportunities_by_stage": {"what": "the entity's business-development opportunities, counted by the step each "
                                           "is in", "unit": "counts"},
+    #  G147 (FU-3210) - the statement's other sources, each from the entity's own record: counts, a figure of its own books
+    #  and its latest verdict; no person is counted, named or scored in any of them
+    "role_duties_by_outcome": {"what": "the entity's assignments filed by a role's standing duty, counted by outcome",
+                               "unit": "counts"},
+    "economy_cycles_posted": {"what": "the economy cycles posted on the entity's own books (virtual, no real money)",
+                              "unit": "count"},
+    "economy_cash_virtual_wst": {"what": "the cash account of the entity's own books, in virtual WST (never real money)",
+                                 "unit": "virtual WST"},
+    "screen_latest": {"what": "the verdict of the entity's latest compliance screen", "unit": "verdict"},
+    "tickets_by_state": {"what": "the support tickets opened about the entity, counted by state", "unit": "counts"},
+    "requests_by_state": {"what": "the entity's customers' requests, counted by state", "unit": "counts"},
 }
-RANGED = tuple(k for k, v in SIGNS.items() if v["unit"] in ("count", "share"))
+RANGED = tuple(k for k, v in SIGNS.items() if v["unit"] in ("count", "share", "virtual WST"))
+NO_RANGE = {"counts": "no range applies to a count by state", "verdict": "no range applies to a verdict"}
 
 
 class Refused(Exception):
@@ -98,6 +117,55 @@ def _jobs(commission_ids: set) -> Tuple[Optional[List[Dict[str, Any]]], Optional
     except Exception as e:
         return None, f"the job store could not be read whole ({type(e).__name__})"
     return [j for j in folded.values() if j.get("commission_id") in commission_ids], None
+
+
+def _books(vsb_id: str) -> Tuple[Optional[Dict[str, Any]], str]:
+    """The entity's own books, read only: (cycles posted and the cash account, basis), or (None, why)."""
+    try:
+        from agentic_core.economy.ledger import VirtualLedger
+        led = VirtualLedger(vsb_id)
+        if led.load_error is not None:
+            return None, "the entity's books could not be read whole"
+        if not led.path.exists():
+            return None, "the entity has no books yet: no economy cycle has been posted"
+        st = led.statement()
+        return {"cycles": st["cycles_posted"], "entries": st["entry_count"], "cash": led.chart_balances().get("cash")}, ""
+    except Exception as e:
+        return None, f"the entity's books could not be read whole ({type(e).__name__})"
+
+
+def _screen(vsb_id: str) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+    """The entity's own entry of the compliance history ({} when it was never screened), or (None, why)."""
+    try:
+        from agentic_core.economy import living_vsbs
+        got = living_vsbs._history().get(vsb_id)
+    except Exception as e:
+        return None, f"the compliance history could not be read whole ({type(e).__name__})"
+    if got is not None and not isinstance(got, dict):      # review of G147: an entry that is no record is not "never screened"
+        return None, "the entity's entry of the compliance history could not be read whole"
+    return got or {}, None
+
+
+def _tickets(vsb_id: str) -> Tuple[Optional[List[str]], Optional[str]]:
+    """The state of each support ticket opened about this entity: the state only, never who asked or what."""
+    try:
+        from agentic_core.support import tickets
+        return [tickets.state_of(t) for t in tickets.owned(None) if t.get("vsb_id") == vsb_id], None
+    except Exception as e:
+        return None, f"the support tickets could not be read whole ({type(e).__name__})"
+
+
+def _requests(vsb_id: str) -> Tuple[Optional[List[str]], Optional[str]]:
+    """The state of each request of this entity's customers: the state only, never whose or what."""
+    try:
+        from agentic_core.customers import records
+        return [str(q.get("state")) for q in records.read(vsb_id)["requests"].values()], None
+    except Exception as e:
+        return None, f"the entity's customer requests could not be read whole ({type(e).__name__})"
+
+
+def _tally(states: List[str]) -> Dict[str, int]:
+    return {k: states.count(k) for k in sorted(set(states))}
 
 
 def _sign(key: str, value: Any, measured_from: List[Dict[str, Any]], basis: str) -> Dict[str, Any]:
@@ -186,6 +254,35 @@ def readings(vsb_id: str) -> List[Dict[str, Any]]:
                          f"{a_fail} failure(s) recorded on its assignments and {len(jfail)} job(s) ended failed or "
                          "abandoned" if any_record else
                          "the entity has no assignment and no ended job, so no error could have been recorded"))
+    #  G147 (FU-3210) - role duties by outcome, the economy, the screen, tickets and requests
+    duties = [str(a.get("state")) for a in rows or [] if isinstance(a.get("from_duty"), dict)]
+    out.append(_sign("role_duties_by_outcome", _tally(duties) if rows else None, [a_src],
+                     a_err if rows is None else
+                     f"{len(duties)} of the entity's {len(rows)} assignment(s) were filed by a role's standing duty"
+                     if rows else "the entity has recorded no assignment, so no duty was filed"))
+    books, b_why = _books(vid)
+    b_src = {"source": f"economy/{vid}_ledger.json (virtual WST)", "records": books["entries"] if books else None}
+    out.append(_sign("economy_cycles_posted", books["cycles"] if books else None, [b_src],
+                     "counted on the entity's own books: one intake entry a cycle" if books else b_why))
+    cash = books["cash"] if books else None
+    out.append(_sign("economy_cash_virtual_wst", cash, [b_src],
+                     "the cash account of the entity's double-entry books; virtual, never real money"
+                     if cash is not None else (b_why or "the entity's books hold no cash account yet")))
+    scr, s_err = _screen(vid)
+    verdict = (scr or {}).get("overall")
+    n_scr = len(scr.get("history") or []) if scr else (None if scr is None else 0)
+    out.append(_sign("screen_latest", verdict, [{"source": f"vsb_compliance_history.json (the entry of {vid} only)",
+                                                 "records": n_scr}],
+                     s_err if scr is None else
+                     f"the latest of the entity's recorded screens, at {scr.get('last_at') or 'a time not recorded'}"
+                     if verdict else "the entity has not been screened"))
+    for key, (states, err), src, none in (
+            ("tickets_by_state", _tickets(vid), f"support_tickets.json (tickets about {vid} only)",
+             "no support ticket was opened about the entity"),
+            ("requests_by_state", _requests(vid), f"customers/{vid}.json", "the entity has recorded no customer request")):
+        out.append(_sign(key, _tally(states) if states else None,
+                         [{"source": src, "records": None if states is None else len(states)}],
+                         err if states is None else f"{len(states)} counted by state" if states else none))
     return out
 
 
@@ -255,7 +352,7 @@ def state_setpoint(vsb: Dict[str, Any], sign: str, low: Any, high: Any, reason: 
 
 
 def _against(reading: Dict[str, Any], sp: Optional[Dict[str, Any]]) -> Optional[str]:
-    if not sp or not reading["assessable"] or reading["unit"] not in ("count", "share"):
+    if not sp or not reading["assessable"] or reading["sign"] not in RANGED:
         return None
     v = reading["value"]["share"] if reading["unit"] == "share" else reading["value"]
     if sp.get("low") is not None and v < sp["low"]:
@@ -279,7 +376,7 @@ def vitals(vsb_id: str) -> Dict[str, Any]:
         r["setpoint"] = ({"stated": True, **{k: sp.get(k) for k in ("low", "high", "reason", "set_by", "at")}}
                          if isinstance(sp, dict) else
                          {"stated": False, "said": sp_err or (NOT_SET if r["sign"] in RANGED
-                                                               else "no range applies to a count by state")})
+                                                               else NO_RANGE[r["unit"]])})
         r["against_setpoint"] = _against(r, sp if isinstance(sp, dict) else None)
         signs.append(r)
     return {"vsb_id": vid, "signs": signs,
@@ -287,6 +384,7 @@ def vitals(vsb_id: str) -> Dict[str, Any]:
             "not_measured": [s["sign"] for s in signs if not s["assessable"]],
             "setpoints_stated": sum(1 for s in signs if s["setpoint"]["stated"]),
             "basis": ("each figure from this entity's own records only (its assignments, its commissions, the jobs of "
-                      "its commissions, the failures recorded on them), with its source; 'not measured' where no "
+                      "its commissions, the failures recorded on them, its books, its screen, the tickets about it "
+                      "and its customers' requests), with its source; 'not measured' where no "
                       "record measures it. No composite, no score, no rank: this is not a health system. Setpoints "
                       "are the owner's stated ranges, never inferred; a reading against one moves nothing.")}

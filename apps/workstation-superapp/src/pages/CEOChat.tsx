@@ -4,6 +4,7 @@ import { Send, Bot, User, ThumbsUp, ThumbsDown, MoreHorizontal, X, WifiOff, Refr
 import { useNavigate } from 'react-router-dom';
 import { provenanceBadge } from '../lib/api';
 import { aguiPost } from '../lib/agui';   // W1024 - a refused answer, said by its status and reason; W3315 (AP-16) - the one AG-UI client
+import { RunKept } from '../components/RunKept';   // G160 (P17.16) - the page says its run is kept
 import { RichText } from '../components/RichText';   // W1238 - a reply is shown as formatted text, not raw markdown
 import { Mic, Square } from 'lucide-react';
 import { blobToWav } from '../lib/wav';                  // W1923 (G55) - the AI CEO chat's voice, heard by the local transcriber only
@@ -221,7 +222,7 @@ export const CEOChat: React.FC = () => {
 
           <div className={`p-1 rounded-2xl transition-all duration-700 relative group bg-accent/20 shadow-[0_0_20px_rgba(100,255,218,0.2)] overflow-hidden`}>
             <div data-testid="ceo-avatar" className="w-14 h-14 bg-overlay rounded-xl flex items-center justify-center relative">
-               <Bot size={28} className="text-aura relative z-10" />
+               <Bot size={28} className="text-accent relative z-10" />
                <motion.div
                  animate={{ scale: [1, 1.2, 1], opacity: [0.2, 0.4, 0.2] }}
                  transition={{ duration: 4, repeat: Infinity }}
@@ -435,6 +436,7 @@ export const CEOChat: React.FC = () => {
           </button>
         </div>
         <p data-testid="ceo-voice-said" className="max-w-4xl mx-auto mt-2 text-xs text-ink-muted">{voiceNote || voice.said}</p>
+        <RunKept className="max-w-4xl mx-auto mt-1" />
       </div>
     </div>
   );

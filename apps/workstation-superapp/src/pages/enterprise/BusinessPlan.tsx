@@ -348,7 +348,7 @@ export const BusinessPlan: React.FC = () => {
                   <div className="flex gap-2 flex-wrap">
                     <button type="button" onClick={() => review(o.id, Math.min(100, o.progress_pct + 25), o.progress_pct + 25 >= 100 ? 'done' : 'in_progress')} className="text-xs font-black uppercase text-accent-2 border border-accent-2/30 px-2 py-1 rounded">+25% progress</button>
                     <button type="button" onClick={() => review(o.id, o.progress_pct, 'blocked')} className="text-xs font-black uppercase text-danger border border-danger/30 px-2 py-1 rounded">Mark blocked</button>
-                    <button type="button" onClick={() => orchestrate(o.id)} disabled={orchestrating === o.id} className="text-[9px] font-black uppercase text-aura border border-aura/30 px-2 py-1 rounded flex items-center gap-1 disabled:opacity-50">
+                    <button type="button" onClick={() => orchestrate(o.id)} disabled={orchestrating === o.id} className="text-xs font-black uppercase text-accent border border-accent/30 px-2 py-1 rounded flex items-center gap-1 disabled:opacity-50">
                       {orchestrating === o.id ? <Loader2 size={10} className="animate-spin" /> : <Crown size={10} />} Chief: deliver via tree
                     </button>
                   </div>
@@ -368,7 +368,7 @@ export const BusinessPlan: React.FC = () => {
                               const rs = rv.composition_run!.real_resources || [];
                               const ran = rs.filter(x => x.outcome === 'produced').length;
                               return (
-                                <span className="text-[8px] font-black uppercase px-1.5 py-0.5 rounded bg-aura/15 text-aura"
+                                <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-accent/15 text-accent"
                                       data-testid={`review-composition-${rv.composition_run!.run_id}`}
                                       title={rs.length
                                         ? rs.map(x => `${x.resource}: ${x.outcome || 'outcome not recorded'}`).join(' | ')
@@ -388,7 +388,7 @@ export const BusinessPlan: React.FC = () => {
                   {orchResult[o.id] && (
                     <div className="mt-3 p-3 rounded-xl bg-accent/5 border border-accent/20">
                       <div className="flex items-center flex-wrap gap-2 mb-1.5">
-                        <span className="text-[8px] font-black uppercase tracking-widest text-aura">Chief workflow-tree</span>
+                        <span className="text-xs font-semibold text-accent">Chief workflow-tree</span>
                         <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-accent-2/15 text-accent-2">decision: {orchResult[o.id].decision?.recommendation ?? '—'}</span>
                         <span className={`text-xs font-black uppercase px-1.5 py-0.5 rounded ${orchResult[o.id].consensus?.choice === 'proceed' ? 'bg-ok/15 text-ok' : 'bg-surface-raised text-ink-muted'}`}>consensus: {orchResult[o.id].consensus?.choice ?? 'none'}</span>
                         <span className="text-xs font-black uppercase px-1.5 py-0.5 rounded bg-surface text-ink-muted">{orchResult[o.id].node_count} nodes</span>

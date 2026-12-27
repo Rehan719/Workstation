@@ -26,6 +26,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional, Sequence
 
 from agentic_core.ai import data_class as _dc2906
+from agentic_core.ai import forecast_rule as _fr3037
 
 DATA_CLASS = "mcp_result"                  # the manifest entry's kind (not a data class of the register)
 AGENT = "mcp_material"
@@ -110,8 +111,9 @@ async def ask(question: str, results: Sequence[Dict[str, Any]], *, markers: Opti
     (needs_no_class: no outside model). Returns {output, served_by, is_external, recall_stored, evidence}."""
     from agentic_core.ai import gateway
     built = compose(question, results, markers=markers)
-    out = await gateway.gateway.query_meta(built["prompt"], agent=AGENT, owner_id=owner_id, augment=False,
-                                           recall=False, keep_text=False, user_text="")
+    with _fr3037.asking(question):              # G149 (FU-3037) - the forecast-figure rule reads the question
+        out = await gateway.gateway.query_meta(built["prompt"], agent=AGENT, owner_id=owner_id, augment=False,
+                                               recall=False, keep_text=False, user_text="")
     return {"output": out.get("output"), "served_by": out.get("served_by"), "is_external": out.get("is_external"),
             "recall_stored": out.get("recall_stored"), "evidence": built["evidence"]}
 
@@ -172,7 +174,7 @@ async def ask_peer(question: str, items: Sequence[Dict[str, Any]], *, markers: O
     """One completion over fenced peer material, by a model kept on the platform only (FU-2839)."""
     from agentic_core.ai import gateway
     built = compose_peer(question, items, markers=markers)
-    with _dc2906.peer_fence(built["tag"]):
+    with _dc2906.peer_fence(built["tag"]), _fr3037.asking(question):       # G149 (FU-3037)
         out = await gateway.gateway.query_meta(built["prompt"], agent=AGENT, owner_id=owner_id, augment=False,
                                                recall=False, keep_text=False, user_text="")
     return {"output": out.get("output"), "served_by": out.get("served_by"), "is_external": out.get("is_external"),

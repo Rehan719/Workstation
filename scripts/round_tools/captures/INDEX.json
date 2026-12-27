@@ -1,5 +1,5 @@
 {
- "_about": "W1769 (FU-1963): for each fixture a test in the tree reads, the capture scripts kept from the rounds that wrote it (newest first; each takes the tree and the output path as its arguments, or, where it is a test, is appended to a copy's integration_tests/test_mvp_spine.py and run there with -k), or, where none is kept, how it was captured; that sentence is also the header of the test that reads it. A script was copied from the build folder with any path, host or switch removed; one that gives a switch a value in its own process, names the tester sandbox's variable or builds an address on an outside host is not kept (not_kept says why). test_w1769 holds that every fixture is here, each script it names is in this folder and names nothing private, and each how is the header of the fixture's test. A round that adds a fixture adds its script here.",
+ "_about": "W1769 (FU-1963): for each fixture a test in the tree reads, the capture scripts kept from the rounds that wrote it (newest first; each takes the tree and the output path as its arguments, or, where it is a test, is appended to a copy's integration_tests/test_mvp_spine.py and run there with -k), or, where none is kept, how it was captured; that sentence is also the header of the test that reads it. A script was copied from the build folder with any path, host or switch removed; one that gives a switch a value in its own process, names the tester sandbox's variable or builds an address on an outside host is not kept (not_kept says why). test_w1769 holds that every fixture is here, each script it names is in this folder and names nothing private, and each how is the header of the fixture's test. A round that adds a fixture adds its script here. G150 (FU-2097): seven of the fixtures whose first script is not kept have one written again (g150_signin_capture.py), its switches set through monkeypatch only; first_captured keeps how each was first captured.",
  "fixtures": {
   "apps/workstation-superapp/src/components/AgreementsPanel.fixture.json": {
    "written_by": [
@@ -164,7 +164,10 @@
    "written_by": [
     "W1744"
    ],
-   "how": "W1744 (merged round M18; W1745 and W1758): KeptQuestions.fixture.json captured from the app's own routes on a fresh root with made-up accounts and questions, sign-in on by monkeypatch only, as a pytest file run after M18's guards: two Law questions asked, the kept rows listed, a delete of an unknown row refused and one row deleted, the list after, the store made unreadable and read, and the list asked for with sign-in off. Its script (w1744_capture.py) is not kept in the tree: it names the build machine's scratch folder as where it writes the two fixtures, which no tracked file may name (test_w1769's screen of a kept script: a machine's path).",
+   "scripts": [
+    "scripts/round_tools/captures/g150_signin_capture.py"
+   ],
+   "first_captured": "W1744 (merged round M18; W1745 and W1758): KeptQuestions.fixture.json captured from the app's own routes on a fresh root with made-up accounts and questions, sign-in on by monkeypatch only, as a pytest file run after M18's guards: two Law questions asked, the kept rows listed, a delete of an unknown row refused and one row deleted, the list after, the store made unreadable and read, and the list asked for with sign-in off. Its script (w1744_capture.py) is not kept in the tree: it names the build machine's scratch folder as where it writes the two fixtures, which no tracked file may name (test_w1769's screen of a kept script: a machine's path).",
    "not_kept": [
     "w1744_capture.py"
    ]
@@ -251,7 +254,10 @@
     "W1193c",
     "W1105"
    ],
-   "how": "W1105 - capture what the ratified plan entry reads and is answered (usage: w1105_capture.py TREE OUT). A fresh isolated store with no model, the heartbeat stopped as the suite does. Two made-up people are written into this store's own user list, an administrator and a person with no role; sign-in is turned on for this process only while they ask, and off again after. Each answer is kept as {status, body}: preview_off GET /api/v1/business-plan/ratified/preview with sign-in off: cannot be entered, and why preview_user GET .../ratified/preview the person with no role: the plan is not theirs to read preview_admin GET .../ratified/preview the administrator: what would be entered enter_stale POST .../ratified/enter a fingerprint that is not the document's entered POST .../ratified/enter the fingerprint of the document shown preview_entered GET .../ratified/preview after entering: who entered it, when, on what basis entered_again POST .../ratified/enter entering twice adds nothing twice edited POST /api/v1/business-plan/set one field edited by hand, made-up text preview_edited GET .../ratified/preview the field edited since is named The document is the repository's own (docs/business/BUSINESS_PLAN.md); no person's text is typed but the edit's. Its script (w1105_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "scripts": [
+    "scripts/round_tools/captures/g150_signin_capture.py"
+   ],
+   "first_captured": "W1105 - capture what the ratified plan entry reads and is answered (usage: w1105_capture.py TREE OUT). A fresh isolated store with no model, the heartbeat stopped as the suite does. Two made-up people are written into this store's own user list, an administrator and a person with no role; sign-in is turned on for this process only while they ask, and off again after. Each answer is kept as {status, body}: preview_off GET /api/v1/business-plan/ratified/preview with sign-in off: cannot be entered, and why preview_user GET .../ratified/preview the person with no role: the plan is not theirs to read preview_admin GET .../ratified/preview the administrator: what would be entered enter_stale POST .../ratified/enter a fingerprint that is not the document's entered POST .../ratified/enter the fingerprint of the document shown preview_entered GET .../ratified/preview after entering: who entered it, when, on what basis entered_again POST .../ratified/enter entering twice adds nothing twice edited POST /api/v1/business-plan/set one field edited by hand, made-up text preview_edited GET .../ratified/preview the field edited since is named The document is the repository's own (docs/business/BUSINESS_PLAN.md); no person's text is typed but the edit's. Its script (w1105_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
    "not_kept": [
     "w1105_capture.py"
    ]
@@ -476,7 +482,10 @@
    "written_by": [
     "W1237"
    ],
-   "how": "Capture Sidebar.fixture.json from the app's own routes, on a fresh isolated store with sign-in ON and self-serve signup on (usage: w1237_capture.py TREE OUT). Its script (w1237_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "scripts": [
+    "scripts/round_tools/captures/g150_signin_capture.py"
+   ],
+   "first_captured": "Capture Sidebar.fixture.json from the app's own routes, on a fresh isolated store with sign-in ON and self-serve signup on (usage: w1237_capture.py TREE OUT). Its script (w1237_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
    "not_kept": [
     "w1237_capture.py"
    ]
@@ -498,7 +507,10 @@
    "written_by": [
     "W1687"
    ],
-   "how": "Capture WorkspaceSync.fixture.json from the app's own routes, on a fresh isolated store with sign-in ON and self-serve signup on, in this process only (usage: w1687_capture.py TREE OUT). Its script (w1687_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "scripts": [
+    "scripts/round_tools/captures/g150_signin_capture.py"
+   ],
+   "first_captured": "Capture WorkspaceSync.fixture.json from the app's own routes, on a fresh isolated store with sign-in ON and self-serve signup on, in this process only (usage: w1687_capture.py TREE OUT). Its script (w1687_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
    "not_kept": [
     "w1687_capture.py"
    ]
@@ -596,7 +608,10 @@
    "written_by": [
     "W1076"
    ],
-   "how": "Capture useAvatarSession.fixture.json from the app's own routes, on a fresh isolated store (usage: w1076_capture.py TREE OUT). Its script (w1076_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "scripts": [
+    "scripts/round_tools/captures/g150_signin_capture.py"
+   ],
+   "first_captured": "Capture useAvatarSession.fixture.json from the app's own routes, on a fresh isolated store (usage: w1076_capture.py TREE OUT). Its script (w1076_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
    "not_kept": [
     "w1076_capture.py"
    ]
@@ -746,7 +761,10 @@
    "written_by": [
     "W1744"
    ],
-   "how": "W1744 (merged round M18; W1802): MyWeek.fixture.json captured from the app's own routes on a fresh root with made-up accounts and a made-up week, sign-in on by monkeypatch only, as a pytest file run after M18's guards: the held answer, then (opened in the capture's own process only) the empty list, nothing shared, an entry written and read back, shared with one account, and what that account sees. Its script (w1744_capture.py) is not kept in the tree: it names the build machine's scratch folder as where it writes the two fixtures, which no tracked file may name (test_w1769's screen of a kept script: a machine's path).",
+   "scripts": [
+    "scripts/round_tools/captures/g150_signin_capture.py"
+   ],
+   "first_captured": "W1744 (merged round M18; W1802): MyWeek.fixture.json captured from the app's own routes on a fresh root with made-up accounts and a made-up week, sign-in on by monkeypatch only, as a pytest file run after M18's guards: the held answer, then (opened in the capture's own process only) the empty list, nothing shared, an entry written and read back, shared with one account, and what that account sees. Its script (w1744_capture.py) is not kept in the tree: it names the build machine's scratch folder as where it writes the two fixtures, which no tracked file may name (test_w1769's screen of a kept script: a machine's path).",
    "not_kept": [
     "w1744_capture.py"
    ]
@@ -834,7 +852,10 @@
    "written_by": [
     "W1700"
    ],
-   "how": "Capture StaleTab.fixture.json from the app's own routes, on a fresh isolated store with sign-in ON and self-serve signup on, in this process only (usage: w1700_capture.py TREE OUT). Nothing is written into the tree but OUT. Its script (w1700_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
+   "scripts": [
+    "scripts/round_tools/captures/g150_signin_capture.py"
+   ],
+   "first_captured": "Capture StaleTab.fixture.json from the app's own routes, on a fresh isolated store with sign-in ON and self-serve signup on, in this process only (usage: w1700_capture.py TREE OUT). Nothing is written into the tree but OUT. Its script (w1700_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.",
    "not_kept": [
     "w1700_capture.py"
    ]
@@ -1888,7 +1909,7 @@
    "written_by": [
     "W1256"
    ],
-   "how": "W1256: the ingestion router's answer to a pasted text sent as a plain-text file, and the listing after it, on a fresh temporary data root (the fixture's _captured_by); the script was not kept."
+   "how": "W1256: the ingestion router's answer to a pasted text sent as a plain-text file, and the listing after it, on a fresh temporary data root (the fixture's _captured_by); the script was not kept. G183 drove the same two requests again and entered the one field added since (reader_fell_back, null)."
   },
   "integration_tests/fixtures/a2a_messages.json": {
    "written_by": [
@@ -1902,6 +1923,24 @@
     "W3306"
    ],
    "how": "Not captured: a TEST STAND-IN for the vendored A2A 1.0 schema, written by hand from the published shapes for merged round G26's guard, which hands it to versions.schema() by monkeypatch only (merged round G32 added the stream's update events and the push configuration, by hand, for test_g32_a2a.py); it is not the vendored file (the Owner's sitting (1) vendors that) and there is nothing to capture."
+  },
+  "integration_tests/fixtures/g156_killed_purchase.py": {
+   "written_by": [
+    "W3518"
+   ],
+   "how": "Not captured: a program written by hand for merged round G156's guard (test_g156_audit_gaps.py), which buys made-up listings in a data folder of its own and ends its own process part-way; there is nothing to capture."
+  },
+  "integration_tests/fixtures/publisher_stand_in.py": {
+   "written_by": [
+    "W3518"
+   ],
+   "how": "Not captured: a few lines written by hand for merged round G156's second review, which let a test's stand-in client that answers get() answer stream() too; it holds no publisher's text and there is nothing to capture."
+  },
+  "integration_tests/fixtures/g163_standin_runtime.py": {
+   "written_by": [
+    "W3513"
+   ],
+   "how": "Not captured: a program written by hand for merged round G163's guards (test_g163_test_machine.py), a made-up local model runtime on the loopback address alone, with a file it makes itself and no weights; there is nothing to capture."
   },
   "integration_tests/fixtures/guidance_sample_w1807.json": {
    "written_by": [
@@ -2041,6 +2080,14 @@
    ],
    "scripts": [
     "scripts/round_tools/captures/g115b_capture.py"
+   ]
+  },
+  "apps/workstation-superapp/src/pages/Seen.g150.fixture.json": {
+   "written_by": [
+    "G150"
+   ],
+   "scripts": [
+    "scripts/round_tools/captures/g150_seen_capture.py"
    ]
   }
  },

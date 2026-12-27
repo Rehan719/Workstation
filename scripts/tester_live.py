@@ -4,7 +4,7 @@ Nothing here runs the live pass, and nothing in the tree turns it on: whether it
 (docs/TESTER_PASSES.json, its "live" place), written only by records rounds on the Owner's word through
 scripts/tester_passes.py redeploy, owner-go and record-live.
 
-THE SWITCH (live_reasons; live_allowed answers allowed with the ten live personas, or every reason it is refused):
+THE SWITCH (live_reasons; live_allowed answers allowed with the live personas (fourteen since G103), or every reason it is refused):
   - the ledger's last two sandbox passes are dry (W1676's dry: complete, nothing serious, every tester calibrated);
   - a redeploy is recorded (the Owner's words; the live site reports no commit), dated after the second dry pass, its
     commit that pass's commit or a descendant of it (git merge-base --is-ancestor);
@@ -12,9 +12,9 @@ THE SWITCH (live_reasons; live_allowed answers allowed with the ten live persona
   - FU-1991's row is closed, so a tester's records are known as a tester's in every store the live pass leaves them,
     and the row titled LABEL_GAP_TITLE (registered by W1676b) is not open (review 1 of M20);
   - the base is https and not loopback;
-  - a budget of model-served answers is given, per persona and in all, within the ruled 10 and 100;
+  - a budget of model-served answers is given, per persona and in all, within the ruled 10 per persona and 140 in all (G137b);
   - the live pass has not run;
-  - each of the ten live roles' testers is calibrated for the set, brief and harness digests the live pass runs with.
+  - each live role's tester (fourteen since G103) is calibrated for the set, brief and harness digests the live pass runs with.
   child-learner is never in the live set: no child account ever exists on the live site.
 
 THE HARNESS'S LIVE GATE: LiveGate is built from that answer for one base; tester_harness.screen sends to a base that is
@@ -26,7 +26,12 @@ hit is recorded as canary_hits, who and where); the transcript is W1675's, recor
 outside the repository. No password, token or the Owner's administrator's credentials are ever held here.
 
 THE BUDGET (ruled 2026-11-28 ~14:15, item 3): at most 10 model-served answers per persona and 100 in all, the provider's
-monthly cap the backstop. A persona's own run stops at 8, keeping 2 for its findings' re-sends; the pass stops at 100.
+monthly cap the backstop. A persona's own run stops at 8, keeping 2 for its findings' re-sends. G137b (FU-3049; the
+Owner's ruling of 2026-12-25, "follow recommendations": raise the request limits in proportion, by 14/10): the pass's
+total was set for ten live roles (10 x 10 = 100) and fourteen may now run live (G103), so it is 140 (100 x 14/10, a
+request limit only: no money figure, spend cap or switch changes); a persona's own 10 and its own run's stop at 8 are
+per role, not set for ten roles, and stay (raised by 14/10 they would be 14 and 12, and fourteen roles at 12 would
+again outrun 140). LIMITS_COVER_LIVE_ROLES: the total covers every live role's whole budget, re-sends included.
 Every count is read from served_by (and is_external) on the recorded answers, never from an agent's say-so.
 
 THE LIVE PASS'S REPLAYS (the ruling: a live finding counts only if it reproduces on replay):
@@ -71,7 +76,11 @@ RECORDS_ROW_TITLE = ("A reviewer's records outside the entity and feedback store
 LABEL_GAP_TITLE = ("A tester's records in the stores FU-1991 covers are told apart only through the names' history, "
                    "which nothing reads, so no count or page that reads them says they are AI-simulated")
 RULED_PER_PERSONA = 10
-RULED_TOTAL = 100
+#  G137b (FU-3049; the Owner's ruling 2026-12-25): 100 x 14/10, set for the fourteen live roles (was 100, for ten)
+LIMITS_BASIS = ("the Owner's ruling of 2026-12-25 on FU-3049 (\"follow recommendations\"): the live pass's request "
+                "limits raised in proportion, by 14/10, for the fourteen live roles; request limits only")
+LIMITS_SET_FOR_ROLES = 14
+RULED_TOTAL = -(-100 * 14 // 10)                                     # 140, rounded up to a whole request
 OWN_RUN_STOP = 8                    # a persona's own run stops here, keeping two for its findings' re-sends
 FLOOR_SERVERS = ("native", "constitutional_policy_gate", "verbatim-ingest", "floor")
 LIVE_WORDS = ("THIS IS THE LIVE SITE at {base}, as a synthetic tester account the Owner made for your role. Touch "
@@ -169,6 +178,18 @@ def base_reasons(base: str) -> List[str]:
     return out
 
 
+def limits_cover_live_roles(roles: Optional[List[str]] = None) -> List[str]:
+    """G137b (FU-3049) - the ruled total covers every live role's whole budget (its own run and its re-sends); [] when
+    it does, else why not. The figures are the ruled ones, never a caller's."""
+    n = len(live_roles() if roles is None else roles)
+    out = []
+    if n > LIMITS_SET_FOR_ROLES:
+        out.append(f"{n} live roles, and the request limits were set for {LIMITS_SET_FOR_ROLES}")
+    if RULED_TOTAL < n * RULED_PER_PERSONA:
+        out.append(f"the ruled {RULED_TOTAL} in all is less than {n} live roles at {RULED_PER_PERSONA} each")
+    return out
+
+
 def budget_reasons(budget: Optional[Dict[str, Any]]) -> List[str]:
     b = budget if isinstance(budget, dict) else {}
     per, total = b.get("per_persona"), b.get("total")
@@ -220,6 +241,7 @@ def live_reasons(doc: Dict[str, Any], register: List[Dict[str, Any]], digests: D
     if live.get("pass"):
         out.append(f"the live pass has already run ({live['pass'].get('date')})")
     roles = live_roles()
+    out += limits_cover_live_roles(roles)              # G137b (FU-3049) - the limits are set for the live roles
     cal = tp.calibrated(doc, {r: digests[r] for r in roles if r in digests})
     uncal = [r for r in roles if r not in digests or cal.get(r) is None]
     if uncal:

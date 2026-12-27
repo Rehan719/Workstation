@@ -44,10 +44,10 @@
    "light": "#8a5a00",
    "text": {
     "dark": null,
-    "light": "#7b5306",
+    "light": "#7f5504",
     "alpha_floor": {
      "dark": null,
-     "light": 0.85
+     "light": 0.9
     }
    },
    "roles": [
@@ -186,7 +186,7 @@
    "light": "#1b7a3e",
    "text": {
     "dark": null,
-    "light": "#1a6a3b",
+    "light": "#1a6d3c",
     "alpha_floor": {
      "dark": null,
      "light": null
@@ -592,7 +592,7 @@
    "dark": "#64748b",
    "light": "#768893",
    "text": {
-    "dark": "#8191a6",
+    "dark": "#8291a5",
     "light": "#5e707d"
    },
    "roles": [
@@ -606,8 +606,8 @@
    "dark": "#475569",
    "light": "#a9b6bd",
    "text": {
-    "dark": "#707e93",
-    "light": "#62727e"
+    "dark": "#8291a5",
+    "light": "#5f707c"
    },
    "roles": [
     "bg",
@@ -620,8 +620,8 @@
    "dark": "#334155",
    "light": "#dce4e7",
    "text": {
-    "dark": "#707e93",
-    "light": "#62727e"
+    "dark": "#8291a5",
+    "light": "#5f707c"
    },
    "roles": [
     "bg",
@@ -728,8 +728,8 @@
     "dark": null,
     "light": null,
     "alpha_floor": {
-     "dark": 0.5,
-     "light": 0.65
+     "dark": null,
+     "light": null
     }
    },
    "roles": [
@@ -1148,16 +1148,16 @@
    "base": "origin/int-base 69d89d39 (12 Dec 2026), the same at 16871eca after G07 and G10",
    "files": 140,
    "base_uses": 6413,
-   "after_uses": 577,
-   "after_note": "1274 at G12; 1238 since merged round G31 (2026-12-21) added red-300, red-400 and red-500 (danger), amber-200 (warn) and sky-200 (info) to the text table and the codemod was run again over WAVE_1; 1240 since merged round G62 (landed 2026-12-23) added the transfer gate's refusal box on EconomyOperations.tsx, a vital fill and border (2 uses: no semantic name has the bg or border role for danger); 1239 since merged round G62b, re-landed 2026-12-23, moved one more page-wave-one literal to its token; 577 since merged round G79 (FU-2976) gave the status names and the second brand colour fill (a tint) and border roles and the codemod was run again over every wave"
+   "after_uses": 453,
+   "after_note": "1274 at G12; 1238 since merged round G31 (2026-12-21) added red-300, red-400 and red-500 (danger), amber-200 (warn) and sky-200 (info) to the text table and the codemod was run again over WAVE_1; 1240 since merged round G62 (landed 2026-12-23) added the transfer gate's refusal box on EconomyOperations.tsx, a vital fill and border (2 uses: no semantic name has the bg or border role for danger); 1239 since merged round G62b, re-landed 2026-12-23, moved one more page-wave-one literal to its token; 577 since merged round G79 (FU-2976) gave the status names and the second brand colour fill (a tint) and border roles and the codemod was run again over every wave; 453 since merged round G144 (FU-2702): the literals a guard or a rendered test read by their palette name moved too, each such guard now reading the semantic name"
   },
   "measured_g31": {
-   "about": "merged round G31 (D07 W2409, P11.17; D08 W2410, P11.18): the same count over each new wave's files, by scripts/appearance_census.py, before (the census at the base, origin/int-base 9ca37a13) and after the codemod. D07's ACCEPT is read over its pages, WAVE_2 and WAVE_3 together (80.1%); WAVE_2 alone fell 79.6%. G79 (FU-2976, P11.17): after the status and second-brand fill and border roles the codemod was run again over every wave: WAVE_2 2953 to 172 (94.2%), WAVE_3 243 to 3, WAVE_4 1202 to 148; page wave 1 6413 to 577",
+   "about": "merged round G31 (D07 W2409, P11.17; D08 W2410, P11.18): the same count over each new wave's files, by scripts/appearance_census.py, before (the census at the base, origin/int-base 9ca37a13) and after the codemod. D07's ACCEPT is read over its pages, WAVE_2 and WAVE_3 together (80.1%); WAVE_2 alone fell 79.6%. G79 (FU-2976, P11.17): after the status and second-brand fill and border roles the codemod was run again over every wave: WAVE_2 2953 to 172 (94.2%), WAVE_3 243 to 3, WAVE_4 1202 to 148; page wave 1 6413 to 577. G144 (FU-2975): the literals a guard or a rendered test read by their palette name moved too: WAVE_2 172 to 96, WAVE_4 148 to 60; what is left has no semantic role or sits on an Arabic node",
    "waves": {
     "2": {
      "files": 21,
      "base_uses": 2953,
-     "after_uses": 172
+     "after_uses": 96
     },
     "3": {
      "files": 26,
@@ -1167,7 +1167,7 @@
     "4": {
      "files": 51,
      "base_uses": 1202,
-     "after_uses": 148
+     "after_uses": 60
     }
    }
   },

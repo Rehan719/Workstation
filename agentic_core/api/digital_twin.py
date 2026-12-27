@@ -37,6 +37,7 @@ from agentic_core.auth.core import get_current_user, request_owner_id, user_can_
 from agentic_core.ai.gateway import gateway
 from agentic_core.organism.biobus import biobus
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence)   # W727
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 
 router = APIRouter(prefix="/api/v1/twin", tags=["digital-twin"])
 
@@ -235,7 +236,9 @@ async def generate_twin_model(req: ModelRequest, user: dict | None = Depends(get
     # form only (/twin/models is empty), so a reader of a twin model could not tell what produced it.
     #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the system the person describes, of the domain they name
     from agentic_core.ai import data_class as _dc1754
-    with _dc1754.by_rule([req.domain], prompt):
+    #  G149 review 1 (FU-3037) - the fields beside the first are the person's words too: read by the forecast-figure rule
+    from agentic_core.ai import forecast_rule as _fr3037
+    with _dc1754.by_rule([req.domain], prompt), _fr3037.asking(req.domain, req.model_type):
         _mr = await gateway.query_meta(prompt, agent="digital_twin_modeller", augment=False, owner_id=_call_owner(user), user_text=(chr(10).join(x for x in (req.system_name, req.system_description) if isinstance(x, str) and x.strip()) or None))
     model_spec = _mr.get("output", "")
 
@@ -314,17 +317,20 @@ async def run_simulation(req: SimulateRequest, user: dict | None = Depends(get_c
         "## Phase 1: Early Dynamics (first third of time horizon)\n"
         "## Phase 2: Mid-Point State (middle third)\n"
         "## Phase 3: End State (final third)\n"
-        "## Key Metrics Over Time (table: Metric | Start | Mid | End | Trend)\n"
+        "## Key Metrics Over Time (table: Metric | which way it moves and why; a value only where a parameter above gives it)\n"
         "## Emergent Behaviours Observed\n"
         "## Failure Modes Triggered (if any)\n"
         "## Sensitivity Analysis (which parameters had most impact)\n"
         "## Conclusions and Recommendations\n"
+        + NO_FIGURES
     )
 
     biobus.fire_signal("cognitive", "twin.simulate", f"twin {req.model_id}", 0.7)      # F03 (W1972) - the id only
     #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): a twin model's scenario, of the model's domain
     from agentic_core.ai import data_class as _dc1754
-    with _dc1754.by_rule([model.get("domain", "")], prompt):
+    #  G149 review 1 (FU-3037) - the fields beside the first are the person's words too: read by the forecast-figure rule
+    from agentic_core.ai import forecast_rule as _fr3037
+    with _dc1754.by_rule([model.get("domain", "")], prompt), _fr3037.asking(params_text, req.time_horizon):
         _sr = await gateway.query_meta(prompt, agent="digital_twin_simulator", augment=False, owner_id=_call_owner(user), user_text=(chr(10).join(x for x in (req.scenario_name, req.scenario_description) if isinstance(x, str) and x.strip()) or None))
     simulation_result = _sr.get("output", "")
 
@@ -387,7 +393,9 @@ async def optimise_model(req: OptimiseRequest, user: dict | None = Depends(get_c
     biobus.fire_signal("cognitive", "twin.optimise", f"twin {req.model_id}", 0.7)      # F03 (W1972) - the id only
     #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): a twin model's objective, of the model's domain
     from agentic_core.ai import data_class as _dc1754
-    with _dc1754.by_rule([model.get("domain", "")], prompt):
+    #  G149 review 1 (FU-3037) - the fields beside the first are the person's words too: read by the forecast-figure rule
+    from agentic_core.ai import forecast_rule as _fr3037
+    with _dc1754.by_rule([model.get("domain", "")], prompt), _fr3037.asking(*(req.constraints or [])):
         _or_ = await gateway.query_meta(prompt, agent="digital_twin_optimiser", augment=False, owner_id=_call_owner(user), user_text=(req.optimisation_objective or None))
     result = _or_.get("output", "")
     biobus.record_operation("twin_optimise", "twin.optimise", success=True, payload=f"twin {req.model_id}")

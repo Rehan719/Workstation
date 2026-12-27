@@ -185,7 +185,7 @@ def test_g128_boundary_is_not_typed_in_the_script_and_the_real_one_changed_the_t
     assert "Apache License" in said[0] and "All rights reserved" not in said[0] and "All rights reserved" in said[1]
 
 
-def test_g128_boundary_a_line_of_work_beside_the_change_is_said_and_two_changes_are_refused(made):
+def test_g128_boundary_a_line_of_work_beside_the_change_is_said_and_two_changes_are_reported(made):
     root, ids = made
     main = _g(root, "rev-parse", "--abbrev-ref", "HEAD")
     _g(root, "checkout", "-q", "-b", "side", ids[3])
@@ -196,8 +196,10 @@ def test_g128_boundary_a_line_of_work_beside_the_change_is_said_and_two_changes_
     assert b["commit"] == ids[4] and b["neither"]["count"] == 1 and b["after"]["count"] == 4
     _commit(root, "back", day="2031-02-08", LICENSE=APACHE)
     _commit(root, "again", day="2031-02-09", LICENSE=RESERVED)
-    with pytest.raises(P.Refused, match="2 found"):
-        P.build(root)
+    b = P.build(root)[0]["licence_boundary"]                  # G146 (FU-3161): both, dated, and the day between them
+    assert [(c["commit"], c["date"]) for c in b["changes"]] == [(ids[4], "2031-02-03"), (_g(root, "rev-parse", "HEAD"),
+                                                                                          "2031-02-09")]
+    assert [c["date"] for c in b["back_to_apache"]] == ["2031-02-08"] and "gave the Apache License again" in b["fact"]
 
 
 # ── the census, reused ──────────────────────────────────────────────────────────────────────────────────────────────

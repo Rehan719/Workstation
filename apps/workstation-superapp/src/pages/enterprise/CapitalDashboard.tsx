@@ -154,10 +154,10 @@ export const CapitalDashboard: React.FC = () => {
                  data-testid="capital-autonomy-lever"
                  title="The autonomous economy lever lives on the heartbeat (Organism -> Heartbeat: auto_economy). A lever set to true does nothing while the heartbeat is stopped.">
                 <span className="text-xs font-black text-ink-muted uppercase tracking-widest">Autonomous economy</span>
-                <span className={`text-[10px] font-black uppercase tracking-widest ${
-                  autoEconomy === null ? 'text-slate-500'
-                  : !autoEconomy ? 'text-slate-400'
-                  : heartbeatRunning === false ? 'text-amber-400' : 'text-aura'}`}>
+                <span className={`text-xs font-semibold ${
+                  autoEconomy === null ? 'text-ink-muted'
+                  : !autoEconomy ? 'text-ink-muted'
+                  : heartbeatRunning === false ? 'text-warn' : 'text-accent'}`}>
                   {identity && !adminReads ? "the administrator's lever"
                     : autoEconomy === null ? 'lever state unread'
                     : !autoEconomy ? 'off'
@@ -201,7 +201,7 @@ export const CapitalDashboard: React.FC = () => {
               </Card>
               <Card className="p-4 bg-surface/50 border-subtle">
                 <p className="text-xs font-semibold text-ink-muted mb-1">Outputs</p>
-                <p className="text-2xl font-black text-aura">{portfolio.total_outputs}</p>
+                <p className="text-2xl font-black text-accent">{portfolio.total_outputs}</p>
                 <p className="text-xs text-ink-muted mt-0.5">AI artifacts generated</p>
               </Card>
               <Card className="p-4 bg-surface/50 border-subtle">
@@ -247,7 +247,7 @@ export const CapitalDashboard: React.FC = () => {
             </Card>
             <Card className="p-6 bg-surface/50 border-subtle">
               <p className="text-xs font-black text-ink-muted uppercase tracking-tighter mb-1">Available</p>
-              <p className="text-3xl font-black text-aura">
+              <p className="text-3xl font-black text-accent">
                 {fund ? fund.available.toLocaleString() : "—"}
                 <span className="text-xs text-ink-muted ml-1">WST</span>
               </p>
@@ -397,7 +397,7 @@ export const CapitalDashboard: React.FC = () => {
                     <div key={change.cca_id} className="p-6 bg-surface/50 rounded-3xl border border-subtle">
                         <div className="flex justify-between items-start mb-4 gap-4">
                             <div>
-                                <p className="text-[10px] font-black text-aura uppercase tracking-widest mb-1">{change.cca_id}</p>
+                                <p className="text-xs font-semibold text-accent mb-1">{change.cca_id}</p>
                                 <h4 className="text-lg font-black text-ink break-words">{change.title}</h4>
                             </div>
                             {/* W464 — an approval waiting for Board ratification is not a final, green APPROVED */}

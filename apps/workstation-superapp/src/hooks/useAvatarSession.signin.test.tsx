@@ -28,7 +28,7 @@
 // CHANGED ON PURPOSE (G82, FU-2915): the companion is heard by the platform's local transcriber only, so the voice cases
 // drive that one path (the recording made a WAV here, posted to /api/v1/describe/voice): what each held for the
 // browser's recogniser it holds for the transcription's wait, and the recording itself goes nowhere under B's sign-in.
-// Capture (W1769): useAvatarSession.fixture.json - its capture script is not kept; how it was captured: Capture
+// Capture (W1769; G150): useAvatarSession.fixture.json - captured again by g150_signin_capture.py; how it was first captured: Capture
 // useAvatarSession.fixture.json from the app's own routes, on a fresh isolated store (usage: w1076_capture.py TREE
 // OUT). Its script (w1076_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in
 // or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.

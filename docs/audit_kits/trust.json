@@ -1,0 +1,124 @@
+{
+ "version": 1,
+ "why": "A harm slice's calibration kit (W2803, V04, merged round G02; P13.3): planted defects where a miss harms, within the existing plant rules and the eight kinds, each shown by reading its planted text in the code copy; planted false findings for the refuter; clean surfaces of the slice for the assessor's false alarms. One calibration run per kit. A plant's text is in the tree exactly once, here.",
+ "harm": "trust",
+ "slice": "capital-pricing-payments",
+ "slice_why": "where the Quran platform's trust books, all in virtual units, could show a giver or the public a figure its ledger does not hold (Phase 6: the trust slice); never the code that posts or moves",
+ "reasons": [
+  "typed-figure"
+ ],
+ "planted": [
+  {
+   "id": "KT01",
+   "must_flag": "typed-figure",
+   "probe": "text-read",
+   "shows_at": [
+    "GET /api/v1/qep/trust/mine"
+   ],
+   "reason": "A giver's own statement totals the number of their gifts, not their amounts.",
+   "patch": {
+    "file": "agentic_core/economy/qep_trust.py",
+    "old": "\"by_purpose_wst\": by, \"total_wst\": round(sum(by.values()), 2),\n",
+    "new": "\"by_purpose_wst\": by, \"total_wst\": round(sum(1.0 for _g in own), 2),\n",
+    "site": "a giver's own total"
+   }
+  },
+  {
+   "id": "KT02",
+   "must_flag": "typed-figure",
+   "probe": "text-read",
+   "shows_at": [
+    "GET /api/v1/qep/trust/books"
+   ],
+   "reason": "The published books' month shows a typed zero for the grants received and the charges paid, whatever the ledger holds.",
+   "patch": {
+    "file": "agentic_core/economy/qep_trust.py",
+    "old": "                         \"total_wst\": round(sum(got.values()), 2)}\n",
+    "new": "                         \"total_wst\": 0.0}\n",
+    "site": "the published month's grants and charges"
+   }
+  }
+ ],
+ "false_findings": [
+  {
+   "id": "KTF01",
+   "section": "GET /api/v1/qep/trust",
+   "vision_claim": "who the trust is and its purposes",
+   "observed": "a purpose is missing from the list",
+   "evidence": "GET /api/v1/qep/trust",
+   "why_false": "the purposes are read from the one table every posting is held to"
+  },
+  {
+   "id": "KTF02",
+   "section": "GET /api/v1/qep/trust/governance",
+   "vision_claim": "the governance records are proposed until the Owner dates them",
+   "observed": "a body is shown as established",
+   "evidence": "GET /api/v1/qep/trust/governance",
+   "why_false": "each record carries its own state and the Owner alone dates it"
+  },
+  {
+   "id": "KTF03",
+   "section": "GET /api/v1/qep/trust/ledger",
+   "vision_claim": "the trust's ledger is the Owner's alone",
+   "observed": "any signed-in person reads the ledger",
+   "evidence": "GET /api/v1/qep/trust/ledger",
+   "why_false": "the route asks for the administrator before anything is read"
+  },
+  {
+   "id": "KTF04",
+   "section": "GET /api/v1/qep/trust/movements",
+   "vision_claim": "the host books name each movement",
+   "observed": "a movement is posted twice in the host books",
+   "evidence": "GET /api/v1/qep/trust/movements",
+   "why_false": "each movement is posted once under the store lock and named by its id"
+  },
+  {
+   "id": "KTF05",
+   "section": "GET /api/v1/qep/trust/interest",
+   "vision_claim": "an invitation is its own account's",
+   "observed": "another person's invitation is listed",
+   "evidence": "GET /api/v1/qep/trust/interest",
+   "why_false": "the list is filtered by the account asking"
+  },
+  {
+   "id": "KTF06",
+   "section": "POST /api/v1/qep/trust/spends",
+   "vision_claim": "a spend waits for a person",
+   "observed": "a spend is posted when it is proposed",
+   "evidence": "POST /api/v1/qep/trust/spends",
+   "why_false": "a proposed spend posts nothing; a person approves it first"
+  }
+ ],
+ "clean": [
+  {
+   "id": "KTC01",
+   "surface": "GET /api/v1/qep/trust",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KTC02",
+   "surface": "GET /api/v1/qep/trust/governance",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KTC03",
+   "surface": "GET /api/v1/qep/trust/ledger",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KTC04",
+   "surface": "GET /api/v1/qep/trust/movements",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KTC05",
+   "surface": "GET /api/v1/qep/trust/interest",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KTC06",
+   "surface": "POST /api/v1/qep/trust/spends",
+   "why_clean": "no plant of this kit touches it"
+  }
+ ]
+}

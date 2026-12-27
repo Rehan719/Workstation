@@ -106,7 +106,7 @@ export const Headquarters: React.FC<{ vsbId: string }> = ({ vsbId }) => {
       </div>
       <div role="region" aria-label="Studios: equipment and procedures" data-testid="hq-studios" className="space-y-1">
         <p className={small}>Studios: equipment and procedures. Each part names one of the entity’s SOP records.</p>
-        <ModelViewer modelId="equipment-placeholder" annotations={sops(shelf ?? [], texts)} />
+        <ModelViewer modelId="practice-bench" annotations={sops(shelf ?? [], texts)} />
       </div>
     </section>
   );

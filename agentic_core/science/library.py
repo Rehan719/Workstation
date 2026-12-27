@@ -236,9 +236,14 @@ def add_by_id(owner_id, vsb_id, *, doi: Optional[str] = None, pmid: Optional[str
     from agentic_core.science import verify
     lvl = verify.level_a({k: v for k, v in ids.items() if k in ("doi", "pmid")}, lookup=lookup or _import_lookup(user))
     rec = lvl.get("record")
+    shown = None
     if lvl.get("outcome") == "resolved" and isinstance(rec, dict) and isinstance(rec.get("source"), dict):
-        from agentic_core.science.providers import keep
-        src = keep(user, scope, {**rec, "source": _provider_source(rec["source"])})
+        from agentic_core.science.providers import keep, not_keepable, shown_only
+        who = not_keepable(rec)
+        if who:                                          # G152 (FU-3013): Europe PMC's record is shown, never kept
+            shown = shown_only(rec, who)
+        else:
+            src = keep(user, scope, {**rec, "source": _provider_source(rec["source"])})
     said = {k: lvl.get(k) for k in ("level", "outcome", "said", "basis") if k in lvl}
 
     def mark(doc):
@@ -247,7 +252,7 @@ def add_by_id(owner_id, vsb_id, *, doi: Optional[str] = None, pmid: Optional[str
         return copy.deepcopy(it)
     item = evidence.mutate(owner_id, mark)
     return {"source": src, "item": item, "level_a": LOOKUP_SAID.format(said=lvl.get("said")), "sent": True,
-            "lookup": said}
+            "lookup": said, **({"shown_record": shown} if shown else {})}
 
 
 # ── a PDF through the one ingestion path (clause 2) ─────────────────────────────────────────────────────────────────
@@ -280,6 +285,7 @@ def upload(owner_id, vsb_id, data: bytes, filename: str, *, title: Optional[str]
         lib["documents"][did] = {"id": did, "vsb_id": scope, "source_id": src["id"], "filename": shown,
                                  "sha256": got["sha256"], "bytes": got["bytes"], "page_count": got["page_count"],
                                  "pages_with_text": len(spans), "adapter": got["adapter"], "read_at": at,
+                                 **({"fell_back": got["fell_back"]} if got.get("fell_back") else {}),     # G163 review
                                  "limits": got.get("limits"), "said": BYTES_NOT_KEPT, "rights": PRIVATE_SAID}
         entry = bib.entry_from_source(src, f"upload{did[4:12]}")
         _item(lib, src["id"], scope, entry, "upload", at)

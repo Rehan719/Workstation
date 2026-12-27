@@ -16,7 +16,7 @@ export const SignInChanged: React.FC = () => {
   return (
     <p role="alert" className="text-xs font-bold text-warn mt-2 leading-relaxed max-w-2xl">
       {PAGE_SIGN_IN_CHANGED}{' '}
-      <a href={here} className="underline text-sky-300 hover:text-sky-200">Reload this page</a>
+      <a href={here} className="underline text-info hover:text-info">Reload this page</a>
       {' '}to see, and act on, what the account signed in now holds.
     </p>
   );

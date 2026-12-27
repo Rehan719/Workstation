@@ -446,7 +446,8 @@ def test_g67_census_rows_and_documents_carry_the_sitting_and_the_probe_is_the_fi
     assert (rows["FU-2884"]["status"], rows["FU-2884"].get("closed_by")) in (("open", None), ("done", "W3426")) \
         and "G67" in rows["FU-2884"]["note"] and "--probe" in \
         rows["FU-2884"]["note"] and "75a" in rows["FU-2884"]["note"]
-    assert rows["FU-2763"]["status"] == "open" and "G67" in rows["FU-2763"]["note"] and "stand-in" in \
+    #  CHANGED ON PURPOSE (G151, W3491): FU-2763 closed on its run in CI with the real library; its note keeps the sittings'
+    assert (rows["FU-2763"]["status"], rows["FU-2763"].get("closed_by")) in (("open", None), ("done", "W3491")) and "G67" in rows["FU-2763"]["note"] and "stand-in" in \
         rows["FU-2763"]["note"] and "POSIX" in rows["FU-2763"]["note"]
     assert "G67" in rows["FU-2453"]["note"] and OWNER_PUBLIC_KEY[:16] in rows["FU-2453"]["note"]
     assert "G67" in rows["FU-2685"]["note"]

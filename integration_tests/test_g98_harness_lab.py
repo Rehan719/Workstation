@@ -323,7 +323,10 @@ def test_w3013_it_judges_the_same_end_states_as_the_lab_runner_beside_it(standin
         want = {core[1]: "fail", core[2]: "not run"}.get(env, "pass")
         assert by[("candidate_1", env)] == want and by[("baseline", env)] == want, (env, by)
     assert rec["agreement"]["differ"] == [] and rec["agreement"]["same"] == rec["agreement"]["of"] == len(core) - 1
-    lab = [r for r in record.all_runs() if r["kind"] == "environments"]
+    #  CHANGED ON PURPOSE (batch L landing, 26 Dec 2026): the Owner's signed runs (sitting H) are tracked in docs/lab_runs
+    #  and all_runs reads them too, so the runs this test made are the ones not tracked
+    tracked = {r["run_id"] for r in record._read(record.TRACKED_RUNS.glob("*.json"))}
+    lab = [r for r in record.all_runs() if r["kind"] == "environments" and r["run_id"] not in tracked]
     assert [r["run_id"] for r in lab] == [rec["from_run"]]                  # the incumbent's own record, its own kind
     #    a verdict that differs is named, never settled
     checks = dict(H.CHECKS, **{envs[core[0]]["verifier"]["name"]: H.CHECKS[envs[core[0]]["verifier"]["name"]] +
@@ -449,8 +452,9 @@ def test_w3334_each_experiment_runs_and_keeps_what_it_observed_as_data(exp, tmp_
     said = record.compare(defn, record.arms_of([kept]))
     assert said["verdict"] == record.KEEP_INCUMBENT and said["weighted_total"] is None
     if exp == "E5":
+        #    G166 (FU-3062), CHANGED ON PURPOSE: A2A's schema is vendored in several files and is now read file by file
         pending = {n["namespace"] for n in rec["trials"][0]["data"]["not_run"]}
-        assert "A2A" in pending and not pending & {r["namespace"] for r in rec["trials"][0]["data"]["rows"]}
+        assert "AP2" in pending and "A2A" not in pending and not pending & {r["namespace"] for r in rec["trials"][0]["data"]["rows"]}
 
 
 def test_w3334_version_drift_is_read_from_the_register_and_a_downgrade_fails(monkeypatch):
@@ -556,7 +560,7 @@ def test_w3334_an_overhead_figure_is_its_own_clock_readings_and_never_given_with
         ("native", 0.0, 1.0), ("mcp", 3.0, 2.5), ("a2a", "not measured", "not measured")]
     assert L.overhead({"experiment": "E6", "arms": {"candidate_1": arm("path=mcp", 5.0)}})["measured"] is False
     #    G98 review 1: the figures are labelled with the machine each passing trial kept, never this one's guessed
-    assert said["machine"].startswith("not kept") and "machine named here" in said["said"]
+    assert said["machine"].startswith("not kept") and "machine, named here" in said["said"]
     box = {"python": "3.0.0", "system": "MadeUpOS", "cpus": 2}
     kept = L.overhead({"experiment": "E6", "arms": {"baseline": arm("path=native", 2.0)}, "trials": [
         {"outcome": "pass", "data": {"machine": box}}, {"outcome": "pass", "data": {"machine": dict(box)}},

@@ -80,6 +80,11 @@ NO_RUNNER = "no runner registered"
 STOPPED = "stopped by the Owner"
 
 
+def _ivva_s(kind: str) -> int:
+    from agentic_core.ivva import job_limits
+    return job_limits.seconds(kind)
+
+
 def _limits(seconds: int, tokens: Optional[int], tool_calls: int, disk_mb: int) -> Dict[str, Any]:
     return {"seconds": seconds, "tokens": tokens, "tool_calls": tool_calls, "retries": 1, "disk_mb": disk_mb,
             "reservation_id": None}
@@ -138,8 +143,9 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
     "entity.commission": _kind("auto_entity_commission", "an entity's commission, composed on the native floor over "
                                "its own records (FU-2623)", _limits(300, 20000, 0, 16), phases=ALL_PHASES),
     #  G110b (P18.4 part 2) - each active role's standing duties that are due, FILED as assignments of their entity on
-    #  G110a's one path (agentic_core/org/role_duties.py); periodic, enqueued on a beat only when one is due; it opens,
-    #  authorises and accepts nothing (a person opens each; the catalogue's review seat accepts); no model (tokens None);
+    #  G110a's one path (agentic_core/org/role_duties.py); periodic, enqueued on a beat only when one is due; a person
+    #  opens each, by hand or by a standing order their organisation's owner gave in person (G145: standing_order.py;
+    #  none by default); it accepts nothing (the catalogue's review seat does); no model (tokens None);
     #  its switch the Owner's, OFF by default (decision 5: anything on a schedule is built off until the Owner turns it on)
     "org.role_duties": _kind("auto_role_duties", "each active role's due standing duties, filed as assignments for a "
                              "person to open (G110b)", _limits(300, None, 0, 16), phases=ALL_PHASES, periodic=True),
@@ -148,12 +154,14 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
     #  Owner's POST /api/v1/ivva/start writes the run's record first): not periodic, no feeder, no DUE (G119b adds
     #  triggers behind the same switch); run by the Owner's command on a development machine, never by the beat. Each runs as the platform's ivva identity, read-only (IVVA_KINDS below); no
     #  model (tokens None); no retry (an expired lease abandons it); its switch the Owner's, OFF by default
+    #  G153 (P18.17; FU-3435) - each IVVA kind's seconds come from its measured figure (agentic_core/ivva/job_limits.py, the
+    #  one place, with its margin and its record), never typed here
     "ivva.check": _kind("auto_ivva", "an IVVA check a person started, read-only, its findings filed as rows (G119a)",
-                        dict(_limits(900, None, 0, 64), retries=0), phases=ALL_PHASES),
+                        dict(_limits(_ivva_s("ivva.check"), None, 0, 64), retries=0), phases=ALL_PHASES),
     "ivva.request": _kind("auto_ivva", "an IVVA verification request a person started, prepared; it starts no "
-                          "session (G119a)", dict(_limits(120, None, 0, 16), retries=0), phases=ALL_PHASES),
+                          "session (G119a)", dict(_limits(_ivva_s("ivva.request"), None, 0, 16), retries=0), phases=ALL_PHASES),
     "ivva.ingest": _kind("auto_ivva", "a sealed record taken back by its digest, for a run a person started (G119a)",
-                         dict(_limits(120, None, 0, 16), retries=0), phases=ALL_PHASES),
+                         dict(_limits(_ivva_s("ivva.ingest"), None, 0, 16), retries=0), phases=ALL_PHASES),
     #  G119b (P18.12 part 2; FU-3206) - IVVA's CADENCE, the last of its triggers (decision 5: allowed, its switch OFF
     #  until the Owner turns it on): periodic, enqueued by the beat only when due (DUE below: auto_ivva AND
     #  auto_ivva_cadence on, and no cadence filed within IVVA_CADENCE days); never claimed by the beat (IVVA_KINDS); its
@@ -163,9 +171,9 @@ JOB_KINDS: Dict[str, Dict[str, Any]] = {
     #  on); runs as the entity's own ivva identity, read-only on its own records; under the Owner's auto_ivva, OFF; never
     #  claimed by the beat (IVVA_KINDS); no model (tokens None); no retry
     "ivva.entity_check": _kind("auto_ivva", "one check of one entity's own records, its owner's run, as its own ivva "
-                               "identity (G130)", dict(_limits(120, None, 0, 16), retries=0), phases=ALL_PHASES),
+                               "identity (G130)", dict(_limits(_ivva_s("ivva.entity_check"), None, 0, 16), retries=0), phases=ALL_PHASES),
     "ivva.cadence": _kind("auto_ivva_cadence", "IVVA's cadence: files its registered checks as runs, nothing else "
-                          "(G119b)", dict(_limits(120, None, 0, 16), retries=0), phases=ALL_PHASES, periodic=True),
+                          "(G119b)", dict(_limits(_ivva_s("ivva.cadence"), None, 0, 16), retries=0), phases=ALL_PHASES, periodic=True),
     #  W2111 (merged round A06, P8.10) - the recovery lane: a recovery kind may use the reserve (admit() below); ATS's
     #  diagnosis (W2109) is registered here as ordinary work, refused the reserve. Both OFF, with no runner yet
     "ops.recover": _kind("auto_ops_recover", "a typed recovery action under a person's standing approval (W2111)",
@@ -374,7 +382,7 @@ def read_rows(past_cap: bool = False) -> List[Dict[str, Any]]:
 
 
 def _append(row: Dict[str, Any]) -> None:
-    fd = os.open(str(store_path()), os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+    fd = os.open(str(store_path()), os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o600)
     try:
         os.write(fd, (json.dumps(row, sort_keys=True, ensure_ascii=True) + "\n").encode("utf-8"))
         os.fsync(fd)
@@ -551,6 +559,43 @@ def enqueue(kind: str, commission_id: Optional[str] = None, limits: Optional[Dic
     return fold([row])[row["job"]]
 
 
+def enqueue_many(kind: str, items: List[Dict[str, Any]], within: Callable[[List[Dict[str, Any]]], List[Any]],
+                 now: Optional[datetime.datetime] = None) -> List[Dict[str, Any]]:
+    """G145 (P18.4 clause 1) - several jobs of one kind queued with ONE read of the store, and `within` called with them
+    while the lock is still held, so no claim meets a job before the records that name it are written (role_run.
+    open_on_order: a scope's duties opened in one pass). `within` returns, in order, None for a job kept or the reason
+    it is not, and that job is ended there, never run; when it raises, every job of the batch is. It takes no job lock."""
+    if kind not in JOB_KINDS:
+        raise ValueError(f"{kind!r} is not a registered job kind")
+    at = instant(now or utc_now())
+    rows = []
+    for it in items:
+        lim = dict(JOB_KINDS[kind]["limits"])
+        if type(it.get("tokens")) is int and it["tokens"] >= 0:
+            lim["tokens"] = it["tokens"]
+        rows.append({"row": "enqueue", "job": "job-" + uuid.uuid4().hex[:16], "at": iso(at), "kind": kind,
+                     "commission_id": str(it["commission_id"])[:80], "limits": lim, "payload": _payload(it["payload"])})
+    if not rows:
+        return []
+    with locked():
+        _roll_locked(read_rows(), at)
+        for r in rows:
+            _append(r)
+        folded = fold(rows)
+        jobs = [folded[r["job"]] for r in rows]
+        try:
+            whys = list(within(jobs))
+        except Exception as e:                          # noqa: BLE001 - said on each job; none of them runs
+            for r in rows:
+                _append({"row": "cancel", "job": r["job"], "at": iso(at),
+                         "reason": f"refused: its records were not written ({type(e).__name__})"})
+            raise
+        for r, why in zip(rows, whys):
+            if why:
+                _append({"row": "cancel", "job": r["job"], "at": iso(at), "reason": f"refused: {why}"})
+    return [j for j, why in zip(jobs, whys) if not why]
+
+
 def _expire(j: Dict[str, Any], at: datetime.datetime, why: str) -> Dict[str, Any]:
     retries = j["limits"].get("retries", 1)
     retries = retries if type(retries) is int and retries >= 0 else 1
@@ -635,8 +680,16 @@ def claim(kinds: Iterable[str], now: Optional[datetime.datetime] = None, *, phas
             k = JOB_KINDS[j["kind"]]
             if not on(k["switch"]):
                 continue                             # never claimed with its switch off; nothing written
+            if (j.get("payload") or {}).get("standing_order") and not on("auto_role_duties"):
+                continue                             # G145 review 1 - opened on a standing order: that switch holds it too
             if phase is not None and phase not in k["phases"]:
                 continue
+            if j["kind"] == "acp.turn":
+                #  G149 (FU-3067) - a turn runs only where its prompt is held: left queued for that process, not claimed
+                #  here to be refused with its person's single-use delegation spent
+                from agentic_core.interop.acp_client import cascade as _c3067
+                if _c3067.held_elsewhere(j, at):
+                    continue
             if j["kind"] in IDENTITY_KINDS:
                 from agentic_core.auth import entity_service as _es111
                 refused, _acct111 = _es111.job_refusal(j)

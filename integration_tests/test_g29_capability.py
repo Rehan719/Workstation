@@ -484,7 +484,12 @@ def test_w3008_the_capability_attacks_are_a_census_p15_holds_the_audit_and_its_c
     assert cw._licence_as_read("MIT", "u", "2026-12-13")["words"] == "MIT"
     #  no hosted agent or separate service is admitted or registered; the screen holds the class
     pu = json.loads((ROOT / "docs/PERMITTED_USE.json").read_text(encoding="utf-8"))
-    assert not [r["id"] for r in pu["rows"] if r.get("admission") is True], "a row is admitted"
+    #  CHANGED ON PURPOSE (W3485): the Owner admitted the two scholarly retrieval services (Crossref, Europe PMC) at
+    #  their own terminal on 25 Dec 2026 (sitting H act 5); no hosted agent or separate service is admitted
+    admitted = {r["id"]: r for r in pu["rows"] if r.get("admission") is True}
+    assert set(admitted) <= {"retrieval_crossref", "retrieval_europe_pmc"}, ("a row is admitted", sorted(admitted))
+    assert all(r["type"] == "retrieval, not a model" and r["admission_decision"] == {"by": "the Owner", "on": "2026-12-25"}
+               for r in admitted.values()), admitted
     from agentic_core.api import resource_fabric as F
     assert not [r["id"] for r in F._REGISTRY if str(r.get("resource_class")) in ("agent_adapter", "service",
                                                                                  "hosted_agent")]

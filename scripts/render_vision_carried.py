@@ -90,7 +90,9 @@ def facts() -> dict:
         cited = sorted(set(GUARD.findall(texts.get(k, ""))) | set(r.get("round_guards") or []),
                        key=lambda g: (g.rstrip("_"),))
         holds = [h["id"] for h in reg if re.search(rf"\b{re.escape(k)}\b(?!\d)", str(h.get("built_by") or ""))]
-        rows = sorted((x["id"] for x in fu if x.get("slot") == k and x.get("status") == "open"),
+        #  G158's review 2: a row that waits on the Owner and that a clause itself needs (clause_rows) is open on its item too
+        rows = sorted((x["id"] for x in fu if x.get("status") == "open"
+                       and (x.get("slot") == k or x["id"] in (r.get("clause_rows") or []))),
                       key=lambda i: int(i.split("-")[1]))
         missing = [g for g in cited if not guard_exists(g, corpus)]
         not_built = r["state"].upper().startswith("NOT BUILT")

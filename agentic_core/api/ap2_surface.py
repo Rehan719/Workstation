@@ -16,7 +16,12 @@ W3329 (AP-30, P17.29; merged round G36) - THE TRUSTED SURFACE'S OTHER TWO ROUTES
                                              Owner's console (sign-in off: the page decides nothing);
   POST /api/v1/interop/ap2/surface/requests  {claims}: a person asks to sign their own open mandate, which files
                                              ap2.mandate.sign with Change Control (a request, never a decision).
-The caller is the signed-in person, or the platform with sign-in off; never read from the body."""
+  POST /api/v1/interop/ap2/surface/flows     G44a (FU-2969): {approval_id, idempotency_key, present?, cart?, payment?}:
+                                             the person's flow over their own mandate, kept when it was signed
+                                             (flows.complete_kept): simulation only (synthetic, XTS), charged once.
+The caller is the signed-in person, or the platform with sign-in off; never read from the body. Signing and the flow are
+recorded as the person's own act ("signed_by", "present"), so an API key, a script's credential, does neither (G44a
+review 2): the platform's one rule of who is a person (owner_ids.person_refusal), read before any id is."""
 from __future__ import annotations
 
 from typing import Optional
@@ -30,16 +35,24 @@ router = APIRouter(prefix="/api/v1/interop/ap2", tags=["interop"])
 READ_ONLY: tuple = (("GET", "/api/v1/interop/ap2/surface"),)
 
 
+def _in_person(user: Optional[dict]) -> None:
+    from agentic_core.auth import owner_ids
+    why = owner_ids.person_refusal(user)
+    if why:
+        raise HTTPException(status_code=403, detail=why)
+
+
 @router.post("/mandates/sign")
 async def sign_mandate(request: Request, user: Optional[dict] = Depends(get_current_user)) -> dict:
     from agentic_core.api.agent_commerce import principal_of
     from agentic_core.config import StoreUnavailable
-    from agentic_core.interop.ap2 import mandates
+    from agentic_core.interop.ap2 import flows, mandates
     from agentic_core.interop.commerce import types
     try:
         b = types.body(await request.body(), ("claims", "approval_id"))
     except types.Refused as e:
         raise HTTPException(status_code=e.status, detail=str(e)) from None
+    _in_person(user)
     principal = principal_of(user)
     try:
         token = mandates.sign_open(b.get("claims"), principal=principal, approval_id=b.get("approval_id"),
@@ -48,7 +61,12 @@ async def sign_mandate(request: Request, user: Optional[dict] = Depends(get_curr
         raise HTTPException(status_code=e.status, detail=str(e)) from None
     except StoreUnavailable as e:
         raise HTTPException(status_code=503, detail=f"Not signed: {e}.") from None
-    return {"mandate": token, "mode": mandates.MODE, "signed_by": "the person, on the trusted surface",
+    kept = True
+    try:
+        flows.keep_signed(b.get("approval_id"), b.get("claims"), token)
+    except StoreUnavailable:                            # signed and handed over; not kept, and said so
+        kept = False
+    return {"mandate": token, "kept": kept, "mode": mandates.MODE, "signed_by": "the person, on the trusted surface",
             "said": "simulation only: stand-in test roots; no real money"}
 
 
@@ -80,3 +98,24 @@ async def request_mandate(request: Request, user: Optional[dict] = Depends(get_c
         raise HTTPException(status_code=e.status, detail=str(e)) from None
     except StoreUnavailable as e:
         raise HTTPException(status_code=503, detail=f"Not filed: {e}.") from None
+
+
+@router.post("/surface/flows")
+async def run_flow(request: Request, user: Optional[dict] = Depends(get_current_user)) -> dict:
+    from agentic_core.api.agent_commerce import principal_of
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.interop.ap2 import flows
+    from agentic_core.interop.commerce import checkout, types
+    try:
+        b = types.body(await request.body(), ("approval_id", "idempotency_key", "present", "cart", "payment"))
+    except types.Refused as e:
+        raise HTTPException(status_code=e.status, detail=str(e)) from None
+    _in_person(user)
+    try:
+        return flows.complete_kept(b.get("approval_id"), principal=principal_of(user),
+                                   idempotency_key=b.get("idempotency_key"), present=b.get("present", True),
+                                   cart=b.get("cart"), payment=b.get("payment"))
+    except (flows.Refused, checkout.Refused) as e:
+        raise HTTPException(status_code=e.status, detail=str(e)) from None
+    except StoreUnavailable as e:
+        raise HTTPException(status_code=503, detail=f"Not completed: {e}. Nothing was charged.") from None

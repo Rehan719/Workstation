@@ -511,12 +511,12 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
         {busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} {submitLabel}
       </Button>
       {/* W1690 - beside the button: its answer was set aside, because who is signed in changed while it was on its way */}
-      {aside && <p role="status" className="text-[10px] font-bold text-amber-400 leading-relaxed">{aside}</p>}
+      {aside && <p role="status" className="text-xs font-bold text-warn leading-relaxed">{aside}</p>}
       {/* W1256 - a disabled button says what it needs */}
       {!busy && !canSubmit && primaryField && (
         <p data-testid="tool-needs-input" className="text-xs text-ink-muted">Type in “{primaryField.label}” first: the “{submitLabel}” button works once that box has something in it.</p>
       )}
-      {error && <p data-testid="tool-error" className="text-vital text-xs font-bold">{error}</p>}
+      {error && <p data-testid="tool-error" className="text-danger text-xs font-bold">{error}</p>}
 
       {result && (
         <Card className="p-6 space-y-3">
@@ -676,7 +676,7 @@ const DomainToolForm: React.FC<DomainToolProps> = ({ title, description, endpoin
               </Button>
             </div>
             {/* W1690 - beside the button: the rewrite was set aside, because who is signed in changed while it was on its way */}
-            {refineAside && <p role="status" className="text-[10px] font-bold text-amber-400 leading-relaxed">{refineAside}</p>}
+            {refineAside && <p role="status" className="text-xs font-bold text-warn leading-relaxed">{refineAside}</p>}
           </div>
           )}
 

@@ -18,6 +18,8 @@ name: Heavy tools live (three services and three add-on tools on the runner, mad
 #  pyproject.toml beyond the backend job's own floor. scripts/heavy_ci.py runs the repository's own modules against
 #  each and says only its lines (endpoints, status codes, field names, counts, yes or no; never a value). No repository secret, no outside account,
 #  no artifact: the job's summary is all that leaves the runner. Everything is removed at the end.
+#  G44b (review 2) adds two official protocol SDKs, each an oracle in its own environment, never the product's: the
+#  a2a-sdk (FU-2874) and the AP2 SDK (FU-2886), run against this platform in a network namespace holding the loopback only.
 #  STARTED BY HAND ONLY (workflow_dispatch; never on a push or a pull request): Actions minutes are paid (W1678).
 #  test_g102_ holds every one of these rules on this file, the compose files and the requirement files.
 on:
@@ -36,8 +38,8 @@ jobs:
   heavy-tika:
     name: Document text (the Tika server), loopback only, made-up PDFs
     runs-on: ubuntu-latest
-    #  not yet measured on a runner: the floor's install (about 10 minutes, as the backend job's), a 0.2 GB image
-    timeout-minutes: 30
+    #  set by W1678's rule from its measured runs (G151, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 57 s
+    timeout-minutes: 5
     steps:
       #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
@@ -80,8 +82,8 @@ jobs:
   heavy-cdc:
     name: Change capture (Debezium on Kafka Connect), loopback only, a made-up reference database
     runs-on: ubuntu-latest
-    #  not yet measured on a runner: the floor's install, three images (about 1.1 GB), Kafka Connect's first start
-    timeout-minutes: 45
+    #  set by W1678's rule from its measured runs (G151, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 214 s
+    timeout-minutes: 10
     steps:
       #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
@@ -131,6 +133,14 @@ jobs:
           docker compose -f .github/heavy/cdc.compose.yml --env-file "$RUNNER_TEMP/heavy/run.env" ps --format '{{.Service}}: {{.State}}'
       - name: Change capture - the connector (validated, made, running)
         run: python scripts/heavy_ci.py cdc-setup
+      #  G151 (FU-2977): Kafka Connect serves no change log (the first run was answered 404), so the bundle's small reader
+      #  answers GET /changes on the kit's port from Kafka's topics: the broker's own console consumer handed to it by a
+      #  pipe, nothing written, nothing printed; it is stopped with the services
+      - name: Change capture - the change log's reader (127.0.0.1 only)
+        run: |
+          setsid nohup sh -c 'docker compose -f .github/heavy/cdc.compose.yml --env-file "$RUNNER_TEMP/heavy/run.env" exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server 127.0.0.1:9092 --include "workstation[.]public[.](customers|orders)" --from-beginning --property print.partition=true --property print.offset=true 2> /dev/null | python .github/heavy/changes_service.py' > /dev/null 2>&1 < /dev/null &
+          echo $! > "$RUNNER_TEMP/heavy/changes.pid"
+          echo "cdc: the change log's reader started"
       #  the made-up changes (a create, an update and a delete after the snapshot's reads), by psql inside the
       #  database's own container, its output dropped
       - name: Change capture - the made-up changes
@@ -151,6 +161,7 @@ jobs:
       - name: Change capture - removal
         if: ${{ always() }}
         run: |
+          kill -- "-$(cat "$RUNNER_TEMP/heavy/changes.pid" 2>/dev/null)" 2>/dev/null || true
           docker compose -f .github/heavy/cdc.compose.yml --env-file "$RUNNER_TEMP/heavy/run.env" down --volumes --rmi all --timeout 30 > /dev/null 2>&1 && echo "cdc: removed (containers, volumes and images)" || echo "cdc: removal ended non-zero; the runner is discarded when the job ends"
       - name: Remove this run's passwords
         if: ${{ always() }}
@@ -162,8 +173,8 @@ jobs:
   heavy-pm4py:
     name: Process mining (PM4Py in its own environment), loopback only, a made-up event log
     runs-on: ubuntu-latest
-    #  not yet measured on a runner: the floor's install, then PM4Py's own (about 20 wheels)
-    timeout-minutes: 30
+    #  set by W1678's rule from its measured runs (G151, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 80 s
+    timeout-minutes: 5
     steps:
       #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
@@ -199,8 +210,8 @@ jobs:
   heavy-docling:
     name: The document reader (Docling in its own worker environment), the network none, made-up PDFs
     runs-on: ubuntu-latest
-    #  not yet measured on a runner: the floor's install, Docling's (about 6 GB with Torch), its layout files (0.2 GB)
-    timeout-minutes: 60
+    #  set by W1678's rule from its measured runs (G157, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 384 s
+    timeout-minutes: 15
     steps:
       #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
@@ -249,8 +260,8 @@ jobs:
   heavy-openlineage:
     name: The data-history checker (the lineage library in its own worker environment), the network none
     runs-on: ubuntu-latest
-    #  not yet measured on a runner: the floor's install, then the library's own (about 17 wheels)
-    timeout-minutes: 25
+    #  set by W1678's rule from its measured runs (G151, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 56 s
+    timeout-minutes: 5
     steps:
       #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
@@ -281,8 +292,8 @@ jobs:
   heavy-duckdb:
     name: The data summariser (DuckDB in its own worker environment), the network none, made-up staged files
     runs-on: ubuntu-latest
-    #  not yet measured on a runner: the floor's install, then one wheel
-    timeout-minutes: 25
+    #  set by W1678's rule from its measured runs (G151, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 51 s
+    timeout-minutes: 5
     steps:
       #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
@@ -309,3 +320,158 @@ jobs:
           rm -rf "$RUNNER_TEMP/heavy"
           git checkout -- locks/worker/duckdb.txt
           echo "duckdb: removed (its environment deleted; the lock as committed)"
+
+  heavy-a2a:
+    name: The A2A conformance (the official a2a-sdk against this platform, both ways), loopback only
+    runs-on: ubuntu-latest
+    #  set by W1678's rule from its measured runs (G44b, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 130 s
+    timeout-minutes: 5
+    steps:
+      #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5 (v5.6.0)
+        with:
+          python-version: '3.12'
+      - name: Install dependencies (the backend job's floor, each package by the lock's hashes)
+        run: |
+          pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/floor.requirements.txt
+          pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/pytest.requirements.txt
+      #  the SDK's sample server is the project's own samples/hello_world_agent.py at tag v1.4.1 (the wheel does not carry it)
+      - name: The official a2a-sdk - its own environment (hash-pinned) and its repository at one commit
+        run: |
+          python -m venv "$RUNNER_TEMP/heavy/a2a-env"
+          "$RUNNER_TEMP/heavy/a2a-env/bin/python" -m pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/a2a.requirements.txt
+          git init --quiet "$RUNNER_TEMP/heavy/a2a-src"
+          git -C "$RUNNER_TEMP/heavy/a2a-src" fetch --quiet --depth 1 https://github.com/a2aproject/a2a-python 30c76b0d25a1f49bdc548466ebcc42ab9f740c11
+          git -C "$RUNNER_TEMP/heavy/a2a-src" checkout --quiet --detach 30c76b0d25a1f49bdc548466ebcc42ab9f740c11
+      - name: The official a2a-sdk - against this platform, both ways (the loopback alone)
+        run: |
+          export DATA_DIR="$RUNNER_TEMP/heavy/data" WORKSTATION_DATA_DIR="$RUNNER_TEMP/heavy/data" WORKSTATION_UEG_PATH="$RUNNER_TEMP/heavy/data/ueg.json"
+          export LISTINGS_DIR="$RUNNER_TEMP/heavy/data/l" PROJECTS_DIR="$RUNNER_TEMP/heavy/data/pj" AI_DISABLE_LOCAL=1
+          export SDK_A2A_PYTHON="$RUNNER_TEMP/heavy/a2a-env/bin/python" SDK_A2A_SAMPLE="$RUNNER_TEMP/heavy/a2a-src/samples/hello_world_agent.py"
+          mkdir -p "$DATA_DIR"
+          bash .github/heavy/no_network.sh python -m pytest -q -s --tb=short -p no:cacheprovider .github/heavy/test_sdk_a2a_live.py
+      - name: The official a2a-sdk - removal
+        if: ${{ always() }}
+        run: |
+          rm -rf "$RUNNER_TEMP/heavy"
+          echo "a2a: removed (its environment, its source and the data root deleted)"
+
+  heavy-ap2:
+    name: The AP2 oracle (the official v0.2.0 SDK reads this platform's mandates, and the other way), no network
+    runs-on: ubuntu-latest
+    #  set by W1678's rule from its measured runs (G44b, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 56 s
+    timeout-minutes: 5
+    steps:
+      #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5 (v5.6.0)
+        with:
+          python-version: '3.12'
+      - name: Install dependencies (the backend job's floor, each package by the lock's hashes)
+        run: |
+          pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/floor.requirements.txt
+          pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/pytest.requirements.txt
+      #  tag v0.2.0 of the project's own repository, the commit docs/PROTOCOL_REGISTER.json pins; never the package index's ap2
+      - name: The official AP2 SDK - its own environment (hash-pinned) and its repository at one commit
+        run: |
+          python -m venv "$RUNNER_TEMP/heavy/ap2-env"
+          "$RUNNER_TEMP/heavy/ap2-env/bin/python" -m pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/ap2.requirements.txt
+          git init --quiet "$RUNNER_TEMP/heavy/ap2-src"
+          git -C "$RUNNER_TEMP/heavy/ap2-src" fetch --quiet --depth 1 https://github.com/google-agentic-commerce/AP2 b4587ac1d055888a73b4b21750973cffba961793
+          git -C "$RUNNER_TEMP/heavy/ap2-src" checkout --quiet --detach b4587ac1d055888a73b4b21750973cffba961793
+      - name: The official AP2 SDK - against this platform, both ways (the loopback alone)
+        run: |
+          export DATA_DIR="$RUNNER_TEMP/heavy/data" WORKSTATION_DATA_DIR="$RUNNER_TEMP/heavy/data" WORKSTATION_UEG_PATH="$RUNNER_TEMP/heavy/data/ueg.json"
+          export LISTINGS_DIR="$RUNNER_TEMP/heavy/data/l" PROJECTS_DIR="$RUNNER_TEMP/heavy/data/pj" AI_DISABLE_LOCAL=1
+          export SDK_AP2_PYTHON="$RUNNER_TEMP/heavy/ap2-env/bin/python" SDK_AP2_SOURCE="$RUNNER_TEMP/heavy/ap2-src/code/sdk/python"
+          mkdir -p "$DATA_DIR"
+          bash .github/heavy/no_network.sh python -m pytest -q -s --tb=short -p no:cacheprovider .github/heavy/test_sdk_ap2_live.py
+      - name: The official AP2 SDK - removal
+        if: ${{ always() }}
+        run: |
+          rm -rf "$RUNNER_TEMP/heavy"
+          echo "ap2: removed (its environment, its source and the data root deleted)"
+
+  heavy-caps:
+    name: The release image under 1 GiB and 0.25 of one CPU, loopback only, read routes only
+    runs-on: ubuntu-latest
+    #  set by W1678's rule from its measured runs (G157, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 315 s
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
+        with:
+          persist-credentials: false
+      #  built from the Dockerfile as the release is (its base images and its locked packages are pulled, nothing else)
+      - name: The release image - build
+        run: docker build --quiet --tag workstation:ci .
+      #  once built, no container may open a connection beyond the runner's own container networks
+      - name: Containers may not reach beyond the runner
+        id: egress
+        run: |
+          sudo iptables -I DOCKER-USER 1 -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+          sudo iptables -I DOCKER-USER 2 -s 172.16.0.0/12 ! -d 172.16.0.0/12 -j REJECT
+          sudo iptables -I DOCKER-USER 3 -s 192.168.0.0/16 ! -d 192.168.0.0/16 -j REJECT
+          sudo iptables -I DOCKER-USER 4 -s 10.0.0.0/8 ! -d 10.0.0.0/8 -j REJECT
+          echo "containers: no route beyond the runner's container networks"
+      #  release_image.yml's flags (the dry run's memory cap, no swap, the floor only, startup.sh's log rotation) and the
+      #  e2-micro's sustained processor share
+      - name: The release image - start under the caps
+        run: >-
+          docker run --detach --name workstation-ci --publish=127.0.0.1:8000:8000
+          --log-opt max-size=10m --log-opt max-file=3 --memory=1g --memory-swap=1g --cpus=0.25 -e AI_DISABLE_LOCAL=1
+          workstation:ci > /dev/null
+      - name: The release image - measured (read routes only)
+        run: python3 scripts/heavy_ci.py caps
+      - name: The release image - removal
+        if: ${{ always() }}
+        run: |
+          docker rm --force workstation-ci > /dev/null 2>&1 || true
+          docker image rm --force workstation:ci > /dev/null 2>&1 || true
+          rm -rf "$RUNNER_TEMP/heavy"
+          echo "caps: removed (the container and the image)"
+
+  heavy-agents:
+    name: The coding agents at their pinned releases, in the box against our own stub, no switch left on
+    runs-on: ubuntu-latest
+    #  set by W1678's rule from its measured runs (G157, W3504, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 54 s
+    timeout-minutes: 5
+    steps:
+      #  both actions pinned by their full commit (a tag moves); the checkout keeps no token on the runner
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5 (v5.6.0)
+        with:
+          python-version: '3.12'
+      - name: Install dependencies (the backend job's floor, each package by the lock's hashes)
+        run: |
+          pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/floor.requirements.txt
+      #  as spine.yml's backend job makes the box possible on a throwaway runner
+      - name: Install bubblewrap and allow unprivileged user namespaces
+        run: |
+          sudo apt-get install -y bubblewrap > /dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      #  G157 (FU-2950): each release file from its maker's own release page, at the pin's version, held to the pin's sha256
+      #  before anything opens it (locks/worker/agents.json; the driver compares it again). OpenHands is not fetched (one of
+      #  its requirements has no open licence) and Grok Build has no release
+      - name: The agents' release files (pinned by version and sha256)
+        run: |
+          d="$RUNNER_TEMP/heavy/agents"
+          mkdir -p "$d"
+          curl -fsSL --proto '=https' -o "$d/opencode-linux-x64.tar.gz" "https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-linux-x64.tar.gz"
+          curl -fsSL --proto '=https' -o "$d/gemini-cli-bundle.zip" "https://github.com/google-gemini/gemini-cli/releases/download/v0.74.1/gemini-cli-bundle.zip"
+          curl -fsSL --proto '=https' -o "$d/codex-x86_64-unknown-linux-musl.tar.gz" "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-x86_64-unknown-linux-musl.tar.gz"
+          (cd "$d" && sha256sum --check --strict --quiet "$GITHUB_WORKSPACE/.github/heavy/agents.sha256")
+          echo "agents: three release files placed and checked"
+      - name: The agents - each driven once in the box (no network but the box's own loopback)
+        run: python scripts/heavy_ci.py agents
+      - name: The agents - removal
+        if: ${{ always() }}
+        run: |
+          rm -rf "$RUNNER_TEMP/heavy"
+          echo "agents: removed (the release files deleted)"

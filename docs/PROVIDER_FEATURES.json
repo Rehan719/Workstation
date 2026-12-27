@@ -276,14 +276,14 @@
    "release": "not checked",
    "release_term": {
     "state": "not checked",
-    "until": "its docs/SOURCES.json row (crossref-rest-api-terms) is read whole and current (W2304 named it, not read: FU-SCI-m), and the Owner's dated decision is entered here (FU-SCI-j)",
+    "until": "checked elsewhere: its docs/SOURCES.json row (crossref-rest-api-terms) was read on 2026-12-26 and holds the quoted words, the one place the gate reads them; no term is quoted in this file",
     "sources_row": "crossref-rest-api-terms"
    },
    "retention": "not checked",
    "fee_note": "not checked",
    "approved_for": "not approved",
    "admission": false,
-   "admission_until": "the Owner's dated decision (seam 25)"
+   "admission_until": "nothing is admitted from this file; the Owner's dated decision of 2026-12-25 is in docs/PERMITTED_USE.json"
   },
   {
    "id": "retrieval_europe_pmc",
@@ -292,14 +292,14 @@
    "release": "not checked",
    "release_term": {
     "state": "not checked",
-    "until": "its docs/SOURCES.json row (europe-pmc-web-services-terms) is read whole and current (W2304 named it, not read: FU-SCI-m), and the Owner's dated decision is entered here (FU-SCI-j)",
+    "until": "checked elsewhere: its docs/SOURCES.json row (europe-pmc-web-services-terms) was read on 2026-12-26 and holds the quoted words, the one place the gate reads them; no term is quoted in this file",
     "sources_row": "europe-pmc-web-services-terms"
    },
    "retention": "not checked",
    "fee_note": "not checked",
    "approved_for": "not approved",
    "admission": false,
-   "admission_until": "the Owner's dated decision (seam 25)"
+   "admission_until": "nothing is admitted from this file; the Owner's dated decision of 2026-12-25 is in docs/PERMITTED_USE.json"
   },
   {
    "id": "retrieval_openalex",

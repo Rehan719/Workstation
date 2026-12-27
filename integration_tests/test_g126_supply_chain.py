@@ -163,7 +163,12 @@ def test_g126_the_four_supply_chain_checks_are_named_offline_and_run_only_by_a_p
     for word in ("urllib", "socket", "http.client", "requests", "httpx", "sched", "threading", "asyncio"):
         assert not re.search(rf"^\s*(?:import|from)\s+{re.escape(word)}\b", src, re.M), word
     #  nothing in the application imports or schedules them (a job kind is G119's, with its switch off)
+    #  CHANGED ON PURPOSE (G153, FU-3442): IVVA's registry names the script for its four checks (it runs nothing: the
+    #  Owner's worker does); nothing imports it still
     for p in (ROOT / "agentic_core").rglob("*.py"):
+        if p == ROOT / "agentic_core" / "ivva" / "checks.py":
+            assert not re.search(r"^\s*(?:import|from)\b.*supply_chain_checks", p.read_text(encoding="utf-8"), re.M)
+            continue
         assert "supply_chain_checks" not in p.read_text(encoding="utf-8", errors="replace"), p
     with pytest.raises(KeyError):
         sc.run("supply_chain.nothing")
@@ -236,7 +241,12 @@ def test_g126_the_two_registers_never_disagree_silently(tmp_path):
 
 def test_g126_the_local_scan_is_dated_and_the_python_record_stays_the_owners():
     record = _j(da.RECORD)
-    assert record.get("python") is None, "the Python dependency record is the Owner's step (sitting (1))"
+    #  CHANGED ON PURPOSE (W3485): the Owner made the Python record at their own machine at sitting H (act 7,
+    #  25 Dec 2026); it is the Owner's (--write-pip --online), never this local scan's
+    py = record.get("python")
+    #  CHANGED ON PURPOSE (G173): the Owner made it again for the new lock at sitting I (act 1, 26 Dec 2026)
+    assert py and py["audited_on"] == "2026-12-26" and "on the Owner's machine" in py["source"], (
+        "the Python dependency record is the Owner's step")
     md = (ROOT / da.MD).read_text(encoding="utf-8")
     sec = md.split("<!-- g126:local-scan -->", 1)[1].split("## The table", 1)[0]
     assert "2026-12-24" in sec and "not the Owner's record" in md.split("<!-- g126:local-scan -->")[0][-200:]
@@ -260,7 +270,8 @@ def test_g126_the_readmes_test_count_is_a_dated_collection_not_a_pass_count():
     assert m, "the README's test count says what it is: collected, dated, not a pass count"
     #  CHANGED ON PURPOSE (PR 501 CI fix, 2026-12-25): the count is recollected on the wave-4 tree (3,391, was 3,008 of
     #  2026-12-24), so its date moves with it; a count is only true of the tree it was taken on
-    assert m.group(2) == "2026-12-25"
+    #  CHANGED ON PURPOSE (G183): recollected after wave 5's rounds (4,060; the tree defines more tests than 3,391)
+    assert m.group(2) == "2026-12-26"
     assert "1,330 integration tests passing" not in text, "the 22 Nov pass count is not today's tree"
     n = int(m.group(1).replace(",", ""))
     #  a collection is never below the test functions the tree defines at module level (parametrised ones add more)

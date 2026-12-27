@@ -240,7 +240,7 @@ const AuditTab: React.FC = () => {
       <ReadFailures failures={readFailures} />
       {loadErr && <p className="text-danger text-xs font-bold" data-testid="audit-error">{loadErr}</p>}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 @[440px]:grid-cols-2 md:grid-cols-4 gap-6">
         {/* W492 (refutation) - an unreadable ledger returns events:null and root_hash:null, and a hash
             mismatch omits both keys entirely, so these cards printed "null..." and a bare null. No figure
             is shown for a ledger that was not read whole. */}
@@ -253,13 +253,13 @@ const AuditTab: React.FC = () => {
             : verify.valid ? (verify.anchor_checked ? 'VALID' : 'HASHES OK')
             : 'BROKEN'}
           icon={ShieldCheck}
-          color={!verify ? 'text-slate-500'
-            : verify.outcome === 'unreadable' ? 'text-amber-400'
-            : verify.valid ? (verify.anchor_checked ? 'text-emerald-500' : 'text-amber-400')
-            : 'text-vital'} />
+          color={!verify ? 'text-ink-muted'
+            : verify.outcome === 'unreadable' ? 'text-warn'
+            : verify.valid ? (verify.anchor_checked ? 'text-ok' : 'text-warn')
+            : 'text-danger'} />
         {/* W505 (FU-032) — faults and decisions counted apart. One "Flagged" number that added them
             together made every recorded refusal look like a defect in the platform. */}
-        <AuditStatCard label="Faults (last loaded)" value={events.filter(e => nature(e) === 'fault').length} icon={XCircle} color="text-vital" />
+        <AuditStatCard label="Faults (last loaded)" value={events.filter(e => nature(e) === 'fault').length} icon={XCircle} color="text-danger" />
         <AuditStatCard label="Decisions recorded" value={events.filter(isDecision).length} icon={ShieldCheck} color="text-accent" />
         <AuditStatCard label="Root Hash"
           value={verify?.root_hash ? `${String(verify.root_hash).slice(0, 10)}…` : '—'}
@@ -269,7 +269,7 @@ const AuditTab: React.FC = () => {
       <div className="grid grid-cols-1 @[440px]:grid-cols-12 gap-8">
         <div className="@[440px]:col-span-8">
           <Card className="p-8 space-y-8">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-wrap gap-2 justify-between items-center">
               <h3 className="text-xl font-black text-ink uppercase tracking-tight">Constitutional Event Log</h3>
               <div className="flex gap-2 p-1 rounded-xl bg-surface border border-subtle">
                 {(['ALL', 'FLAGGED'] as const).map(f => (
@@ -318,12 +318,12 @@ const AuditTab: React.FC = () => {
               )}
               {filteredEvents.map((ev) => (
                 <motion.div key={ev.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}
-                  className="p-5 rounded-2xl bg-overlay border border-subtle flex items-center justify-between group hover:border-accent/30 transition-all">
-                  <div className="flex items-center gap-5">
+                  className="p-5 rounded-2xl bg-overlay border border-subtle flex flex-wrap gap-3 items-center justify-between group hover:border-accent/30 transition-all">
+                  <div className="flex items-center gap-5 min-w-0">
                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${isDecision(ev) ? 'bg-accent/10 text-accent' : flagLevel(ev) === 'flagged' ? 'bg-danger/10 text-danger' : flagLevel(ev) === 'review' ? 'bg-accent-2/10 text-accent-2' : 'bg-surface-raised text-ink-muted'}`}>
                       {isDecision(ev) ? <ShieldCheck size={20} /> : isFlagged(ev) ? <AlertCircle size={20} /> : <Activity size={20} />}
                     </div>
-                    <div>
+                    <div className="min-w-0 break-words">
                       <p className="text-sm font-black text-ink uppercase tracking-widest">{String(ev.data?.type ?? 'event')} · {ev.id}</p>
                       <p className="text-xs text-ink-muted font-bold uppercase">{fmtTs(ev.timestamp)}</p>
                       {/* W505 (FU-032) — the backend computed this sentence and the page discarded it. */}
@@ -502,7 +502,7 @@ const VaultTab: React.FC = () => {
                   <button type="button" onClick={() => copyCredential(s)}
                     aria-label="Copy credential" title="Copy credential"
                     className="p-2 text-ink-muted hover:text-ink transition-colors">
-                    {copiedId === s.id ? <Check size={15} className="text-emerald-500" /> : <Copy size={15} />}
+                    {copiedId === s.id ? <Check size={15} className="text-ok" /> : <Copy size={15} />}
                   </button>
                 </div>
               </div>
@@ -793,7 +793,7 @@ export const GovernanceHub: React.FC = () => {
       <CommissionTrace />
 
       {/* Tab bar */}
-      <div className="flex gap-2 p-1 rounded-2xl bg-surface border border-subtle w-fit">
+      <div className="flex flex-wrap gap-2 p-1 rounded-2xl bg-surface border border-subtle w-fit max-w-full">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}

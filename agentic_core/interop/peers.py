@@ -563,7 +563,10 @@ def operational_facts(r: Dict[str, Any], now: Optional[datetime.datetime] = None
 
 
 def permitted_use_admitted(r: Dict[str, Any]) -> bool:
-    """The peer's PERMITTED_USE row admitted with the Owner's dated decision: none can be before P17.38."""
+    """The peer's PERMITTED_USE row admitted with the Owner's dated decision: none can be before P17.38. G149 (FU-2844): the
+    register now has the type that describes a peer (ai/use_register.py PROTOCOL_PEER, peer_row), and this still answers
+    False for every peer, a described or an admitted one too: admitting one is the Owner's outside engagement after
+    launch, and the round that carries it out reads the row here."""
     return False
 
 

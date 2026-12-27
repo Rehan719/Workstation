@@ -6,7 +6,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import captured from './DescribeMedia.fixture.json';
-import { DescribeMedia, NOTHING_TO_ADD } from './DescribeMedia';
+import { DescribeMedia, MEDIA_ACCEPT, NOTHING_TO_ADD } from './DescribeMedia';
 
 function serve(status: number, body: unknown) {
   const f = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify(body), { status }));
@@ -33,6 +33,20 @@ describe('G55 Describe in every medium', () => {
     expect(screen.queryByText('Add what was read to the description')).toBeNull();
     expect(onText).not.toHaveBeenCalled();
     expect(f.mock.calls[0][0]).toBe('/api/v1/describe/file');
+  });
+
+  //  G143 (P6.13; ledger v16 R2.13): the answer's shape is POST /api/v1/describe/file's for a picture (test_g143_p613_)
+  it('offers a picture and says it is received, not read, with nothing to add', async () => {
+    expect(MEDIA_ACCEPT.split(',')).toContain('image/*');
+    serve(200, { medium: 'image', kind: 'png', state: 'received, not read', text: null, facts: {}, kept: false,
+      said: 'the picture was not read: no local vision engine is installed here, so nothing in it is described' });
+    const onText = vi.fn();
+    render(<DescribeMedia onText={onText} />);
+    pick('photo.png', 'image/png');
+    await waitFor(() => expect(screen.getByTestId('describe-media-state').textContent).toBe('received, not read'));
+    expect(screen.getByText(/nothing in it is described/)).toBeTruthy();
+    expect(screen.getByTestId('describe-media-nothing').textContent).toBe(NOTHING_TO_ADD);
+    expect(onText).not.toHaveBeenCalled();
   });
 
   it('adds what a reader read, said with who read it', async () => {

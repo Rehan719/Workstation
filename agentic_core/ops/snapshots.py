@@ -100,6 +100,9 @@ NEVER_COPIED = {
     #  erasure that removes every held bundle (agentic_core/migration/bundle.py)
     "migration_bundles": "the bundles held until fetched (G37): made from a snapshot, never copied into one; every "
                          "erasure removes them",
+    #  G167 review 2 - a child's kept recordings (child_accounts.RECORDINGS_DIR; FU-2937)
+    "child_recordings": "a child's kept recordings: kept in the child's own folder only and erased at once when the "
+                        "guardian switches keeping off; a copy here would outlive that erasure",
 }
 OWNER_RECORDS_SAID = ("the Owner's own records (agentic_core/owner_records.py: written only by the Owner's command, "
                       "kept by the Owner's user): never copied; an older copy put back would undo a later withdrawal")
@@ -129,6 +132,9 @@ NEVER_RESTORED = {
                                  "forget the reads logged since, so no restore puts it back",
     "ops_entity_actions.json": "an entity owner's standing approvals for its actions and its fix offers: an older copy "
                                "would bring back an approval withdrawn since, so no restore puts it back",
+    #  security review of G162: the queue also holds who read each concern and when
+    "safeguarding_queue.jsonl": "the safeguarding queue is appended to only: an older copy would lose the concerns children "
+                                "sent since and forget who read each and when, so no restore puts it back",
     **CREDENTIAL_STORES,
 }
 #  G99 review 1 (FU-3008, FU-3065) and its fix run (the admissions) - what was given, spent and admitted under a delegation
@@ -143,7 +149,17 @@ NEVER_RESTORED_COUNTS = {
     "interop/admissions.json": "the admissions store holds which request was already admitted: an older copy would "
                                "forget one, and a single-use delegation could be asked again with the same key and its "
                                "act run twice, so no restore puts it back",
+    #  G44a review 1: a kept AP2 mandate is spent by its charge's row here, and an order by its session's
+    "interop/commerce/records.json": "the commerce records hold which signed mandate was charged and which checkout was "
+                                     "paid: an older copy would forget one and let it be charged again, so no restore "
+                                     "puts it back",
 }
+#  G44a review 1 - every store of an organisation (org/<entity>/) and each person's notices, copied since the register's
+#  paths are matched: an older copy would undo what a person ended since, and no journal replays it
+NEVER_RESTORED_PEOPLE = ("an organisation's own stores (org/) and a person's notices (notifications/): an older copy would "
+                         "put back a member taken out of a channel, an AI role removed, a consent, a shared note or a "
+                         "record withdrawn, and a message its author removed, so no restore puts one back; they are "
+                         "recovered only by the Owner's restore of the disk")
 #  review 1 of G08 (P16.1, P16.4) - every store under migrations/ (the mandates, appended only; the list of customer
 #  entities, appended only; the upload tickets, used once): an older copy would undo a revocation, forget that an entity
 #  is a customer's (and so hand its records back to every administrator) or make a used ticket usable again
@@ -331,7 +347,9 @@ def _copy(src: pathlib.Path, dst: pathlib.Path) -> None:
             a.close()
             b.close()
     else:
+        was = src.stat().st_mtime_ns                # G159: the file's own time, which a business's bundle hands on
         shutil.copyfile(src, dst)
+        os.utime(dst, ns=(was, was))
     _owner_only(dst, 0o600)
 
 
@@ -542,6 +560,8 @@ def _restorable(rel: str) -> None:
         raise Refused(409, f"refused: {NEVER_RESTORED_COUNTS[rel]}; nothing was changed")
     if rel.split("/", 1)[0] == "migrations":
         raise Refused(409, f"refused: {NEVER_RESTORED_MIGRATIONS}; nothing was changed")
+    if rel.split("/", 1)[0] in ("org", "notifications"):
+        raise Refused(409, f"refused: {NEVER_RESTORED_PEOPLE}; nothing was changed")
 
 
 def _restore_args(m: Dict[str, Any], rel: str) -> Dict[str, Any]:

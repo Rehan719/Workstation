@@ -10,6 +10,13 @@
 @tailwind utilities;
 
 @layer base {
+  /* Review of G144 (P11.6, P11.14) - a field is never wider than the box it is in, and gives way beside its button: the page
+     column cuts off what is wider than it (overflow-x-hidden), so a field at its own width pushed its button out of reach */
+  input, select, textarea {
+    max-width: 100%;
+    min-width: 0;
+  }
+
   :root {
     --aura: rgb(var(--ws-aura));
     --highlight: rgb(var(--ws-highlight));

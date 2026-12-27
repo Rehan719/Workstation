@@ -14,6 +14,8 @@ EVERY INPUT IS UNTRUSTED. describe_bytes(data, filename) answers ONE record per 
     process under agentic_core/sandbox/contain.py (an environment built from nothing, CPU and address-space ceilings,
     a wall-time limit) with the sandbox block and the network none, bounded by READ_LIMITS; what it reads is the
     container's header fields, a table's or a document's shape, a page's visible text, an artefact's listing or header;
+  * a picture (PNG, JPEG, GIF, WebP, BMP, TIFF, HEIC or AVIF, by its bytes) is taken and never opened: "received, not
+    read", no vision engine being installed, and nothing is described (G143; ledger v16 R2.13);
   * the CONTENT of a sound (the words in it) is read only by a local transcriber (whisper.cpp) where one is installed
     AND the namespace box (agentic_core/sandbox/namespace.py: bubblewrap, the network none) can run it; otherwise the
     record says which of the two is missing ("not installed" or "not evaluable here"), and no words are written for
@@ -33,7 +35,7 @@ import tempfile
 import time
 from typing import Any, Dict, List, Optional
 
-MEDIA = ("audio", "video", "data", "web", "artefact")
+MEDIA = ("audio", "video", "image", "data", "web", "artefact")
 READ = "read"
 NOT_READ = "received, not read"
 NOT_INSTALLED = "not installed"
@@ -61,6 +63,11 @@ PICKLE_SAID = ("it is a pickle ({what}): loading a pickle can run code, so it is
                "only its kind is recorded")
 UNKNOWN_SAID = "no reader here takes this kind of file, so nothing parsed it"
 VISION_SAID = "the pictures were not read: no local vision engine is installed here"
+IMAGE_SAID = "the picture was not read: no local vision engine is installed here, so nothing in it is described"
+#  a picture's kind, from its first bytes (G143); the brands of an ISO file (ftyp) that hold a still picture
+_IMAGE_MAGIC = ((b"\x89PNG\r\n\x1a\n", "png"), (b"\xff\xd8\xff", "jpeg"), (b"GIF87a", "gif"), (b"GIF89a", "gif"),
+                (b"II*\x00", "tiff"), (b"MM\x00*", "tiff"))
+_IMAGE_BRANDS = {b"heic": "heic", b"heix": "heic", b"mif1": "heic", b"avif": "avif"}
 
 
 class Refused(ValueError):
@@ -86,6 +93,16 @@ def transcriber_state() -> Dict[str, Any]:
     if not box["available"]:
         return {"installed": True, "state": "not evaluable here", "engine": "whisper.cpp",
                 "said": f"the local transcriber is installed, but the box it runs in is not: {box['why']}"}
+    #  G138 (FU-3428) - THE COVERAGE GATE: the transcriber is used only when its coverage row is complete
+    #  (agentic_core/ai/native/coverage.py, engine:speech_to_text); until then nothing is transcribed and this says why
+    from agentic_core.ai.native import coverage as _cov138
+    _g138 = _cov138.admit("engine:speech_to_text", "speech_to_text")
+    if _g138["admitted"]:
+        #  review 1 - and only the model file the row was made on (its sha256): another file is not covered by that row
+        _g138 = _cov138.admit("engine:speech_to_text", "speech_to_text", build=_cov138.file_digest(model))
+    if not _g138["admitted"]:
+        return {"installed": True, "state": "not evaluable here", "engine": "whisper.cpp",
+                "said": f"the local transcriber is installed, but it is held by the coverage gate: {_g138['why']}"}
     return {"installed": True, "state": "installed", "engine": "whisper.cpp", "exe": exe, "model": model,
             "said": "whisper.cpp, run in the namespace box with the network none"}
 
@@ -102,6 +119,7 @@ def engines() -> Dict[str, Any]:
         "video": [{"engine": "video container reader", "reads": "length, tracks and picture size",
                    "state": "installed", "by": PLATFORM_READER},
                   {"engine": "a vision engine", "reads": "the pictures", "state": NOT_INSTALLED, "said": VISION_SAID}],
+        "image": [{"engine": "a vision engine", "reads": "the picture", "state": NOT_INSTALLED, "said": IMAGE_SAID}],
         "data": [{"engine": "data reader", "reads": "a CSV, TSV, JSON or JSON-lines file's shape and column names",
                   "state": "installed", "by": PLATFORM_READER}],
         "web": [{"engine": "page fetcher", "reads": "a web page by its address", **web.state()},
@@ -155,6 +173,12 @@ def sniff(data: bytes, filename: str = "") -> Dict[str, Any]:
         return {"medium": "audio", "kind": "wav"}
     if b[:4] == b"RIFF" and b[8:12] == b"AVI ":
         return {"medium": "video", "kind": "avi"}
+    pic = next((k for m, k in _IMAGE_MAGIC if b.startswith(m)), None) or (
+        "webp" if b[:4] == b"RIFF" and b[8:12] == b"WEBP" else
+        "bmp" if b[:2] == b"BM" and b[6:10] == bytes(4) and ext not in _TEXT_EXT else
+        _IMAGE_BRANDS.get(b[8:12]) if b[4:8] == b"ftyp" else None)
+    if pic:
+        return {"medium": "image", "kind": pic, "not_read": IMAGE_SAID}
     if b[:4] == b"fLaC":
         return {"medium": "audio", "kind": "flac"}
     if b[:4] == b"OggS":

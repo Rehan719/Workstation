@@ -21,6 +21,7 @@ import sys
 import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+NN = {"names_no_person": True}     # G146: the person entering a text states that it names no person
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "integration_tests"))
 
@@ -158,10 +159,10 @@ def test_g136c_fu3141_a_seat_draws_only_the_one_word_of_the_servers_list_and_the
         assert next(s for s in a["seats"] if s["seat_id"] == "cascade_cfo")["fill"]["engagement"] == "employee"
         #  the assets the panel lists: the server's answer, its sentences
         _got(client.post(f"/api/v1/assets/entities/{ea}", headers=H["ann"],
-                         json={"what": "a made-up oven", "kind": "equipment", "held": "owned"}))
+                         json={**NN, "what": "a made-up oven", "kind": "equipment", "held": "owned"}))
         got = _got(client.get(f"/api/v1/assets/entities/{ea}", headers=H["ann"]))
         assert tuple(got) == _as.ENTITY_ANSWER_KEYS and got["said"] == [_as.NONE_NEEDED, _as.VIRTUAL_ONLY,
-                                                                         _as.ASSET_NOTED]
+                                                                         _as.ASSET_NOTED, _as.NAMES_SAID]
         assert client.get(f"/api/v1/assets/entities/{ea}", headers=H["r"]).status_code == 404
         _child(monkeypatch, W["N"]["ann_id"])
         assert client.get(f"/api/v1/assets/entities/{ea}", headers=H["ann"]).status_code == 403
@@ -266,7 +267,7 @@ def test_g136c_fu3217a_the_owner_applies_a_ratified_roster_record_from_the_page_
         _done(W)
     acts = _src(ACTS)
     assert "`/api/v1/org/platform/roster/${encodeURIComponent(seatId)}`" in acts
-    assert "op: act.act, cca_id: record.trim(), typed } });" in acts
+    assert "op: act.act, cca_id: record.trim(), typed, ...(act.held_with ? { holder: holder.trim() } : {}) } });" in acts
     assert "    if (!act || typed !== seatId || !record.trim()) return;\n" in acts
 
 

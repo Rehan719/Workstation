@@ -190,7 +190,8 @@ describe('CEOChat, rendered against its route', () => {
     ask('W1024 made up: why did the van booking fail? It is great otherwise.');
     await waitFor(() => expect(screen.getAllByText('structured floor — not model analysis').length).toBeGreaterThan(0));
     const icon = screen.getByTestId('ceo-avatar').querySelector('svg') as SVGElement;
-    expect(icon.getAttribute('class')).toContain('text-aura');
-    expect(icon.getAttribute('class')).not.toMatch(/text-(vital|emerald-400|highlight)/);
+    //  CHANGED ON PURPOSE (G144): the page draws the semantic name, so the test reads it
+    expect(icon.getAttribute('class')).toContain('text-accent');
+    expect(icon.getAttribute('class')).not.toMatch(/text-(vital|danger|emerald-400|ok|highlight|accent-2)(?![\w-])/);
   });
 });

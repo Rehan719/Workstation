@@ -40,7 +40,7 @@ import os
 import pathlib
 import re
 import threading
-from typing import Any, Callable, Dict, List, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from fastapi import APIRouter
 
@@ -54,10 +54,15 @@ USE_TYPES = ("model use", "retrieval, not a model",
              #  is not a model. Both rows are held with admission false; admission is the row only (mcp_admitted)
              "MCP host on the Owner's machine", "MCP server, not a model",
              #  G95 (MCP-B02, P14.10): an MCP host reached over the network, under a person's own sign-in; held the same way
-             "MCP host over the network")
+             "MCP host over the network",
+             #  G149 (FU-2844; P17.38): an agent of another party, reached by an open protocol (A2A and its siblings). A
+             #  row describes ONE peer by its id in the one ledger, and is held until the Owner's dated decision
+             "protocol peer, not a model")
 MCP_HOST = "MCP host on the Owner's machine"
 MCP_SERVER = "MCP server, not a model"
 MCP_REMOTE = "MCP host over the network"
+PROTOCOL_PEER = "protocol peer, not a model"
+_PEER_ID = re.compile(r"^peer-[0-9a-f]{32}\Z")
 #  the only classes an MCP host row may carry: the two non-personal ones (the design's B3)
 MCP_HOST_CLASSES = ("platform_metadata", "entity_metadata")
 FEATURE_TYPES = ("model provider feature", "retrieval, not a model")
@@ -196,10 +201,23 @@ def check_uses(d: Any) -> Dict[str, Dict[str, Any]]:
                     raise Malformed(f"{rid}: an MCP host row carries only {', '.join(MCP_HOST_CLASSES)}, not {c}")
         if r["type"] == MCP_SERVER and carries:
             raise Malformed(f"{rid}: an MCP server row carries no class (it is not a model)")
-        if r["type"] in (MCP_HOST, MCP_SERVER, MCP_REMOTE):
+        if r["type"] == PROTOCOL_PEER:
+            #  G149 (FU-2844) - one peer a row, named by its id and never by a label, an address or a list; the two
+            #  non-personal classes only; no other row names the same peer, so one decision is one peer's (OD-M7)
+            if not isinstance(r.get("peer"), str) or not _PEER_ID.match(r["peer"]):
+                raise Malformed(f"{rid}: a protocol peer's row names one peer by its id")
+            if any(o.get("peer") == r["peer"] for o in out.values()):
+                raise Malformed(f"{rid}: another row names the same peer")
+            for c in carries:
+                if c not in MCP_HOST_CLASSES:
+                    raise Malformed(f"{rid}: a protocol peer's row carries only {', '.join(MCP_HOST_CLASSES)}, not {c}")
+        elif "peer" in r:
+            raise Malformed(f"{rid}: only a protocol peer's row names a peer")
+        if r["type"] in (MCP_HOST, MCP_SERVER, MCP_REMOTE, PROTOCOL_PEER):
             #  W2901 - held until the Owner's dated decision: admitted or permitted without one refuses the whole file
             if not isinstance(r.get("admission"), bool):
-                raise Malformed(f"{rid}: an MCP row without its admission")
+                raise Malformed(f"{rid}: {'a protocol peer' if r['type'] == PROTOCOL_PEER else 'an MCP'} row without its "
+                                "admission")
             dec = r.get("admission_decision")
             if (r["admission"] or r["status"] == "permitted") and not (
                     isinstance(dec, dict) and dec.get("by") == "the Owner" and _date(dec.get("on"))):
@@ -318,6 +336,17 @@ def mcp_admitted(use_id: str) -> bool:
         return False
     row = reg["uses"]["rows"].get(use_id)
     return bool(row and row.get("type") in (MCP_HOST, MCP_SERVER, MCP_REMOTE) and row.get("admission") is True)
+
+
+def peer_row(peer_id: Any) -> Optional[Dict[str, Any]]:
+    """G149 (FU-2844; P17.38) - the row that describes this one peer, or None (no row, or a register not read whole). Its
+    `admission` is true only with the Owner's dated decision (check_uses refuses the file otherwise). It admits nothing by
+    being read: interop/peers.permitted_use_admitted answers False for every peer until the Owner's engagement (P17.38),
+    and the round that carries that out makes it read this row."""
+    reg = registers()
+    if not reg["ok"] or not isinstance(peer_id, str):
+        return None
+    return next((r for r in reg["uses"]["rows"].values() if r.get("type") == PROTOCOL_PEER and r["peer"] == peer_id), None)
 
 
 def feature_approved(feature: str, use_class: str) -> bool:

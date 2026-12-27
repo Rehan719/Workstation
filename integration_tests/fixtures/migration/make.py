@@ -321,7 +321,7 @@ def _twenty_actor() -> dict:
 
 
 def _twenty_link(url: str) -> dict:
-    return {"primaryLinkUrl": url, "primaryLinkLabel": "", "secondaryLinks": None}
+    return {"primaryLinkUrl": url, "primaryLinkLabel": "", "secondaryLinks": []}      # G151: an empty list, read live
 
 
 def twenty() -> dict:
@@ -330,7 +330,7 @@ def twenty() -> dict:
             "domainName": _twenty_link(R.COMPANIES[i].split()[0].lower() + ".example"),
             "address": {"addressCity": TOWNS[i], "addressCountry": "", "addressLat": None, "addressLng": None,
                         "addressPostcode": "", "addressState": "", "addressStreet1": "", "addressStreet2": ""},
-            "accountOwnerId": None, "annualRevenue": {"amountMicros": None, "currencyCode": ""},
+            "accountOwnerId": None, "annualRevenue": {"amountMicros": None, "currencyCode": None},
             "linkedinLink": _twenty_link(""), "position": i + 1,
             "searchVector": f"'{R.COMPANIES[i].split()[0].lower()}':1",
             "createdAt": f"2026-09-0{i + 1}T08:00:00.000Z", "updatedAt": f"2026-09-0{i + 1}T08:00:00.000Z",
@@ -342,7 +342,7 @@ def twenty() -> dict:
                        "emails": {"primaryEmail": p["email"], "additionalEmails": [], "categories": None},
                        "phones": {"primaryPhoneNumber": p["phone"].replace(" ", "")[1:],
                                   "primaryPhoneCountryCode": "GB", "primaryPhoneCallingCode": "+44",
-                                  "primaryPhoneCategory": None, "additionalPhones": None},
+                                  "primaryPhoneCategory": None, "additionalPhones": []},
                        "jobTitle": ("Buyer", "=SUM(1,2) planner", "Director")[i % 3],
                        "avatarUrl": "", "avatarFile": None, "linkedinLink": _twenty_link(""), "position": i + 1,
                        "searchVector": f"'{p['last'].lower()}':2",
@@ -371,10 +371,10 @@ def erpnext() -> dict:
                 acct("Debtors", "Asset", "Receivable"), acct("Creditors", "Liability", "Payable"),
                 acct("Capital Stock", "Equity", "Equity"), acct("Sales", "Income", "Income Account"),
                 acct("Cost of Goods Sold", "Expense", "Cost of Goods Sold")]
-    P = [person(i) for i in range(16)]
+    #  G151 (read live, 26 Dec 2026): a customer made without a contact has neither an address nor a number (null); the
+    #  loader's addresses are all at .invalid, which the release refuses, so none is loaded
     customers = [{"name": R.COMPANIES[i], "customer_name": R.COMPANIES[i], "customer_type": "Company",
-                  "email_id": "accounts@" + R.COMPANIES[i].split()[0].lower() + ".example",
-                  "mobile_no": P[i]["phone"], "territory": "United Kingdom"} for i in (0, 1, 3, 4)]
+                  "email_id": None, "mobile_no": None, "territory": "United Kingdom"} for i in (0, 1, 3, 4)]
     gl = []
 
     def v(vtype, vno, date, dr, cr, amt, cancelled=0):
@@ -394,8 +394,25 @@ def erpnext() -> dict:
         t = tb.setdefault(e["account"], [0.0, 0.0])
         t[0] += e["debit"]
         t[1] += e["credit"]
-    report = {"message": {"result": [{"account": a, "debit": round(d, 2), "credit": round(c, 2)}
-                                     for a, (d, c) in sorted(tb.items())]}}
+    #  G151 (read live, 26 Dec 2026): the Trial Balance's answer as v16.63.0 gives it, by field and kind (every value made
+    #  up): a row for each account and each group, then an empty row and the grand total, and the report's own columns
+    def row(a, d, c, parent, group):
+        return {"account": a, "parent_account": parent, "indent": 0 if parent is None else 1, "from_date": "2026-04-01",
+                "to_date": "2027-03-31", "currency": "GBP", "is_group_account": group, "acc_name": a.rsplit(" - ", 1)[0],
+                "acc_number": "", "account_name": a.rsplit(" - ", 1)[0], "opening_debit": 0.0, "opening_credit": 0.0,
+                "debit": round(d, 2), "credit": round(c, 2), "closing_debit": max(round(d - c, 2), 0.0),
+                "closing_credit": max(round(c - d, 2), 0.0), "has_value": True, "warn_if_negative": True}
+    grand = {"account": "'Total'", "account_name": "'Total'", "warn_if_negative": True, "opening_debit": 0.0,
+             "opening_credit": 0.0, "debit": 7900.5, "credit": 7900.5, "closing_debit": 5400.5, "closing_credit": 5400.5,
+             "parent_account": None, "indent": 0, "has_value": True, "currency": "GBP"}
+    group = f"Application of Funds (Assets) - {ab}"
+    report = {"message": {
+        "result": [row(group, 6250.0, 1250.0, None, 1)] + [row(a, d, c, group, 0) for a, (d, c) in sorted(tb.items())]
+        + [{}, grand],
+        "columns": [{"fieldname": f"made_up_{n}", "label": f"Made-up column {n}", "fieldtype": "made-up type",
+                     "options": "made-up options", **extra} for n, extra in ((1, {"width": 300}), (2, {"hidden": 1}))],
+        "message": None, "chart": None, "report_summary": None, "skip_total_row": 0, "status": None, "execution_time": 0.05,
+        "add_total_row": 0}, "_link_titles": {}}
 
     def res(doctype, fields, rows, filters=None):
         q = [["fields", json.dumps(list(fields))], ["limit_page_length", str(ERP.PAGE)], ["limit_start", "0"]]
@@ -406,8 +423,11 @@ def erpnext() -> dict:
     return _recording("erpnext", [
         res("Company", ERP.COMPANY_FIELDS, [company]), res("Account", ERP.ACCOUNT_FIELDS, accounts, flt),
         res("Customer", ERP.CUSTOMER_FIELDS, customers), res("GL Entry", ERP.GL_FIELDS, gl, flt),
+        res("Fiscal Year", ERP.YEAR_FIELDS, [{"name": "2026-2027", "year_start_date": "2026-04-01",
+                                              "year_end_date": "2027-03-31"}]),
         {"method": "GET", "path": "/api/method/frappe.desk.query_report.run",
-         "query": [["report_name", "Trial Balance"], ["filters", json.dumps({"company": co})]], "status": 200,
+         "query": [["report_name", "Trial Balance"],
+                   ["filters", json.dumps({"company": co, "fiscal_year": "2026-2027"})]], "status": 200,
          "body": report}])
 
 
@@ -453,12 +473,22 @@ def _change(off, op, i):
                                               "town": p["town"], "updated_at": f"2026-11-0{1 + off % 9}T10:00:00Z"}}
 
 
+def _order(off, op, i):
+    """G151 (FU-2977): a change of the orders table in the reference database's own columns (made up)."""
+    return {"offset": off, "table": "orders", "op": op,
+            "after": {"id": 9000 + i, "customer_id": 7000 + i, "item": "made-up crate", "quantity": i,
+                      "updated_at": f"2026-11-0{1 + off % 9}T12:00:00Z"}}
+
+
 def cdc() -> dict:
+    #  G151 (FU-2977): the settings as the live run's connector held them (26 Dec 2026): Kafka Connect adds "name"
     cfg = {"connector.class": "io.debezium.connector.postgresql.PostgresConnector", "database.hostname": "127.0.0.1",
            "database.port": "5432", "database.user": "reference_reader",
            "database.password": "${file:/run/secrets/reference.properties:password}",
            "database.dbname": "workstation_reference", "read.only": "true", "topic.prefix": "workstation",
-           "table.include.list": "public.customers,public.orders"}
+           "table.include.list": "public.customers,public.orders", "plugin.name": "pgoutput",
+           "publication.name": "dbz_publication", "publication.autocreate.mode": "disabled",
+           "slot.name": "workstation_reference", "tasks.max": "1", "name": "workstation-reference"}
     status = {"name": "workstation-reference", "connector": {"state": "RUNNING", "worker_id": "127.0.0.1:8083"},
               "tasks": [{"id": 0, "state": "RUNNING", "worker_id": "127.0.0.1:8083"}], "type": "source"}
     ex = [{"method": "GET", "path": "/connectors/workstation-reference/config", "query": [], "status": 200,
@@ -474,16 +504,36 @@ def cdc() -> dict:
            "body": {"changes": []}},
           #  a change log whose offset goes backwards: the source pauses for a person
           {"method": "GET", "path": "/changes", "query": [["after", "-1"], ["table", "orders"]], "status": 200,
-           "body": {"changes": [{**_change(11, "c", 4), "table": "orders"}, {**_change(9, "u", 4),
-                                                                              "table": "orders"}]}}]
+           "body": {"changes": [_order(11, "c", 4), _order(9, "u", 4)]}}]
     return _recording("cdc", ex)
 
 
+#  G151 (FU-2977): the fields the Tika server 4.3.0 gave each part in the live run of 26 Dec 2026, by name and kind; every
+#  value here is made up
+TIKA_TEXT_FIELDS = (
+    "Content-Length", "access-permission:assemble-document", "access-permission:can-modify",
+    "access-permission:can-print", "access-permission:can-print-faithful", "access-permission:extract-content",
+    "access-permission:extract-for-accessibility", "access-permission:fill-in-form",
+    "access-permission:modify-annotations", "dc:format", "pdf:chars-per-page", "pdf:contains-damaged-font",
+    "pdf:contains-non-embedded-font", "pdf:encrypted", "pdf:eof-offsets", "pdf:has-collection",
+    "pdf:has-marked-content", "pdf:has-xfa", "pdf:has-xmp", "pdf:incremental-update-count",
+    "pdf:num-3d-annotations", "pdf:ocr-page-count", "pdf:overall-percentage-unmapped-unicode-chars",
+    "pdf:pdf-version", "pdf:total-unmapped-unicode-chars", "pdf:unmapped-unicode-chars-per-page",
+    "tk:content-handler-type", "tk:content-type-magic-detected", "tk:content-type-parser-override",
+    "tk:embedded-depth", "tk:parse-time-millis", "tk:version-count", "xmpTPg:NPages")
+TIKA_LIST_FIELDS = ("tk:parsed-by", "tk:parsed-by-full-set")
+
+
+def _tika_part(text: str) -> dict:
+    return {"Content-Type": "application/pdf", "tk:content": text, **{k: "made up" for k in TIKA_TEXT_FIELDS},
+            **{k: ["made up"] for k in TIKA_LIST_FIELDS}}
+
+
 def tika() -> dict:
-    ex = [{"method": "GET", "path": "/version", "query": [], "status": 200, "body": {"version": "from memory"}},
+    ex = [{"method": "GET", "path": "/version", "query": [], "status": 200,
+           "body": "Apache Tika (a made-up line)"},          # G151: one line of plain text, as the live run answered
           {"method": "PUT", "path": "/rmeta/text", "query": _sent_key(raw=heavy_document()), "status": 200,
-           "body": [{"Content-Type": "application/pdf",
-                     "X-TIKA:content": f"Delivery note 0042 for {R.COMPANIES[0]}: three made-up crates."}]}]
+           "body": [_tika_part(f"Delivery note 0042 for {R.COMPANIES[0]}: three made-up crates.")]}]
     return _recording("tika", ex)
 
 

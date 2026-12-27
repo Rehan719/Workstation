@@ -11,9 +11,13 @@ into the read-only kit folder with the stub and its recording (kit.prepare_kit).
   * If the stub does not answer within READY_SECONDS, nothing else is started: exit 3 with one line on stderr.
   * Then the launcher REPLACES itself with the agent (os.execv): the agent is the box's main process, so it ends
     with the box, and the stub with it (the box's own process namespace ends when its first process does).
-Nothing here reads a key, opens a socket off the box's loopback, or writes a file."""
+  * G157 (FU-2950): with --seen PATH (a person's run only; a file in the work folder), what this very box can reach is
+    written there first, before the agent starts: its interfaces, how many routes lead out, and whether the port --host-port (open on the machine's own loopback, outside the box) answers. The stub
+    then adds one line per request.
+Nothing here reads a key or opens a socket off the box's loopback, and without --seen nothing is written."""
 from __future__ import annotations
 
+import json
 import os
 import socket
 import subprocess
@@ -35,6 +39,14 @@ def _answers(port: int) -> bool:
         s.close()
 
 
+def reach(host_port: int) -> dict:
+    """What this box can reach, asked from inside it."""
+    with open("/proc/net/route", encoding="ascii") as fh:
+        routes = max(0, len([ln for ln in fh if ln.strip()]) - 1)
+    return {"box": {"interfaces": sorted(n for _i, n in socket.if_nameindex()), "routes": routes,
+                    "host_port_answers": _answers(host_port) if host_port else None}}
+
+
 def main(argv) -> int:
     if "--" not in argv:
         sys.stderr.write("refused: the launcher takes its agent's argv after --\n")
@@ -46,9 +58,13 @@ def main(argv) -> int:
         sys.stderr.write("refused: the launcher needs --stub, --recording, --port and the agent's argv\n")
         return 2
     port = int(opts["--port"])
+    seen = opts.get("--seen") or ""
+    if seen:
+        with open(seen, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(reach(int(opts.get("--host-port") or 0))) + "\n")
     subprocess.Popen([sys.executable, opts["--stub"], "--host", "127.0.0.1", "--port", str(port),
-                      "--recording", opts["--recording"]], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, close_fds=True)
+                      "--recording", opts["--recording"], *(["--seen", seen] if seen else [])],
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
     t0 = time.monotonic()
     while not _answers(port):
         if time.monotonic() - t0 > READY_SECONDS:

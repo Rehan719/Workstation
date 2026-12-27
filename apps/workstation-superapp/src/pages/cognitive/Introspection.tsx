@@ -86,7 +86,7 @@ export const Introspection: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="col-span-full rounded-2xl border border-subtle bg-overlay p-5">
           <p className="text-xs font-semibold text-ink-muted mb-1">Signalling</p>
-          <p className="text-lg font-black text-white">
+          <p className="text-lg font-black text-ink">
             {activeSignal}{bio.communication.is_active ? "" : " · idle"}
           </p>
           <p className="text-xs text-ink-muted font-semibold mt-1">
@@ -148,7 +148,7 @@ export const Introspection: React.FC = () => {
                 <Icon size={12} className="text-ink-muted shrink-0" />
                 <div>
                   <p className="text-xs font-semibold text-ink-muted">{label}</p>
-                  <p className="text-[10px] font-black text-white">{val}</p>
+                  <p className="text-xs font-black text-ink">{val}</p>
                 </div>
               </div>
             ))}
@@ -194,7 +194,7 @@ const LoadVisual = ({ label, value, color }: any) => (
   <div data-testid="load-visual">
     <div className="flex justify-between text-xs font-semibold text-ink-muted mb-4">
       <span>{label}</span>
-      <span className="text-white">{typeof value === 'number' ? `${value}%` : 'not measured'}</span>
+      <span className="text-ink">{typeof value === 'number' ? `${value}%` : 'not measured'}</span>
     </div>
     <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden shadow-inner">
       <motion.div

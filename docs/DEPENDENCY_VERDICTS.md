@@ -219,3 +219,28 @@ packages before, 36 of them in the four; none in the four or in FastAPI after, a
 (FU-3102, the Owner's). The suite ran in a fresh venv built only from the new floor (the Dockerfile's filter,
 `--no-deps`), plus pytest and pytest-xdist, as CI installs it. `test_g134_security_four` holds the four at their fixed
 releases and the rest of the lock unmoved, and the freeze is in force again (`test_g91_lock_round` L4).
+
+## G137a (FU-3102's remainder) — the release-image packages with a fixed version (2026-12-25)
+
+The Owner's word of 25 Dec 2026 ("follow recommendations") allowed one more lock change: each release-image package
+that a local scan names with a fixed version moves to the lowest release that fixes every advisory named for it, and a
+package with none gets a row. pip-audit 2.10.1 (`-s pypi --no-deps`, the image's floor: `requirements.txt` through the
+Dockerfile's filter, markers read for CPython 3.12 on Linux x86_64) on 2026-12-25: 121 advisories in 14 packages
+before, 5 in 4 after. Moved: anyio 4.13.0 to 4.14.2, certifi 2026.2.25 to 2026.10.18, filelock 3.25.2 to 4.3.0,
+fpdf2 2.8.7 to 2.8.8 (the one declaration that changed), fsspec 2026.2.0 to 2026.6.0, httpx2 2.3.0 to 2.12.0 with
+httpcore2 2.3.0 to 2.12.0 and idna 3.11 to 3.18 (httpx2 2.12.0's own requirements), opentelemetry-api 1.40.0 to 1.45.2,
+pillow 12.1.1 to 13.0.0 and pyasn1 0.6.3 to 0.6.5. Two are major steps because no release of the old major fixes them:
+filelock (4.0.0 changes only SoftReadWriteLock's on-disk protocol; nothing in the product imports filelock) and pillow
+(12.3.0 still carries 59; 13.0.0 drops Python 3.10 and removes I-mode PNG clipping, Image.fromarray's type-changing
+mode, Image.get_child_images, Image._show, ImageCms product_name/info and ExifTags.IFD.Makernote, none of which the
+product uses: it draws with Image, ImageDraw and ImageFont). importlib-metadata and zipp leave the lock (opentelemetry-api
+1.45.2 no longer requires them); httpx2-jsfetch enters it under an Emscripten-only marker and is installed nowhere;
+truststore keeps 0.10.5 with httpx2's marker. Each lock-only move was written by `poetry lock` (Poetry 2.4.3) with the
+release named for one run, then the names taken out and `poetry lock` run again (every locked version kept), so nothing
+new is declared (P15.23); `requirements.txt` exported with `poetry export -f requirements.txt --without-hashes` (CRLF
+kept). Not moved: setuptools 81.0.0 (84.1.0 fixes its two, but torch 2.11.0, outside the image, requires it below 82),
+and ecdsa 0.19.2, python-jose 3.5.0 and one of pillow 13.0.0's, which have no fixed release: FU-3424..FU-3427, each
+measured not reached. The scan is `docs/DEPENDENCY_AUDIT.json`'s `python_local_scan` (a local scan, not the Owner's
+record), the one source of the audit's local-scan table and the release list's item. The suite ran in a fresh venv built
+only from the new hashed floor (`pip --require-hashes --no-deps --only-binary :all:`), plus pytest and pytest-xdist.
+`test_g137a_security_rest` holds the eleven and the rest of the lock unmoved, and the freeze is in force again.

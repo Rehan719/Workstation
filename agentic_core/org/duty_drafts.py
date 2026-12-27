@@ -237,10 +237,15 @@ def r_design(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]
 
 def r_knowledge(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:
     from agentic_core.org import knowledge
-    rows = [r for r in knowledge._read(vid)["records"] if isinstance(r, dict) and r.get("state") == "active"]
-    src = f"org/{vid}/knowledge.json"
+    #  G164 review 2 - the draft goes to its named person and the entity's owner, so what is kept for a channel is never
+    #  counted in it: a private channel's record would tell them that the channel exists
+    rows = [r for r in knowledge._read(vid)["records"] if isinstance(r, dict) and r.get("state") == "active"
+            and (r.get("scope") or {}).get("kind") != "channel"]
+    today = _now_day().isoformat()
+    src = f"org/{vid}/knowledge.json, less what is kept for a channel"
     return [_fig("knowledge records by kind", _said(_counts(rows, lambda r: r.get("kind"))), src),
-            _fig("records past their review date", knowledge.past_review(vid), src)]
+            _fig("records past their review date", sum(
+                1 for r in rows if str(r.get("review_by") or "9999") < today), src)]
 
 
 def r_outcomes(vid: str, rec: Dict[str, Any], seat_id: str) -> List[Dict[str, Any]]:

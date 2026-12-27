@@ -527,10 +527,26 @@ def admit(op: Dict[str, Any]) -> Any:
     return Admitted(op=op, key=key, digest=digest, job=job, epoch=delegation.epoch(), steps=done)
 
 
+def entity_never_reached(vsb_id: str, ent: Dict[str, Any]) -> Optional[str]:
+    """Why no other entity ever reaches this one through the entity lane, whatever agreement stands, or None. The lane
+    asks it at every act, and the entity's internal card (interop/a2a/entities.py) lists a skill only where it is None
+    (G159, FU-3456), so a card never names what the lane never answers."""
+    from agentic_core.assurance import entity as ae
+    from agentic_core.auth import owner_ids
+    from agentic_core.interop import delegation
+    if delegation._entity_bound_to_child(ent):
+        return "refused: an entity bound to a child's account is never reached by another"
+    if owner_ids.is_customer_entity(vsb_id):
+        return "refused: a customer business's entity is reached only through its own owner's grants (BM-03)"
+    if ae.kept_realm(ent):
+        return ("refused: QEP content never crosses between entities, and an entity of a domain kept on the platform "
+                "speaks no protocol")
+    return None
+
+
 def _entity_lane_refusal(op: Dict[str, Any]) -> Optional[Refused]:
     """G42 - the entity lane's own steps (see the module), read at admission and again at revalidation. Refused or
     None. Each answer is a fixed sentence: never another entity's name, owner or record."""
-    from agentic_core.assurance import entity as ae
     from agentic_core.auth import owner_ids
     from agentic_core.interop import delegation
     from agentic_core.mcp import federation
@@ -560,14 +576,9 @@ def _entity_lane_refusal(op: Dict[str, Any]) -> Optional[Refused]:
         ent = federation._grants()._entity(v)
         if ent is None:
             return Refused("entity", "refused: no entity by that id", 404)
-        if delegation._entity_bound_to_child(ent):
-            return Refused("entity", "refused: an entity bound to a child's account is never reached by another")
-        if owner_ids.is_customer_entity(v):
-            return Refused("entity", "refused: a customer business's entity is reached only through its own owner's "
-                                     "grants (BM-03)")
-        if ae.kept_realm(ent):
-            return Refused("entity", "refused: QEP content never crosses between entities, and an entity of a domain "
-                                     "kept on the platform speaks no protocol")
+        never = entity_never_reached(v, ent)
+        if never:
+            return Refused("entity", never)
         ents[v] = ent
     if operation == "a2a.message":
         from agentic_core.org import comms

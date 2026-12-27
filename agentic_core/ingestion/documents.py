@@ -221,8 +221,11 @@ def _docling(data: bytes, kind: str) -> Dict[str, Any]:
     if not st["installed"]:
         raise DocRefused("docling_not_installed", DOCLING_NOT_INSTALLED)
     from agentic_core.lab import ext_runner
-    got = ext_runner.run("docling", {"document": "in.pdf", "limits": DOC_LIMITS}, seconds=float(DOC_PARSE_SECONDS * 4),
-                         cap=DOC_MAX_CHARS * 2 + 65536, inputs={"in.pdf": bytes(data)})
+    try:
+        got = ext_runner.run("docling", {"document": "in.pdf", "limits": DOC_LIMITS}, seconds=float(DOC_PARSE_SECONDS * 4),
+                             cap=DOC_MAX_CHARS * 2 + 65536, inputs={"in.pdf": bytes(data)})
+    except ext_runner.Refused as e:          # G183 - nothing was started (on Windows none is): the incumbent reads it instead
+        raise DocRefused("docling_not_started", f"the Docling adapter was not started: {e}") from None
     if got["outcome"] != "answered" or not isinstance(got.get("result"), dict):
         raise DocRefused("docling_failed", f"the Docling adapter did not answer: {got.get('why') or got['outcome']}")
     pages = [{"page": p.get("page"), "text": str(p.get("text") or "")[:DOC_PAGE_CHARS]}
@@ -230,6 +233,16 @@ def _docling(data: bytes, kind: str) -> Dict[str, Any]:
     if len(pages) > DOC_MAX_PAGES:
         raise DocRefused("pages", f"it has more than {DOC_MAX_PAGES} pages")
     return {"pages": pages, "page_count": len(pages), "limits": got.get("limits"), "network": got.get("network")}
+
+
+def read_or_incumbent(data: bytes, kind: str) -> tuple:
+    """(adapter that read, what it read, why the promoted one did not | None)."""
+    try:
+        return "docling", _docling(data, kind), None
+    except DocRefused as e:
+        if not e.code.startswith("docling_"):                # the document itself is refused: no adapter reads it
+            raise
+        return INCUMBENT, _plain(data, kind), f"the promoted adapter did not read it ({e.reason}), so the incumbent did"
 
 
 def read_document(data: bytes, filename: str = "", adapter: Optional[str] = None) -> Dict[str, Any]:
@@ -241,8 +254,12 @@ def read_document(data: bytes, filename: str = "", adapter: Optional[str] = None
     if use not in ADAPTERS:
         raise DocRefused("adapter", f"the adapter is one of {', '.join(ADAPTERS)}")
     t0 = _tm2314.monotonic()
-    got = _docling(bytes(data), kind) if use == "docling" else _plain(bytes(data), kind)
+    #  G163 (FU-3430) - the promoted adapter that is not there, is too slow or refuses a document leaves it to the
+    #  incumbent, which answers in its own name and says why. An adapter NAMED by the caller (the comparison) never falls back
+    use, got, fell = (use, _docling(bytes(data), kind) if use == "docling" else _plain(bytes(data), kind), None) \
+        if adapter or use == INCUMBENT else read_or_incumbent(bytes(data), kind)
     return {"kind": kind, "adapter": use, "adapter_said": ADAPTER_SAID[use], "incumbent": INCUMBENT,
+            **({"fell_back": fell} if fell else {}),
             "sha256": _hl2314.sha256(bytes(data)).hexdigest(), "bytes": len(data), "pages": got["pages"],
             "page_count": got["page_count"], "seconds": round(_tm2314.monotonic() - t0, 3), "limits": got["limits"],
             "network": got["network"], "nothing_fetched": True}
@@ -266,6 +283,15 @@ def current_adapter() -> Dict[str, Any]:
     if not docling_state()["installed"]:
         return {"adapter": INCUMBENT, "incumbent": INCUMBENT, "promoted": prom,
                 "said": "a person promoted Docling, but it is not installed now, so the plain adapter reads"}
+    #  G138 review 2 (FU-3428) - THE COVERAGE GATE: Docling's layout model reads documents only when its coverage row
+    #  (engine:ocr_layout, agentic_core/ai/native/coverage.py) is complete; until then the plain adapter reads and
+    #  this says why. The administrator's comparison (an adapter named) stays the evaluation path
+    from agentic_core.ai.native import coverage as _cov138
+    _g138 = _cov138.admit("engine:ocr_layout", "ocr_layout")
+    if not _g138["admitted"]:
+        return {"adapter": INCUMBENT, "incumbent": INCUMBENT, "promoted": prom,
+                "said": f"a person promoted Docling, but it is held by the coverage gate, so the plain adapter reads: "
+                        f"{_g138['why']}"}
     return {"adapter": "docling", "incumbent": INCUMBENT, "promoted": prom,
             "said": f"Docling reads, promoted by {prom.get('by')} on {prom.get('at')}"}
 

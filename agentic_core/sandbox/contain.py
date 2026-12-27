@@ -69,9 +69,15 @@ SWITCHES = ("AUTH_ENABLED", "SELF_SERVE_SIGNUP", "SELF_SERVE_SIGNUP_ENABLED", "A
             #  G96 (P16.18, P16.27): a migration pull from a source's own system, off (agentic_core/adapters/pull.py;
             #  switching it on is the Owner's word)
             "MIGRATION_PULL_ENABLED",
+            #  G149 (FU-3073): the operator's allowances of private addresses for a pull, unset; (FU-3074) the folder on
+            #  another disk where the ledger's witnesses are kept, unset. Settings, not switches: neither is ever handed on
+            "MIGRATION_OWN_NETWORKS", "INTEROP_WITNESS_DIR",
             #  merged round G98 (W3013, OS-04b; P15.15): the evaluation harness's own environment, off
             #  (agentic_core/lab/harness.py; installing and pinning it is the Owner's act at a Sitting)
-            "WORKER_INSPECT_AI")
+            "WORKER_INSPECT_AI",
+            #  G156 (FU-3447): whether the platform asks the Qur'an text's publisher for a text it does not keep yet, off
+            #  (agentic_core/religious_domain/api.py text_refusal; switching it on is the Owner's word)
+            "QURAN_TEXT_FETCH")
 DATA_ROOTS = ("DATA_DIR", "WORKSTATION_DATA_DIR", "WORKSTATION_UEG_PATH", "PROJECTS_DIR")
 WINDOWS_LIMITS = "a timeout only on Windows: no CPU or memory limit is set there (no job object is made)"
 

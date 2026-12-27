@@ -68,7 +68,7 @@ export function inlineParts(line: string): InlinePart[] {
 
 function inline(line: string): React.ReactNode[] {
   return inlineParts(line).map((p, k) => {
-    if (p.kind === 'bold') return <strong key={k} className="font-bold text-white">{p.text}</strong>;
+    if (p.kind === 'bold') return <strong key={k} className="font-bold text-ink">{p.text}</strong>;
     if (p.kind === 'code') return <code key={k} className="px-1 py-0.5 rounded bg-black/30 text-accent font-mono text-xs">{p.text}</code>;
     if (p.kind === 'em') return <em key={k} className="italic">{p.text}</em>;
     return <React.Fragment key={k}>{p.text}</React.Fragment>;

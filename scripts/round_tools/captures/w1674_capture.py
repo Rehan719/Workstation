@@ -50,6 +50,8 @@ users["w1674-owner"] = {"user_id": "w1674-owner-id", "username": "w1674-owner", 
                         "api_keys": []}
 users.pop("admin", None)
 core._save_users(users)
+#  G146 (FU-3134) - in this capture's own process its made-up accounts stand for ones a gated route made
+core.core_gate_refusal = lambda **_k: ""
 owner = sign_in("w1674-owner")
 
 

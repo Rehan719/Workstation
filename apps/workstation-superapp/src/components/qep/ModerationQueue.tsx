@@ -10,8 +10,9 @@ import { apiJson, errorMessage } from '../../lib/api';
 import { useT } from '../../lib/i18n';
 
 type Case = {
-  id: string; kind: string; ref: string; reason: string; opened_by: 'person' | 'assist'; opened_on: string;
+  id: string; kind: string; ref: string; reason: string; opened_by: 'person' | 'assist' | 'words'; opened_on: string;
   words?: string | null; reporter?: string | null; child?: boolean; flag?: { said: string } | null;
+  the_post?: { title: string | null; text: string; author: string; on: string } | null;   // a post that waits (G150)
 };
 type Appeal = { id: string; words: string; by: string; on: string; decision: { outcome: string; by: string; words: string }; case: Case };
 type Queue = { moderator: string; cases: Case[]; appeals: Appeal[]; waiting_unassigned: number; outcomes: string[]; appeal_outcomes: string[] };
@@ -103,9 +104,12 @@ export const ModerationQueue: React.FC = () => {
               <li key={c.id} data-testid={`case-${c.id}`} className="space-y-2 p-3 rounded border border-subtle">
                 <p className="text-xs font-bold text-ink break-words">{c.kind}: {c.ref} ({c.reason}), opened {c.opened_on}</p>
                 <p className="text-xs text-ink-muted break-words">
-                  {c.opened_by === 'assist' ? `Flagged by the flag-only assist (${c.flag?.said ?? 'for a person\'s decision'}): you decide.` : `Reported by ${c.reporter ?? '-'}${c.child ? ' (a child told someone; no model read it)' : ''}.`}
+                  {c.opened_by === 'words' ? `Held by the board's word check (${c.flag?.said ?? 'for a person\'s decision'}). No action puts it on the board; takedown keeps it off. It is not yours to answer: a ruling is a scholar's.` : c.opened_by === 'assist' ? `Flagged by the flag-only assist (${c.flag?.said ?? 'for a person\'s decision'}): you decide.` : `Reported by ${c.reporter ?? '-'}${c.child ? ' (a child told someone; no model read it)' : ''}.`}
                   {c.words ? ` Their words: ${c.words}` : ''}
                 </p>
+                {c.opened_by === 'words' && (c.the_post
+                  ? <p data-testid="case-waiting-post" className="text-xs text-ink break-words">{c.the_post.author}, {c.the_post.on}: {c.the_post.title ? `${c.the_post.title}. ` : ''}<bdi dir="auto">{c.the_post.text}</bdi></p>
+                  : <p data-testid="case-waiting-post-unread" className="text-xs text-ink break-words">The post could not be read, so it still waits.</p>)}
                 <label className="block text-xs text-ink">Your reasons
                   <input aria-label={`Reasons for ${c.id}`} value={why[c.id] || ''} onChange={e => setWhy({ ...why, [c.id]: e.target.value })}
                     className="block w-full mt-1 rounded border border-subtle bg-transparent p-1.5 text-xs text-ink" />

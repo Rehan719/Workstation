@@ -94,18 +94,18 @@ export const ChildrenApprovalPack: React.FC<{ roster: [string, { name: string }]
         {downloadErr && <p role="alert" data-testid="pack-download-refused" className="text-xs text-danger font-semibold mt-1">{downloadErr}</p>}
 
         <h5 className="text-xs font-semibold text-ink-muted mt-4 mb-2">1. The rules every children's tool keeps</h5>
-        <ul className="space-y-1">{pack.sections.rules.map(r => <li key={r.id} className="text-[11px] text-slate-300"><span className="font-bold text-ink">{r.id}</span> {r.rule}</li>)}</ul>
+        <ul className="space-y-1">{pack.sections.rules.map(r => <li key={r.id} className="text-xs text-ink-secondary"><span className="font-bold text-ink">{r.id}</span> {r.rule}</li>)}</ul>
 
         <h5 className="text-xs font-semibold text-ink-muted mt-4 mb-2">2. The tools, as a child would meet them</h5>
         {pack.sections.tools.length === 0
-          ? <p className="text-[11px] text-slate-500">No children's tool is built yet. Each one is added to this pack in the change that builds it, so nothing reaches review unseen.</p>
+          ? <p className="text-xs text-ink-muted">No children's tool is built yet. Each one is added to this pack in the change that builds it, so nothing reaches review unseen.</p>
           : pack.sections.tools.map(t => (
             <div key={t.id} className="p-3 rounded-xl bg-overlay border border-subtle mb-2" data-testid="pack-tool">
               <p className="text-xs font-bold text-ink">{t.name} <span className="text-ink-muted font-normal">— run by {t.run_by}</span></p>
               <p className="text-xs text-ink-secondary mt-1">{t.what_a_child_sees}</p>
               {t.steps && <ol className="list-decimal ml-5 mt-1 text-xs text-ink-muted">{t.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>}
               {t.wording && <div className="mt-1">{t.wording.map((w, i) => <p key={i} className="text-xs text-ink-secondary italic">“{w}”</p>)}</div>}
-              {t.questions && <ul className="mt-1 space-y-0.5" data-testid="pack-tool-questions">{t.questions.map(q => <li key={q.id} className="text-[11px] text-slate-300">{q.question} <span className="text-slate-500">({q.answers.join(' / ')})</span></li>)}</ul>}
+              {t.questions && <ul className="mt-1 space-y-0.5" data-testid="pack-tool-questions">{t.questions.map(q => <li key={q.id} className="text-xs text-ink-secondary">{q.question} <span className="text-ink-muted">({q.answers.join(' / ')})</span></li>)}</ul>}
               {t.arabic_from && <p className="text-xs text-ink-muted mt-1">Arabic from: {t.arabic_from}</p>}
               {t.receives && <p className="text-xs text-ink-muted mt-1" data-testid="pack-tool-receives">What it receives: {t.receives}</p>}
               {t.retains && <p className="text-xs text-ink-muted mt-1" data-testid="pack-tool-retains">What it retains: {t.retains}</p>}
@@ -118,20 +118,20 @@ export const ChildrenApprovalPack: React.FC<{ roster: [string, { name: string }]
         {/* W1813 - the pack's own learner texts, each drawn whole: the scholar decides on what they read here */}
         <h5 className="text-xs font-semibold text-ink-muted mt-4 mb-2">3. Learner-facing text awaiting or holding a decision</h5>
         {pack.sections.learner_content.length === 0
-          ? <p className="text-[11px] text-slate-500" data-testid="pack-learner-none">{typeof pack.learner_content_withheld === 'number' && pack.learner_content_withheld > 0
+          ? <p className="text-xs text-ink-muted" data-testid="pack-learner-none">{typeof pack.learner_content_withheld === 'number' && pack.learner_content_withheld > 0
             ? `${pack.learner_content_withheld} learner texts, withheld from you.` : 'None is in the review store yet.'}</p>
           : pack.sections.learner_content.map(i => (
             <div key={i.content_key} className="p-3 rounded-xl bg-overlay border border-subtle mb-2" data-testid="pack-learner-text">
               <p className="text-xs text-ink-muted font-mono">{i.content_key} ({i.surface}) — {String(i.state ?? '').replace(/_/g, ' ')}</p>
-              <p className="text-[11px] text-slate-300 whitespace-pre-wrap mt-1">{i.body}</p>
+              <p className="text-xs text-ink-secondary whitespace-pre-wrap mt-1">{i.body}</p>
             </div>
           ))}
 
         <h5 className="text-xs font-semibold text-ink-muted mt-4 mb-2">4. The decision on the whole pack</h5>
         {roster === null
-          ? <p className="text-[11px] text-slate-500" data-testid="pack-roster-unread">The roster has not been read, so whether a decision on the pack can be recorded is not known here.</p>
+          ? <p className="text-xs text-ink-muted" data-testid="pack-roster-unread">The roster has not been read, so whether a decision on the pack can be recorded is not known here.</p>
           : roster.length === 0
-          ? <p className="text-[11px] text-slate-500" data-testid="pack-no-scholar">No scholar is on the roster, so no decision on the pack can be recorded.</p>
+          ? <p className="text-xs text-ink-muted" data-testid="pack-no-scholar">No scholar is on the roster, so no decision on the pack can be recorded.</p>
           : (<>
             <textarea aria-label="Notes on the pack" value={notes} onChange={e => setNotes(e.target.value)} rows={3}
               placeholder="notes for the whole pack (what to change, if returned)"

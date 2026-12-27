@@ -256,6 +256,50 @@ def _terms(use_row: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], int]:
     return srow, int(d.get("review_days") or 90)
 
 
+#  G152 (FU-3013, the Owner's reading sitting of 26 Dec 2026) - WHAT A TERMS ROW PERMITS IS READ BY ITS WORDS. The two
+#  rows' permits are written no wider than the providers' own quoted words, and neither permits an abstract or a full
+#  text: an abstract in an answer is dropped in request(), before any caller sees it, unless the row permits it in these
+#  words; a full text is not asked for unless the row permits it. Whether a provider's METADATA may be kept is
+#  permits_keeping's "metadata" (Crossref: yes; Europe PMC: no, a question for the provider or a professional).
+PERMIT_ABSTRACT = "show an abstract to the person who asked"
+PERMIT_FULL_TEXT = "fetch an open-access article's full text under its own licence"
+KEEP_METADATA = "metadata"
+ABSTRACT_KEYS = ("abstract", "abstractText")
+ABSTRACT_DROPPED = {"dropped": "an abstract was in the answer; this provider's terms row does not permit it here"}
+
+
+def permits(provider: Any, words: str) -> bool:
+    """Whether the provider's terms row (docs/SOURCES.json) lists WORDS among what it permits. Not read whole: no."""
+    try:
+        use, _why = _use_row(provider)
+        srow = _terms(use)[0] if use else None
+        return isinstance(srow, dict) and words in (srow.get("permits") or [])
+    except Exception:                           # noqa: BLE001 - a register not read whole permits nothing
+        return False
+
+
+def metadata_may_be_kept(provider: Any) -> bool:
+    """Whether a record's bibliographic metadata may be kept on the data disk: the Owner's dated decision, and the terms
+    row listing KEEP_METADATA in permits_keeping. The row's age is not asked here (admitted() asked it before the
+    request that brought the record). Not read whole: no."""
+    try:
+        use, _why = _use_row(provider)
+        srow = _terms(use)[0] if use and decided(use) else None
+        return isinstance(srow, dict) and KEEP_METADATA in (srow.get("permits_keeping") or [])
+    except Exception:                           # noqa: BLE001
+        return False
+
+
+def without_abstracts(data: Any) -> Any:
+    """The answer with every abstract taken out, ABSTRACT_DROPPED left where one was (so "it has one" is still known)."""
+    if isinstance(data, dict):
+        return {k: (dict(ABSTRACT_DROPPED) if k in ABSTRACT_KEYS and v not in (None, "") else without_abstracts(v))
+                for k, v in data.items()}
+    if isinstance(data, list):
+        return [without_abstracts(v) for v in data]
+    return data
+
+
 KEEPABLE = ("abstract", "full_text")
 
 
@@ -265,8 +309,8 @@ def may_keep(provider: Any, kind: Any) -> bool:
     the operating row allows it (abstract_may_be_stored true; full_text oa_licensed_only) AND the provider's terms row
     (docs/SOURCES.json, the one its PERMITTED_USE row names) is read, current, permits something and lists KIND in its
     permits_keeping, with the Owner's dated decision in the PERMITTED_USE row. Anything not read whole keeps nothing.
-    As shipped both terms rows are named_not_read with permits_keeping [], so nothing is kept but a digest and a
-    length."""
+    As shipped neither terms row lists either kind (G152: Crossref's lists its metadata only, Europe PMC's nothing), so
+    no abstract and no full text is kept."""
     if kind not in KEEPABLE or not isinstance(provider, str):
         return False
     try:
@@ -775,6 +819,8 @@ def request(provider: str, operation: str, params: Dict[str, Any], priority: str
                 raise Refusal("refused", FULL_TEXT_NO.format(why="this provider's row does not allow it"))
             if full_text is not True:
                 raise Refusal("refused", FULL_TEXT_NO.format(why="the request did not ask for full text"))
+            if not permits(provider, PERMIT_FULL_TEXT):                                       # G152 (FU-3013)
+                raise Refusal("refused", FULL_TEXT_NO.format(why="the provider's terms row does not permit it"))
         headers = {"Accept": str(spec.get("accept") or "application/json")}
         hosts = _hosts(provider)
         if (op_row.get("auth") or "none") == "key_from_secret":
@@ -792,6 +838,9 @@ def request(provider: str, operation: str, params: Dict[str, Any], priority: str
         if not _take_count(provider, int(rl.get("platform_daily") or 0)):
             raise Refusal("refused", DAILY_CAP)
         out = _send(provider, op_row, url, query, headers, hosts, spec, sh, priority)
+        #  G152 (FU-3013) - dropped here, at the one gate: no adapter, page, store or caller of the raw bytes sees one
+        if "json" in out and not permits(provider, PERMIT_ABSTRACT):
+            out["json"], out["raw"] = without_abstracts(out["json"]), None
         _fact(provider, operation, out["kind"], priority, out.get("status"), out.get("bytes", 0),
               int((_clock() - started) * 1000))
         return out

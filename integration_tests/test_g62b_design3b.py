@@ -246,11 +246,13 @@ def test_fu2240_the_small_labels_and_the_tour_clear_their_floor_and_no_row_excus
        fails on any of their findings again."""
     av = _code("apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx")
     assert '<span className="text-xs font-semibold text-ink-secondary truncate">{context}</span>' in av
-    assert "break-words text-[8px] text-ink-secondary text-center leading-snug\">{VOICE_OFF_HERE}</p>" in av
+    #  CHANGED ON PURPOSE (G144, FU-2702): the page draws this in the semantic name, so the guard reads that name
+    assert "break-words text-xs text-ink-secondary text-center leading-snug\">{VOICE_OFF_HERE}</p>" in av
     vv = _code("apps/workstation-superapp/src/components/avatar/VoiceVisualizer.tsx")
     assert "${isLive ? barColor : 'text-ink-secondary'}" in vv and "'text-ink-muted'}" not in vv
     na = _code("apps/workstation-superapp/src/pages/developers/NativeAI.tsx")
-    assert ": homeo.posture === 'reduced' ? 'bg-amber-500/10 text-warn'" in na       # was /20: 4.4:1 in light
+    #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
+    assert ": homeo.posture === 'reduced' ? 'bg-warn/10 text-warn'" in na       # was /20: 4.4:1 in light
     shell = _code("apps/workstation-superapp/src/components/layout/Shell.tsx")
     assert '<div className="h-[78%] aspect-square shrink-0 min-h-0">' in shell             # the dock's figure undimmed
     assert '<div className="h-full w-[28%] max-w-[80px] min-w-[44px] shrink-0 py-1.5">' in shell

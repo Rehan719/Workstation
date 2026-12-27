@@ -4,6 +4,7 @@ import { GenesisFreeList } from '../../components/GenesisFreeList';   // G62b (F
 import { qmsChip, provenanceMapBadge, complianceChip, layerTitle, immuneReading, apiJson, errorMessage, bodyOrNull, bodyDetail } from '../../lib/api';
 import { asClause } from '../../lib/api';   // W1062 - the establishment's reason, whole and as a clause
 import { aguiPost, refusalOf } from '../../lib/agui';   // W1025 - a refusal by its reason, not its status alone; W3315 - the one AG-UI client
+import { RunKept } from '../../components/RunKept';   // G160 (P17.16) - the page says its run is kept
 import { ReadFailures, useReadFailures, silenceIsRight } from '../../components/ReadFailures';   // W928
 import { REALMS as CANON_REALMS, DOMAINS as CANON_DOMAINS, PRODUCTS, PRODUCT_LABELS } from '../../lib/taxonomy';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -944,7 +945,7 @@ export const GenesisJourney: React.FC = () => {
               <div key={label} className={`p-4 rounded-2xl border transition-all ${done ? 'bg-accent-2/10 border-accent-2/20' : running ? 'bg-accent/10 border-accent/30 animate-pulse' : 'bg-surface border-subtle'}`}>
                 <div className="flex items-center gap-2 mb-2">
                   <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${done ? 'bg-accent-2/20' : 'bg-surface-raised'}`}>
-                    <Icon size={12} className={done ? 'text-accent-2' : 'text-slate-500'} />
+                    <Icon size={12} className={done ? 'text-accent-2' : 'text-ink-muted'} />
                   </div>
                   <span className={`text-xs font-semibold ${done ? 'text-accent-2' : 'text-ink-muted'}`}>Stage {i + 1}</span>
                 </div>
@@ -954,11 +955,11 @@ export const GenesisJourney: React.FC = () => {
                     it. "ran" and "verified" are not the same claim and neither is "complete". */}
                 {result && (
                   <span data-testid={`rail-state-${i + 1}`}
-                        className={`inline-block mt-2 text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${
-                          st.label === 'verified' ? 'bg-emerald-500/15 text-emerald-400'
-                          : st.label === 'ran' ? 'bg-sky-500/15 text-sky-300'
-                          : st.label === 'not run' || st.label === 'not ranked' ? 'bg-amber-500/20 text-amber-400'
-                          : 'bg-slate-800 text-slate-500'}`}>
+                        className={`inline-block mt-2 text-xs font-black uppercase px-1.5 py-0.5 rounded ${
+                          st.label === 'verified' ? 'bg-ok/15 text-ok'
+                          : st.label === 'ran' ? 'bg-info/15 text-info'
+                          : st.label === 'not run' || st.label === 'not ranked' ? 'bg-warn/20 text-warn'
+                          : 'bg-surface-raised text-ink-muted'}`}>
                     {st.label}
                   </span>
                 )}
@@ -1103,7 +1104,7 @@ export const GenesisJourney: React.FC = () => {
                      : (establishOnComplete ? 'Launch Journey → Establish VSB' : 'Launch Genesis Journey')}
           </Button>
           {/* W1690 - beside the button: the journey's answer was set aside, because who is signed in changed while it was out */}
-          {answerAside && <p role="status" className="text-amber-400 text-xs font-bold leading-relaxed">{answerAside}</p>}
+          {answerAside && <p role="status" className="text-warn text-xs font-bold leading-relaxed">{answerAside}</p>}
           {error && <p className="text-danger text-xs font-bold flex items-center gap-2"><AlertCircle size={14} /> {error}</p>}
           {/* W1736 (M19) - a repeat of a journey already established names the entity it made, with a link to it */}
           {alreadyEstablished && (
@@ -1307,13 +1308,13 @@ export const GenesisJourney: React.FC = () => {
           {result.stage_verifications && (
             <Card className="p-4 border-ok/20">
               <div className="flex items-center justify-between gap-3 flex-wrap mb-2">
-                <h3 className="text-xs font-semibold text-ink-muted flex items-center gap-2"><ShieldCheck size={13} className="text-slate-500" /> Stage checks — coverage and structure proxies, not tests (§5)</h3>
+                <h3 className="text-xs font-semibold text-ink-muted flex items-center gap-2"><ShieldCheck size={13} className="text-ink-muted" /> Stage checks — coverage and structure proxies, not tests (§5)</h3>
                 {result.stages_verified && (
                   // W460 — "0/0 verified" was green: emerald only when every ASSESSABLE stage verified
-                  <span className={`text-[9px] font-black uppercase ${(() => { const [n, m] = String(result.stages_verified).split('/').map(Number); return m > 0 && n === m ? 'text-emerald-400' : m === 0 ? 'text-slate-500' : 'text-amber-400'; })()}`}>
+                  <span className={`text-xs font-black uppercase ${(() => { const [n, m] = String(result.stages_verified).split('/').map(Number); return m > 0 && n === m ? 'text-ok' : m === 0 ? 'text-ink-muted' : 'text-warn'; })()}`}>
                     {result.stages_verified} verified
                     {(result.stages_floor_served || 0) > 0 && (
-                      <span className="text-slate-500"> · {result.stages_floor_served} floor-served, not assessable</span>
+                      <span className="text-ink-muted"> · {result.stages_floor_served} floor-served, not assessable</span>
                     )}
                   </span>
                 )}
@@ -1340,7 +1341,7 @@ export const GenesisJourney: React.FC = () => {
                     <p className="text-xs font-bold uppercase text-ink-muted mt-0.5">{p.blurb}</p>
                   </div>
                 </div>
-                {open === p.key ? <ChevronUp size={14} className="text-slate-500" /> : <ChevronDown size={14} className="text-slate-500" />}
+                {open === p.key ? <ChevronUp size={14} className="text-ink-muted" /> : <ChevronDown size={14} className="text-ink-muted" />}
               </button>
               {open === p.key && <div className="px-5 pb-6 border-t border-slate-800/50 pt-4">{p.body}</div>}
             </Card>
@@ -1564,7 +1565,7 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                 ); })()}
                 {/* W1257 - the quality bar in plain words; its "§10 bar:" chip is a technical label */}
                 {(() => { const plain = qualityBarPlain(result.quality_assurance.quality.bar_measured); return plain && (
-                  <p data-testid="journey-quality-plain" className="w-full text-[10px] text-slate-300 leading-relaxed">{plain}</p>
+                  <p data-testid="journey-quality-plain" className="w-full text-xs text-ink-secondary leading-relaxed">{plain}</p>
                 ); })()}
                 {result.quality_assurance.quality.bar_measured && (
                   <Technical>
@@ -1673,6 +1674,7 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                       )}
                     </div>
                   )}
+                  {!vsb && <RunKept />}
                   <Button onClick={establish}
                     disabled={establishing || result.status === 'blocked_by_screen' || !enterpriseName.trim() || floorUnconfirmed}
                     title={result.status === 'blocked_by_screen'
@@ -1704,7 +1706,7 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                           <span className={`mt-1 w-1.5 h-1.5 rounded-full shrink-0 ${s.stage === 'complete' ? 'bg-emerald-400' : 'bg-highlight'}`} />
                           <p className="text-xs text-ink-secondary leading-snug">
                             <span className="font-black uppercase tracking-widest text-ink-muted">{s.label}</span>
-                            <span className="text-slate-500"> — {plainAnswer(s.content)}</span>
+                            <span className="text-ink-muted"> — {plainAnswer(s.content)}</span>
                           </p>
                         </div>
                       ))}
@@ -1714,7 +1716,7 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
               ) : (
                 <div className="p-4 rounded-2xl bg-overlay border border-subtle">
                   <div className="flex items-center gap-2 mb-1">
-                    <ShieldCheck size={14} className="text-slate-500" />
+                    <ShieldCheck size={14} className="text-ink-muted" />
                     <p className="font-black text-ink text-sm">{vsb.name}</p>
                     {vsb.name_pending && <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-warn/15 text-warn" title="a working slug from your own words — not a chosen name">working name — pending yours</span>}
                   </div>
@@ -1800,7 +1802,7 @@ Document-controlled under the QMS (DCMS) · record ${result.quality_assurance.qu
                           {/* W2701 - a step's text (the CEO's specification among them) said as one plain line */}
                           <p className="text-xs text-ink-secondary leading-snug">
                             <span className="font-black uppercase tracking-widest text-ink-muted">{s.label}</span>
-                            <span className="text-slate-500"> — {plainAnswer(s.content)}</span>
+                            <span className="text-ink-muted"> — {plainAnswer(s.content)}</span>
                           </p>
                         </div>
                       ))}
@@ -2120,7 +2122,7 @@ const PlainText: React.FC<{ text: string; fold?: boolean }> = ({ text, fold }) =
 const Section: React.FC<{ icon: React.ComponentType<any>; title: string; text: string; highlight?: boolean; fold?: boolean }> = ({ icon: Icon, title, text, highlight, fold }) => (
   <div className={`p-4 rounded-xl border ${highlight ? 'border-accent-2/30 bg-accent-2/5' : 'border-subtle bg-overlay'}`}>
     <div className="flex items-center gap-2 mb-2">
-      <Icon size={13} className={highlight ? 'text-accent-2' : 'text-slate-500'} />
+      <Icon size={13} className={highlight ? 'text-accent-2' : 'text-ink-muted'} />
       <p className={`text-xs font-semibold ${highlight ? 'text-accent-2' : 'text-ink-muted'}`}>{title}</p>
     </div>
     <FloorFold fold={fold}>

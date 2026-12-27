@@ -21,9 +21,10 @@ revoked, a peer suspended, an erasure) is still made meanwhile (damaged()): it i
 record is left as it is, and the ledger's next write after the repair appends the revocation here. No restore puts an older
 copy back (ops/snapshots.py NEVER_RESTORED).
 
-WHAT IT DOES NOT HOLD, said plainly: a person who can write the data disk can put BOTH files back to an older state
-together, or cut the last lines off this one and the marks out of the other; a restore of the whole disk does the same.
-The chain has no secret in it. Only the peers' and their keys' revocations are here; a grant's, a
+BOTH FILES PUT BACK TOGETHER, or both cut (G149, FU-3074): the chain has no secret in it, so its length and last hash are
+witnessed off the data disk (interop/witness.py): in the running process's memory always, and in a folder on another disk
+when the operator names one. WHAT IT DOES NOT HOLD, said plainly: with no such folder, a rollback made while the platform
+was stopped is not seen; a restore of the whole machine that puts the witness back too is not either. Only the peers' and their keys' revocations are here; a grant's, a
 delegation's, an agreement's, a stop and a peer's held state are kept by ledger_ends.py (G99, FU-3056).
 
 It holds ids, digests and instants: no person, account, label, address or key. Nothing here listens, connects,
@@ -72,7 +73,16 @@ def key_digest(public_key: Any) -> Optional[str]:
 
 
 def read() -> List[Dict[str, Any]]:
-    """Every line, the chain checked ([] when there is no record). StoreUnavailable when it is not whole."""
+    """Every line, the chain checked ([] when there is no record), held to what was last read of them (G149, FU-3074:
+    interop/witness.py). StoreUnavailable when it is not whole, or is older than its witness."""
+    from agentic_core.interop import witness
+    try:
+        return witness.chained(store_path(), _read_lines)
+    except witness.Broken as e:
+        raise _broken(str(e)) from None
+
+
+def _read_lines() -> List[Dict[str, Any]]:
     p = store_path()
     try:
         os.lstat(p)
@@ -202,4 +212,5 @@ def keep(ledger: Iterable[Any]) -> int:
                 os.close(fd)
         except OSError:
             raise _broken("it could not be written") from None
+    read()                                           # G149 (FU-3074) - read back, so its witnesses move on with it
     return len(new)

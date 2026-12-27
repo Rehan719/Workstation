@@ -49,7 +49,7 @@ export const TrackPage: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
     <section data-testid="track-page" aria-label="Tracks" className="space-y-2">
       {!held && <HoldMark id="H37" />}
       {held && <p data-testid="track-page-held" className="text-xs text-ink-muted">{held}</p>}
-      {tracks?.delivered && <p data-testid="track-page-delivered" className="text-[10px] text-amber-300">{tracks.delivered}</p>}
+      {tracks?.delivered && <p data-testid="track-page-delivered" className="text-xs text-warn">{tracks.delivered}</p>}
       {next && (
         <div data-testid="next-lesson" className="p-2 rounded border border-subtle">
           <p data-testid="next-lesson-why" className="text-xs text-ink-secondary">{next.why}</p>

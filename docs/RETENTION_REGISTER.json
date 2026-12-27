@@ -1955,7 +1955,9 @@
    "kind": "data_path",
    "writer": [
     "agentic_core/api/genesis.py:journey_summary1825",
-    "agentic_core/api/marketplace.py:purchase"
+    "agentic_core/api/marketplace.py:purchase",
+    "agentic_core/api/marketplace.py:_settle",
+    "agentic_core/interop/commerce/checkout.py:_recover"
    ],
    "lives": [
     "marketplace/receipts/*"
@@ -2988,7 +2990,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: the drive's people are adults; a child's account is made by its guardian (W1958) and is driven by test_w1958_",
-   "kept": "kept by rule as a safeguarding record: a child's \"tell someone\" message is kept for the safeguarding lead after a guardian's withdrawal too (W1958; its review asked for this entry)",
+   "kept": "kept by rule as a safeguarding record: a child's \"tell someone\" message is kept for the safeguarding lead after a guardian's withdrawal too (W1958; its review asked for this entry), with a line for each time a concern was read or acted on: when, and by which account id (G155, G162)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -3321,8 +3323,9 @@
   },
   {
    "store": "token_ledger_snapshot.json",
-   "kind": "data_root_join",
+   "kind": "data_path",
    "writer": [
+    "agentic_core/api/marketplace.py:settle_sales",
     "agentic_core/commercial/token_ledger.py:__init__",
     "agentic_core/interop/commerce/refunds.py:_wst"
    ],
@@ -4069,7 +4072,7 @@
     "method": "agentic_core.retention.erase: in every segment of every channel, each body and every version the person wrote blanked, their account id and label taken out and \"removed: erased\" left where each message stood (the thread keeps its sequence and its replies); their acknowledgements taken out; their idempotency entries taken out of the key buckets; their own markers taken out of the head (W2204, held: hold H44; the segments FU-2816, merged round G71); a channel whose head is missing beside its segments (a first post cut off before its head) is walked too, by a head rebuilt in memory from the segments present and never written, so the erasure refuses nobody (W-ERASE, FU-3002); and (G82, FU-3009) a torn id bucket is rebuilt from the segments, a torn key bucket emptied, and a torn head's bytes (they can hold a reader's account id) replaced by a marker that is no head, the channel walked as a headless one",
     "key": "the account's id (author; acks; marks)"
    },
-   "holds": "per channel: each message (its author's account id and their seat's display label, its body up to 4,000 characters and every earlier version with when it was written, what it replies to, its idempotency key, whether its author asked for an acknowledgement and who acknowledged with when, its links to records and, once removed, who removed it by role and when), the channel's sequence, and each reader's own \"read up to\" and \"delivered up to\" numbers, read by that reader alone; no read receipt, presence, typing or last-seen field; no AI reads it; since FU-2816 (merged round G71) in fixed-size segments per channel (seg/), with a head (the sequence and each reader's own markers, kept apart from the messages), message-id buckets (ids/: id to number) and idempotency buckets (keys/: the sha256 of the author's account id and the key, to the message's number and time, kept a day); a channel in the earlier one-document shape (org/{vsb_id}/messages/{channel_id}.json) is moved into its segments at its first read or write and the old document removed; and (G77, FU-3026) repairs.json: each torn segment an erasure rebuilt (when, which segment, how many messages were kept, how many bytes were lost and their sha256; never a word, an id or a key), each torn bucket or head one repaired (G82, FU-3009), and each repair the entity's owner made (G82, FU-3025: how many messages it took and the last number, never who)"
+   "holds": "per channel: each message (its author's account id and their seat's display label, its body up to 4,000 characters and every earlier version with when it was written, what it replies to, its idempotency key, whether its author asked for an acknowledgement and who acknowledged with when, its links to records and, once removed, who removed it by role and when), the channel's sequence, and each reader's own \"read up to\" and \"delivered up to\" numbers, read by that reader alone; no read receipt, presence, typing or last-seen field; no AI reads it; since FU-2816 (merged round G71) in fixed-size segments per channel (seg/), with a head (the sequence and each reader's own markers, kept apart from the messages), message-id buckets (ids/: id to number) and idempotency buckets (keys/: the sha256 of the author's account id and the key, to the message's number and time, kept a day); a channel in the earlier one-document shape (org/{vsb_id}/messages/{channel_id}.json) is moved into its segments at its first read or write and the old document removed; and (G77, FU-3026) repairs.json: each torn segment an erasure rebuilt (when, which segment, how many messages were kept, how many bytes were lost and their sha256; never a word, an id or a key), each torn bucket or head one repaired (G82, FU-3009), and each repair a person in the channel made (G82, FU-3025; G164, FU-3068: how many messages it took, the last number, and who made it - account id, label and entity - shown to the channel's readers as a label only; the person's erasure takes their id and label out and keeps that it was made)"
   },
   {
    "store": "org_between",
@@ -4092,7 +4095,7 @@
     "method": "agentic_core.retention.erase, through comms.erase_messages -> erase_between: each message the person wrote between entities has its parts blanked, their account id and label taken out and \"removed: erased\" left where it stood (the pair channel keeps its sequence); their own markers taken out (W3331, held: hold H67)",
     "key": "the account's id (author; marks)"
    },
-   "holds": "per pair of entities (one file named by the two entity ids): each message in A2A's Message shape (role, its text part up to 4,000 characters), the sending and receiving entity ids, its author's account id and their seat's display label (shown only to their own entity's members; the other side sees \"a member of <entity id>\"), when it was written, its idempotency key, the agreement's id, its data class, and that it is material and never an instruction; the pair's sequence; no read receipt, presence or typing field; no AI reads it"
+   "holds": "per pair of entities (one file named by the two entity ids): each message in A2A's Message shape (role, its text part up to 4,000 characters), the sending and receiving entity ids, its author's account id and their seat's display label (shown only to their own entity's members; the other side sees \"a member of <entity id>\"), when it was written, its idempotency key, the agreement's id, its data class, and that it is material and never an instruction; the pair's sequence; no read receipt, presence or typing field; no AI reads it; and (G164, FU-3068) repairs.json: each repair a person who had written in it made (when, how many messages, the last number, their account id, label and entity; the other side sees \"a member of <entity id>\"; their erasure takes the id and label out)"
   },
   {
    "store": "demo_seed.json",
@@ -4438,6 +4441,26 @@
    },
    "kept": "kept by rule: the Owner's dated record naming the Owner's own accounts (G136a, FU-3135), written only by the Owner's command on the machine (agentic_core/owner_records.py, kind owner-own-accounts), appended and never edited, a withdrawal a later record naming the fingerprint, and read by agentic_core/auth/owner_accounts.py for the core's gate (holds.core_refusal is not asked for the Owner's own accounts); no route, page, tester, reviewer, AI account or job writes it; it names the Owner's own accounts only, never another person's, so no erasure of another person's account reaches it",
    "holds": "per record: each of the Owner's own accounts by its name and, once it exists, its account id; the record's fingerprint, the Owner's attestation, release or withdrawal, when, and \"the Owner's command\"; no other person"
+  },
+  {
+   "store": "regulatory_field_confirmations.json",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/ops/regulatory_fields.py:store_path"
+   ],
+   "lives": [
+    "regulatory_field_confirmations.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "kept": "kept by rule: the Owner's confirmations and corrections of the regulatory rows' four drafted fields (G146, FU-3265), written only by the Owner's own act at their own signed-in session (agentic_core/ops/regulatory_fields.py confirm; never a key, a machine, a loop or an AI), appended and never edited; it holds no account and names no one, so no erasure of an account reaches it",
+   "holds": "per record: the regulatory row's id, the field, the value confirmed or the Owner's corrected words (screened for a person's name), where it came from, the digest of the draft as shown, the dated record (kind, digest, day) and when; no account, no name"
   },
   {
    "store": "request_log.jsonl",
@@ -4955,7 +4978,7 @@
     {
      "zone": "raw",
      "lives": "migrations/<mandate_id>/raw/**",
-     "holds": "the files the screens passed or a person released, their archive members, and the records each reader read (raw/records.json)",
+     "holds": "the files the screens passed or a person released, their archive members, the records each reader read (raw/records.json), and the text a document's extraction answered, kept in that upload's own folder (raw/files/<item>/extracted.txt: G44a, FU-2980)",
      "erased": "with the mandate, or per subject: the subject's records a tombstone and every upload that held one erased whole",
      "period": {
       "decided": false,
@@ -5111,8 +5134,8 @@
     {
      "zone": "assimilated",
      "lives": "migrations/<mandate_id>/assimilated.json",
-     "holds": "the assimilation index: per assimilated record its Workstation id, object type, entity and staging reference; the persons', channels' and agreements' source ids only as keyed digests under the mandate's key (W3112, merged round G38)",
-     "erased": "per subject: the subject's digest entries given the erased marker (the one journal's row migrations/assimilated); the records themselves live in the customer business's stores, kept (decision 19)",
+     "holds": "the assimilation index: per assimilated record its Workstation id, object type, entity and staging reference; the persons', channels' and agreements' source ids only as keyed digests under the mandate's key (W3112, merged round G38); and each act by which the representative named who reads an imported record: when, the acting account's id, the record's Workstation id and the named members' account ids (G44a, FU-2815)",
+     "erased": "per subject: the subject's digest entries given the erased marker (the one journal's row migrations/assimilated), and the accounts they were mapped to; per account, its id in every reader act (the hook table's row migrations/readers); the records themselves live in the customer business's stores, kept (decision 19)",
      "period": {
       "decided": false,
       "says": "not decided: the Owner's",
@@ -5145,7 +5168,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: no flow of the drive asks for a bundle (W3119, merged round G37); a bundle is held only until it is fetched",
-   "holds": "the bundles (W3119, merged round G37 BM-18; P16.21) made for the person who asked, an entity's or a person's own, each one zip in A08's snapshot format (MANIFEST.json and the partitions), and a bundle part made (its working folder and progress), held only until the answer that hands it over is sent; never copied into a snapshot (agentic_core/ops/snapshots.py NEVER_COPIED)",
+   "holds": "the bundles (W3119, merged round G37 BM-18; P16.21) made for the person who asked, an entity's or a person's own, each one zip in A08's snapshot format (MANIFEST.json and the partitions; since G159 the mandate's finance records, blueprint, equivalence decisions, product runs and step history too, only for whoever may read them), and a bundle part made (its working folder and progress), held only until the answer that hands it over is sent; never copied into a snapshot (agentic_core/ops/snapshots.py NEVER_COPIED)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -5240,9 +5263,9 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "holds": "the Agentic Commerce facade's records (W3325, W3326; merged round G35): checkout sessions, orders, refunds, disputes (each with its mode), webhook event ids (sha-256, ten minutes), idempotency records (sha-256 keys, 24 hours) and synthetic fixture balances. Of a person it keeps only an account id label (\"account:<id>\", or \"platform\" with sign-in off) as a session's, order's or dispute's buyer, and a dispute's words; never a name, an e-mail or an address (the specification's buyer object is read and kept nowhere). Since G36 (W3329) it also keeps the AP2 flows' synthetic charges (one per open mandate), each naming its person by the same label",
+   "holds": "the Agentic Commerce facade's records (W3325, W3326; merged round G35): checkout sessions, orders, refunds, disputes (each with its mode), webhook event ids (sha-256, ten minutes), idempotency records (sha-256 keys, 24 hours) and synthetic fixture balances. Of a person it keeps only an account id label (\"account:<id>\", or \"platform\" with sign-in off) as a session's, order's or dispute's buyer, and a dispute's words; never a name, an e-mail or an address (the specification's buyer object is read and kept nowhere). Since G36 (W3329) it also keeps the AP2 flows' synthetic charges (one per open mandate), each naming its person by the same label; and since G44a (FU-2969) each open mandate its person signed, kept for their own flow until it expires: its token (which holds their label inside), its person, merchant, kind and expiry",
    "erasure": {
-    "method": "the hook table's row \"interop_commerce\" (G36, FU-2887): the person's account id label as a buyer, a preparer or an AP2 charge's person becomes \"an erased account\", the words of their disputes \"[erased]\" (in an idempotency record's kept answer too), and their synthetic fixture balance is taken out; amounts, modes and states are kept for the books and no record is removed",
+    "method": "the hook table's row \"interop_commerce\" (G36, FU-2887): the person's account id label as a buyer, a preparer or an AP2 charge's person becomes \"an erased account\", the words of their disputes \"[erased]\" (in an idempotency record's kept answer too), their signed mandates' labels and tokens, and their synthetic fixture balance, are taken out; amounts, modes and states are kept for the books and no record is removed",
     "key": "the account's id (the label account:<id>)"
    }
   },
@@ -5565,6 +5588,29 @@
    "holds": "per entity: each assignment (its commission's id, objective, responsible seat and whether a person or an AI holds it, its authority - the owner's word with their account id and when, or a change record's id and tier - expected output, acceptance criterion, reviewing seat, dependencies, evidence links, uncertainty, due date, the meeting item it came from, its state, its output with who handed it in or that it is the AI's draft, each check with who made it, whether it was met and the note, and a failure with its error), and the account id of who made it; no score, rank or per-person figure"
   },
   {
+   "store": "computed:agentic_core/org/standing_order.py:_path",
+   "kind": "computed",
+   "writer": [
+    "agentic_core/org/standing_order.py:_path"
+   ],
+   "lives": [
+    "org/{vsb_id}/standing_order.json"
+   ],
+   "reached": false,
+   "why_not_reached": "held with the organisation's channels (the hold \"organisation channels and messages\", H44): the retention drive's made-up person gives none; test_g145_ gives one and drives the erasure's hook row \"org_g17\"",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g17\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook): the giver's account id becomes \"an erased account\", and an order whose giver is erased opens nothing (G145)",
+    "key": "the account's id (orders' by)"
+   },
+   "holds": "per organisation (an entity's, or Workstation's own under 'platform'; G145, P18.4): each standing order its owner gave in person for its standing duties - its id, the giver's account id, when, until when, a digest of each duty it covers, a seal over them, and when it was withdrawn or replaced; and how many times the file was written (G164: an older copy put back is refused); no words a person typed"
+  },
+  {
    "store": "computed:agentic_core/org/knowledge.py:_path",
    "kind": "computed",
    "writer": [
@@ -5582,7 +5628,7 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "erasure": {
-    "method": "agentic_core.retention.erase, the hook table's row \"org_g17\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook): every version the person wrote blanked (the count kept), their account id taken out of every record, the answers they asked for blanked, and every answer resting on an erased version revoked (W2209)",
+    "method": "agentic_core.retention.erase, the hook table's row \"org_g17\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook): every version the person wrote blanked (the count kept), their account id taken out of every record, the answers they asked for blanked, and every answer resting on an erased version revoked (W2209); the hook table's row \"migrations/readers\" takes their account id out of every imported item's readers (G44a, FU-2815)",
     "key": "the account's id (author; versions' by; derived answers' asked_by)"
    },
    "holds": "per entity: each knowledge record (kind, title, every version's body with who wrote it and when, author, scope - the entity or a channel - review-by date, source, and whether withdrawn by whom and when) and each answer the organisation's AI composed for a person (the question, the account id of who asked, its labelled sentences, the record ids and versions it rests on, the call envelope, whether revoked); no vector index G112 (P18.6, FU-3174): a lesson is a record of kind lesson authored by the reviewer who sent a seat's draft back - its one version is their reason as typed, and its lesson field the seat id and the assignment's and commission's ids; the erasure blanks it with their other versions"
@@ -6226,7 +6272,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows changes Workstation's own roster (its writer is named above); a change is applied only with its ratified Change Control record (G107)",
-   "holds": "Workstation's own roster changes (G107, FU-3119): a seat id of the catalogue, the change (retire, restore or hold_with), the holder seat, the Change Control record's id, 'the Owner' and when; no account id, label or other detail of a person",
+   "holds": "Workstation's own roster changes (G107, FU-3119): a seat id of the catalogue, the change (retire, restore, hold_with; G145: active, pooled, latent, a duty's cadence or the wording of a mandate as the Owner decided it), the holder seat, the Change Control record's id, 'the Owner' and when; no account id, label or other detail of a person",
    "kept": "a roster change is the platform's record of its own organisation, beside the Change Control record that approved it: never removed; kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
    "period": {
     "decided": false,
@@ -6266,7 +6312,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows acts on an entity's organisation design or files a re-read (its writer is named above); G109's guards drive it on their own roots",
-   "holds": "each entity's organisation design acts and proposals (G109, FU-3146/FU-3147): a seat id of the catalogue, the state it moved from and to, the owner's reason as typed, 'the entity's owner', when, and the Change Control record's id; a proposal's seat id, state, why and the change it was filed on; no account id, label or other detail of a person G112 (P18.6, FU-3171..FU-3173): a proposal also carries its id, its source (a re-read or the AI CEO's role observation, with that observation's counts of work by seat), the Change Control record it needs, and - once the owner applies it - the record's id G135 (P18.8, FU-3253): under the key 'platform', Workstation's own roster proposals in the same shape (a seat id, 'retire', why with the counts of work, the platform_roster record it needs) and, once the Owner applies one, the record's id, when and 'the Owner, a person'; no account id",
+   "holds": "each entity's organisation design acts and proposals (G109, FU-3146/FU-3147): a seat id of the catalogue, the state it moved from and to, the owner's reason as typed, 'the entity's owner', when, and the Change Control record's id; a proposal's seat id, state, why and the change it was filed on; no account id, label or other detail of a person G112 (P18.6, FU-3171..FU-3173): a proposal also carries its id, its source (a re-read or the AI CEO's role observation, with that observation's counts of work by seat), the Change Control record it needs, and - once the owner applies it - the record's id G135 (P18.8, FU-3253): under the key 'platform', Workstation's own roster proposals in the same shape (a seat id, 'retire', why with the counts of work, the platform_roster record it needs) and, once the Owner applies one, the record's id, when and 'the Owner, a person'; no account id G145 (P18.6, FU-3175): a proposal also names its commission's id, and may be of a duty's cadence or a mandate; a scope's 'terms' hold each decided cadence and each mandate's wording as the owner typed it, with its record's id and when; no account id",
    "kept": "an act is the entity's record of its own organisation, beside the Change Control record that approved an activation: never removed; kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
    "period": {
     "decided": false,

@@ -9,7 +9,8 @@ is deterministic: the same plan gives the same query, and no model writes or run
 run() screens the question and the compiled query (agentic_core/science/hazard.py) BEFORE anything is sent: held while
 the screen is not configured, refused when it refuses; then, per provider, asks the adapter (each through the one
 egress gate), or answers from the cache (an earlier retrieval of the same request by the same owner in the same scope,
-younger than CACHE_MAX_AGE_S: "cached at <time>", never "current"). It joins the records (normalised DOI, then
+younger than CACHE_MAX_AGE_S: "cached at <time>", never "current"; G152: never for a provider whose records are shown and
+not kept). It joins the records (normalised DOI, then
 PMID/PMCID, as providers.join does), lists a title-year-venue match as a POSSIBLE duplicate for the person (never
 merged), filters by the date window by the date KIND it names (a record without that kind is kept and counted), keeps
 each record in the caller's evidence store, and writes the manifest into the RETRIEVAL record: question, plan, per
@@ -280,6 +281,9 @@ def run(user: Any, vsb_id: Optional[str], p: Dict[str, Any], *, adapters: Option
         from agentic_core.science.providers import MAX_PAGES
         state = "succeeded" if got.get("state") == "searched" and not got.get("stopped") else \
             "unavailable" if got.get("kind") in ("unavailable", "rate_limited") or got.get("stopped") else "not_searched"
+        #  G44a: a provider that was not asked (retrieval off, a refusal before the wire) gives no time of evidence: the
+        #  summary said "evidence up to <now>" with nothing fetched
+        fetched = None if state == "not_searched" else fetched
         entry.update(state=state, said=got.get("said"), fetched_at=fetched, returned=len(recs), total_offered=total,
                      cache={"used": False, "fresh_at": fetched},
                      truncation={"truncated": truncated, "cap_pages": MAX_PAGES, "rows_per_page": p["rows"],
@@ -293,12 +297,21 @@ def run(user: Any, vsb_id: Optional[str], p: Dict[str, Any], *, adapters: Option
         lists.append(recs)
         entries.append(entry)
     before = sum(len(x) for x in lists)
+    #  G152 (FU-3013) - a record a provider said that does not permit its metadata to be kept is SHOWN to the person who
+    #  asked, credited, and nothing of it (a title, an id) is written: not joined into a kept record, not in the manifest
+    #  but as a count
+    from agentic_core.science.providers import not_keepable, shown_only
+    asked: Dict[str, bool] = {}
+    refused = {(li, ri): not_keepable(r, asked) for li, recs in enumerate(lists) for ri, r in enumerate(recs)}
+    shown_not_kept = []
     #  review 2 (G05): each record carries where it came from through the join, so a record with no DOI, PMID or PMCID
     #  is still mapped to the source it was kept as (else a cached answer would silently lose it)
-    joined = join(*[[{**r, "_from": (li, ri)} for ri, r in enumerate(recs)] for li, recs in enumerate(lists)])
+    joined = join(*[[{**r, "_from": (li, ri)} for ri, r in enumerate(recs) if not refused[(li, ri)]]
+                    for li, recs in enumerate(lists)])
+    keepable = sum(1 for w_ in refused.values() if not w_)
     decisions = []
-    if before != len(joined):
-        decisions.append({"decision": "merged", "count": before - len(joined),
+    if keepable != len(joined):
+        decisions.append({"decision": "merged", "count": keepable - len(joined),
                           "by": "the same normalised DOI, else the same PMID or PMCID"})
     keyed: Dict[tuple, int] = {}
     for i, r in enumerate(joined):
@@ -323,6 +336,11 @@ def run(user: Any, vsb_id: Optional[str], p: Dict[str, Any], *, adapters: Option
                 outside += 1
                 continue
         kept.append(r)
+    for li, recs in enumerate(lists):
+        for ri, r in enumerate(recs):
+            day = _record_date(r["source"], w["kind"]) if w else None
+            if refused[(li, ri)] and not (day and not _in_window(day, w)):
+                shown_not_kept.append(shown_only(r, refused[(li, ri)]))
     from agentic_core.science.providers import keep as _keep
     stored = [_keep(user, scope, {**{k: v for k, v in r.items() if k != "_from"}, "source": _as_source(r["source"])})
               for r in kept]
@@ -335,6 +353,9 @@ def run(user: Any, vsb_id: Optional[str], p: Dict[str, Any], *, adapters: Option
     for li, (entry, recs) in enumerate(zip(entries, lists)):
         ids, not_kept = [], 0
         for ri, r in enumerate(recs):
+            if refused[(li, ri)]:
+                not_kept += 1
+                continue
             i = (r["source"].get("ids") or {})
             sid = next((by_ids[(k, i[k])] for k in ("doi", "pmid", "pmcid") if i.get(k) and (k, i[k]) in by_ids),
                        by_from.get((li, ri)))
@@ -344,6 +365,7 @@ def run(user: Any, vsb_id: Optional[str], p: Dict[str, Any], *, adapters: Option
         entry["source_ids"] = ids
         entry["not_kept"] = not_kept
         entry["kept"] = len(ids)
+        entry["shown_not_kept"] = sum(1 for ri in range(len(recs)) if refused[(li, ri)])
     corpus = [e["provider"] for e in entries]
     library = None
     if p.get("include_library"):
@@ -359,7 +381,7 @@ def run(user: Any, vsb_id: Optional[str], p: Dict[str, Any], *, adapters: Option
         "providers": entries, "screen": screens,
         "window": (dict(w, outside=outside, without_that_date_kept=undated) if w else None),
         "dedup": decisions, "evidence_cutoff": max(fetched) if fetched else None, "corpus": corpus,
-        "library_matches": library, "returned": before, "kept": len(stored),
+        "library_matches": library, "returned": before, "kept": len(stored), "shown_not_kept": len(shown_not_kept),
     }
     manifest["complete"] = complete(manifest)
     manifest["said"] = summary(manifest)
@@ -369,7 +391,11 @@ def run(user: Any, vsb_id: Optional[str], p: Dict[str, Any], *, adapters: Option
         r = doc["retrievals"][rec["id"]]
         r.update(copy.deepcopy(manifest))
         return copy.deepcopy(r)
-    return {"state": "searched", "sent": True, **evidence.mutate(owner_id, fill)}
+    #  G44a: "sent" is whether any provider was asked now; with every one off or refused, or answered from the kept
+    #  copy, nothing left the platform, and the answer says so (it said sent: True whatever happened)
+    sent = any(e.get("state") not in (None, "not_searched") and not (e.get("cache") or {}).get("used") for e in entries)
+    return {"state": "searched", "sent": sent, **evidence.mutate(owner_id, fill),
+            "shown_records": shown_not_kept}        # for this answer only: never in the stored manifest
 
 
 def summary(m: Dict[str, Any]) -> str:
@@ -389,6 +415,8 @@ def summary(m: Dict[str, Any]) -> str:
     for e in cached:
         parts.append(f"{e['provider']} answered from the cache, cached at {e['cache']['cached_at']}")
     parts.append(f"{m['returned']} records returned, {m['kept']} kept")
+    if m.get("shown_not_kept"):
+        parts.append(f"{m['shown_not_kept']} shown and not kept (their provider's metadata may not be kept here)")
     if m.get("evidence_cutoff"):
         parts.append(f"evidence up to {m['evidence_cutoff']}")
     return "; ".join(parts) + "."

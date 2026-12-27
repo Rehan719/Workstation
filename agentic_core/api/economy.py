@@ -1881,7 +1881,31 @@ def _public_contract(c: dict) -> dict:
             out[key] = {"since": cl.get("at")}
         else:
             out.pop(key, None)
+    from agentic_core.economy.not_for_sale import held as _held3441      # G165 (FU-3441) - named to the parties, not changed
+    why = _held3441(c)
+    if why:
+        out["not_for_sale"] = why
     return out
+
+
+def _refuse_held_contract(c: dict, what: str) -> None:
+    """G165 (FU-3441) - a contract accepted before the rule whose brief carries the Qur'an's text is neither delivered nor
+    paid, and is kept as it is. A settlement whose payment already left the client is not stopped: it is completed."""
+    from agentic_core.economy.not_for_sale import held as _held3441
+    why = _held3441(c)
+    if not why:
+        return
+    xid = (c.get("settling") or {}).get("transfer_id") if isinstance(c.get("settling"), dict) else None
+    if what == "paid" and xid:
+        from agentic_core.economy import transfers as _tr
+        try:
+            if _tr.debit_posted(c["client_vsb"], xid):
+                return
+        except Exception as err:                         # noqa: BLE001 - not known: nothing is paid, and it says which
+            raise HTTPException(status_code=503, detail=(
+                f"Not paid. The client's ledger could not be read ({type(err).__name__}), so whether an earlier attempt already "
+                f"paid this contract is not known, and nothing was done. {why['said']}")) from None
+    raise HTTPException(status_code=409, detail=f"Not {what}. {why['said']}")
 
 
 def _require_known_party(vsb_id: str, role: str) -> None:
@@ -1934,6 +1958,10 @@ async def offer_contract(req: ContractRequest, user: dict | None = Depends(get_c
         raise HTTPException(status_code=400, detail="A contract needs a brief.")
     if req.client_vsb == req.provider_vsb:
         raise HTTPException(status_code=400, detail="An entity cannot contract itself.")
+    from agentic_core.economy.not_for_sale import source_text_refusal as _str152      # G152: a contract is always priced
+    _why152 = _str152(req.brief)
+    if _why152:
+        raise HTTPException(status_code=409, detail=f"Not offered: {_why152}.")
     _require_known_party(req.client_vsb, "client")
     _require_known_party(req.provider_vsb, "provider")
     import uuid as _uuid
@@ -1978,6 +2006,10 @@ async def accept_contract(cid: str, user: dict | None = Depends(get_current_user
         _require_known_party(c["client_vsb"], "client")
         if c["status"] != "offered":
             raise HTTPException(status_code=409, detail=f"Contract is {c['status']}, not offered.")
+        from agentic_core.economy.not_for_sale import source_text_refusal as _str152, words_of as _words165   # review 1 of G152: one offered
+        _why152 = _str152(_words165(c))                                              # before the rule
+        if _why152:
+            raise HTTPException(status_code=409, detail=f"Not accepted: {_why152}.")
         c["status"] = "accepted"
         return _public_contract(c)
     c = _mutate_contracts(_accept)
@@ -2043,6 +2075,7 @@ async def deliver_contract(cid: str, user: dict | None = Depends(get_current_use
     _require_economy_access(c["provider_vsb"], user)
     if c["status"] != "accepted":
         raise HTTPException(status_code=409, detail=f"Contract is {c['status']}, not accepted.")
+    _refuse_held_contract(c, "delivered")
     # W452 (P1.4, refuter F5) — the provider's Mode 3 review gate holds its delivery cascade too,
     # and the refusal names THIS mover (the inner cascade would have said "cascade")
     from agentic_core.api.vsb import _load_vsb as _gate_load, _refuse_gated
@@ -2170,6 +2203,8 @@ async def settle_contract(cid: str, user: dict | None = Depends(get_current_user
     _require_economy_access(c0["client_vsb"], user)     # only the client pays
     from agentic_core.api.vsb import refuse_restricted as _rr3111
     _rr3111(str(c0.get("client_vsb") or ""), "payment")   # review 2 of G38 (W3111): a restricted business pays nobody
+    if c0.get("status") != "settled":
+        _refuse_held_contract(c0, "paid")
     token = _uuid.uuid4().hex
 
     def _claim(rows: list) -> dict:

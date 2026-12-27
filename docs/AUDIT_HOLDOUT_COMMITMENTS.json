@@ -1,5 +1,20 @@
 {
  "about": "P13.2 (W2802, merged round G02): the Owner's holdout commitments. Each holds only sha256 of the Owner's seed, the operators' digest (scripts/audit_mutations.py), k, the pool size per operator, the date it was made and the custodian's role; never a case, a site, a file or the seed. Written only by the Owner's command (python -m agentic_core.owner_records holdout new, at their own terminal); burned by an appended mark (holdout burn). scripts/audit_mutations.py validate_commitments refuses any other field. Empty until the Owner makes one.",
- "commitments": [],
+ "commitments": [
+  {
+   "seed_sha256": "11568486aaf4dae08e7ef5b7cda6b0f7c63ee37a6800c334b980bc51e573662c",
+   "operators_sha256": "ebdb40e44dafb33246189fac65e851778397164a3b8ed01475e098756b060098",
+   "k": 1,
+   "pools": {
+    "tier-lowered": 47,
+    "filter-widened": 54,
+    "sentence-literal": 27,
+    "write-dropped": 215,
+    "figure-typed": 113
+   },
+   "made_on": "2026-12-25",
+   "custodian": "the Owner"
+  }
+ ],
  "burned": []
 }

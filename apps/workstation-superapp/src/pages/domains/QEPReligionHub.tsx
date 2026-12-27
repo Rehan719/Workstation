@@ -35,7 +35,7 @@ export const QEPReligionHub: React.FC = () => {
             lead and sign-in, and then on the Owner's decision.
           </p>
         </div>
-        <div className="flex gap-2 p-1 rounded-2xl bg-slate-900 border border-slate-800 flex-wrap min-w-0 max-w-full">
+        <div className="flex gap-2 p-1 rounded-2xl bg-surface border border-subtle flex-wrap min-w-0 max-w-full">
            {[
              // P3.30 (ledger v13 R5[4]) — nothing coaches and nothing is scored (A.9.1); the tab says so
              { id: 'coach', label: 'Recitation (not scored)', icon: MicOff },
@@ -139,7 +139,7 @@ const TajwidCoach = () => {
        <div className="@[440px]:col-span-8">
           {/* W2704 review 2 (an adviser demo) - the badges keep a band of their own: the card's top padding is below them
               and they wrap inside the card, so "verse unavailable" no longer sits over the sentence that says why */}
-          <Card className="p-12 pt-28 border-slate-900 bg-slate-950/20 relative min-h-[500px] flex flex-col items-center justify-center text-center" data-testid="coach-verse-card">
+          <Card className="p-12 pt-28 border-subtle bg-overlay/20 relative min-h-[500px] flex flex-col items-center justify-center text-center" data-testid="coach-verse-card">
              <div className="absolute top-10 left-10 right-10 flex flex-wrap items-center gap-x-4 gap-y-2">
                 {/* The reference is the one the SOURCE returned for the text below it. The old pair
                     was two literals: a surah-ayah range the text was not, and a riwayah nothing in
@@ -274,7 +274,7 @@ const ARVRLab = () => (
          </p>
       </div>
       <div className="flex gap-4 justify-center">
-         <Button onClick={() => toast('No WebXR code exists yet - this is not blocked by your device')} variant="outline" className="border-slate-800">Launch AR Mouth Model</Button>
+         <Button onClick={() => toast('No WebXR code exists yet - this is not blocked by your device')} variant="outline" className="border-subtle">Launch AR Mouth Model</Button>
          <Button onClick={() => toast('No WebXR code exists yet - this is not blocked by your headset')} className="bg-white text-accent-ink">Enter VR Mosque</Button>
       </div>
    </Card>

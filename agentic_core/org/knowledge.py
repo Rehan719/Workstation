@@ -140,6 +140,18 @@ def readable(r: Dict[str, Any], vsb_id: str, me: str, here) -> bool:
     return scope.get("kind") == "entity"
 
 
+def of_an_unread_channel(r: Any, vsb_id: str, me: Any, here) -> bool:
+    """Review 1 of G164 - whether a record is kept for a channel this person does not read now (a store not read: yes), so
+    a count shown to them leaves it out: the entity's owner is not told that a private channel exists."""
+    scope = (r.get("scope") if isinstance(r, dict) else None) or {}
+    if scope.get("kind") != "channel":
+        return False
+    try:
+        return me not in _channel_readers(vsb_id, str(scope.get("channel_id")), here)
+    except Exception:                                   # noqa: BLE001 - not read: never counted on a guess
+        return True
+
+
 def latest(r: Dict[str, Any]) -> Dict[str, Any]:
     return (r.get("versions") or [{}])[-1]
 
@@ -373,13 +385,6 @@ def cached(vsb_id: str, derived_id: str, me: str, here) -> Dict[str, Any]:
     return answer_shown(d, vsb_id, me, here)
 
 
-def past_review(vsb_id: str, today: Optional[str] = None) -> int:
-    """W2215's count: active records whose review-by date has passed (a count, no record named)."""
-    day = today or time.strftime("%Y-%m-%d", time.gmtime())
-    return sum(1 for r in _read(vsb_id)["records"] if isinstance(r, dict) and r.get("state") == "active"
-               and str(r.get("review_by") or "9999") < day)
-
-
 def erase(account_id: str) -> int:
     """The versions a person wrote blanked (the count kept), their account id taken out of every record, and the
     answers they asked for blanked."""
@@ -509,6 +514,63 @@ def tombstone_imported(vsb_id: str, ws_ids: List[str], tomb: Dict[str, Any]) -> 
             _write(vsb_id, doc)
     return n
 
+
+
+def name_imported_readers(vsb_id: str, *, accounts: List[str], record_ws: Optional[str] = None,
+                          person_ws: Optional[str] = None) -> int:
+    """G44a (FU-2815): a person's act (migration/readers.py, which checks who acts and that each account is a member
+    now). record_ws: this one imported item's readers are exactly `accounts`; person_ws: `accounts` added to every
+    imported item whose source ACL named that imported person. An item every member reads already is refused by name,
+    never narrowed. Returns the items changed."""
+    if not _path(vsb_id).exists():
+        return 0
+    n = 0
+    with _lock(vsb_id):
+        doc = _read(vsb_id)
+        for r in doc["records"]:
+            if not (isinstance(r, dict) and r.get("imported")) or r.get("erased"):
+                continue
+            sc = r.get("scope") if isinstance(r.get("scope"), dict) else {}
+            named = person_ws is not None and person_ws in (sc.get("imported_acl") or [])
+            if not named and (record_ws is None or r.get("ws_id") != record_ws):
+                continue
+            if sc.get("kind") != "acl":
+                raise Refused(409, "every member reads this imported item already; nothing was changed")
+            was = list(sc.get("accounts") or [])
+            now = (was + [a for a in accounts if a not in was]) if named else list(accounts)
+            if now != was:
+                sc["accounts"] = now
+                n += 1
+        if n:
+            _write(vsb_id, doc)
+    return n
+
+
+def forget_imported_reader(account_id: str) -> int:
+    """G44a (FU-2815): an erased account taken out of every imported item's readers (erase_person.HOOKS
+    "migrations/readers"); the items are kept."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.org import comms
+    n = 0
+    for ent in comms._entities_here() if account_id else []:
+        path = ent / "knowledge.json"
+        if not path.exists():
+            continue
+        with _lock(ent.name):
+            try:
+                doc = _read(ent.name)
+            except Refused as e:
+                raise StoreUnavailable(path, e.detail) from None
+            k = 0
+            for r in doc["records"]:
+                sc = r.get("scope") if isinstance(r, dict) else None
+                if isinstance(sc, dict) and account_id in (sc.get("accounts") or []):
+                    sc["accounts"] = [a for a in sc["accounts"] if a != account_id]
+                    k += 1
+            if k:
+                _write(ent.name, doc)
+            n += k
+    return n
 
 
 # ══ G112 (P18.6; FU-3174, placeholder) - LESSONS KEPT: A REVIEWER'S REASON FOR SENDING A SEAT'S DRAFT BACK ═══════════

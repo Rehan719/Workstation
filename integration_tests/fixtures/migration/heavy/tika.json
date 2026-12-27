@@ -11,9 +11,7 @@
    "path": "/version",
    "query": [],
    "status": 200,
-   "body": {
-    "version": "from memory"
-   }
+   "body": "Apache Tika (a made-up line)"
   },
   {
    "method": "PUT",
@@ -28,7 +26,46 @@
    "body": [
     {
      "Content-Type": "application/pdf",
-     "X-TIKA:content": "Delivery note 0042 for Samplewood Joinery Ltd (made up): three made-up crates."
+     "tk:content": "Delivery note 0042 for Samplewood Joinery Ltd (made up): three made-up crates.",
+     "Content-Length": "made up",
+     "access-permission:assemble-document": "made up",
+     "access-permission:can-modify": "made up",
+     "access-permission:can-print": "made up",
+     "access-permission:can-print-faithful": "made up",
+     "access-permission:extract-content": "made up",
+     "access-permission:extract-for-accessibility": "made up",
+     "access-permission:fill-in-form": "made up",
+     "access-permission:modify-annotations": "made up",
+     "dc:format": "made up",
+     "pdf:chars-per-page": "made up",
+     "pdf:contains-damaged-font": "made up",
+     "pdf:contains-non-embedded-font": "made up",
+     "pdf:encrypted": "made up",
+     "pdf:eof-offsets": "made up",
+     "pdf:has-collection": "made up",
+     "pdf:has-marked-content": "made up",
+     "pdf:has-xfa": "made up",
+     "pdf:has-xmp": "made up",
+     "pdf:incremental-update-count": "made up",
+     "pdf:num-3d-annotations": "made up",
+     "pdf:ocr-page-count": "made up",
+     "pdf:overall-percentage-unmapped-unicode-chars": "made up",
+     "pdf:pdf-version": "made up",
+     "pdf:total-unmapped-unicode-chars": "made up",
+     "pdf:unmapped-unicode-chars-per-page": "made up",
+     "tk:content-handler-type": "made up",
+     "tk:content-type-magic-detected": "made up",
+     "tk:content-type-parser-override": "made up",
+     "tk:embedded-depth": "made up",
+     "tk:parse-time-millis": "made up",
+     "tk:version-count": "made up",
+     "xmpTPg:NPages": "made up",
+     "tk:parsed-by": [
+      "made up"
+     ],
+     "tk:parsed-by-full-set": [
+      "made up"
+     ]
     }
    ]
   }

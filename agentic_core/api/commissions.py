@@ -128,10 +128,14 @@ ENTITY_FOUNDER = "entity founder"
 PLATFORM_ORG_BOARD = "Workstation's own Board (an administrator, a person)"
 
 
+#  G145 (P18.6; FU-3175 (c)) - and a proposal of its own loop's, for a person to decide (agentic_core/org/role_terms.py)
+ORG_SOURCES = ("organisation_assignment", "organisation_observation")
+
+
 def org_platform(c: Any) -> bool:
     """Whether this commission is Workstation's own organisation's work (G135), not the loop's."""
     return isinstance(c, dict) and c.get("scope") == "platform" and c.get("kind") == "organisation" \
-        and (c.get("source") or {}).get("kind") == "organisation_assignment"
+        and (c.get("source") or {}).get("kind") in ORG_SOURCES
 ERASED = "an erased account"
 MOVES = {"proposed": ("authorised", "deferred", "dormant"), "authorised": ("in_progress", "deferred"),
          "in_progress": ("delivered", "failed", "deferred"), "delivered": ("verified", "failed")}
@@ -305,7 +309,7 @@ def _proposal_valid(*, source_kind, lead_id=None, max_exposure=None, kind=None, 
     if max_exposure is not None and (isinstance(max_exposure, bool) or not isinstance(max_exposure, int)):
         raise ValueError("max_exposure is an integer")
     if kind is not None and (kind not in KINDS or not scope or (scope == "platform" and not (
-            kind == "organisation" and source_kind == "organisation_assignment"))):
+            kind == "organisation" and source_kind in ORG_SOURCES))):
         raise ValueError(f"a commission's kind is one of {KINDS}, and only for an entity's scope (or Workstation's own "
                          "organisation's assignment, G135)")
 
@@ -466,6 +470,13 @@ def erase_hook(name, acct) -> int:
             for c in d["commissions"].values():
                 if isinstance(c, dict) and _erase_bd(c, keys):
                     n += 1                               # review 1 (G108a): an opportunity's path, erased with them
+                if isinstance(c, dict) and c.get("opened_by") not in keys and c.get("kind") == "organisation":
+                    #  G145 - a duty the switch filed and a person opened (by hand or by their standing order): the
+                    #  mover's account id goes with them; its words are the catalogue's, not theirs
+                    gone = [h for h in c.get("history") or [] if isinstance(h, dict) and h.get("principal_id") in keys]
+                    for h in gone:
+                        h["principal_id"] = ERASED
+                    n += bool(gone)
                 if not isinstance(c, dict) or c.get("opened_by") not in keys:
                     continue
                 c["need"] = dict(c.get("need") or {}, what="[erased]", evidence="[erased]")
@@ -651,6 +662,19 @@ def _prerequisite(c: Dict[str, Any], to: str, ev: Dict[str, Any]) -> Dict[str, A
     raise Refused("TRANSITION_NOT_ALLOWED", f"no move to {to}")
 
 
+def may_end(c: Dict[str, Any], user) -> bool:
+    """G155 (FU-3444) - whether this caller is a person whose move ends this commission now, by the rules a move is held
+    to (may_see, then _who): what the one list of what waits on a person lists a delivered or held commission by."""
+    from agentic_core.auth.loop_principals import is_loop_principal
+    if not may_see(c, user) or is_loop_principal(user):
+        return False
+    try:
+        _who(c, str((c.get(HELD) or {}).get("to") or "failed"), user)
+    except Refused:
+        return False
+    return True
+
+
 def _who(c: Dict[str, Any], to: str, user) -> Dict[str, Any]:
     """The principal making this move, or Refused (403) - a loop principal of another role, or the verifier who
     built it. Checked by account id."""
@@ -783,6 +807,75 @@ def transition(cid: str, from_state: str, to: str, evidence: Dict[str, Any], use
     return c
 
 
+#  G145 (P18.4 clause 1) - A STANDING DUTY'S COMMISSION OPENED ON ITS OWNER'S STANDING ORDER. An organisation's
+#  commission is authorised by its own Board, a person (W2013; _who above). Its owner may decide once, in person, for
+#  their standing duties (agentic_core/org/standing_order.py: typed back, dated, withdrawable; none by default); this
+#  writer acts on that decision and makes none. It reads the order ITSELF, now, never from its caller, moves only a
+#  commission of an assignment filed as a standing duty the order covers, makes the two moves the owner's click makes
+#  (authorised, then in progress naming its queued job) with the same prerequisites, and says on both whose decision it
+#  rests on. It never delivers, verifies, accepts or ends one.
+BY_STANDING_ORDER = "the organisation's owner, by the standing order they gave in person"
+
+
+def _left_half_opened(c: Dict[str, Any], s: Dict[str, Any]) -> bool:
+    run = c.get("seat_run")
+    return (c.get("state") == "in_progress" and s.get("unopened") is True and not c.get("entity_artefact")
+            and isinstance(run, dict) and bool(run.get("standing_order")))
+
+
+def start_on_standing_order(scope: str, starts: List[Dict[str, Any]], jobs_now: Dict[str, Any]) -> List[Any]:
+    """[{cid, job_id, from_duty, seat_run, unopened}] of one scope, in one read and one write; in order, None for one moved
+    or the reason it was not. `jobs_now` - the job store's jobs by id, read by the caller under its lock. G164 review 2:
+    a commission already moved on a standing order whose assignment names no run (`unopened`, read under that lock) was
+    left by a process that stopped between the two writes; its job can never run, so this one takes its place."""
+    from agentic_core.config import store_lock
+    from agentic_core.org import standing_order
+    from agentic_core.organism import loop_stop as _ls145
+    order = standing_order.live(scope)
+    if order is None:
+        return ["no standing order stands for this organisation"] * len(starts)
+    if _ls145.stopped():
+        return ["the loop is stopped by the Owner, so no work starts"] * len(starts)
+    now_terms = standing_order.terms()
+    out: List[Any] = []
+    with store_lock(_store()):
+        d = read_all()
+        for s in starts:
+            c = d["commissions"].get(s["cid"])
+            job = jobs_now.get(s["job_id"]) or {}
+            if not isinstance(c, dict) or c.get("scope") != str(scope) or c.get("kind") != "organisation" \
+                    or (c.get("source") or {}).get("kind") != "organisation_assignment" \
+                    or (c.get("state") != "proposed" and not _left_half_opened(c, s)):
+                out.append("the commission is not this organisation's proposed work")
+                continue
+            if not standing_order.covers(order, s.get("from_duty"), now_terms):
+                out.append("the standing order does not cover this duty as its record reads now")
+                continue
+            if job.get("commission_id") != c["id"] or job.get("kind") != ENTITY_JOB_KIND or job.get("state") != "queued":
+                out.append("the job named is not this commission's queued work")
+                continue
+            at = _now()
+            said = {"authority": {"cca_id": None, "effective_tier": "ENTITY", "ratified": True, "decided_digest": None,
+                                  "decision_source": BY_STANDING_ORDER, "standing_order": order["order_id"],
+                                  "given_at": order["at"], "until": order["until"]}}
+            c["authority"] = {"cca_id": None, "effective_tier": "ENTITY", "ratified": True}
+            again = c["state"] == "in_progress"
+            c["history"] = list(c.get("history") or []) + ([
+                {"from": "in_progress", "to": "in_progress", "by_principal": BY_STANDING_ORDER, "principal_id": order["by"],
+                 "at": at, "evidence": {**said, "job_id": job["id"], "job_kind": job["kind"],
+                                        "in_place_of": c["seat_run"].get("job_id")}}] if again else [
+                {"from": "proposed", "to": "authorised", "by_principal": BY_STANDING_ORDER, "principal_id": order["by"],
+                 "at": at, "evidence": said},
+                {"from": "authorised", "to": "in_progress", "by_principal": BY_STANDING_ORDER,
+                 "principal_id": order["by"], "at": at, "evidence": {"job_id": job["id"], "job_kind": job["kind"]}}])
+            c["state"] = "in_progress"
+            c["seat_run"] = s["seat_run"]
+            out.append(None)
+        if any(x is None for x in out):
+            _write(d)
+    return out
+
+
 # ── routes ───────────────────────────────────────────────────────────────────────────────────────────────────────
 class TransitionRequest(BaseModel):
     model_config = STRICT
@@ -883,6 +976,10 @@ def run_entity_job(job: Dict[str, Any]) -> str:
     ent = _vsb._load_vsb(str(c["scope"])) or {}
     own = {k: str(ent.get(k) or "")[:300] for k in ("name", "domain", "concept")}
     need = c.get("need") or {}
+    #  G149 (FU-3037) - this door composes on the floor itself, past the gateway's one point: the same rule read here
+    from agentic_core.ai import forecast_rule as _fr3037
+    if _fr3037.refusal(f"{need.get('what') or ''}\n{need.get('where') or ''}"):
+        raise ValueError(f"{_fr3037.SAID} Nothing was composed.")
     material = (f"The entity: {own['name']} ({own['domain']}). Its concept: {own['concept']}\n"
                 f"What is needed: {str(need.get('what') or '')[:600]}\nWhere: {str(need.get('where') or '')[:200]}")
     if job.get("seat_material"):                         # G110b (draft row 4162) - a seat's run: its own record's contracts
@@ -897,6 +994,11 @@ def run_entity_job(job: Dict[str, Any]) -> str:
         c = d["commissions"].get(cid)
         if not c or c.get("state") != "in_progress":
             raise ValueError("the commission moved first; nothing was delivered")
+        #  review 1 of G164 - the switch or the owner's standing order taken away while this composed: nothing delivered
+        from agentic_core.org import role_run as _rr164
+        why = _rr164.order_refusal(job)
+        if why:
+            raise ValueError(f"{why}; nothing was delivered")
         at = _now()
         from agentic_core.api._ai_provenance import call_evidence as _call_evidence2623
         c["entity_artefact"] = {"text": text, "label": ENTITY_DRAFT_LABEL, "job_id": job.get("id"),
@@ -1148,3 +1250,81 @@ async def get_trace(commission_id: str, user: dict | None = Depends(get_current_
     """W2014 - one commission's chain (see trace), or 404 as for an id that names nothing. Writes nothing."""
     user = user if isinstance(user, dict) else None
     return {"trace": trace(_visible(commission_id, user))}
+
+
+#  G149 (FU-3067; P17.37) - A PERSON ASKS FOR A CODING AGENT'S TURN ON A PAGE THAT SHOWS THE EXACT PROMPT. An administrator's
+#  only, and only for a platform commission (an entity's commission is never code): anyone else is answered as for an id that
+#  names nothing. The prompt is shown whole beside the digest its approval is bound to, from the memory of the process it
+#  was asked in; while a turn could not run here the answer says why and nobody is asked for an approval. Nothing here
+#  approves, moves the commission or flips a switch: the approval is a person's, on the approvals page.
+TURNS_SAID = ("Each prompt is shown exactly as it was written; its approval is bound to the digest beside it. It is held in "
+              "this process's memory only, for an hour at most, and is never written down: after a restart, or on another "
+              "process, it is asked again.")
+
+
+class AgentTurnRequest(BaseModel):
+    model_config = STRICT
+    agent: str
+    prompt: str
+
+
+class AgentTurnStart(BaseModel):
+    model_config = STRICT
+    approval_id: str
+
+
+def _turns_commission(cid: str, user) -> Dict[str, Any]:
+    from agentic_core.auth.loop_principals import is_loop_principal
+    c = _visible(cid, user)
+    if c.get("scope") != "platform" or is_loop_principal(user) or not _admin(user):
+        raise _not_found(cid)
+    return c
+
+
+def _turn_principal(user) -> Any:
+    return user if auth_enabled() else "platform"
+
+
+@router.get("/{commission_id}/agent-turns")
+async def agent_turns(commission_id: str, user: dict | None = Depends(get_current_user)):
+    """FU-3067 - the coding agents, why each could not run now, and the turns asked here with their exact prompts."""
+    from agentic_core.interop.acp_client import cascade
+    user = user if isinstance(user, dict) else None
+    c = _turns_commission(commission_id, user)
+    return {"agents": [{"name": n, "product": a.product, "cannot": cascade.cannot(a)}
+                       for n, a in sorted(cascade.agents().items())],
+            "turns": cascade.shown(c["id"]), "said": TURNS_SAID}
+
+
+@router.post("/{commission_id}/agent-turns")
+async def ask_agent_turn(commission_id: str, req: AgentTurnRequest, user: dict | None = Depends(get_current_user)):
+    """FU-3067 - ask a person's approval of one exact prompt: refused, with nothing filed, while it could not run."""
+    from agentic_core.interop import delegation as D
+    from agentic_core.interop.acp_client import cascade
+    from agentic_core.ops import approvals
+    user = user if isinstance(user, dict) else None
+    c = _turns_commission(commission_id, user)
+    if len(req.prompt) > 20_000:
+        raise Refused("PROMPT_TOO_LONG", "a turn's prompt is at most 20,000 characters; nothing was filed", 422).http()
+    try:
+        return {"turn": await cascade.ask_shown(c["id"], req.agent, req.prompt, principal=_turn_principal(user)),
+                "said": TURNS_SAID}
+    except (cascade.Refused, D.Refused, approvals.Refused) as r:
+        raise Refused("NOT_ASKED", str(r)).http() from None
+
+
+@router.post("/{commission_id}/agent-turns/start")
+async def start_agent_turn(commission_id: str, req: AgentTurnStart, user: dict | None = Depends(get_current_user)):
+    """FU-3067 - start the turn a person approved, from the process that holds its prompt; anywhere else it is refused
+    and nothing is spent."""
+    from agentic_core.interop import delegation as D
+    from agentic_core.interop.acp_client import cascade
+    from agentic_core.ops import approvals
+    user = user if isinstance(user, dict) else None
+    c = _turns_commission(commission_id, user)
+    try:
+        got = cascade.start_shown(c["id"], req.approval_id, principal=_turn_principal(user))
+    except (cascade.Refused, D.Refused, approvals.Refused) as r:
+        raise Refused("NOT_STARTED", str(r)).http() from None
+    return {"job": got["job"], "replay": got["replay"],
+            "said": "the turn's job is queued in this process, which holds its prompt; its run is recorded on the trace"}

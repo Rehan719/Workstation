@@ -9,8 +9,9 @@ checkout).
 lookup(frm, to) answers the row when the pair is lossless or conditional, and refuses every other pair WITH ITS REASON:
 an unsupported row's own reason, or "no row maps it" for a pair the table does not name.
 
-THE ONE MAPPING MADE HERE (synthetic only; the Agentic Commerce wire schema is not vendored, FU-2885, so the token's
-shape follows the 2026-04-17 specification's text by hand and nothing is serialised to the wire):
+THE ONE MAPPING MADE HERE (synthetic only; the vendored Agentic Commerce file is the checkout bundle, read by
+interop/commerce/types.py (FU-2885); the delegated payment token's own schema is another file of that release, not
+vendored yet (FU-2869), so its shape follows the 2026-04-17 specification's text by hand and is serialised nowhere):
   closed PaymentMandate -> delegated payment token: token_of(verified) from a chain mandates.verify_chain verified:
       the allowance is one_time, its max_amount the closed hop's amount, its currency XTS, its merchant the payee, its
       expiry the closed hop's, and it names the closed leaf's sha-256 (so the token is the mandate's and no other's).

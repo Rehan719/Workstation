@@ -1,7 +1,9 @@
 """python -m agentic_core.lab - the Owner's lab commands on a development worker (W2503, W2505, W2506; merged round G09).
 
     run EXP --root DIR          run one experiment of docs/LAB_EXPERIMENTS.json, one tester sandbox per arm under DIR
-    env SET --root DIR [--model SLOT]   run a set of agent environments (core, refusals, isolation, rules, all)
+    env SET --root DIR [--model SLOT] [--wait S]   run a set of agent environments (core, refusals, isolation, rules,
+                                all, or one environment's id); --wait waits S seconds for a case to measure it: past its
+                                own cap it is still "timeout", with the seconds it took (G153)
     calibrate                   read every environment's verifier against its plants and its clean reference
     stop                        write the stop file: a running experiment ends at its next trial
     compare EXP                 the comparison of the latest kept run of EXP (reads records, runs nothing)
@@ -32,6 +34,7 @@ def main(argv=None) -> int:
     e.add_argument("set")
     e.add_argument("--root", required=True)
     e.add_argument("--model", default=None)
+    e.add_argument("--wait", type=float, default=None)
     sub.add_parser("calibrate")
     sub.add_parser("stop")
     c = sub.add_parser("compare")
@@ -56,9 +59,12 @@ def main(argv=None) -> int:
             said = {k: out[k] for k in ("run_id", "data_root_unchanged", "stopped", "calibrated", "calibrated_why")}
             said["arms"] = {k: {"passing": v["passing"], "denominator": v["denominator"]} for k, v in out["arms"].items()}
         elif a.cmd == "env":
-            out = runner.run_environments(a.set, a.root, model=a.model)
+            out = runner.run_environments(a.set, a.root, model=a.model,
+                                          **({"wait_seconds": a.wait} if a.wait is not None else {}))
             said = {"run_id": out["run_id"], **{k: out["arms"]["environments"][k] for k in ("passing", "denominator",
-                                                                                              "of")}}
+                                                                                              "of")},
+                    "not_finished": {c["environment"]: c["why"] for c in out["arms"]["environments"]["cases"]
+                                     if c["outcome"] == "timeout"}}
         elif a.cmd == "calibrate":
             out = fixtures.calibrate()
             said = {k: out[k] for k in ("calibrated", "plants", "plants_failed", "references_passed", "basis")}

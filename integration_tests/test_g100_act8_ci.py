@@ -42,7 +42,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 WF = ROOT / ".github/workflows/act8_live.yml"
 COMPOSE = {"twenty": ROOT / ".github/act8/twenty.compose.yml", "erpnext": ROOT / ".github/act8/erpnext.compose.yml"}
-USES_OK = {"actions/checkout@v4", "actions/setup-python@v5"}
+#  CHANGED ON PURPOSE (batch L landing, 2026-12-26): the actions by their full commit and every Python install by hash, as
+#  heavy_tools_live.yml has them; the two files are test_g102_'s (it holds the floor's equal to the backend job's filter)
+USES_OK = {"actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+           "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"}
+PIP_OK = {"pip install --quiet --require-hashes --no-deps --only-binary :all: -r .github/heavy/%s.requirements.txt" % n
+          for n in ("floor", "pytest")}
 LOOP = ("127.0.0.1", "::1")
 #  the release images act 8 names, by repository and tag (twenty/v2.74.0's compose file; frappe_docker v5.0.0+f16)
 RELEASE_IMAGES = {"twenty": {"twentycrm/twenty:v2.74.0", "postgres:16", "redis:8"},
@@ -118,6 +123,11 @@ def workflow_refusals(text: str) -> list:
     uses = {str(s["uses"]) for s in steps if "uses" in s}
     if uses - USES_OK:
         out.append("W4 an action beyond checkout and setup-python (an upload, a cache or a post)")
+    if {ln.strip() for r in runs for ln in r.splitlines() if re.search(r"\bpip\b", ln)} != PIP_OK:
+        out.append("W4 a Python install that is not the hash-pinned floor and pytest")
+    if any(s.get("with") != {"persist-credentials": False} for s in steps
+           if str(s.get("uses", "")).startswith("actions/checkout@")):
+        out.append("W4 the checkout keeps the job's token on the runner")
     if re.search(r"upload-artifact|actions/cache|\bcurl\b|\bwget\b|\bgh\b |\bnc\b|docker (login|push)", allrun):
         out.append("W4 a step uploads, posts or reaches out")
     #  W2 and W5
@@ -226,10 +236,8 @@ def test_g100_workflow_is_started_by_hand_loopback_only_secret_free_artifact_fre
     #  the runner's disk and memory are said, with a warning when short of act 8's figures (FU-2962)
     first = runs["Free disk space and say the runner's disk and memory"]
     assert "GITHUB_STEP_SUMMARY" in first and "-lt 25" in first and "-lt 8" in first
-    #  the floor the backend job installs (test_w1972_'s filter, word for word)
-    spine = (ROOT / ".github/workflows/spine.yml").read_text(encoding="utf-8")
-    filt = "grep -v -E '^(torch|torchsde|triton|nvidia-[a-z0-9-]+|cuda-[a-z0-9-]+)==' requirements.txt"
-    assert filt in spine and filt in runs["Install dependencies (the floor, as the backend job installs it)"]
+    #  the floor the backend job installs, by the lock's hashes (test_g102_ holds the file equal to that job's filter)
+    assert set(runs["Install dependencies (the floor, as the backend job installs it)"].split("\n")) - {""} == PIP_OK
 
 
 @pytest.mark.parametrize("plant, refusal", [
@@ -251,6 +259,9 @@ def test_g100_workflow_is_started_by_hand_loopback_only_secret_free_artifact_fre
                          "          docker compose -f .github/act8/erpnext.compose.yml logs backend"), "W3/W4"),
     (lambda t: t.replace("echo \"containers: no route", "docker run -d -p 3000:3000 x\n          echo \"containers: no route"),
      "W2 a container is started"),
+    (lambda t: re.sub(r"checkout@[0-9a-f]{40}", "checkout@v4", t), "W4 an action beyond"),
+    (lambda t: t.replace("persist-credentials: false", "persist-credentials: true"), "W4 the checkout keeps"),
+    (lambda t: re.sub(r"pip install [^\n]*pytest\.requirements\.txt", "pip install pytest", t), "W4 a Python install"),
     (lambda t: t.replace("-j REJECT", "-j ACCEPT"), "W2 containers may reach"),
     (lambda t: t.replace("steps.egress.outcome == 'success'", "true"), "W2 a service starts under a condition"),
     (lambda t: t.replace("        id: egress\n", "        id: egress\n        continue-on-error: true\n"),
@@ -383,7 +394,7 @@ class _Stand(http.server.BaseHTTPRequestHandler):
             return self._send(200, {"message": "Logged In"})
         if self.path.endswith("setup_wizard.setup_complete"):
             a = body["args"]
-            assert a["company_name"] == "Fixtureby Foods Ltd (made up)" and a["email"].endswith("@example.invalid")
+            assert a["company_name"] == "Fixtureby Foods Ltd (made up)" and a["email"].endswith("@example.com")
             return self._send(200, {"message": {"status": "ok"}})
         if self.path.endswith("user.generate_keys"):
             k, s = self.key.split(":")
@@ -476,6 +487,9 @@ def test_g100_driver_says_only_the_repositorys_lines_and_sets_the_switch_only_in
         calls.append((cmd, env))
         if "pytest" in cmd:
             body = ("twenty: differs\nGET /rest/people: status recorded [200], live [200]\n"
+                    "  GET /rest/people: status recorded [200], live [200]\n    only live: data.people[].position (int)\n"
+                    f"    kinds differ: data.people[].name recorded str, live null\n    only live: {key}, a value\n"
+                    "  a line of another form: 7\n"
                     f"twenty: Only live, under data.people[]: position\nsomething else {key}\ntwenty: {key}\n"
                     "F\n1 failed in 3.21s\n")
             return subprocess.CompletedProcess(cmd, 1, body, "")
@@ -497,6 +511,10 @@ def test_g100_driver_says_only_the_repositorys_lines_and_sets_the_switch_only_in
     assert "--tb=no" in calls[2][0] and "live_owner" in calls[2][0]
     said = run.said
     assert said == ["twenty: empty", "twenty: loaded; 9 record(s)", "twenty: differs",
+                    #  G151: the report's own lines are said (names and kinds), any other indented line is not
+                    "twenty: GET /rest/people: status recorded [200], live [200]",
+                    "twenty: only live: data.people[].position (int)",
+                    "twenty: kinds differ: data.people[].name recorded str, live null",
                     "twenty: Only live, under data.people[]: position",
                     "twenty: (a line was withheld: it held something this run made)", "1 failed in 3.21s"], said
     assert not any(key in ln for ln in out.getvalue().splitlines())
@@ -514,9 +532,10 @@ def test_g100_driver_connects_only_to_the_loopback_literal_with_no_proxy_and_no_
     assert not re.search(r"\bimport (requests|httpx|socket)\b", src)
     op = A._opener()
     assert not any(isinstance(x, A.urllib.request.ProxyHandler) and x.proxies for x in op.handlers)
-    #  the made-up details only: every address at example.invalid; the company and workspace say "(made up)"
+    #  the made-up details only: every address at a domain reserved for examples (ERPNext v16 refuses .invalid: the
+    #  first live run, 26 Dec 2026); the company and workspace say "(made up)"
     assert re.findall(r"[\w.]+@[\w.]+", src) == ["ardelo.mockridge@example.invalid",
-                                                 "corvane.synthwick@example.invalid"]
+                                                 "corvane.synthwick@example.com"]
     assert A.TWENTY_WORKSPACE.endswith("(made up)") and A.ERP_WIZARD["company_name"].endswith("(made up)")
     #  the switch and credential are never typed: named through the service register only
     assert not re.search(r"SERVICE_(TWENTY|ERPNEXT)", src)
@@ -525,4 +544,40 @@ def test_g100_driver_connects_only_to_the_loopback_literal_with_no_proxy_and_no_
     assert ".github/workflows/act8_live.yml" in sit and "gh workflow run act8_live.yml" in sit
     rows = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
     for rid in ("FU-2845", "FU-2955", "FU-2956", "FU-2957", "FU-2962"):
-        assert rows[rid]["status"] == "open" and "G100" in rows[rid]["note"], rid
+        #  CHANGED ON PURPOSE (G151, W3491): the runs were made and are kept (test_g151_records_ holds each row to its own)
+        assert (rows[rid]["status"], rows[rid].get("closed_by")) in (("open", None), ("done", "W3491")), rid
+        assert "G100" in rows[rid]["note"], rid
+
+
+def test_g151_driver_shows_the_missing_and_the_wrong_credential_refused_and_fails_when_either_is_not(monkeypatch):
+    """FU-2957: before anything is loaded, the live test is run with no credential (its refusal names the variable) and
+    with a wrong one (the service's status); a run in which either was not refused so is not a green run."""
+    import act8_ci as A
+    from agentic_core.adapters import service as SV
+    tw = SV.SERVICES["twenty"]
+    key = "made-up-key-" + uuid.uuid4().hex
+    answers = {}
+
+    def fake(env):
+        cred = env.get(tw.credential_env)
+        assert cred != key, "the real credential was used where a refusal is looked for"
+        return subprocess.CompletedProcess([], *answers["none" if cred is None else "wrong"], "")
+    monkeypatch.setattr(A, "live_test", fake)
+    missing = f"twenty: the run stopped: {SV.REFUSE_NO_CREDENTIAL.format(env=tw.credential_env)}\n"
+    good = {"none": (1, missing), "wrong": (1, "twenty: the run stopped: the service answered 401\n")}
+    answers.update(good)
+    run = A.Run("twenty", 3000, io.StringIO())
+    run.keep(key)
+    assert A.refusal_steps(run, key) == 0
+    assert run.said[0].startswith(f"twenty: with no credential: {tw.credential_env} is not set") and \
+        run.said[1] == "twenty: with a wrong credential: the service answered 401", run.said
+    for k, bad in (("none", (0, "1 passed\n")), ("wrong", (0, "twenty: read whole\n")),
+                   ("wrong", (1, "twenty: the run stopped: the service answered 500\n")),
+                   ("none", (1, "twenty: the run stopped: the service answered 401\n"))):
+        answers.update(good)
+        answers[k] = bad
+        run = A.Run("twenty", 3000, io.StringIO())
+        assert A.refusal_steps(run, key) == 1 and "not refused as expected" in "\n".join(run.said), (k, run.said)
+    #  each wrong credential is in the service's own form, so it reaches the service and is refused there
+    for name, wrong in A.WRONG.items():
+        assert SV.CREDENTIAL_FORMS[SV.SERVICES[name].credential_form][0].fullmatch(wrong), name

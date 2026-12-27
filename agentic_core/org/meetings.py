@@ -273,6 +273,9 @@ def shown(m: Dict[str, Any], vsb_id: str, me: str, here) -> Dict[str, Any]:
                     if isinstance(m.get("minutes"), dict) else None),
         "actions": ACTIONS_ARE,
     }
+    if m.get("imported"):                               # G44a (FU-2815): the source's own notes, as stated, never minutes
+        out["imported"] = True
+        out["imported_notes"] = m.get("imported_notes")
     if organiser:
         out["counts"] = {"going": sum(1 for v in rsvp.values() if v == "going"),
                          "not_going": sum(1 for v in rsvp.values() if v == "not going"),
@@ -757,3 +760,32 @@ def tombstone_imported(vsb_id: str, ws_ids: List[str], tomb: Dict[str, Any]) -> 
             _write(vsb_id, doc)
     return n
 
+
+def name_imported_readers(vsb_id: str, *, accounts: List[str], record_ws: Optional[str] = None,
+                          person_ws: Optional[str] = None) -> int:
+    """G44a (FU-2815): a person's act (migration/readers.py, which checks who acts and that each account is a member
+    now). record_ws: this one imported meeting's readers are exactly `accounts`; person_ws: `accounts` added to every
+    imported meeting the imported person organised or attended. They are its invitees here, so they read it; nothing
+    says they attended. Returns the meetings changed."""
+    if not _path(vsb_id).exists():
+        return 0
+    n = 0
+    with _lock(vsb_id):
+        doc = _read(vsb_id)
+        for m in doc["meetings"]:
+            if not (isinstance(m, dict) and m.get("imported")) or m.get("erased"):
+                continue
+            named = person_ws is not None and (m.get("organiser_ref") == person_ws
+                                               or person_ws in (m.get("imported_attendees") or []))
+            if not named and (record_ws is None or m.get("ws_id") != record_ws):
+                continue
+            was = list(m.get("invitees") or [])
+            now = (was + [a for a in accounts if a not in was]) if named else list(accounts)
+            if len(now) > INVITEES_CAP:
+                raise Refused(409, f"a meeting names at most {INVITEES_CAP} readers; nothing was changed")
+            if now != was:
+                m["invitees"] = now
+                n += 1
+        if n:
+            _write(vsb_id, doc)
+    return n

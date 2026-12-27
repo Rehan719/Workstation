@@ -91,7 +91,7 @@ export const PendingSections: React.FC<{
               </button>
             )}
             {s.offers.includes('write') && (writeHref
-              ? <a data-testid={`pending-write-${s.section}`} href={writeHref} className="text-[10px] underline text-highlight">Write it yourself</a>
+              ? <a data-testid={`pending-write-${s.section}`} href={writeHref} className="text-xs underline text-accent-2">Write it yourself</a>
               : <button type="button" data-testid={`pending-write-${s.section}`} onClick={() => onWrite?.(s.section)}
                   className="text-xs px-3 py-1 rounded-lg border border-subtle text-ink-secondary">Write it yourself</button>)}
           </div>

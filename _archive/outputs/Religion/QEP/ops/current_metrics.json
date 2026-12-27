@@ -1,9 +1,0 @@
-{
-  "timestamp": "2026-04-03T22:33:07.177542+00:00",
-  "latency_ms": 264.06924211975405,
-  "error_rate": 0.019740653001460814,
-  "throughput_rps": 1008,
-  "sla_status": "breached",
-  "active_instances": 6,
-  "ai_model_accuracy": 0.9620956320724506
-}

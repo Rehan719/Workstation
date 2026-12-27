@@ -272,7 +272,7 @@ export const TransformationDashboard: React.FC = () => {
                 {orch.cascade.map(s => (
                   <div key={s.step} title={s.basis ?? ''} className="flex items-center gap-3 p-2.5 rounded-xl bg-overlay border border-subtle">
                     <span className="text-xs font-black text-ink-muted w-4">{s.step}</span>
-                    {s.verified === true ? <CheckCircle2 size={13} className={`shrink-0 ${s.checks === 'delivery' ? 'text-emerald-400' : 'text-slate-400'}`} />
+                    {s.verified === true ? <CheckCircle2 size={13} className={`shrink-0 ${s.checks === 'delivery' ? 'text-ok' : 'text-ink-muted'}`} />
                       : s.verified === null ? <span className="text-ink-muted font-black text-xs w-[13px] text-center shrink-0" aria-label="not assessable">—</span>
                       : <Circle size={13} className="text-warn shrink-0" />}
                     <div className="min-w-0 flex-1">
@@ -327,9 +327,9 @@ export const TransformationDashboard: React.FC = () => {
                   <div className="flex flex-wrap gap-x-4 gap-y-1">
                     {p.evidence.map((e, i) => (
                       <span key={i} className="flex items-center gap-1.5 text-xs font-bold">
-                        {e.met ? <CheckCircle2 size={11} className="text-emerald-400" /> : <Circle size={11} className="text-ink-muted" />}
+                        {e.met ? <CheckCircle2 size={11} className="text-ok" /> : <Circle size={11} className="text-ink-muted" />}
                         {/* W613 (FU-504) — null is NOT ASSESSED (the route census could not be read), never "not mounted" */}
-                        <span className={e.met ? 'text-slate-400' : 'text-ink-muted'} title={e.basis}>{e.label}{e.met === null ? ' — not assessed' : ''}</span>
+                        <span className={e.met ? 'text-ink-muted' : 'text-ink-muted'} title={e.basis}>{e.label}{e.met === null ? ' — not assessed' : ''}</span>
                       </span>
                     ))}
                   </div>

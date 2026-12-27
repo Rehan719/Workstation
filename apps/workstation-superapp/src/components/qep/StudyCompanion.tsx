@@ -83,7 +83,7 @@ export const StudyCompanion: React.FC<{ signedIn: boolean }> = ({ signedIn }) =>
       {held && <p data-testid="study-companion-held" className="text-xs text-ink-muted">{held}</p>}
       {about && (
         <>
-          {about.delivered && <p data-testid="study-companion-delivered" className="text-[10px] text-amber-300">{about.delivered}</p>}
+          {about.delivered && <p data-testid="study-companion-delivered" className="text-xs text-warn">{about.delivered}</p>}
           <p data-testid="study-companion-what" className="text-xs text-ink-secondary">{about.what}</p>
           <p data-testid="study-companion-never" className="text-xs text-ink-muted">{about.never}</p>
           <form className="flex gap-2 items-end" onSubmit={e => { e.preventDefault(); void ask({ question }); }}>

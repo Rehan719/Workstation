@@ -295,7 +295,11 @@ PROCESS_MEMORY = {
     "agentic_core/ai/improvement_engine.py:improvement_engine": _pm(False, _PLATFORM),
     #  G83 (FU-2231) - the former model aliases, empty since they are refused
     "agentic_core/ai/model_roles.py:ALIASES": _pm(False, "empty: the former model-setting aliases, refused (FU-2231)"),
+    "agentic_core/ai/native/model_resource.py:_LAST_SIZES": _pm(False, "G161 - each local runtime's own list of its "
+                                                                       "models' sizes, as last read; no person's data"),
     "agentic_core/ai/native/orchestrator.py:LOCAL_REQUEST_OPTIONS": _pm(False, "the local model's request options"),
+    "agentic_core/ai/native/coverage.py:_FILE_DIGESTS": _pm(False, "G138 review 2 - the sha256 of an engine's model "
+                                                         "file, keyed by its path, size and time; no person's data"),
     #  W2001 (P7.4) - the registers' last reading per file, keyed on what the file is (path, inode, size, mtime, ctime)
     "agentic_core/ai/use_register.py:_CACHE": _pm(False, "the permitted-use and provider-feature registers' last "
                                                           "reading; the platform's own files, no person's data"),
@@ -373,6 +377,13 @@ PROCESS_MEMORY = {
         True, "per scope (a scope: one person's single-use delegation, G86; no route reads it): one admitted turn's "
               "prompt to a coding agent (repository text), its commission and delegation ids; ends when its job runs or "
               "its delegation expires"),
+    #  G149 (FU-3067) - the turns asked on the commission trace and not started yet: at most 50, an hour each
+    "agentic_core/interop/acp_client/cascade.py:_ASKED": _pm(
+        True, "per scope (a scope: one platform commission, shown to an administrator only, G149): one asked turn's prompt "
+              "to a coding agent (repository text) and its approval's id; ends when it is started or its hour is past"),
+    "agentic_core/interop/acp_client/cascade.py:_OPENERS": _pm(False, _PLATFORM),
+    #  G149 (FU-3074) - how many lines each of the ledger's two append-only records last had, and the last one's hash
+    "agentic_core/interop/witness.py:_SEEN": _pm(False, _COUNTS),
     "agentic_core/api/agent_hub.py:_SSE_CLIENTS": _pm(False, "open stream connections per account (W1703); "
                                                              "no record"),
     "agentic_core/api/agent_hub.py:_HANDOFFS_INDEX": _pm(False, "per file: its owner stamp and channel (W1703); "
@@ -407,7 +418,6 @@ PROCESS_MEMORY = {
                                                   "read through _load_vsb, kept beside that record object only for its "
                                                   "own write's "
                                                   "merge (FU-2582); answered by no route; the last 512, then dropped"),
-    "agentic_core/api/waiting.py:NOT_READ_YET": _pm(False, _COUNTS),
     "agentic_core/app_mvp.py:_ws": _pm(False, "open sockets and their held sign-in claims (W1712); no record"),
     "agentic_core/auth/child_accounts.py:SEAMS": _pm(False, "the child mode's named seams, fixed at import"),
     "agentic_core/auth/child_accounts.py:SEAM_STATUS": _pm(False, "each filled seam's status reader, fixed at import (W1953, G53)"),
@@ -450,6 +460,8 @@ PROCESS_MEMORY = {
     "agentic_core/organism/immune.py:immune": _pm(False, "error events' times and kinds; no person's words"),
     "agentic_core/organism/nervous.py:nervous": _pm(False, "the platform's signals and totals"),
     "agentic_core/organism/self_healing.py:self_healer": _pm(False, "circuit states and healing events"),
+    "agentic_core/religious_domain/api.py:_ASKING": _pm(False, "the addresses of published texts being fetched now"),
+    "agentic_core/religious_domain/api.py:_NO_TEXT_SINCE": _pm(False, "the addresses of published texts not given, and when"),
     "agentic_core/religious_domain/api.py:_SURAH_NAMES_CACHE": _pm(False, "a published catalogue's names"),
     "agentic_core/religious_domain/subject_screen.py:_SINGLE_TERMS_1720R2": _pm(False, "a screen's fixed terms"),
     "agentic_core/request_guard.py:_SAID_OFF": _pm(False, _COUNTS),
@@ -549,11 +561,14 @@ def load_register(path: pathlib.Path = REGISTER_FILE) -> dict:
 
 
 def entry_for(relpath: str, register: dict | None = None):
-    """The register's entries whose `lives` patterns match a file under the data root ([] when none does)."""
+    """The register's entries whose `lives` patterns match a file under the data root ([] when none does). G44a: a
+    computed store's {vsb_id}, {channel_id} or {account_id} is read as any one name (it was matched letter for letter, so
+    no file of the organisation's stores was ever named, and every snapshot and every bundle left them out)."""
     import fnmatch
+    import re
     register = load_register() if register is None else register
     return [e["store"] for e in register["stores"]
-            if any(fnmatch.fnmatchcase(relpath, pat) for pat in e.get("lives") or ())]
+            if any(fnmatch.fnmatchcase(relpath, re.sub(r"\{[a-z_]+\}", "*", pat)) for pat in e.get("lives") or ())]
 
 
 # ── the erasure ────────────────────────────────────────────────────────────────────────────────────────────────────

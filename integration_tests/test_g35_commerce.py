@@ -227,7 +227,9 @@ def test_w3325_a_review_account_never_pays_and_the_census_fails_on_an_unlisted_r
     mine = [op for op in floor if op[1].startswith(("/api/v1/interop/commerce", "/api/v1/interop/ap2"))]
     #  CHANGED ON PURPOSE (merged round G36, W3329) 8 -> 9: the trusted surface's request to sign an open mandate
     #  (POST /api/v1/interop/ap2/surface/requests) joins the floor
-    assert len(mine) == 9 and ("POST", "/api/v1/interop/commerce/orders/{order_id}/refunds") in mine
+    #  CHANGED ON PURPOSE (G44a, FU-2969) 9 -> 10: the flow over a person's own signed mandate
+    #  (POST /api/v1/interop/ap2/surface/flows) joins it too
+    assert len(mine) == 10 and ("POST", "/api/v1/interop/commerce/orders/{order_id}/refunds") in mine
     assert ("POST", "/api/v1/interop/ap2/mandates/sign") in mine
 
     class Req:
@@ -293,9 +295,9 @@ def test_w3325_no_currency_field_holds_wst_and_real_is_refused_whatever_is_set(g
         consts = [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)
                   and n.value != doc]
         assert not any("REAL_MONEY" in v for v in consts), f.name
-    # the wire schema is pending: nothing is serialised; a WST session never is
-    with pytest.raises(types.Refused):
-        types.wire(C.read()["sessions"][s2["id"]])
+    #  CHANGED ON PURPOSE (W3498, FU-2885; the schema vendored at the Owner's sitting G): a synthetic session is
+    #  serialised to the vendored schema, and says it is simulated; a WST session never is
+    assert types.wire(C.read()["sessions"][s2["id"]])["metadata"]["simulated"] is True
     with pytest.raises(types.Refused, match="OD-P8"):
         types.wire(C.read()["sessions"][s["id"]])
 

@@ -393,3 +393,51 @@ def test_g116_landing_an_adults_only_courses_website_carries_no_childrens_senten
     assert "Evening bookkeeping courses." in seen and "missed bookkeeping" in seen
     r = client.get(f"/api/v1/vsb/{vid}/website/page/about")
     assert r.status_code == 200 and "tutoring for children" not in r.text
+
+
+def test_g171_a_commit_git_refused_is_said_as_refused(client, monkeypatch):
+    """FU-3452 - git's own refusal, two ways, on the routes: a signer that is not there (git commit refuses) and a
+    locked index (git add refuses). Each answered 200 with mechanism 'git' and the id of the commit before, or none.
+    Now the answer carries no id and says which step refused, with no path of the server's; the next commit that git
+    takes carries the files; and a generation with nothing to commit is not called refused."""
+    assert shutil.which("git"), "this guard reads git's own refusals: git is needed"
+    vid = _establish(client, "appointments")
+    root = _root(vid)
+    n = int(os.environ.get("GIT_CONFIG_COUNT") or 0)
+    head = lambda: subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(root), capture_output=True,  # noqa: E731
+                                  text=True, timeout=30).stdout.strip()[:12]
+    with monkeypatch.context() as m:
+        for i, (k, v) in enumerate((("commit.gpgsign", "true"), ("gpg.format", "openpgp"),
+                                    ("gpg.program", "g171-no-such-signer"))):
+            m.setenv(f"GIT_CONFIG_KEY_{n + i}", k)
+            m.setenv(f"GIT_CONFIG_VALUE_{n + i}", v)
+        m.setenv("GIT_CONFIG_COUNT", str(n + 3))
+        r = client.post(f"/api/v1/vsb/{vid}/repo")
+        assert r.status_code == 200, r.text[:400]
+        first = r.json()["version_control"]
+    assert (first["mechanism"], first["commit"], first["commits_total"], first["recorded"]) == ("git", None, 0, False), first
+    assert "git refused this commit (git commit ended " in first["note"] and str(root) not in first["note"], first
+    assert not (root / "versions.json").exists()
+
+    made = client.post(f"/api/v1/vsb/{vid}/repo").json()["version_control"]
+    assert made["commit"] and made["commit"] == head() and made["commits_total"] == 1, made
+    assert "recorded" not in made and made["no_changes"] is False, made
+
+    lock = root / ".git" / "index.lock"
+    lock.write_bytes(b"")
+    try:
+        s = client.post(f"/api/v1/vsb/{vid}/repo/ship").json()
+    finally:
+        lock.unlink()
+    held = s["version_control"]
+    assert (held["commit"], held["recorded"], held["commits_total"]) == (None, False, 1), held
+    assert "(git add ended " in held["note"] and str(root) not in held["note"], held
+    assert head() == made["commit"], "the commit before is git's own, and is not answered as this one"
+
+    from agentic_core.api import vsb
+    assert vsb._commit_said(held) == {"commit": None, "commit_refused": held["note"]}
+    assert vsb._commit_said(made) == {"commit": made["commit"]}
+    taken = vsb._version_control_commit(root, vid, "g171", None)
+    assert taken["commit"] == head() != made["commit"] and taken["commits_total"] == 2, taken
+    same = vsb._version_control_commit(root, vid, "g171", None)
+    assert same["no_changes"] is True and same["commit"] == taken["commit"] and "recorded" not in same, same

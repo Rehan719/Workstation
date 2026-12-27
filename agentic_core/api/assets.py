@@ -494,8 +494,19 @@ VIRTUAL_ONLY = ("Any figure is virtual WST as a person entered it, or not stated
 MACHINE_REFUSED = ("A record of an entity's assets is entered by a person: this account is a service identity, which "
                    "no person signs in to. Nothing was written.")
 ASSET_NOTED = "Safety and insurance are noted as a person entered them; this platform judges neither."
+#  G146 review 2 (FU-3160) - no rule about words can tell a name made of ordinary words from prose, so the two writes do
+#  not rest on one: a text is kept only when the person entering it states that it names no person (this field, true)
+NAMES_FIELD = "names_no_person"
+NAMES_NOT_STATED = ("Field '{field}' is kept only when the person entering it states that it names no person: read it again "
+                    "and send '" + NAMES_FIELD + "' as true. A rule about words cannot tell a name made of ordinary words, "
+                    "so the platform asks. Nothing was written.")
+NAMES_SAID = ("A text is kept only after the person entering it states that it names no person: the words are checked too, "
+              "but no rule about words can prove it.")
 _MAX_WST = 1_000_000_000.0
-_LIMITS = {"what": 120, "note": 300}
+#  G146 (FU-3160) - an optional field of the two writes: the words of the text a person states are a maker's or a model's
+MAKE_FIELD = "make_or_model"
+_MAKE_WORDS = 4
+_LIMITS = {"what": 120, "note": 300, MAKE_FIELD: 60}
 
 
 def _entity_owner(vsb_id: str, user, write: bool) -> dict:
@@ -516,7 +527,24 @@ def _machine(u: dict) -> bool:
     return bool(u.get("service_identity")) or is_loop_principal(u)
 
 
-def _plain(value, field: str) -> str:
+def _make_stated(body: dict) -> str:
+    """G146 (FU-3160) - the maker's or model's name a person states for the words of this text, or "": at most
+    _LIMITS characters and _MAKE_WORDS words, screened as the text is (a title, a cue or a contact shape is refused)
+    and never kept as a field: what is kept is the text itself."""
+    m = body.get(MAKE_FIELD)
+    if m is None:
+        return ""
+    m = m.strip() if isinstance(m, str) else ""
+    from agentic_core.api.v200.contribute import person_name_shapes, personal_shapes
+    if (not m or len(m) > _LIMITS[MAKE_FIELD] or len(m.split()) > _MAKE_WORDS or "'" in m or "\u2019" in m
+            or personal_shapes(m) or person_name_shapes(m)):
+        raise HTTPException(status_code=422, detail=(
+            f"Field '{MAKE_FIELD}' is the maker's or the model's name alone, at most {_MAKE_WORDS} words and "
+            f"{_LIMITS[MAKE_FIELD]} characters, and never a person's. Nothing was written."))
+    return m
+
+
+def _plain(value, field: str, made: str = "") -> str:
     """A short text a person typed: no contact detail (an @, a web address, a run of six digits) rides in it."""
     import re
     s = value.strip() if isinstance(value, str) else ""
@@ -531,17 +559,36 @@ def _plain(value, field: str) -> str:
     #  G132's landing (W3457; review 1's residual): the platform's one privacy screen (contribute.personal_shapes, as
     #  the feedback export and the testers' rows use it) reads the text too - an email, a phone number's, a UK
     #  postcode's, a National Insurance number's or a card's shape, a credential, and the Owner's private markers (the
-    #  names on the Owner's list, read when that list is present). The shape is named, never the text. G136a (FU-3160,
-    #  narrowed): and the platform's shared name screen (contribute.person_name_shapes) - a name after a title, or two
-    #  capitalised words after a word that says a person acted ("serviced by", "spoke to", "named"), never a firm's
-    #  style; a bare capitalised name with no title or cue reads as a make or model's and is not caught (FU-3160 open).
+    #  names on the Owner's list, read when that list is present). The shape is named, never the text. G136a and G146
+    #  (FU-3160): and the platform's one name screen (agentic_core/person_names.py) - by the shapes around a name (a
+    #  title, a word that says a person acted) and by its words: a word that is neither an ordinary word, a common
+    #  maker's nor one the person states is a maker's or a model's (make_or_model, read here and kept nowhere of its
+    #  own) is read as a person's name, in capitals or not, wherever it stands. That module says what it cannot catch;
+    #  the person states the rest before anything is kept (_names_nobody).
     from agentic_core.api.v200.contribute import person_name_shapes, personal_shapes
+    from agentic_core.person_names import Unread, places_of, unknown_names
     shapes = personal_shapes(s) + person_name_shapes(s)
     if shapes:
         raise HTTPException(status_code=422, detail=(
             f"Field '{field}' says what the thing is, and holds no person's data: it carries {shapes[0]}. Nothing "
             f"was written."))
+    try:
+        odd = unknown_names(s, stated=(made,) if made else (), makes=True)
+    except Unread:
+        raise HTTPException(status_code=503, detail=(
+            "The words this platform reads a name against could not be read whole, so nothing was written.")) from None
+    if odd:
+        raise HTTPException(status_code=422, detail=(
+            f"Field '{field}' says what the thing is, and holds no person's data: {len(odd)} word(s) of it "
+            f"({places_of(s, odd)}) read as a person's name (neither an ordinary word nor a common maker's). Take a name out; if the words are the "
+            f"maker's or the model's name, send them again in '{MAKE_FIELD}' as well. Nothing was written."))
     return " ".join(s.split())
+
+
+def _names_nobody(body: dict, field: str) -> None:
+    """G146 review 2 (FU-3160) - the person's own statement that the text names no person: true itself, nothing like it."""
+    if body.get(NAMES_FIELD) is not True:
+        raise HTTPException(status_code=422, detail=NAMES_NOT_STATED.format(field=field))
 
 
 def _allowed(body, fields: tuple, what: str) -> dict:
@@ -609,7 +656,7 @@ def _entity_public(a: dict) -> dict:
 
 def _entity_answer(vsb_id: str, rows: list) -> dict:
     return {"vsb_id": vsb_id, "assets": [_entity_public(a) for a in rows], "listed": len(rows), "needed": False,
-            "said": [NONE_NEEDED, VIRTUAL_ONLY, ASSET_NOTED], "real_money": False}
+            "said": [NONE_NEEDED, VIRTUAL_ONLY, ASSET_NOTED, NAMES_SAID], "real_money": False}
 
 
 @router.get("/entities/{vsb_id}")
@@ -623,8 +670,10 @@ async def entity_assets(vsb_id: str, user: dict | None = Depends(get_current_use
 async def add_entity_asset(vsb_id: str, body: Any = Body(None), user: dict | None = Depends(get_current_user)):
     """G132 - the entity's owner lists one physical thing: what it is, its kind and how it is held."""
     _entity_owner(vsb_id, user, write=True)
-    b = _allowed(body, ENTITY_ASSET_FIELDS, "an entity's asset")
-    a = {"asset_id": f"eas-{uuid.uuid4().hex[:10]}", "what": _plain(b.get("what"), "what"),
+    b = _allowed(body, ENTITY_ASSET_FIELDS + (MAKE_FIELD, NAMES_FIELD), "an entity's asset")
+    what = _plain(b.get("what"), "what", _make_stated(b))
+    _names_nobody(b, "what")
+    a = {"asset_id": f"eas-{uuid.uuid4().hex[:10]}", "what": what, NAMES_FIELD: True,
          "kind": _one_of(b, "kind", ENTITY_KINDS), "held": _one_of(b, "held", HELD_AS), "entered_at": _now(),
          "records": []}
     _entity_change(vsb_id, lambda rows: rows.append(a))
@@ -638,7 +687,7 @@ async def add_entity_asset_record(vsb_id: str, asset_id: str, body: Any = Body(N
     WST or not stated, and a disposed asset takes no further record."""
     import re
     _entity_owner(vsb_id, user, write=True)
-    b = _allowed(body, RECORD_FIELDS, "an asset's record")
+    b = _allowed(body, RECORD_FIELDS + (MAKE_FIELD, NAMES_FIELD), "an asset's record")
     kind = _one_of(b, "kind", RECORD_KINDS)
     on = str(b.get("on") or "")
     try:
@@ -647,7 +696,9 @@ async def add_entity_asset_record(vsb_id: str, asset_id: str, body: Any = Body(N
         ok = False
     if not ok:
         raise HTTPException(status_code=422, detail="Field 'on' must be a date written YYYY-MM-DD. Nothing was written.")
-    note = _plain(b["note"], "note") if b.get("note") not in (None, "") else None
+    note = _plain(b["note"], "note", _make_stated(b)) if b.get("note") not in (None, "") else None
+    if note is not None:
+        _names_nobody(b, "note")
     amt = b.get("amount_wst")
     if amt is not None:
         if kind not in COST_KINDS:
@@ -661,7 +712,7 @@ async def add_entity_asset_record(vsb_id: str, asset_id: str, body: Any = Body(N
                 "stated). Nothing was written."))
         amt = round(float(amt), 2)
     rec = {"record_id": f"ear-{uuid.uuid4().hex[:10]}", "kind": kind, "on": on, "note": note, "amount_wst": amt,
-           "entered_at": _now()}
+           "entered_at": _now(), **({NAMES_FIELD: True} if note is not None else {})}
 
     def change(rows):
         a = next((r for r in rows if r.get("asset_id") == asset_id), None)

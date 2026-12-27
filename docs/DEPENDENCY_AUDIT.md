@@ -42,6 +42,31 @@ shared, ui). The record is `docs/DEPENDENCY_AUDIT.json`; the table below is writ
   lock or the lock no longer agrees on whether it is runtime, when the record holds fewer entries than its first
   audit counted, or when a fixed one's vulnerable range holds a version the lock installs again.
 
+## The Python advisories in the release image: a local scan (G137a; not the Owner's record)
+
+<!-- g137a:python-local-scan (written by scripts/dependency_audit.py --local-scan; do not edit by hand) -->
+
+A local scan of 2026-12-25 (G137a; not the Owner's record): pip-audit 2.10.1 -s pypi --no-deps --disable-pip on the image's floor (requirements.txt through the Dockerfile's filter, markers read for CPython 3.12 on Linux x86_64); PyPI states no severity, so none is claimed. Before: 121 advisories in 14 packages; after: 5 in 4. On the Owner's word: follow recommendations (25 Dec 2026): each release-image package with a fixed version moves to it; a package with none gets a row.
+
+| Package | Before | After | Advisories before | Left open | Row | Done, or why it stays |
+|---|---|---|---|---|---|---|
+| anyio | 4.13.0 | 4.14.2 | 2 | none | - | 4.14.2, the lowest release clear of both (a minor step) |
+| certifi | 2026.2.25 | 2026.10.18 | 1 | none | - | 2026.10.18, the lowest release clear of it |
+| ecdsa | 0.19.2 | 0.19.2 | 1 | PYSEC-2026-1325 | FU-3424 | stays: no fixed release exists (the project puts side channels out of scope); not reached as measured: nothing in agentic_core imports ecdsa, and python-jose (installed with its cryptography extra) builds EC keys with its cryptography backend, so importing jose and agentic_core.auth.core loads no ecdsa module |
+| filelock | 3.25.2 | 4.3.0 | 36 | none | - | 4.3.0, the lowest release clear of all 36: a major step, since no 3.x release fixes them (4.0.0's one breaking change is SoftReadWriteLock's on-disk protocol; nothing in the product imports filelock, torch outside the image is its one dependant) |
+| fpdf2 | 2.8.7 | 2.8.8 | 2 | none | - | 2.8.8, the lowest release clear of both (a patch step; declared in pyproject.toml) |
+| fsspec | 2026.2.0 | 2026.6.0 | 1 | none | - | 2026.6.0, the lowest release clear of it |
+| httpcore2 | 2.3.0 | 2.12.0 | 1 | none | - | 2.12.0: 2.10.0 is the lowest release clear of it, and httpx2 2.12.0 requires httpcore2 2.12.0 exactly |
+| httpx2 | 2.3.0 | 2.12.0 | 3 | none | - | 2.12.0, the lowest release clear of all three (every 2.4-2.11 release carries at least one) |
+| idna | 3.11 | 3.18 | 1 | none | - | 3.18: 3.15 is the lowest release clear of it, and httpx2 2.12.0 requires idna 3.18 or later |
+| opentelemetry-api | 1.40.0 | 1.45.2 | 2 | none | - | 1.45.2, the lowest release clear of both (1.45.2 no longer requires importlib-metadata, so importlib-metadata and zipp leave the lock) |
+| pillow | 12.1.1 | 13.0.0 | 61 | CVE-2026-137940 | FU-3426 | 13.0.0, the lowest release clear of 60 of the 61: a major step, since 12.3.0 still carries 59 (13.0.0's breaking changes: Python 3.10 dropped, I-mode PNG saves, Image.fromarray's mode, get_child_images, Image._show, ImageCms product_name/info, ExifTags.IFD.Makernote; the product uses none of them, it draws with Image, ImageDraw and ImageFont); one advisory has no fixed release; not reached as measured: nothing in agentic_core, fpdf2, matplotlib or python-pptx uses ImageMath |
+| pyasn1 | 0.6.3 | 0.6.5 | 7 | none | - | 0.6.5, the lowest release clear of all seven (a patch step) |
+| python-jose | 3.5.0 | 3.5.0 | 1 | PYSEC-2026-4298 | FU-3425 | stays: no fixed release exists (3.5.0 is the latest); not reached as measured: each of the four jwt.decode calls in agentic_core pins one algorithm (HS256 with the server's own secret in auth/core.py and auth/held_sign_in.py; RS256 with a public key in auth/outside_signin.py and integrations/lti_launch.py), and the advisory needs algorithms left unrestricted |
+| setuptools | 81.0.0 | 81.0.0 | 2 | GHSA-xmj3-9gf7-h52w, PYSEC-2026-3447 | FU-3427 | stays: 84.1.0 fixes both, but torch 2.11.0 (in the lock, outside the image) requires setuptools below 82, and torch is out of this change; not reached as measured: nothing in agentic_core imports setuptools or pkg_resources, and the advisories need an sdist built from MANIFEST.in on macOS or a legacy wheel install on Windows |
+
+<!-- /g137a:python-local-scan -->
+
 ## A local scan, 24 Dec 2026 (G126; not the Owner's record)
 
 <!-- g126:local-scan -->

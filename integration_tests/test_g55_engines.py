@@ -344,6 +344,12 @@ def test_w1923_the_chief_hears_a_voice_only_by_the_local_transcriber_and_keeps_n
 
     _box_or_skip(monkeypatch)
     d, model = _fake_transcriber(tmp_path, "open the quarterly plan")
+    #  CHANGED ON PURPOSE (G138, FU-3428): the transcriber is used only when its coverage row is complete; here the
+    #  stand-in's row is made complete, so the path past the gate is the one this guard drives (the gate's own guards
+    #  are integration_tests/test_g138_model_coverage.py)
+    from agentic_core.ai.native import coverage as _cov138
+    monkeypatch.setattr(_cov138, "admit", lambda key, modality, build=None: {"admitted": True,
+                                                                              "why": "made complete for this guard"})
     monkeypatch.setattr(media, "TRANSCRIBER_BINARIES", ("whisper-cli",))
     monkeypatch.setenv("PATH", f"{d}{os.pathsep}{os.environ.get('PATH', '')}")
     monkeypatch.setenv(media.TRANSCRIBER_SETTING, str(model))

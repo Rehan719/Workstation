@@ -522,10 +522,14 @@ class _Log:
     #  channel (503, never read as a fresh one), and the erasure walks it by the head rebuilt in memory, never written
     #  (as W-ERASE's). Each repair is recorded in repairs.json with a sha256 and a byte count, never a word, id or key;
     #  a repairs.json that is itself torn is begun again, saying so.
-    #  G82 (FU-3025) - THE OWNER'S REPAIR (repair_head, asked through repair_channel): a channel whose head is missing or
-    #  torn is given one written from the segments present, every row in them taken as committed, by the entity owner's
-    #  own act with the last number typed back. It drops no message, author, or live key: the rows stay as they are for
-    #  the erasure to find, the id buckets are written again from them, and the key buckets from the rows of the last
+    #  G82 (FU-3025) - THE REPAIR BY A PERSON IN IT (repair_head, asked through repair_channel and between_repair): a
+    #  channel whose head is missing or torn is given one written from the segments present, every row in them taken as
+    #  committed, with the last number typed back. WHO (OWNER RULING 2026-12-26, "Yes, only people in it"; G164, FU-3068):
+    #  a reader of the channel - either person of a private one; for a channel two entities share, a member of either who
+    #  has written in it. Nobody else, the entity's owner and an administrator included, is told the channel exists; the
+    #  others in it are told (last_repair, shown to its readers), and it is recorded with who did it (their account id,
+    #  taken out by their erasure: forget_repairer). It drops no message, author, or live key: the rows stay as they are
+    #  for the erasure to find, the id buckets are written again from them, and the key buckets from the rows of the last
     #  day. The readers' own markers are lost with the head (each starts again). A torn segment is not repaired by it.
     REPAIRS = "repairs.json"
     TORN = "torn"                                       # the marker's key: a head.json that says it is not a head
@@ -709,22 +713,59 @@ class _Log:
         except ValueError:
             pass
         self._record_repair({"file": "head.json", "lost_bytes": len(raw), "lost_sha256": hashlib.sha256(raw).hexdigest(),
-                             "why": "a torn head's bytes taken out for an erasure; the channel stays closed until its "
-                                    "owner repairs it"})
+                             "why": "a torn head's bytes taken out for an erasure; the channel stays closed until a "
+                                    "person in it repairs it"})
         _write(self.head_path, marker)
         _log.warning("org comms: a torn head's bytes taken out for an erasure (%s bytes)", len(raw))
         return 1
 
-    def repair_head(self, confirm: Optional[int]) -> Dict[str, Any]:
-        """G82 (FU-3025) - inside the lock, by the entity owner's own act: a missing or torn head written from the
-        segments present, and every torn or incomplete id and key bucket from their rows (see above). Refused (409) with
+    def forget_repairer(self, account_id: str) -> int:
+        """G164 - for the erasures, inside the lock: the person's account id and label taken out of each repair they made;
+        a torn record of repairs (its bytes can hold the id) is begun again, saying so. How many records were changed."""
+        p = self.dir / self.REPAIRS
+        if not p.exists():
+            return 0
+        torn, rows = self._torn_bytes(p, "repairs", list) is not None, self._past_repairs()
+        mine = [r for r in rows if isinstance(r, dict) and r.get("by") == account_id]
+        for r in mine:
+            r.update(by=None, by_label=ERASED_LABEL)
+        if mine or torn:
+            _write(p, {"repairs": rows})
+        return len(mine)
+
+    def last_repair(self) -> Optional[Dict[str, Any]]:
+        """The latest repair a person in the channel made, or None (none made, none finished, or the record cannot be read).
+        G164 review 2 - one that was begun (recorded first, `finished` False) and cut off is told only once the channel is
+        whole: a repair that did not happen is never said to have."""
+        p = self.dir / self.REPAIRS
+        try:
+            rows = _read(p, {"repairs": []})["repairs"] if p.exists() else []
+        except (Refused, KeyError):
+            return None
+        if not isinstance(rows, list):
+            return None
+        made = [r for r in rows if isinstance(r, dict) and r.get("by_label")]
+        if made and made[-1].get("finished") is False:
+            try:
+                if self._head_doc() is None or self._torn_buckets():
+                    made = [r for r in made if r.get("finished") is not False]
+            except Refused:
+                return None
+        return made[-1] if made else None
+
+    def _torn_buckets(self) -> List[pathlib.Path]:
+        return [p for kind in ("ids", "keys") if (self.dir / kind).is_dir()
+                for p in sorted((self.dir / kind).glob("*.json")) if self._torn_bytes(p, kind, dict) is not None]
+
+    def repair_head(self, confirm: Optional[int], by: str, by_label: str, by_entity: str) -> Dict[str, Any]:
+        """G82 (FU-3025) - inside the lock, by the own act of a person in the channel (`by`, checked by the
+        caller): a missing or torn head written from the segments present, and every torn or incomplete id and key bucket from their rows (see above). Refused (409) with
         nothing written when nothing is wrong, or until the last number it would take is typed back; refused (503) while
         a segment is torn. What it took as committed."""
         if self.legacy is not None and self.legacy.exists():
             self.head()                                 # the one-document file is moved, or refused, by its own rule
         h = self._head_doc()
-        torn = [p for kind in ("ids", "keys") if (self.dir / kind).is_dir()
-                for p in sorted((self.dir / kind).glob("*.json")) if self._torn_bytes(p, kind, dict) is not None]
+        torn = self._torn_buckets()
         if h is not None and not torn:
             raise Refused(409, "This channel's record is whole, so there is nothing to repair. Nothing was changed.")
         if h is None and not self.exists():
@@ -746,7 +787,24 @@ class _Log:
                                f"channel's own, a post that was cut off among them, and it cannot be undone. To do it, "
                                f"type back the last number, {last} (confirm_last). Nothing was changed.")
         self._record_repair({"file": "head.json" if h is None else "ids, keys", **took,
-                             "why": "repaired by the entity's owner, the last number typed back"})
+                             "by": by, "by_label": by_label, "by_entity": by_entity, "finished": False,
+                             "why": "repaired by a person in the channel, the last number typed back"})
+        try:
+            self._put_back(h, rows, torn, last)
+        except Refused as e:                            # a full disk half way: said as it is, and asked again it goes on
+            raise Refused(503, f"The repair was not finished: {e.detail.split(';')[0]}. No message was changed. Free the "
+                               "disk, or ask for the repair again.") from None
+        try:
+            past = self._past_repairs()
+            past[-1]["finished"] = True
+            _write(self.dir / self.REPAIRS, {"repairs": past})
+        except Refused:                                 # the repair is made; last_repair reads that the channel is whole
+            pass
+        _log.warning("org comms: a channel repaired by a person in it (%s message(s), last %s)", len(rows), last)
+        return took
+
+    def _put_back(self, h: Optional[Dict[str, Any]], rows: List[Dict[str, Any]], torn: List[pathlib.Path], last: int) -> None:
+        """repair_head's writes: the buckets from the rows, then the head, the commit, last."""
         ids: Dict[pathlib.Path, Dict[str, Any]] = {}
         keys: Dict[pathlib.Path, Dict[str, Any]] = {}
         for m in rows:
@@ -766,8 +824,6 @@ class _Log:
             h = _new_head()
             h["seq"] = last
             _write(self.head_path, h)
-        _log.warning("org comms: a channel repaired by its entity's owner (%s message(s), last %s)", len(rows), last)
-        return took
 
 
 def _log_dir(vsb_id: str, channel_id: str) -> pathlib.Path:
@@ -1030,15 +1086,26 @@ def create_channel(vsb_id: str, me: str, here: Here, kind: str, title: str, name
 
 
 def repair_channel(vsb_id: str, channel_id: str, me: str, here: Here, confirm_last: Optional[int]) -> Dict[str, Any]:
-    """G82 (FU-3025; P9.4 clause 3) - the entity owner's own act on a channel they read, the last number typed back: its
-    lost head written from the messages present, and its torn buckets from their rows (_Log.repair_head, which says what
-    it took). Anyone but the owner is answered as for an id that names nothing."""
-    if me != here.owner_id:
-        raise NotYours()
+    """G82 (FU-3025; P9.4 clause 3) - the own act of a person in the channel, the last number typed back: its lost head
+    written from the messages present, and its torn buckets from their rows (_Log.repair_head, which says what it took).
+    OWNER RULING 2026-12-26, "Yes, only people in it" (G164, FU-3068): any reader of the channel now, whatever its kind.
+    Anyone else - the entity's owner of a private channel they are not in too - is answered as for an id that names
+    nothing (find_channel)."""
     c = find_channel(vsb_id, channel_id, me, here)
     log = open_log(vsb_id, c["channel_id"])
     with log.lock():
-        return log.repair_head(confirm_last)
+        return log.repair_head(confirm_last, me, here.label(me), vsb_id)
+
+
+def repaired_shown(rec: Optional[Dict[str, Any]], reader_entity: str) -> Optional[Dict[str, Any]]:
+    """What the people in a channel are told of its latest repair: when, by whom (a label, never an account id; a member
+    of the other entity as "a member of <entity id>"), how many messages it took and the last number. Never a word."""
+    if not isinstance(rec, dict):
+        return None
+    by = rec.get("by_label")
+    if by != ERASED_LABEL and rec.get("by_entity") != reader_entity:
+        by = f"a member of {rec.get('by_entity')}"
+    return {"at": rec.get("at"), "by": by, "messages": rec.get("messages"), "last": rec.get("last")}
 
 
 def archive_channel(vsb_id: str, channel_id: str, me: str, here: Here) -> Dict[str, Any]:
@@ -1237,9 +1304,12 @@ def mark_delivered(vsb_id: str, channel_id: str, taken: Dict[str, List[int]]) ->
 
 
 def _change(vsb_id: str, c: Dict[str, Any], message_id: str, act):
+    return _change_in(open_log(vsb_id, c["channel_id"]), message_id, act)
+
+
+def _change_in(log: _Log, message_id: str, act):
     if not valid_id(message_id, "msg"):
         raise NotYours()
-    log = open_log(vsb_id, c["channel_id"])
     with log.lock():                                    # FU-2816: the message's own segment only
         h = log.head()
         n = log.seq_of(message_id, h)
@@ -1371,7 +1441,10 @@ def export_mine(vsb_id: str, me: str) -> List[Dict[str, Any]]:
                 out.append({"channel_id": None, "channel_kind": "between entities", "with_entity": m.get("to_entity"),
                             "seq": m.get("seq"), "at": m.get("at"),
                             "body": next((p.get("text") for p in m.get("parts") or [] if isinstance(p, dict)), None),
-                            "removed": None, "versions": []})
+                            "removed": REMOVED.get((m.get("tombstone") or {}).get("by_role")) if m.get("tombstone")
+                            else None,
+                            "versions": [{"body": v.get("body"), "at": v.get("at")} for v in m.get("versions") or []
+                                         if isinstance(v, dict)]})      # FU-3068: kept once its author removed it
     return out
 
 
@@ -1516,6 +1589,40 @@ def tombstone_imported(vsb_id: str, ws_ids: List[str], tomb: Dict[str, Any]) -> 
     return n
 
 
+def name_imported_readers(vsb_id: str, *, accounts: List[str], record_ws: Optional[str] = None,
+                          person_ws: Optional[str] = None) -> int:
+    """G44a (FU-2815): a person's act (migration/readers.py, which checks who acts and that each account is a member
+    now). record_ws: this one imported channel's members are exactly `accounts`; person_ws: `accounts` added to every
+    imported channel whose source members named that imported person. A channel every member reads already is refused
+    by name, never narrowed. Returns the channels changed."""
+    path = _channels_path(vsb_id)
+    if not path.exists():
+        return 0
+    n = 0
+    with _lock(path):
+        doc = _read(path, _new_channels)
+        for c in doc.get("channels") or []:
+            if not (isinstance(c, dict) and c.get("imported")) or c.get("erased"):
+                continue
+            named = person_ws is not None and person_ws in (c.get("imported_members") or [])
+            if not named and (record_ws is None or c.get("ws_id") != record_ws):
+                continue
+            if c.get("kind") == "announcements":
+                if named:
+                    continue
+                raise Refused(409, "every member reads this imported channel already; nothing was changed")
+            was = list(c.get("members") or [])
+            now = (was + [a for a in accounts if a not in was]) if named else list(accounts)
+            if len(now) > NAMED_CAP:
+                raise Refused(409, f"a channel names at most {NAMED_CAP} members; nothing was changed")
+            if now != was:
+                c["members"] = now
+                n += 1
+        if n:
+            _write(path, doc)
+    return n
+
+
 # ── G42 (AP-32 W3331, P17.31; FU-2734, MQ16) - TWO ENTITIES' OWN CHANNEL, THE A2A CARRIER ─────────────────────────
 #  Two entities of THIS instance share one channel only while an MCP-C01 agreement between them, made by BOTH owners
 #  at the terminal, names "a2a.message" (federation.message_allows, either direction). Built and HELD behind its own
@@ -1651,7 +1758,7 @@ def between_shown(m: Dict[str, Any], reader_entity: str, me: str) -> Dict[str, A
     return {"message_id": m.get("message_id"), "seq": m.get("seq"), "kind": "message", "role": m.get("role"),
             "from_entity": m.get("from_entity"), "to_entity": m.get("to_entity"), "at": m.get("at"),
             "author_label": (m.get("author_label") or ERASED_LABEL) if own else
-            f"a member of {m.get('from_entity')}" if not tomb else ERASED_LABEL,
+            f"a member of {m.get('from_entity')}" if (tomb or {}).get("by_role") != "erased" else ERASED_LABEL,
             "yours": bool(me and m.get("author") == me),
             "material": None if text is None else {"untrusted": text, "fence": BETWEEN_FENCE},
             "removed": REMOVED.get(tomb.get("by_role")) if tomb else None,
@@ -1668,6 +1775,58 @@ def between_read(vsb_id: str, other: str, user: Any, since_seq: int = 0,
     since = max(0, int(since_seq))
     rows = log.between(log.head(), since + 1, since + max(1, min(int(limit), PAGE_MAX)))   # only the segments it needs
     return [between_shown(m, vsb_id, me) for m in rows]
+
+
+def between_remove(src: str, dst: str, user: Any, message_id: Any, confirm_seq: Any) -> Dict[str, Any]:
+    """FU-3068 (P9.4 clause 2, as remove() in the entity's own channels) - the author, a member of src now, takes their
+    own message out of the pair's view, its number typed back (W1797). Its place, number and time stay; the words are
+    kept with the message as its version (the author's export holds them, their erasure blanks them) and shown to
+    neither side. Nobody else removes it: neither entity's owner rules on the other's channel."""
+    me = _me(user)
+    _between_admit(src, dst, user)
+
+    def act(m):
+        if m.get("author") != me or m.get("from_entity") != src:
+            raise NotYours()
+        if m.get("tombstone"):
+            return False
+        if not isinstance(confirm_seq, int) or isinstance(confirm_seq, bool) or confirm_seq != m.get("seq"):
+            raise Refused(409, f"Nothing was removed: confirm_seq must be this message's number, {m.get('seq')}, "
+                               "typed back.")
+        m["versions"] = [{"body": p.get("text"), "at": m.get("at")} for p in m.get("parts") or [] if isinstance(p, dict)]
+        m["parts"] = []
+        m["tombstone"] = {"by_role": "author", "at": _now()}
+        return True
+    m = _change_in(_between_log(src, dst), str(message_id), act)
+    _log.info("org comms: a message between entities removed by its author %s -> %s seq %s", src, dst, m["seq"])
+    return between_shown(m, src, me)
+
+
+NOT_WRITTEN = ("Only a person who has written in this channel, a member of either entity, may repair it. Nothing was "
+               "changed.")
+
+
+def between_repair(src: str, dst: str, user: Any, confirm_last: Optional[int]) -> Tuple[Dict[str, Any], Set[str]]:
+    """OWNER RULING 2026-12-26, "Yes, only people in it" (G164, FU-3068) - the pair's channel repaired by a member of
+    either entity who has written in it, the last number typed back (as repair_channel): (what it took, the account ids of
+    the others who have written in it, for the caller to tell; never shown). A member who has written nothing is refused
+    before anything of the record is said; neither entity's owner is an exception."""
+    me = _me(user)
+    _between_admit(src, dst, user)
+    log, here = _between_log(src, dst), Here(src)
+    with log.lock():
+        h, rows = log._head_doc(), log._rows_present()
+        wrote = {str(m["author"]) for m in rows if m.get("author") and (h is None or m["seq"] <= h["seq"])}
+        if me not in wrote:
+            raise Refused(403, NOT_WRITTEN)
+        took = log.repair_head(confirm_last, me, here.label(me), src)
+    _log.info("org comms: a channel between entities repaired %s -> %s", src, dst)
+    return took, wrote - {me}
+
+
+def between_repaired(vsb_id: str, other: str) -> Optional[Dict[str, Any]]:
+    """The pair channel's latest repair, as a member of entity vsb_id is told it (see repaired_shown)."""
+    return repaired_shown(_between_log(vsb_id, other).last_repair(), vsb_id)
 
 
 def between_count(vsb_id: str) -> int:
@@ -1689,6 +1848,7 @@ def erase_between(account_id: Optional[str]) -> int:
         with log.lock():
             try:
                 log.repair_torn()                       # G77 (FU-3026): a torn segment no longer refuses the erasure
+                n += log.forget_repairer(account_id)    # G164: who repaired it
                 h = log.head()
                 n += log.drop_uncommitted(h)
                 erased: Set[int] = set()
@@ -1698,7 +1858,8 @@ def erase_between(account_id: Optional[str]) -> int:
                     for m in rows:
                         if m.get("author") == account_id:
                             m.update({"author": None, "author_label": ERASED_LABEL, "parts": [],
-                                      "idempotency_key": None, "tombstone": {"by_role": "erased", "at": _now()}})
+                                      "versions": [], "idempotency_key": None,
+                                      "tombstone": {"by_role": "erased", "at": _now()}})
                             erased.add(m["seq"])
                             k += 1
                     if k:
@@ -1771,6 +1932,7 @@ def erase_messages(account_id: Optional[str]) -> int:
             with log.lock():
                 try:
                     log.repair_torn()                   # G77 (FU-3026): a torn segment no longer refuses the erasure
+                    n += log.forget_repairer(account_id)   # G164: who repaired it
                     h = log.head()
                     n += log.drop_uncommitted(h)    # review 1 of G71: a cut-off post's words are not left behind
                     erased: Set[int] = set()

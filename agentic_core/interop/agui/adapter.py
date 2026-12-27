@@ -21,6 +21,16 @@ own answer, the frames it always wrote. Two forms, chosen by the reader:
     once. A reader that names an id the log does not hold (a gap) is sent the run's STATE_SNAPSHOT first. A run whose
     producer is gone without an ending (the process was killed) is ended RUN_ERROR "interrupted" when next read.
 
+WHY THE PAGES' FORM STAYS (W3498, FU-3064; the second half of merged round G44: decided, not left over). The two forms
+differ in what is KEPT, not only in how a frame is spelt. An AG-UI answer writes the run, the person's words among it,
+into their run log for up to 30 days and works on for GRACE seconds after its reader leaves; the pages' form keeps
+nothing and stops with its reader. A caller that names no form has not asked for either, so it gets the one that keeps
+nothing: answering AG-UI whatever the header says would store a person's words because a header was left out, and
+refusing would close these routes to a direct reader of the API for no one's gain. No page of the app reads it: every
+reader asks for AG-UI (docs/AGUI_CENSUS.json; lib/agui.ts sends the header on every request it makes), so it is no second
+client to keep. It is chosen in one place, respond(). test_g44b_fu3064_ holds each of these. If the run log ever stops
+keeping words, this reason goes and the form can be retired.
+
 ISOLATION: every route here reads the caller's own run log folder only (log.owner_of), and a run naming an entity is
 answered only while the caller may still reach that entity (owner_ids.may); another owner's run id, another entity's
 run, and an id that names nothing are one answer, byte for byte: 404 {"detail": "no such run"}.

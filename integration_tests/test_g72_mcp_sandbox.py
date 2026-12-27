@@ -349,7 +349,7 @@ def test_fu2948_the_mcp_modules_have_a_place_beside_a_slice_that_the_partition_r
                    "the place mcp-stdio names agentic_core.mcp.nothing, which is not a module of the tree",
                    "the place mcp-stdio does not name agentic_core.mcp.wire, a module of agentic_core/mcp"], got
     small = {"routes": ["GET /a"], "pages": [], "route_modules": {"GET /a": "m.a"}, "page_files": {}}
-    decl = {"slices": [{"id": "entities", "modules": ["m.a"], "pages": []}], "overlap": [], "beside": declared["beside"]}
+    decl = {"slices": [{"id": "entities", "modules": ["m.a"], "pages": []}], "overlap": [], "beside": place}
     out = p.partition(small, decl)
     assert out["problems"] == [], out["problems"]
     handed = p.surfaces(small, decl, out)

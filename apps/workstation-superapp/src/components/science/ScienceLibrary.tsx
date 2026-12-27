@@ -23,7 +23,7 @@ interface Item {
   source_id: string; title: string | null; ids: Record<string, string>; origin: string; level_a: string | null;
   entry_format: string | null; fields_kept: number; status: string | null;
 }
-interface Doc { id: string; source_id: string; filename: string; page_count: number; pages_with_text: number; adapter: string; said: string }
+interface Doc { id: string; source_id: string; filename: string; page_count: number; pages_with_text: number; adapter: string; fell_back?: string; said: string }
 interface Note { id: string; span_id: string; source_id: string; text: string }
 export interface Library {
   collections: Collection[]; items: Item[]; documents: Doc[]; notes: Note[]; rights: string; level_a: string;
@@ -66,10 +66,12 @@ export const ScienceLibrary: React.FC = () => {
   });
   const addId = () => act(async () => {
     const isPmid = /^\d+$/.test(doi.trim());
-    const r = await apiJson<{ level_a: string }>(`${LIBRARY_URL}/sources`, { method: 'POST',
+    const r = await apiJson<{ level_a: string; shown_record?: { title?: string | null; credit: string; said: string } }>(`${LIBRARY_URL}/sources`, { method: 'POST',
       body: isPmid ? { pmid: doi.trim(), collection_id: target } : { doi: doi.trim(), collection_id: target } });
     setDoi('');
-    return `Entered. ${r.level_a}.`;
+    //  G152 (FU-3013) - a record its provider gives no permission to keep is shown here once, with its credit
+    const shown = r.shown_record;
+    return `Entered. ${r.level_a}.${shown ? ` ${shown.title ?? 'A record with no title'}, ${shown.credit}; ${shown.said}.` : ''}`;
   });
   const upload = (f: File | undefined) => {
     if (!f) return;
@@ -81,7 +83,7 @@ export const ScienceLibrary: React.FC = () => {
       //  W959 / W1012: a refusal's body read through bodyOrNull after the status is checked, said through bodyDetail
       if (!res.ok) throw new ApiError(res.status, bodyDetail(await bodyOrNull(res), res.statusText || 'refused'));
       const body = await res.json();
-      return `Read: ${body.document.page_count} pages (${body.document.adapter} adapter). ${body.document.said}.`;
+      return `Read: ${body.document.page_count} pages (${body.document.adapter} adapter${body.document.fell_back ? `: ${body.document.fell_back}` : ''}). ${body.document.said}.`;
     });
   };
   const remove = (r: Removing) => act(async () => {
@@ -171,7 +173,7 @@ export const ScienceLibrary: React.FC = () => {
       </ul>
       {lib.documents.map(d => (
         <p key={d.id} data-testid="library-document" className="text-xs text-ink-muted">
-          {d.filename}: {d.page_count} pages, {d.pages_with_text} with text ({d.adapter} adapter). {d.said}.
+          {d.filename}: {d.page_count} pages, {d.pages_with_text} with text ({d.adapter} adapter{d.fell_back ? `: ${d.fell_back}` : ''}). {d.said}.
         </p>
       ))}
       {lib.notes.map(n => <p key={n.id} data-testid="library-note" className="text-xs text-ink">Note on {n.span_id}: {n.text}</p>)}

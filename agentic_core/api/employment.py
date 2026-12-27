@@ -18,6 +18,7 @@ from typing import List
 from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 from agentic_core.api import _client_left as _cl2708     # W2708 - the CV tool's call stops when the person has gone
 
 import functools
@@ -258,14 +259,14 @@ async def salary_negotiation(req: SalaryNegotiationRequest):
         + "Produce:\n"
         "## Market Positioning (how this role/seniority/location typically sits — be explicit that this is "
         "reasoned from typical market structure, NOT live data, and that they should verify against current sources)\n"
-        "## Target Range (walk-away, target, and stretch figures, each with brief reasoning)\n"
+        "## Target Range (walk-away, target and stretch: each worked from the salary and offer given above, else a marked blank)\n"
         "## Justification Points (the evidence to support the ask — impact, scarcity, market, leverage)\n"
         "## Negotiation Scripts (concrete wording: opening the conversation, countering an offer, holding firm, closing)\n"
         "## Non-Salary Levers (benefits, equity, bonus, flexibility, title, start date, early review)\n"
         "## BATNA & Walk-Away (best alternative; the point at which to decline)\n"
         "## Etiquette & Risks (how to negotiate firmly without damaging the relationship)\n\n"
-        "Be specific and practical. Never fabricate precise market figures as if they were data — frame ranges "
-        "as reasoned estimates to validate."
+        "Be specific and practical. Never fabricate a market figure: name where the candidate can look one up."
+        + NO_FIGURES
     )
     plan, provenance = await ai_text(prompt, "employment_salary", realm=req.realm,
         user_text=person_said(req.target_role, req.location, req.current_salary,   # W819 (FU-824)

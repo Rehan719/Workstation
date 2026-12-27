@@ -235,9 +235,9 @@ _REGISTRY: List[Dict[str, Any]] = [
               _need_completion("each passage is a completion"),
               _need_model("on the floor viability is not assessable: the floor does not judge it")]),
     _R("experimentation", "Reactor · Experimentation", "digital_resource", "experimentation",
-       "The §7 Reactor's what-if engine: projects + compares the outcomes of user-defined scenarios, "
+       "The §7 Reactor's what-if engine: describes + compares the outcomes of user-defined scenarios, "
        "ranked against fitness criteria — on the native fabric (in-house), QMS-gated.",
-       ["what-if scenarios", "outcome projection", "scenario comparison", "ranking"],
+       ["what-if scenarios", "outcomes in words", "scenario comparison", "ranking"],
        {"subject": "str", "scenarios": "list (one what-if per line)", "domain": "str"},
        "/api/v1/reactor/experiment", ["synthesis", "design", "development", "forge", "evolution"],
        needs=[_need_module("agentic_core.api.products", "reactor_experiment", "the handler calls it"),
@@ -626,12 +626,12 @@ _REGISTRY: List[Dict[str, Any]] = [
        needs=[_need_module("agentic_core.api.mesh", "mesh_status", "the handler reads the mesh posture through it")]),
 
     # Workstation's OWN mega-project synthesis — redone honestly on the native fabric (the original
-    # returned fabricated figures); surfaced so the swarm/delivery can produce investor-grade
-    # deliverables for large concepts (agentic_core.mega_project).
+    # returned fabricated figures); surfaced so the swarm/delivery can produce planning
+    # documents for large concepts (agentic_core.mega_project).
     _R("mega_project", "Mega-Project Synthesiser", "process_intelligence", "synthesiser",
-       "Investor-grade deliverables for a large-scale concept (business plan · market · feasibility · "
-       "capital plan · roadmap · risks), produced on the native fabric — honest (no invented figures; "
-       "valuations/ROI framed as to-be-modelled).",
+       "Planning documents for a large-scale concept (business plan · market · feasibility · "
+       "capital plan · roadmap · risks), produced on the native fabric, for the person planning it: "
+       "no invented figure and no valuation, and never for investors.",
        ["business plan", "feasibility", "capital plan", "roadmap", "risk"],
        {"concept": "str", "domain": "str"}, "/api/v1/mega-project/synthesise",
        ["synthesis", "commercialisation", "delivery", "forge"],
@@ -3969,7 +3969,10 @@ async def run_composition(cid: str, req: RunCompositionRequest,
     _cls1242c = _cur1242c("person_entered", objective,
                           *[f"{s.get('role')}: {s.get('instruction')}" for s in stages],
                           domain=(comp.get("usage_area") or ""))
-    with _dc899.declared(_cls1242c["data_class"]), _rc2501.run_for(_own2501, _vsb2501):   # W899; W2501 - the chain
+    #  G149 review 1 (FU-3037) - a resource's settings are a person's words too: read by the forecast-figure rule
+    from agentic_core.ai import forecast_rule as _fr3037
+    with _dc899.declared(_cls1242c["data_class"]), _rc2501.run_for(_own2501, _vsb2501), _fr3037.asking(
+            *(w for said, w in _words1195b if said.endswith(" setting"))):   # W899; W2501 - the chain
         res = await run_admitted(_tk2909, "swarm", "composition-run", stages, context=objective,
                                        prefer_external=req.prefer_external, timeout=req.timeout,
                                        user_text=(req.objective or None))   # W640 - the objective the person typed

@@ -366,14 +366,14 @@ def test_w1903_settings_come_only_from_what_an_adult_stated_and_the_device_keeps
     a = client.post(f"{S}/adapt", headers=hd["g1"], json=body)
     assert a.status_code == 200 and a.json()["kept"] is False, a.text[:300]
     got = {k: v["value"] for k, v in a.json()["settings"].items()}
-    #  changed on purpose (G62, FU-2878): layout is no longer worked out (no page read it)
+    #  changed on purpose (G143, P6.2 clause 4): layout is worked out again, and the shell reads it (G62 had taken it out)
     assert got == {"theme": "high contrast", "density": "large", "pacing": "unhurried",
-                   "navigation": "guided"}, got
+                   "layout": "simple", "navigation": "guided"}, got
     assert all(v["from"].startswith("your ") for v in a.json()["settings"].values())
     other = {"age_band": "25-39", "role": "teacher", "skill": "confident", "preference": "reading"}
     got = {k: v["value"] for k, v in client.post(f"{S}/adapt", headers=hd["g1"], json=other).json()["settings"].items()}
     assert got == {"theme": "light", "density": "standard", "pacing": "standard",
-                   "navigation": "open"}, got
+                   "layout": "standard", "navigation": "open"}, got
     for k in st.SETTINGS:
         assert all(st.adapt(**dict(zip(st.OPTIONS, combo)))[k]["value"] in st.SETTINGS[k]
                    for combo in [(a_, r_, s_, p_) for a_ in st.OPTIONS["age_band"] for r_ in st.OPTIONS["role"]

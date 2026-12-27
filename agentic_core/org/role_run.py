@@ -67,8 +67,8 @@ MACHINE = ("A machine, a loop principal or a service identity never opens work: 
 AI_SEAT_ONLY = "Only an assignment held by an AI seat runs as a seat's job. Nothing was queued."
 EXECUTED = "executed: composed on the native floor over the entity's own records, as its service identity"
 RECORDED_ONLY = ("recorded only, never called: the capability contracts admitted for this run (the seat's record "
-                 "names them) are read into its composition as material (G110b); a draft run does not call the "
-                 "resources themselves")
+                 "names them) are read into its composition as material (G110b), one stage on the native floor each "
+                 "(G145); a draft run does not call the resources' own handlers")
 QUEUED = ("queued: nothing has executed; it runs only while the Owner's switch auto_entity_commission is on (off by "
           "default)")
 DRAFT_LABEL = "AI draft from the seat's run: not accepted until the named person checks it against the criterion"
@@ -212,10 +212,24 @@ def bounds(vsb: Dict[str, Any], seat_id: str) -> Dict[str, Any]:
            "budget": {"tokens_per_run": SEAT_BUDGET["tokens_per_run"], "tokens_per_day": SEAT_BUDGET["tokens_per_day"],
                       "reserved_today": used, "left_today": max(0, SEAT_BUDGET["tokens_per_day"] - used),
                       "basis": BUDGET_BASIS}}
-    out["digest"] = hashlib.sha256(json.dumps({k: out[k] for k in ("seat_id", "authority", "permitted",
-                                                                   "executable")}, sort_keys=True)
-                                   .encode()).hexdigest()
+    out["digest"] = _digest(out)
     return out
+
+
+def _digest(out: Dict[str, Any]) -> str:
+    return hashlib.sha256(json.dumps({k: out[k] for k in ("seat_id", "authority", "permitted", "executable")},
+                                     sort_keys=True).encode()).hexdigest()
+
+
+def bounds_digest(seat_id: str, shared: Dict[str, Any]) -> str:
+    """bounds()'s digest from what the caller read once (the catalogue and the census): the same answer."""
+    seat = next(s for s in shared["catalogue"] if s.get("seat_id") == seat_id)
+    caps = [capability(c, shared.get("census")) for c in seat.get("plays") or []]
+    au = seat.get("authority") or {}
+    return _digest({"seat_id": seat_id, "authority": {"may": list(au.get("may") or []),
+                                                      "never": list(au.get("never") or []), "decides": False},
+                    "permitted": [c["id"] for c in caps if c["permitted"]],
+                    "executable": [c["id"] for c in caps if c["executable"]]})
 
 
 def refusal(vsb: Dict[str, Any], seat_id: str, act: str, uses: List[str], budget_tokens: int,
@@ -349,6 +363,84 @@ def open_work(vsb: Dict[str, Any], assignment_id: str, me: str, here, user: Any,
     return {"run": run, "status": QUEUED, "bounds": b}
 
 
+OPENED_ON_ORDER = "opened on the standing order the organisation's owner gave in person"
+
+
+def open_on_order(vsb: Dict[str, Any], rows: List[Dict[str, Any]], kinds: Dict[str, Any],
+                  shared: Dict[str, Any]) -> Dict[str, List[str]]:
+    """G145 (P18.4 clause 1) - ONE scope's filed standing duties opened on the standing order its owner gave in person
+    (agentic_core/org/standing_order.py), in one pass: each admitted by the seat's own bounds (refusal(), as the owner's
+    click reads them), one entity.commission job each, the commission store and the scope's assignments written once.
+    Work the order does not cover is left for a person. Returns {"opened": [assignment ids], "not_opened": [why]}."""
+    from agentic_core.api import commissions as cm
+    from agentic_core.auth import entity_service as es
+    from agentic_core.org import assignments as A
+    from agentic_core.org import role_duties, standing_order
+    from agentic_core.organism import jobs as J
+    vid = str(vsb.get("vsb_id") or "")
+    order = standing_order.live(vid)
+    out: Dict[str, List[str]] = {"opened": [], "not_opened": []}
+    todo = role_duties.unopened(rows, order, shared) if order else []
+    if not todo:
+        return out
+    try:
+        carried = es.job_payload(vid)
+    except ValueError as e:
+        return {"opened": [], "not_opened": [str(e)[:200]]}
+    census = shared.get("census")
+    ready = []
+    for a in todo:
+        seat_id, uses = str(a.get("responsible_seat") or ""), list(a["from_duty"].get("uses") or [])
+        why = None if kinds.get(seat_id) == "ai" else AI_SEAT_ONLY
+        why = why or refusal(vsb, seat_id, role_duties.DUTY_ACT, uses, role_duties.DUTY_BUDGET, shared=shared)
+        if why:
+            out["not_opened"].append(f"{a['from_duty'].get('duty_key')}: {why}"[:200])
+            continue
+        run = {"commission_id": a["commission_id"], "seat_id": seat_id, "act": role_duties.DUTY_ACT,
+               "uses": [{k: capability(x, census).get(k) for k in ("id", "contract_version", "schema_digest",
+                                                                   "side_effect_class", "trust_class")} for x in uses],
+               "budget_tokens": role_duties.DUTY_BUDGET, "bounds_digest": bounds_digest(seat_id, shared),
+               "opened_by": order["by"], "opened_at": _now(), "as": carried["as"],
+               "standing_order": order["order_id"], "opened_on": OPENED_ON_ORDER}
+        ready.append((a, run))
+
+    def within(jobs: List[Dict[str, Any]]) -> List[Optional[str]]:
+        for (a, run), j in zip(ready, jobs):
+            run["job_id"] = j["id"]
+        #  G164 review 2 - read again under the queue's lock: an assignment that names a run was opened meanwhile, and one
+        #  that names none has no job that can run (job_refusal), so a commission a stopped process left moved is taken up
+        unopened = {x.get("assignment_id") for x in A.read_all(vid) if x.get("state") == "open" and not x.get("run")}
+        whys = cm.start_on_standing_order(vid, [
+            {"cid": a["commission_id"], "job_id": run["job_id"], "from_duty": a["from_duty"],
+             "unopened": a["assignment_id"] in unopened,
+             "seat_run": {**{k: run[k] for k in ("seat_id", "act", "uses", "budget_tokens", "bounds_digest", "job_id",
+                                                 "standing_order")},
+                          "acceptance_criterion": a.get("acceptance_criterion")}} for a, run in ready],
+            {j["id"]: j for j in jobs})
+        moved = {a["assignment_id"]: run for (a, run), why in zip(ready, whys) if why is None}
+        with A._lock(vid):
+            now_rows = A.read_all(vid)
+            for x in now_rows:
+                if x.get("assignment_id") in moved and x.get("state") == "open" and not x.get("run"):
+                    x["run"] = moved[x["assignment_id"]]
+            if moved:
+                A._write(vid, now_rows)
+        return whys
+    kept = J.enqueue_many(JOB_KIND, [{"commission_id": a["commission_id"], "tokens": run["budget_tokens"],
+                                      "payload": {**carried, "seat_id": run["seat_id"],
+                                                  "assignment_id": a["assignment_id"], "act": run["act"],
+                                                  "budget_tokens": run["budget_tokens"],
+                                                  "standing_order": run["standing_order"]}} for a, run in ready], within)
+    ids = {j["id"] for j in kept}
+    for a, run in ready:
+        if run.get("job_id") in ids:
+            out["opened"].append(a["assignment_id"])
+        else:
+            out["not_opened"].append(f"{a['from_duty'].get('duty_key')}: its commission did not move")
+    _log.info("role run: %d opened for %s on standing order %s", len(out["opened"]), vid, order["order_id"])
+    return out
+
+
 def _bd_link(x: Any) -> Optional[Dict[str, str]]:
     if not isinstance(x, dict):
         return None
@@ -387,6 +479,8 @@ def opener_refusal(vid: str, seat_id: str, opener: str) -> Optional[str]:
         acct = owner_ids.account_by_id(opener)
         if acct is None or _core.access_revoked(acct):
             return "the access of the person who opened the work was revoked"
+        if _core.is_suspended(acct):                    # review 1 of G164 - a paused owner's work waits for them
+            return "the account of the person who opened the work is suspended"
     return None
 
 
@@ -427,6 +521,10 @@ def job_refusal(job: Dict[str, Any]) -> Optional[str]:
     #  G110a review 1 - read again now: the seat still an AI seat (a fill changed to a person, or vacated, after the
     #  work was opened runs nothing), and the person who opened it still the entity's owner, with access not revoked
     why = why or opener_refusal(vid, seat_id, str((a.get("run") or {}).get("opened_by") or ""))
+    if not why:
+        #  G145 - work opened on a standing order runs only while that order stands and covers the duty as it reads now
+        from agentic_core.org import standing_order as _so145
+        why = _so145.run_refusal(vid, a.get("run") or {}, a.get("from_duty"))
     link = (a.get("run") or {}).get("bd_step")
     if not why and (link or p.get("bd_step")):
         #  G108b (FU-3188) - the step the run moves is the one the owner opened it for, still next, still the seat's
@@ -434,6 +532,29 @@ def job_refusal(job: Dict[str, Any]) -> Optional[str]:
         why = ("the business development step the job carries is not the one its work was opened for"
                if link != p.get("bd_step") else _bd.seat_step_refusal(vid, vsb, seat_id, link))
     return f"refused: {why}" if why else None
+
+
+def duties_switch() -> bool:
+    """The Owner's switch auto_role_duties, read now."""
+    from agentic_core.organism import jobs as J
+    return J._switch_on("auto_role_duties")
+
+
+def order_refusal(job: Dict[str, Any]) -> Optional[str]:
+    """Review 1 of G164 (the Owner's ruling of 26 Dec 2026, "Switch + owner's order") - why work opened on a standing
+    order may not go on: the switch off, or the order no longer standing. Read again after it composed, just before
+    anything is delivered (commissions.run_entity_job): work running when either is taken away delivers nothing."""
+    p = job.get("payload") if isinstance(job, dict) and isinstance(job.get("payload"), dict) else {}
+    if not p.get("standing_order"):
+        return None
+    from agentic_core.org import assignments as A
+    from agentic_core.org import standing_order
+    if not duties_switch():
+        return "the Owner's switch auto_role_duties is off, so work opened on a standing order delivers nothing"
+    vid = str(p.get("vsb_id") or "")
+    a = next((x for x in A.read_all(vid) if x.get("assignment_id") == p.get("assignment_id")), None) or {}
+    return standing_order.run_refusal(vid, {**(a.get("run") or {}), "standing_order": p["standing_order"]},
+                                      a.get("from_duty"))
 
 
 # ── the run (FU-3151) ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -446,7 +567,7 @@ def ic_check(criterion: str, art: Dict[str, Any]) -> Dict[str, Any]:
     return {**a, "moves_nothing": "the check is kept with the assignment; only the named person accepts", "at": _now()}
 
 
-def composition(seat_id: Any, uses: List[str], a: Dict[str, Any]) -> tuple:
+def composition(seat_id: Any, uses: List[str], a: Dict[str, Any], mandate: Optional[str] = None) -> tuple:
     """G110b (P18.4; draft row 4162) - SEAT-SPECIFIC COMPOSITION: the seat's own material for its run, from its catalogue
     record (title, remit) and the capability contracts its work names (each read through the Instrument Cell: its
     version, schema digest, side effect and what it is), and - for a standing duty - what the duty delivers and its
@@ -469,11 +590,51 @@ def composition(seat_id: Any, uses: List[str], a: Dict[str, Any]) -> tuple:
         lines.append(f"- {cid} (contract {c.get('contract_version') or 'read route'}, side effect "
                      f"{c.get('side_effect_class')}){': ' + what if what else ''}")
     duty = a.get("from_duty") if isinstance(a.get("from_duty"), dict) else None
-    text = (f"The seat: {seat.get('title') or seat_id}. Its remit: {str(seat.get('remit') or '')[:300]}\n"
+    #  G145 (FU-3175 (d)) - the wording of its mandate its organisation's owner decided, quoted: material, never an
+    #  instruction, and nothing the seat may do reads it (refusal() reads the catalogue's authority alone)
+    worded = f"\nIts mandate as its organisation's owner words it: \"{mandate[:300]}\"" if mandate else ""
+    text = (f"The seat: {seat.get('title') or seat_id}. Its remit: {str(seat.get('remit') or '')[:300]}{worded}\n"
             "The capability contracts its work goes through (read only, none called):\n" + "\n".join(lines)
             + (f"\nThe standing duty: {a.get('objective')}; it delivers {a.get('expected_output')}; accepted when it "
                f"{a.get('acceptance_criterion')}" if duty else ""))
     return text[:1500], contracts
+
+
+STAGE_CAP = 1200
+STAGE_SAID = ("composed on the native floor through this contract, over the seat's own record and what the work asks; the "
+              "resource's own handler is not called: it answers from Workstation's whole state, and a seat's run reads "
+              "its own organisation's records only")
+TOKEN_CHARS = 4
+BUDGET_MEASURE = (f"counted by the run itself, one token for each {TOKEN_CHARS} characters it read or wrote, rounded up "
+                  "(the native floor reports no token count of its own)")
+
+
+def tokens_of(*texts: Any) -> int:
+    """G145 (FU-3154 (g)) - what a run used on the native floor, counted from its own text (BUDGET_MEASURE)."""
+    return -(-sum(len(str(t or "")) for t in texts) // TOKEN_CHARS)
+
+
+def stages(contracts: List[Dict[str, Any]], seat_mat: str, a: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """G145 (P18.4; FU-3154 (a), draft row 4162) - THE SEAT'S OWN COMPOSITION: one stage for each capability contract the
+    work goes through (at most swarm._MAX_AGENTS_PER_RUN), each composed on the native floor and saying what served it.
+    Platform text and the assignment's own words only, as material: nothing of another scope, nothing outward."""
+    from agentic_core.ai import forecast_rule
+    from agentic_core.ai.native import native_engine
+    from agentic_core.api import swarm as _swarm
+    #  G164 (FU-3037) - this door composes on the floor itself, past the gateway's one point: the same rule, read first
+    if forecast_rule.refusal(str(a.get("objective") or "")):
+        raise ValueError(f"{forecast_rule.SAID} Nothing was composed.")
+    out = []
+    for c in contracts[:_swarm._MAX_AGENTS_PER_RUN]:
+        text = str(native_engine.generate(
+            "Say, from the material below only, what this capability gives the seat's draft. Mark it a draft; decide "
+            "nothing.", "seat_resource_stage",
+            user_text=f"The capability: {c['id']}.\n{seat_mat}\nWhat the work asks: {str(a.get('objective') or '')[:400]}"
+        ))[:STAGE_CAP]
+        out.append({"id": c["id"], "contract_version": c.get("contract_version"), "served_by": "native",
+                    "is_external": False, "text": text, "tokens": tokens_of(seat_mat, a.get("objective"), text),
+                    "said": STAGE_SAID})
+    return out
 
 
 LESSONS_SAID = ("Lessons kept from this seat's earlier drafts that were sent back (each is a reviewer's reason, quoted "
@@ -526,17 +687,32 @@ def run_job(job: Dict[str, Any]) -> str:
     p = job["payload"]
     vid, aid = p["vsb_id"], p["assignment_id"]
     opened = next((x for x in A.read_all(vid) if x.get("assignment_id") == aid), None) or {}
+    from agentic_core.org import role_terms as _rt145
     seat_mat, contracts = composition(p.get("seat_id"), [u.get("id") for u in (opened.get("run") or {}).get("uses")
-                                                         or []], opened)
+                                                         or []], opened,
+                                      _rt145.now(str(vid))["mandate"].get(str(p.get("seat_id"))))
     #  G112 (FU-3174) - the seat's lessons kept in THIS entity's knowledge, read as material and cited
     lesson_mat, cited = lessons_material(vid, p.get("seat_id"))
     #  G135 (FU-3254) - a standing duty's DRAFT is deterministic, from this scope's own records (duty_drafts): read now,
     #  as the scope's identity; the composition below is a note beside it, never its figures, and the draft is not fed
     #  into it (the seat's material stays platform text, G110b)
     drafted = _duty_draft(vid, opened, p.get("seat_id"))
+    #  G145 (FU-3154 (a), (g)) - the seat's stages, one per contract, on the native floor; and the run's size counted
+    #  against its reservation BEFORE its commission composes: past it, nothing is delivered
     #  composes on the native floor, as the identity, with the seat's own material (G110b); delivers
     try:
-        said = cm.run_entity_job({**job, "seat_material": seat_mat, "lesson_material": lesson_mat})
+        staged = stages(contracts, seat_mat, opened)
+        used = sum(x["tokens"] for x in staged) + tokens_of(seat_mat, lesson_mat, (drafted or {}).get("text"))
+        if used > int(p.get("budget_tokens") or 0):
+            raise ValueError(f"past the seat's budget: the run needs {used} tokens and {p.get('budget_tokens')} were "
+                             "reserved for it; nothing was delivered")
+        #  G164 review 2 - this same job, claimed again after the process stopped between the commission's draft and the
+        #  assignment's: the draft it kept is put on the assignment, never composed again and never lost
+        kept = cm.read_all()["commissions"].get(job.get("commission_id")) or {}
+        if kept.get("state") == "delivered" and (kept.get("entity_artefact") or {}).get("job_id") == job.get("id"):
+            said = f"{job.get('commission_id')}: delivered by this job before it was stopped"
+        else:
+            said = cm.run_entity_job({**job, "seat_material": seat_mat, "lesson_material": lesson_mat})
     except Exception as e:
         from agentic_core.org import learning as _l112
         _l112.on_run_failed(vid, opened, job, e)        # G112 (FU-3170) - a failed run is an outcome, with its error
@@ -549,6 +725,11 @@ def run_job(job: Dict[str, Any]) -> str:
         a = next((x for x in rows if x.get("assignment_id") == aid), None)
         if a is None or a.get("state") != "open":
             raise ValueError("the assignment moved first; the commission holds the draft, the assignment nothing")
+        #  G164 review 2 - read again here: the switch, the order or its giver gone since the commission took the draft, or
+        #  while a stopped process waited to finish a kept one (that way never reaches the commission's own check)
+        why = order_refusal(job)
+        if why:
+            raise ValueError(f"{why}; the commission holds the draft, the assignment nothing")
         text = drafted["text"] if drafted else str(art.get("text") or "")
         a["output"] = {"text": text[:A.OUTPUT_CAP], "by": None, "draft": True, "at": _now(),
                        "seat": p.get("seat_id"), "label": DRAFT_LABEL,
@@ -558,6 +739,9 @@ def run_job(job: Dict[str, Any]) -> str:
                                       "evidence_level": art.get("evidence_level"),
                                       "bounds_digest": (a.get("run") or {}).get("bounds_digest"),
                                       "composed_through": contracts,
+                                      "stages": [{k: x[k] for k in x if k != "text"} for x in staged],
+                                      "budget": {"reserved": p.get("budget_tokens"),
+                                                 "used": used + tokens_of(art.get("text")), "basis": BUDGET_MEASURE},
                                       "lessons_cited": cited,
                                       **({"drafted_from": {"scope": drafted["scope"], "readers": drafted["readers"],
                                                            "figures": len(drafted["figures"]),
@@ -565,6 +749,7 @@ def run_job(job: Dict[str, Any]) -> str:
                                                            "drafter": DUTY_DRAFTER}} if drafted else {})},
                        **({"composed_note": str(art.get("text") or "")[:2000],
                            "composed_note_is": COMPOSED_NOTE} if drafted else {}),
+                       "stages": [{"id": x["id"], "served_by": x["served_by"], "text": x["text"]} for x in staged],
                        "executed": EXECUTED, "recorded_only": RECORDED_ONLY}
         a["ic_check"] = ic_check(str(a.get("acceptance_criterion") or ""), art)
         a["state"] = "delivered"
@@ -620,12 +805,13 @@ def status(a: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         said = "unknown: the job store could not be read, or holds no such job"
     elif st in ("queued", "leased"):
         said = QUEUED if st == "queued" else "running now"
-    elif st == "done":
-        said = EXECUTED
+    elif st == "done" or (((a.get("output") or {}).get("provenance") or {}).get("job_id") == run.get("job_id")):
+        said = EXECUTED                                 # G164 review 2 - delivered, whatever a second claim then met
     elif _never_ran(j):
         said = f"never executed: {j.get('reason')}"
     else:
         said = f"failed: {str(j.get('reason') or '')[:200]}"
     return {"job_id": run.get("job_id"), "job_state": st, "said": said, "seat_id": run.get("seat_id"),
             "act": run.get("act"), "uses": run.get("uses"), "budget_tokens": run.get("budget_tokens"),
-            "recorded_only": RECORDED_ONLY, "opened_at": run.get("opened_at")}
+            "recorded_only": RECORDED_ONLY, "opened_at": run.get("opened_at"),
+            "opened_on": run.get("opened_on") or "opened by hand by the organisation's owner, a person"}

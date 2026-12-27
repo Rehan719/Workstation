@@ -2,7 +2,7 @@
 // (KeptQuestions.fixture.json, captured by S/w1744_capture.py on a fresh root with made-up accounts and questions):
 // the list, a delete that takes a row and shows the server's sentence, a refused delete said in the server's words, a
 // failed read said as a failure (never an empty list), and nothing drawn with sign-in off.
-// Capture (W1769): KeptQuestions.fixture.json - its capture script is not kept; how it was captured: W1744 (merged
+// Capture (W1769; G150): KeptQuestions.fixture.json - captured again by g150_signin_capture.py; how it was first captured: W1744 (merged
 // round M18; W1745 and W1758): KeptQuestions.fixture.json captured from the app's own routes on a fresh root with
 // made-up accounts and questions, sign-in on by monkeypatch only, as a pytest file run after M18's guards: two Law
 // questions asked, the kept rows listed, a delete of an unknown row refused and one row deleted, the list after, the

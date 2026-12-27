@@ -254,6 +254,12 @@ def _accounts(client, monkeypatch, tmp_path):
     ac._save_users({"g123-adm": {"user_id": "g123-adm-id", "username": "g123-adm", "role": "admin",
                                  "hashed_password": ac._pwd_ctx.hash(PW), "created_at": "2026-12-24T00:00:00Z",
                                  "api_keys": []}})
+    #  G146 (FU-3134) - this made-up administrator stands for one a gated route made: written by hand and carrying no
+    #  record of one, it would be refused every tool while the core's gate refuses (test_g146_fu3134_)
+    from agentic_core.auth import account_origin
+    users = ac._load_users()
+    account_origin.stamp(users["g123-adm"], "register", gate_asked=True)
+    ac._save_users(users)
     t = client.post("/api/v1/auth/token", data={"username": "g123-adm", "password": PW})
     assert t.status_code == 200, t.status_code
     return ac, {"Authorization": "Bearer " + t.json()["access_token"]}

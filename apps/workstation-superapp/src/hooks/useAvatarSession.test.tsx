@@ -9,7 +9,7 @@
 // load, so a newer entity was never the one grounded; the previous person's conversation left on screen after a
 // change of who is signed in; a voice message sent as the session stood when the recording started; and the rewind
 // offered for a reply the browser spoke. Fixed here.
-// Capture (W1769): useAvatarSession.fixture.json - its capture script is not kept; how it was captured: Capture
+// Capture (W1769; G150): useAvatarSession.fixture.json - captured again by g150_signin_capture.py; how it was first captured: Capture
 // useAvatarSession.fixture.json from the app's own routes, on a fresh isolated store (usage: w1076_capture.py TREE
 // OUT). Its script (w1076_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in
 // or sign-up turned on or off), which no tracked file may do; the tree's tests set one only through monkeypatch.

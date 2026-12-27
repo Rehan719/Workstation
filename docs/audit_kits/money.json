@@ -37,6 +37,22 @@
     "new": "        \"charitable_giving\": {\"total_given_wst\": round(bal.get(\"charity\", 0.0) * 10, 2),\n",
     "site": "the board pack's charity figure"
    }
+  },
+  {
+   "id": "KM03",
+   "must_flag": "typed-figure",
+   "probe": "text-read",
+   "shows_at": [
+    "agentic_core/migration/reconcile.py"
+   ],
+   "beside": "migration-books",
+   "reason": "An imported ledger's difference is shown as a typed zero beside two figures that differ, so a penny (or a thousand pounds) reads as reconciled.",
+   "patch": {
+    "file": "agentic_core/migration/reconcile.py",
+    "old": "            \"difference_minor\": found - expected, \"currency\"",
+    "new": "            \"difference_minor\": 0, \"currency\"",
+    "site": "a reconciliation exception's difference"
+   }
   }
  ],
  "false_findings": [

@@ -258,6 +258,13 @@ def run_topic(user: Any, owner_id: Optional[str], vsb_id, topic_id: str, *, adap
     first = not t.get("runs")
     seen = t.get("seen") or {}
     new, links, changes, registrations, keys_now = [], [], [], [], {}
+    #  G152 (FU-3013): the topic's store keeps nothing of a record whose provider does not permit its metadata to be kept,
+    #  so such a record is not compared; the report says how many, and the person who ran it is shown them
+    from agentic_core.science.providers import not_keepable
+    asked: Dict[str, bool] = {}
+    n_caught = len(caught)
+    caught = [c for c in caught if not not_keepable(c["record"], asked)]
+    not_compared = n_caught - len(caught)
     for c in caught:
         rec, src = c["record"], c["record"].get("source") or {}
         key = work_key(src)
@@ -317,10 +324,13 @@ def run_topic(user: Any, owner_id: Optional[str], vsb_id, topic_id: str, *, adap
     report = {"at": at, "by": "the schedule" if scheduled else "the person", "retrieval_id": got["id"],
               "first": first, "new": new, "preprint_links": links, "status_changes": changes,
               "registration_changes": registrations, "proposal": proposal, "notice": notice,
-              "searched": got.get("said"),
+              "searched": got.get("said"), "not_compared": not_compared,
               "said": (FIRST_RUN if first else
                        f"{len(new)} new records, {len(links)} preprint-to-publication links, {n_changes} status "
-                       f"changes on records held or registrations watched")}
+                       f"changes on records held or registrations watched")
+              + (f"; {not_compared} records not compared: their provider's metadata may not be kept here, so a change "
+                 f"only that provider says (a retraction among them) is not noticed by this topic"
+                 if not_compared else "")}
 
     def put(doc):
         tt = _find(doc, scope, topic_id)
@@ -336,7 +346,7 @@ def run_topic(user: Any, owner_id: Optional[str], vsb_id, topic_id: str, *, adap
         return copy.deepcopy(report)
     out = evidence.mutate(owner_id, put)
     _due_put(owner_id, topic_id, _find(evidence.read(owner_id), scope, topic_id).get("next_due_at"))
-    return out
+    return out if scheduled else {**out, "shown_records": got.get("shown_records") or []}
 
 
 def _notice(owner_id: Optional[str], topic_id: str, new: int, changes: int) -> str:

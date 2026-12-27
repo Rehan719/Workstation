@@ -27,6 +27,11 @@ auto_ivva, OFF), claimed only by the Owner's IVVA worker (agentic_core/ivva/work
   3. ITS EVIDENCE (FU-3233). E0-E3 only: an entity's own IVVA is not independent of it, so nothing here is ever E4 or
      above. A check is E2 only when its planted defect turned it red (the blind went red); a check green on its plant
      is E1, never E2. Each class carries its honest label (LABELS).
+     G147 (FU-3240): ITS REPOSITORY'S OWN TESTS are one of its checks (entity_repository_tests): a copy of the
+     repository its owner generated is run by agentic_core/vbs/entity_repo.py run_tests_in_box (P18.10's box: network
+     none, the copy read-only), then a second copy with ONE DEFECT PLANTED FOR ITS ARCHETYPE'S KIT (KIT_PLANTS), which
+     must turn that kit's own workflow test red. Where the box cannot be used the run says "not evaluated" and records
+     no evidence: the tests are never run outside it.
   4. HOLDS AND WHAT MAY APPLY (FU-3234, FU-3235). Its holds by construction (payment "not available", a child's data
      refused, no sharing between visitors, connect-src 'none'), read from the kits' own rules (agentic_core/vbs/
      kits.py), and which of the platform's regulatory rows (docs/REGULATORY_APPLICABILITY.json) and holds (G121's
@@ -37,7 +42,8 @@ auto_ivva, OFF), claimed only by the Owner's IVVA worker (agentic_core/ivva/work
      reviewers THEMSELVES: nothing is sent by Workstation, and no reviewer is named. "sent", "answered" (with the
      answer document's sha256) and "recorded" are the entity owner's acts only; an AI seat, a machine or a job running
      as a service identity writing any of them is refused. No personal data in the entity's record means no DPIA
-     request.
+     request. Each question carries G124's fields (outside_review.QUESTION_FIELDS) and passes G124's own checks of a
+     draft (FU-3240, G147): no answer, no claim, no name, no host, no fact IVVA already holds asked again.
 
 No external model, nothing outward, no switch flipped, no name, email, address or model id. Nothing here approves,
 releases, signs, decides or closes anything.
@@ -48,10 +54,13 @@ import copy
 import json
 import pathlib
 import re
+import shutil
+import tempfile
 import uuid
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from agentic_core.ivva import agency as A
+from agentic_core.ivva import job_limits
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 JOB_KIND = "ivva.entity_check"
@@ -72,6 +81,7 @@ MAY_SAID = ("may apply: a list prepared for the entity's owner to take to a prof
 NOTHING_SENT = ("nothing is sent by Workstation: the entity's owner sends a request to a reviewer of their choosing "
                 "themselves, and records here that they did")
 LINE = "the entity's owner"
+NOT_EVALUATED = "not evaluated"                         # G147: a run that could not be made here; no evidence recorded
 REQUEST_STATES = ("prepared", "sent", "answered", "recorded")
 OWNER_ACTS = REQUEST_STATES[1:]
 DIGEST = re.compile(r"[0-9a-f]{64}")
@@ -215,6 +225,8 @@ def in_scope(view: Dict[str, Any], vsb_id: str) -> None:
     """Refuses (Refused 403) a view holding any record that is not this entity's own."""
     named = [view.get("vsb_id"), (view.get("entity") or {}).get("vsb_id")]
     named += [e.get("of") for e in view.get("evidence") or []]
+    if "repository" in view:                            # G147: a repository whose manifest names another entity
+        named.append((view["repository"] or {}).get("vsb_id"))
     if any(n != vsb_id for n in named):
         raise Refused(403, SCOPE_REFUSED)
 
@@ -272,6 +284,117 @@ def _p_may_apply(view: Dict[str, Any]) -> Dict[str, Any]:
     return v
 
 
+# ── G147 (FU-3240): its repository's own tests, in the box, with a blind per archetype kit ─────────────────────────
+REPO_CHECK = "entity_repository_tests"
+APP_SURFACES = ("webapp", "mobile")
+#  each of the two runs, both inside the job's own limit with 10 s over, so that the box's stated verdict comes first
+#  (G153 review: 50 s twice was inside 120 s and is not inside the measured limit)
+BOX_SECONDS = (job_limits.seconds("ivva.entity_check") - 10) // 2
+NO_REPOSITORY = ("The entity has no generated repository (its owner generates one: POST /api/v1/vsb/{vsb_id}/repo), so "
+                 "it has no tests to run. Nothing was started.")
+#  one defect a kit, in the kit's own script: (the words of agentic_core/vbs/kits.py KIT_JS, what replaces them, what it
+#  breaks). A plant whose words are not in the script plants nothing: the tests stay green on it, so the check is E1
+KIT_PLANTS: Dict[str, Tuple[str, str, str]] = {
+    "appointments": ("db.bookings.push({ who: w,", "[].push({ who: w,", "a booking asked for is not kept"),
+    "catalogue_orders": ("qty: Math.max(1, parseInt(val('or-qty'), 10) || 1)", "qty: 1",
+                         "the quantity ordered is lost"),
+    "courses": ("if (!(box && box.checked === true))", "if (false)", "the adults-only refusal is gone"),
+    "intake_proposals": ("body: val('doc-body'), state: 'draft'", "body: val('doc-body'), state: 'final'",
+                         "a proposal is kept as final before anyone marked it so"),
+    "requests_reports": ("where: val('rq-where')", "where: ''", "where a fault is, is lost"),
+}
+
+
+class NotEvaluated(Exception):
+    """The check could not be run here: nothing is recorded, and nothing is said to have passed."""
+
+
+def _repo_root(vsb_id: str) -> pathlib.Path:
+    from agentic_core.api import vsb as _vsb
+    return pathlib.Path(_vsb._REPO_STORE) / str(vsb_id)
+
+
+def has_repository(vsb_id: str) -> bool:
+    return (_repo_root(vsb_id) / "manifest.json").is_file()
+
+
+def repository_of(vsb_id: str) -> Dict[str, Any]:
+    """The entity's own generated repository: whose its manifest says it is, and the kit of each app surface it holds."""
+    root = _repo_root(vsb_id)
+    try:
+        owner = json.loads((root / "manifest.json").read_text(encoding="utf-8")).get("vsb_id")
+    except (OSError, ValueError, AttributeError):
+        raise NotEvaluated("not evaluated: the entity's repository could not be read whole (its manifest)") from None
+    kits_: Dict[str, str] = {}
+    for sf in APP_SURFACES:
+        try:
+            html = (root / sf / "index.html").read_text(encoding="utf-8")
+        except (OSError, ValueError):
+            continue
+        m = re.search(r'<script type="application/json" id="appdata">(.*?)</script>', html, re.S)
+        try:
+            k = (json.loads(m.group(1)) if m else {}).get("kit") or {}
+        except (ValueError, AttributeError):
+            k = {}
+        if isinstance(k, dict) and k.get("built") and k.get("kit"):
+            kits_[sf] = str(k["kit"])
+    return {"vsb_id": owner, "root": str(root), "kits": kits_, "planted": False}
+
+
+def workflow_test(surface: str, kit: str) -> str:
+    return f"{surface}: one {kit} workflow is completed and survives a reload"
+
+
+def _run_repository_tests(repo: Dict[str, Any]) -> Dict[str, Any]:
+    """A copy of the repository (its .git left out), the plant put in it when asked, its tests run in the box; the copy
+    and the box's work folder are removed after. The entity's own repository is read, never written."""
+    from agentic_core.sandbox import namespace
+    from agentic_core.vbs import entity_repo
+    where = pathlib.Path(tempfile.mkdtemp(prefix="ivva-entity-"))
+    try:
+        copy_, work = where / "copy", where / "work"
+        work.mkdir()
+        try:
+            shutil.copytree(repo["root"], copy_, symlinks=True, ignore=shutil.ignore_patterns(".git"))
+        except (OSError, shutil.Error) as e:
+            raise NotEvaluated(f"not evaluated: the repository could not be copied whole ({type(e).__name__})") from None
+        if repo["planted"]:
+            for sf, kit in repo["kits"].items():
+                js = copy_ / sf / "kit.js"
+                old, new, _what = KIT_PLANTS.get(kit) or ("", "", "")
+                if old and js.is_file() and not js.is_symlink():
+                    js.write_bytes(js.read_bytes().replace(old.encode("utf-8"), new.encode("utf-8")))
+        try:
+            return entity_repo.run_tests_in_box(copy_, work, timeout=BOX_SECONDS)
+        except (entity_repo.Refused, namespace.Refused) as e:      # no box here, or none is made for these folders
+            raise NotEvaluated(f"not evaluated: {str(getattr(e, 'detail', e))[:240]}") from None
+    finally:
+        shutil.rmtree(where, ignore_errors=True)
+
+
+def _c_repository(view: Dict[str, Any]) -> List[str]:
+    repo = view["repository"]
+    out = _run_repository_tests(repo)
+    lines = dict((m.group(2).strip(), m.group(1) == "ok") for m in
+                 re.finditer(r"(?m)^(ok|not ok) \d+ - (.+)$", out["stdout"]))
+    wanted = {workflow_test(sf, kit): sf for sf, kit in repo["kits"].items()}
+    if repo["planted"]:
+        #  red on the plant means the KIT'S OWN workflow test failed on every app that carries it: a changed file alone
+        #  turns the repository's record of digests red, a run that did not finish turns nothing red, and neither counts
+        red = [t for t in wanted if lines.get(t) is False]
+        return red if wanted and len(red) == len(wanted) else []
+    f = [f"its repository's test failed in the box: {t[:120]}" for t, ok in lines.items() if not ok]
+    f += [f"its {sf} app's own workflow test did not run: {t[:120]}" for t, sf in wanted.items() if t not in lines]
+    if not out["passed"] and not f:
+        f.append("its repository's tests did not finish in the box" if out.get("timed_out") else
+                 "its repository's tests did not pass in the box")
+    return f
+
+
+def _p_repository(view: Dict[str, Any]) -> Dict[str, Any]:
+    return {**view, "repository": {**view["repository"], "planted": True}}
+
+
 ENTITY_CHECKS: Dict[str, Dict[str, Any]] = {
     "entity_holds": {"what": "its holds by construction: connect-src 'none', payment not available, a child's "
                              "enrolment refused, each visitor's entries on their own device",
@@ -282,6 +405,9 @@ ENTITY_CHECKS: Dict[str, Dict[str, Any]] = {
                                  "never a conclusion and never the platform's status",
                          "seat": "ivva_regulatory_analyst", "run": _c_may_apply, "plant": _p_may_apply,
                          "prepares": True},
+    REPO_CHECK: {"what": "its repository's own tests, run in the box with the network none, with one defect planted "
+                         "for its app's archetype", "seat": "ivva_release_readiness", "run": _c_repository,
+                 "plant": _p_repository, "repository": True},
 }
 
 
@@ -420,6 +546,38 @@ def holds_by_construction() -> List[Dict[str, str]]:
              "by": "agentic_core/vbs/kits.py CSP"}]
 
 
+def question(m: Dict[str, Any], run_id: str, cls: str, listed: Dict[str, Any]) -> Dict[str, Any]:
+    """G147 (FU-3240) - one question in G124's fields (outside_review.QUESTION_FIELDS), read by G124's own checks of a
+    draft (problems): a question they find anything on is not prepared as it stands (its quoted record is left out),
+    and one they still find anything on is refused."""
+    from agentic_core.ivva import outside_review as OR
+    reg = f"docs/REGULATORY_APPLICABILITY.json#{m['row']}"
+
+    def made(because: str) -> Dict[str, Any]:
+        q = {"id": f"Q-{m['row']}", "kind": "regulatory row", "role": m["professional_kind"], "register": reg,
+             "activity": because, "obligation": m["obligation_class"],
+             "asks": ("Given what is established here, does the obligation quoted with this question apply to this "
+                      f"business's activity quoted with it ({m['jurisdiction']}); and if it does, what must be in "
+                      "place before the business opens to the public?"),
+             "established": [{"class": "E0", "pointer": reg,
+                              "says": "the platform's register names the obligation class to be asked about; its "
+                                      "answer for the platform is not this entity's and is not read"},
+                             {"class": cls, "pointer": f"this entity's own IVVA run {run_id}",
+                              "says": "the activity quoted was read from the entity's own record"}],
+             "not_asked": "what is established here: the activity the entity's own record shows",
+             "unblocks": {"rows": [m["row"]], "holds": sorted(str(h["hold"]) for h in listed.get("holds_may_apply") or []
+                                                              if m["row"] in h["rows"]), "release_item": None},
+             "when": "when the entity's owner chooses to ask", "state": "prepared"}
+        return {**q, "flags": OR.restates(q)}
+    q = made(m["because"])
+    if OR.problems({"questions": [q]}):
+        q = made("an activity in the entity's own record, not quoted here")
+    wrong = OR.problems({"questions": [q]})
+    if wrong or set(q) != set(OR.QUESTION_FIELDS):
+        raise Refused(409, f"refused: a review request's question is not one G124's checks pass ({(wrong or ['its fields'])[0][:120]})")
+    return q
+
+
 # ── review requests: prepared for its owner; its owner's acts only ─────────────────────────────────────────────
 def prepare_requests(vsb_id: str, listed: Dict[str, Any], run_id: str, cls: str) -> List[str]:
     """One prepared pack per professional kind among the rows that may apply (none when nothing may; no DPIA request
@@ -437,8 +595,7 @@ def prepare_requests(vsb_id: str, listed: Dict[str, Any], run_id: str, cls: str)
             continue
         made.append({"id": "ivva-req-" + uuid.uuid4().hex[:12], "kind": REQUEST_KIND, "scope": vsb_id,
                      "state": "prepared", "heading": DRAFT_HEAD, "professional_kind": kind, "rows": list(rows),
-                     "questions": [f"Does '{m['obligation_class']}' apply to this business, given that "
-                                   f"{m['because']}?" for m in ms],
+                     "questions": [question(m, run_id, cls, listed) for m in ms],
                      "established": {"run": run_id, "class": cls, "label": LABELS[cls]},
                      "prepared_at": A._now(), "acts": [], "sent": NOTHING_SENT,
                      "started_by": {"kind": "ivva", "account": "the entity's ivva identity"}})
@@ -506,6 +663,8 @@ def _startable(ent: Dict[str, Any], check: Any) -> Dict[str, Any]:
     ss = seat_set(ent)
     if not ss["records"]:
         raise Refused(409, NO_RECORDS)
+    if spec.get("repository") and not has_repository(ent["vsb_id"]):
+        raise Refused(409, NO_REPOSITORY)
     if spec["seat"] not in ss["seat_ids"]:
         raise Refused(409, f"The check's seat ({spec['seat']}) is not in this entity's proportionate IVVA seat-set: "
                            "its record calls for no such seat. Nothing was started.")
@@ -607,7 +766,7 @@ def job_refusal(job: Dict[str, Any]) -> Tuple[Optional[str], Optional[dict]]:
     return None, acct
 
 
-def run(run_rec: Dict[str, Any]) -> Dict[str, Any]:
+def run(run_rec: Dict[str, Any], tick=lambda: None) -> Dict[str, Any]:
     """One run of one check over the entity's own records (the worker calls it, running as the entity's ivva
     identity). Writes the entity's own evidence entry (E1 or E2) and, for its may-apply check, prepared requests."""
     from agentic_core.auth import entity_service as es
@@ -620,16 +779,24 @@ def run(run_rec: Dict[str, Any]) -> Dict[str, Any]:
         return {"state": "refused", "said": "not one of the entity's IVVA checks; nothing ran"}
     view = own_records(vid)
     try:
+        if spec.get("repository"):
+            view["repository"] = repository_of(vid)
         in_scope(view, vid)
     except Refused as e:
         return {"state": "refused", "said": e.detail}
+    except NotEvaluated as e:
+        return {"state": NOT_EVALUATED, "said": str(e)}
     ent = _load(vid) or {}
     listed = may_apply(ent) if spec.get("prepares") else None
     if listed is not None:
         view["may_apply"] = listed["may_apply"]
-    found = spec["run"](view)
-    red = bool(spec["run"](spec["plant"](view)))
+    try:
+        found = spec["run"](view)
+        red = bool(spec["run"](spec["plant"](view)))
+    except NotEvaluated as e:
+        return {"state": NOT_EVALUATED, "said": str(e)}
     cls = grade(red)
+    tick()                                              # G153 review - a job past its limit writes no evidence
     try:
         ev = record_evidence(vid, cls, f"{run_rec['check']} (run {run_rec['id']}): {len(found)} found; "
                                        f"{LABELS.get(cls, '')}")
@@ -639,8 +806,29 @@ def run(run_rec: Dict[str, Any]) -> Dict[str, Any]:
            "findings": found[:20], "plant": "red" if red else "green", "evidence_at": ev.get("at"),
            "seat": spec["seat"]}
     if listed is not None:
-        out["requests"] = prepare_requests(vid, listed, run_rec["id"], cls)
+        try:
+            out["requests"] = prepare_requests(vid, listed, run_rec["id"], cls)
+        except Refused as e:
+            return {"state": "refused", "said": e.detail[:300]}
     return out
+
+
+def readiness(vsb_id: str, seat_ids: List[str]) -> Dict[str, Any]:
+    """G147 (FU-3240) - its readiness, counted from its own runs: the latest run of each check its seat-set holds, and
+    what is not run. It never says the entity is ready: its owner decides."""
+    latest = {r.get("check"): r for r in entity_runs(vsb_id)}
+    rows = []
+    for k, v in ENTITY_CHECKS.items():
+        if v["seat"] not in seat_ids:
+            rows.append({"check": k, "state": "not in its seat-set", "class": None, "found": None})
+            continue
+        r = latest.get(k)
+        rows.append({"check": k, "state": r.get("state") if r else "not run", "class": (r or {}).get("class"),
+                     "found": (r or {}).get("found")})
+    return {"checks": rows, "ran": sum(1 for r in rows if r["state"] == "ran"),
+            "with_findings": sum(1 for r in rows if r["state"] == "ran" and r["found"]),
+            "not_run": [r["check"] for r in rows if r["state"] not in ("ran", "not in its seat-set")],
+            "said": "a count of its own checks, never a statement that it is ready: its owner decides"}
 
 
 def card(vsb_id: str, user: Any) -> Dict[str, Any]:
@@ -651,7 +839,8 @@ def card(vsb_id: str, user: Any) -> Dict[str, Any]:
     ev = [{"kind": e.get("kind"), "class": e.get("class"), "at": e.get("at"), "what": e.get("what"),
            "label": LABELS.get(e.get("class"), "not an entity's class")}
           for e in (AE.evidence(vsb_id) if AE.valid_id(vsb_id) else []) if isinstance(e, dict)]
-    return {"entity": vsb_id, "seat_set": seat_set(ent), "identity": identity(vsb_id),
+    ss = seat_set(ent)
+    return {"entity": vsb_id, "seat_set": ss, "readiness": readiness(vsb_id, ss["seat_ids"]), "identity": identity(vsb_id),
             "switch": switch_state(vsb_id), "checks": listing(),
             "runs": [{k: r.get(k) for k in ("id", "check", "state", "class", "label", "plant", "found", "started_at",
                                             "finished_at", "said")} for r in entity_runs(vsb_id)][-20:],

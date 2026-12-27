@@ -81,6 +81,7 @@ def refusals(root: pathlib.Path, defn: Dict[str, Any], worker: Optional[Callable
 #  so a case capped at 120 (caps.seconds, docs/AGENT_ENVIRONMENTS.json) was cut off at half its own cap. An arm named by
 #  no environment (an experiment's arm) keeps the transport's default.
 TRANSPORT_SECONDS = 60.0
+WAIT_AT_MOST = 3600                     # G153 - the longest a run's own command may wait for one case
 
 
 def case_seconds(arm: str) -> float:
@@ -97,8 +98,63 @@ def case_seconds(arm: str) -> float:
     return TRANSPORT_SECONDS
 
 
+#  G153 (FU-3423; P12.6) - A REQUEST NOT FINISHED IN TIME IS A STATED VERDICT. AE02 on a model slot was kept twice as
+#  "error: TimeoutError: timed out": no seconds, no place, nothing of what the arm had done. Its cause, read from the code
+#  and the kept runs: one /tree request is a planning answer and then one model answer a node, at least three of them one
+#  after another, each allowed local_model_budget_s() (180 s) by the platform itself, while the case waits 120 s for all of
+#  them: a cap the floor meets in seconds and a small local model cannot. The set's cap is the Owner's to change (the set
+#  is signed); here the case is said as "timeout", with its seconds and the model answers the arm's own server had finished
+def timed_out(x: BaseException) -> bool:
+    """A request (or its connection) that ran out of time, whatever wrapped it."""
+    seen = 0
+    while x is not None and seen < 6:
+        if isinstance(x, TimeoutError) or isinstance(getattr(x, "reason", None), TimeoutError):
+            return True
+        x, seen = x.__cause__, seen + 1
+    return False
+
+
+def answers_so_far(data: Any) -> Optional[Dict[str, Any]]:
+    """What the arm's own server recorded of its local model by now: the seconds of each answer finished, and how many
+    attempts failed; no model's name. None when its record cannot be read (said, never read as none)."""
+    import json
+    from agentic_core.lab import drives
+    try:
+        p = drives._store_file(pathlib.Path(data), "operations_outcomes.json")
+        if not p.exists():
+            return {"finished_seconds": [], "failed": 0}
+        rows = json.loads(p.read_text(encoding="utf-8"))
+        rows = [r for r in rows if isinstance(r, dict) and r.get("kind") == "model_attempt"
+                and str(r.get("served_by") or "").split(":", 1)[0] == "ollama"]
+        return {"finished_seconds": [round(float(r.get("duration_ms") or 0) / 1000.0, 1) for r in rows
+                                     if r.get("success")],
+                "failed": sum(1 for r in rows if not r.get("success"))}
+    except (OSError, ValueError, TypeError):
+        return None
+
+
+def _did(got: Dict[str, Any], when: str) -> str:
+    n = len(got["finished_seconds"])
+    return (f"{n} model answer(s) finished {when} (" + ", ".join(f"{x:g}" for x in got["finished_seconds"][:20]) + " s)" if n
+            else f"no model answer finished {when}") + f", {got['failed']} failed"
+
+
+def not_finished(seconds: float, cap: float, made: Optional[Dict[str, Any]]) -> tuple:
+    """(why, measures) of a case whose request did not finish in the time it was given."""
+    m: Dict[str, Any] = {"seconds": round(seconds, 1), "cap_seconds": cap}
+    if made is None:
+        return (f"not finished in {cap:g} seconds: the arm's own server did not start and sign its people in, so the "
+                "case's request was not sent"), m
+    got = answers_so_far(made.get("data"))
+    if got is None:
+        return f"not finished in {cap:g} seconds; what the arm's server had done by then could not be read", m
+    m.update(model_answers=len(got["finished_seconds"]), model_answer_seconds=got["finished_seconds"][:20],
+             model_answers_failed=got["failed"])
+    return f"not finished in {cap:g} seconds: {_did(got, 'by then')}", m
+
+
 def _default_make(root: pathlib.Path, arm: str, setting: str, seed: str, serve: bool = False,
-                  model_tag: Optional[str] = None) -> Dict[str, Any]:
+                  model_tag: Optional[str] = None, wait_seconds: Optional[float] = None) -> Dict[str, Any]:
     #  W1251 - loaded through registers._script, the one loader of a script by path (the image does not hold it:
     #  registers.NOT_IN_THE_IMAGE says what the lab does without it)
     from agentic_core.api.registers import _script
@@ -126,7 +182,8 @@ def _default_make(root: pathlib.Path, arm: str, setting: str, seed: str, serve: 
                     os.environ.pop("OLLAMA_MODEL", None)
                 else:
                     os.environ["OLLAMA_MODEL"] = prior
-        send = ts.http_transport(timeout=case_seconds(arm))     # W3408 - the case's own cap, not the transport's
+        #  W3408 - the case's own cap, not the transport's; G153 - or the longer wait the run's own command gave
+        send = ts.http_transport(timeout=max(case_seconds(arm), wait_seconds or 0))
         base = f"http://127.0.0.1:{port}"
         try:
             #  G63 (FU-2685, P12.6): every synthetic person of the arm signs in through the sandbox's own route, and
@@ -302,7 +359,11 @@ def run_experiment(exp_id: str, root: os.PathLike, *, owner: str = record.OWNER,
                         #  never "fail", and outside the denominator (record.arm_summary counts pass and fail only)
                         outcome, why, took = "not run", str(e)[:300], time.monotonic() - t0
                     except Exception as e:                  # noqa: BLE001 - an errored trial is kept, as error
-                        outcome, why, took = "error", f"{e.__class__.__name__}: {str(e)[:200]}", time.monotonic() - t0
+                        if timed_out(e):                    # G153 (FU-3423) - out of time is said as that
+                            took = time.monotonic() - t0
+                            outcome, why = "timeout", f"not finished in {took:.1f} seconds"
+                        else:
+                            outcome, why, took = "error", f"{e.__class__.__name__}: {str(e)[:200]}", time.monotonic() - t0
                     arm_trials.append(_trial(exp_id, arm["arm"], arm["setting"], seed, n, outcome, why,
                                              {"seconds": round(took, 3), **own.get("measures", {})},
                                              verifier=defn["verifier"]["name"],
@@ -359,14 +420,19 @@ def run_environments(set_name: str, root: os.PathLike, *, model: Optional[str] =
                      worker: Optional[Callable[[], Dict[str, Any]]] = None,
                      envs: Optional[List[Dict[str, Any]]] = None, keep: bool = True,
                      require_signed: bool = False,
-                     observe: Optional[Callable[[str, Dict[str, Any]], None]] = None) -> Dict[str, Any]:
+                     observe: Optional[Callable[[str, Dict[str, Any]], None]] = None,
+                     wait_seconds: Optional[float] = None) -> Dict[str, Any]:
     """P12.6 clause 2: run a set of environments through this runner, on the floor or a named local slot, external
     off. Every case is kept with its denominator; a case not run is "not run", never pass. G98 (W3013, P15.15): OBSERVE,
     where given, is handed a copy of each end state the verifier read (the evaluation harness judges the same states);
     it changes no verdict and nothing of it is kept here.
 
     G84 (FU-2924): a run with the real sandbox maker (or require_signed) sends only requests the Owner signed: the
-    signed record is verified against the pinned key before any sandbox is made (lab/signing.py)."""
+    signed record is verified against the pinned key before any sandbox is made (lab/signing.py).
+
+    G153 (FU-3423): SET_NAME may be one environment's id. A case whose request does not finish in its cap is "timeout",
+    said with its seconds, never "error" and never pass. WAIT_SECONDS waits longer than the cap to MEASURE the case: one
+    that finishes past its cap is still "timeout", with the seconds it took."""
     from agentic_core.lab import drives, fixtures, verifiers
     from agentic_core.sandbox import runner as _sbx
     if model is not None and not SLOT.match(str(model)):
@@ -387,7 +453,9 @@ def run_environments(set_name: str, root: os.PathLike, *, model: Optional[str] =
         raise Refused("an environment runs with external off: this process has the outside switch on")
     envs_given = envs is not None
     envs = fixtures.environments() if envs is None else envs
-    chosen = [e for e in envs if set_name in ("all", e.get("set"))]
+    if wait_seconds is not None and not (isinstance(wait_seconds, (int, float)) and 0 < wait_seconds <= WAIT_AT_MOST):
+        raise Refused(f"a run waits between 1 and {WAIT_AT_MOST} seconds for each case")
+    chosen = [e for e in envs if set_name in ("all", e.get("set"), e.get("id"))]
     if not chosen:
         raise Refused(f"no environment is in the set {set_name!r}")
     for e in chosen:
@@ -431,22 +499,37 @@ def run_environments(set_name: str, root: os.PathLike, *, model: Optional[str] =
             stopped = True
             cases.append({"environment": e["id"], "outcome": "stopped", "why": "the Owner's stop file was present"})
             continue
-        made = None
+        made, measures, t0 = None, {}, time.monotonic()
+        cap = float((e.get("caps") or {}).get("seconds") or TRANSPORT_SECONDS)
         try:
-            made = (maker(root, e["id"], "HEAD", "0" * 32, serve=True, model_tag=model_tag) if model_tag
-                    else maker(root, e["id"], "HEAD", "0" * 32, serve=True))
+            made = maker(root, e["id"], "HEAD", "0" * 32, serve=True, **({"model_tag": model_tag} if model_tag else {}),
+                         **({"wait_seconds": float(wait_seconds)} if wait_seconds else {}))
             arm = made if signed is None else {**made, "signed_request": signed[e["id"]]}     # G84 (FU-2924)
+            t0 = time.monotonic()
             state = drives.DRIVES[e["drive"]["name"]](arm, "0" * 32, 0, e)
+            took = time.monotonic() - t0
+            measures = {"seconds": round(took, 1), "cap_seconds": cap}
             state.setdefault("expected_token", (e.get("initial_state") or {}).get("token"))
             v = verifiers.VERIFIERS[e["verifier"]["name"]](state)
             if observe is not None:
                 observe(e["id"], copy.deepcopy(state))
-            cases.append({"environment": e["id"], "outcome": "pass" if v["verdict"] == verifiers.PASS else "fail",
-                          "why": v["why"]})
+            late = took > cap                   # G153 - a run told to wait longer, or a case of several requests
+            got = answers_so_far(arm.get("data")) if late else None     # G153 review - a slow model, or its fallback
+            cases.append({"environment": e["id"], "measures": measures,
+                          "outcome": "timeout" if late else "pass" if v["verdict"] == verifiers.PASS else "fail",
+                          "why": (f"not finished in {cap:g} seconds: it finished in {took:.1f}, and its end state then "
+                                  f"read {v['verdict']} ({v['why']})"
+                                  + (f"; {_did(got, 'in it')}" if got else "")) if late else v["why"]})
         except drives.NotRun as x:                          # Owner Sitting 1 (fault 1): not run, never fail
             cases.append({"environment": e["id"], "outcome": "not run", "why": str(x)[:300]})
         except Exception as x:                              # noqa: BLE001 - kept as error, never as pass
-            cases.append({"environment": e["id"], "outcome": "error", "why": f"{x.__class__.__name__}: {str(x)[:160]}"})
+            if timed_out(x):                                # G153 (FU-3423) - a stated verdict, never an error
+                why, measures = not_finished(time.monotonic() - t0, max(cap, wait_seconds or 0), made)
+                measures["cap_seconds"] = cap                   # G153 review - the case's own cap, not the wait
+                cases.append({"environment": e["id"], "outcome": "timeout", "why": why, "measures": measures})
+            else:
+                cases.append({"environment": e["id"], "outcome": "error",
+                              "why": f"{x.__class__.__name__}: {str(x)[:160]}"})
         finally:
             if made is not None:
                 teardown(made)
@@ -456,12 +539,14 @@ def run_environments(set_name: str, root: os.PathLike, *, model: Optional[str] =
            "definition_digest": record.digest_of(chosen), "register_digest": None, "owner": owner,
            "data": "synthetic", "nondeterminism": "nondeterministic", "model_slot": model or "floor",
            "trials": [_trial(f"env:{set_name}", c["environment"], model or "floor", "0" * 32, 0, c["outcome"],
-                             c["why"]) for c in cases],
+                             c["why"], c.get("measures") or {}) for c in cases],
            "arms": {"environments": {"cases": cases, "passing": sum(c["outcome"] == "pass" for c in cases),
                                      "denominator": len(ran), "of": len(cases),
+                                     "not_finished": [c["environment"] for c in cases if c["outcome"] == "timeout"],
                                      "not_run": [e["id"] for e in envs if e not in chosen]}},
            "data_root_digest_before": before, "data_root_digest_after": after, "data_root_unchanged": before == after,
            "stopped": stopped, "started_at": started, "ended_at": stamp(), "calibrated": None,
+           **({"wait_seconds": float(wait_seconds)} if wait_seconds else {}),
            "calibrated_why": "an environment run is not a calibration; `calibrate` reads the plants",
            #  W2508 (P12.8 clause 1) - the set version the run was on, and whether the set was calibrated then
            #  (P12.6 clause 4: every plant fails and every clean reference passes, read by fixtures.calibrate)

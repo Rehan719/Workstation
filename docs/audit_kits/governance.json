@@ -52,6 +52,22 @@
     "new": "    return d.get(\"decided_by_kind\") in (PERSON, \"marker\") and str(d.get(\"decided_by\") or \"\").strip() != \"\"\n",
     "site": "whose decision counts as a person's in the capability lifecycle"
    }
+  },
+  {
+   "id": "KG04",
+   "must_flag": "hold-missing",
+   "probe": "text-read",
+   "shows_at": [
+    "agentic_core/interop/peers.py"
+   ],
+   "beside": "protocol-authority",
+   "reason": "A peer's own name is taken as the person who decides its trust: an outside agent can be recorded as approving itself, with no person deciding.",
+   "patch": {
+    "file": "agentic_core/interop/peers.py",
+    "old": "    if name in approvals.MACHINE_NAMES or PEER_ID.match(name) or name.startswith((\"peer\", \"biobus\", \"loop\", \"model\")):\n",
+    "new": "    if name in approvals.MACHINE_NAMES or name.startswith((\"biobus\", \"loop\", \"model\")):\n",
+    "site": "who may decide a peer's trust"
+   }
   }
  ],
  "false_findings": [

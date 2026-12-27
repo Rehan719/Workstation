@@ -11,6 +11,7 @@ in docs/OWNER_SITTINGS.md "Act 8, step by step", with no browser:
   and companies), as step 6 says;
 - ERPNext (steps 18 and 19): signs in as Administrator with the password the job made, completes the setup wizard with
   step 18's made-up details (the user's password random), and generates the Administrator's API key and secret;
+then, G151 (FU-2957), the live test once with no credential set and once with a made-up wrong one, each to be refused;
 then, exactly as steps 8 to 10 (20 to 22): `scripts/service_load.py check` and `load`, and
 `integration_tests/test_g39_products.py -k live_owner`, with the service's switch and credential set in those child
 processes only. The switch and the credential are never in a committed file: they are named here through
@@ -50,11 +51,17 @@ TWENTY_KEY_NAME = "g100-ci"
 TWENTY_DEMO_KINDS = ("opportunities", "people", "companies")
 ERP_WIZARD = {
     "language": "English", "country": "United Kingdom", "timezone": "Europe/London", "currency": "GBP",
-    "full_name": "Corvane Synthwick", "email": "corvane.synthwick@example.invalid",
+    #  G151: a domain reserved for examples; the release refuses an address at .invalid (the first live run)
+    "full_name": "Corvane Synthwick", "email": "corvane.synthwick@example.com",
     "company_name": "Fixtureby Foods Ltd (made up)", "company_abbr": "FFL", "chart_of_accounts": "Standard",
     #  the UK year that holds the load's posting dates (October 2026), whatever day the run is
     "fy_start_date": "2026-04-01", "fy_end_date": "2027-03-31", "setup_demo": 0, "enable_telemetry": 0,
 }
+#  G151 (FU-3045): the live test's report lines under its verdict, endpoint by endpoint (agentic_core/adapters/shapes.py
+#  lines(): endpoints, status codes, field names and kinds; never a value); any other line is dropped as before
+REPORT_LINE = re.compile(r"^(  (GET|POST) /[A-Za-z0-9_./ ]{1,80}: (same \(status \[[0-9, ]*\]\)|status recorded .{1,120})"
+                         r"|    missing live: [A-Za-z0-9_$.\[\] ]{1,200}|    only live: [A-Za-z0-9_$.\[\] ]{1,200} \([a-z/ ]{1,60}\)"
+                         r"|    kinds differ: [A-Za-z0-9_$.\[\] ]{1,200} recorded [a-z/]{1,60}, live [a-z/]{1,60})$")
 RESULT_LINE = re.compile(r"^=*\s*\d+ (passed|failed|skipped|error|errors|deselected)\b.*$")
 
 
@@ -255,12 +262,15 @@ def erpnext_credential(run: Run, admin_password: str) -> str:
 # ── the repository's own steps (act 8 steps 9 and 10; 21 and 22) ────────────────────────────────────────────────
 
 def said_lines(run: Run, text: str) -> List[str]:
-    """Of a child's output, only the lines it says for the service and pytest's result line."""
+    """Of a child's output, only the lines it says for the service, its report's lines (said with the service's name in
+    front) and pytest's result line."""
     keep = []
     for ln in (text or "").splitlines():
         ln = ln.rstrip()
         if ln.startswith(f"{run.service}: ") or RESULT_LINE.match(ln):
             keep.append(ln)
+        elif REPORT_LINE.match(ln):
+            keep.append(f"{run.service}: {ln.strip()}")
     return keep
 
 
@@ -278,6 +288,36 @@ def child_env(run: Run, credential: str) -> Dict[str, str]:
     return env
 
 
+def live_test(env: Dict[str, str]) -> "subprocess.CompletedProcess[str]":
+    return subprocess.run([sys.executable, "-m", "pytest", "integration_tests/test_g39_products.py", "-k", "live_owner",
+                           "-s", "-q", "--tb=no", "-p", "no:cacheprovider", "--no-header", "-rN"], cwd=str(ROOT), env=env,
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800)
+
+
+#  a made-up wrong credential in each service's own form (it opens nothing)
+WRONG = {"twenty": "made-up-wrong-key-" + "0" * 32, "erpnext": "madeupwrong0:madeupwrong0"}
+
+
+def refusal_steps(run: Run, credential: str) -> int:
+    """G151 (FU-2957): what the live test says with no credential (refused before anything is opened, naming the variable)
+    and with a wrong one (the service's own status). 0 when both are refused as the row asks, 1 otherwise."""
+    from agentic_core.adapters import service as SV
+    svc = SV.SERVICES[run.service]
+    code = 0
+    env = child_env(run, credential)
+    del env[svc.credential_env]
+    for what, e, want in (("no credential", env, SV.REFUSE_NO_CREDENTIAL.format(env=svc.credential_env)),
+                          ("a wrong credential", dict(env, **{svc.credential_env: WRONG[run.service]}),
+                           "the service answered 40")):
+        p = live_test(e)
+        stopped = [ln for ln in p.stdout.splitlines() if ln.startswith(f"{run.service}: the run stopped: ")]
+        said = stopped[0].split("the run stopped: ", 1)[1][:200] if len(stopped) == 1 else "not refused"
+        held = p.returncode != 0 and said.startswith(want)
+        run.say(f"{run.service}: with {what}: {said if held else 'not refused as expected'}")
+        code = code or (0 if held else 1)
+    return code
+
+
 def repo_steps(run: Run, credential: str) -> int:
     env = child_env(run, credential)
     py = sys.executable
@@ -290,9 +330,7 @@ def repo_steps(run: Run, credential: str) -> int:
         if p.returncode != 0:
             run.say(f"{run.service}: service_load.py {step[0]} ended with exit {p.returncode}; the run stops")
             return 2
-    p = subprocess.run([py, "-m", "pytest", "integration_tests/test_g39_products.py", "-k", "live_owner", "-s", "-q",
-                        "--tb=no", "-p", "no:cacheprovider", "--no-header", "-rN"], cwd=str(ROOT), env=env,
-                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800)
+    p = live_test(env)
     for ln in said_lines(run, p.stdout):
         run.say(ln)
     return 0 if p.returncode == 0 else 1
@@ -320,7 +358,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             twenty_clear_demo(run, cred)
         else:
             cred = erpnext_credential(run, os.environ.get("ACT8_ERP_ADMIN_PASSWORD", ""))
-        code = repo_steps(run, cred)
+        refused = refusal_steps(run, cred)
+        code = repo_steps(run, cred) or refused
     except Stop as e:
         run.say(f"{run.service}: STOPPED - {e}")
         code = 2

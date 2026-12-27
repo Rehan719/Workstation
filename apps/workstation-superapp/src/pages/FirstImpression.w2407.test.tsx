@@ -271,7 +271,8 @@ describe('the first impression: the page audit\'s ten faults, each fixed (W2407)
     for (const name of names) {
       const tab = Array.from(strip.querySelectorAll('button')).find(b => b.textContent === name)!;
       fireEvent.click(tab);
-      await waitFor(() => expect([name, tab.className.includes('text-aura')]).toEqual([name, true]));
+      //  CHANGED ON PURPOSE (G144): the page draws the semantic name, so the test reads it
+      await waitFor(() => expect([name, tab.className.includes('text-accent')]).toEqual([name, true]));
     }
   });
 

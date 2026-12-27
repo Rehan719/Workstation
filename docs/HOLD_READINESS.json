@@ -202,6 +202,86 @@
     "the Owner's record",
     "the Owner's sign-off of the item"
    ]
+  },
+  {
+   "list": "the list before public release",
+   "what": "the Python advisories a local scan leaves open in the release image",
+   "status": "open",
+   "gates": "every hold",
+   "row": null,
+   "who": [
+    "the Owner",
+    "a build round"
+   ],
+   "gap_kinds": [
+    "a build",
+    "the Owner's record",
+    "the Owner's sign-off of the item"
+   ]
+  },
+  {
+   "list": "the list before public release",
+   "what": "the applicability row uk-device-storage-and-marketing resolved by a professional's answer",
+   "status": "open",
+   "gates": "every hold",
+   "row": "uk-device-storage-and-marketing",
+   "who": [
+    "the Owner",
+    "a solicitor"
+   ],
+   "gap_kinds": [
+    "a professional's answer",
+    "the Owner's record",
+    "the Owner's sign-off of the item"
+   ]
+  },
+  {
+   "list": "the list before public release",
+   "what": "the applicability row uk-dp-transfers-abroad resolved by a professional's answer",
+   "status": "open",
+   "gates": "every hold",
+   "row": "uk-dp-transfers-abroad",
+   "who": [
+    "the Owner",
+    "a solicitor"
+   ],
+   "gap_kinds": [
+    "a professional's answer",
+    "the Owner's record",
+    "the Owner's sign-off of the item"
+   ]
+  },
+  {
+   "list": "the list before public release",
+   "what": "the applicability row uk-equality-accessibility resolved by a professional's answer",
+   "status": "open",
+   "gates": "every hold",
+   "row": "uk-equality-accessibility",
+   "who": [
+    "the Owner",
+    "a solicitor"
+   ],
+   "gap_kinds": [
+    "a professional's answer",
+    "the Owner's record",
+    "the Owner's sign-off of the item"
+   ]
+  },
+  {
+   "list": "the list before public release",
+   "what": "the applicability row eu-dp-and-online-platforms resolved by a professional's answer",
+   "status": "open",
+   "gates": "every hold",
+   "row": "eu-dp-and-online-platforms",
+   "who": [
+    "the Owner",
+    "an EU regulatory professional"
+   ],
+   "gap_kinds": [
+    "a professional's answer",
+    "the Owner's record",
+    "the Owner's sign-off of the item"
+   ]
   }
  ],
  "gate_says_every_hold": [
@@ -209,12 +289,17 @@
   "an item that names no hold is not signed off: a critical advisory open on the npm package vitest",
   "an item that names no hold is not signed off: activation: the outside model's first live run on the development worker, reconciled",
   "an item that names no hold is not signed off: activation: the outside model's runtime role on the release machine",
+  "an item that names no hold is not signed off: the Python advisories a local scan leaves open in the release image",
   "an item that names no hold is not signed off: the applicability row eu-ai-act resolved by a professional's answer",
   "an item that names no hold is not signed off: the applicability row eu-cyber-resilience resolved by a professional's answer",
+  "an item that names no hold is not signed off: the applicability row eu-dp-and-online-platforms resolved by a professional's answer",
   "an item that names no hold is not signed off: the applicability row uk-childrens-code resolved by a professional's answer",
   "an item that names no hold is not signed off: the applicability row uk-consumer-terms resolved by a professional's answer",
+  "an item that names no hold is not signed off: the applicability row uk-device-storage-and-marketing resolved by a professional's answer",
   "an item that names no hold is not signed off: the applicability row uk-dp-complaints resolved by a professional's answer",
   "an item that names no hold is not signed off: the applicability row uk-dp-fee resolved by a professional's answer",
+  "an item that names no hold is not signed off: the applicability row uk-dp-transfers-abroad resolved by a professional's answer",
+  "an item that names no hold is not signed off: the applicability row uk-equality-accessibility resolved by a professional's answer",
   "an item that names no hold is not signed off: the licence of every package in the shipped product read and classed"
  ],
  "holds": [
@@ -413,7 +498,7 @@
    ],
    "open_items": {
     "this hold": 11,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -559,7 +644,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -623,11 +708,15 @@
     "Q-H01-scholar",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -828,7 +917,7 @@
    ],
    "open_items": {
     "this hold": 11,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -972,7 +1061,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -1034,11 +1123,15 @@
     "Q-H02-scholar",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -1239,7 +1332,7 @@
    ],
    "open_items": {
     "this hold": 11,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -1382,7 +1475,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -1443,11 +1536,15 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -1512,7 +1609,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -1573,7 +1670,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -1634,11 +1731,15 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -1706,7 +1807,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -1769,7 +1870,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -1831,11 +1932,15 @@
     "Q-H05-scholar",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -1902,7 +2007,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -1964,7 +2069,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -2025,11 +2130,15 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -2095,7 +2204,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -2155,7 +2264,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -2217,12 +2326,16 @@
     "Q-H07-solicitor",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-care-intended-purpose",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -2269,7 +2382,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -2317,7 +2430,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -2378,11 +2491,15 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -2431,7 +2548,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -2481,7 +2598,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -2543,11 +2660,15 @@
     "Q-H09-scholar",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -2580,7 +2701,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -2620,7 +2741,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -2682,10 +2803,14 @@
     "Q-H10-solicitor",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
-    "Q-uk-dp-complaints"
+    "Q-uk-device-storage-and-marketing",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -2784,7 +2909,7 @@
    ],
    "open_items": {
     "this hold": 5,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -2865,7 +2990,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -2927,11 +3052,15 @@
     "Q-H11-named-reviewer",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -3015,7 +3144,7 @@
    ],
    "open_items": {
     "this hold": 4,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -3086,7 +3215,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -3148,11 +3277,15 @@
     "Q-H12-named-reviewer",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -3202,7 +3335,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -3252,7 +3385,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -3314,11 +3447,15 @@
     "Q-H13-scholar",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -3383,7 +3520,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -3443,7 +3580,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -3505,11 +3642,15 @@
     "Q-H14-scholar",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -3573,7 +3714,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -3631,7 +3772,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -3692,11 +3833,15 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -3762,7 +3907,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -3821,7 +3966,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -3882,11 +4027,15 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -4087,7 +4236,7 @@
    ],
    "open_items": {
     "this hold": 11,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -4230,7 +4379,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -4291,11 +4440,15 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -4371,11 +4524,27 @@
       "the Owner's record",
       "the Owner's sign-off of the item"
      ]
+    },
+    {
+     "list": "the list before public release",
+     "what": "the applicability row uk-gifts-and-fundraising resolved by a professional's answer",
+     "status": "open",
+     "gates": "this hold",
+     "row": "uk-gifts-and-fundraising",
+     "who": [
+      "the Owner",
+      "a solicitor"
+     ],
+     "gap_kinds": [
+      "a professional's answer",
+      "the Owner's record",
+      "the Owner's sign-off of the item"
+     ]
     }
    ],
    "open_items": {
-    "this hold": 4,
-    "every hold": 11
+    "this hold": 5,
+    "every hold": 16
    },
    "evidence": [
     {
@@ -4442,8 +4611,18 @@
      "gates": "this hold"
     },
     {
+     "kind": "an open item",
+     "for": "the applicability row uk-gifts-and-fundraising resolved by a professional's answer",
+     "who": [
+      "the Owner",
+      "a solicitor"
+     ],
+     "blocks": true,
+     "gates": "this hold"
+    },
+    {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -4504,11 +4683,16 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
+    "Q-uk-gifts-and-fundraising",
     "Q-uk-money-custody",
     "Q-uk-money-simulated-wst"
    ],
@@ -4557,7 +4741,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -4605,7 +4789,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -4666,11 +4850,15 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -4733,7 +4921,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -4791,7 +4979,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -4852,11 +5040,15 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-money-investment"
    ],
    "ready_for_owner": false,
@@ -4928,7 +5120,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -4994,7 +5186,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -5058,11 +5250,15 @@
     "Q-H21-teachers",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -5130,7 +5326,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -5192,7 +5388,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -5255,11 +5451,15 @@
     "Q-H22-solicitor",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -5341,7 +5541,7 @@
    ],
    "open_items": {
     "this hold": 4,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -5411,7 +5611,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -5473,11 +5673,15 @@
     "Q-H23-scholar",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -5678,7 +5882,7 @@
    ],
    "open_items": {
     "this hold": 11,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -5824,7 +6028,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -5888,11 +6092,15 @@
     "Q-H24-teachers",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -6153,11 +6361,43 @@
       "the Owner's record",
       "the Owner's sign-off of the item"
      ]
+    },
+    {
+     "list": "the list before public release",
+     "what": "the applicability row uk-platform-seller-reporting resolved by a professional's answer",
+     "status": "open",
+     "gates": "this hold",
+     "row": "uk-platform-seller-reporting",
+     "who": [
+      "the Owner",
+      "a solicitor"
+     ],
+     "gap_kinds": [
+      "a professional's answer",
+      "the Owner's record",
+      "the Owner's sign-off of the item"
+     ]
+    },
+    {
+     "list": "the list before public release",
+     "what": "the applicability row uk-gifts-and-fundraising resolved by a professional's answer",
+     "status": "open",
+     "gates": "this hold",
+     "row": "uk-gifts-and-fundraising",
+     "who": [
+      "the Owner",
+      "a solicitor"
+     ],
+     "gap_kinds": [
+      "a professional's answer",
+      "the Owner's record",
+      "the Owner's sign-off of the item"
+     ]
     }
    ],
    "open_items": {
-    "this hold": 16,
-    "every hold": 11
+    "this hold": 18,
+    "every hold": 16
    },
    "evidence": [
     {
@@ -6349,8 +6589,28 @@
      "gates": "this hold"
     },
     {
+     "kind": "an open item",
+     "for": "the applicability row uk-platform-seller-reporting resolved by a professional's answer",
+     "who": [
+      "the Owner",
+      "a solicitor"
+     ],
+     "blocks": true,
+     "gates": "this hold"
+    },
+    {
+     "kind": "an open item",
+     "for": "the applicability row uk-gifts-and-fundraising resolved by a professional's answer",
+     "who": [
+      "the Owner",
+      "a solicitor"
+     ],
+     "blocks": true,
+     "gates": "this hold"
+    },
+    {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -6411,17 +6671,23 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
+    "Q-uk-gifts-and-fundraising",
     "Q-uk-incorporation-trigger-1",
     "Q-uk-money-custody",
     "Q-uk-money-investment",
     "Q-uk-money-marketplace",
     "Q-uk-money-subscription",
     "Q-uk-money-swf",
-    "Q-uk-money-tokenisation"
+    "Q-uk-money-tokenisation",
+    "Q-uk-platform-seller-reporting"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -6468,7 +6734,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -6516,7 +6782,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -6577,10 +6843,14 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-money-simulated-wst"
    ],
    "ready_for_owner": false,
@@ -6630,7 +6900,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -6679,7 +6949,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -6740,11 +7010,15 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -6827,7 +7101,7 @@
    ],
    "open_items": {
     "this hold": 4,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -6899,7 +7173,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -6962,11 +7236,15 @@
     "Q-H28-solicitor",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -7032,7 +7310,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -7091,7 +7369,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -7152,11 +7430,15 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -7205,7 +7487,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -7255,7 +7537,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -7317,11 +7599,15 @@
     "Q-H30-scholar",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -7400,7 +7686,7 @@
    ],
    "open_items": {
     "this hold": 4,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -7468,7 +7754,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -7529,10 +7815,14 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-incorporation-trigger-1",
     "Q-uk-money-simulated-wst",
     "Q-uk-money-subscription"
@@ -7653,7 +7943,7 @@
    ],
    "open_items": {
     "this hold": 6,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -7746,7 +8036,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -7808,11 +8098,15 @@
     "Q-H32-scholar",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -7846,7 +8140,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -7886,7 +8180,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -7947,10 +8241,14 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
-    "Q-uk-dp-complaints"
+    "Q-uk-device-storage-and-marketing",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -8001,7 +8299,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -8053,7 +8351,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -8115,11 +8413,15 @@
     "Q-H34-scholar",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -8200,7 +8502,7 @@
    ],
    "open_items": {
     "this hold": 4,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -8270,7 +8572,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -8332,11 +8634,15 @@
     "Q-H35-scholar",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -8418,7 +8724,7 @@
    ],
    "open_items": {
     "this hold": 4,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -8488,7 +8794,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -8549,10 +8855,14 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-incorporation-trigger-1",
     "Q-uk-money-simulated-wst",
     "Q-uk-money-subscription"
@@ -8652,7 +8962,7 @@
    ],
    "open_items": {
     "this hold": 5,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -8732,7 +9042,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -8794,11 +9104,15 @@
     "Q-H37-scholar",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -8891,11 +9205,27 @@
       "the Owner's record",
       "the Owner's sign-off of the item"
      ]
+    },
+    {
+     "list": "the list before public release",
+     "what": "the applicability row uk-platform-seller-reporting resolved by a professional's answer",
+     "status": "open",
+     "gates": "this hold",
+     "row": "uk-platform-seller-reporting",
+     "who": [
+      "the Owner",
+      "a solicitor"
+     ],
+     "gap_kinds": [
+      "a professional's answer",
+      "the Owner's record",
+      "the Owner's sign-off of the item"
+     ]
     }
    ],
    "open_items": {
-    "this hold": 5,
-    "every hold": 11
+    "this hold": 6,
+    "every hold": 16
    },
    "evidence": [
     {
@@ -8974,8 +9304,18 @@
      "gates": "this hold"
     },
     {
+     "kind": "an open item",
+     "for": "the applicability row uk-platform-seller-reporting resolved by a professional's answer",
+     "who": [
+      "the Owner",
+      "a solicitor"
+     ],
+     "blocks": true,
+     "gates": "this hold"
+    },
+    {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -9036,14 +9376,19 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-incorporation-trigger-1",
     "Q-uk-money-marketplace",
     "Q-uk-money-simulated-wst",
-    "Q-uk-osa-user-to-user"
+    "Q-uk-osa-user-to-user",
+    "Q-uk-platform-seller-reporting"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -9076,7 +9421,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -9124,7 +9469,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -9185,10 +9530,14 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
-    "Q-uk-dp-complaints"
+    "Q-uk-device-storage-and-marketing",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -9219,7 +9568,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -9265,7 +9614,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -9326,10 +9675,14 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
-    "Q-uk-dp-complaints"
+    "Q-uk-device-storage-and-marketing",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -9360,7 +9713,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -9398,7 +9751,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -9459,10 +9812,14 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
-    "Q-uk-dp-complaints"
+    "Q-uk-device-storage-and-marketing",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -9511,7 +9868,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -9561,7 +9918,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -9623,11 +9980,15 @@
     "Q-H42-scholar",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -9676,7 +10037,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -9726,7 +10087,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -9788,11 +10149,15 @@
     "Q-H43-scholar",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -9841,7 +10206,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -9891,7 +10256,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -9953,10 +10318,14 @@
     "Q-H44-solicitor",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -10006,7 +10375,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -10056,7 +10425,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -10118,10 +10487,14 @@
     "Q-H45-named-reviewer",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -10153,7 +10526,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -10191,7 +10564,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -10252,10 +10625,14 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
-    "Q-uk-dp-complaints"
+    "Q-uk-device-storage-and-marketing",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -10288,7 +10665,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -10328,7 +10705,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -10389,10 +10766,14 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
-    "Q-uk-dp-complaints"
+    "Q-uk-device-storage-and-marketing",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -10441,7 +10822,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -10491,7 +10872,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -10553,10 +10934,14 @@
     "Q-H48-qualified-person",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -10588,7 +10973,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -10626,7 +11011,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -10687,10 +11072,14 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
-    "Q-uk-dp-complaints"
+    "Q-uk-device-storage-and-marketing",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -10741,7 +11130,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -10793,7 +11182,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -10855,10 +11244,14 @@
     "Q-H50-qualified-person",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -10908,7 +11301,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -10958,7 +11351,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -11020,11 +11413,15 @@
     "Q-H51-scholar",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -11073,7 +11470,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -11123,7 +11520,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -11185,11 +11582,15 @@
     "Q-H52-scholar",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -11238,7 +11639,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -11288,7 +11689,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -11350,11 +11751,15 @@
     "Q-H53-scholar",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -11419,7 +11824,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -11479,7 +11884,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -11541,11 +11946,15 @@
     "Q-H54-scholar",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-law-reserved"
    ],
    "ready_for_owner": false,
@@ -11611,7 +12020,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -11671,7 +12080,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -11733,11 +12142,15 @@
     "Q-H55-safeguarding-lead",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -11773,7 +12186,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -11815,7 +12228,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -11877,10 +12290,14 @@
     "Q-H56-named-reviewer",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
-    "Q-uk-dp-complaints"
+    "Q-uk-device-storage-and-marketing",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -11913,7 +12330,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -11953,7 +12370,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -12015,10 +12432,14 @@
     "Q-H57-named-reviewer",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
-    "Q-uk-dp-complaints"
+    "Q-uk-device-storage-and-marketing",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -12081,7 +12502,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -12139,7 +12560,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -12200,11 +12621,15 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -12254,7 +12679,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -12304,7 +12729,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -12365,10 +12790,14 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -12419,7 +12848,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -12471,7 +12900,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -12534,10 +12963,14 @@
     "Q-H60-translators",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -12587,7 +13020,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -12637,7 +13070,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -12699,11 +13132,15 @@
     "Q-H61-named-reviewer",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -12752,7 +13189,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -12802,7 +13239,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -12864,11 +13301,15 @@
     "Q-H62-named-reviewer",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
-    "Q-uk-dp-dpia"
+    "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -13069,7 +13510,7 @@
    ],
    "open_items": {
     "this hold": 11,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -13213,7 +13654,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -13275,11 +13716,15 @@
     "Q-H63-safeguarding-lead",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -13345,7 +13790,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -13405,7 +13850,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -13467,11 +13912,15 @@
     "Q-H64-moderators",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -13535,7 +13984,7 @@
    ],
    "open_items": {
     "this hold": 3,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -13593,7 +14042,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -13654,11 +14103,15 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
     "Q-uk-dp-dpia",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -13694,7 +14147,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -13736,7 +14189,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -13798,10 +14251,14 @@
     "Q-H66-named-reviewer",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
-    "Q-uk-dp-complaints"
+    "Q-uk-device-storage-and-marketing",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -13850,7 +14307,7 @@
    ],
    "open_items": {
     "this hold": 2,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -13900,7 +14357,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -13962,10 +14419,14 @@
     "Q-H67-solicitor",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
+    "Q-uk-device-storage-and-marketing",
     "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility",
     "Q-uk-osa-user-to-user"
    ],
    "ready_for_owner": false,
@@ -13997,7 +14458,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -14035,7 +14496,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -14096,10 +14557,14 @@
    "requests": [
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
-    "Q-uk-dp-complaints"
+    "Q-uk-device-storage-and-marketing",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",
@@ -14132,7 +14597,7 @@
    ],
    "open_items": {
     "this hold": 1,
-    "every hold": 11
+    "every hold": 16
    },
    "evidence": [
     {
@@ -14180,7 +14645,7 @@
     },
     {
      "kind": "the items open on every hold",
-     "for": "11 item(s) that gate every hold (the readiness summary lists them)",
+     "for": "16 item(s) that gate every hold (the readiness summary lists them)",
      "who": [
       "the Owner",
       "a solicitor",
@@ -14242,10 +14707,14 @@
     "Q-H69-qa-signatory",
     "Q-eu-ai-act",
     "Q-eu-cyber-resilience",
+    "Q-eu-dp-and-online-platforms",
     "Q-uk-childrens-code",
     "Q-uk-childrens-code-safeguarding-lead",
     "Q-uk-consumer-terms",
-    "Q-uk-dp-complaints"
+    "Q-uk-device-storage-and-marketing",
+    "Q-uk-dp-complaints",
+    "Q-uk-dp-transfers-abroad",
+    "Q-uk-equality-accessibility"
    ],
    "ready_for_owner": false,
    "state": "held",

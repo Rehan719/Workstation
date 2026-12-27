@@ -254,6 +254,14 @@ class _ErasureHold2114:
 app.add_middleware(_ErasureHold2114)
 
 
+#  G155 (FU-3436) - THE BOUNDED QUEUE: past its limits (one place, with their basis: agentic_core/overload.py) a caller is
+#  told the platform is busy, 503 with Retry-After, and nothing of the request is started. Getting help, signing out, the
+#  stops, the health checks and the pages are always answered. Inside the two observers below, so a refusal has its
+#  request id and is counted; outside the erasure hold, whose own 503 holds whatever is in hand.
+from agentic_core.overload import Overload as _Overload8750  # noqa: E402
+app.add_middleware(_Overload8750)
+
+
 #  W2103 (P8.4) - THE REQUEST ID AND THE ROUTE LATENCY: two pure ASGI layers that observe and decide nothing. The first
 #  mints an id per request (never a client's), sets X-Request-Id and keeps the id for the outcome ledger's route_failure
 #  row and both audit chains; the second counts each answer per route group (no path, no person) with its time and the
@@ -1385,6 +1393,13 @@ async def _startup():
             _ep2114h.hold(f"the replay at the server's start raised {type(exc).__name__}")
         except Exception:             # noqa: BLE001 - said; the hold layer fails closed when it cannot ask
             logger.error("erasure journal: the hold could not be made")
+    #  G156 (FU-3453) - a marketplace purchase an earlier process was killed in is finished or given back, once, before a
+    #  request is served; counts only are logged. Never raises.
+    try:
+        from agentic_core.api import marketplace as _mk156
+        logger.info("marketplace sales left open: %s", await _mk156.recover_sales())
+    except Exception as exc:          # noqa: BLE001 - said; the next purchase settles them
+        logger.warning("marketplace sales left open: not settled (%s)", type(exc).__name__)
     asyncio.create_task(_vitals_loop())
     # Start the continuous-autonomy circadian heartbeat — the organism runs itself.
     try:

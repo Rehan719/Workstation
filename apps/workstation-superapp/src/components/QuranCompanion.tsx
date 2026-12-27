@@ -41,7 +41,7 @@ export const soFarSaid = (s: SoFar) =>
 const said = (e: unknown) => (e instanceof ApiError ? e.detail : errorMessage(e));
 
 const Ruling: React.FC<{ r: Routed }> = ({ r }) => (
-  <div role="status" data-testid="quran-companion-ruling" className="text-[10px] text-amber-300">
+  <div role="status" data-testid="quran-companion-ruling" className="text-xs text-warn">
     <p>{r.said}</p>
     {r.scholar_route && (
       <div data-testid="quran-companion-scholar-route" className="text-ink-secondary mt-1">
@@ -166,7 +166,7 @@ export const QuranCompanion: React.FC<{ signedIn: boolean; onOpenSurah?: (n: num
       {held && <p data-testid="quran-companion-held" className="text-xs text-ink-muted">{held}</p>}
       {about && (
         <>
-          {about.delivered && <p data-testid="quran-companion-delivered" className="text-[10px] text-amber-300">{about.delivered}</p>}
+          {about.delivered && <p data-testid="quran-companion-delivered" className="text-xs text-warn">{about.delivered}</p>}
           <p data-testid="quran-companion-says" className="text-xs text-ink-secondary">{about.says}</p>
           <p data-testid="quran-companion-never" className="text-xs text-ink-muted">{about.never}</p>
           <ul data-testid="quran-companion-links" className="text-xs space-y-0.5">
@@ -218,7 +218,7 @@ export const QuranCompanion: React.FC<{ signedIn: boolean; onOpenSurah?: (n: num
           </div>
         </>
       )}
-      {msg && <p role="alert" data-testid="quran-companion-error" className="text-[10px] text-amber-300">{msg}</p>}
+      {msg && <p role="alert" data-testid="quran-companion-error" className="text-xs text-warn">{msg}</p>}
       {found && (
         <div data-testid="quran-companion-results" className="space-y-1">
           {found.ruling ? <Ruling r={found.ruling} /> : <p className="text-xs text-ink-secondary">{found.said}</p>}

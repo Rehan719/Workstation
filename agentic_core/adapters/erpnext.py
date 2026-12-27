@@ -37,6 +37,11 @@ GL_FIELDS = ("name", "posting_date", "account", "debit", "credit", "voucher_type
              "is_cancelled")
 
 
+#  G151 (FU-2955; read live in CI, 26 Dec 2026, ERPNext v16.63.0): the Trial Balance is refused (417) without a fiscal
+#  year, so the year that holds every entry read is read first and named in the report's filters
+YEAR_FIELDS = ("name", "year_start_date", "year_end_date")
+
+
 def _resource(client: S.Client, doctype: str, fields: tuple, filters: Optional[list] = None) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
     for page in range(PAGES_MOST):
@@ -54,6 +59,17 @@ def _resource(client: S.Client, doctype: str, fields: tuple, filters: Optional[l
     raise S.Refused(f"more than {PAGES_MOST} pages: the adapter stops rather than read without end", 502)
 
 
+def _fiscal_year(client: S.Client, gl: List[Dict[str, Any]]) -> str:
+    """The latest fiscal year whose dates hold every general ledger entry read; refused when none does (the ERP's report is
+    of one year, and is never set beside entries of another)."""
+    dates = [str(e.get("posting_date")) for e in gl]
+    years = [y for y in _resource(client, "Fiscal Year", YEAR_FIELDS)
+             if all(str(y.get("year_start_date")) <= d <= str(y.get("year_end_date")) for d in dates)]
+    if not years:
+        raise S.Refused("no one fiscal year holds every general ledger entry: the ERP's trial balance is not read", 409)
+    return str(max(years, key=lambda y: str(y.get("year_start_date")))["name"])
+
+
 def export(client: S.Client) -> Dict[str, Any]:
     """The one synthetic company, its accounts, customers and general ledger entries, and the ERP's own trial
     balance report. Read only."""
@@ -69,10 +85,14 @@ def export(client: S.Client) -> Dict[str, Any]:
     customers = _resource(client, "Customer", CUSTOMER_FIELDS)
     gl = _resource(client, "GL Entry", GL_FIELDS, flt)
     rep = client.get("/api/method/frappe.desk.query_report.run",
-                     [["report_name", "Trial Balance"], ["filters", json.dumps({"company": co})]]) or {}
+                     [["report_name", "Trial Balance"],
+                      ["filters", json.dumps({"company": co, "fiscal_year": _fiscal_year(client, gl)})]]) or {}
     rows = ((rep.get("message") or {}).get("result")) or []
+    #  G151: the report also carries each group's total and a grand total; the entries are posted to ledger accounts only, so
+    #  only the accounts read above that are not groups are set beside the native reading
+    ledger = {str(a.get("name")) for a in accounts if str(a.get("is_group")) not in ("1", "True", "true")}
     tb = [{"account": r.get("account"), "debit": r.get("debit"), "credit": r.get("credit")}
-          for r in rows if isinstance(r, dict) and r.get("account")]
+          for r in rows if isinstance(r, dict) and str(r.get("account")) in ledger]
     return {"company": companies[0], "accounts": accounts, "customers": customers, "gl_entries": gl,
             "trial_balance": tb}
 

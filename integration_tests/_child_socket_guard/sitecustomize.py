@@ -13,10 +13,9 @@ checks its own sockets the same way:
     test that was running when it was written FAILS at its teardown, as a refusal in the test's own process does.
 It does nothing without WORKSTATION_SUITE_CHILD_RECORD in the environment, so a child of anything else is unchanged;
 and it then hands over to the sitecustomize it stands in front of (the interpreter's own, if any).
-NOT COVERED (FU-3006's remainder, said so): a child that is not Python (curl, node, a compiled program), and a Python
-child started with -I, -E or -S or with an environment that drops PYTHONPATH, and a socket a Python child opens below the
-socket module (the _socket module itself, a C extension's own sockets); those need an OS-level network namespace or
-firewall for the test run.
+NOT COVERED HERE: a child that is not Python, a Python child started with -I, -E or -S or with an environment that drops
+PYTHONPATH, and a socket a Python child opens below the socket module. On Linux those are held underneath by the run's own
+network namespace (integration_tests/_net_seal.py, G149); elsewhere they stay open, and that file lists them (OPEN).
 """
 import os as _os
 

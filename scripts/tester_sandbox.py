@@ -674,12 +674,17 @@ def request_log(root: Path) -> List[Dict[str, Any]]:
     return srl.read(log.parent)
 
 
-def serve(root: Path, bound: float = 180.0, port: Optional[int] = None) -> Dict[str, Any]:
-    """Start the stand-in (in that configuration) and the server from the code copy, on loopback, with env()."""
+def serve(root: Path, bound: float = 180.0, port: Optional[int] = None, wrap: Optional[List[str]] = None) -> Dict[str, Any]:
+    """Start the stand-in (in that configuration) and the server from the code copy, on loopback, with env(). `wrap`: words
+    put before the server's command (scripts/audit_auditors.py serve runs an audited one in a root of its own)."""
     root = Path(root)
     head = marker(root)
     if head is None or head.get("torn_down"):
         raise Refused("the root is not a tester sandbox that is still open")
+    was = (head.get("serving") or {}).get("port")
+    if was and answers(int(was)):                # G183: the marker would forget the first server, and no stop would end it
+        raise Refused(f"it is being served already, on 127.0.0.1:{was}: stop it first (python scripts/tester_sandbox.py stop --root "
+                      f"{root})")
     port = port or free_port()
     if answers(port):
         raise Refused(f"something already answers on 127.0.0.1:{port}; a second server would drive the wrong process")
@@ -696,7 +701,7 @@ def serve(root: Path, bound: float = 180.0, port: Optional[int] = None) -> Dict[
         serving.update(standin_pid=sp.pid, standin_port=sport)
         standin_url = f"http://127.0.0.1:{sport}/api/generate"
     log = open(root / "pass" / "server.log", "ab")
-    pr = subprocess.Popen([sys.executable, "-m", "uvicorn", "agentic_core.app_mvp:app", "--host", "127.0.0.1", "--port",
+    pr = subprocess.Popen([*(wrap or []), sys.executable, "-m", "uvicorn", "agentic_core.app_mvp:app", "--host", "127.0.0.1", "--port",
                            str(port), "--no-access-log", "--log-level", "warning"], cwd=str(root / "code"),
                           env=env(root, head["configuration"], secrets_of(root), standin_url), stdout=log, stderr=log,
                           start_new_session=True)

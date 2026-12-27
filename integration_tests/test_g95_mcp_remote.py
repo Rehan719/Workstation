@@ -78,6 +78,13 @@ class Far:
         return r.json()["access_token"]
 
     def post(self, token, body, origin=ORIGIN, **headers):
+        """G166 (FU-3051), CHANGED ON PURPOSE: a 2026-07-28 message carries the method header, and a call or a read the
+        name header, as the revision's transport page requires; a test that leaves one out names it as None."""
+        if isinstance(body, dict) and V in ((body.get("params") or {}).get("_meta") or {}):
+            p = body["params"]
+            for k, v in (("Mcp_Method", body.get("method")), ("Mcp_Name", {"tools/call": p.get("name"), "resources/read":
+                                                                            p.get("uri")}.get(body.get("method")))):
+                headers.setdefault(k, v)
         h = {"Origin": origin, "Authorization": f"Bearer {token}" if token else None, "Content-Type": "application/json",
              **{k.replace("_", "-"): v for k, v in headers.items()}}
         return self.http.post("/mcp", content=body if isinstance(body, (bytes, str)) else json.dumps(body),

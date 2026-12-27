@@ -317,5 +317,24 @@
    "L05"
   ],
   "said": "A10's five lab governance scenarios, pointed to with no copy (W2600's consolidation)"
+ },
+ "reference_journeys": {
+  "file": "docs/REFERENCE_JOURNEYS.json",
+  "rows": [
+   "A",
+   "C",
+   "D",
+   "E",
+   "G",
+   "H",
+   "I",
+   "B",
+   "F",
+   "J",
+   "R",
+   "A10",
+   "N07"
+  ],
+  "about": "the reference workflows A to J, the reference migration, the operations rehearsal and the loop's exercise (G44a): pointed to, never copied; each names its guard there"
  }
 }

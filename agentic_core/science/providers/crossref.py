@@ -4,9 +4,8 @@ retraction, correction and concern notices Crossref attaches to a work, each map
 Sent only through agentic_core/science/egress.py (the operating row retrieval_crossref of docs/SCHOLARLY_PROVIDERS.json).
 The response shapes mapped here are the works API's message and item fields (DOI, title, container-title, publisher,
 type, language, author, published-print, published-online, posted, indexed, deposited, abstract, license, relation,
-update-to, updated-by). THE DOCUMENTATION WAS NOT READ IN THIS ROUND: the round's environment refused the provider's
-hosts (2026-12-06), so the field names are the shapes as known when the round was built, said in DECLARED's
-documentation_read and the operating row's notes; the Owner's reading is FU-SCI-m's. Tested only on made-up fixtures in
+update-to, updated-by). The documentation was not read when this was built (2026-12-06); the Owner's laptop session read
+it whole on 2026-12-26 and found every field named here documented (docs/SOURCES.json). Tested only on made-up fixtures in
 those shapes (integration_tests/fixtures/scholarly_crossref_*.json), never the network."""
 from __future__ import annotations
 
@@ -34,7 +33,8 @@ DECLARED = {
     "metadata_fields": ["DOI", "title", "container-title", "publisher", "type", "language", "author",
                         "published-print", "published-online", "posted", "indexed", "deposited", "license",
                         "relation", "update-to", "updated-by"],
-    "abstract_availability": "where the publisher deposited one (JATS markup), reduced to text here",
+    "abstract_availability": "where the publisher deposited one; dropped here before it is shown or kept, as the terms "
+                             "row does not permit it (G152, FU-3013)",
     "full_text_availability": "none through this adapter",
     "citations_offered": "a reference count only; not read",
     "corrections_offered": "updated-by on the work: retraction, correction, expression of concern",
@@ -43,7 +43,8 @@ DECLARED = {
     "licence_notes": "the license field names a licence's address per content version; kept as the licence address",
     "availability": "egress.admitted(\"retrieval_crossref\") at each call",
     "errors": ["unavailable", "refused", "rate_limited", "malformed", "empty"],
-    "documentation_read": "not read: the environment refused the provider's hosts on 2026-12-06 (FU-SCI-m)",
+    "documentation_read": "2026-12-26, whole, by the Owner's laptop session (docs/SOURCES.json, crossref-rest-api-terms: "
+                          "words, field_names)",
 }
 
 
@@ -99,7 +100,10 @@ def record(work: Dict[str, Any], checked_at: Optional[str] = None) -> Dict[str, 
     lic = [x for x in work.get("license") or [] if isinstance(x, dict) and link(x.get("URL"))]   # review 2: http(s) only
     lic.sort(key=lambda x: x.get("content-version") != "vor")
     row = egress.operating_rows().get(PROVIDER) or {}
+    has_ab = work.get("abstract") not in (None, "")
     ab_raw = work.get("abstract") if isinstance(work.get("abstract"), str) else None
+    if ab_raw is not None and not egress.permits(PROVIDER, egress.PERMIT_ABSTRACT):
+        ab_raw = None                               # G152 (FU-3013): dropped, as egress.request drops it
     notices = notices_of(work)
     relations = [{"kind": k.replace("-", "_"), "doi": ascii_doi(r.get("id")), "said_by": BY}
                  for k, rs in (work.get("relation") or {}).items()
@@ -110,7 +114,7 @@ def record(work: Dict[str, Any], checked_at: Optional[str] = None) -> Dict[str, 
         "title": said(plain(_first(work.get("title"))), BY), "venue": said(plain(_first(work.get("container-title"))), BY),
         "publisher": said(plain(work.get("publisher")), BY), "type": said(word(work.get("type")), BY),
         "language": said(word(work.get("language"), 16), BY), "authors": said(authors, BY), "dates": dates,
-        "rights": {"abstract_available": ab_raw is not None, "licence_url": link(lic[0]["URL"]) if lic else None,
+        "rights": {"abstract_available": has_ab, "licence_url": link(lic[0]["URL"]) if lic else None,
                    #  review 2: the operating row AND the terms row (egress.may_keep), never the operating row alone
                    "abstract_may_be_stored": row.get("abstract_may_be_stored") is True and egress.may_keep(PROVIDER,
                                                                                                            "abstract"),

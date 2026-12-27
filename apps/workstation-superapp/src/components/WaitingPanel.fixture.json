@@ -4,7 +4,7 @@
   "status": 200,
   "body": {
    "reads": [
-    "the obligations on your agreement records: each one falling due within the window or past its date, and each one no person has confirmed",
+    "the obligations on your agreement records: each one falling due within the window or past its date, and each one no person has confirmed; and an agreement whose current text is reviewed and not yet approved",
     "your projects: each proposal to move one to another stage, which waits on your decision",
     "your asset records: a fact whose evidence lapses within the window, a fact whose evidence has lapsed with nothing current in its place, and a declaration of readiness withdrawn because what it rests on lapsed",
     "Change Control: each change waiting on a decision, each a review approved that waits for the Board's ratification, and each material economy action a review approved, which only the Owner's own decision releases; an administrator records all three, so with sign-in on they wait on an administrator",
@@ -17,7 +17,17 @@
     "the offerings a cascade proposed, waiting to be curated into the marketplace: for your entity, on you; for the platform, on an administrator; they wait until one is curated or the catalogue is declined",
     "a method amendment Change Control decided and the method does not carry out yet, an immune defence in place until it is lifted, and a follow-up in the platform's register waiting on the Owner's decision; an administrator records all three, so with sign-in on they wait on an administrator",
     "a person's check by hand of a checklist item a reviewer agent missed twice on the same tool, on that tool's next review; an administrator records the misses, so with sign-in on it waits on an administrator",
-    "an administrator's emergency access to a customer business's records waiting for the Board's ratification, each said overdue once its due instant has passed; the Board records it, so it waits on an administrator"
+    "an administrator's emergency access to a customer business's records waiting for the Board's ratification, each said overdue once its due instant has passed; the Board records it, so it waits on an administrator",
+    "for the safeguarding lead only, each safeguarding concern waiting to be read, first and marked urgent: that one waits, how long it has waited and where to open it, and nothing of what it says or who sent it",
+    "an administrator's request to reach your business's records, waiting for your consent; and a record offered back to you, waiting for your confirmation",
+    "a clinical score held for you, its named reviewer",
+    "on the Quran platform: a report or an appeal given to you as its moderator, an interface translation in a language you review, and a verse learners asked to have explained, for a named lesson author",
+    "in your organisation: an assignment open on your seat, or delivered and waiting for your check; a challenge you judge; a request to mentor; a draft of a meeting's minutes you may adopt; a message or a notice that asks for your acknowledgement; and a draft the organisation's AI wrote for you, neither sent nor discarded",
+    "an entry in the sole trader's books waiting for its category, and an invoice your entity drew up and nobody has approved",
+    "your migration: an upload held for release, a mapping, a match or a record that needs your decision, and a step you approve as its representative",
+    "a commission delivered, or held, until a person ends it: your entity's, or the platform's for an administrator",
+    "the platform's open alerts and incidents, which wait on an administrator (an entity's own incident is not listed here)",
+    "an outside agent's task or paused run, on the Change Control record its decision is made on"
    ],
    "not_read_yet": [],
    "basis": "One list of what waits on you, from the records it reads; a record it could not read is said with why, and what it does not read yet is named, so an empty list says only that nothing it reads is waiting.",
@@ -221,7 +231,7 @@
   "status": 200,
   "body": {
    "reads": [
-    "the obligations on your agreement records: each one falling due within the window or past its date, and each one no person has confirmed",
+    "the obligations on your agreement records: each one falling due within the window or past its date, and each one no person has confirmed; and an agreement whose current text is reviewed and not yet approved",
     "your projects: each proposal to move one to another stage, which waits on your decision",
     "your asset records: a fact whose evidence lapses within the window, a fact whose evidence has lapsed with nothing current in its place, and a declaration of readiness withdrawn because what it rests on lapsed",
     "Change Control: each change waiting on a decision, each a review approved that waits for the Board's ratification, and each material economy action a review approved, which only the Owner's own decision releases; an administrator records all three, so with sign-in on they wait on an administrator",
@@ -234,7 +244,17 @@
     "the offerings a cascade proposed, waiting to be curated into the marketplace: for your entity, on you; for the platform, on an administrator; they wait until one is curated or the catalogue is declined",
     "a method amendment Change Control decided and the method does not carry out yet, an immune defence in place until it is lifted, and a follow-up in the platform's register waiting on the Owner's decision; an administrator records all three, so with sign-in on they wait on an administrator",
     "a person's check by hand of a checklist item a reviewer agent missed twice on the same tool, on that tool's next review; an administrator records the misses, so with sign-in on it waits on an administrator",
-    "an administrator's emergency access to a customer business's records waiting for the Board's ratification, each said overdue once its due instant has passed; the Board records it, so it waits on an administrator"
+    "an administrator's emergency access to a customer business's records waiting for the Board's ratification, each said overdue once its due instant has passed; the Board records it, so it waits on an administrator",
+    "for the safeguarding lead only, each safeguarding concern waiting to be read, first and marked urgent: that one waits, how long it has waited and where to open it, and nothing of what it says or who sent it",
+    "an administrator's request to reach your business's records, waiting for your consent; and a record offered back to you, waiting for your confirmation",
+    "a clinical score held for you, its named reviewer",
+    "on the Quran platform: a report or an appeal given to you as its moderator, an interface translation in a language you review, and a verse learners asked to have explained, for a named lesson author",
+    "in your organisation: an assignment open on your seat, or delivered and waiting for your check; a challenge you judge; a request to mentor; a draft of a meeting's minutes you may adopt; a message or a notice that asks for your acknowledgement; and a draft the organisation's AI wrote for you, neither sent nor discarded",
+    "an entry in the sole trader's books waiting for its category, and an invoice your entity drew up and nobody has approved",
+    "your migration: an upload held for release, a mapping, a match or a record that needs your decision, and a step you approve as its representative",
+    "a commission delivered, or held, until a person ends it: your entity's, or the platform's for an administrator",
+    "the platform's open alerts and incidents, which wait on an administrator (an entity's own incident is not listed here)",
+    "an outside agent's task or paused run, on the Change Control record its decision is made on"
    ],
    "not_read_yet": [],
    "basis": "One list of what waits on you, from the records it reads; a record it could not read is said with why, and what it does not read yet is named, so an empty list says only that nothing it reads is waiting.",
@@ -351,7 +371,7 @@
   "status": 200,
   "body": {
    "reads": [
-    "the obligations on your agreement records: each one falling due within the window or past its date, and each one no person has confirmed",
+    "the obligations on your agreement records: each one falling due within the window or past its date, and each one no person has confirmed; and an agreement whose current text is reviewed and not yet approved",
     "your projects: each proposal to move one to another stage, which waits on your decision",
     "your asset records: a fact whose evidence lapses within the window, a fact whose evidence has lapsed with nothing current in its place, and a declaration of readiness withdrawn because what it rests on lapsed",
     "Change Control: each change waiting on a decision, each a review approved that waits for the Board's ratification, and each material economy action a review approved, which only the Owner's own decision releases; an administrator records all three, so with sign-in on they wait on an administrator",
@@ -364,7 +384,17 @@
     "the offerings a cascade proposed, waiting to be curated into the marketplace: for your entity, on you; for the platform, on an administrator; they wait until one is curated or the catalogue is declined",
     "a method amendment Change Control decided and the method does not carry out yet, an immune defence in place until it is lifted, and a follow-up in the platform's register waiting on the Owner's decision; an administrator records all three, so with sign-in on they wait on an administrator",
     "a person's check by hand of a checklist item a reviewer agent missed twice on the same tool, on that tool's next review; an administrator records the misses, so with sign-in on it waits on an administrator",
-    "an administrator's emergency access to a customer business's records waiting for the Board's ratification, each said overdue once its due instant has passed; the Board records it, so it waits on an administrator"
+    "an administrator's emergency access to a customer business's records waiting for the Board's ratification, each said overdue once its due instant has passed; the Board records it, so it waits on an administrator",
+    "for the safeguarding lead only, each safeguarding concern waiting to be read, first and marked urgent: that one waits, how long it has waited and where to open it, and nothing of what it says or who sent it",
+    "an administrator's request to reach your business's records, waiting for your consent; and a record offered back to you, waiting for your confirmation",
+    "a clinical score held for you, its named reviewer",
+    "on the Quran platform: a report or an appeal given to you as its moderator, an interface translation in a language you review, and a verse learners asked to have explained, for a named lesson author",
+    "in your organisation: an assignment open on your seat, or delivered and waiting for your check; a challenge you judge; a request to mentor; a draft of a meeting's minutes you may adopt; a message or a notice that asks for your acknowledgement; and a draft the organisation's AI wrote for you, neither sent nor discarded",
+    "an entry in the sole trader's books waiting for its category, and an invoice your entity drew up and nobody has approved",
+    "your migration: an upload held for release, a mapping, a match or a record that needs your decision, and a step you approve as its representative",
+    "a commission delivered, or held, until a person ends it: your entity's, or the platform's for an administrator",
+    "the platform's open alerts and incidents, which wait on an administrator (an entity's own incident is not listed here)",
+    "an outside agent's task or paused run, on the Change Control record its decision is made on"
    ],
    "not_read_yet": [],
    "basis": "One list of what waits on you, from the records it reads; a record it could not read is said with why, and what it does not read yet is named, so an empty list says only that nothing it reads is waiting.",
@@ -466,7 +496,7 @@
   "status": 200,
   "body": {
    "reads": [
-    "the obligations on your agreement records: each one falling due within the window or past its date, and each one no person has confirmed",
+    "the obligations on your agreement records: each one falling due within the window or past its date, and each one no person has confirmed; and an agreement whose current text is reviewed and not yet approved",
     "your projects: each proposal to move one to another stage, which waits on your decision",
     "your asset records: a fact whose evidence lapses within the window, a fact whose evidence has lapsed with nothing current in its place, and a declaration of readiness withdrawn because what it rests on lapsed",
     "Change Control: each change waiting on a decision, each a review approved that waits for the Board's ratification, and each material economy action a review approved, which only the Owner's own decision releases; an administrator records all three, so with sign-in on they wait on an administrator",
@@ -479,7 +509,17 @@
     "the offerings a cascade proposed, waiting to be curated into the marketplace: for your entity, on you; for the platform, on an administrator; they wait until one is curated or the catalogue is declined",
     "a method amendment Change Control decided and the method does not carry out yet, an immune defence in place until it is lifted, and a follow-up in the platform's register waiting on the Owner's decision; an administrator records all three, so with sign-in on they wait on an administrator",
     "a person's check by hand of a checklist item a reviewer agent missed twice on the same tool, on that tool's next review; an administrator records the misses, so with sign-in on it waits on an administrator",
-    "an administrator's emergency access to a customer business's records waiting for the Board's ratification, each said overdue once its due instant has passed; the Board records it, so it waits on an administrator"
+    "an administrator's emergency access to a customer business's records waiting for the Board's ratification, each said overdue once its due instant has passed; the Board records it, so it waits on an administrator",
+    "for the safeguarding lead only, each safeguarding concern waiting to be read, first and marked urgent: that one waits, how long it has waited and where to open it, and nothing of what it says or who sent it",
+    "an administrator's request to reach your business's records, waiting for your consent; and a record offered back to you, waiting for your confirmation",
+    "a clinical score held for you, its named reviewer",
+    "on the Quran platform: a report or an appeal given to you as its moderator, an interface translation in a language you review, and a verse learners asked to have explained, for a named lesson author",
+    "in your organisation: an assignment open on your seat, or delivered and waiting for your check; a challenge you judge; a request to mentor; a draft of a meeting's minutes you may adopt; a message or a notice that asks for your acknowledgement; and a draft the organisation's AI wrote for you, neither sent nor discarded",
+    "an entry in the sole trader's books waiting for its category, and an invoice your entity drew up and nobody has approved",
+    "your migration: an upload held for release, a mapping, a match or a record that needs your decision, and a step you approve as its representative",
+    "a commission delivered, or held, until a person ends it: your entity's, or the platform's for an administrator",
+    "the platform's open alerts and incidents, which wait on an administrator (an entity's own incident is not listed here)",
+    "an outside agent's task or paused run, on the Change Control record its decision is made on"
    ],
    "not_read_yet": [],
    "basis": "One list of what waits on you, from the records it reads; a record it could not read is said with why, and what it does not read yet is named, so an empty list says only that nothing it reads is waiting.",
@@ -545,7 +585,7 @@
   "status": 200,
   "body": {
    "reads": [
-    "the obligations on your agreement records: each one falling due within the window or past its date, and each one no person has confirmed",
+    "the obligations on your agreement records: each one falling due within the window or past its date, and each one no person has confirmed; and an agreement whose current text is reviewed and not yet approved",
     "your projects: each proposal to move one to another stage, which waits on your decision",
     "your asset records: a fact whose evidence lapses within the window, a fact whose evidence has lapsed with nothing current in its place, and a declaration of readiness withdrawn because what it rests on lapsed",
     "Change Control: each change waiting on a decision, each a review approved that waits for the Board's ratification, and each material economy action a review approved, which only the Owner's own decision releases; an administrator records all three, so with sign-in on they wait on an administrator",
@@ -558,7 +598,17 @@
     "the offerings a cascade proposed, waiting to be curated into the marketplace: for your entity, on you; for the platform, on an administrator; they wait until one is curated or the catalogue is declined",
     "a method amendment Change Control decided and the method does not carry out yet, an immune defence in place until it is lifted, and a follow-up in the platform's register waiting on the Owner's decision; an administrator records all three, so with sign-in on they wait on an administrator",
     "a person's check by hand of a checklist item a reviewer agent missed twice on the same tool, on that tool's next review; an administrator records the misses, so with sign-in on it waits on an administrator",
-    "an administrator's emergency access to a customer business's records waiting for the Board's ratification, each said overdue once its due instant has passed; the Board records it, so it waits on an administrator"
+    "an administrator's emergency access to a customer business's records waiting for the Board's ratification, each said overdue once its due instant has passed; the Board records it, so it waits on an administrator",
+    "for the safeguarding lead only, each safeguarding concern waiting to be read, first and marked urgent: that one waits, how long it has waited and where to open it, and nothing of what it says or who sent it",
+    "an administrator's request to reach your business's records, waiting for your consent; and a record offered back to you, waiting for your confirmation",
+    "a clinical score held for you, its named reviewer",
+    "on the Quran platform: a report or an appeal given to you as its moderator, an interface translation in a language you review, and a verse learners asked to have explained, for a named lesson author",
+    "in your organisation: an assignment open on your seat, or delivered and waiting for your check; a challenge you judge; a request to mentor; a draft of a meeting's minutes you may adopt; a message or a notice that asks for your acknowledgement; and a draft the organisation's AI wrote for you, neither sent nor discarded",
+    "an entry in the sole trader's books waiting for its category, and an invoice your entity drew up and nobody has approved",
+    "your migration: an upload held for release, a mapping, a match or a record that needs your decision, and a step you approve as its representative",
+    "a commission delivered, or held, until a person ends it: your entity's, or the platform's for an administrator",
+    "the platform's open alerts and incidents, which wait on an administrator (an entity's own incident is not listed here)",
+    "an outside agent's task or paused run, on the Change Control record its decision is made on"
    ],
    "not_read_yet": [],
    "basis": "One list of what waits on you, from the records it reads; a record it could not read is said with why, and what it does not read yet is named, so an empty list says only that nothing it reads is waiting.",

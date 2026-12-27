@@ -82,4 +82,80 @@ describe('the channel two entities share', () => {
     expect(Object.keys(posts[0].body).sort()).toEqual(['body', 'idempotency_key']);
     expect(posts[1].body.idempotency_key).toBe(posts[0].body.idempotency_key);
   });
+
+  it('an author takes their own message out, its number typed back first; nobody else\'s has the control (FU-3068)', async () => {
+    const path = `/api/v1/org/${A}/between/${B}`;
+    const mine = row(2, 'my own words', { yours: true, author_label: "the entity's owner" });
+    const url = `POST ${path}/${mine.message_id}/remove`;
+    const table: Record<string, { status: number; body: any }> = {
+      [`GET ${path}`]: answer([row(1, 'theirs'), mine]), [url]: { status: 503, body: { detail: 'not removed just now' } } };
+    serve(table);
+    open(B);
+    await waitFor(() => expect(screen.getByTestId('between-material-2').textContent).toBe('my own words'));
+    expect(screen.queryByTestId('between-remove-1')).toBeNull();
+    fireEvent.click(screen.getByTestId('between-remove-2'));
+    const ask = screen.getByTestId('between-remove-ask');
+    const go = () => Array.from(ask.querySelectorAll('button')).find(b => b.textContent === 'Remove') as HTMLButtonElement;
+    fireEvent.change(ask.querySelector('input')!, { target: { value: '1' } });
+    expect(go().disabled).toBe(true);
+    fireEvent.click(go());
+    expect(sent.filter(s => s.key === url)).toEqual([]);
+    fireEvent.change(ask.querySelector('input')!, { target: { value: '2' } });
+    fireEvent.click(go());
+    await waitFor(() => expect(screen.getByTestId('between-said').textContent).toContain('not removed just now'));
+    expect(screen.getByTestId('between-material-2').textContent).toBe('my own words');
+    table[url] = { status: 200, body: { message: { ...mine, material: null, removed: 'removed by its author' } } };
+    await waitFor(() => expect(go().disabled).toBe(false));
+    fireEvent.click(go());
+    await waitFor(() => expect(screen.getByTestId('between-2').textContent).toContain('removed by its author'));
+    expect(screen.queryByTestId('between-material-2')).toBeNull();
+    expect(screen.queryByTestId('between-remove-2')).toBeNull();
+    expect(sent.filter(s => s.key === url).map(s => s.body)).toEqual([{ confirm_seq: 2 }, { confirm_seq: 2 }]);
+  });
+
+  it('G164 review 2: one that opens and cannot be written in offers the repair, and keeps the words', async () => {
+    const path = `/api/v1/org/${A}/between/${B}`;
+    serve({ [`GET ${path}`]: answer([row(1, 'one')]),
+      [`POST ${path}`]: { status: 503, body: { detail: 'keys/3a.json could not be read. Nothing was written.' } } });
+    open(B);
+    await waitFor(() => expect(screen.getByTestId('between-draft')).toBeTruthy());
+    expect(screen.queryByTestId('between-lost')).toBeNull();
+    fireEvent.change(screen.getByTestId('between-draft'), { target: { value: 'made-up words' } });
+    fireEvent.click(screen.getByTestId('between-send'));
+    await waitFor(() => expect(screen.getByTestId('between-lost')).toBeTruthy());
+    expect((screen.getByTestId('between-draft') as HTMLTextAreaElement).value).toBe('made-up words');
+  });
+
+  //  G164 (the Owner's ruling of 26 Dec 2026, "Yes, only people in it")
+  it('a channel whose record cannot be read is repaired with the last number typed back, and says so after', async () => {
+    const path = `/api/v1/org/${A}/between/${B}`;
+    const url = `POST ${path}/repair`;
+    const table: Record<string, { status: number; body: any }> = {
+      [`GET ${path}`]: { status: 503, body: { detail: 'the messages could not be read. Nothing was written.' } },
+      [url]: { status: 403, body: { detail: 'Only a person who has written in this channel may repair it.' } } };
+    serve(table);
+    open(B);
+    await waitFor(() => expect(screen.getByTestId('between-lost')).toBeTruthy());
+    expect(sent.filter(s => s.key === url)).toEqual([]);            // opening it repairs nothing
+    fireEvent.click(screen.getByTestId('between-repair'));
+    await waitFor(() => expect(screen.getByTestId('between-repair-said').textContent).toContain('has written in this channel'));
+    table[url] = { status: 409, body: { detail: 'Not done: type back the last number, 2 (confirm_last).' } };
+    await waitFor(() => expect((screen.getByTestId('between-repair') as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByTestId('between-repair'));
+    await waitFor(() => expect(screen.getByTestId('between-repair-said').textContent).toContain('the last number, 2'));
+    const last = screen.getByTestId('between-repair-last') as HTMLInputElement;
+    const go = () => screen.getByTestId('between-repair-do') as HTMLButtonElement;
+    expect(last.value).toBe('');                                    // the page never types it for them
+    expect(go().disabled).toBe(true);
+    table[url] = { status: 200, body: { repaired: true, took: { messages: 2, last: 2 } } };
+    const whole = answer([row(1, 'one'), row(2, 'two')]);
+    table[`GET ${path}`] = { ...whole, body: { ...whole.body, repaired: { at: '2026-12-26T00:00:00Z', by: `a member of ${B}`,
+      messages: 2, last: 2 } } };
+    fireEvent.change(last, { target: { value: '2' } });
+    fireEvent.click(go());
+    await waitFor(() => expect(screen.getByTestId('between-repaired').textContent).toContain(`by a member of ${B}`));
+    expect(screen.queryByTestId('between-lost')).toBeNull();
+    expect(sent.filter(s => s.key === url).map(s => s.body)).toEqual([
+      { confirm_last: null }, { confirm_last: null }, { confirm_last: 2 }]);
+  });
 });

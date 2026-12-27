@@ -7,7 +7,8 @@ script says so, and it only reads: it moves, deletes, renames and rewrites nothi
     python scripts/archive_classify.py              # the counts, from the tree as git's index holds it
     python scripts/archive_classify.py --write      # write the two outputs (and measure how long the reading took)
     python scripts/archive_classify.py --check      # exit 1 when either output is not what the tree gives now
-    python scripts/archive_classify.py --manifest   # print the dry-run manifest (path, SHA-256, original commit)
+    python scripts/archive_classify.py --manifest   # print the dry-run manifest (path, SHA-256, original commit) and
+                                                    # the Owner's move command beside it; it runs neither
 
 The outputs, and the only two files it ever opens for writing: docs/ARCHIVE_CLASSIFICATION.json and .md. The dry-run
 manifest is the "dry_run_manifest" part of the first.
@@ -660,6 +661,19 @@ def classify(root: pathlib.Path) -> Dict:
 
 # -- the dry run of the Owner's move ------------------------------------------------------------------------------------
 
+#  P18.21 (FU-3262) - the Owner's move command, PRINTED and never run: the platform's one mover (W732: copy, prove each
+#  copy by its SHA-256, write the manifest beside the copies, only then `git rm`) over exactly the manifest's files. The
+#  first is its own dry run and the second makes the move; the mover refuses the second to an AI agent's session. Both
+#  lines read the same in a Windows and a Unix terminal, from the repository's folder.
+SIBLING = "../Workstation archived"
+
+
+def move_command(files_total: int) -> List[str]:
+    """The Owner's two command lines, as text; none when the manifest holds no file."""
+    line = f'python scripts/move_to_private_store.py --dest "{SIBLING}" --manifest {OUT_JSON}'
+    return [line, line + " --apply"] if files_total else []
+
+
 def manifest(root: pathlib.Path, report: Dict, kept: Optional[Dict]) -> Dict:
     """What the move WOULD hold. A row KEPT already gives (the same path and bytes) keeps its commit; history is walked
     once, only for the rows it does not give."""
@@ -684,6 +698,7 @@ def manifest(root: pathlib.Path, report: Dict, kept: Optional[Dict]) -> Dict:
                      "they decide on it: the classes " + ", ".join(MOVABLE) + ". Nothing has been moved. path is "
                      "relative to _archive/; original_commit is the first commit that held these bytes, at "
                      "original_path, and null when git does not give it.",
+            "the_owners_command": move_command(len(rows)),
             "files_total": len(rows), "files": rows}
 
 
@@ -704,7 +719,9 @@ def as_json(report: Dict) -> bytes:
         if k == "files":
             body = rows(v, "  ")
         elif k == "dry_run_manifest":
-            body = ("{\n  \"about\": " + json.dumps(v["about"], ensure_ascii=False) + ",\n  \"files_total\": "
+            body = ("{\n  \"about\": " + json.dumps(v["about"], ensure_ascii=False)
+                    + ",\n  \"the_owners_command\": " + json.dumps(v["the_owners_command"], ensure_ascii=False)
+                    + ",\n  \"files_total\": "
                     f"{v['files_total']},\n  \"files\": " + rows(v["files"], "   ") + "\n }")
         else:
             body = json.dumps(v, ensure_ascii=False, indent=1).replace("\n", "\n ")
@@ -744,7 +761,13 @@ def as_md(report: Dict) -> bytes:
           f"{lost:,} of them git gives no original commit. A personal or confidential file is never in it: that is a "
           "separate decision, and its place is the Owner's private store. Git's history is not rewritten by a move, so "
           "the repository's past does not shrink.", "",
-          "`python scripts/archive_classify.py --manifest` prints each file's path, SHA-256 and original commit.", "",
+          "`python scripts/archive_classify.py --manifest` prints each file's path, SHA-256 and original commit, "
+          "and the command below. This script runs neither line.", ""]
+    L += (["The Owner's command, at the Owner's own terminal in the repository's folder, after their decision: the first "
+           "line says what would move, the second moves it, each file copied and proved by its SHA-256 before it leaves "
+           "the tree.", "", "```", *man["the_owners_command"], "```", ""] if man["the_owners_command"] else
+          ["Nothing is left to move, so there is no command.", ""])
+    L += [
           "## Personal or confidential, by path only", "",
           "A flag asks the Owner to look. What flagged a file is not said here.", ""]
     L += [f"- {_cell(f['path'])}" for f in files if f["class"] == "personal-or-confidential"] or ["None."]
@@ -808,7 +831,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     how = ap.add_mutually_exclusive_group()
     how.add_argument("--write", action="store_true", help="write the two outputs")
     how.add_argument("--check", action="store_true", help="exit 1 when an output is stale")
-    how.add_argument("--manifest", action="store_true", help="print the dry-run manifest as JSON")
+    how.add_argument("--manifest", action="store_true", help="print the dry-run manifest as JSON, with the Owner's move command in it")
     a = ap.parse_args(argv)
     try:
         if a.check:

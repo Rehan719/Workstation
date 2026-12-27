@@ -81,7 +81,42 @@ CHECKS: Dict[str, Dict[str, Any]] = {
                              "rows, rendered touches, built agreement and findings (scripts/touch_census.py --check)",
                      "seat": "ivva_regulatory_analyst", "class": "E1",
                      "script": ("scripts/touch_census.py", ("--check",))},
+    #  G138 (FU-3428) - the model coverage matrix recomputed from the records on every change: a typed or stale cell
+    #  and a REGRESSION (a cell met in the copy and not met now) are findings; it runs, downloads and promotes nothing
+    "model_coverage": {"what": "the model coverage matrix is what the records give, and no cell met before is lost "
+                               "(scripts/model_coverage.py --check)", "seat": "ivva_slice_assessor", "class": "E1",
+                       "script": ("scripts/model_coverage.py", ("--check",))},
+    #  G153 (P18.17; FU-3442) - the four supply-chain checks G126 named for IVVA (scripts/supply_chain_checks.py CHECKS, each
+    #  offline), wired: the Supply Chain Verifier's, started by a person, or filed when a landed commit changes a lock
+    #  (LOCKS below; worker.on_landing), under the same switch; the cadence leaves them to the lock's change
+    "supply_chain_sbom": {"what": "the library register is what the locks give (the SBOM and the licence census, "
+                                  "scripts/supply_chain_checks.py --check supply_chain.sbom)",
+                          "seat": "ivva_supply_chain_verifier", "class": "E1", "on_lock_change": True,
+                          "script": ("scripts/supply_chain_checks.py", ("--check", "supply_chain.sbom"))},
+    "supply_chain_dependency_audit": {"what": "the lock is the one the dependency audit read, and every open advisory "
+                                              "is recorded with its reason (the kept audit read offline)",
+                                      "seat": "ivva_supply_chain_verifier", "class": "E1", "on_lock_change": True,
+                                      "script": ("scripts/supply_chain_checks.py",
+                                                 ("--check", "supply_chain.dependency_audit"))},
+    "supply_chain_image_contents": {"what": "the release image holds what the register lists and nothing else: no answer "
+                                            "file, test, archive, fidelity run or secret-shaped file",
+                                    "seat": "ivva_supply_chain_verifier", "class": "E1", "on_lock_change": True,
+                                    "script": ("scripts/supply_chain_checks.py",
+                                               ("--check", "supply_chain.image_contents"))},
+    "supply_chain_release_register": {"what": "the release list's advisory items agree with the audit: a fixed advisory "
+                                              "is marked, never closed (its status changes only by the Owner's record)",
+                                      "seat": "ivva_supply_chain_verifier", "class": "E1", "on_lock_change": True,
+                                      "script": ("scripts/supply_chain_checks.py",
+                                                 ("--check", "supply_chain.release_register"))},
+    #  G120 (P18.13 clause 4) - each passing calibration whose prompt, slices, kit, sandbox recipe or native floor changed
+    #  since: a finding asks for a re-calibration, which a person starts. This check calibrates nothing
+    "calibration_currency": {"what": "each passing calibration of the audit is current: no input of its fingerprint "
+                                     "changed since; one that is not asks for a re-calibration "
+                                     "(scripts/audit_calibration.py currency)",
+                             "seat": "ivva_evidence_integrity", "class": "E1",
+                             "script": ("scripts/audit_calibration.py", ("currency",))},
 }
+LOCKS = ("package-lock.json", "poetry.lock", "requirements.txt")          # the release's own locks, at the root
 SLICE = re.compile(r"[a-z0-9_-]{1,60}")
 
 

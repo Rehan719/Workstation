@@ -47,7 +47,7 @@ function From({ s }: { s: Src }) {
     return <span className="text-warn"> NOT READ: {s.page_why}</span>;
   }
   return (
-    <span className="text-slate-500"> (<a href={s.page} className="underline" rel="noreferrer" target="_blank">{s.page_title}</a>, read {s.read_on}{(s.plain_read_by || s.read_by) ? ` by ${s.plain_read_by || s.read_by}` : ''})</span>
+    <span className="text-ink-muted"> (<a href={s.page} className="underline" rel="noreferrer" target="_blank">{s.page_title}</a>, read {s.read_on}{(s.plain_read_by || s.read_by) ? ` by ${s.plain_read_by || s.read_by}` : ''})</span>
   );
 }
 
@@ -60,8 +60,8 @@ export function rulingFact(plain: string): string {
 /** The Owner's ruling a record rests on: W2704 - in the server's plain words where it gives them (a visitor read
  *  "decision 8", "the outside reviewer" and "the AI testers"), else in its recorded words. */
 function Ruled({ r }: { r: Ruling }) {
-  return r.plain ? <span className="text-slate-500"> ({rulingFact(r.plain)})</span>
-    : <span className="text-slate-500"> ({r.ruled}: “{r.words}”)</span>;
+  return r.plain ? <span className="text-ink-muted"> ({rulingFact(r.plain)})</span>
+    : <span className="text-ink-muted"> ({r.ruled}: “{r.words}”)</span>;
 }
 
 function ledgerSaid(f: Item['from_the_ledger']): string[] {

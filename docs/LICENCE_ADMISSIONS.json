@@ -1,5 +1,5 @@
 {
- "about": "The Owner's licence admissions (G105, FU-2241). V11's screen (agentic_core/capability_lifecycle.py) passes only a permissive licence; every other known class is held for the Owner's use decision. Each row here is the Owner's dated word admitting one package under its licence words, for development only, recorded by a round as the Owner's (never a machine's decision). scripts/capability_census.py reads this file in --check and --check-supply: a held-class library row with no row here is a problem, and an admitted package found in any shipped dependency set (a runtime lock row, a manifest's dependencies, a page or package source that is not a test file, a script the image copies, the built bundle) is a problem. Rows are added only on the Owner's word and are never removed by a round.",
+ "about": "The Owner's licence admissions (G105, FU-2241). V11's screen (agentic_core/capability_lifecycle.py) passes only a permissive licence; every other known class is held for the Owner's use decision. Each row here is the Owner's dated word admitting one package under its licence words, for development only (or, since the Owner's word of 26 Dec 2026, W3485, shipped unchanged: scope shipped_unmodified, a Python weak-copyleft package with its licence text kept), recorded by a round as the Owner's (never a machine's decision). scripts/capability_census.py reads this file in --check and --check-supply: a held-class library row with no row here is a problem, and an admitted package found in any shipped dependency set (a runtime lock row, a manifest's dependencies, a page or package source that is not a test file, a script the image copies, the built bundle) is a problem. Rows are added only on the Owner's word and are never removed by a round.",
  "admissions": [
   {
    "ecosystem": "npm",
@@ -15,6 +15,70 @@
    "gap_ref": "FU-2241",
    "recorded_by": "G105 (merged round; its round id is given at landing)",
    "recorded_as": "the Owner's word in chat of 23 Dec 2026, recorded by this round as the Owner's; no machine decided or approved it"
+  },
+  {
+   "ecosystem": "pypi",
+   "package": "certifi",
+   "licence": "MPL-2.0",
+   "licence_class": "weak_copyleft",
+   "scope": "shipped_unmodified",
+   "use": "unchanged copy, installed from its published wheel; used at run time by the platform, never modified, its licence text kept beside it in the image; unchanged copies only, for these four; their licence notices are kept; fpdf2 is looked at again if the software itself is handed to customers (a question for the solicitor, no conclusion of ours); it does not cover another package, a changed copy, or a later version under a different licence",
+   "decided_by_kind": "person",
+   "decided_by": "the Owner",
+   "on": "2026-12-26",
+   "said": "yes allow all four, on those terms",
+   "gap_ref": "FU-3422",
+   "recorded_by": "W3485 (landing Owner sitting H)",
+   "recorded_as": "the Owner's word in the coordinator conversation of 26 Dec 2026, recorded by this round as the Owner's; no machine decided or approved it",
+   "licence_text_read": "MPL-2.0 (the notice in certifi 2026.2.25's LICENSE, its wheel's dist-info licenses/LICENSE)"
+  },
+  {
+   "ecosystem": "pypi",
+   "package": "fpdf2",
+   "licence": "LGPL-3.0-only",
+   "licence_class": "weak_copyleft",
+   "scope": "shipped_unmodified",
+   "use": "unchanged copy, installed from its published wheel; used at run time by the platform, never modified, its licence text kept beside it in the image; unchanged copies only, for these four; their licence notices are kept; fpdf2 is looked at again if the software itself is handed to customers (a question for the solicitor, no conclusion of ours); it does not cover another package, a changed copy, or a later version under a different licence",
+   "decided_by_kind": "person",
+   "decided_by": "the Owner",
+   "on": "2026-12-26",
+   "said": "yes allow all four, on those terms",
+   "gap_ref": "FU-3422",
+   "recorded_by": "W3485 (landing Owner sitting H)",
+   "recorded_as": "the Owner's word in the coordinator conversation of 26 Dec 2026, recorded by this round as the Owner's; no machine decided or approved it",
+   "licence_text_read": "the GNU Lesser General Public License, Version 3, 29 June 2007 (fpdf2 2.8.7's LICENSE, its wheel's dist-info licenses/LICENSE)"
+  },
+  {
+   "ecosystem": "pypi",
+   "package": "pathspec",
+   "licence": "Mozilla Public License 2.0 (MPL 2.0)",
+   "licence_class": "weak_copyleft",
+   "scope": "development",
+   "use": "unchanged copy, installed from its published wheel; a development dependency only, never in the app bundle, the backend or any runtime dependency; unchanged copies only, for these four; their licence notices are kept; fpdf2 is looked at again if the software itself is handed to customers (a question for the solicitor, no conclusion of ours); it does not cover another package, a changed copy, or a later version under a different licence",
+   "decided_by_kind": "person",
+   "decided_by": "the Owner",
+   "on": "2026-12-26",
+   "said": "yes allow all four, on those terms",
+   "gap_ref": "FU-3422",
+   "recorded_by": "W3485 (landing Owner sitting H)",
+   "recorded_as": "the Owner's word in the coordinator conversation of 26 Dec 2026, recorded by this round as the Owner's; no machine decided or approved it",
+   "licence_text_read": "the Mozilla Public License 2.0, as pathspec 1.0.4 declares it on PyPI (its classifier); a development tool only (black's), never in the image"
+  },
+  {
+   "ecosystem": "pypi",
+   "package": "tqdm",
+   "licence": "MPL-2.0 AND MIT",
+   "licence_class": "weak_copyleft",
+   "scope": "shipped_unmodified",
+   "use": "unchanged copy, installed from its published wheel; used at run time by the platform, never modified, its licence text kept beside it in the image; unchanged copies only, for these four; their licence notices are kept; fpdf2 is looked at again if the software itself is handed to customers (a question for the solicitor, no conclusion of ours); it does not cover another package, a changed copy, or a later version under a different licence",
+   "decided_by_kind": "person",
+   "decided_by": "the Owner",
+   "on": "2026-12-26",
+   "said": "yes allow all four, on those terms",
+   "gap_ref": "FU-3422",
+   "recorded_by": "W3485 (landing Owner sitting H)",
+   "recorded_as": "the Owner's word in the coordinator conversation of 26 Dec 2026, recorded by this round as the Owner's; no machine decided or approved it",
+   "licence_text_read": "the Mozilla Public Licence v. 2.0 and the MIT licence, both in tqdm 4.67.3's LICENCE (its wheel's dist-info licenses/LICENCE)"
   }
  ]
 }

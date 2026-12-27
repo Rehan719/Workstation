@@ -1,0 +1,1311 @@
+{
+  "title": "lf.a2a.v1: generated from the vendored proto by agentic_core/interop/proto_schema.py (proto_to_json_schema/1)",
+  "$defs": {
+    "SendMessageConfiguration": {
+      "type": "object",
+      "properties": {
+        "acceptedOutputModes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "taskPushNotificationConfig": {
+          "$ref": "#/$defs/TaskPushNotificationConfig"
+        },
+        "historyLength": {
+          "type": "integer"
+        },
+        "returnImmediately": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Task": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "contextId": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/TaskStatus"
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Artifact"
+          }
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Message"
+          }
+        },
+        "metadata": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "status"
+      ]
+    },
+    "TaskStatus": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "anyOf": [
+            {
+              "enum": [
+                "TASK_STATE_UNSPECIFIED",
+                "TASK_STATE_SUBMITTED",
+                "TASK_STATE_WORKING",
+                "TASK_STATE_COMPLETED",
+                "TASK_STATE_FAILED",
+                "TASK_STATE_CANCELED",
+                "TASK_STATE_INPUT_REQUIRED",
+                "TASK_STATE_REJECTED",
+                "TASK_STATE_AUTH_REQUIRED"
+              ]
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "message": {
+          "$ref": "#/$defs/Message"
+        },
+        "timestamp": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "state"
+      ]
+    },
+    "Part": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "raw": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "data": {},
+        "metadata": {
+          "type": "object"
+        },
+        "filename": {
+          "type": "string"
+        },
+        "mediaType": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "text",
+              "raw"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "text",
+              "url"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "text",
+              "data"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "raw",
+              "url"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "raw",
+              "data"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "url",
+              "data"
+            ]
+          }
+        }
+      ]
+    },
+    "Message": {
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "type": "string"
+        },
+        "contextId": {
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "enum": [
+                "ROLE_UNSPECIFIED",
+                "ROLE_USER",
+                "ROLE_AGENT"
+              ]
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Part"
+          }
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "referenceTaskIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "messageId",
+        "role",
+        "parts"
+      ]
+    },
+    "Artifact": {
+      "type": "object",
+      "properties": {
+        "artifactId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Part"
+          }
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "artifactId",
+        "parts"
+      ]
+    },
+    "TaskStatusUpdateEvent": {
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string"
+        },
+        "contextId": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/TaskStatus"
+        },
+        "metadata": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "taskId",
+        "contextId",
+        "status"
+      ]
+    },
+    "TaskArtifactUpdateEvent": {
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string"
+        },
+        "contextId": {
+          "type": "string"
+        },
+        "artifact": {
+          "$ref": "#/$defs/Artifact"
+        },
+        "append": {
+          "type": "boolean"
+        },
+        "lastChunk": {
+          "type": "boolean"
+        },
+        "metadata": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "taskId",
+        "contextId",
+        "artifact"
+      ]
+    },
+    "AuthenticationInfo": {
+      "type": "object",
+      "properties": {
+        "scheme": {
+          "type": "string"
+        },
+        "credentials": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "scheme"
+      ]
+    },
+    "AgentInterface": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "protocolBinding": {
+          "type": "string"
+        },
+        "tenant": {
+          "type": "string"
+        },
+        "protocolVersion": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "protocolBinding",
+        "protocolVersion"
+      ]
+    },
+    "AgentCard": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "supportedInterfaces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AgentInterface"
+          }
+        },
+        "provider": {
+          "$ref": "#/$defs/AgentProvider"
+        },
+        "version": {
+          "type": "string"
+        },
+        "documentationUrl": {
+          "type": "string"
+        },
+        "capabilities": {
+          "$ref": "#/$defs/AgentCapabilities"
+        },
+        "securitySchemes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/SecurityScheme"
+          }
+        },
+        "securityRequirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SecurityRequirement"
+          }
+        },
+        "defaultInputModes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "defaultOutputModes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AgentSkill"
+          }
+        },
+        "signatures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AgentCardSignature"
+          }
+        },
+        "iconUrl": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "supportedInterfaces",
+        "version",
+        "capabilities",
+        "defaultInputModes",
+        "defaultOutputModes",
+        "skills"
+      ]
+    },
+    "AgentProvider": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "organization": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "organization"
+      ]
+    },
+    "AgentCapabilities": {
+      "type": "object",
+      "properties": {
+        "streaming": {
+          "type": "boolean"
+        },
+        "pushNotifications": {
+          "type": "boolean"
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AgentExtension"
+          }
+        },
+        "extendedAgentCard": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AgentExtension": {
+      "type": "object",
+      "properties": {
+        "uri": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "params": {
+          "type": "object"
+        }
+      }
+    },
+    "AgentSkill": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "inputModes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "outputModes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "securityRequirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SecurityRequirement"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "tags"
+      ]
+    },
+    "AgentCardSignature": {
+      "type": "object",
+      "properties": {
+        "protected": {
+          "type": "string"
+        },
+        "signature": {
+          "type": "string"
+        },
+        "header": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "protected",
+        "signature"
+      ]
+    },
+    "TaskPushNotificationConfig": {
+      "type": "object",
+      "properties": {
+        "tenant": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        },
+        "authentication": {
+          "$ref": "#/$defs/AuthenticationInfo"
+        }
+      },
+      "required": [
+        "url"
+      ]
+    },
+    "StringList": {
+      "type": "object",
+      "properties": {
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "SecurityRequirement": {
+      "type": "object",
+      "properties": {
+        "schemes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/StringList"
+          }
+        }
+      }
+    },
+    "SecurityScheme": {
+      "type": "object",
+      "properties": {
+        "apiKeySecurityScheme": {
+          "$ref": "#/$defs/APIKeySecurityScheme"
+        },
+        "httpAuthSecurityScheme": {
+          "$ref": "#/$defs/HTTPAuthSecurityScheme"
+        },
+        "oauth2SecurityScheme": {
+          "$ref": "#/$defs/OAuth2SecurityScheme"
+        },
+        "openIdConnectSecurityScheme": {
+          "$ref": "#/$defs/OpenIdConnectSecurityScheme"
+        },
+        "mtlsSecurityScheme": {
+          "$ref": "#/$defs/MutualTlsSecurityScheme"
+        }
+      },
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "apiKeySecurityScheme",
+              "httpAuthSecurityScheme"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "apiKeySecurityScheme",
+              "oauth2SecurityScheme"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "apiKeySecurityScheme",
+              "openIdConnectSecurityScheme"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "apiKeySecurityScheme",
+              "mtlsSecurityScheme"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "httpAuthSecurityScheme",
+              "oauth2SecurityScheme"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "httpAuthSecurityScheme",
+              "openIdConnectSecurityScheme"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "httpAuthSecurityScheme",
+              "mtlsSecurityScheme"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "oauth2SecurityScheme",
+              "openIdConnectSecurityScheme"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "oauth2SecurityScheme",
+              "mtlsSecurityScheme"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "openIdConnectSecurityScheme",
+              "mtlsSecurityScheme"
+            ]
+          }
+        }
+      ]
+    },
+    "APIKeySecurityScheme": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "location",
+        "name"
+      ]
+    },
+    "HTTPAuthSecurityScheme": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "scheme": {
+          "type": "string"
+        },
+        "bearerFormat": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "scheme"
+      ]
+    },
+    "OAuth2SecurityScheme": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "flows": {
+          "$ref": "#/$defs/OAuthFlows"
+        },
+        "oauth2MetadataUrl": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "flows"
+      ]
+    },
+    "OpenIdConnectSecurityScheme": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "openIdConnectUrl": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "openIdConnectUrl"
+      ]
+    },
+    "MutualTlsSecurityScheme": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "OAuthFlows": {
+      "type": "object",
+      "properties": {
+        "authorizationCode": {
+          "$ref": "#/$defs/AuthorizationCodeOAuthFlow"
+        },
+        "clientCredentials": {
+          "$ref": "#/$defs/ClientCredentialsOAuthFlow"
+        },
+        "implicit": {
+          "$ref": "#/$defs/ImplicitOAuthFlow"
+        },
+        "password": {
+          "$ref": "#/$defs/PasswordOAuthFlow"
+        },
+        "deviceCode": {
+          "$ref": "#/$defs/DeviceCodeOAuthFlow"
+        }
+      },
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "authorizationCode",
+              "clientCredentials"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "authorizationCode",
+              "implicit"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "authorizationCode",
+              "password"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "authorizationCode",
+              "deviceCode"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "clientCredentials",
+              "implicit"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "clientCredentials",
+              "password"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "clientCredentials",
+              "deviceCode"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "implicit",
+              "password"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "implicit",
+              "deviceCode"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "password",
+              "deviceCode"
+            ]
+          }
+        }
+      ]
+    },
+    "AuthorizationCodeOAuthFlow": {
+      "type": "object",
+      "properties": {
+        "authorizationUrl": {
+          "type": "string"
+        },
+        "tokenUrl": {
+          "type": "string"
+        },
+        "refreshUrl": {
+          "type": "string"
+        },
+        "scopes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "pkceRequired": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "authorizationUrl",
+        "tokenUrl",
+        "scopes"
+      ]
+    },
+    "ClientCredentialsOAuthFlow": {
+      "type": "object",
+      "properties": {
+        "tokenUrl": {
+          "type": "string"
+        },
+        "refreshUrl": {
+          "type": "string"
+        },
+        "scopes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "tokenUrl",
+        "scopes"
+      ]
+    },
+    "ImplicitOAuthFlow": {
+      "type": "object",
+      "properties": {
+        "authorizationUrl": {
+          "type": "string"
+        },
+        "refreshUrl": {
+          "type": "string"
+        },
+        "scopes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "PasswordOAuthFlow": {
+      "type": "object",
+      "properties": {
+        "tokenUrl": {
+          "type": "string"
+        },
+        "refreshUrl": {
+          "type": "string"
+        },
+        "scopes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "DeviceCodeOAuthFlow": {
+      "type": "object",
+      "properties": {
+        "deviceAuthorizationUrl": {
+          "type": "string"
+        },
+        "tokenUrl": {
+          "type": "string"
+        },
+        "refreshUrl": {
+          "type": "string"
+        },
+        "scopes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "deviceAuthorizationUrl",
+        "tokenUrl",
+        "scopes"
+      ]
+    },
+    "SendMessageRequest": {
+      "type": "object",
+      "properties": {
+        "tenant": {
+          "type": "string"
+        },
+        "message": {
+          "$ref": "#/$defs/Message"
+        },
+        "configuration": {
+          "$ref": "#/$defs/SendMessageConfiguration"
+        },
+        "metadata": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "message"
+      ]
+    },
+    "GetTaskRequest": {
+      "type": "object",
+      "properties": {
+        "tenant": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "historyLength": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "ListTasksRequest": {
+      "type": "object",
+      "properties": {
+        "tenant": {
+          "type": "string"
+        },
+        "contextId": {
+          "type": "string"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "enum": [
+                "TASK_STATE_UNSPECIFIED",
+                "TASK_STATE_SUBMITTED",
+                "TASK_STATE_WORKING",
+                "TASK_STATE_COMPLETED",
+                "TASK_STATE_FAILED",
+                "TASK_STATE_CANCELED",
+                "TASK_STATE_INPUT_REQUIRED",
+                "TASK_STATE_REJECTED",
+                "TASK_STATE_AUTH_REQUIRED"
+              ]
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "pageSize": {
+          "type": "integer"
+        },
+        "pageToken": {
+          "type": "string"
+        },
+        "historyLength": {
+          "type": "integer"
+        },
+        "statusTimestampAfter": {
+          "type": "string"
+        },
+        "includeArtifacts": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ListTasksResponse": {
+      "type": "object",
+      "properties": {
+        "tasks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Task"
+          }
+        },
+        "nextPageToken": {
+          "type": "string"
+        },
+        "pageSize": {
+          "type": "integer"
+        },
+        "totalSize": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "tasks",
+        "nextPageToken",
+        "pageSize",
+        "totalSize"
+      ]
+    },
+    "CancelTaskRequest": {
+      "type": "object",
+      "properties": {
+        "tenant": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "GetTaskPushNotificationConfigRequest": {
+      "type": "object",
+      "properties": {
+        "tenant": {
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "taskId",
+        "id"
+      ]
+    },
+    "DeleteTaskPushNotificationConfigRequest": {
+      "type": "object",
+      "properties": {
+        "tenant": {
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "taskId",
+        "id"
+      ]
+    },
+    "SubscribeToTaskRequest": {
+      "type": "object",
+      "properties": {
+        "tenant": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "ListTaskPushNotificationConfigsRequest": {
+      "type": "object",
+      "properties": {
+        "tenant": {
+          "type": "string"
+        },
+        "taskId": {
+          "type": "string"
+        },
+        "pageSize": {
+          "type": "integer"
+        },
+        "pageToken": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "taskId"
+      ]
+    },
+    "GetExtendedAgentCardRequest": {
+      "type": "object",
+      "properties": {
+        "tenant": {
+          "type": "string"
+        }
+      }
+    },
+    "SendMessageResponse": {
+      "type": "object",
+      "properties": {
+        "task": {
+          "$ref": "#/$defs/Task"
+        },
+        "message": {
+          "$ref": "#/$defs/Message"
+        }
+      },
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "task",
+              "message"
+            ]
+          }
+        }
+      ]
+    },
+    "StreamResponse": {
+      "type": "object",
+      "properties": {
+        "task": {
+          "$ref": "#/$defs/Task"
+        },
+        "message": {
+          "$ref": "#/$defs/Message"
+        },
+        "statusUpdate": {
+          "$ref": "#/$defs/TaskStatusUpdateEvent"
+        },
+        "artifactUpdate": {
+          "$ref": "#/$defs/TaskArtifactUpdateEvent"
+        }
+      },
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "task",
+              "message"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "task",
+              "statusUpdate"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "task",
+              "artifactUpdate"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "message",
+              "statusUpdate"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "message",
+              "artifactUpdate"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "statusUpdate",
+              "artifactUpdate"
+            ]
+          }
+        }
+      ]
+    },
+    "ListTaskPushNotificationConfigsResponse": {
+      "type": "object",
+      "properties": {
+        "configs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TaskPushNotificationConfig"
+          }
+        },
+        "nextPageToken": {
+          "type": "string"
+        }
+      }
+    },
+    "TaskState": {
+      "anyOf": [
+        {
+          "enum": [
+            "TASK_STATE_UNSPECIFIED",
+            "TASK_STATE_SUBMITTED",
+            "TASK_STATE_WORKING",
+            "TASK_STATE_COMPLETED",
+            "TASK_STATE_FAILED",
+            "TASK_STATE_CANCELED",
+            "TASK_STATE_INPUT_REQUIRED",
+            "TASK_STATE_REJECTED",
+            "TASK_STATE_AUTH_REQUIRED"
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "Role": {
+      "anyOf": [
+        {
+          "enum": [
+            "ROLE_UNSPECIFIED",
+            "ROLE_USER",
+            "ROLE_AGENT"
+          ]
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    }
+  }
+}

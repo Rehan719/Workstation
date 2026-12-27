@@ -6,8 +6,9 @@ TEXT_MINING_LICENCES, and the request asks (full_text=True); else "not fetched: 
 Sent only through agentic_core/science/egress.py (the operating row retrieval_europe_pmc). The response shapes mapped
 here (hitCount, nextCursorMark, resultList.result[]: id, source, pmid, pmcid, doi, title, authorString, authorList,
 journalInfo, pubYear, firstPublicationDate, firstIndexDate, dateOfRevision, abstractText, language, pubTypeList,
-isOpenAccess, inEPMC, license, commentCorrectionList) are the shapes as known when the round was built: THE
-DOCUMENTATION WAS NOT READ IN THIS ROUND (the environment refused the hosts, 2026-12-06; FU-SCI-m). Tested only on made-up
+isOpenAccess, inEPMC, license, commentCorrectionList) were not read when this was built (2026-12-06); the Owner's laptop
+session read the documentation whole on 2026-12-26 and found every one documented. ITS METADATA IS SHOWN WITH CREDIT AND
+NOT KEPT (G152, FU-3013: providers.keep refuses it; the terms row's permits_keeping is empty). Tested only on made-up
 fixtures (integration_tests/fixtures/scholarly_europepmc_*.json and .xml), never the network."""
 from __future__ import annotations
 
@@ -35,8 +36,10 @@ DECLARED = {
     "metadata_fields": ["id", "source", "pmid", "pmcid", "doi", "title", "authorList", "journalInfo",
                         "firstPublicationDate", "firstIndexDate", "dateOfRevision", "abstractText", "language",
                         "pubTypeList", "isOpenAccess", "inEPMC", "license", "commentCorrectionList"],
-    "abstract_availability": "abstractText where the record has one (markup reduced to text here)",
-    "full_text_availability": "open-access items in Europe PMC, XML, under TEXT_MINING_LICENCES, on the request's flag",
+    "abstract_availability": "abstractText where the record has one; dropped here before it is shown or kept, as the "
+                             "terms row does not permit it (G152, FU-3013)",
+    "full_text_availability": "open-access items in Europe PMC, XML, under TEXT_MINING_LICENCES, on the request's flag, "
+                              "and only once the terms row permits it (it does not: G152)",
     "citations_offered": "a cited-by count; not read",
     "corrections_offered": "commentCorrectionList (retraction, erratum, expression of concern) and the retracted "
                            "publication type",
@@ -47,7 +50,8 @@ DECLARED = {
                      "row both say so (egress.may_keep; neither does as shipped): otherwise a digest and a length",
     "availability": "egress.admitted(\"retrieval_europe_pmc\") at each call",
     "errors": ["unavailable", "refused", "rate_limited", "malformed", "empty"],
-    "documentation_read": "not read: the environment refused the provider's hosts on 2026-12-06 (FU-SCI-m)",
+    "documentation_read": "2026-12-26, whole, by the Owner's laptop session (docs/SOURCES.json, "
+                          "europe-pmc-web-services-terms: words, field_names)",
 }
 
 
@@ -100,7 +104,10 @@ def record(r: Dict[str, Any], checked_at: Optional[str] = None) -> Dict[str, Any
     oa = r.get("isOpenAccess") == "Y"
     lic = word(r.get("license"), 80)
     tdm = bool(lic and lic.lower() in TEXT_MINING_LICENCES)
+    has_ab = r.get("abstractText") not in (None, "")
     ab_raw = r.get("abstractText") if isinstance(r.get("abstractText"), str) else None
+    if ab_raw is not None and not egress.permits(PROVIDER, egress.PERMIT_ABSTRACT):
+        ab_raw = None                               # G152 (FU-3013): dropped, as egress.request drops it
     notices = notices_of(r)
     types = (r.get("pubTypeList") or {}).get("pubType") or []
     source = {
@@ -108,7 +115,7 @@ def record(r: Dict[str, Any], checked_at: Optional[str] = None) -> Dict[str, Any
         "title": said(plain(r.get("title")), BY), "venue": said(plain(journal), BY),
         "type": said(word(types[0]) if types and isinstance(types[0], str) else None, BY),
         "language": said(word(r.get("language"), 16), BY), "authors": said(authors, BY), "dates": dates,
-        "rights": {"abstract_available": ab_raw is not None, "oa_status": "open access" if oa else "not open access",
+        "rights": {"abstract_available": has_ab, "oa_status": "open access" if oa else "not open access",
                    "full_text_available": bool(oa and r.get("inEPMC") == "Y" and pmcid),
                    #  review 2: the operating row AND the terms row (egress.may_keep), with the licence for full text
                    "abstract_may_be_stored": row.get("abstract_may_be_stored") is True and egress.may_keep(PROVIDER,

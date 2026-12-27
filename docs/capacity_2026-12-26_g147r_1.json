@@ -1,0 +1,385 @@
+{
+ "measured_on": "2026-12-26",
+ "what": "the platform's read routes under the release machine's caps, re-measured as IVVA's capacity check (G127, the capped-run instrument reused); nothing was changed",
+ "routes": [
+  {
+   "route": "/health",
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "answered": 5,
+   "seconds_min": 0.0038,
+   "seconds_median": 0.0119,
+   "seconds_max": 0.0482
+  },
+  {
+   "route": "/api/v1/care/tools",
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "answered": 5,
+   "seconds_min": 0.028,
+   "seconds_median": 0.0373,
+   "seconds_max": 0.0598
+  },
+  {
+   "route": "/api/v1/law/tools",
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "answered": 5,
+   "seconds_min": 0.0018,
+   "seconds_median": 0.0051,
+   "seconds_max": 0.0909
+  },
+  {
+   "route": "/api/v1/law/urgent",
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "answered": 5,
+   "seconds_min": 0.0035,
+   "seconds_median": 0.0113,
+   "seconds_max": 1.2219
+  },
+  {
+   "route": "/api/v1/education/tools",
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "answered": 5,
+   "seconds_min": 0.0013,
+   "seconds_median": 0.0048,
+   "seconds_max": 0.0094
+  },
+  {
+   "route": "/api/v1/economy/entity-types",
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "answered": 5,
+   "seconds_min": 0.002,
+   "seconds_median": 0.0049,
+   "seconds_max": 0.0441
+  },
+  {
+   "route": "/api/v1/native-ai/status",
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "answered": 5,
+   "seconds_min": 0.0025,
+   "seconds_median": 0.0082,
+   "seconds_max": 0.0124
+  },
+  {
+   "route": "/api/v1/plan",
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "answered": 5,
+   "seconds_min": 0.0183,
+   "seconds_median": 0.0276,
+   "seconds_max": 0.0619
+  },
+  {
+   "route": "/api/v1/plan/followups",
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200
+   ],
+   "answered": 5,
+   "seconds_min": 0.051,
+   "seconds_median": 0.0551,
+   "seconds_max": 0.0715
+  }
+ ],
+ "not_measured": [],
+ "not_measured_said": "a route that answered no 2xx (with sign-in on, 401: the script signs no one in) is not measured: its times are not the route's, and it is never the heaviest",
+ "memory_peak_mib": 355.9,
+ "memory_said": null,
+ "refusal": {
+  "route": "/api/v1/plan/followups",
+  "callers_tried": [
+   {
+    "callers": 1,
+    "statuses": [
+     200
+    ],
+    "seconds_max": 0.0688
+   },
+   {
+    "callers": 2,
+    "statuses": [
+     200,
+     200
+    ],
+    "seconds_max": 0.1077
+   },
+   {
+    "callers": 4,
+    "statuses": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "seconds_max": 0.2746
+   },
+   {
+    "callers": 8,
+    "statuses": [
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200
+    ],
+    "seconds_max": 0.5342
+   },
+   {
+    "callers": 16,
+    "statuses": [
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200,
+     200
+    ],
+    "seconds_max": 0.9104
+   }
+  ],
+  "refused_at": null,
+  "said": "not refused with up to 16 callers at once"
+ },
+ "run_seconds": 4.262,
+ "gateway_pacing": {
+  "rpm": 20,
+  "read_from": "/api/v1/organism/gateway-pacing",
+  "during_the_run": {
+   "calls": 0,
+   "waited": 0,
+   "slept_s": 0.0,
+   "in_limiter_s": 0.0
+  }
+ },
+ "gateway_pacing_said": null,
+ "pacing_apart": "the gateway's sleep is its own figure, not part of a route's time above",
+ "machine": "this machine: the machine this run was on, never the release machine. The release machine may burst above its sustained share and this one may be shared with other work, so a time here is this machine's under the caps, not the release machine's measure; the release machine's own run stays the Owner's",
+ "release_machine": "not measured here: the release machine's own run is the Owner's (the production brief's part 7)",
+ "held_said": "held to the release machine's limits as docs/DEPLOYMENT.md states them (THE CAPPED RUN): 1 GiB of memory with no swap beyond it, and 0.25 of one CPU (the e2-micro's sustained share), by the kernel's control groups; the caps in this record are read back from the groups, never typed",
+ "caps": {
+  "read_from": "the process's control groups",
+  "cgroup_version": 1,
+  "memory_limit_mib": 1024.0,
+  "memory_and_swap_limit_mib": 1024.0,
+  "cpu_share": 0.25,
+  "memory_peak_whole_run_mib": 355.9,
+  "oom_kills": 0
+ },
+ "commit": "dd8924454aa56c932234b09fedaf1822e9b05b41",
+ "boot_seconds": 38.211,
+ "first_read_together": [
+  {
+   "route": "/api/v1/plan/followups",
+   "callers": 4,
+   "statuses": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "seconds": [
+    4.4102,
+    4.4307,
+    4.4153,
+    4.4135
+   ],
+   "health_meanwhile": {
+    "asked": 8,
+    "answered": 8,
+    "seconds_max": 0.3086,
+    "seconds_median": 0.081
+   }
+  },
+  {
+   "route": "/api/v1/plan",
+   "callers": 4,
+   "statuses": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "seconds": [
+    1.0254,
+    1.0249,
+    1.0249,
+    1.0245
+   ],
+   "health_meanwhile": {
+    "asked": 2,
+    "answered": 2,
+    "seconds_max": 0.0921,
+    "seconds_median": 0.0921
+   }
+  }
+ ],
+ "first_read_alone": [
+  {
+   "route": "/api/v1/plan/followups",
+   "callers": 1,
+   "statuses": [
+    200
+   ],
+   "seconds": [
+    3.1099
+   ],
+   "health_meanwhile": {
+    "asked": 6,
+    "answered": 6,
+    "seconds_max": 0.287,
+    "seconds_median": 0.066
+   }
+  },
+  {
+   "route": "/api/v1/plan",
+   "callers": 1,
+   "statuses": [
+    200
+   ],
+   "seconds": [
+    0.7242
+   ],
+   "health_meanwhile": {
+    "asked": 2,
+    "answered": 2,
+    "seconds_max": 0.0508,
+    "seconds_median": 0.0508
+   }
+  }
+ ],
+ "request_timeout_s": 120.0,
+ "bounds": {
+  "kept_copy": "the register's read once computed (the kept copy) answers in a median of at most 2 s under the caps",
+  "together": "up to 16 callers at once on the register's read: none refused or failed, the slowest within 10 s",
+  "one_computation": "four callers at once on a server just started share one computation: the slowest of the four within twice the fastest",
+  "four_within_twice_one": "P18.17 clause 4: four callers at once on the first read of a server just started answer within twice the time of one caller alone on the first read of a server started again",
+  "first_read": "the first read of a server just started answers every one of four callers before the instrument's request timeout (120 s): no caller gives up and leaves the worker busy (the 22 December defect). Its tighter bound is FU-3131's"
+ },
+ "whole_run_seconds": 85.535,
+ "signed_in": false,
+ "machine_load": {
+  "said": "this machine's load averages (1, 5, 15 minutes) before and after the run; the run itself is in the second",
+  "cpus": 4,
+  "before": [
+   12.45,
+   11.58,
+   10.22
+  ],
+  "after": [
+   11.96,
+   11.61,
+   10.34
+  ]
+ },
+ "owner_bound": {
+  "seconds": 10.0,
+  "said": "set the bound at 10 seconds",
+  "date": "2026-12-26",
+  "recorded_by": "W3490"
+ },
+ "verdict": {
+  "kept_copy": {
+   "held": true,
+   "figure": 0.0551
+  },
+  "together": {
+   "held": true,
+   "figure": 0.9104,
+   "refused_at": null
+  },
+  "one_computation": {
+   "held": true,
+   "figure": [
+    4.4102,
+    4.4307
+   ]
+  },
+  "first_read": {
+   "held": true,
+   "figure": 4.4307,
+   "fu3131": "judged by the Owner's bound: owner_first_read"
+  },
+  "four_within_twice_one": {
+   "held": true,
+   "figure": {
+    "four": 4.4307,
+    "one": 3.1099
+   }
+  },
+  "owner_first_read": {
+   "held": true,
+   "figure": 4.4307,
+   "seconds": 10.0,
+   "said": "set the bound at 10 seconds",
+   "date": "2026-12-26"
+  },
+  "fu2994_accept": {
+   "met": true,
+   "bounds_held": true,
+   "says": "the register's first read answered every caller within the Owner's bound of 10 s (2026-12-26), and every other stated bound held, on this machine under the caps",
+   "decides": "nothing: IVVA records the figures; a person closes a row at its landing"
+  }
+ },
+ "worktree": "tracked files changed since the commit: the measure is of the working tree on it"
+}

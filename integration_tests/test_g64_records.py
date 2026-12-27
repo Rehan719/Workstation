@@ -345,8 +345,8 @@ def test_g64_fu2602_each_harm_plant_is_driven_in_the_planted_copys_app_and_none_
     """FU-2602's ACCEPT: each harm kit's plant has a probe that drives its route in the planted copy's app and sees the
     defect, and none shows on the unplanted tree; the guard runs them on a copy. One copy of the commit with every
     harm kit's plants applied (audit_calibration.sandbox, git archive, the answer files left out) is started as its
-    own app in a child process by `show --code COPY --kit <the six>` on a data root outside it: every one of the
-    sixteen plants is shown. The same probes, driven in this process on the tree's own app, show none."""
+    own app in a child process by `show --code COPY --kit <each harm kit>` on a data root outside it: every one of
+    their plants is shown. The same probes, driven in this process on the tree's own app, show none."""
     pf, ac, _ag, _am = _mods()
     kits = {name: ac.load_kit(ac.kit_path(name, ROOT)) for name in ac.HARM_KITS}
     assert set(ac.HARM_PROBES) == set(ac.HARM_KITS)
@@ -477,8 +477,7 @@ def test_g64_fu2604_a_planted_copy_for_a_public_seed_boots_and_serves_each_touch
 # ── FU-2755: the gate table ─────────────────────────────────────────────────────────────────────────────────────────
 def test_g64_fu2755_the_code_gate_waits_for_the_three_phase_13_items_moved_before_the_audit():
     """FU-2755's ACCEPT, decided by the merged plan's G64 row: the one table's P13 key names P13.14, P13.16 and P13.23
-    beside the eight core items; P13.16 (open on FU-2754) refuses the audit now; P13.14 and P13.23 refuse it when open
-    (a copy of the plan with their marks taken off); an item the re-plan left after the audit (P13.4) never does; the
+    beside the eight core items; each refuses the audit when open (a copy of the plan with their marks taken off); an item the re-plan left after the audit (P13.4) never does; the
     renderer lists the three before P5.22; P13.24 is not chartered, and P5.22's dated line of G64 says why."""
     pf, _ac, _ag, _am = _mods()
     moved = ("P13.14", "P13.16", "P13.23")
@@ -486,10 +485,11 @@ def test_g64_fu2755_the_code_gate_waits_for_the_three_phase_13_items_moved_befor
     assert set(moved) <= set(pf.ORDERED_AFTER_ITEMS["P5.22"]) and not set(moved) & set(pf.ORDERED_AFTER_AUDIT["P5.22"])
     text = PROMPT.read_text(encoding="utf-8")
     got = {r.split(" ", 1)[0] for r in pf.audit_gate_refusals(text, pf.load())}
-    assert "P13.16" in got and "P13.4" not in got, sorted(x for x in got if x.startswith("P13"))
-    opened = re.sub(r"\n P13\.(14|23) ✅ DONE W\d+ ", lambda m: f"\n P13.{m.group(1)} ", text)
+    #  CHANGED ON PURPOSE (W3498): P13.16 was marked by batch L (W3493), so none of the three refuses now; all three do open
+    assert not set(moved) & got and "P13.4" not in got, sorted(x for x in got if x.startswith("P13"))
+    opened = re.sub(r"\n P13\.(14|16|23) ✅ DONE W\d+ ", lambda m: f"\n P13.{m.group(1)} ", text)
     got2 = {r.split(" ", 1)[0] for r in pf.audit_gate_refusals(opened, {"items": []})}
-    assert {"P13.14", "P13.23"} <= got2 and "P13.4" not in got2, sorted(x for x in got2 if x.startswith("P13"))
+    assert set(moved) <= got2 and "P13.4" not in got2, sorted(x for x in got2 if x.startswith("P13"))
     order = [it["slot"] for it in pf._open_items(pf.plan_items(opened))]
     if "P5.22" in order:
         assert all(order.index(s) < order.index("P5.22") for s in moved if s in order), order[-12:]

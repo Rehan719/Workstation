@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { ImmuneDayList, LeverRollback } from './ImmuneDayList';
+import { RegulatoryFields } from './RegulatoryFields';
 import { ReadFailures, useReadFailures } from '../../components/ReadFailures';   // W931
 import axios from 'axios';
 import { axiosDetail, errorMessage } from '../../lib/api';   // W1011 - a refusal's detail as text, whatever its shape
@@ -115,9 +116,16 @@ const DECIDED_BY_WORDS: Record<string, string> = {
   admin_override: 'an explicit admin decision',
   board_refusal: 'the Board, on the Owner’s direction — ratification refused',
   low_tier_auto_approval: 'LOW-tier auto-approval (organism healthy, no immune threat)',
+  mandate_representative: 'the customer’s own representative, at their own sign-in',   // G87, G164
   immune_defence_reflex: 'the immune system’s defensive reflex',
   unrecorded_decision: 'not recorded (decided before W459) — read as a review’s',
 };
+
+// G164 review 2 — who has said yes to a change that waits for the Board: never "a review" where a person did
+const awaitingWords = (source?: string | null): string =>
+  source === 'mandate_representative' ? 'the customer’s representative said yes; both must agree, so it waits for the Board, another person'
+    : source === 'admin_override' ? 'approved by a person — awaiting Board ratification'
+      : 'approved by review — awaiting Board ratification';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -132,9 +140,9 @@ const STATUS_COLORS: Record<Status, string> = {
   submitted:    'text-warn',
   under_review: 'text-warn',
   approved:     'text-ok',
-  rejected:     'text-red-400',
+  rejected:     'text-danger',
   implemented:  'text-info',
-  withdrawn:    'text-slate-400',
+  withdrawn:    'text-ink-muted',
 };
 
 const STATUS_ICONS: Record<Status, LucideIcon> = {
@@ -282,14 +290,14 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                     <span>{' · '}+{entry.variance.over_by_rounds}r over</span>
                   )}
                   {entry.variance.rounds_equivalent == null && (
-                    <span className="text-white/40">{' · not derivable in rounds'}</span>
+                    <span className="text-ink">{' · not derivable in rounds'}</span>
                   )}
                 </span>
               )}
               <span className={`text-xs font-mono uppercase ${STATUS_COLORS[entry.status] ?? 'text-ink'}`}>{entry.status.replace('_', ' ')}</span>
             </div>
           </div>
-          <div className="flex items-center gap-3 mt-1 text-xs text-ink">
+          <div className="flex flex-wrap items-center gap-x-3 mt-1 text-xs text-ink">
             <span className="font-mono">{entry.change_type}</span>
             <span>·</span>
             <span>{fmtDate(entry.submitted_at)}</span>
@@ -303,7 +311,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
             {entry.submitted_by && (
               <>
                 <span>·</span>
-                <span>{entry.submitted_by}</span>
+                <span className="min-w-0 break-words">{entry.submitted_by}</span>
               </>
             )}
           </div>
@@ -321,7 +329,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
               <ReadFailures failures={readFailures} />
               {detail
                 ? <p className="text-sm text-ink">{detail.description || 'No description recorded.'}</p>
-                : !Object.keys(readFailures).length && <p className="text-sm text-white/30">Loading details…</p>}
+                : !Object.keys(readFailures).length && <p className="text-sm text-ink">Loading details…</p>}
 
               {detail?.review_result && (
                 <div className="bg-white/3 border border-white/8 rounded-lg p-3">
@@ -343,7 +351,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                       ? 'applied — platform behaviour changed'
                       : 'recorded only — nothing was applied to the platform'}
                     {detail.implementation_effect_basis && (
-                      <span className="text-white/40"> · {detail.implementation_effect_basis}</span>
+                      <span className="text-ink"> · {detail.implementation_effect_basis}</span>
                     )}
                   </span>
                 </div>
@@ -364,13 +372,13 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                       one read as a validated change. */}
                   <span className={detail.twin_prevalidation.verdict === 'pass'
                       ? (detail.twin_prevalidation.source === 'twin_marker' ? 'text-ok' : 'text-warn')
-                    : detail.twin_prevalidation.verdict === 'fail' ? 'text-red-400' : 'text-slate-400'}
+                    : detail.twin_prevalidation.verdict === 'fail' ? 'text-danger' : 'text-ink-muted'}
                         title={detail.twin_prevalidation.method} data-testid="cca-twin-verdict">
                     {detail.twin_prevalidation.verdict.replace(/_/g, ' ').toUpperCase()}
                   </span>{' '}
                   {/* W459 — the label, not the raw token: on the floor there is NO twin model and the
                       verdict is an organism health gate; the old line read as a simulation result */}
-                  <span className={detail.twin_prevalidation.source === 'twin_marker' ? 'text-white/40' : 'text-warn'}>
+                  <span className={detail.twin_prevalidation.source === 'twin_marker' ? 'text-ink' : 'text-warn'}>
                     ({detail.twin_prevalidation.source_label ?? detail.twin_prevalidation.source})
                   </span>
                   {/* P3.30 r6 (ledger v16 R6.11) - HOW the verdict was reached, as text, whenever it was not a
@@ -405,7 +413,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                     {DECIDED_BY_WORDS[detail.decision_source] ?? detail.decision_source}
                   </span>
                   {/* W464 (FU-012) \u2014 a review's approval of a HIGH change is not final until the Board ratifies it */}
-                  {entry.awaiting_board_ratification ? ' \u2014 approved by a review, awaiting Board ratification'
+                  {entry.awaiting_board_ratification ? `: ${awaitingWords(detail.decision_source)}`
                     : entry.board_ratification === 'ratified' ? ' \u2014 ratified by the Board on the Owner\u2019s direction' : ''}
                 </p>
               ))}
@@ -449,7 +457,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                 {entry.status === 'approved' && entry.change_type !== 'economy_material' && entry.awaiting_board_ratification && (
                   <a href="/ceo?tab=board" onClick={e => e.stopPropagation()} data-testid="cca-awaiting-ratification"
                      className="text-xs text-orange-300/90 underline">
-                    approved by review — awaiting Board ratification (ratify or refuse it on the Board page)
+                    {awaitingWords(entry.decision_source)} (ratify or refuse it on the Board page)
                   </a>
                 )}
                 {entry.status === 'approved' && entry.change_type !== 'economy_material' && !entry.awaiting_board_ratification && (
@@ -773,7 +781,7 @@ export const ChangeControlAgency: React.FC = () => {
     { id: 'pending',     label: 'Pending',      count: stats.pending,     color: 'text-warn' },
     { id: 'awaiting',    label: 'Awaiting Board', count: stats.awaiting,  color: 'text-orange-300' },
     { id: 'approved',    label: 'Approved',     count: stats.approved,    color: 'text-ok'  },
-    { id: 'rejected',    label: 'Rejected',     count: stats.rejected,    color: 'text-red-400'    },
+    { id: 'rejected',    label: 'Rejected',     count: stats.rejected,    color: 'text-danger'    },
     { id: 'implemented', label: 'Implemented',  count: stats.implemented, color: 'text-info'   },
   ];
 
@@ -789,6 +797,7 @@ export const ChangeControlAgency: React.FC = () => {
 
       {/* G88 (FU-2942, FU-2941) - the Owner's one act for the day's held defences; a lever's rollback */}
       <ImmuneDayList />
+      <RegulatoryFields />
       <LeverRollback />
 
       {/* Stats row */}
@@ -797,7 +806,7 @@ export const ChangeControlAgency: React.FC = () => {
           { label: 'Pending', value: stats.pending, color: 'text-warn' },
           { label: 'Awaiting Board', value: stats.awaiting, color: 'text-orange-300' },
           { label: 'Approved', value: stats.approved, color: 'text-ok' },
-          { label: 'Rejected', value: stats.rejected, color: 'text-red-400' },
+          { label: 'Rejected', value: stats.rejected, color: 'text-danger' },
           { label: 'Implemented', value: stats.implemented, color: 'text-info',
             sub: `${stats.implementedApplied} applied · ${stats.implementedRecordedOnly} recorded only — nothing applied`
               + (stats.implementedEffectNotRecorded ? ` · ${stats.implementedEffectNotRecorded} effect not recorded` : '') },
@@ -805,7 +814,7 @@ export const ChangeControlAgency: React.FC = () => {
           <div key={s.label} className="bg-white/5 border border-subtle rounded-xl p-4 text-center">
             <p className={`text-2xl font-black ${s.color}`}>{s.value}</p>
             <p className="text-xs text-ink mt-1">{s.label}</p>
-            {s.sub && <p className="text-[10px] text-white/40 mt-1" data-testid="cca-implemented-effect">{s.sub}</p>}
+            {s.sub && <p className="text-xs text-ink mt-1" data-testid="cca-implemented-effect">{s.sub}</p>}
           </div>
         ))}
       </div>

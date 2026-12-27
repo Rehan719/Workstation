@@ -71,7 +71,7 @@ describe('RoleActs, rendered: the page only starts the act', () => {
     fireEvent.click(screen.getByTestId('role-act-apply'));
     await waitFor(() => expect(screen.getByTestId('role-act-refused').textContent).toContain('never changes an organisation'));
     expect(asked.map(a => [a.method, a.url])).toEqual([['POST', '/api/v1/org/vsb-made-up/design/roles/cascade_chro']]);
-    expect(asked[0].body).toEqual({ to: 'active', reason: 'made-up', cca_id: 'CCA-MADEUP2' });
+    expect(asked[0].body).toEqual({ to: 'active', reason: 'made-up', cca_id: 'CCA-MADEUP2', typed: 'cascade_chro' });
   });
 
   it("Workstation's act files the HIGH record, then the Owner applies the ratified record by the roster route (G136c)", async () => {

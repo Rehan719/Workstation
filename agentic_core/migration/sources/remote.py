@@ -45,6 +45,7 @@ from typing import Any, Dict, Iterator, List, Optional, Tuple
 from agentic_core.adapters import pull as G
 from agentic_core.migration import contract as C
 from agentic_core.migration import mandate as M
+from agentic_core.migration.sources import files as F
 from agentic_core.migration.sources import sql as SQ
 
 PAGES_MOST = 200
@@ -506,19 +507,26 @@ class SftpSource(_Base):
         rows: List[Dict[str, Any]] = []
         if name.endswith(".csv"):
             rd = csv.reader(io.StringIO(text, newline=""))
-            head = next(rd, None) or []
+            #  G44b's review 1: a column named twice keeps both columns (files._headers), and a cell past the header is kept
+            #  and said, as an uploaded file's are; before, the last column of a name took the others' place, silently
+            head = F._headers([str(h)[:120] for h in next(rd, None) or []])
             for i, r in enumerate(rd, 1):
                 if len(rows) >= ROWS_MAX:
                     raise Refused(f"more than {ROWS_MAX:,} rows (limit: rows)")
-                rows.append(_record(f"sftp:{self.source}:{name[:80]}:{i}", obj,
-                                    {str(h)[:120]: _cell(v) for h, v in zip(head, r)}))
-            return rows, sorted([str(h)[:120], "text"] for h in head)
+                rec = _record(f"sftp:{self.source}:{name[:80]}:{i}", obj,
+                              {head[k] if k < len(head) else f"extra_{k + 1}": _cell(v) for k, v in enumerate(r)})
+                if len(r) != len(head):
+                    rec["disposition"] = f"ragged: {len(r)} cells for {len(head)} columns"
+                rows.append(rec)
+            return rows, sorted([h, "text"] for h in head)
         fields: Dict[str, str] = {}
         for i, line in enumerate(text.splitlines(), 1):
             if not line.strip():
                 continue
             try:
-                it = json.loads(line)
+                it = json.loads(line, object_pairs_hook=F._pairs)
+            except F.LimitPassed as e:
+                raise Refused(f"{e.why} (limit: {e.limit})") from None
             except ValueError:
                 raise Refused("a line of a JSON-lines file is not JSON") from None
             if not isinstance(it, dict):

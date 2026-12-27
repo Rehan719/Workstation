@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { aguiPost } from '../../lib/agui';   // W3314 - the one AG-UI client (W1008's one reader, now with resume and stop)
+import { RunKept } from '../../components/RunKept';   // G160 (P17.16) - the page says its run is kept
 import { provenanceBadge, provenanceMapBadge, provenanceMapFromTrace } from '../../lib/api';
 import { errorMessage } from '../../lib/api';   // W1025 - a failure said as what it was
 import { ReadFailures, useReadFailures, describeReadFailure, silenceIsRight } from '../../components/ReadFailures';   // W928, W960
@@ -65,23 +66,23 @@ const STAGE_META: Record<string, { icon: React.FC<any>; color: string }> = {
   init:               { icon: Sparkles,    color: 'text-accent' },
   cognitive:          { icon: Brain,       color: 'text-violet-400' },
   // W489 — not a tick: the cascade returns literals, so a green check would report a pass nothing earned
-  cognitive_complete: { icon: ListTree,    color: 'text-slate-400' },
+  cognitive_complete: { icon: ListTree,    color: 'text-ink-muted' },
   mjm:                { icon: ListTree,    color: 'text-accent-2' },
-  mjm_complete:       { icon: ListTree,    color: 'text-slate-400' },
+  mjm_complete:       { icon: ListTree,    color: 'text-ink-muted' },
   gaas:               { icon: ShieldCheck, color: 'text-info' },
-  gaas_complete:      { icon: CheckCircle2,color: 'text-emerald-400' },
+  gaas_complete:      { icon: CheckCircle2,color: 'text-ok' },
   ceo_strategy:       { icon: Bot,         color: 'text-accent' },
   // W670 (ledger v16 R2.7) — these three ticked green whatever happened. The neutral icon is the default;
   // the feed below ticks ceo_complete and genome_complete only when the event's own data says it was earned.
-  ceo_complete:       { icon: ListTree,    color: 'text-slate-400' },
+  ceo_complete:       { icon: ListTree,    color: 'text-ink-muted' },
   genome:             { icon: Dna,         color: 'text-pink-400' },
-  genome_complete:    { icon: ListTree,    color: 'text-slate-400' },
+  genome_complete:    { icon: ListTree,    color: 'text-ink-muted' },
   swarm:              { icon: Bot,         color: 'text-orange-400' },
-  swarm_complete:     { icon: ListTree,    color: 'text-slate-400' },
+  swarm_complete:     { icon: ListTree,    color: 'text-ink-muted' },
   complete:           { icon: Sparkles,    color: 'text-accent' },
   error:              { icon: AlertCircle, color: 'text-danger' },
 };
-const STAGE_EARNED = { icon: CheckCircle2 as React.FC<any>, color: 'text-emerald-400' };
+const STAGE_EARNED = { icon: CheckCircle2 as React.FC<any>, color: 'text-ok' };
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -308,6 +309,7 @@ export const VSBSpawnStudio: React.FC = () => {
             </p>
           )}
         </div>
+        <RunKept className="pt-2" />
       </Card>
 
       {/* Live pipeline feed */}
@@ -577,7 +579,7 @@ const VSBDetailPanel: React.FC<{
             <div className="flex flex-wrap gap-1">
               {orch.cascade.map(s => (
                 <span key={s.step} title={s.basis ?? ''} className="text-xs font-bold px-1.5 py-0.5 rounded bg-overlay text-ink-muted flex items-center gap-1">
-                  {s.verified === true ? <CheckCircle2 size={8} className={s.checks === 'delivery' ? 'text-emerald-400' : 'text-slate-400'} />
+                  {s.verified === true ? <CheckCircle2 size={8} className={s.checks === 'delivery' ? 'text-ok' : 'text-ink-muted'} />
                     : s.verified === null ? <span className="text-ink-muted" aria-label="not assessable">—</span>
                     : <Circle size={8} className="text-danger" />}{s.tier.split(' ')[0]}
                 </span>

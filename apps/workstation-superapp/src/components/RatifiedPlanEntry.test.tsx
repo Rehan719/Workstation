@@ -6,7 +6,7 @@
 // fresh store (RatifiedPlanEntry.fixture.json, captured by w1105_capture.py): with sign-in off; for a made-up person
 // with no role; and for a made-up administrator who previews, is refused a fingerprint that is not the document's,
 // enters it, and edits one field by hand after.
-// Capture (W1769): RatifiedPlanEntry.fixture.json - its capture script is not kept; how it was captured: W1105 -
+// Capture (W1769; G150): RatifiedPlanEntry.fixture.json - captured again by g150_signin_capture.py; how it was first captured: W1105 -
 // capture what the ratified plan entry reads and is answered (usage: w1105_capture.py TREE OUT). A fresh isolated
 // store with no model, the heartbeat stopped as the suite does. Two made-up people are written into this store's own
 // user list, an administrator and a person with no role; sign-in is turned on for this process only while they ask,

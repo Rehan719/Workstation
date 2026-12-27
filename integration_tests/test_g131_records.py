@@ -59,22 +59,29 @@ def test_g131_fu3257_the_check_is_green_on_the_tree_and_refuses_a_mark_without_a
     #  every item marked today carries its record
     assert {i["slot"] for i in f["items"] if i["done"]} >= {"P18.1", "P18.12"}
     #  a mark with no record, with a record citing no guard the suite holds, with one naming no blind: each refused
+    bare = re.sub(r"(?m)^( P18\.7 )✅ DONE W\d+ ", r"\1", text)
+    at = bare.index("      COMPLETION RECORD", bare.index("\n P18.7 "))
+    bare = bare[:at] + bare[re.compile(r"(?m)^ P18\.8 ").search(bare, at).start():]
     for record, says in (("", "no completion record"),
                          ("held by test_g999_nothing_here, a blind seen red.", "cites no guard"),
                          ("held by test_g116_fu3194_.", "names no blind")):
-        planted = _mark(text, "P18.13", record)
-        assert next(i for i in pf.plan_items(planted) if i["slot"] == "P18.13")["done"]
+        planted = _mark(bare, "P18.7", record)           # G164 marked it, with its record: read here as before its mark
+        assert next(i for i in pf.plan_items(planted) if i["slot"] == "P18.7")["done"]
         got = W.mark_problems(planted, f["defined"])
-        assert any("P18.13" in p and says in p for p in got), (record, got)
+        assert any("P18.7" in p and says in p for p in got), (record, got)
     #  with a held guard and a blind the mark passes P18.19's clause 1 ...
-    ok = _mark(text, "P18.11", "held by test_g117_fu3191_ (G117's blinds note: a blind seen red).")
+    #  CHANGED ON PURPOSE (G147, then G153): P18.11, P18.17 and (G146) P18.16 are marked; P18.19 is the open one
+    ok = _mark(text, "P18.19", "held by test_g124_fu3243_sent_is_refused_ (G124's: a blind seen red).")
     assert W.mark_problems(ok, f["defined"]) == []
-    #  ... but the pass does not find P18.11 met (a row rides it; its statement is not wholly built): refused
+    #  ... but the pass does not find P18.19 met (its clause 2 waits on every other item): refused
     got = W.problems(prompt_text=ok)
-    assert any(p.startswith("P18.11 is marked done but this records pass") for p in got), got
+    assert any(p.startswith("P18.19 is marked done but this records pass") for p in got), got
 
 
 MARKED_HERE = ("P18.5", "P18.10", "P18.15")
+#  CHANGED ON PURPOSE (G145, 2026-12-26): three more, each by its own completion record; and P18.4 (G164), its clause 1
+#  as the Owner reworded it
+MARKED_G145 = ("P18.4", "P18.6", "P18.7", "P18.8")
 
 
 def test_g131_fu3257_the_marks_are_exactly_the_met_items_and_each_open_one_is_said_with_why(tree):
@@ -89,6 +96,9 @@ def test_g131_fu3257_the_marks_are_exactly_the_met_items_and_each_open_one_is_sa
         if slot in MARKED_HERE:
             assert done[slot]["done_by"] == "W3481" and "Marked done W3481." in " ".join(blocks[slot].split()), slot
             assert all(c["held"] for c in W.clause_state(slot, f["defined"])), slot
+        if slot in MARKED_G145:
+            by = "W3521"                    # G145 and G164, one landing
+            assert done[slot]["done_by"] == by and f"Marked done {by}." in " ".join(blocks[slot].split()), slot
         if slot not in done:
             st = W.clause_state(slot, f["defined"])
             #  an open item is open for a reason the pass names: a clause not held, something unbuilt, or a row
@@ -104,7 +114,7 @@ def test_g131_fu3257_the_marks_are_exactly_the_met_items_and_each_open_one_is_sa
         assert any(d.startswith(g) for d in f["defined"]), g
     #  the riders, as the register says
     states = {r[0]: W.rider_state(r, f) for r in W.RIDERS}
-    assert states == {"4137": "met", "4157": "met", "4167": "open", "4177": "met", "4187": "open in part",
+    assert states == {"4137": "met", "4157": "met", "4167": "met", "4177": "met", "4187": "met",  # G145: 4167, 4187
                       "4195": "met"}, states
     for rid, st in states.items():
         word = {"met": "met:", "open in part": "met in part", "open": "not built"}[st]
@@ -146,7 +156,7 @@ def test_g131_fu3259_every_open_wave4_row_is_on_the_worklist_once_with_who_acts_
             assert f"### {it['slot']} " in page, it["slot"]
     #  an open wave-4 row with no owner and size is red, and so is the page once it is stale
     reg = json.loads(json.dumps(tree["reg"]))
-    reg["items"].append({**next(r for r in reg["items"] if r["id"] == "FU-3262"), "id": "FU-7299",
+    reg["items"].append({**next(r for r in reg["items"] if r["id"] == "FU-3262"), "id": "FU-7299", "status": "open",
                          "title": "a made-up open row"})
     got = W.problems(register=reg)
     assert "FU-7299 is an open wave-4 row with no owner and size in the worklist" in got, got

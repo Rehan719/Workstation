@@ -173,7 +173,8 @@ def test_g75_census_act_8_says_the_retry_and_sitting_ds_steps_and_fu_2845_record
     assert set(hosts) <= {"127.0.0.1"}, hosts
     fu = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
     r = fu["FU-2845"]
-    assert r["status"] == "open" and "22 Dec 2026" in r["note"] and "G75" in r["note"]
+    #  CHANGED ON PURPOSE (G151, W3491): the row closed on act 8's run in CI; its note keeps sitting D
+    assert (r["status"], r.get("closed_by")) in (("open", None), ("done", "W3491")) and "22 Dec 2026" in r["note"] and "G75" in r["note"]
     assert "employees" in r["note"] and "retry" in r["note"]
 
 

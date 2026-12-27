@@ -34,6 +34,7 @@ from agentic_core.auth.core import request_owner_id as _request_owner_id
 from pydantic import BaseModel
 
 from agentic_core.ai.gateway import gateway
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 
 router = APIRouter(prefix="/api/v1/business-plan", tags=["business-plan"])
 
@@ -679,7 +680,10 @@ async def orchestrate_objective(oid: str, req: OrchestrateRequest, user: dict | 
     #  W1753 (M27; W1508's row, part 1) - the run declares by the one rule over its scope's entity (a record that cannot be
     #  read keeps it on the platform) and what it sends (data_class.by_rule); the platform's own plan names no entity
     from agentic_core.ai import data_class as _dc1753
-    with _dc1753.by_rule([_dc1753.entity_domain(req.scope)], goal, context):
+    from agentic_core.ai import forecast_rule as _fr3037
+    #  G149 (FU-3037) - the objective's own words are the ask: the forecast-figure rule reads them at the one point
+    with _dc1753.by_rule([_dc1753.entity_domain(req.scope)], goal, context), _fr3037.asking(
+            obj["title"], obj.get("kpi"), obj.get("timeline")):
         #  W2909 - the tree goes through the gate
         tree = await _w2909_gateway.governed("orchestrate_tree", "business-plan-tree", goal, context=context,
                                              account=account_to_stamp(user if isinstance(user, dict) else None))
@@ -820,6 +824,7 @@ async def generate_plan(req: GenerateRequest, user: dict | None = Depends(_get_c
         "## Executive Summary (2-3 sentences)\n## Concept (2-3 sentences)\n## Vision (one line)\n"
         "## Mission (one line)\n## Strategy (3-4 sentences)\n"
         "## Objectives (4-6, each: TITLE | KPI | TIMELINE | OWNER_ROLE)"
+        + NO_FIGURES
     )
     # W471 (P1.14, ledger R3.3) — the Chief's draft carries its PROVENANCE. On the native floor the "draft"
     # is prompt echo that ignores the founder's words (the floor keyed on the prompt's preamble), so nothing

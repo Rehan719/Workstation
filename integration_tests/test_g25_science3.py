@@ -620,6 +620,13 @@ def test_w3015_no_download_at_first_use_and_the_plain_path_stays_the_incumbent_u
         ingest.promote("docling", "a-made-up-account", {})
     assert ingest.current_adapter()["adapter"] == "plain"
     rec = ingest.promote("docling", "a-made-up-account", {"digest": "made-up", "pages_whose_words_differ": [2]})
+    #  G138 review 2 (FU-3428): a person's promotion alone does not let Docling's layout model read documents while
+    #  its coverage row (engine:ocr_layout) is incomplete; with the row made complete, Docling reads
+    held = ingest.current_adapter()
+    assert held["adapter"] == "plain" and held["promoted"]["by"] == "a-made-up-account" and "coverage gate" in held["said"]
+    from agentic_core.ai.native import coverage as _cov138
+    monkeypatch.setattr(_cov138, "admit", lambda k, m: {"admitted": (k, m) == ("engine:ocr_layout", "ocr_layout"),
+                                                       "why": "made complete for this guard"})
     assert rec["by"] == "a-made-up-account" and ingest.current_adapter()["adapter"] == "docling"
     assert ingest.erase_hook("ingestion_adapter", {"user_id": "a-made-up-account"}) == 2
     assert ingest.current_adapter()["promoted"]["by"] == "an erased account"

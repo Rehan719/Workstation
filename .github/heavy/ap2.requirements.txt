@@ -1,0 +1,38 @@
+#  G44b (review 2; the Owner's ruling of 23 Dec 2026, decision sheet A2/A3): for
+#  .github/workflows/heavy_tools_live.yml, ONLY: what the AP2 v0.2.0 repository SDK (Apache-2.0, read in its LICENSE at
+#  b4587ac1) names in its pyproject.toml, without its two test tools (FU-2886); the SDK itself is the repository at
+#  that commit, never the package index's ap2.
+#  Installed on the runner into its own virtual environment with pip --require-hashes --no-deps --only-binary :all:;
+#  never the product's lock (poetry.lock, requirements.txt and pyproject.toml stay frozen). Every package pinned by
+#  version and by the sha256 of each wheel a CPython 3.12 manylinux x86_64 runner can install, as PyPI's JSON API gave
+#  them on 26 Dec 2026 (resolved with uv pip compile --generate-hashes for 3.12 on x86_64-manylinux_2_28).
+#  Licences as each release states them: Apache-2.0 (its LICENSE file): sd-jwt; Apache-2.0 OR BSD-3-Clause:
+#  cryptography; BSD-3-Clause: pycparser; LGPLv3+: jwcrypto; MIT: annotated-types, pydantic, pydantic-core,
+#  typing-inspection; MIT License: pyyaml; MIT-0: cffi; PSF-2.0: typing-extensions.
+annotated-types==0.8.0 \
+    --hash=sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0
+cffi==2.1.1 \
+    --hash=sha256:c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf
+cryptography==46.0.5 \
+    --hash=sha256:039917b0dc418bb9f6edce8a906572d69e74bd330b0b3fea4f79dab7f8ddd235 \
+    --hash=sha256:3ce58ba46e1bc2aac4f7d9290223cead56743fa6ab94a5d53292ffaac6a91614 \
+    --hash=sha256:3ee190460e2fbe447175cda91b88b84ae8322a104fc27766ad09428754a618ed \
+    --hash=sha256:4c3341037c136030cb46e4b1e17b7418ea4cbd9dd207e4a6f3b2b24e0d4ac731 \
+    --hash=sha256:4d7e3d356b8cd4ea5aff04f129d5f66ebdc7b6f8eae802b93739ed520c47c79b \
+    --hash=sha256:a3d507bb6a513ca96ba84443226af944b0f7f47dcc9a399d110cd6146481d24c
+jwcrypto==1.5.6 \
+    --hash=sha256:150d2b0ebbdb8f40b77f543fb44ffd2baeff48788be71f67f03566692fd55789
+pycparser==3.12 \
+    --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e
+pydantic==2.12.5 \
+    --hash=sha256:e561593fccf61e8a20fc46dfc2dfe075b8be7d0188df33f221ad1f0139180f9d
+pydantic-core==2.41.5 \
+    --hash=sha256:eceb81a8d74f9267ef4081e246ffd6d129da5d87e37a77c9bde550cb04870c1c
+pyyaml==6.0.5 \
+    --hash=sha256:16aa9de7f6e3f71936a4bd131b00fe968a35c5964ae7a2af6395c69686860426
+sd-jwt==0.10.4 \
+    --hash=sha256:d7ae669eb5d51bceeb38e0df8ab2faddd12e3b21ab64d831b6d048fc1e00ce75
+typing-extensions==4.16.0 \
+    --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
+typing-inspection==0.4.5 \
+    --hash=sha256:bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39

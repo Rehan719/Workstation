@@ -96,6 +96,7 @@ CREDENTIAL_SCHEMES = {"bearer": "Bearer", "token": "token"}
 NO_CREDENTIAL = "none"
 SEND_METHODS = ("POST", "PUT")
 SEND_BYTES_MOST = 64 * 1024 * 1024
+PLAIN_LINE = re.compile(r"[\x20-\x7e]{1,200}")          # G151: a plain-text answer is one short printable line
 
 
 class Refused(ValueError):
@@ -124,6 +125,9 @@ class Service:
     credential_form: str = "bearer"
     #  G60: the (method, path) pairs a body is sent to (a JSON POST, or a PUT of a file's bytes); empty for G39's two
     sends: Tuple[Tuple[str, str], ...] = ()
+    #  G151 (FU-2977, FU-3072): the GET paths a service answers in one line of plain text, never JSON (read live in CI,
+    #  26 Dec 2026: the Tika server's /version answers 406 to a request for JSON); each is also in `allowed`
+    plain: Tuple[str, ...] = ()
     runtime: str = ""
     item: str = ""
 
@@ -150,7 +154,8 @@ SERVICES: Dict[str, Service] = {
     "erpnext": Service(
         name="erpnext", product="ERPNext (ERP)", kind="erp", licence="GPL-3.0", brief="OS-07d (W3019)", port=8000,
         allowed=(("GET", "/api/resource/Company"), ("GET", "/api/resource/Account"), ("GET", "/api/resource/Customer"),
-                 ("GET", "/api/resource/GL Entry"), ("GET", "/api/method/frappe.desk.query_report.run")),
+                 ("GET", "/api/resource/GL Entry"), ("GET", "/api/resource/Fiscal Year"),
+                 ("GET", "/api/method/frappe.desk.query_report.run")),
         refused=("/api/method/frappe.client.delete", "/api/method/run_doc_method", "/api/method/frappe.desk.form.save"),
         refused_why="a write or a server-side method call: the adapter only reads",
         person_fields=(), company_fields=("company_name", "company", "customer_name"),
@@ -184,7 +189,7 @@ HEAVY_SERVICES: Dict[str, Service] = {
         name="tika", product="Apache Tika server (document text extraction)", kind="text_extraction",
         licence="Apache-2.0", brief="BM-24 (W3125)", port=9998,
         runtime="Java (a separate service; never in the product's image or lock)", item="P16.35",
-        allowed=(("GET", "/version"),), sends=(("PUT", "/rmeta/text"),),
+        allowed=(("GET", "/version"),), sends=(("PUT", "/rmeta/text"),), plain=("/version",),
         refused=("/tika/form", "/unpack", "/unpack/all", "/rmeta/form", "/meta/form"),
         refused_why="a form upload or an unpack of embedded files: only one screened file's text is asked",
         recording="integration_tests/fixtures/migration/heavy/tika.json",
@@ -381,7 +386,9 @@ def _live(svc: Service, host: str, port: int, method: str, path: str, query: Any
     elif method not in ("GET", "POST") or (method == "GET") != (body is None):
         raise Refused("a live request is a GET, or the loader's POST with a body", 422)
     data = raw if raw is not None else (None if body is None else json.dumps(body, ensure_ascii=False).encode("utf-8"))
-    req = urllib.request.Request(url, data=data, method=method, headers={"Accept": "application/json"})
+    plain = method == "GET" and path in svc.plain               # G151: named in `plain`, never guessed from an answer
+    req = urllib.request.Request(url, data=data, method=method,
+                                 headers={"Accept": "text/plain" if plain else "application/json"})
     if raw is not None:
         req.add_header("Content-Type", "application/octet-stream")
     elif data is not None:
@@ -412,6 +419,11 @@ def _live(svc: Service, host: str, port: int, method: str, path: str, query: Any
         raise failure
     if len(body) > BYTES_MOST:
         raise Refused("the service's answer is larger than the kit reads", 502)
+    if plain and status == 200:
+        line = body.decode("ascii", "replace").strip()
+        if PLAIN_LINE.fullmatch(line) is None:
+            raise Refused("the service's answer is not one short line of plain text", 502)
+        return status, line
     try:
         from decimal import Decimal
         return status, R._exact(json.loads(body.decode("utf-8"), parse_float=Decimal, parse_constant=lambda c: None))

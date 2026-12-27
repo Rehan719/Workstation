@@ -78,11 +78,11 @@
   --ws-slate-400: 148 163 184;
   --ws-slate-400-text: 148 163 184;
   --ws-slate-500: 100 116 139;
-  --ws-slate-500-text: 129 145 166;
+  --ws-slate-500-text: 130 145 165;
   --ws-slate-600: 71 85 105;
-  --ws-slate-600-text: 112 126 147;
+  --ws-slate-600-text: 130 145 165;
   --ws-slate-700: 51 65 85;
-  --ws-slate-700-text: 112 126 147;
+  --ws-slate-700-text: 130 145 165;
   --ws-slate-800: 30 41 59;
   --ws-slate-900: 15 23 42;
   --ws-slate-950: 2 6 23;
@@ -96,7 +96,6 @@
   --ws-vital-text: 255 82 82;
   --ws-vital-text-floor: 0.85;
   --ws-white: 255 255 255;
-  --ws-white-text-floor: 0.5;
   --ws-yellow-300: 253 224 71;
   --ws-yellow-400: 250 204 21;
   --ws-yellow-500: 234 179 8;
@@ -143,8 +142,8 @@
   --ws-amber-200: 146 64 14;
   --ws-amber-300: 146 64 14;
   --ws-amber-400: 138 90 0;
-  --ws-amber-400-text: 123 83 6;
-  --ws-amber-400-text-floor: 0.85;
+  --ws-amber-400-text: 127 85 4;
+  --ws-amber-400-text-floor: 0.9;
   --ws-amber-500: 146 64 14;
   --ws-amber-700: 252 211 77;
   --ws-amber-900: 254 243 199;
@@ -160,7 +159,7 @@
   --ws-cyan-400: 14 116 144;
   --ws-emerald-300: 4 120 87;
   --ws-emerald-400: 27 122 62;
-  --ws-emerald-400-text: 26 106 59;
+  --ws-emerald-400-text: 26 109 60;
   --ws-emerald-500: 4 120 87;
   --ws-emerald-600: 52 211 153;
   --ws-emerald-700: 110 231 183;
@@ -215,9 +214,9 @@
   --ws-slate-500: 118 136 147;
   --ws-slate-500-text: 94 112 125;
   --ws-slate-600: 169 182 189;
-  --ws-slate-600-text: 98 114 126;
+  --ws-slate-600-text: 95 112 124;
   --ws-slate-700: 220 228 231;
-  --ws-slate-700-text: 98 114 126;
+  --ws-slate-700-text: 95 112 124;
   --ws-slate-800: 238 242 244;
   --ws-slate-900: 255 255 255;
   --ws-slate-950: 245 247 248;
@@ -231,7 +230,6 @@
   --ws-vital-text: 174 38 31;
   --ws-vital-text-floor: 0.85;
   --ws-white: 21 37 47;
-  --ws-white-text-floor: 0.65;
   --ws-yellow-300: 133 77 14;
   --ws-yellow-400: 133 77 14;
   --ws-yellow-500: 133 77 14;

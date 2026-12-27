@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 VERSION = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+SIZE = len(Path(__file__).read_bytes())          # G138 review 2: the stand-in's file size, as a runtime lists one
 MODEL = "stand-in"
 PARAGRAPH = ("This is the tester sandbox's stand-in model. It composes nothing and knows nothing: every answer it gives "
              "is this same paragraph, so a page or a route that shows it is showing a stand-in's text, never a real "
@@ -106,7 +107,9 @@ def handler_for(standin: StandIn):
 
         def do_GET(self):
             if self.path.startswith("/api/tags"):
-                return self._json(200, {"models": [{"name": MODEL, "model": MODEL, "digest": VERSION, "size": 0,
+                #  G138 review 2: the size a runtime lists is its file's; the stand-in's file is this script, so the
+                #  coverage gate measures it (a reflex-band size) rather than holding an unsized model
+                return self._json(200, {"models": [{"name": MODEL, "model": MODEL, "digest": VERSION, "size": SIZE,
                                                     "details": {"family": "stand-in", "parameter_size": "0"}}]})
             if self.path.startswith("/api/version"):
                 return self._json(200, {"version": "stand-in-" + VERSION[:12]})

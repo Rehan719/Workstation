@@ -1,0 +1,291 @@
+{
+ "about": "A PAYMENT PROCESSOR'S OWN PUBLISHED SAMPLE OBJECTS (G166, FU-3059, P17.27), kept word for word but for one member left out of the first two (client_secret). They are the publisher's samples of single objects, all in one request-less file: not recordings of an exchange, not made here, and no processor is chosen by keeping them (P17.41, the Owner's). The stand-ins in processor_sandbox.json are held to these objects' member names and kinds of value.",
+ "source": {
+  "repository": "stripe/openapi",
+  "path": "openapi/fixtures3.json",
+  "commit": "2b75040c793dde22a3382eed6054a4bdbcf6e028",
+  "sha256": "ffbb9d03c561be2d2eb845cae57af76ea2b8aa59f55d09004852664cdf309d3b",
+  "read_on": "2026-12-26",
+  "digest": "written down by the round that read the file; no reviewer has fetched the file again and compared it (G166 review 2, 2026-12-26: nothing outward was asked)"
+ },
+ "basis": "read from stripe/openapi:openapi/fixtures3.json on 2026-12-26",
+ "verified": "not verified against the live service",
+ "licence": "MIT",
+ "licence_text": "The MIT License\n\nCopyright (c) 2011- Stripe, Inc. (https://stripe.com)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n",
+ "left_out": [
+  "client_secret"
+ ],
+ "objects": {
+  "checkout.session": {
+   "after_expiration": {
+    "recovery": {
+     "allow_promotion_codes": true,
+     "enabled": true,
+     "expires_at": null,
+     "url": null
+    }
+   },
+   "allow_promotion_codes": null,
+   "amount_subtotal": null,
+   "amount_total": null,
+   "automatic_tax": {
+    "enabled": false,
+    "liability": {
+     "type": "account"
+    },
+    "status": null,
+    "provider": null
+   },
+   "billing_address_collection": null,
+   "cancel_url": "https://example.com/cancel",
+   "client_reference_id": null,
+   "consent": {
+    "promotions": null,
+    "terms_of_service": null
+   },
+   "consent_collection": {
+    "payment_method_reuse_agreement": {
+     "position": "hidden"
+    },
+    "promotions": null,
+    "terms_of_service": null
+   },
+   "created": 1234567890,
+   "currency": null,
+   "custom_fields": [],
+   "custom_text": {
+    "after_submit": {
+     "message": "message"
+    },
+    "shipping_address": {
+     "message": "message"
+    },
+    "submit": {
+     "message": "message"
+    },
+    "terms_of_service_acceptance": {
+     "message": "message"
+    }
+   },
+   "customer": null,
+   "customer_creation": null,
+   "customer_details": {
+    "address": {
+     "city": null,
+     "country": null,
+     "line1": null,
+     "line2": null,
+     "postal_code": null,
+     "state": null
+    },
+    "email": "example@example.com",
+    "name": null,
+    "phone": null,
+    "tax_exempt": "none",
+    "tax_ids": null,
+    "business_name": null,
+    "individual_name": null
+   },
+   "customer_email": null,
+   "expires_at": 1234567890,
+   "id": "cs_test_a1YS1URlnyQCN5fUUduORoQ7Pw41PJqDWkIVQCpJPqkfIhd6tVY8XB1OLY",
+   "invoice": null,
+   "invoice_creation": {
+    "enabled": true,
+    "invoice_data": {
+     "account_tax_ids": null,
+     "custom_fields": null,
+     "description": null,
+     "footer": null,
+     "issuer": {
+      "type": "account"
+     },
+     "metadata": null,
+     "rendering_options": {
+      "amount_tax_display": null,
+      "template": null
+     }
+    }
+   },
+   "livemode": false,
+   "locale": null,
+   "metadata": {},
+   "mode": "payment",
+   "object": "checkout.session",
+   "payment_intent": "pi_1PgafyB7WZ01zgkWSjxsAJo3",
+   "payment_link": null,
+   "payment_method_collection": null,
+   "payment_method_configuration_details": {
+    "id": "obj_123",
+    "parent": null
+   },
+   "payment_method_options": {},
+   "payment_method_types": [
+    "card"
+   ],
+   "payment_status": "unpaid",
+   "phone_number_collection": {
+    "enabled": false
+   },
+   "recovered_from": null,
+   "saved_payment_method_options": {
+    "allow_redisplay_filters": null,
+    "payment_method_remove": null,
+    "payment_method_save": null
+   },
+   "setup_intent": null,
+   "shipping_address_collection": {
+    "allowed_countries": [
+     "SC"
+    ]
+   },
+   "shipping_cost": {
+    "amount_subtotal": 1555417355,
+    "amount_tax": 1424534716,
+    "amount_total": 1117121693,
+    "shipping_rate": null
+   },
+   "shipping_options": [],
+   "status": "open",
+   "submit_type": null,
+   "subscription": null,
+   "success_url": "https://example.com/success",
+   "total_details": {
+    "amount_discount": 406046392,
+    "amount_shipping": null,
+    "amount_tax": 1424534716
+   },
+   "ui_mode": null,
+   "url": "https://checkout.stripe.com/pay/c/cs_test_a1YS1URlnyQCN5fUUduORoQ7Pw41PJqDWkIVQCpJPqkfIhd6tVY8XB1OLY",
+   "adaptive_pricing": {
+    "enabled": true
+   },
+   "discounts": null,
+   "collected_information": {
+    "shipping_details": {
+     "address": {
+      "city": null,
+      "country": null,
+      "line1": null,
+      "line2": null,
+      "postal_code": null,
+      "state": null
+     },
+     "name": "name"
+    },
+    "business_name": null,
+    "individual_name": null
+   },
+   "permissions": {
+    "update_shipping_details": null
+   },
+   "wallet_options": {},
+   "origin_context": null,
+   "currency_conversion": {
+    "amount_subtotal": 1555417355,
+    "amount_total": 1117121693,
+    "fx_rate": "291452898",
+    "source_currency": "usd"
+   },
+   "customer_account": null,
+   "integration_identifier": null,
+   "managed_payments": {
+    "enabled": true
+   },
+   "allowed_payment_method_types": null
+  },
+  "payment_intent": {
+   "amount": 1099,
+   "amount_capturable": 0,
+   "amount_details": {
+    "tip": {}
+   },
+   "amount_received": 0,
+   "application": null,
+   "application_fee_amount": null,
+   "automatic_payment_methods": {
+    "enabled": true
+   },
+   "canceled_at": 1234567890,
+   "cancellation_reason": null,
+   "capture_method": "automatic",
+   "confirmation_method": "automatic",
+   "created": 1234567890,
+   "currency": "usd",
+   "customer": null,
+   "description": null,
+   "id": "pi_1PgafyB7WZ01zgkWSjxsAJo3",
+   "last_payment_error": {
+    "type": "idempotency_error"
+   },
+   "latest_charge": null,
+   "livemode": false,
+   "metadata": {},
+   "next_action": {
+    "type": "type"
+   },
+   "object": "payment_intent",
+   "on_behalf_of": null,
+   "payment_method": null,
+   "payment_method_configuration_details": {
+    "id": "obj_123",
+    "parent": null
+   },
+   "payment_method_options": {},
+   "payment_method_types": [
+    "card"
+   ],
+   "processing": {
+    "type": "card"
+   },
+   "receipt_email": null,
+   "review": null,
+   "setup_future_usage": null,
+   "shipping": {},
+   "statement_descriptor": null,
+   "statement_descriptor_suffix": null,
+   "status": "requires_payment_method",
+   "transfer_data": {
+    "destination": {
+     "id": "obj_123",
+     "object": "account"
+    }
+   },
+   "transfer_group": null,
+   "source": null,
+   "excluded_payment_method_types": null,
+   "customer_account": null,
+   "managed_payments": {
+    "enabled": true
+   },
+   "allowed_payment_method_types": null,
+   "payment_record": null
+  },
+  "refund": {
+   "amount": 100,
+   "balance_transaction": null,
+   "charge": "ch_1PgafuB7WZ01zgkWXYmPNZs8",
+   "created": 1234567890,
+   "currency": "usd",
+   "destination_details": {
+    "card": {
+     "type": "reversal"
+    },
+    "type": "card"
+   },
+   "id": "re_1Pgc72B7WZ01zgkWqPvrRrPE",
+   "metadata": {},
+   "object": "refund",
+   "payment_intent": null,
+   "reason": null,
+   "receipt_number": null,
+   "source_transfer_reversal": null,
+   "status": "succeeded",
+   "transfer_reversal": null,
+   "customer": null,
+   "customer_account": null,
+   "payment_method": null,
+   "application": null
+  }
+ }
+}

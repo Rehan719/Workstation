@@ -493,7 +493,7 @@ export const DeliveryMethod: React.FC = () => {
                 </p>
                 <p className="text-xs text-ink-muted mt-1 leading-relaxed">{m.what}</p>
                 {(m.entry_points ?? []).length > 0 && (
-                  <Technical><p className="text-[9px] text-slate-600 mt-1 font-mono">{(m.entry_points ?? []).join('  ·  ')}</p></Technical>
+                  <Technical><p className="text-xs text-ink-muted mt-1 font-mono">{(m.entry_points ?? []).join('  ·  ')}</p></Technical>
                 )}
                 {/* a mechanism with no stated limit is one nobody has tested — so the limit is rendered,
                     not hidden behind a link */}

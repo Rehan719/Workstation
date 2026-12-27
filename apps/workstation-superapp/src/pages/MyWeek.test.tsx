@@ -2,7 +2,7 @@
 // captured by S/w1744_capture.py on a fresh root with made-up accounts and a made-up week): held, the page shows the
 // route's held sentence and nothing else; opened (in the capture's own process only), it writes an entry, reads it
 // back and shares that one entry with one account.
-// Capture (W1769): MyWeek.fixture.json - its capture script is not kept; how it was captured: W1744 (merged round M18;
+// Capture (W1769; G150): MyWeek.fixture.json - captured again by g150_signin_capture.py; how it was first captured: W1744 (merged round M18;
 // W1802): MyWeek.fixture.json captured from the app's own routes on a fresh root with made-up accounts and a made-up
 // week, sign-in on by monkeypatch only, as a pytest file run after M18's guards: the held answer, then (opened in the
 // capture's own process only) the empty list, nothing shared, an entry written and read back, shared with one account,

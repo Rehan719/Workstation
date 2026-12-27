@@ -1,0 +1,256 @@
+{
+ "about": "G157 (P15.14; FU-2950, FU-2951): the coding agents at their pinned releases (locks/worker/agents.json), each driven once for real by scripts/agents_ci.py in the job heavy-agents of heavy_tools_live.yml: inside the platform's own box, against the platform's own stub, on one made-up task. No model, no account, no key, no provider; every AGENT_ switch off and no hosted agent admitted. An agent that ran here is still a lead: nothing is switched on, admitted or promoted by this",
+ "measured_on": "2026-12-26",
+ "machine": "GitHub's hosted runner (Ubuntu, bubblewrap from its own packages), never the release machine",
+ "run": 51914570323,
+ "commit": "0f0b8a751eac",
+ "job": "heavy-agents",
+ "seconds": 52,
+ "result": "success",
+ "task": "crates.py rounds down where it must round up, so check_crates.py fails. The stub's recorded answers name the agent's own tool to write the corrected file, then say it is done. Done means: the check failed before, the agent itself changed the file, and the check passes after, in a box of its own",
+ "what_it_shows": "each pinned program starts in the box under the kit's settings, finds the stub with no sign-in, speaks its form, acts through its own tool and ends. It says nothing of how well an agent works with a model: the answers were written by hand, so nothing here shows what an agent does with a real model, whether it would understand the task, or what it would try to send if it had a way out",
+ "path": "the box was built by the run's own script from the kit's parts (the same settings, kit folder, box and limits), after the product's door had refused each agent for its switch. So this run did not go through the product's two start functions, kit.open_acp and kit.run_cli. The script goes through them since G157's review; no real agent has been run that way yet, and the next run of heavy-agents would show it. So this record proves the box only: each pinned program, contained, reaching nothing but the stub. The run that would show the product's own path is a row of its own (FU-3451)",
+ "network": "read inside each agent's own box before it started: the loopback interface alone, no route, and no answer from a port that was open on the runner's own loopback at that moment",
+ "agents": [
+  {
+   "agent": "opencode",
+   "asked_a_person": 0,
+   "box": {
+    "host_port_answers": false,
+    "interfaces": [
+     "lo"
+    ],
+    "routes": 0
+   },
+   "check_after": true,
+   "check_before": false,
+   "done": true,
+   "door": "refused: its switch is off",
+   "exit": 0,
+   "failed": null,
+   "file_changed": true,
+   "host_port_open_outside": true,
+   "only_the_box": true,
+   "permissions": [],
+   "refusals": [],
+   "said_done": true,
+   "seconds": 1.454,
+   "stopped": "end_turn",
+   "stub": [
+    {
+     "method": "POST",
+     "path": "/v1/chat/completions",
+     "status": 404,
+     "step": null
+    },
+    {
+     "method": "POST",
+     "path": "/v1/chat/completions",
+     "status": 200,
+     "step": 0
+    },
+    {
+     "method": "POST",
+     "path": "/v1/chat/completions",
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "version": "v2.6.7"
+  },
+  {
+   "agent": "gemini_cli",
+   "asked_a_person": 0,
+   "box": {
+    "host_port_answers": false,
+    "interfaces": [
+     "lo"
+    ],
+    "routes": 0
+   },
+   "check_after": true,
+   "check_before": false,
+   "done": true,
+   "door": "refused: its switch is off",
+   "exit": 0,
+   "failed": null,
+   "file_changed": true,
+   "host_port_open_outside": true,
+   "only_the_box": true,
+   "permissions": [
+    {
+     "allowed": true,
+     "answered_by": "policy",
+     "kind": "edit",
+     "tool_call": "write_file__call_0"
+    }
+   ],
+   "refusals": [],
+   "said_done": true,
+   "seconds": 3.786,
+   "stopped": "end_turn",
+   "stub": [
+    {
+     "method": "POST",
+     "path": "/v1beta/models/ws-stub:streamGenerateContent",
+     "status": 200,
+     "step": 0
+    },
+    {
+     "method": "POST",
+     "path": "/v1beta/models/ws-stub:streamGenerateContent",
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "version": "v0.74.1"
+  },
+  {
+   "agent": "codex_cli",
+   "box": {
+    "host_port_answers": false,
+    "interfaces": [
+     "lo"
+    ],
+    "routes": 0
+   },
+   "check_after": true,
+   "check_before": false,
+   "done": true,
+   "door": "refused: its switch is off",
+   "exit": 0,
+   "file_changed": true,
+   "host_port_open_outside": true,
+   "only_the_box": true,
+   "said_done": true,
+   "seconds": 0.357,
+   "stub": [
+    {
+     "method": "POST",
+     "path": "/v1/responses",
+     "status": 200,
+     "step": 0
+    },
+    {
+     "method": "POST",
+     "path": "/v1/responses",
+     "status": 200,
+     "step": 1
+    }
+   ],
+   "timed_out": false,
+   "version": "rust-v0.180.0"
+  }
+ ],
+ "said": {
+  "opencode": "one more request, for a title for the conversation, is not in the recording and was answered 404; the agent went on",
+  "gemini_cli": "it asked the client's leave to edit the file, which the fixed policy allowed once (an edit inside the work folder); it speaks its maker's own form, which the stub answers since G157",
+  "codex_cli": "started with its own sandbox off, because it cannot nest in the box, which is the wall here; its model name is not one it knows, so it used its fallback settings"
+ },
+ "not_run": {
+  "openhands": "not installed: every version of lmnr its SDK accepts (0.7.60 to 0.7.67) requires lmnr-claude-code-proxy, whose releases from 0.1.24 say \"All rights reserved\" (LicenseRef-Proprietary) and whose two earlier ones it accepts (0.1.22, 0.1.23) carry no licence at all. The Owner's sitting H found the same. So the framework's own run and its comparison with the native loop were not made (FU-2951)",
+  "grok_build": "no release is published to pin, and a piped install script is forbidden"
+ },
+ "licences": {
+  "read_on": "2026-12-26",
+  "how": "each release's own licence at its pinned tag, and each package its lock file names, by the licence its registry entry declares; read as declared, not judged by a lawyer",
+  "opencode": {
+   "itself": "MIT",
+   "from": "bun.lock: what packages/cli brings in, every platform's builds counted",
+   "packages": 517,
+   "declared": {
+    "MIT": 346,
+    "ISC": 64,
+    "Apache-2.0": 67,
+    "BlueOak-1.0.0": 11,
+    "BSD-2-Clause": 10,
+    "MIT AND LGPL-2.1-or-later": 8,
+    "BSD-3-Clause": 4,
+    "MIT OR Apache-2.0": 1,
+    "CC-BY-4.0": 1,
+    "(AFL-2.1 OR BSD-3-Clause)": 1,
+    "CC-BY-3.0": 1,
+    "CC0-1.0": 1,
+    "0BSD": 1,
+    "(MIT OR CC0-1.0)": 1
+   },
+   "note": "the terminal drawing library is MIT AND LGPL-2.1-or-later: an open licence; the program is run unchanged and not passed on"
+  },
+  "gemini_cli": {
+   "itself": "Apache-2.0",
+   "from": "the release's own third-party notices (88 entries) and package-lock.json",
+   "declared": "MIT, Apache-2.0, ISC, BSD-2-Clause, BSD-3-Clause, 0BSD, BlueOak-1.0.0, CC0-1.0, CC-BY-3.0, Python-2.0 and public domain only"
+  },
+  "codex_cli": {
+   "itself": "Apache-2.0",
+   "from": "codex-rs/Cargo.lock: every registry crate, and 12 taken from public repositories (MIT, Apache-2.0 or MPL-2.0)",
+   "packages": 1338,
+   "declared": {
+    "MIT OR Apache-2.0": 568,
+    "MIT": 311,
+    "Apache-2.0 OR MIT": 96,
+    "MIT/Apache-2.0": 82,
+    "Apache-2.0": 64,
+    "Unicode-3.0": 30,
+    "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT": 24,
+    "Zlib OR Apache-2.0 OR MIT": 23,
+    "Unlicense OR MIT": 17,
+    "BSD-3-Clause": 17,
+    "Apache-2.0/MIT": 15,
+    "MPL-2.0": 10,
+    "ISC": 8,
+    "Zlib": 6,
+    "MIT OR Apache-2.0 OR Zlib": 6,
+    "Unlicense/MIT": 4,
+    "CC0-1.0 OR MIT-0 OR Apache-2.0": 3,
+    "Apache-2.0 OR ISC OR MIT": 3,
+    "Apache-2.0 OR BSL-1.0 OR MIT": 3,
+    "BSD-2-Clause": 2,
+    "BSL-1.0": 2,
+    "(MIT OR Apache-2.0) AND Unicode-3.0": 2,
+    "0BSD": 2,
+    "MIT AND BSD-3-Clause": 2,
+    "BSD-3-Clause OR Apache-2.0": 2,
+    "BSD-3-Clause OR MIT OR Apache-2.0": 2,
+    "MIT OR Apache-2.0 OR LGPL-2.1-or-later": 2,
+    "Apache-2.0 WITH LLVM-exception": 2,
+    "CDLA-Permissive-2.0": 2,
+    "BSD-2-Clause OR Apache-2.0 OR MIT": 2,
+    "0BSD OR MIT OR Apache-2.0": 1,
+    "0BSD OR Apache-2.0": 1,
+    "ISC AND (Apache-2.0 OR ISC)": 1,
+    "ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0)": 1,
+    "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception": 1,
+    "(Apache-2.0 OR MIT) AND BSD-3-Clause": 1,
+    "MIT OR Apache-2.0 OR CC0-1.0": 1,
+    "MIT OR Apache-2.0 OR BSD-1-Clause": 1,
+    "(MIT OR Apache-2.0) AND Unicode-DFS-2016": 1,
+    "Apache-2.0 / MIT": 1,
+    "bzip2-1.0.6": 1,
+    "BSD-2-Clause OR MIT OR Apache-2.0": 1,
+    "MIT OR Zlib OR Apache-2.0": 1,
+    "(MIT OR Apache-2.0) AND Apache-2.0": 1,
+    "CC0-1.0": 1,
+    "Apache-2.0 AND ISC": 1,
+    "MIT/BSD-3-Clause": 1,
+    "Apache-2.0 OR BSL-1.0": 1,
+    "Apache-2.0 OR BSD-3-Clause": 1,
+    "Apache-2.0 OR GPL-2.0-only": 1,
+    "BSD-2-Clause OR Apache-2.0": 1,
+    "MIT OR MPL-2.0": 1,
+    "WTFPL": 1,
+    "Zlib OR MIT OR Apache-2.0": 1,
+    "MIT AND Unicode-DFS-2016": 1,
+    "BSD-3-Clause AND BSD-2-Clause": 1
+   },
+   "note": "its maker's own build also refuses any licence off a list of open ones (deny.toml)"
+  },
+  "openhands": {
+   "itself": "MIT",
+   "proprietary": [
+    "lmnr-claude-code-proxy"
+   ],
+   "result": "not installed"
+  }
+ }
+}

@@ -12,6 +12,14 @@ model writes no attack row of its own. The check refuses:
     none of them tests this boundary);
   - a partition the plan does not name; a guard prefix no test in integration_tests defines;
   - a crosswalk that claims conformity (the words "compliant", "conforms", "certified" or "meets").
+THE CENSUS ITSELF (merged round G44, second half: AP-37, W3336, P17.36 clause 1; BM-22, W3123, P16.25 clause 1), once it
+says it is closed: census_problems() refuses
+  - a planned partition absent or empty, or one the plan does not name;
+  - a row without its id, boundary, attack, what holds it or its guard; an id written twice;
+  - a row whose guard (driven_by, or the test and the file its seen_red names) does not exist in the tree;
+  - a row of PROTOCOL_ATTACKS or MIGRATION_ATTACKS with no seen_red (the one test that went red when that row's
+    protection was taken out, and the file it was taken out of), or that no boundary here cites;
+  - a second census (docs/*_ATTACKS.json).
 Nothing is fetched; nothing is written."""
 from __future__ import annotations
 
@@ -88,6 +96,51 @@ def problems(model: Any, census: Optional[Dict[str, Any]], tests: List[str]) -> 
     return out
 
 
+SEEN_RED_IN = ("PROTOCOL_ATTACKS", "MIGRATION_ATTACKS")
+
+
+def census_problems(model: Any, census: Any, tests: List[str], root: pathlib.Path = ROOT) -> List[str]:
+    """Every way a CLOSED attack census is not whole ([] for one that does not say it is closed: problems() reads it)."""
+    if not isinstance(census, dict) or not isinstance(census.get("closed"), dict):
+        return []
+    parts = census.get("partitions") if isinstance(census.get("partitions"), dict) else {}
+    planned = set((model or {}).get("partitions_planned") or {})
+    out = [f"the closed census holds no {p}, which the plan names" for p in sorted(planned - set(parts))]
+    out += [f"the census holds {p}, which the plan does not name" for p in sorted(set(parts) - planned)]
+    cited = {x for b in (model or {}).get("boundaries") or [] if isinstance((b.get("attack_census") or {}).get("legs"), list)
+             for x in b["attack_census"]["legs"]}
+    seen, names = set(), set(tests)
+    for p, part in parts.items():
+        rows = part.get("rows") if isinstance(part, dict) else None
+        if not isinstance(rows, list) or not rows:
+            out.append(f"{p} holds no row")
+            continue
+        for r in rows:
+            rid = str(r.get("id") or "?")
+            if rid in seen:
+                out.append(f"{rid}: written twice")
+            seen.add(rid)
+            lacks = [k for k in ("id", "boundary", "attack", "held", "driven_by") if not str(r.get(k) or "").strip()]
+            if lacks:
+                out.append(f"{rid}: says no {', '.join(lacks)}")
+                continue
+            if not any(t.startswith(r["driven_by"]) for t in names):
+                out.append(f"{rid}: its guard {r['driven_by']!r} names no test in integration_tests")
+            red = r.get("seen_red")
+            if p in SEEN_RED_IN:
+                if not isinstance(red, dict):
+                    out.append(f"{rid}: no test is named that went red with its protection taken out")
+                elif rid not in cited:
+                    out.append(f"{rid}: no boundary of the threat model cites it")
+            if isinstance(red, dict):
+                if red.get("test") not in names or not str(red.get("test")).startswith(r["driven_by"]):
+                    out.append(f"{rid}: the test seen red ({red.get('test')!r}) is not a test of its guard")
+                if not (root / str(red.get("protection") or "?")).is_file():
+                    out.append(f"{rid}: its protection {red.get('protection')!r} is not a file of the tree")
+    out += [f"{f.name} is a second attack census" for f in sorted((root / "docs").glob("*_ATTACKS.json"))]
+    return out
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     try:
         model = json.loads((ROOT / MODEL).read_text(encoding="utf-8"))
@@ -98,7 +151,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         census = json.loads((ROOT / str(model.get("census"))).read_text(encoding="utf-8"))
     except (OSError, ValueError, TypeError):
         census = None
-    found = problems(model, census, _test_names(ROOT))
+    names = _test_names(ROOT)
+    found = problems(model, census, names)
+    if not (found and found[0].endswith(NOTHING)):
+        found += census_problems(model, census, names)
     if found and found[0].endswith(NOTHING):
         print("threat model: REFUSED - " + found[0])
         return 2
@@ -108,6 +164,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             print("  " + p)
         return 1
     tested = sum(1 for b in model["boundaries"] if b["attack_census"]["legs"] != UNTESTED)
+    if isinstance((census or {}).get("closed"), dict):
+        n = {p: len(v["rows"]) for p, v in census["partitions"].items()}
+        print(f"attack census: closed - {sum(n.values())} attacks in {len(n)} partitions, each naming a guard that exists")
     print(f"threat model: ok - {len(model['boundaries'])} trust boundaries; {tested} cite attack-census legs, "
           f"{len(model['boundaries']) - tested} say untested" + ("" if census else
                                                                  " (the attack census is not built yet: G07 first)"))

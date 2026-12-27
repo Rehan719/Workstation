@@ -2,13 +2,13 @@ import React, { useRef, useState } from 'react';
 import { Film, Globe } from 'lucide-react';
 import { bodyDetail, bodyOrNull } from '../lib/api';
 
-//  W1923 (merged round G55; P6.13 clause 1; ledger v16 R2.13) - DESCRIBE IN EVERY MEDIUM. Audio, video, a data file, a
+//  W1923 (merged round G55; P6.13 clause 1; ledger v16 R2.13) - DESCRIBE IN EVERY MEDIUM. Audio, video, a picture, a data file, a
 //  saved web page or an app or model artefact goes to POST /api/v1/describe/file; a web page by its address to POST
 //  /api/v1/describe/web. Each is read on the platform by a local engine in a contained process, or recorded as
 //  "received, not read" with the reason, and nothing is ever run. This control shows exactly what the server said: the
 //  state, the reason and the facts read. Read text joins the description only when the person adds it, and nothing is
 //  added for an input nothing read.
-export const MEDIA_ACCEPT = ['audio/*', 'video/*', '.csv', '.tsv', '.json', '.jsonl', '.html', '.htm', '.zip', '.apk',
+export const MEDIA_ACCEPT = ['audio/*', 'video/*', 'image/*', '.csv', '.tsv', '.json', '.jsonl', '.html', '.htm', '.zip', '.apk',
   '.whl', '.jar', '.gguf', '.safetensors', '.onnx'].join(',');
 export const NOTHING_TO_ADD = 'Nothing was read from it, so nothing can be added to the description.';
 
@@ -69,7 +69,7 @@ export const DescribeMedia: React.FC<{ onText: (block: string) => void }> = ({ o
       <div className="flex items-center gap-2 flex-wrap">
         <button type="button" onClick={() => fileRef.current?.click()} disabled={busy}
           className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-surface border border-subtle text-ink-muted hover:text-ink disabled:cursor-not-allowed flex items-center gap-1.5">
-          <Film size={11} /> {busy ? 'Reading…' : 'Describe audio, video, data or an artefact'}
+          <Film size={11} /> {busy ? 'Reading…' : 'Describe audio, video, a picture, data or an artefact'}
         </button>
         <label className="sr-only" htmlFor="describe-address">A web page's address</label>
         <input id="describe-address" value={address} onChange={e => setAddress(e.target.value)} placeholder="or a web page's address"

@@ -219,6 +219,44 @@ def scholarly_problems(d, root=None):
     return out
 
 
+#  G150 (FU-2961) - SHARE-ALIKE TEXT GOES THROUGH ITS ONE DOOR. A row with a `share_alike` entry permits showing its text
+#  only credited and kept apart. Any backend or frontend source that names one of its text hosts must make its block with
+#  agentic_core/share_alike.py (quoted, and kept_apart on the answer) or, on a page, draw it with ShareAlikeText; one
+#  that does not fails here, before the text can be shown without its credit. Tests are not read.
+#  G150's review: every place its text could come from or be drawn - the shared components, and the data and pages the
+#  application serves, too - in any case, and by the publisher's API hosts as by its site
+SHARE_ALIKE_PLACES = (("agentic_core", (".py", ".json", ".html", ".md", ".txt", ".js")),
+                      ("apps/workstation-superapp/src", (".ts", ".tsx", ".js", ".jsx", ".json")),
+                      ("apps/workstation-superapp/public", (".json", ".html", ".js", ".txt", ".md")),
+                      ("packages", (".ts", ".tsx", ".js", ".jsx", ".json")))
+
+
+def share_alike_problems(d, root=None):
+    root = root or ROOT
+    rows = [(r["id"], h, r["share_alike"].get("shown_through") or []) for r in d["rows"] if r.get("share_alike")
+            for h in (r["share_alike"].get("text_hosts") or []) + (r["share_alike"].get("api_hosts") or [])]
+    out = [f"{r['id']}: its share-alike entry names no text host" for r in d["rows"]
+           if r.get("share_alike") is not None and not (r["share_alike"] or {}).get("text_hosts")]
+    for rid, host, doors in rows:
+        for door in doors:
+            if not (root / door).is_file():
+                out.append(f"{rid}: the door its text is shown through is gone ({door})")
+        for place, exts in SHARE_ALIKE_PLACES:
+            for f in sorted((root / place).rglob("*")):
+                rel = f.relative_to(root).as_posix()
+                if (f.suffix not in exts or ".test." in f.name or rel in doors
+                        or any(p in ("__pycache__", "node_modules", "dist") for p in f.parts)):
+                    continue
+                text = f.read_text(encoding="utf-8", errors="replace")
+                if host.lower() not in text.lower():
+                    continue
+                ok = ("share_alike.quoted(" in text and "share_alike.kept_apart(" in text) if f.suffix == ".py" else (
+                    "<ShareAlikeText" in text)
+                if not ok:
+                    out.append(f"{rid}: {rel} names {host} and does not show its text through the share-alike door")
+    return out
+
+
 def row_standing(d, today=None):
     """W955 (P5.13 clause 1) - each row's standing now, by the one rule check() uses: a current row read more than
     review_days ago is not recently checked; a row of any other status has no 'recently checked' to say."""
@@ -266,7 +304,8 @@ def check(d, root=None, today=None):
             "named_not_read": sorted(r["id"] for r in d["rows"] if r.get("status") == "named_not_read"),
             "not_to_be_used_but_reached": _reached[0], "files_searched_for_hosts": _reached[1],
             "hosts_not_to_be_reached": _reached[2],
-            "scholarly_problems": scholarly_problems(d, root), "review_days": review}
+            "scholarly_problems": scholarly_problems(d, root), "share_alike_problems": share_alike_problems(d, root),
+            "review_days": review}
 
 
 def main(argv=None):
@@ -288,6 +327,8 @@ def main(argv=None):
             print(f"  not recently checked: {i}, read {age} days ago (a row is current for {res['review_days']})")
         for p in res["scholarly_problems"]:
             print("  SCHOLARLY PROVIDER", p)
+        for p in res["share_alike_problems"]:
+            print("  SHARE-ALIKE TEXT", p)
         for rel, host, i in res["not_to_be_used_but_reached"]:
             print(f"  REACHES A SOURCE NOT TO BE USED  {host!r} ({i})  {rel}")
         print(f"  {res['hosts_not_to_be_reached']} host(s) of sources not to be used, searched for in "
@@ -301,7 +342,7 @@ def main(argv=None):
         print("SEARCHED NO FILE FOR THE HOSTS OF SOURCES NOT TO BE USED - this is not a pass.")
         return 2
     bad = res["row_problems"] or res["names_with_no_row"] or res["readers_of_a_replaced_source"] or res[
-        "not_to_be_used_but_reached"] or res["scholarly_problems"] or (
+        "not_to_be_used_but_reached"] or res["scholarly_problems"] or res["share_alike_problems"] or (
         res["not_recently_checked"] and "--strict-stale" in argv)
     return 1 if bad else 0
 

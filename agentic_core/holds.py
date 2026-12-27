@@ -205,7 +205,10 @@ MATRIX_KIND = "regulatory"
 MATRIX_ROWS = ("uk-osa-user-to-user", "uk-childrens-code", "uk-dp-fee", "uk-dp-dpia", "uk-dp-complaints",
                "uk-care-intended-purpose", "uk-law-reserved", "uk-money-simulated-wst", "uk-money-subscription",
                "uk-money-marketplace", "uk-money-custody", "uk-money-investment", "uk-money-tokenisation",
-               "uk-money-swf", "uk-incorporation-trigger-1", "eu-ai-act", "eu-cyber-resilience", "uk-consumer-terms")
+               "uk-money-swf", "uk-incorporation-trigger-1", "eu-ai-act", "eu-cyber-resilience", "uk-consumer-terms",
+               #  G178 (W3522, FU-3485) - the six rules no row named
+               "uk-device-storage-and-marketing", "uk-dp-transfers-abroad", "uk-equality-accessibility",
+               "eu-dp-and-online-platforms", "uk-platform-seller-reporting", "uk-gifts-and-fundraising")
 MATRIX_UNREAD = "the regulatory applicability register (the release matrix) could not be read whole"
 
 
@@ -219,6 +222,68 @@ def matrix_rows() -> dict:
             and isinstance(r.get("holds", []), list) for r in rs):
         raise ValueError("the regulatory register is not a list of rows")
     return {r["id"]: r for r in rs}
+
+
+#  G137b (FU-3107; the Owner's ruling of 2026-12-25) - FOUR FIELDS OF A ROW, DRAFTED BY AI, CONFIRMED ONLY BY THE OWNER.
+#  Each row's intended purpose, customer group, data classes and decision owner are drafted from the census
+#  (scripts/touch_census.py) with status FIELD_DRAFTED. A field is read by the gate only once confirmed
+#  (confirmed_fields), and the gate reads none today: a drafted field changes no hold's answer. confirm_field is the one
+#  way a field becomes confirmed: the Owner, a person signed in at their own session (owner_ids.person_refusal), never
+#  a model, a loop principal, a machine name, an MCP client or an issued key, with the Owner's dated record.
+PURPOSE_FIELDS = ("intended_purpose", "customer_group", "data_classes", "decision_owner")  # touch_census.PURPOSE_FIELDS
+FIELD_DRAFTED = "drafted, awaiting the Owner's confirmation"
+FIELD_CONFIRMED = "confirmed by the Owner"
+FIELD_NOT_PERSON = ("refused: confirming a regulatory row's field is the Owner's own act, made by the Owner signed in at "
+                    "their own session (never a model, a loop principal, a machine, an MCP client or an issued key); "
+                    "nothing was confirmed")
+FIELD_NOT_OWNER = "refused: only the Owner confirms a regulatory row's field; nothing was confirmed"
+_FIELD_DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_FIELD_HEX = re.compile(r"^[0-9a-f]{64}$")
+
+
+def confirmed_fields(row) -> dict:
+    """The four fields of one row the gate may read: only those the Owner confirmed (with the dated record)."""
+    out = {}
+    for k in PURPOSE_FIELDS:
+        f = row.get(k) if isinstance(row, dict) else None
+        rec = f.get("owner_record") if isinstance(f, dict) else None
+        if (isinstance(f, dict) and f.get("status") == FIELD_CONFIRMED and isinstance(rec, dict)
+                and _FIELD_HEX.match(str(rec.get("digest"))) and _FIELD_DAY.match(str(rec.get("on")))):
+            out[k] = f.get("value")
+    return out
+
+
+def field_confirmation_refusal(user) -> "str | None":
+    """None only for the Owner as a person at their own session; else the fixed sentence. Machine names, service and
+    agent identities, a loop principal (or a request acting as one) and an issued key are refused, sign-in on or off."""
+    from agentic_core.auth import loop_principals, owner_ids
+    if not isinstance(user, dict):
+        return FIELD_NOT_PERSON
+    if (owner_ids.person_refusal(user) or str(user.get("username") or "").lower() in owner_ids.MACHINE_NAMES
+            or user.get("account_kind") in owner_ids.NOT_PERSON_KINDS or owner_ids.request_via_key()
+            #  G137b review: a loop principal (its role, or a request acting as one) is refused with sign-in off too
+            or user.get("role") == loop_principals.LOOP_ROLE or loop_principals.acting() is not None):
+        return FIELD_NOT_PERSON
+    if not owner_ids._signed_in():                      # sign-in off: the one person is the Owner
+        return None
+    from agentic_core.ops.immune_approvals import owner_refusal
+    return FIELD_NOT_OWNER if owner_refusal(user) else None
+
+
+def confirm_field(user, row: dict, field: str, record: dict, value=None) -> dict:
+    """The Owner confirms (or corrects, with value) one drafted field of one row; returns the confirmed field. Raises
+    PermissionError with the fixed sentence for anyone but the Owner at their own session; ValueError otherwise."""
+    why = field_confirmation_refusal(user)
+    if why:
+        raise PermissionError(why)
+    if field not in PURPOSE_FIELDS or not isinstance(row, dict) or not isinstance(row.get(field), dict):
+        raise ValueError(f"no drafted field {field!r} on the row")
+    if not (isinstance(record, dict) and set(record) == {"kind", "digest", "on"} and isinstance(record["kind"], str)
+            and _FIELD_HEX.match(str(record["digest"])) and _FIELD_DAY.match(str(record["on"]))):
+        raise ValueError("the Owner's dated record is kind, digest (sha256) and on (a day)")
+    old = row[field]
+    return {"value": old.get("value") if value is None else value, "status": FIELD_CONFIRMED,
+            "source": old.get("source") if value is None else "the Owner's correction", "owner_record": dict(record)}
 
 
 def matrix_refusals(items: list, matrix: dict, exits=frozenset()) -> list:
@@ -303,7 +368,7 @@ def exit_manifest():
         st = manifest_state()
         cur = st.get("current")
         if (st.get("readable") is True and st.get("this_build") is True and isinstance(cur, dict)
-                and cur.get("audience") == AUDIENCE_PUBLIC):
+                and st.get("data_refusals") == [] and cur.get("audience") == AUDIENCE_PUBLIC):
             return cur
     except Exception:                       # noqa: BLE001 - fail closed: no exit
         pass
@@ -496,7 +561,9 @@ def release_gate() -> dict:
 #  conftest.py) turns it off, for the length of one test, as W1900's fixture does.
 CORE_SCOPE = "core"
 CORE_ROWS = ("uk-dp-fee", "uk-dp-dpia", "uk-dp-complaints", "uk-law-reserved", "uk-consumer-terms",
-             "uk-osa-user-to-user", "uk-childrens-code", "eu-ai-act", "eu-cyber-resilience")
+             "uk-osa-user-to-user", "uk-childrens-code", "eu-ai-act", "eu-cyber-resilience",
+             "uk-device-storage-and-marketing", "uk-dp-transfers-abroad", "uk-equality-accessibility",
+             "eu-dp-and-online-platforms")                                  # the last four: G178 (W3522, FU-3485)
 CORE_GATE_ENFORCED = True
 CORE_REFUSED = ("Not yet: this would open the platform's core (entities, Genesis, Business Development, the generated "
                 "application and the Law pages' tools) to someone other than the Owner, and the release gate refuses "
@@ -535,6 +602,10 @@ def core_release_refusals() -> list:
         it = items.get(r.get("release_item"))
         if it is not None and it.get("status") != SIGNED_OFF:
             out.append(f"{rid}: its release item is not signed off")
+    #  G178 review (W3522) - a row that is not the core's own refuses the core too once it is gone: the register read is
+    #  then not the one the gate knows, so what the rest of it says cannot be relied on
+    out += [f"{rid}: a row the gate knows is not in the regulatory register" for rid in MATRIX_ROWS
+            if rid not in matrix and rid not in CORE_ROWS]
     if not manifest_allows(CORE_SCOPE):
         out.append(f"no current release manifest of the Owner's names the core ('{CORE_SCOPE}')")
     return out
@@ -619,6 +690,8 @@ MANIFEST_UNREAD = "The Owner's release manifests or outside documents could not 
 MANIFEST_CURRENT = ("The Owner's newest release manifest names {n} hold(s); {s} of them are suspended by an "
                     "outside document that is not current. A named hold still waits for its dated release and for "
                     "every item of the lists before public release.")
+MANIFEST_DATA_SHORT = ("The Owner's newest release manifest does not say all the kinds of personal data this release "
+                       "keeps, so it names nothing: {why}. No hold is released until a whole one is recorded.")
 MANIFEST_BASIS = ("agentic_core/holds.py manifest_state over the Owner's records release-manifest and external-document "
                   "(owner_records), read whole: an additional refusal only, asked after released_on and release_gate")
 _HEX = "0123456789abcdef"
@@ -686,6 +759,122 @@ def manifest_fields(raw) -> dict:
     if len({d["digest"] for d in out["documents"]}) != len(out["documents"]):
         raise ValueError("documents names one digest twice")
     return out
+
+
+#  G182 (FU-3487) - WHAT A RELEASE KEEPS, IN ONE PLACE. The class words with their meanings, and what the pages and
+#  accounts keep beyond any hold, each class with its reason read from the code. scripts/touch_census.py (not in the
+#  release image) takes both from here; so does IVVA's draft. EVERY_RELEASE names the places no hold holds: an account is
+#  made, and these pages answer it, whichever holds a release names, so their classes are kept by every release.
+DATA_CLASS_SAID = {
+    "identity_contact": "who a person is and how to reach them: a name, an email or postal address, an account and its "
+                        "sign-in records",
+    "religious": "a person's religious practice or belief",
+    "health": "a person's health or care",
+    "children": "a child's own account, learning or safety",
+    "recording": "a recording of a person's voice",
+    "location": "where a person is, or where an event is",
+    "posted_words": "words a person writes for others to read, or in private",
+    "money": "money: prices, balances, pay, debts, gifts and what a person or business owes or earns",
+    "family": "family life: a partner, a relative, a child, a home shared or a relationship ended",
+    "criminal_matters": "an offence alleged, charged or proved, against anyone the words name",
+}
+DATA_CLASSES = tuple(DATA_CLASS_SAID)
+PLACES = {
+    "an account": {
+        "identity_contact": "an account is kept under its name and, when invited, its email address, with its sign-in "
+                            "records (agentic_core/auth/invite.py, agentic_core/auth/core.py)"},
+    "the Law pages": {
+        "identity_contact": "a document's parties are typed by name and address (agentic_core/api/law.py, parties)",
+        #  G170 review - said of what is KEPT: the urgent routes and the refused own-case question keep nothing
+        "health": "a document pasted in, or a question, may turn on illness, injury or disability; what the three Law "
+                  "forms are sent is kept with its owner while sign-in is on (agentic_core/api/kept.py)",
+        "money": "a contract, a wage claim and a debt are about money",
+        "family": "a document pasted in, or a question, may be about a relationship, a home or a child; kept the same way",
+        "criminal_matters": "a document pasted in, or a question, may name an offence; kept the same way"},
+    "Care's tools": {
+        "identity_contact": "a care plan and a handover may name the person cared for (agentic_core/api/care.py)",
+        "health": "a care plan, a handover and a published score are about a person's health",
+        "children": "a care plan or a handover may be for a child; a safeguarding concern said to be about a child is "
+                    "answered with the children's route and is not kept",
+        "family": "a care plan and a safeguarding concern speak of relatives and carers",
+        "criminal_matters": "a safeguarding concern may say that someone was abused"},
+    "the Religion page": {
+        "religious": "what its five forms are sent is kept with its owner while sign-in is on (agentic_core/api/kept.py)"},
+    "sharing and reporting": {
+        "family": "the guardian link keeps which adult is a child's parent or guardian "
+                  "(agentic_core/auth/child_accounts.py)",
+        "criminal_matters": "a report to a moderator may allege harassment, hate or another wrong against a person "
+                            "(agentic_core/religious_domain/moderation.py)"},
+    #  G178 review (W3522) - what the pages write in the person's own browser (docs/PRIVACY_FACTS.json has the list)
+    "a person's own device": {
+        "identity_contact": "the sign-in keys, and the name typed in Genesis "
+                            "(apps/workstation-superapp/src/lib/auth.ts, genesisIdea.ts)",
+        "religious": "a kept result or an unsent text may speak of a person's faith "
+                     "(apps/workstation-superapp/src/lib/outputHistory.ts, drafts.ts)",
+        "health": "a kept result or an unsent text may speak of a person's health (the same two files)",
+        "posted_words": "unsent text, the idea typed in Genesis and part of what was asked (the same files)"},
+    "a marketplace listing": {
+        "posted_words": "a seller writes a listing's name and description for others to read "
+                        "(agentic_core/api/marketplace.py)"},
+    "the Owner's own business": {
+        "identity_contact": "a sole trader's own name and address are stated on business papers "
+                            "(companies-act-2006-business-names)"},
+}
+EVERY_RELEASE = ("an account", "the Law pages", "Care's tools", "the Religion page", "a person's own device",
+                 "a marketplace listing")
+#  Which places each row of the regulatory register covers, and the rows that touch every hold (they take every place)
+ROW_PLACES = {
+    "uk-osa-user-to-user": ("an account", "sharing and reporting", "a marketplace listing"),
+    "uk-dp-dpia": ("an account", "the Law pages", "Care's tools", "the Religion page", "sharing and reporting"),
+    "uk-care-intended-purpose": ("an account", "Care's tools"),
+    "uk-law-reserved": ("an account", "the Law pages"),
+    "uk-money-simulated-wst": ("an account",),
+    "uk-money-subscription": ("an account",),
+    "uk-money-marketplace": ("an account", "a marketplace listing"),
+    "uk-money-custody": (), "uk-money-investment": (), "uk-money-tokenisation": (), "uk-money-swf": (),
+    "uk-incorporation-trigger-1": ("the Owner's own business",),
+    "uk-platform-seller-reporting": ("an account", "a marketplace listing"),
+    "uk-gifts-and-fundraising": ("an account",),
+}
+EVERY_HOLD_ROWS = ("uk-childrens-code", "uk-dp-fee", "uk-dp-complaints", "eu-ai-act", "eu-cyber-resilience", "uk-consumer-terms",
+                   "uk-device-storage-and-marketing", "uk-dp-transfers-abroad", "uk-equality-accessibility",
+                   "eu-dp-and-online-platforms")
+RELEASE_KEEPS = tuple(c for c in DATA_CLASSES if any(c in PLACES[p] for p in EVERY_RELEASE))
+DATA_LEFT_OUT = "the manifest's data list leaves out {cls}, which {who} keeps"
+DATA_UNKNOWN = "the manifest's data list names {cls}, which is not a class of this platform's list"
+DATA_NO_CENSUS = "{hid} has no census of its data classes, or one naming a class not on the list, so what it keeps is not known"
+DATA_UNREAD = "the holds register could not be read whole, so what the manifest's holds keep is not known"
+
+
+def manifest_data_refusals(fields) -> list:
+    """G182 (FU-3487) - why a manifest's data list is not complete, class by class; [] when it names every class each hold
+    it names keeps (the register's census) and every class every release keeps (RELEASE_KEEPS), and no word outside
+    DATA_CLASSES. Naming more than is kept refuses nothing. It is asked beside manifest_fields and never within it: the
+    store's older records are read by their form alone, so a census that grows never makes the store unreadable; the
+    newest manifest then names nothing until the Owner records a whole one."""
+    given = fields.get("data_classes") if isinstance(fields, dict) else None
+    named = fields.get("holds") if isinstance(fields, dict) else None
+    if not (isinstance(given, list) and isinstance(named, list)):
+        return ["the manifest has no data list, or names no holds"]
+    try:
+        table = rows()
+    except Exception:                       # noqa: BLE001 - not read whole: fail closed
+        return [DATA_UNREAD]
+    out = [DATA_UNKNOWN.format(cls=c) for c in sorted({str(c) for c in given} - set(DATA_CLASSES))]
+    keeps = {c: ["every release"] for c in RELEASE_KEEPS}
+    for hid in named:
+        if hid == CORE_SCOPE:               # the un-held core keeps what every release keeps
+            continue
+        row = table.get(hid)
+        census = row.get("census") if isinstance(row, dict) else None
+        classes = census.get("data_classes") if isinstance(census, dict) else None
+        if not isinstance(classes, list) or any(c not in DATA_CLASSES for c in classes):
+            out.append(DATA_NO_CENSUS.format(hid=hid))
+            continue
+        for c in classes:
+            keeps.setdefault(c, []).append(hid)
+    return out + [DATA_LEFT_OUT.format(cls=c, who=", ".join(keeps[c])) for c in DATA_CLASSES
+                  if c in keeps and c not in given]
 
 
 def manifest_hash(fields: dict) -> str:
@@ -1041,10 +1230,12 @@ def manifest_state() -> dict:
                 suspended.setdefault(h, []).append(d["digest"])
     named = list(cur["holds"])
     this_build = built_for_this(cur)            # G58 (FU-2452) - another build's manifest names nothing
+    short = manifest_data_refusals(cur)         # G182 (FU-3487) - an incomplete data list names nothing
     out.update(current={k: cur[k] for k in ("manifest_hash", "at", *MANIFEST_FIELDS)}, named=named,
-               suspended=suspended, allows=[h for h in named if h not in suspended] if this_build else [],
-               this_build=this_build,
-               said=MANIFEST_CURRENT.format(n=len(named), s=len(suspended)) if this_build else MANIFEST_OTHER_BUILD)
+               suspended=suspended, allows=[h for h in named if h not in suspended] if this_build and not short else [],
+               this_build=this_build, data_refusals=short,
+               said=(MANIFEST_OTHER_BUILD if not this_build else MANIFEST_DATA_SHORT.format(why="; ".join(short)) if short
+                     else MANIFEST_CURRENT.format(n=len(named), s=len(suspended))))
     return out
 
 

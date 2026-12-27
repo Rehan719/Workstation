@@ -11,7 +11,7 @@ import { withCircle } from './circleFound';
 //  (religious_domain/circle_extras/spot_checks.py), under the one AI label; without the label no finding is drawn.
 export type KeptFinding = { rule: string; label: string; word: number; from_ms: number; to_ms: number; confidence: number; calibrated: boolean };
 export type KeptResult = { id: string; verse: string; made_on: string; kept_on: string; learner?: string; findings: KeptFinding[];
-  spot_check: null | { teacher: string; on: string; says: string; words: string }; said: string };
+  assessed_said?: string; spot_check: null | { teacher: string; on: string; says: string; words: string }; said: string };
 type View = { as: 'educator' | 'learner'; kept_results: KeptResult[]; says: Record<string, string>; basis: string; ai_label: AiLabelBlock };
 export type ForYourTeacher = { verse: string; made_on: string; scope_version: number; findings: unknown[]; seal: string; consent_said: string };
 
@@ -51,7 +51,7 @@ export const SpotChecks: React.FC = () => {
                   <li key={`${f.rule}-${f.word}-${i}`} className="text-ink-secondary">word {f.word}, {(f.from_ms / 1000).toFixed(2)}-{(f.to_ms / 1000).toFixed(2)} s: {f.label}, confidence {f.confidence.toFixed(2)}{f.calibrated ? '' : ', not calibrated'}</li>
                 ))}
               </ul>
-              {k.findings.length === 0 && <span className="block text-ink-muted">no finding within the stated scope</span>}
+              <span data-testid="qep-kept-assessed" className="block text-ink-muted">{k.assessed_said || 'Not assessed: the answer did not say which rules were assessed.'}</span>
               <span data-testid="qep-kept-looked" className="block text-ink-muted">{k.said}</span>
               {k.spot_check && <span data-testid="qep-spot-check" className="block">{k.spot_check.teacher}, {k.spot_check.on}: {k.spot_check.says}. "{k.spot_check.words}"</span>}
               {view.as === 'learner' && (

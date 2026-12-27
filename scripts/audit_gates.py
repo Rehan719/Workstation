@@ -14,7 +14,7 @@ can refuse (fail closed); it never approves, releases or decides. Every widening
                           record carries the end marker (audit_completeness.END_MARKER, written last by `record`)
   B EXECUTION COVERAGE    every route the census claims for the run's slices is in that configuration's OWN sandbox
                           request log (FU-2461: the backend made with audit_calibration.py backend and served with
-                          tester_sandbox.py serve, one sandbox per run: its marker names the run's commit and
+                          audit_auditors.py serve, one sandbox per run: its marker names the run's commit and
                           configuration); a page counts only by citation in a finding or the slice's surfaces
                           exercised (labelled E1) or by a Playwright smoke where one exists; a claimed surface absent
                           from both is "claimed, not observed" and B fails. A run whose backend had no request log is
@@ -279,7 +279,8 @@ def gates(run: Dict[str, Any], census: Dict[str, Any], sandboxes: Dict[str, Opti
     slices = census.get("slices") or []
     declared = [s.get("id") for s in slices] if isinstance(slices, list) else list(slices)
     if not declared:
-        raise ValueError("examined nothing - the census names no slice, so no gate can be computed")
+        raise ValueError("examined nothing - the census names no slice, so no gate can be computed "
+                         "(give the slices: scripts/audit_census_partition.py CENSUS.json --surfaces)")
     out: Dict[str, Any] = {"heading": HEADING, "measured_commit": run.get("measured_commit"), "configurations": {}}
     for conf in comp.CONFIGURATIONS:
         cfg = (run.get("configurations") or {}).get(conf)
@@ -344,6 +345,8 @@ def gate_e(computed: Dict[str, Any], run: Dict[str, Any], release: Optional[Dict
             named = [str(h) for h in manifest.get("holds") or []]
             reasons += hold_release_refusals([h for h in named if h != CORE_SCOPE])
             #  G123 (P18.14 clause 4) - a manifest that names the core is read against the core's own gate
+            from agentic_core.holds import manifest_data_refusals           # G182 (FU-3487)
+            reasons += manifest_data_refusals(manifest)
             if CORE_SCOPE in named:
                 reasons += ["the core: " + w for w in core_release_refusals()]
         for name in manifest.get("configurations") or []:
@@ -546,6 +549,12 @@ def _pinned_editions() -> List[Path]:
     return [REPO / "docs" / "VISION_FIDELITY_LEDGER.md"] + [REPO / "docs" / f"VISION_FIDELITY_LEDGER_v{k}.md" for k in n]
 
 
+def carried_lines() -> List[str]:
+    """G177 - what this audit's scope carries open by the Owner's word, as read now: never a pass."""
+    from agentic_core import plan_followups as pf
+    return [f"- {c['said']}" for c in pf.audit_gate_carried()] or ["- none: no item is carried open by the Owner's word"]
+
+
 def render_report(computed: Dict[str, Any], census: Dict[str, Any], run: Dict[str, Any],
                   states: Dict[str, Any]) -> str:
     lines = [f"# {REPORT_HEADING}", "", f"Measured commit: {computed.get('measured_commit')}", "",
@@ -575,6 +584,7 @@ def render_report(computed: Dict[str, Any], census: Dict[str, Any], run: Dict[st
                 "not reached")
         need = COMMERCIAL_RELEASE_NEEDS if name == "commercial_release" else minimum
         lines.append(f"- {name.replace('_', ' ')}: {said}; minimum: {need}")
+    lines += ["", "## Carried open and switched off by the Owner's word, not passed", ""] + carried_lines()
     lines += ["", FU_1990, ""]
     return "\n".join(lines)
 
@@ -596,6 +606,18 @@ def report(computed: Dict[str, Any], census: Dict[str, Any], run: Dict[str, Any]
     return out
 
 
+def _not_there(files: List[str]) -> Optional[str]:
+    """G183: which file named is missing or not a JSON record, in words, before any gate is computed."""
+    for f in files:
+        try:
+            json.loads(Path(f).read_text(encoding="utf-8"))
+        except OSError:
+            return f"{f} is not there"
+        except ValueError:
+            return f"{f} is not a whole JSON record"
+    return None
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv[:1] == ["report"]:
@@ -606,16 +628,24 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--sandbox", action="append", default=[], metavar="CONF=R")
     ap.add_argument("--smoke")
     a = ap.parse_args(argv)
+    missing = _not_there([a.run, a.census, *([a.smoke] if a.smoke else [])])
+    if missing:
+        print(f"REFUSED: {missing}")
+        return 2
     ac = _ac()
     boxes: Dict[str, Optional[Path]] = {}
     for x in a.sandbox:
         k, _, v = x.partition("=")
         boxes[k] = Path(v) if v else None
     from agentic_core import plan_followups as pf
-    got = gates(json.loads(Path(a.run).read_text(encoding="utf-8")),
-                json.loads(Path(a.census).read_text(encoding="utf-8")), boxes,
-                json.loads(ac.RESULTS.read_text(encoding="utf-8")), pf.load(),
-                json.loads(Path(a.smoke).read_text(encoding="utf-8")) if a.smoke else None)
+    try:
+        got = gates(json.loads(Path(a.run).read_text(encoding="utf-8")),
+                    json.loads(Path(a.census).read_text(encoding="utf-8")), boxes,
+                    json.loads(ac.RESULTS.read_text(encoding="utf-8")), pf.load(),
+                    json.loads(Path(a.smoke).read_text(encoding="utf-8")) if a.smoke else None)
+    except ValueError as exc:
+        print(f"REFUSED: {exc}")
+        return 2
     print(json.dumps(got, indent=1, ensure_ascii=False))
     return 0
 
@@ -630,6 +660,10 @@ def _report_main(argv: List[str]) -> int:
     ap.add_argument("--states", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
+    missing = _not_there([a.run, a.census, a.states, *([a.smoke] if a.smoke else [])])
+    if missing:
+        print(f"REFUSED: {missing}")
+        return 2
     ac = _ac()
     boxes: Dict[str, Optional[Path]] = {}
     for x in a.sandbox:

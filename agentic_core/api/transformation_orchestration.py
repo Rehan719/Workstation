@@ -480,7 +480,9 @@ async def orchestrate(req: OrchestrateRequest, user: dict | None = Depends(get_c
                    f"{[p.get('name') or p.get('id') for p in open_pillars][:6]}")
             #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the objective and the plan, of its scope's entity and domain
             from agentic_core.ai import data_class as _dc1754
-            with _dc1754.by_rule([_dc1754.entity_domain(req.scope), req.domain], ctx):
+            from agentic_core.ai import forecast_rule as _fr3037
+            #  G149 (FU-3037) - the objective is the ask: the forecast-figure rule reads it at the one point
+            with _dc1754.by_rule([_dc1754.entity_domain(req.scope), req.domain], ctx), _fr3037.asking(objective):
                 #  W2909 - the deep swarm goes through the gate (the gaas.v5 interceptor below runs after it, over an
                 #  attestation, and never saw the model)
                 swarm_res = await _w2909_gateway.governed(
