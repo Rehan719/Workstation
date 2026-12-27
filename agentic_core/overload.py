@@ -33,8 +33,8 @@ one request takes.
                 so a flood of addresses never takes the last places from the people signed in.
   A SLOW SENDER a request whose own body has not come within BODY_WAIT seconds gives its place up; when the
                 body has come it takes one again and is worked: a place is for work, never for a sender that says nothing.
-A school behind one address: each person signed in has their own share, whatever the address; those signing in at the same
-moment share the address's half, and one told to try again has lost nothing.
+A school behind one address: each person signed in has their own share, whatever the address; those not signed in share the
+address's half, and signing in is never refused here (G195).
   SHARED FAIRLY (G162, FU-3476) a caller who holds some places is given one more only while MORE places are free than it holds:
                 one alone reaches its half, a second a quarter of all, a third an eighth, and a caller with nothing in hand is
                 let in while any place is free. The last NEWCOMERS places go only to callers with nothing in hand. So two
@@ -46,8 +46,17 @@ moment share the address's half, and one told to try again has lost nothing.
                 always answered.
 
 ALWAYS ANSWERED, never counted and never refused here (always()): the pages and their files, the health checks, where help
-is, everything a child or a worried person needs to tell someone, the safeguarding lead's queue, signing out, and every
+is, everything a child or a worried person needs to tell someone, the safeguarding lead's queue, signing in and out, and every
 stop and revocation.
+
+STARTED ONE AT A TIME (G195, FU-3436). Many of the platform's reads do their work on the server's own loop and give nothing
+way until they end. Counted as each began, there was never more than one in hand: driven under the caps, 1,024 callers at once
+were all let in, nobody was told the platform was busy, and /health waited 10 s behind 128 of them. So a request let in waits
+in line, and the next is started only when nothing more has arrived for QUIET_TURNS turns of the loop (its server takes one
+new connection a turn, and a request is read a turn or two later), or when ARRIVING_MOST seconds have gone in taking what
+arrives, so that a flood never stops the work. Between two of them the callers past the limit are told, and what is always
+answered is answered. The line is for the START alone: a request once started is worked beside the others, so one whose answer
+or whose own body comes slowly holds nobody up. It bounds no single request: one that works for 8 s still holds everybody for 8 s.
 
 A stream (server-sent events) leaves the count when its answer starts: it is open for as long as a person reads it. A live
 socket is not counted. The count is this process's: the release machine runs one. Nothing here reads a body, names a person
@@ -60,6 +69,7 @@ import json
 import re
 import threading
 import time
+import weakref
 from collections import Counter, deque
 from typing import Any, Deque, Dict, Optional, Tuple
 
@@ -75,6 +85,8 @@ OPEN_IN_HAND = IN_HAND * 3 // 4                 # everyone not signed in, togeth
 BODY_WAIT = 5.0             # seconds a place is kept for a body still being sent: a browser sends one at once
 WAIT_MOST = 30.0            # the longest a change waits for its turn: half of WAIT_COMMON
 NEWCOMERS = IN_HAND // 8    # the last places, for callers with nothing in hand (G162, FU-3476)
+QUIET_TURNS = 5             # turns of the loop with nothing new, before the next request is started (G195)
+ARRIVING_MOST = 0.05        # and the seconds at most between two of them while more arrive
 RETRY_AFTER = 10            # seconds: the heaviest measured request (7.8 s), rounded up
 BUSY = ("The platform is busy, so this request was not started and nothing was changed. Try again in about "
         f"{RETRY_AFTER} seconds. If you or someone else needs help now, the help pages still open.")
@@ -87,7 +99,10 @@ ALWAYS = frozenset((
     ("POST", "/api/v1/child-mode/tell-someone"), ("POST", "/api/v1/child-mode/moderation/tell-someone"),
     ("GET", "/api/v1/child-mode/safeguarding"), ("POST", "/api/v1/auth/sign-out-everywhere"),
     #  review 1 - a page asks who is signed in, and renews a sign-in, before it shows the child's screen that tells someone
-    ("GET", "/api/v1/auth/me"), ("POST", "/api/v1/auth/refresh")))
+    ("GET", "/api/v1/auth/me"), ("POST", "/api/v1/auth/refresh"),
+    #  G195 - and signing in, each step of it (the tries that fail are counted by auth/core.py, for a name and an address)
+    ("GET", "/api/v1/auth/config"), ("POST", "/api/v1/auth/token"), ("POST", "/api/v1/auth/child-code"),
+    ("POST", "/api/v1/auth/second-factor/verify")))
 _CONCERN = re.compile(r"^/api/v1/child-mode/safeguarding/[^/]+/(?:open|dealt-with|reopen)$")
 _ENDS = re.compile(r"/(?:stop|revoke|suspend)$")
 NOT_A_HEAVY_WRITE = ("/api/v1/auth/",)
@@ -153,6 +168,8 @@ class Overload:
         self.by_caller: Counter = Counter()
         self.writes_by: Counter = Counter()
         self.waiting: Deque[Tuple[str, Any, Any]] = deque()
+        self._lines: Any = weakref.WeakKeyDictionary()      # each loop's requests let in and not yet started
+        self._arrived = 0                                   # requests ever, the refused and the always answered too
 
     # ── the count ─────────────────────────────────────────────────────────────────────────────────────────────
     def _enter(self, who: str) -> Optional[str]:
@@ -260,8 +277,33 @@ class Overload:
             self._wrote(who, -1)
             self._next()
 
+    async def _in_line(self) -> None:
+        """Wait to be started: one request at a time is, once what is arriving has been counted."""
+        loop = asyncio.get_running_loop()
+        line = self._lines.get(loop)
+        if line is None:
+            line = self._lines[loop] = deque()
+        mine = loop.create_future()
+        line.append(mine)
+        if len(line) == 1:
+            loop.call_soon(self._start_next, loop, line, self._arrived, 0, time.monotonic())
+        await mine
+
+    def _start_next(self, loop: Any, line: Deque[Any], seen: int, quiet: int, since: float) -> None:
+        quiet = quiet + 1 if seen == self._arrived else 0
+        if quiet < QUIET_TURNS and time.monotonic() - since < ARRIVING_MOST:
+            loop.call_soon(self._start_next, loop, line, self._arrived, quiet, since)
+            return
+        while line and line[0].done():                      # cut off while it waited
+            line.popleft()
+        if line:
+            line.popleft().set_result(True)
+        if line:                                            # it runs first: the time is taken again when it has given way
+            loop.call_soon(lambda: self._start_next(loop, line, -1, 0, time.monotonic()))
+
     # ── the request ───────────────────────────────────────────────────────────────────────────────────────────
     async def __call__(self, scope, receive, send):
+        self._arrived += 1
         if scope.get("type") != "http" or always(scope.get("method", "GET"), scope.get("path", "/")):
             await self.app(scope, receive, send)
             return
@@ -315,6 +357,7 @@ class Overload:
                 if not writing:
                     await self._busy(send, BUSY)
                     return
+            await self._in_line()
             sending_by = time.monotonic() + self.body_wait
             await self.app(scope, receiving, sending)
         finally:
