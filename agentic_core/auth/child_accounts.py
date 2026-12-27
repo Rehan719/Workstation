@@ -234,10 +234,25 @@ def _write(d: dict) -> None:
     atomic_write_json(consent_path(), d)
 
 
+#  FU-3551 - this file beside the consent store says it was put back from a backup with no live copy to hold it against: a
+#  guardian may have withdrawn since, and a store that lacks a withdrawal reads as a consent that stands. So child mode is
+#  closed until the Owner has asked each guardian and taken the file away
+OLDER_COPY = "child_consent.older-copy"
+OLDER_COPY_SAID = ("The consent records were put back from a backup, which may be older than a change your guardian made, so "
+                   "child mode is closed until the Owner has asked them.")
+
+
+def consent_may_be_older() -> bool:
+    try:
+        return _os.path.lexists(_dir() / OLDER_COPY)
+    except OSError:
+        return True
+
+
 def withdrawn(child_id) -> bool:
     """Whether the guardian withdrew this child's consent. A store that cannot be read counts as withdrawn: a child's
     access never rests on a record that was not read."""
-    if not isinstance(child_id, str) or not child_id:
+    if not isinstance(child_id, str) or not child_id or consent_may_be_older():
         return True
     try:
         return bool((_read().get(child_id) or {}).get("withdrawn_at"))
@@ -353,6 +368,8 @@ def child_of(user) -> dict:
         raise NotChildMode("Child mode is only for a made-up child's review account while child accounts are held.")
     if OwnerCommandAttests().refuses(acct, _account(acct["child"].get("guardian"))):
         raise NotChildMode("This child account has no verified guardian's consent, so child mode is closed to it.")
+    if consent_may_be_older():
+        raise NotChildMode(OLDER_COPY_SAID)
     if withdrawn(acct["user_id"]):
         raise NotChildMode("The guardian withdrew consent for this child account, so child mode is closed to it.")
     if not holds.is_open("H24", user):

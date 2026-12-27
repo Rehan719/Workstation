@@ -644,7 +644,7 @@ def _refuse_ended_person(b: Dict[str, Any], parts: Dict[str, List[Any]]) -> None
 
 
 def _safe_rel(rel: Any) -> str:
-    from agentic_core import owner_stores
+    from agentic_core import older_copies, owner_stores
     from agentic_core.migration import screens as SC
     from agentic_core.ops import snapshots as SN
     if not isinstance(rel, str) or not rel or "\\" in rel or SC.unsafe_name(rel):
@@ -655,7 +655,8 @@ def _safe_rel(rel: Any) -> str:
         raise Refused("where the Owner's own records are kept could not be told: refused", 503) from exc
     #  the name as the disk will hold it (review 1 of G188): "NAME/." is NAME
     named = owner_stores.as_on_disk(rel).casefold()
-    if named in SN.NEVER_RESTORED or owner_stores.is_one(rel, owners) or SN.CREDENTIAL.search(named.rsplit("/", 1)[-1]):
+    if named in SN.NEVER_RESTORED or owner_stores.is_one(rel, owners) or older_copies.platform_alone(rel) \
+            or SN.CREDENTIAL.search(named.rsplit("/", 1)[-1]):
         raise Refused("a store row names a store no restore writes: refused")
     return rel
 

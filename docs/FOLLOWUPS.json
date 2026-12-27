@@ -58315,10 +58315,14 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3528",
       "note": "",
-      "slot_source": "P4.2 is the retention register, what is kept of each store and what brings a copy of it back; needed before a real person or the Owner relies on a restore"
+      "slot_source": "P4.2 is the retention register, what is kept of each store and what brings a copy of it back; needed before a real person or the Owner relies on a restore",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/older_copies.py: every store in which a later record is somebody's no, on one list; no snapshot puts one back, a bundle brings none of the platform's own, a backup takes the live copy where there is one and else shuts what it can and names the rest",
+      "closed_on": "2026-12-26"
     }
   ],
   "routes": [

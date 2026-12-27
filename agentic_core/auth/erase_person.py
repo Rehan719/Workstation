@@ -452,8 +452,9 @@ def journal_paths():
     return out
 
 
-def _append(entry) -> dict:
-    """One line, to the journal and to the mirror when it is set; fsynced. Says where it could not be written."""
+def _append(entry, paths=None) -> dict:
+    """One line, to the journal and to the mirror when it is set (or to PATHS alone); fsynced. Says where it could not be
+    written."""
     import json
     import os
     from agentic_core.ops import contracts
@@ -464,7 +465,7 @@ def _append(entry) -> dict:
         raise ValueError("; ".join(probs))
     line = json.dumps(entry, ensure_ascii=False, sort_keys=True) + "\n"
     written, failed = [], []
-    for i, p in enumerate(journal_paths()):
+    for i, p in enumerate(paths or journal_paths()):
         try:
             p.parent.mkdir(parents=True, exist_ok=True)
             with open(p, "a", encoding="utf-8") as f:
@@ -719,6 +720,13 @@ def restore_begun(what: str) -> str:
         if not was_held:
             _release()
         raise
+
+
+def restore_begun_in(root, what: str) -> None:
+    """FU-3551 - the same line in a folder a backup was restored into, not served yet: its first start replays the journal in
+    full before it serves, so a person erased since the backup is erased again."""
+    import pathlib
+    _append({"event": "restore_begun", "what": str(what)[:80]}, [pathlib.Path(root) / JOURNAL_NAME])
 
 
 def _pending_restores(lines) -> list:

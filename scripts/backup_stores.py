@@ -31,7 +31,10 @@ verify checks every file in an archive against its manifest: missing, extra and 
 
 restore refuses a folder that is not empty, so nothing is ever overwritten. It checks the archive before it writes
 anything, then checks every file it wrote against the manifest. The Owner's own records (agentic_core/owner_stores.py) are
-put aside under a name nothing reads, and said (W3528): an older copy could undo a withdrawal made since the backup. Point DATA_DIR at the folder to use the restored
+put aside under a name nothing reads, and said (W3528): an older copy could undo a withdrawal made since the backup. The
+stores that hold anyone else's no (agentic_core/older_copies.py: a withdrawn consent, a returned approval, an ended account, a
+revoked key, an erased person) are taken from the live data folder where it is still there (FU-3551); where it is not, those
+nothing opens without are put aside, child mode is closed, and the rest are named as older and not checked. Point DATA_DIR at the folder to use the restored
 stores. Merged round G37 (BM-19, P16.22): an archive is UNTRUSTED until checked, so BM-04's decompression limits are
 applied before a byte is read (agentic_core/migration/screens.py): no member whose path steps up (".."), is absolute,
 names a drive or holds a NUL; no link and no folder member; no more members than the manifest lists; each member's
@@ -348,7 +351,7 @@ def verify(archive: Path) -> int:
     return 0
 
 
-def _set_times(rows, zipped: dict, at: dict):
+def _set_times(rows, zipped: dict, into: Path, at=None):
     """Each restored file given the time it had (its row's mtime_ns; an older archive's own zip time). Returns how many
     rows held no time, and the files whose time could not be set."""
     old, refused = 0, []
@@ -358,7 +361,7 @@ def _set_times(rows, zipped: dict, at: dict):
             if isinstance(t, bool) or not isinstance(t, int):
                 old += 1
                 t = int(time.mktime((*zipped[PREFIX + e["path"]], 0, 0, -1))) * 10 ** 9
-            os.utime(at[e["path"]], ns=(t, t))
+            os.utime((at or {}).get(e["path"]) or into.joinpath(*e["path"].split("/")), ns=(t, t))
         except (OSError, OverflowError, ValueError):
             refused.append(e["path"])
     return old, refused
@@ -392,6 +395,107 @@ def _put_aside(manifest: dict):
                                        + [p for p in parts[i + 1:] if owner_stores.on_disk(p)]), kind)
             break
     return out
+
+
+def _whole(p: Path) -> bool:
+    """Whether a live store reads whole: one that does not says nothing of what was ended in it."""
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        if p.suffix == ".json":
+            read_json_strict(p, None)
+        elif p.suffix == ".jsonl":
+            for ln in p.read_text(encoding="utf-8").splitlines():
+                if ln.strip():
+                    json.loads(ln)
+        return True
+    except (StoreUnavailable, OSError, ValueError):
+        return False
+
+
+def _older(manifest: dict, written: dict, into: Path):
+    """FU-3551 - what the archive would undo of a person's no since the backup (agentic_core/older_copies.py): a withdrawn
+    consent, a returned approval, an ended account, a revoked key, an erased person. The folder is restored already, each file
+    checked. Where the data folder the archive was made from is still there, the live copy of such a store is put in its place
+    and the archive's is kept beside it under another name, and so is any other JSON store in which something was ended since.
+    Where it is not, nothing can tell. {"live": [...], "aside": [...], "alone": [...], "child": bool, "same": bool}."""
+    root, _ = _roots()
+    import shutil
+    from agentic_core import older_copies as OC, owner_stores as OS
+    from agentic_core.ops import snapshots as SN
+    names = OS.names()
+    stamp = FROM_BACKUP + ("".join(c for c in str(manifest.get("made_at") or "") if c.isalnum())[:20] or "unknown-time")
+    try:
+        same = root.is_dir() and Path(str(manifest.get("data_root"))).resolve() == root and any(root.iterdir())
+    except OSError:
+        same = False
+    out = {"live": [], "aside": [], "alone": [], "child": False, "same": same}
+
+    def held(rel):
+        base = rel.rsplit("/", 1)[-1]
+        if OS.is_one(rel, names) or base.endswith((".lock", ".tmp")) or base.startswith(".") or FROM_BACKUP in base:
+            return False
+        return SN.never_put_back(rel) or bool(SN.CREDENTIAL.search(base))
+
+    def aside(rel, p):
+        os.replace(p, p.with_name(p.name + stamp))
+        out["aside"].append(rel + stamp)
+
+    def bring(rel):
+        p = into.joinpath(*rel.split("/"))
+        p.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(root.joinpath(*rel.split("/")), p)
+        out["live"].append(rel)
+    differs = not same
+    for e in manifest["files"]:
+        p, rel = written[e["path"]], OC.norm(e["path"])
+        live = root.joinpath(*rel.split("/"))
+        there = same and live.is_file()
+        if there and _sha256(live) == e["sha256"]:
+            continue
+        differs = True
+        if FROM_BACKUP in p.name:
+            continue
+        if there and (held(rel) and _whole(live) or SN.ended_since(p, live)):
+            aside(rel, p)
+            bring(rel)
+        elif held(rel) and (same and not live.exists() or (OC.row(rel) or ("", ""))[1] == OC.CLOSED):
+            aside(rel, p)
+        elif held(rel):
+            out["alone"].append(rel)
+    if same:
+        have = {OC.norm(e["path"]) for e in manifest["files"]}
+        for q in sorted(root.rglob("*")):
+            rel = q.relative_to(root).as_posix()
+            if rel not in have and LEFT_OUT not in rel.split("/") and "ops_snapshots" not in rel.split("/") \
+                    and q.is_file() and not q.is_symlink() and held(rel) and _whole(q):
+                differs = True
+                bring(rel)
+    if differs and any(OC.norm(e["path"]) == "users.json" for e in manifest["files"]):
+        from agentic_core.auth import child_accounts as CA, erase_person as EP
+        EP.restore_begun_in(into, "a backup")
+        if not same or CA.CONSENT_NAME in out["alone"]:
+            (into / CA.OLDER_COPY).write_text(CA.OLDER_COPY_SAID, encoding="utf-8")
+            out["child"] = True
+    return out
+
+
+def _say_older(o: dict, into: Path) -> None:
+    if o["live"]:
+        _say(f"FROM THE LIVE FOLDER, not the archive: {len(o['live'])} store(s) in which something may have been ended, withdrawn "
+             "or refused since the backup: " + ", ".join(sorted(o["live"])[:40]) + (" and more" if len(o["live"]) > 40 else "") + ".")
+    if o["aside"]:
+        _say(f"PUT ASIDE: {len(o['aside'])} older copies, kept under names nothing reads: "
+             + ", ".join(sorted(o["aside"])[:40]) + (" and more" if len(o["aside"]) > 40 else "") + ".")
+    if o["alone"]:
+        _say(f"OLDER, AND NOT CHECKED: {len(o['alone'])} store(s) could not be held against a live copy: "
+             + ", ".join(sorted(o["alone"])[:40]) + (" and more" if len(o["alone"]) > 40 else "") + ". What a person ended since "
+             "the backup stands again: before anyone is let in, end again each account and key ended since, erase again each "
+             "person erased since, and set again each stop. A mirror of the erasure journal (ERASURE_JOURNAL_MIRROR) does "
+             "the erasing by itself at the first start.")
+    if o["child"]:
+        from agentic_core.auth.child_accounts import OLDER_COPY
+        _say(f"CHILD MODE IS CLOSED: a guardian may have withdrawn consent since the backup. Ask each guardian, record what "
+             f"they say, then take away {into / OLDER_COPY}.")
 
 
 def restore(archive: Path, into: Path) -> int:
@@ -438,12 +542,13 @@ def restore(archive: Path, into: Path) -> int:
         _say(f"FAILED: restored, and does not match the manifest: {w}")
     if wrong:
         return 1
-    old, refused = _set_times(manifest["files"], zipped, at)
+    old, refused = _set_times(manifest["files"], zipped, into, at)
     if old:
         _say(f"this archive was made before backups kept each file's time: {old} file(s) were given the zip's own, to two "
              f"seconds, so two changed closer together than that may be listed either way round.")
     for r in refused:
         _say(f"NOT SET: the time of {r}: a page that orders by it may list it out of its order. Its bytes are whole.")
+    older = _older(manifest, at, into)
     _say(f"restored {manifest['file_count']} files ({manifest['total_bytes']} bytes) into {into}, each checked against "
          f"the manifest. To use them, stop the backend, set DATA_DIR to {into}, and start it again.")
     if aside:
@@ -455,6 +560,11 @@ def restore(archive: Path, into: Path) -> int:
              f"file's name, from {FROM_BACKUP} on. (3) Otherwise give it again: python -m agentic_core.owner_records KIND "
              f"release, with DATA_DIR set to {into} in that window. Then read it: the same command with show. On Windows, no "
              "other account may have the right to change that folder, or the records in it are not read.")
+        _say(f"PUT ASIDE: {len(aside)} file(s) of the Owner's own records: " + ", ".join(sorted(aside.values())) + ". This "
+             "copy is older than a withdrawal the Owner may have made since, so nothing reads it, and what those records "
+             "opened stays shut. The Owner gives each again (python -m agentic_core.owner_records), or, if nothing was "
+             "withdrawn since the backup, takes the added end off the file's name while the backend is stopped.")
+    _say_older(older, into)
     return 0
 
 
