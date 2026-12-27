@@ -182,3 +182,43 @@ def test_g186_review2_a_store_registered_with_the_real_table_and_not_carried_is_
     monkeypatch.setitem(R.ERASERS, "g186r2_new.json", lambda *a: 0)
     monkeypatch.setitem(EP.HOOKS, "g186r2_new_hook", lambda *a: 0)
     assert [w.split(":")[0] for w in wrong()] == ["g186r2_new.json", "g186r2_new_hook"]
+
+
+def test_g186_review2_a_screeners_table_a_teachers_look_and_an_old_uploads_name_are_in_their_files(biz):  # noqa: F811
+    """What review 1 saw missing; and a kept recitation result says what its findings are worth (the coordinator's decision)."""
+    from agentic_core.migration import bundle as B
+    me, other, data = biz["rep"], biz["who"]["b"], biz["data"]
+    a, o = me["user_id"], other["user_id"]
+
+    def rows(who):
+        return [{"outcome": f"{w} outcome", "judgements": {"imprecision": f"{w} judgement"}, "certainty": "low",
+                 "label": f"entered by {x}", "at": "2026-12-01"} for w, x in who]
+
+    def forms(who):
+        return [{"record": "s1", "tool": "rob2", "answers": {"d1": {"judgement": "Some concerns", "support": f"{w} support"}},
+                 "entered_by": x, "at": "2026-12-01"} for w, x in who]
+    who = (("MINE", a), ("THEIRS", o))
+    _put(data, "science/evidence/x.json", {"owner_id": o, "reviews": {"r1": {"versions": [{"grade": rows(who), "appraisals": forms(who)}]}}})
+    look = "%s the second word was held for long enough"
+    kept = [{"id": f"sc-{n}", "circle": "c-1", "learner": l["username"], "learner_id": l["user_id"], "verse": "1:1", "findings": [
+        {"rule": "madd", "word": 2, "confidence": 0.4, "calibrated": n == 2}, {"rule": "ghunnah", "word": 1, "confidence": 0.3}],
+        "looked": {"by": t["username"], "by_id": t["user_id"], "on": "2026-12-02", "says": "agrees", "words": look % w}}
+        for n, l, t, w in ((1, me, other, "TO-ME"), (2, other, me, "MINE"))]
+    _put(data, "qep_circle.json", {"spot_checks": kept})
+    _put(data, "ingestion_registry.json", [{"file_id": "f1", "filename": "my..notes.txt", "owner_id": me["username"]}])
+    (data / "uploads").mkdir(exist_ok=True)
+    (data / "uploads" / "f1_my..notes.txt").write_bytes(b"OLD-BYTES")
+    z, _man = _person(biz)
+    held, whole = _held(z), _whole(z)
+    parts = [(r["kept_in"], r["record"]) for r in held["own_parts"]]
+    assert ("science/evidence/*.json", {"outcome": "MINE outcome", "judgements": {"imprecision": "MINE judgement"},
+                                        "certainty": "low", "at": "2026-12-01"}) in parts
+    assert [r["answers"]["d1"]["support"] for _k, r in parts if "answers" in r] == ["MINE support"]
+    assert ("qep_circle.json", {"says": "agrees", "words": look % "MINE", "on": "2026-12-02"}) in parts
+    assert [r["name"] for k, r in parts if k == "uploads/*" and r.get("base64")] == ["my..notes.txt"]
+    mine, = [r["record"] for r in held["data"] if r.get("store") == "qep_circle.json" and r["key"] == "spot_checks"]
+    assert [x["id"] for x in mine] == ["sc-1"] and mine[0]["looked"]["words"] == look % "TO-ME"
+    assert [f["what_this_is_worth"] for f in mine[0]["findings"]] == [B.FINDING_NOT_CHECKED] * 2
+    assert "THEIRS" not in whole and o not in whole and other["username"] not in whole
+    assert B._kept_result(B._kept_result(kept[1])) == B._kept_result(kept[1])
+    assert B._kept_result(kept[1])["findings"][0]["what_this_is_worth"] == B.FINDING_CHECKED

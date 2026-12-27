@@ -430,6 +430,7 @@ PERSON_PARTS = (
       "assigned_on", "made_on", "opened_on", "wording", "criteria.name", "criteria.most")),
     ("qep_circle.json", ("account_id", "account"), ("named_on", "added_on", "entered_on")),
     ("qep_circle.json", ("judge_id", "judge"), ("criterion", "mark", "entered_on")),
+    ("qep_circle.json", ("by_id",), ("says", "words", "on")),      # a teacher's look at a result a learner kept
     ("qep_institutions.json", ("administrator_id", "administrator"), ("name", "made_on")),
     ("qep_institutions.json", ("account_id", "account"), ("role", "added_on", "joined_on", "on")),
     ("qep_community.json", ("author_id", "account_id", "by_id", "to_id"), ("title", "text", "passages", *DID)),
@@ -452,6 +453,8 @@ PERSON_PARTS = (
                                                    "owner_account_bound_at")),
     ("science/evidence/*.json", ("account", "by"), ("decision", "reason_code", "note", "value", "said", "text", "field", *DID)),
     ("science/evidence/*.json", ("screeners[]",), DID),
+    ("science/evidence/*.json", ("label",), ("outcome", "certainty", "judgements{}", "at")),       # "entered by <id>": a GRADE row
+    ("science/evidence/*.json", ("entered_by",), ("tool", "name", "answers{}", "unanswered", "at")),       # an appraisal
     ("customers/*.json", ("recorded_by", "by"), DID),
     ("economy_funding/*.json", ("by", "recorded_by"), DID),
     ("economy_obligations/*.json", ("by", "entered_by", "withdrawn_by"), DID),
@@ -504,6 +507,8 @@ FILES_MOST = 400 * 1024 * 1024                          # of all a person's file
 #  G186 review 2: both said the file "is on its own page, as it was sent"; no page and no route gives an upload's bytes back
 FILE_TOO_LARGE_SAID = ("your files are more than one bundle carries: this one is named in own_parts and not in it. It stays here, and "
                        "no page gives it back yet. " + ASK)
+FILE_ELSEWHERE_SAID = ("the name kept for it points outside the folder of files people sent, so it is not opened: it could be somebody "
+                       "else's file. " + ASK)
 FILE_SECRET_SAID = ("your file holds words shaped like a password, a token or a key, which never travel in a bundle: it is named in "
                     "own_parts and not in it. It stays here, and no page gives it back yet. " + ASK)
 #  every register store with no rule, by kind: (the kind as a person's bundle says it, why, why a business's bundle does
@@ -1434,6 +1439,24 @@ def whose(value: Any, rec: Any, path: Any, account_id: str, keys: Dict[str, Opti
         raise Refused("the users store or the names' history could not be read whole; no person's bundle is made", 503) from None
 
 
+#  a recitation result a learner chose to keep: the page shows a finding only while its rule is measured against qualified
+#  teachers (circle_extras/spot_checks.py _shown). What is kept is about them, so the file holds it, and says what it is worth
+FINDING_NOT_CHECKED = ("The computer's measure for this was never checked against qualified teachers. The page does not show it, and "
+                       "nothing should be concluded from it, for or against the recitation.")
+FINDING_CHECKED = ("The computer's measure for this was checked against qualified teachers when this was kept. The page shows it only "
+                   "while that check stands.")
+
+
+def _kept_result(x: Dict[str, Any]) -> Dict[str, Any]:
+    """A learner's kept result: each finding with what it is worth, and what their teacher wrote to them of it, as the page
+    shows it, without the teacher's account. Read again, the same."""
+    out = {**x, "findings": [{**f, "what_this_is_worth": FINDING_CHECKED if f.get("calibrated") is True else FINDING_NOT_CHECKED}
+                             if isinstance(f, dict) else f for f in x.get("findings") or []]}
+    if isinstance(x.get("looked"), dict):
+        out["looked"] = {**x["looked"], "by": NOT_YOU, "by_id": NOT_YOU}
+    return out
+
+
 def person_rows(root: pathlib.Path, rel: str, account_id: str, keys: Dict[str, Optional[str]]) -> Iterator[Dict[str, Any]]:
     """One store's rows that are this person's, each with the fields its rule names. A row again is the same row."""
     from agentic_core.auth import owner_ids
@@ -1464,6 +1487,8 @@ def person_rows(root: pathlib.Path, rel: str, account_id: str, keys: Dict[str, O
             if rel == "care/holds.json" and out.get("state") != "released":     # care/hold.py shown(): nobody sees it held
                 out.pop("score", None)
                 out.pop("note", None) if out.get("state") != "declined" else None
+            if at == "spot_checks" and isinstance(out, dict):
+                out = _kept_result(out)
             return out
         if rel.endswith((".db", ".sqlite")):
             n: Dict[str, int] = {}
@@ -1532,6 +1557,11 @@ def person_parts(root: pathlib.Path, rel: str, account_id: str, keys: Dict[str, 
                 continue
             out: Dict[str, Any] = {f: x for f in did if f.endswith("{}") for k, x in v[f[:-2]].items() if keys.get(k, "") is None}
             for f in fields:
+                if f.endswith("{}"):                        # a table of theirs: words by name, or by name and part
+                    t = v.get(f[:-2])
+                    out.update({f[:-2]: t} if isinstance(t, dict) and t and all(plain(y) for x in t.values() for y in (
+                        [z for z in x.values() if z != ""] if isinstance(x, dict) else [x])) else {})
+                    continue
                 part, _, k = f.rpartition(".")
                 if not part:
                     out.update({f: v[f]} if plain(v.get(f)) else {})
@@ -1588,7 +1618,7 @@ def file_parts(root: pathlib.Path, account_id: str, keys: Dict[str, Optional[str
     for r in person_rows(root, "ingestion_registry.json", account_id, keys):
         rec = r["record"]
         held += [("uploads/*", rec.get("filename"), f"uploads/{n}") for n in (
-            rec.get("stored_name"), f"{rec.get('file_id')}_{rec.get('filename')}") if n]
+            rec.get("stored_name"), f"{rec.get('file_id')}_{rec.get('filename')}") if isinstance(n, str) and n]
     for r in person_rows(root, "qep_circle.json", account_id, keys):
         held += [("qep_circle_recordings/*", s.get("kind"), f"qep_circle_recordings/{s.get('id')}.bin")
                  for s in r["record"] if r["key"] == "shares" and s.get("what") == "recording"]
@@ -1601,7 +1631,12 @@ def file_parts(root: pathlib.Path, account_id: str, keys: Dict[str, Optional[str
             "name": None if secret_in(name, (), shapes) else name, "bytes": p.stat().st_size, "not_in_this_file": why}}
     for kind, name, rel in held:
         p = root.joinpath(*rel.split("/"))
-        if rel.count("/") != 1 or "\\" in rel or "\x00" in rel or ".." in rel or not p.is_file() or p.is_symlink():
+        if rel.count("/") != 1 or "\x00" in rel or p.parent != p.parent.parent / kind[:-2] or p.name in (".", ".."):
+            omit(omissions, f"{kind}: a file of yours", FILE_ELSEWHERE_SAID)     # said, never opened: ingestion/api.py stored_path
+            yield {"kept_in": kind, "as": ["the person who sent it"], "record": {
+                "name": None if secret_in(name, (), shapes) else name, "not_in_this_file": FILE_ELSEWHERE_SAID}}
+            continue
+        if not p.is_file() or p.is_symlink():
             continue
         if p.stat().st_size > min(left, FILE_READ_MAX):
             yield not_here(FILE_TOO_LARGE_SAID)

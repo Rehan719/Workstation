@@ -81,7 +81,8 @@ def test_g186_a_person_takes_what_they_sent_and_what_was_streamed_to_them(biz): 
         rows.setdefault(r["kept_in"], []).append(r["record"])
     assert [(r["name"], r["sha256"], base64.b64decode(r["base64"])) for r in rows["uploads/*"][:1]] == [
         ("mine.bin", hashlib.sha256(raw["mine"]).hexdigest(), raw["mine"])]
-    assert rows["uploads/*"][1:] == [{"name": "key.bin", "bytes": len(raw["key"]), "not_in_this_file": B.FILE_SECRET_SAID}]
+    assert rows["uploads/*"][1:] == [{"name": "key.bin", "bytes": len(raw["key"]), "not_in_this_file": B.FILE_SECRET_SAID},
+                                     {"name": "up", "not_in_this_file": B.FILE_ELSEWHERE_SAID}]
     assert [base64.b64decode(r["base64"]) for r in rows["qep_circle_recordings/*"]] == [b"VOICE-1"]
     assert [r["rows"][0]["event"]["delta"] for r in rows["agui/*"]] == ["MY-STREAM"]
     assert [o["count"] for o in man["omitted"] if o["why"] == B.FILE_SECRET_SAID] == [1]
