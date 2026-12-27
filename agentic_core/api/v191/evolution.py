@@ -43,6 +43,31 @@ def _load() -> list[dict]:
     return [p for p in rows if isinstance(p, dict)]
 
 
+def _change(change) -> None:
+    """FU-3800 - the proposals read, changed and written under the lock an erasure takes; nothing is written when the
+    account that asked has ended."""
+    from agentic_core import made_files
+    from agentic_core.config import store_lock
+    with store_lock(_STORE):
+        made_files.refuse_ended()
+        rows = _load()
+        if change(rows) is not False:
+            _save(rows)
+
+
+def _decide(proposal_id: str, **said) -> bool:
+    """One proposal's decision, put on the row as it stands now: one erased meanwhile is not written back."""
+    found: list[dict] = []
+
+    def change(rows):
+        found.extend(p for p in rows if p["id"] == proposal_id)
+        for p in found:
+            p.update(said)
+        return bool(found)
+    _change(change)
+    return bool(found)
+
+
 def _save(proposals: list[dict]) -> None:
     from agentic_core.config import atomic_write_json
     atomic_write_json(_STORE, proposals)
@@ -167,7 +192,6 @@ async def generate_proposals(req: GenerateRequest, user: dict | None = Depends(g
                                        owner_id=(user.get("username") if isinstance(user, dict) else None))
     raw = _er.get("output", "")
 
-    proposals = _load()
     new_proposals = []
 
     for line in raw.splitlines():
@@ -191,7 +215,6 @@ async def generate_proposals(req: GenerateRequest, user: dict | None = Depends(g
             if req.context:                      # W3104 (FU-2185) - a person's own context makes the proposal theirs
                 from agentic_core.auth import owner_ids as _oi3104m
                 proposal["maker_account_id"] = _oi3104m.maker_of(user if isinstance(user, dict) else None)
-            proposals.append(proposal)
             new_proposals.append(proposal)
         except Exception:
             continue
@@ -207,7 +230,7 @@ async def generate_proposals(req: GenerateRequest, user: dict | None = Depends(g
                 "raw": raw[:200]}
     for _p in new_proposals:
         _p["served_by"] = _served                  # which resource wrote this proposal, on the row itself
-    _save(proposals)
+    _change(lambda rows: rows.extend(new_proposals))
     return {**_reply_evidence(_served), "generated": len(new_proposals), "proposals": new_proposals, "served_by": _served}
 
 
@@ -257,7 +280,7 @@ async def approve_proposal(proposal_id: str, user: dict = Depends(require_admin)
             p["cca_id"] = cca.get("cca_id")
             p["resolved_at"] = (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
                                 if p["status"] == "approved" else None)
-            _save(proposals)
+            _decide(proposal_id, status=p["status"], cca_id=p["cca_id"], resolved_at=p["resolved_at"])
             return {"status": p["status"], "proposal_id": proposal_id, "title": p.get("title"),
                     "cca_id": p["cca_id"], "impact_tier": cca.get("impact_tier"),
                     "governance": "arms-length via the Change Control Agency"}
@@ -266,13 +289,8 @@ async def approve_proposal(proposal_id: str, user: dict = Depends(require_admin)
 
 @router.post("/proposals/{proposal_id}/reject")
 async def reject_proposal(proposal_id: str, user: dict = Depends(require_admin)):   # W1096 (FU-1272)
-    proposals = _load()
-    for p in proposals:
-        if p["id"] == proposal_id:
-            p["status"] = "rejected"
-            p["resolved_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-            _save(proposals)
-            return {"status": "rejected", "proposal_id": proposal_id}
+    if _decide(proposal_id, status="rejected", resolved_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())):
+        return {"status": "rejected", "proposal_id": proposal_id}
     raise HTTPException(status_code=404, detail=f"Proposal {proposal_id} not found.")
 
 

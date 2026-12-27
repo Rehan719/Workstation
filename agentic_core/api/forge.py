@@ -110,6 +110,17 @@ def _load() -> List[Dict[str, Any]]:
     return []
 
 
+def _add(run: Dict[str, Any]) -> None:
+    """FU-3800 - one run added: read whole or refused, added to and written under the lock an erasure takes."""
+    from agentic_core.config import StoreUnavailable, read_json_strict, store_lock
+    with store_lock(_STORE):
+        try:
+            rows = read_json_strict(_STORE, [], expect=list)
+        except StoreUnavailable as e:
+            raise HTTPException(status_code=503, detail=f"{e}; this run was not kept, and what the store held was left as it was") from e
+        _save([*rows, run])
+
+
 def _save(rows: List[Dict[str, Any]]) -> None:
     from agentic_core import made_files
     made_files.refuse_ended()                         # FU-9911 - erased while this ran: nothing of theirs comes back
@@ -373,9 +384,7 @@ async def _execute(req: ForgeRunRequest, owner_id: Optional[str] = None) -> Dict
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "next": "POST /api/v1/genesis/establish to commercialise this as a living VSB IDBO entity.",
     }
-    rows = _load()
-    rows.append(run)
-    _save(rows)
+    _add(run)
     return {k: v for k, v in run.items() if k not in _oi2707.KEYS}      # W2707 - the binding is never answered
 
 

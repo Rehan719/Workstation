@@ -107,7 +107,33 @@ class IngestionManager:
         self.registry_path = DATA_DIR / "ingestion_registry.json"
         self.upload_dir = DATA_DIR / "uploads"
         self.upload_dir.mkdir(parents=True, exist_ok=True)
+        self._read_at = self._signature()
         self.registry = self._load_registry()
+
+    def _signature(self):
+        try:
+            st = self.registry_path.stat()
+        except OSError:
+            return None
+        return st.st_mtime_ns, st.st_size, st.st_ino
+
+    def change(self, mutate) -> None:
+        """FU-3800 - the registry changed and written under the lock an erasure takes, and read again first when the file is
+        not the one this process last read: rows erased by another process are not written back from memory."""
+        from agentic_core.config import store_lock
+        with store_lock(self.registry_path):
+            if self._signature() != self._read_at:
+                self.registry = self._load_registry()
+            mutate()
+            self._save_registry()
+
+    def _add(self, entry: Dict[str, Any]) -> None:
+        from agentic_core import made_files
+
+        def add():
+            made_files.refuse_ended()                 # an upload whose sender was erased meanwhile is not kept
+            self.registry.append(entry)
+        self.change(add)
 
     def _load_registry(self) -> List[Dict[str, Any]]:
         if self.registry_path.exists():
@@ -121,6 +147,7 @@ class IngestionManager:
         #  mid-write left it truncated and the next start could not read it; a write that fails leaves it whole.
         from agentic_core.config import atomic_write_json
         atomic_write_json(self.registry_path, self.registry)
+        self._read_at = self._signature()
 
     async def ingest_file(self, file: UploadFile, category: Optional[str] = None,
                           owner_id: Optional[str] = None) -> Dict[str, Any]:
@@ -238,8 +265,11 @@ class IngestionManager:
             "owner_id": owner_id,                   # W885 (FU-1061)
             **__import__("agentic_core.auth.owner_ids", fromlist=["binding"]).binding(owner_id),   # W2707 - its id
         }
-        self.registry.append(entry)
-        self._save_registry()
+        try:
+            self._add(entry)
+        except BaseException:                         # FU-3800 - no row, so no bytes nobody could find
+            file_path.unlink(missing_ok=True)
+            raise
 
         return entry
 
@@ -259,8 +289,7 @@ class IngestionManager:
             "owner_id": owner_id,                   # W885 (FU-1061)
             **__import__("agentic_core.auth.owner_ids", fromlist=["binding"]).binding(owner_id),   # W2707 - its id
         }
-        self.registry.append(entry)
-        self._save_registry()
+        self._add(entry)
         return entry
 
 ingestion_manager = IngestionManager()
@@ -367,8 +396,9 @@ async def delete_ingested_content(file_id: str, user: dict | None = Depends(get_
                       f"registry row is kept so the file stays reachable rather than orphaned")
         raise HTTPException(status_code=503, detail=bytes_note) from exc
 
-    ingestion_manager.registry = [e for e in ingestion_manager.registry if e.get("file_id") != file_id]
-    ingestion_manager._save_registry()
+    def _drop():
+        ingestion_manager.registry = [e for e in ingestion_manager.registry if e.get("file_id") != file_id]
+    ingestion_manager.change(_drop)
 
     _recalled = bool(str(row.get("extracted_text") or "").strip())
     return {

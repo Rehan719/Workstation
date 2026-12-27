@@ -43,6 +43,7 @@ def main(to):
         at.update(who=who, tier=tier)
         r = d.c.post(url, headers=d.H[who], json=body)
         out[who] = {"status": r.status_code, "stopped": at.pop("stopped", "never erased"), "persistence": (r.json() or {}).get("persistence"),
+                    "said": (r.json() or {}).get("detail"),
                     "left": left(data, d.names[who], d.uid[who], [M.MARK[who]])}
     #  a run each that ends before anything is erased: the stores do hold such a run
     d.got("alice", "POST", "/api/v1/swarm/cascade", {"mission": d.word("alice", "first mission")})
@@ -107,6 +108,8 @@ def test_g186_step5_review1_a_person_erased_while_their_run_goes_on_is_nowhere_o
         assert drove[who]["stopped"] is None, drove[who]
         assert drove[who]["left"] == {}, (who, drove[who]["left"])
     assert drove["alice"]["persistence"]["org_cascade_runs"]["persisted"] is False, "and the answer says nothing was kept"
+    #  FU-3801 - the delegation answers in words too, and with no server error
+    assert (drove["bobby"]["status"], drove["bobby"]["said"]) == (401, "This account has ended, so nothing of this request was kept.")
 
 
 def test_g186_step5_review1_an_erasure_beside_writers_and_a_give_back_ends(drove):

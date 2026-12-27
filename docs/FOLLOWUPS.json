@@ -58610,9 +58610,9 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
+      "status": "done",
+      "closed_by": "W3525",
+      "note": "Both add a row under store_lock of their own store, from a whole read (board._add, forge._add). The same was found and mended in five more writers of stores an erasure reaches: the activity log and the security reports (integration_surface.py), the evolution proposals, the uploads' registry (which also wrote back a copy held in memory) and the quality store (qms.py). Guard: test_g186_step5_locks.py, an erasure started between each one's read and its write.",
       "slot_source": "P4.2 is the retention register and the erasure of a person",
       "tier": 2
     },
@@ -58628,9 +58628,9 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
+      "status": "done",
+      "closed_by": "W3525",
+      "note": "made_files.Ended is answered by one handler of the app (app_mvp.py): 401, this account has ended, so nothing of this request was kept. It covers every route whose writer refuses, not the delegation alone. Guard: test_g186_step5_review1.py's drive.",
       "slot_source": "P4.2 is the retention register and the erasure of a person",
       "tier": 2
     }

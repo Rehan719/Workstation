@@ -198720,8 +198720,12 @@ def test_w2013_an_entitys_commission_is_its_founders_alone_on_the_floor_never_co
 
     #  L6 - the founder's erasure reaches their words; nothing is deleted
     assert EP.HOOKS["commissions.json"][2] == "agentic_core.api.commissions:erase_hook"
+    #  the erasure is written in a journal of this test's own: left in the process's, a later test's full replay (W2114) erases
+    #  this person again
+    monkeypatch.setattr(EP, "journal_paths", lambda: [tmp_path / EP.JOURNAL_NAME])
     rep = retention.erase(P["a"][0])
     assert not rep.get("stopped"), rep.get("stopped")
+    assert P["a"][0] in (tmp_path / EP.JOURNAL_NAME).read_text(encoding="utf-8")
     assert any(h["store"] == "commissions.json" and h["removed"] == 1 for h in rep.get("hooks") or []), rep.get("hooks")
     after = json.loads(store.read_text(encoding="utf-8"))["commissions"][ca["id"]]
     assert after["need"]["what"] == "[erased]" and after["opened_by"] == CM.ERASED and can not in json.dumps(after)

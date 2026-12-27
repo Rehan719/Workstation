@@ -25,6 +25,7 @@ logger = logging.getLogger("workstation.mvp")
 from agentic_core import access_log as _access_log; _access_log.install()  # noqa: E402,E702 - W1746: no full address or query in the request log
 #  W3012 (P15.13): a worker-only library (locks/worker/) is refused if anything in this process imports it
 from agentic_core.lab import ext_runner as _ext3012; _ext3012.install_refusal()  # noqa: E402,E702
+from agentic_core import made_files  # noqa: E402 - FU-3801: a run whose asker has ended is refused in words
 
 from agentic_core.config import settings
 # W746 - imported at boot, so the one host observation opens its first sampling window with the process
@@ -70,6 +71,13 @@ def _json_safe(o):
 @app.exception_handler(RequestValidationError)
 async def _validation_error_survives_its_input(request, exc):
     return JSONResponse(status_code=422, content={"detail": _json_safe(exc.errors())})
+
+
+@app.exception_handler(made_files.Ended)
+async def _asked_by_an_account_that_has_ended(request, exc):
+    """FU-3801 - a run whose asker was erased while it ran: nothing was kept, and that is a refusal and no failure."""
+    return JSONResponse(status_code=401, headers={"WWW-Authenticate": "Bearer"},
+                        content={"detail": "This account has ended, so nothing of this request was kept."})
 
 
 # W583 (P3.25, OWNER ruling 2026-09-27) — WHAT THE PLATFORM RECORDS WHEN IT FAILS.
