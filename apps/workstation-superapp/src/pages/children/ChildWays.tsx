@@ -7,7 +7,7 @@ import { ApiError, apiJson, errorMessage } from '../../lib/api';
 
 export const WAY_IDS = ['my_information', 'hard_to_use', 'kept_here'] as const;
 type Box = { name: string; about: string; ask: string; who: string; not_for_danger: string; no_names: string; grown_up: string;
-  unsafe?: string; unsafe_button?: string; about_reader?: string; about_reader_who?: string };
+  unsafe?: string; unsafe_button?: string; about_reader?: string };
 export interface Ways { my_information: Box; hard_to_use: Box; kept_here: { name: string; about: string[] } }
 
 const box = 'w-full rounded-xl p-2 bg-surface text-ink border border-subtle text-base';
@@ -21,14 +21,13 @@ function WriteIt({ w, to, page }: { w: Box; to: string; page: string }) {
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState('');
   const [sent, setSent] = useState<Sent | null>(null);
-  const [about, setAbout] = useState(false);                 // it is about the grown-up who reads these: they are not shown it
   const [told, setTold] = useState('');
   const at = useRef<HTMLDivElement & HTMLParagraphElement>(null);
   useEffect(() => { if (sent || told) at.current?.focus(); }, [sent, told]);
   const send = async () => {
     if (busy) return;
     setBusy(true); setWrong('');
-    try { setSent(await apiJson<Sent>(to, { method: 'POST', body: { words, ...(about ? { about_the_reader: true } : {}) } })); setWords(''); } catch (e) { setWrong(said(e)); }
+    try { setSent(await apiJson<Sent>(to, { method: 'POST', body: { words } })); setWords(''); } catch (e) { setWrong(said(e)); }
     setBusy(false);
   };
   //  review 1 of G194 - the same words, the concern's way (what the box at the foot of the page does), for a child who is not safe
@@ -51,20 +50,15 @@ function WriteIt({ w, to, page }: { w: Box; to: string; page: string }) {
   }
   return (
     <div className="space-y-2">
+      {/* the Owner's ruling of 27 December 2026: only the lead reads it, so whom to tell of the lead is said before the box */}
+      {w.about_reader && <p data-testid="child-way-about-reader" className="text-base font-bold text-ink">{w.about_reader}</p>}
       <label className="block text-base font-bold text-ink">{w.ask}
         <textarea data-testid="child-way-words" value={words} rows={5} maxLength={2000} autoComplete="off" dir="auto"
           onChange={e => setWords(e.target.value)} className={`${box} mt-1 font-normal`} />
       </label>
-      {w.about_reader && (
-        <div className="space-y-1">
-          <label className="flex gap-3 items-start text-base text-ink">
-            <input type="checkbox" data-testid="child-way-about-reader" checked={about} onChange={e => setAbout(e.target.checked)} className="mt-1 h-5 w-5 shrink-0" />
-            <span>{w.about_reader}</span></label>
-          <p role="status" data-testid="child-way-about-reader-who" className="text-base font-bold text-ink">{about ? w.about_reader_who : ''}</p>
-        </div>)}
       <p className="text-base text-ink-secondary">{w.no_names}</p>
       <button type="button" data-testid="child-way-send" disabled={busy || !words.trim()} onClick={() => { void send(); }} className={button}>Send</button>
-      {w.unsafe && !about && (                                //  not offered for one about the reader: this way goes to them
+      {w.unsafe && (
         <div className="space-y-2 pt-2">
           <p className="text-base font-bold text-ink">{w.unsafe}</p>
           <button type="button" data-testid="child-way-unsafe" disabled={busy || !words.trim()} onClick={() => { void tellSomeone(); }} className={button}>{w.unsafe_button}</button>

@@ -127,7 +127,7 @@ type Child = {
   what_for: string[]; notice: Notice[]; withdrawn_at?: string | null;
 };
 type Heading = { n: number; heading: string; built: string; test: string };
-type Page = { children: Child[]; headings: Heading[]; no_ranking: string; privacy: string };
+type Page = { children: Child[]; headings: Heading[]; no_ranking: string; privacy: string; from_a_child?: string };
 
 function pageOf(d: any): Page | null {
   return d && Array.isArray(d.children) && Array.isArray(d.headings) ? d : null;
@@ -180,6 +180,7 @@ export function GuardianPanel() {
         </section>
       ))}
       {said && <p role="alert" data-testid="guardian-said">{said}</p>}
+      {page.from_a_child && <p data-testid="guardian-from-a-child">{page.from_a_child}</p>}
       <p>{page.no_ranking} {page.privacy}</p>
       <table data-testid="childrens-code-headings" className="text-xs w-full">
         <thead><tr><th className="text-left">The Children's Code: the fifteen standards, as headings</th><th className="text-left">What is built</th><th className="text-left">Test</th></tr></thead>

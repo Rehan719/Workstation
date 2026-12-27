@@ -136,7 +136,19 @@ KEEP_BUILT = ("Built: a recording is scored on this platform's own machine. With
 #  "tell someone" message reaches the Owner. The lead's training is after build complete (FU-2076, open).
 SAFEGUARDING_LEAD = "the Owner"
 TELL_SOMEONE = ("If something online or offline has upset you or made you feel unsafe, you can tell someone here. "
-                "A grown-up whose job is keeping children safe can read it. We cannot say when they will.")
+                "The grown-up who keeps children safe here can read it. Nobody else here can. We cannot say when they will.")
+#  THE OWNER'S RULING of 27 December 2026 (FU-3740). Asked "When a child's worry or complaint is about the safeguarding lead, may
+#  another administrator read it instead?", the Owner answered "No, lead only". So the child is told before writing, beside every
+#  box the lead reads and not behind a press. Childline's cost and hours are not said: its page has not been read (FU-3520).
+ABOUT_THE_READER = ("Is it about the grown-up who keeps children safe here? Then do not write it in this box. Tell another "
+                    "grown-up you trust, or contact Childline on 0800 1111. If you are in danger, call 999. You can tell us "
+                    "about anything else here.")
+#  the same, for a grown-up (the guardian's page and the open page for a complaint about data)
+FROM_A_CHILD = ("When a child writes to us from their own page (Tell someone, a complaint, or what is hard to use), only the "
+                "safeguarding lead reads it, and nobody else here. That is so even when it is about the lead. So the child is told, "
+                "before writing, not to write about the lead there, but to tell another grown-up they trust or contact Childline "
+                "on 0800 1111, and to call 999 if they are in danger. While no lead is known, nobody here can read it, and the "
+                "child is told that too.")
 #  THE CHILD IS TOLD WHAT IS TRUE NOW (G162's review, the coordinator's direction of 2026-12-26). While no account is known
 #  as the lead's nobody can read a message (may_read_queue), so nothing a child reads says that anybody can: it says first to
 #  tell a grown-up they trust, then the ways above, then that the words are kept. Read again each time the words are shown,
@@ -697,13 +709,13 @@ def tell_someone_said() -> dict:
     """What a child reads beside "tell someone", as it stands at this moment."""
     known = can_be_read()
     return {"said": TELL_SOMEONE if known else TELL_NOBODY, "lead_named": known,
-            "lead_said": "" if known else KEPT_NOBODY, "urgent": list(URGENT), "sent_said": TOLD if known else TOLD_NOBODY,
+            "lead_said": "" if known else KEPT_NOBODY, "about_reader": ABOUT_THE_READER, "urgent": list(URGENT), "sent_said": TOLD if known else TOLD_NOBODY,
             "kept_only": KEPT_ONLY, "may_not_be_kept": MAY_NOT_BE_KEPT}
 
 
 def _ways_said() -> dict:
     from agentic_core.auth import child_ways
-    return child_ways.said(can_be_read(), another_reads())
+    return child_ways.said(can_be_read())
 
 
 def home(acct: dict) -> dict:
@@ -836,17 +848,6 @@ def lead_known() -> bool:
         return any(is_the_lead(a) and not core.access_revoked(a) and not core.is_suspended(a)
                    for a in core._load_users_strict().values() if isinstance(a, dict))
     except Exception:                                   # noqa: BLE001 - not known
-        return False
-
-
-def another_reads() -> bool:
-    """Whether an administrator who is a person and not the lead stands here: who reads a child's complaint about the lead."""
-    from agentic_core.auth import core
-    try:
-        return core.auth_enabled() and any(
-            a.get("role") == "admin" and _a_person(a) and not is_the_lead(a) and not core.access_revoked(a) and not core.is_suspended(a)
-            for a in core._load_users_strict().values() if isinstance(a, dict))
-    except Exception:                                   # noqa: BLE001 - not known, so not promised
         return False
 
 
@@ -1145,7 +1146,7 @@ def mark(user, concern_id: str, act: str, note: str, typed: str = "") -> dict:
 def guardian_page(user) -> dict:
     kids = children_of(user)
     return {"children": [{**record_of(a), "notice": signup_notice(a)} for a in kids],
-            "headings": headings(), "no_ranking": NO_RANKING, "privacy": PRIVACY}
+            "headings": headings(), "no_ranking": NO_RANKING, "privacy": PRIVACY, "from_a_child": FROM_A_CHILD}
 
 
 def headings() -> list:
