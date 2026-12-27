@@ -282,15 +282,17 @@ def test_g180_layout_the_register_by_the_keyboard_in_a_browser_at_375_and_320_in
 def test_g180_records_the_coordinators_decision_is_recorded_as_theirs_and_never_as_the_owners_words():
     """What is built rests on the coordinator's decision, dated, under the Owner's standing ruling, told to the Owner the same
     day; no record calls it the Owner's ruling or words. FU-3451 is closed, and P15.14 waited only for the Owner's laptop (its runs came, and G187 marked it).
-    CHANGED ON PURPOSE (G180's landing, 2026-12-27): FU-3497's ACCEPT is the Owner's dated answer and there is none, so the
-    row is open, the Owner's, and both lists ask it with what is built now."""
+    CHANGED ON PURPOSE (2026-12-27): the Owner answered FU-3497 that day, "Yes, both must agree": the row is closed with those words
+    and their date, the item says them, neither list asks it still, and the decision before it stays told as the coordinator's."""
     from agentic_core import plan_followups as fu
     fable, resume = _read("docs/FABLE_DELIVERY_PROMPT.md"), _read("docs/RESUME_ON_MY_MACHINE.md")
     rows = {r["id"]: r for r in json.loads(_read("docs/FOLLOWUPS.json"))["items"]}
     text = {k: " ".join(v.split()) for k, v in fu._item_blocks(fu.delivery_plan_body(fable)).items()}
     asked, page = rows["FU-3497"], rows["FU-3498"]
     assert page["status"] == rows["FU-3451"]["status"] == "done"
-    assert (asked["status"], asked["slot"], asked["owner_gated"], asked["closed_by"]) == ("open", "OWNER", True, None)
+    assert (asked["status"], asked["slot"], asked["owner_gated"], asked["closed_by"]) == ("done", "OWNER", True, "W3534")
+    for where, said in (("the row", asked["close_note"]), ("P16.10", text["P16.10"])):
+        assert '"Yes, both must agree"' in said and "OWNER RULING 2026-12-27" in said, where
     plan = " ".join(_read("docs/WORKSTATION_IDBO_LIVING_PLAN.md").split())
     code = " ".join(_read("agentic_core/migration/execute.py").replace("\n#", "\n").split())
     for where, said in (("the row", asked["note"]), ("P16.10", text["P16.10"]), ("the changelog", plan[plan.index("2026-12-26 (G180"):]), ("the code", code)):
@@ -302,7 +304,7 @@ def test_g180_records_the_coordinators_decision_is_recorded_as_theirs_and_never_
             assert need in part, (where, need)
     for where in (fable, resume):
         said = " ".join(where.split())
-        assert "FU-3497 (G164, G180" in said and "the coordinator's decision, not your words. Is it your ruling too?" in said
+        assert "FU-3497 (G164, G180" not in said and "Is it your ruling too?" not in said
     assert [r["id"] for r in rows.values() if r["slot"] == "P15.14" and r["status"] == "open"] == []     # G187 closed both
     #  the run, as the joined item records it (G173's sitting and W3504's record; reworded at the join with G164's head)
     assert "FU-3451 closed. Run 51941245579" in text["P15.14"] and "open on FU-2954 alone" in text["P15.14"] and "NOT marked done" in text["P15.14"]

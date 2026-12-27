@@ -58193,11 +58193,16 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3534",
       "note": "Open again at the landing of G180 (2026-12-27): it was closed without the Owner's answer, which its ACCEPT asks for. G180 (2026-12-26): THE COORDINATOR'S DECISION, yes, made on 26 December 2026 under the Owner's standing ruling to go with the recommendation, and told to the Owner the same day; these are not the Owner's words. migration.remediate_sensitive joins execute.AGREED_KINDS: the mandate's representative, an ordinary account, says yes on the Command Centre with the digest typed back and what it would do shown, and the Board, another person, confirms; neither alone, and whoever filed it decides neither side (execute.FILED_APART), however many administrators there are. test_g180_fu9180_ drives an ordinary representative to a person's record joined. Review 1 of G180 (2026-12-26, on the coordinator's instruction; not the Owner's words): with exactly one administrator who is not the representative, the representative asks and says yes for their own side and that administrator confirms, two people as before; where the representative is the only administrator, it is said that nobody can confirm it. Held by test_g180r1_.",
       "slot_source": "the ruling's reach is the Owner's; placeholder id, renumbered at the landing",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "OWNER RULING 2026-12-27 (in chat). Asked: \"Must both sides agree before a customer's sensitive record is joined or corrected?\" (the platform's side and the customer's), the Owner said: \"Yes, both must agree\". It is as G180 built it; no code changed. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3498",
