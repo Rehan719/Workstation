@@ -296,7 +296,8 @@ register_action("migration.cutover", bound="exact", filed_as="migration_conseque
                 rollback="authority returns to the source by reversion (BM-07); records made after cutover are kept",
                 what="cut a customer's function over to the platform")
 register_action("migration.remediate_sensitive", bound="exact", filed_as="migration_consequential",
-                rollback="the remediated record's earlier version is kept and restored (records are never deleted)",
+                rollback="nothing is deleted and what was there before is kept, but a person's record once joined to another "
+                         "is not taken apart again on this platform",
                 what="remediate an identity, finance, legal, HR or regulated record in a migration")
 register_action("migration.exclude", bound="exact", filed_as="migration_step",
                 rollback="the exclusion is withdrawn; the record's disposition returns to unresolved",
@@ -627,6 +628,12 @@ async def file_approval(payload: Dict[str, Any], principal: Optional[str], *, ra
     if _es111.acting() is not None:                     # G111 - nor a job running as a service identity
         raise Refused("service_identity", _es111.DECIDE_REFUSAL, 403)
     a = action(payload.get("action_id"))
+    from agentic_core.auth import owner_ids as _oi180
+    from agentic_core.migration import execute as _mx180
+    why180 = _mx180.cannot_be_agreed(a["action_id"], payload.get("targets"),
+                                   _oi180.account_id_of({"username": principal}) if principal else None)
+    if why180:                                          # review 1 of G180 - nobody could ever agree to it: said first
+        raise Refused("nobody_to_confirm", f"not filed: {why180}. Nothing was changed.", 409)
     change_type = a["filed_as"] if a["bound"] == "exact" else STANDING_TYPE
     req = CC.SubmitChangeRequest(
         title=f"Standing approval: {a['action_id']}"[:200], change_type=change_type,
@@ -710,7 +717,7 @@ REPRESENTATIVE_SOURCE = "mandate_representative"
 def _representative_decision(c: Dict[str, Any]) -> Dict[str, Any]:
     """G87 (FU-2640) - a mandate's representative's own decision (api/change_control.representative_decision), accepted
     only for a MEDIUM migration kind filed as migration_step, or (G164, the Owner's "Both must agree") the customer's half
-    of a cutover or an activation filed as migration_consequential (_ratified_by_a_person then asks the Board's), whose
+    of an execute.AGREED_KINDS act filed as migration_consequential (_ratified_by_a_person then asks the Board's), whose
     one target is that mandate, decided at a signed-in
     session by the account that is the mandate's CURRENT representative now (read again here), that account a person's
     (no loop principal, no machine name, not revoked). Anything else is not a person's decision here."""
@@ -730,8 +737,8 @@ def _representative_decision(c: Dict[str, Any]) -> Dict[str, Any]:
             and last.get("mandate_id") == p["targets"][0] and last.get("typed_digest") == digest(p)
             and isinstance(last.get("user_id"), str) and last.get("by") not in MACHINE_NAMES):
         raise Refused("not_a_person", f"change {cid} is not recorded as a representative's own decision of a MEDIUM "
-                                      f"migration step, a cutover or an activation of their mandate, at a signed-in "
-                                      f"session")
+                                      f"migration step, or of the customer's half of an act both must agree, of their "
+                                      f"mandate, at a signed-in session")
     try:
         rec = M.current(p["targets"][0])
     except Exception:                                   # noqa: BLE001 - a mandate that cannot be read has no one
@@ -855,6 +862,15 @@ def authorise(ex: Dict[str, Any]) -> Dict[str, Any]:
                                           f"ratifies another person's approval")
     except Refused as r:
         _refuse(r.code, r.reason, ex)
+    from agentic_core.migration import execute as _mx180
+    if a["action_id"] in _mx180.FILED_APART and _signin_on() and (
+            not c.get("owner_account_id") or c["owner_account_id"] == (ratifier or {}).get("user_id")
+            or (c["owner_account_id"] == approver.get("user_id")
+                and not _mx180.representative_may_ask((ex.get("targets") or [None])[0], approver.get("user_id")))):
+        #  G180 (FU-3497): read again at the act; a record that does not say who filed it holds nothing. Review 1: the
+        #  representative's own filing holds only where one person alone could confirm for the Board, and is not they
+        _refuse("filer_decided", f"change {cid} was decided by the person who filed it, or does not say who did; "
+                                 f"{_mx180.FILED_APART_SAID}", ex, 403)
     b = CC.body_binding(c)
     if b["same_body"] is not True:
         _refuse("body_changed", f"change {cid}'s body is not the body the person decided ({b['basis']})", ex)
@@ -933,6 +949,17 @@ def claim_exact(ex: Dict[str, Any]) -> Dict[str, Any]:
     except Refused as r:
         _refuse(r.code, r.reason, ex, r.status)
     return ok
+
+
+def refuse_used(ex: Dict[str, Any]) -> None:
+    """G180 (W3530) - Refused where this approval's single use is taken already, in this module's record or on the change
+    itself; reads only. For an act that writes FIRST, its own record naming the approval, and takes the use straight after
+    (claim_exact): cut off or refused by a full disk before the write, the agreement is not used up."""
+    from agentic_core.api import change_control as CC
+    aid = ex.get("approval_id")
+    trail = (CC._load_change(str(aid)) or {}).get("audit_trail") or []
+    if aid in _read()["uses"] or any(isinstance(e, dict) and e.get("event") == USED_EVENT for e in trail):
+        _refuse("used", f"change {aid} is single-use and was used", ex, 403)
 
 
 def expiry_of(cca_id: Any) -> Optional[float]:

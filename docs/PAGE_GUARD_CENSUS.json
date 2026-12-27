@@ -13,17 +13,17 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 0,
-  "pages": 316,
-  "rendered_test_files": 451,
-  "testids_declared": 3024,
-  "testids_exercised": 2482,
+  "pages": 318,
+  "rendered_test_files": 453,
+  "testids_declared": 3037,
+  "testids_exercised": 2495,
   "testids_not_exercised": 542,
   "testids_acts_not_exercised": 0,
-  "testids_says_not_exercised": 186,
+  "testids_says_not_exercised": 188,
   "testids_control_not_exercised": 112,
-  "testids_structure_not_exercised": 244,
-  "testid_templates": 204,
-  "testid_templates_exercised": 143
+  "testids_structure_not_exercised": 242,
+  "testid_templates": 221,
+  "testid_templates_exercised": 160
  },
  "overrides": {
   "test_w931_no_call_ends_in_a_catch_that_says_nothing": {
@@ -9553,15 +9553,25 @@
    "testids": 24,
    "testids_exercised": 23
   },
+  "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 5,
+   "testids_exercised": 5
+  },
   "apps/workstation-superapp/src/pages/centre/Centre.tsx": {
    "tests": 0,
    "seen": 0,
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 0,
-   "rendered_tests": 3,
-   "testids": 39,
-   "testids_exercised": 28
+   "rendered_tests": 4,
+   "testids": 41,
+   "testids_exercised": 31
   },
   "apps/workstation-superapp/src/pages/centre/CentreActs.tsx": {
    "tests": 0,
@@ -9900,8 +9910,8 @@
    "unclassified": 6,
    "driving_a_route": 18,
    "rendered_tests": 3,
-   "testids": 32,
-   "testids_exercised": 27
+   "testids": 34,
+   "testids_exercised": 29
   },
   "apps/workstation-superapp/src/pages/enterprise/BusinessPlan.tsx": {
    "tests": 16,
@@ -9930,7 +9940,7 @@
    "unclassified": 5,
    "driving_a_route": 17,
    "rendered_tests": 4,
-   "testids": 19,
+   "testids": 20,
    "testids_exercised": 16
   },
   "apps/workstation-superapp/src/pages/enterprise/CharityDirectives.tsx": {
@@ -9992,6 +10002,16 @@
    "rendered_tests": 1,
    "testids": 1,
    "testids_exercised": 1
+  },
+  "apps/workstation-superapp/src/pages/enterprise/PutRightRequest.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 3,
+   "testids_exercised": 3
   },
   "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx": {
    "tests": 0,
@@ -29066,6 +29086,14 @@
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx"
    ]
   },
+  "cca-migration-note": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "says"
+  },
   "cca-prevalidation-basis": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.tsx"
@@ -29073,6 +29101,33 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.records.test.tsx"
+   ]
+  },
+  "cca-put-right": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/PutRightRequest.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/PutRightRequest.test.tsx"
+   ]
+  },
+  "cca-put-right-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/PutRightRequest.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/PutRightRequest.test.tsx"
+   ]
+  },
+  "cca-put-right-send": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/PutRightRequest.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/PutRightRequest.test.tsx"
    ]
   },
   "cca-rationale": {
@@ -29487,11 +29542,21 @@
   },
   "centre-authority": {
    "pages": [
-    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx"
    ],
-   "exercised": false,
-   "queried_by": [],
-   "carries": "structure"
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.test.tsx"
+   ]
+  },
+  "centre-authority-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.test.tsx"
+   ]
   },
   "centre-bundle-entity": {
    "pages": [
@@ -29656,7 +29721,7 @@
    ],
    "exercised": false,
    "queried_by": [],
-   "carries": "structure"
+   "carries": "says"
   },
   "centre-exit": {
    "pages": [
@@ -29718,6 +29783,15 @@
    "exercised": false,
    "queried_by": [],
    "carries": "structure"
+  },
+  "centre-gone": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
   },
   "centre-ledger": {
    "pages": [
@@ -29788,6 +29862,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/seen/unread.g168.test.tsx"
+   ]
+  },
+  "centre-objects": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.test.tsx"
    ]
   },
   "centre-operator": {
@@ -29871,6 +29954,15 @@
     "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
    ]
   },
+  "centre-plan": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.test.tsx"
+   ]
+  },
   "centre-products-basis": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
@@ -29914,6 +30006,15 @@
    "exercised": false,
    "queried_by": [],
    "carries": "structure"
+  },
+  "centre-read-again": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
   },
   "centre-readers-acts": {
    "pages": [
@@ -29960,6 +30061,15 @@
     "apps/workstation-superapp/src/pages/centre/MandateWork.test.tsx"
    ]
   },
+  "centre-register": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.test.tsx"
+   ]
+  },
   "centre-restore": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
@@ -29994,6 +30104,15 @@
    "queried_by": [],
    "carries": "structure"
   },
+  "centre-stale": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx"
+   ]
+  },
   "centre-status": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
@@ -30009,6 +30128,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/centre/Centre.test.tsx",
     "apps/workstation-superapp/src/seen/unread.g168.test.tsx"
    ]
   },
@@ -46333,7 +46453,25 @@
     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx"
    ]
   },
+  "ratification-prevalidation": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx"
+   ]
+  },
   "ratification-source-inferred": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx"
+   ]
+  },
+  "ratification-would-do": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.tsx"
    ],
@@ -52846,6 +52984,7 @@
   },
   "centre-": {
    "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx",
     "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
    ],
    "exercised": true
@@ -52853,6 +52992,18 @@
   "centre-activate-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-advance-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-approval-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx"
    ],
    "exercised": true
   },
@@ -52875,6 +53026,18 @@
    "exercised": true
   },
   "centre-both-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-carry-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-carry-said-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
    ],
@@ -52910,7 +53073,37 @@
    ],
    "exercised": true
   },
+  "centre-exception-ask-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-exception-ask-send-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-exception-join-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
   "centre-exception-new-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-exception-new-no-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-exception-new-yes-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
    ],
@@ -52922,9 +53115,33 @@
    ],
    "exercised": true
   },
+  "centre-exception-sure-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-exception-way-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-final-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
   "centre-finance-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-function-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx"
    ],
    "exercised": true
   },
@@ -52958,6 +53175,18 @@
    ],
    "exercised": true
   },
+  "centre-revert-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-so-far-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
   "centre-step-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
@@ -52985,6 +53214,18 @@
   "centre-tool-run-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/MandateWork.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-unread-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-what-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
    ],
    "exercised": true
   },

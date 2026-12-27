@@ -39413,7 +39413,7 @@
       "slot": "P15.14",
       "status": "open",
       "closed_by": null,
-      "note": "G27 (W3010, W3011, 2026-12-20) built OS-03b and OS-03c: clauses (1)-(3) driven by test_w3010_ and test_w3011_ (integration_tests/test_g27_agents.py); the item stays open on FU-2622, FU-2950 and FU-2951. G93 (W3425, 2026-12-24): the pins' part moved on (FU-2949: four of five pinned, the program's own sha256 compared); the item stays open on FU-2950, FU-2951 and what is left of FU-2949. G148 (2026-12-26): FU-2950's names are read and corrected; the item stays open on FU-2950's runs and FU-2951. G157 (2026-12-26): FU-2950 closed: OpenCode, Gemini CLI and Codex CLI each ran in the box against the stub, every switch off. The item stays open on FU-2951 and FU-2954. G157 review (2026-12-26): that run built the box from the kit's parts and did not go through kit.open_acp or kit.run_cli; the script does now. LEFT: heavy-agents started once more, to show the three real agents by that path. That run is FU-3451's (W3499). G173 (2026-12-26): still open on FU-2951 (the Owner's choice) and FU-2954 (two box tests that need Node on the laptop). G164 (2026-12-26): FU-2951 dropped by the Owner's ruling. The item stays open on FU-2954 (two test files on the Owner's laptop) and FU-3451 (one agreed run).",
+      "note": "G27 (W3010, W3011, 2026-12-20) built OS-03b and OS-03c: clauses (1)-(3) driven by test_w3010_ and test_w3011_ (integration_tests/test_g27_agents.py); the item stays open on FU-2622, FU-2950 and FU-2951. G93 (W3425, 2026-12-24): the pins' part moved on (FU-2949: four of five pinned, the program's own sha256 compared); the item stays open on FU-2950, FU-2951 and what is left of FU-2949. G148 (2026-12-26): FU-2950's names are read and corrected; the item stays open on FU-2950's runs and FU-2951. G157 (2026-12-26): FU-2950 closed: OpenCode, Gemini CLI and Codex CLI each ran in the box against the stub, every switch off. The item stays open on FU-2951 and FU-2954. G157 review (2026-12-26): that run built the box from the kit's parts and did not go through kit.open_acp or kit.run_cli; the script does now. LEFT: heavy-agents started once more, to show the three real agents by that path. That run is FU-3451's (W3499). G173 (2026-12-26): still open on FU-2951 (the Owner's choice) and FU-2954 (two box tests that need Node on the laptop). G164 (2026-12-26): FU-2951 dropped by the Owner's ruling. The item stays open on FU-2954 (two test files on the Owner's laptop) and FU-3451 (one agreed run). FU-3451 closed since (W3504, run 51941245579): the item waits only for FU-2954.",
       "slot_source": "W3024 charters P15.14 and registers this row so the plan's tooling measures it; the item's own round closes it"
     },
     {
@@ -58138,11 +58138,16 @@
       "severity": "low",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
+      "status": "done",
+      "closed_by": "W3530",
+      "note": "Review 1 of G180 (2026-12-26, on the coordinator's instruction; not the Owner's words): with exactly one administrator who is not the representative, the representative asks and says yes for their own side and that administrator confirms, two people as before; where the representative is the only administrator, it is said that nobody can confirm it. Held by test_g180r1_.",
       "slot_source": "the ruling's reach is the Owner's; placeholder id, renumbered at the landing",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G180 (2026-12-26): THE COORDINATOR'S DECISION, yes, made on 26 December 2026 under the Owner's standing ruling to go with the recommendation, and told to the Owner the same day; these are not the Owner's words. migration.remediate_sensitive joins execute.AGREED_KINDS: the mandate's representative, an ordinary account, says yes on the Command Centre with the digest typed back and what it would do shown, and the Board, another person, confirms; neither alone, and whoever filed it decides neither side (execute.FILED_APART), however many administrators there are. test_g180_fu9180_ drives an ordinary representative to a person's record joined. W3530 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3498",
@@ -58157,11 +58162,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3530",
       "note": "",
       "slot_source": "P5.1: a business's path carried through by its own person on the page; P16.25 is marked on its three clauses, none of which names a page (G159's join, W3525)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G180 (2026-12-26): the authority register's part of the Command Centre page registers an object type, plans a function, moves it one state on and returns it, one act at a time, the cutover and the return by their approval's id, with the server's own words on a refusal. test_g180_fu9181_ drives the routes (stale, used, another business's and another function's approval refused; a double press acts once) and the rendered page; scripts/centre_register_check.mjs drives the built page by the keyboard at 375 and 320 px in both themes. W3530 is a placeholder round id; the landing renumbers. Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3499",
@@ -58391,6 +58401,63 @@
         "by": "W3533",
         "on": "2026-12-26"
       }
+    },
+    {
+      "id": "FU-3580",
+      "title": "A person's own permission, a switch, a seat or a ratified record is still read before the lock its write is made under, in these named acts",
+      "why": "Review 1 of G180 put the last check and the write under the permission's own locks (the mandate's file, the standing order's, the accounts') in every act made on ANOTHER person's yes: a join, a re-seal, a cutover and its return, an exclusion, a release, a step's and an import's records one by one, an activation, and work opened on a standing order. Not yet so, each checked a moment before its own lock: (a) the representative's OWN mandate, in execute.plan and move, authority.register, plan_function and the states before the cutover, staging.land, normalise and validate (and a release's files, moved after the release is written), blueprint.propose and approve, equivalence.propose and decide, finance.import_records, reconcile's decisions and reviews, products' runs, cdc.land_changes and resume, bundle.export and restore; the blueprint's approval, read once at an import's start; (b) the Owner's switch auto_role_duties and the loop's stop, which have no lock a writer can hold with its write (role_run.order_refusal, role_duties, commissions.start_on_standing_order); (c) seats and an entity's owner, held in stores of their own: bd.move, assignments.check, readers.map_person, role_run.opener_refusal; (d) a ratified record read before the design's or the roster's lock: design.act and change_terms, people.change_platform_roster, platform_org.apply. Each window is the length of one call. ACCEPT: each reads its permission again inside the lock that ends it, with a guard that finds the store shut at the write; or the item says why not.",
+      "source": "G180 review 1 (the coordinator's request of 26 December 2026)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/migration/execute.py",
+        "agentic_core/org/standing_order.py",
+        "agentic_core/org/role_run.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1: a business's move, held under one lock from its check to its write; P16.25 is marked on its own clauses, none of which names these",
+      "tier": 2
+    },
+    {
+      "id": "FU-3581",
+      "title": "A customer's yes to a switch-over, going live or a record put right cannot be taken back before the act, short of ending the whole mandate",
+      "why": "Seen on the Command Centre by G180 review 2: once the representative has said yes, no page and no route lets them take it back while it waits for the Board, or after the Board confirmed it and before it is carried out. It ends only by lapsing (at most 24 hours), by the Board's refusal, or by the mandate's revocation. The act is the representative's own press, so nothing goes on without them, and the page now says a yes cannot be taken back; but another tab, or the same person on a bad day, still can. ACCEPT: the representative takes back their own yes, dated and named on the same record, until the act is made; the act and the Board then refuse it; an older copy put back does not revive it; a rendered test in both themes.",
+      "source": "G180 review 2",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/api/change_control.py",
+        "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.1",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.1: a business's path carried through by its own person on the page; P16.25 is marked, and none of its clauses names a page",
+      "tier": 2
+    },
+    {
+      "id": "FU-3582",
+      "title": "Turning a phone or zooming the browser across 768 px draws every page anew and drops what was typed on it",
+      "why": "Seen in Chromium by G180 review 2 on the Command Centre: the shell draws two different trees, one under 768 px and one over it, so a phone turned on its side, or a browser window zoomed to 200% at a common laptop width, unmounts the page below. What was typed, a question just asked and the words of the last answer are gone; nothing on the server changes. The Centre now comes back to the open mandate from its address; its typed digest, and every other page's drafts, do not survive. ACCEPT: the page below the shell is one mounted tree across the breakpoint; a rendered test types a draft, crosses it both ways and finds the draft, in both themes.",
+      "source": "G180 review 2",
+      "found": "2026-12-26",
+      "files": [
+        "apps/workstation-superapp/src/components/layout/Shell.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P2.40 holds the pages' open truth rows; the shell's own item (P11.9) is done",
+      "tier": 2
     }
   ],
   "routes": [

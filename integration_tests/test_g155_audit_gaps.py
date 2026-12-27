@@ -338,7 +338,7 @@ def test_fu3444_a_migrations_representative_is_shown_what_they_decide(people, mo
     monkeypatch.setattr(XW, "exceptions", lambda m, u: [{"exception_id": "xw-1", "state": "open"},
                                                         {"exception_id": "xw-2", "state": "decided"}])
     monkeypatch.setattr(RC, "proposals", lambda m, u: [{"proposal_id": "p1"}, {"proposal_id": "p2", "final": True}])
-    monkeypatch.setattr(CC, "pending", lambda m: [
+    monkeypatch.setattr(CC, "pending", lambda m, u: [
         {"id": "cca-1", "tier": "medium", "yours": True}, {"id": "cca-2", "tier": "high", "yours": False},
         #  CHANGED ON PURPOSE (G164's join): a cutover or going live waits on the representative as well as the Board
         {"id": "cca-3", "tier": "high", "yours": True}])

@@ -209,6 +209,8 @@ def _changes(user) -> tuple:
                 continue
             kind, what, where = "decision", "a decision on this change", WHERE["change"]
         elif cc.awaiting_board_ratification(c):
+            if cc.filed_by_them(c, user):               # review 1 of G180 - its filer never confirms it: not on them
+                continue
             kind, what, where = ("ratification", "the Board's ratification of this change, on the Owner's direction",
                                  WHERE["ratification"])
         elif (c.get("status") == "approved" and c.get("change_type") == "economy_material"

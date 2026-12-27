@@ -71,7 +71,7 @@
  "totals": {
   "yes": 13,
   "no": 0,
-  "not_streaming": 363
+  "not_streaming": 365
  },
  "religion_children": {
   "about": "P17.16 ACCEPT (2): the religion, Qur'an and children's pages, each held to the label, Arabic and interrupt rules (see the script); 'applies when built': no page of the set streams today",
@@ -362,6 +362,7 @@
   {"path": "apps/workstation-superapp/src/pages/SoleTraderDue.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/SolutionsPlatform.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/TransformationDashboard.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/pages/centre/AuthorityRegister.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/centre/Centre.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/centre/CentreActs.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/centre/MandateWork.tsx", "agui": "not_streaming"},
@@ -406,6 +407,7 @@
   {"path": "apps/workstation-superapp/src/pages/enterprise/EconomyOperations.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/ImmuneDayList.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/ManagementSystemsHub.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/pages/enterprise/PutRightRequest.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/RegulatoryFields.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/ServiceContracts.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx", "agui": "not_streaming"},

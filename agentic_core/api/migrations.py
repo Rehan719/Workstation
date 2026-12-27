@@ -66,6 +66,7 @@ against ^[0-9a-f-]{36}$ before any path is joined. A platform administrator who 
 mandate only as a customer entity's records are reached (owner_ids.admin_reach: a current grant of P16.33, logged)."""
 from __future__ import annotations
 
+import contextlib
 from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
@@ -479,6 +480,20 @@ def _g87_enter(user: Any, mandate_id: str, act: bool) -> Dict[str, Any]:
     return rec
 
 
+@contextlib.contextmanager
+def _kept_or_said():
+    """G180 review 2 - a full disk or a store that is not read whole, said. Each act under it makes one write, whole or not at
+    all, as its last step, so a failure of it changed nothing; the person was told only that "the cause is not established"
+    and could not know whether a join that cannot be undone had been made."""
+    from agentic_core.config import StoreUnavailable
+    try:
+        yield
+    except (OSError, StoreUnavailable):
+        raise HTTPException(status_code=503, detail=(
+            "The record could not be read or written whole, so nothing was changed and no agreement was used up. Try "
+            "again; if this is said again, tell the platform's administrator.")) from None
+
+
 def _body(body: Any, allowed: set, required: set) -> Dict[str, Any]:
     b = body if isinstance(body, dict) else {}
     extra = sorted(set(b) - allowed)
@@ -500,7 +515,7 @@ async def mandate_approvals(mandate_id: str, user: dict | None = Depends(get_cur
     """The Change Control migration approvals bound to this mandate and not yet decided (ids, kind, tier, digest)."""
     from agentic_core.migration import centre as CC
     _g87_enter(user, mandate_id, act=False)
-    return _said(mandate_id, CC.pending(mandate_id), "approvals")
+    return _said(mandate_id, CC.pending(mandate_id, user), "approvals")
 
 
 @router.post("/{mandate_id}/approvals")
@@ -511,17 +526,18 @@ async def file_approval(mandate_id: str, body: Dict[str, Any], user: dict | None
     cutover, forward or revert, bound to its object types' fences now, or {vsb_id} a restricted business's activation,
     bound to its approved blueprint's digest. The kind and the arguments are read from the mandate's
     record, never typed. Filing decides nothing: a MEDIUM step is then decided with its digest typed back; a cutover or an
-    activation by them AND the Board (the Owner's ruling of 26 Dec 2026, "Both must agree"); another HIGH one by an
-    administrator and the Board. The same request waiting already is answered as it stands, never filed twice."""
+    activation by them AND the Board (the Owner's ruling of 26 Dec 2026, "Both must agree"); a step that puts right a
+    sensitive record, or {exception_id, ws_id} a person's record joined to an existing one, is theirs to file only where one
+    administrator alone could confirm it (G180: whoever files it decides neither side otherwise). The same request waiting already is answered as it stands, never filed twice."""
     import datetime
     from agentic_core.api import change_control as CCA
     from agentic_core.auth.core import auth_enabled, request_owner_id
-    from agentic_core.migration import authority as AU, execute as X, mandate as M, staging as ST
+    from agentic_core.migration import authority as AU, crosswalk as XW, execute as X, mandate as M, staging as ST
     from agentic_core.ops import approvals as A
-    b = _body(body, {"step_id", "item_id", "function", "direction", "vsb_id"}, set())
-    if set(b) not in ({"step_id"}, {"item_id"}, {"function", "direction"}, {"vsb_id"}):
-        raise HTTPException(status_code=422, detail="the body is {step_id}, {item_id}, {function, direction} or {vsb_id}, "
-                                                    "one of them")
+    b = _body(body, {"step_id", "item_id", "function", "direction", "vsb_id", "exception_id", "ws_id"}, set())
+    if set(b) not in ({"step_id"}, {"item_id"}, {"function", "direction"}, {"vsb_id"}, {"exception_id", "ws_id"}):
+        raise HTTPException(status_code=422, detail="the body is {step_id}, {item_id}, {function, direction}, {vsb_id} or "
+                                                    "{exception_id, ws_id}, one of them")
     rec = _g87_enter(user, mandate_id, act=True)
     if not auth_enabled() or not isinstance(user, dict):
         raise HTTPException(status_code=403, detail="a representative files a request at a signed-in session")
@@ -535,6 +551,14 @@ async def file_approval(mandate_id: str, body: Dict[str, Any], user: dict | None
         if st.get("state") not in ("planned", "blocked", "stopped_by_authority"):
             raise HTTPException(status_code=409, detail=f"the step is {st.get('state')}: it waits on no approval")
         kind, args = st["kind"], X.execution_args(mandate_id, st)
+    elif "exception_id" in b:                               # review 1 of G180: asked for here where one administrator is
+        x = XW.to_put_right(mandate_id, XW.merge_args(b["exception_id"], b["ws_id"]), user)
+        if x is None:
+            raise HTTPException(status_code=404, detail="No such open exception with that existing record.")
+        if x["join"].get("object_type") not in XW.PEOPLE:
+            raise HTTPException(status_code=409, detail="only a person's record needs an approval to be joined; decide this "
+                                                        "one yourself")
+        kind, args = X.FILED_APART[0], XW.merge_args(b["exception_id"], b["ws_id"])
     elif "item_id" not in b:                                # G164 (FU-3454)
         try:
             kind, args = (X.ACTIVATE_KIND, X.activation_request(mandate_id, b["vsb_id"])) if "vsb_id" in b else (
@@ -549,11 +573,16 @@ async def file_approval(mandate_id: str, body: Dict[str, Any], user: dict | None
     #  review 2: a request past its own expiry waits on nothing (deciding it approves nothing), so it is asked again
     now = datetime.datetime.now(datetime.timezone.utc).timestamp()
     waiting = [r for r in CCA.migration_pending(mandate_id) if r["kind"] == kind and r["args"] == args
-               and (A.expiry_of(r["cca_id"]) or 0) > now]
+               and (A.expiry_of(r["cca_id"]) or 0) > now
+               #  review 1 of G180: one that only its own filer could confirm waits for nobody, so it is asked again
+               and not (kind in X.FILED_APART and X.board_besides(X.representative_id(mandate_id)) == {r["filed_by"]})]
     if waiting:
         r = waiting[0]
         return _said(mandate_id, {"cca_id": r["cca_id"], "kind": kind, "tier": r["tier"], "filed": False,
                                   "payload_sha256": r["payload_sha256"]}, "request")
+    why = X.cannot_be_agreed(kind, [mandate_id], X.representative_id(mandate_id))     # G180 (FU-3497), review 1
+    if why:
+        raise HTTPException(status_code=409, detail=f"not filed by the representative, whose yes it needs: {why}")
     at = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=A.EXACT_MAX_HOURS)
     try:
         p = A.payload_for(kind, [mandate_id], environment=A.machine_environment()[0],
@@ -588,8 +617,9 @@ async def decide_approval(mandate_id: str, cca_id: str, body: Dict[str, Any],
     from agentic_core.api import change_control as CCA
     b = _body(body, {"decision", "payload_sha256"}, {"decision", "payload_sha256"})
     _g87_enter(user, mandate_id, act=True)
-    return _said(mandate_id, CCA.representative_decision(cca_id, b["decision"], b["payload_sha256"], user,
-                                                         mandate_id), "decision")
+    with _kept_or_said():
+        done = CCA.representative_decision(cca_id, b["decision"], b["payload_sha256"], user, mandate_id)
+    return _said(mandate_id, done, "decision")
 
 
 # FU-2713 - release, a crosswalk exception decided, a spec line accepted, a spec run over the zones
@@ -609,15 +639,17 @@ async def release_upload(mandate_id: str, body: Dict[str, Any], user: dict | Non
 async def decide_exception(mandate_id: str, body: Dict[str, Any],
                            user: dict | None = Depends(get_current_user)) -> dict:
     """A crosswalk exception decided by the representative ({exception_id, ws_id (a candidate, or null for a new id),
-    approval_id?}: joining a person's record needs the HIGH migration.remediate_sensitive, ratified)."""
+    approval_id?}: joining a person's record needs the HIGH migration.remediate_sensitive, which this representative and the Board both
+    agree to; neither filed it, unless one administrator alone could confirm it and the representative asked: G180)."""
     from agentic_core.migration import crosswalk as XW
     b = _body(body, {"exception_id", "ws_id", "approval_id"}, {"exception_id", "ws_id"})
     _g87_enter(user, mandate_id, act=True)
     try:
-        return _said(mandate_id, XW.decide(mandate_id, str(b["exception_id"]), b["ws_id"], by=user,
-                                           approval_id=b.get("approval_id")), "entry")
+        with _kept_or_said():
+            done = XW.decide(mandate_id, str(b["exception_id"]), b["ws_id"], by=user, approval_id=b.get("approval_id"))
     except XW.Refused as e:
         raise _g87_refused(e) from None
+    return _said(mandate_id, done, "entry")
 
 
 @router.post("/{mandate_id}/crosswalk/confirm")
@@ -700,14 +732,15 @@ async def authority_act(mandate_id: str, act: str, body: Dict[str, Any],
     b = _body(body, *shapes[act])
     _g87_enter(user, mandate_id, act=True)
     try:
-        if act == "register":
-            out = AU.register(mandate_id, b["object_type"], b.get("system_of_record") or "source", by=user)
-        elif act == "plan":
-            out = AU.plan_function(mandate_id, b["function"], b["object_types"], by=user)
-        elif act == "advance":
-            out = AU.advance(mandate_id, b["function"], b["to"], by=user, approval_id=b.get("approval_id"))
-        else:
-            out = AU.revert(mandate_id, b["function"], b["approval_id"], by=user)
+        with _kept_or_said():
+            if act == "register":
+                out = AU.register(mandate_id, b["object_type"], b.get("system_of_record") or "source", by=user)
+            elif act == "plan":
+                out = AU.plan_function(mandate_id, b["function"], b["object_types"], by=user)
+            elif act == "advance":
+                out = AU.advance(mandate_id, b["function"], b["to"], by=user, approval_id=b.get("approval_id"))
+            else:
+                out = AU.revert(mandate_id, b["function"], b["approval_id"], by=user)
     except AU.Refused as e:
         raise _g87_refused(e) from None
     return _said(mandate_id, out, "authority")
