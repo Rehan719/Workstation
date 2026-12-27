@@ -219,7 +219,9 @@ async def _horizon_observe(request, call_next):
     finally:
         try:
             from agentic_core.horizon import membrane as _membrane
-            _membrane.observe_request(request.method, request.url.path,
+            #  FU-9911 - the route's own words: an id or a word typed into the address is nobody's to keep here
+            _at = getattr(request.scope.get("route"), "path", None) or "/".join(request.url.path.split("/")[:4])
+            _membrane.observe_request(request.method, _at,
                                       status=_status, raised=_raised,
                                       wall_ms=round((_t.monotonic() - _t0) * 1000, 3))
         except Exception:             # noqa: BLE001 — a failure to OBSERVE is never a failure to SERVE

@@ -5,7 +5,7 @@ id and the words they typed (each made-up person's words carry a mark of their o
 where the retention register says so:
   "kept"      the store is not the person's alone, or the erasure does not reach it, with its reason: any mark may stand;
   "leaves"    an erasure reaches it and leaves something, with what and why: words may stand, and their name and their account's
-              id only where the sentence says "with the owner's name".
+              id only where the sentence says "with the owner's name" or "with the guardian's name".
 A store set aside (quarantine/*, _pruned_*) is held to the rule of the store it came from. Whatever else is found is said by its
 file, with the field and what stood there."""
 from __future__ import annotations
@@ -67,7 +67,7 @@ def left(data: pathlib.Path, name: str, uid: str, words: Iterable[str], register
         if any(e.get("kept") for e in rows):
             continue
         said = " ".join(e.get("leaves") or "" for e in rows)
-        stands = held if not said else [] if "with the owner's name" in said else [m for m in held if m in who]
+        stands = held if not said else [] if re.search("with the (owner|guardian)'s name", said) else [m for m in held if m in who]
         got = _where(p, raw, stands) if stands else []
         if in_name:
             got.append(("<the file's name>", rel))

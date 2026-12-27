@@ -44,6 +44,7 @@ import contextlib
 import contextvars
 import logging
 import os
+import re
 import time
 from datetime import datetime, timezone
 from typing import Any, Dict, Iterator, List, Optional
@@ -357,6 +358,7 @@ def erase(name: str) -> Dict[str, Any]:
         dest = doc["owners"].setdefault(ERASED, {})
         n = 0
         for vid, months in mine.items():
+            vid = vid if re.fullmatch(r"vsb-[\w-]+", vid) else "[erased]"     # FU-9911 - a scope the person typed
             for m, cells in months.items():
                 for cls, c in cells.items():
                     d = dest.setdefault(vid, {}).setdefault(m, {}).setdefault(

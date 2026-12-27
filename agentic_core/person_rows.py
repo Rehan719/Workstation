@@ -522,9 +522,24 @@ def erase_set_aside(name: str, acct: Any) -> int:
                     doc[at] = part
                 return got, doc
             n += _changed(p, fn)
+        if rel == "qep_circle.json":                    # a circle they taught goes whole, and what it holds of its learners' work
+            n += _changed(p, lambda doc: _circles(doc, who))
         if _by_register_goes(rel):                      # and last, whoever a row that stays still names
             n += _changed(p, lambda doc: _unnamed(doc, who))
     return n
+
+
+def _circles(doc: Any, who: Who) -> Tuple[int, Any]:
+    if not isinstance(doc, dict):
+        return 0, doc
+    taught = {c.get("id") for c in doc.get("circles") or [] if isinstance(c, dict) and (
+        who.named(c.get("educator_id")) or who.named(c.get("educator"), when(c)))}
+    n = 0
+    for part, rows in doc.items():
+        if taught and isinstance(rows, list):
+            doc[part] = [r for r in rows if not (isinstance(r, dict) and (r.get("circle") in taught or part == "circles" and r.get("id") in taught))]
+            n += len(rows) - len(doc[part])
+    return n, doc
 
 
 def _by_register_goes(rel: str) -> bool:

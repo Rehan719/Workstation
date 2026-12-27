@@ -206,6 +206,7 @@ def test_g186_step5_nothing_of_an_erased_person_is_left_on_the_disk_but_what_the
     assert drove["left"] == {}
     for rel in drove["stands"]:
         assert not [w for w in WHOLE if w in rel], (rel, "a person's own record stands")
+    assert sorted(drove["files"]["users.json"]) == ["admin", NAMES["bobby"]]
     #  and nobody else's: every value of the other person's is where it was
     assert drove["bobby after"] == drove["bobby before"]
 

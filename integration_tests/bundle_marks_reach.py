@@ -149,7 +149,7 @@ def set_aside(root):
     from agentic_core import person_rows as P
     from agentic_core.migration import bundle as B
     pats = {r[0] for r in (*P.TAKEN.values(), *P.DENAMED.values())} | {r[0] for r in B.PERSON_STORES}
-    files = sorted({p for pat in pats for p in root.glob(pat) if p.is_file()})
+    files = sorted({p for pat in pats for p in root.glob(pat) if p.suffix == ".json"})
     for p in files:
         for at in ("quarantine/20261201T000000Z", "_pruned_20261201/files"):
             to = root / at / p.relative_to(root)
