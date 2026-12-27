@@ -373,7 +373,12 @@ def test_g174_c11_the_lines_drawn_when_nothing_can_be_shown_are_the_servers_own(
     from agentic_core.auth import child_accounts as ca
     from agentic_core.legal import urgent as U
     src = ROOT / "apps/workstation-superapp/src"
-    assert f"IN_DANGER = '{ca.URGENT[0]}'" in (src / "pages/children/ChildMode.tsx").read_text(encoding="utf-8")
+    child = (src / "pages/children/ChildMode.tsx").read_text(encoding="utf-8")
+    assert f"IN_DANGER = '{ca.URGENT[0]}'" in child
+    #  FU-3521 (the coordinator's decision of 27 December 2026): all three, in the server's order, with no answer too
+    own = re.search(r"export const HELP = \[\n  IN_DANGER,\n  (.+),\n  (.+),\n\];", child)
+    assert own and [json.loads(own[1]), own[2].strip("'")] == list(ca.URGENT[1:]) and "999" in ca.URGENT[0], own
+    assert "0800 1111" in ca.URGENT[1] and "teacher" in ca.URGENT[2] and len(ca.URGENT) == 3, ca.URGENT
     assert f"DANGER_LINE = '{U.OWN_LINE}'" in (src / "components/NidirectSteps.tsx").read_text(encoding="utf-8")
     hub = (src / "pages/domains/CareHub.tsx").read_text(encoding="utf-8")
     assert f'data-testid="care-danger-always" className="text-sm font-bold text-danger">{U.OWN_LINE}</p>' in hub

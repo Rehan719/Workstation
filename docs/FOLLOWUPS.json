@@ -57545,14 +57545,16 @@
       "source": "G174 review 1 (merged round, 2026-12-26)",
       "found": "2026-12-26",
       "files": [
-        "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
+        "apps/workstation-superapp/src/pages/children/ChildMode.tsx",
+        "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
+        "integration_tests/test_g174_owner_sitting_i.py"
       ],
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.13",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
+      "status": "done",
+      "closed_by": "W3520",
+      "note": "Closed by G174 (W3520, 2026-12-27) on the coordinator's decision of 27 December 2026: the old order does not stand. 999, then Childline's number, then the grown-up are drawn first on the child's page, open and larger than its ordinary words, on every screen and again at the head of the box where a message is written: with a lead known, none known, no answer, while the page is loading and when it is refused. The three sentences are unchanged. G162's guard of the old order was changed on purpose and says so (ChildMode.test.tsx); test_g174_c11 holds the page's own copy equal to the server's lines. The numbers are plain words: no number on any page of the platform is a link that calls.",
       "slot_source": "P5.13 clause 3 (urgent routes first)",
       "tier": 2
     },

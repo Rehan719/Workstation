@@ -15,9 +15,9 @@
   "scan_only_no_open_clause": 32,
   "pages": 316,
   "rendered_test_files": 441,
-  "testids_declared": 3031,
-  "testids_exercised": 2194,
-  "testids_not_exercised": 837,
+  "testids_declared": 3034,
+  "testids_exercised": 2196,
+  "testids_not_exercised": 838,
   "testid_templates": 204,
   "testid_templates_exercised": 142
  },
@@ -6691,8 +6691,8 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 9,
-   "testids_exercised": 9
+   "testids": 11,
+   "testids_exercised": 11
   },
   "apps/workstation-superapp/src/components/NoModelNotice.tsx": {
    "tests": 2,
@@ -8471,7 +8471,7 @@
    "unclassified": 1,
    "driving_a_route": 2,
    "rendered_tests": 3,
-   "testids": 28,
+   "testids": 29,
    "testids_exercised": 22
   },
   "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx": {
@@ -28513,6 +28513,13 @@
     "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
    ]
   },
+  "child-help": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "child-mode": {
    "pages": [
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
@@ -38869,6 +38876,15 @@
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
    ]
   },
+  "ni-open": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
   "ni-page": {
    "pages": [
     "apps/workstation-superapp/src/components/NidirectSteps.tsx"
@@ -38879,6 +38895,15 @@
    ]
   },
   "ni-steps": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "ni-text": {
    "pages": [
     "apps/workstation-superapp/src/components/NidirectSteps.tsx"
    ],

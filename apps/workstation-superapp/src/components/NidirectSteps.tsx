@@ -42,8 +42,8 @@ const Block: React.FC<{ part: string }> = ({ part }) => {
   return <p>{withLinks(part)}</p>;
 };
 
-const Copied: React.FC<{ id: string; text: string }> = ({ id, text }) => (
-  <div data-testid={id} className="space-y-2">{text.split('\n\n').map((part, i) => <Block key={i} part={part} />)}</div>
+const Copied: React.FC<{ text: string }> = ({ text }) => (
+  <div className="space-y-2">{text.split('\n\n').map((part, i) => <Block key={i} part={part} />)}</div>
 );
 
 //  G174 review 1 - what is said when the answer does not carry it: never an empty block, and 999 whatever is missing
@@ -63,12 +63,12 @@ export default function NidirectSteps({ block }: { block: NorthernIreland }) {
       </div>
       <p data-testid="ni-not-for" className="font-semibold text-warn">{block.not_for}</p>
       {!text && <p data-testid="ni-not-shown" className="text-warn">{block.not_shown || STEPS_NOT_SHOWN}</p>}
-      {folded && <Copied id="ni-open" text={block.open_text as string} />}
-      {text && !folded && <Copied id="ni-text" text={text} />}
+      {folded && <div data-testid="ni-open"><Copied text={block.open_text as string} /></div>}
+      {text && !folded && <div data-testid="ni-text"><Copied text={text} /></div>}
       {folded && (
         <details data-testid="ni-whole">
           <summary className="cursor-pointer font-semibold text-ink">{block.whole_said}</summary>
-          <div className="mt-2"><Copied id="ni-text" text={text as string} /></div>
+          <div data-testid="ni-text" className="mt-2"><Copied text={text as string} /></div>
         </details>
       )}
       <p data-testid="ni-page" className="text-ink-muted">
