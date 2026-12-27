@@ -32,7 +32,7 @@ def test_g188_what_the_platform_writes_is_copied_or_left_out_with_a_reason_and_c
     assert got["planted"] == ["made_up_store.json"], "the drive does not see one"
     assert got["realms"] == 2 and len(got["as it was"]) == 4, "the drive writes the three stores the register did not name"
     assert got["not copied"] == [] and set(got["after a loss"].values()) == {"restored"} and got["the same bytes"], got
-    assert got["a backup alone"] == [] and got["a backup beside"] == "ended", got
+    assert got["a backup alone"] == [] and got["in the backup"] == 8 and got["a backup beside"] == "ended", got
     for what, said in got["since"].items():
         assert "nothing was changed" in said, (what, said)
     money, book = got["money"], "sole_trader_pack/ledger.json"
@@ -88,4 +88,12 @@ def test_g188_the_look_through_real_folders_sees_what_no_row_names(tmp_path):
     (d / "org").mkdir(parents=True)
     for f in ("users.json", "interactions.db", "memory.json", "made_up.json", "org/nobody.json", "new_store.json"):
         (d / f).write_text("{}", encoding="utf-8")
-    assert SC.look([tmp_path]) == ({"new_store.json": 1, "org/nobody.json": 1}, 1)
+    got, looked = SC.look([tmp_path])
+    assert looked == 1 and got == {"new_store.json": [str(d / "new_store.json")], "org/nobody.json": [str(d / "org" / "nobody.json")]}
+    import conftest
+    at = os.path.getmtime(d / "new_store.json")
+    spans = [("gw1", at - 9, at - 5, "test_before"), ("gw1", at - 1, at + 1, "test_that_wrote"), ("gw2", at - 1, at + 1, "test_elsewhere")]
+    assert conftest._who_wrote(str(d / "new_store.json"), str(tmp_path), spans) == "a (its own folder)"
+    moved = tmp_path / "store__gw1"
+    d.rename(moved)
+    assert conftest._who_wrote(str(moved / "new_store.json"), str(tmp_path / "elsewhere"), spans) == "test_that_wrote"

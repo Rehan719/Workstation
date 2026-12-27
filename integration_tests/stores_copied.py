@@ -22,7 +22,7 @@ TESTS_OWN = ("l/*", "l__gw*/*", "listings/*", "pj/*", "pj__gw*/*", "ueg.json*", 
 
 
 def look(tops):
-    """{a file's path with its ids blanked: how many data folders} over every data folder under TOPS that a run of the platform
+    """{a file's path with its ids blanked: each such file} over every data folder under TOPS that a run of the platform
     left (one with accounts and calls in it): each file that no register row names and no rule of the snapshot leaves out. And
     how many folders were looked in. This is how FU-9906's other three were found: a real folder shows what no list foresaw."""
     import fnmatch
@@ -46,8 +46,8 @@ def look(tops):
                         or any(fnmatch.fnmatchcase(rel, p) for p in TESTS_OWN) or retention.entry_for(base, reg):
                     continue
                 k = re.sub(r"[0-9a-f]{6,}|\d+", "#", rel)
-                found.setdefault(k, set()).add(root)
-    return {k: len(v) for k, v in sorted(found.items())}, len(folders)
+                found.setdefault(k, []).append(os.path.join(at, f))
+    return dict(sorted(found.items())), len(folders)
 
 
 def main(to):
@@ -107,6 +107,8 @@ def main(to):
         (data / r).unlink()
     out["after a loss"] = {r: back(r) for r in three}
     out["the same bytes"] = [r for r in three if (data / r).read_bytes() != was[r]] == []
+    (data / "lab" / "runs").mkdir(parents=True, exist_ok=True)
+    (data / "lab" / "runs" / "lab-E1-0123456789.json").write_text("{}", encoding="utf-8")
     #  a backup of the whole folder, restored after the folder was lost
     env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
     aside = data.parent / "out"
@@ -122,7 +124,14 @@ def main(to):
     other = data.parent / "another"
     other.mkdir()
     run("restore", archive, "--into", data.parent / "alone", DATA_DIR=str(other), WORKSTATION_DATA_DIR=str(other))
-    out["a backup alone"] = [r for r in three if (data.parent / "alone" / r).read_bytes() != was[r]]
+    #  every file the look found, not the three alone
+    CF._record_created(None)
+    more = [pathlib.Path(p).relative_to(data).as_posix() for p in (ST.store_path(), CF._created_record_path(),
+                                                                   PA.nonce_path("peer-" + "0" * 32))]
+    lab = data / "lab" / "runs" / "lab-E1-0123456789.json"
+    out["in the backup"] = len(more) + 1 + len(three)
+    out["a backup alone"] = [r for r in [*three, *more, lab.relative_to(data).as_posix()]
+                             if (data.parent / "alone" / r).read_bytes() != was.get(r, (data / r).read_bytes())]
     #  each no said since: a seat ended, a seat given to another person, a pay run released
     seat = d.seat["bobby"]
     out["since"] = {}
