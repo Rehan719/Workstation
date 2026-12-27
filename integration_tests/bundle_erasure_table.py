@@ -17,7 +17,7 @@ ERASED_AND_CARRIED = {
     "computed:agentic_core/org/comms.py:_messages_path": ("org/*/messages/*/seg/*.json", "org/*/messages/*/head.json",
                                                           "org_between/*/seg/*.json"),
     "ops_alerts.json": ("ops_alerts.json",), "computed:agentic_core/notifications.py:_path": ("notifications/*.json",),
-    "computed:agentic_core/org/meetings.py:_path": ("org/*/meetings.json",),
+    "computed:agentic_core/org/meetings.py:_path": ("org/*/meetings.json", "org/*/meetings.json: minutes adopted"),
     "wellbeing/entries.json": ("wellbeing/entries.json",),
     "qep_circle.json": ("qep_circle.json", "qep_circle_recordings/*", "qep_circle.json: what a circle's teacher set"),
     "qep_plan_imports": ("qep_plan_imports/*.json",), "immersive/palaces.json": ("immersive/palaces.json",),

@@ -1415,7 +1415,9 @@ def test_g183_the_stores_left_out_are_read_by_no_bundle_and_named_only_in_its_ta
     for who, f in [*now.items(), *got["files"]["copied too"].items()]:
         #  G186 (FU-3516): a guardian's file asks the children's own rules (auth/child_accounts.py) for their child's records, and
         #  they open their two stores, never this module by a name of its own; none of the planted rows is in it
-        assert f["marked"] == [] and f["opened"] == (2 if who == "paren own" else 0) and f["others"] == [], (who, f)
+        #  named, never counted: the store of the codes a child signs in with is not one of them
+        assert f["opened"] == (["child_consent.json", "child_facts.json"] if who == "paren own" else []), (who, f)
+        assert f["marked"] == [] and f["others"] == [], (who, f)
         assert f["own note"] is (who in ("alice own", "paren own")), (who, f)
     #  the business's assets go to its own owner's file alone, and stay as they were
     assert [w for w, f in now.items() if f["assets"]] == ["alice business"] and got["assets as they were"] is True, now

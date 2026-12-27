@@ -70063,8 +70063,7 @@
    "owner": "agentic_core/api/people.py",
    "what": "a store under the data root (data_path), found by the retention walk",
    "sources": [
-    "agentic_core/api/people.py#_seats_path",
-    "agentic_core/migration/bundle.py#live_parts"
+    "agentic_core/api/people.py#_seats_path"
    ],
    "operations": {
     "kind": "store",
@@ -70078,8 +70077,7 @@
     "guards": "none",
     "register": "not in the register",
     "writers": [
-     "agentic_core/api/people.py:_seats_path",
-     "agentic_core/migration/bundle.py:live_parts"
+     "agentic_core/api/people.py:_seats_path"
     ]
    },
    "exists": true,
@@ -88346,11 +88344,11 @@
      "agentic_core/ops/snapshots.py",
      "agentic_core/privacy_exposure.py",
      "agentic_core/religious_domain/api.py",
-     "agentic_core/retention.py"
+     "agentic_core/retention.py",
+     "agentic_core/science/review.py"
     ],
     "stores": [
-     "store:migration_bundles",
-     "store:people/seats.json"
+     "store:migration_bundles"
     ]
    },
    {
