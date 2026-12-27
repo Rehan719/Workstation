@@ -64,7 +64,9 @@ _lock = threading.Lock()
 _from: Dict[str, List[float]] = {}          # a sender's own times by its digest, in memory only: emptied as they pass DAY_S
 _KEY = secrets.token_bytes(32)              # made at each start, never written: no address is read back from a digest
 OTHER_WAY = "What you wrote is still in the form, and the page says another way to tell us."
-_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
+#  review 2 - and half a character (a lone surrogate, which JSON can carry): it cannot be written in an answer, so one such
+#  report made the whole list of reports fail for the administrator
+_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069\ud800-\udfff]")
 
 
 class Report(BaseModel):
