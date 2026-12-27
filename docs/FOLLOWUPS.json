@@ -58486,11 +58486,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3545",
       "note": "",
       "slot_source": "P5.1: a business's move, held under one lock from its check to its write; P16.25 is marked on its own clauses, none of which names these",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W3545 (G193): mandate.acting holds the mandate's and the accounts' locks, reads the permission again and is held over the write, in authority.register, plan_function and advance, execute.plan and move, blueprint.propose and approve, equivalence.propose and decide, reconcile's runs, decisions and reviews, finance and products' runs, cdc.resume and readers.map_person; an import reads the blueprint's approval again at each record. The loop's stop, the seats (assignments.check, a seat's draft), the design's state (bd.move) and the ratified records (design.act and change_terms, the roster, through which platform_org.apply writes) are read again under their own locks. Why not the rest: staging.land, normalise and validate, a release's files and cdc.land_changes read or move whole files between the mandate's own zones, and nothing reaches the business until a release or an import, which read the permission again; bundle.export and restore are as long, of the person's own records, and write a fresh folder only; the switch auto_role_duties is a value in memory with no lock to hold, seen at the next read. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3581",
@@ -58918,11 +58923,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P5.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3545",
       "note": "",
       "slot_source": "P5.9 is where a wrong posting is corrected by a reversal (clause 3, W1803)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W3545 (G193): agentic_core/economy/book_reversals.py. A payout, the Owner's share with its posting, a recognised event, a venture's return and a sale each have one opposite entry, held at Change Control for an administrator, applied once and carried to the other book; the trust answers a gift or a spend by a spend that names its posting, which the Owner approves. A released pay run needs none: each line is a posting, reversed in the entity's books, and the page says which are. Entries kept before they had an id are counted, named and left as they stand. older_copies.REVERSED_BY names each; test_g193_money.py drives each, with blinds. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3560",
@@ -58973,11 +58983,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3545",
       "note": "",
       "slot_source": "the same slot as FU-3552, whose remainder it is",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "W3545 (G193): a numbered child's practice and the feedback for them, and a palace's place, are given a random id when made; a challenge and a children's circle had one already. Each delete is journalled by it and a restored copy is taken out again (auth/one_delete.py child_part, palace_place, circle; test_g193_money.py). One kept before the ids has none, is not journalled, and comes back with a copy. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [
