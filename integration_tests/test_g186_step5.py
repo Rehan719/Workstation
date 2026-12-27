@@ -391,3 +391,15 @@ def test_g186_step5_an_administrators_name_on_the_platforms_settings_goes_and_th
     assert rows["capability_decisions.json"][0]["ratified_by"] == "other" and rows["organism_config.json"]["organism"] == {"rpm_limit": 3}
     assert rows["organism_suspension.json"]["ats"]["mode"] == "OFF"
     assert rows["ops_briefs.json"]["briefs"]["d"]["sections"]["mode"]["lines"][2]["text"] == f"Stopped by other at {at}: theirs"
+
+
+def test_g186_step5_a_word_typed_into_an_address_is_kept_in_no_record_of_the_watched_requests(monkeypatch):
+    from fastapi.testclient import TestClient
+    from agentic_core.app_mvp import app
+    from agentic_core.horizon import membrane
+    seen = []
+    monkeypatch.setattr(membrane, "observe_request", lambda method, path, **k: seen.append(path))
+    c = TestClient(app)
+    c.post("/api/v1/science/gmp/records/made-up-typed-words/sign", json={})
+    c.post("/api/v1/science/made-up-typed-words/that/is/no/route", json={})
+    assert seen[0] == "/api/v1/science/gmp/records/{record_id}/sign" and seen[1] == "/api/v1/science", seen
