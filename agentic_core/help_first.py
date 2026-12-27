@@ -71,23 +71,29 @@ CONVERSATIONS = (("POST", r"/api/v1/child-mode/ask"), ("POST", r"/api/v1/cogniti
 HEADING = "Please get help first"
 CHILD_HEADING = "Tell someone"           # the child's own page's words: nothing new is said to a child
 FOR_OTHERS = "If this is about somebody else, the same help is there for them, and for you."
-BESIDE_SAID = "This is shown because of words you typed. If you meant something else, carry on: your answer is on this page."
+BESIDE_SAID = "This is shown because of words you typed. If you meant something else, carry on: nothing you asked for was held back because of them."
 FIRST_SAID = "What you sent is not lost: anything else you asked for is answered as usual, below or when you ask it on its own."
 UNREAD_SAID = ("Only English can be read here, so what you typed could not be checked. This help is shown in case you need it. "
                "This platform does not translate it.")
-NOBODY_TOLD = "Showing you this told nobody, and no note of it was kept."
+#  G190 review 1 - it said "no note of it was kept", which a person whose screen is watched may read as said of their words
+NOBODY_TOLD = ("Showing you this told nobody. Your words stay on this screen until you clear them or close the page, and a page "
+               "that keeps what is sent to it keeps them as usual.")
 AWAITING = "The words of this platform's own here are a draft: a qualified person has not reviewed them yet."
-OWN_999 = "If anyone's life is in danger now, call 999."          # only where the reviewed steps could not be read
+OWN_999 = "If anyone's life is in danger now, call 999."          # the line on every page, and where the reviewed steps could not be read
 
 #  what this request's words were heard as; the doors and the one way to a model read it. Never stored
 _NOW: "contextvars.ContextVar[Optional[Dict[str, Any]]]" = contextvars.ContextVar("g190_help_first", default=None)
 
 
 #  ── the help ──────────────────────────────────────────────────────────────────────────────────────────
+_ROUTES = {_dr.CRISIS: ("mental_health_crisis", "care"), _dr.DANGER: ("danger_from_a_person", "law"),
+           _dr.ILL: ("seriously_ill_or_injured", "care")}
+
+
 def _route(kind: str) -> List[Dict[str, Any]]:
     try:
         from agentic_core.legal import urgent
-        want, domain = (("danger_from_a_person", "law") if kind == _dr.DANGER else ("mental_health_crisis", "care"))
+        want, domain = _ROUTES.get(kind, _ROUTES[_dr.CRISIS])
         return [r for r in urgent.shown(domain=domain) if r["id"] == want]
     except Exception:                                      # noqa: BLE001 - a route that cannot be read never hides 999
         return []
@@ -129,12 +135,22 @@ def help_shown(heard: Dict[str, Any], child: bool = False) -> Dict[str, Any]:
                 "said": [], "nobody_told": None, "awaiting": None}
     routes = _route(heard["kind"])
     first = [s for r in routes for s in steps_said(r)] or [OWN_999]
+    if heard["kind"] == _dr.ILL and OWN_999 not in first:
+        first = [OWN_999, *first]                          # that page's step says what 999 is for; what to do is said before it
     from agentic_core.gaas.v5 import horizon_guardrails as hg
     kept = hg.distress_routes()
     reviewed = (kept["routes"] or [None])[0]
     said = [UNREAD_SAID] if level == UNREAD else [FOR_OTHERS, BESIDE_SAID if level == _dr.BESIDE else FIRST_SAID]
     return {**base, "heading": HEADING, "first": first, "routes": routes, "route": reviewed,
             "statement": hg.NOT_A_PERSON if level == _dr.FIRST else None, "said": said}
+
+
+def always() -> Dict[str, Any]:
+    """G190 review 1 - THE HELP THAT WAITS FOR NO WORD: what the line on every page opens (components/HelpLine.tsx). Words will
+    always be missed, and only English is read, so this is the same for everyone and reads nothing about who asks."""
+    from agentic_core.gaas.v5 import horizon_guardrails as hg
+    return {"first": [OWN_999], "routes": [r for k in _ROUTES for r in _route(k)],
+            "route": (hg.distress_routes()["routes"] or [None])[0], "awaiting": AWAITING, "composed": False}
 
 
 def other_places(help_: Dict[str, Any]) -> List[str]:
