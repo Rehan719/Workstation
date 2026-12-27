@@ -1136,6 +1136,10 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
         If you do nothing, every larger model and every picture, speech and embedding model stays held.
       - FU-3429: name an embedding model for the dated register; its runner is built and held until then.
       - FU-3483: rule whether the transcriber's own file container may be used beside GGUF and safetensors.
+    From the protocol lab (G195, 2026-12-27), one, not urgent:
+      - FU-3531: P17.34 says that nothing in the lab listens. One trial, run only at your command, starts a listener on
+        this machine's own address inside its own sandbox and ends it with the trial. Either you allow that one, or it
+        is taken out. P17.34 is not marked before your answer.
     (The live pass's request limits were RULED on 2026-12-25: raised by 14/10 for the fourteen live roles, G137b.)
     (Six that stood here were RULED on 2026-11-19, the Owner accepting each recommendation: no birth is refused
     on the carrying capacity; streamlit, plotly and pandas's direct declaration are removed; a provider's

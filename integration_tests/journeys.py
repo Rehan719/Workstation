@@ -1158,7 +1158,7 @@ def _pulled(W: World, m: Migration) -> Dict[str, Any]:
             refused(G.NO_DRIVER.format(kind="sftp"), 503, "sftp", host="127.0.0.1", folder="/exports", source="files")
             for d in G.DIALECTS:
                 refused(G.NO_DRIVER.format(kind=d), 503, "sql_server", "orders", dialect=d, host="127.0.0.1", database="shop",
-                        source="shop")
+                        source="shop", cursors={"orders": "id"})
             del stand.asked[:]
             act = {"source_id": m.pulled, "kind": "rest", "config": config}
             got, again = m.post("sources/pull", act)["pull"], m.post("sources/pull", act)["pull"]
