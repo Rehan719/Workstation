@@ -714,6 +714,11 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-3231 (G127, 25 Dec 2026): fair use in units - an entity's included outside-model work a month is set at 100
     calls and 250,000 tokens (`agentic_core/economy/units.py` ALLOWANCE), unruled; past it the entity's own work falls
     back to the native floor, never billed. Rule the two figures. Default if you say nothing: they stay as set, unruled.
+  - FU-2750, FU-2846, FU-3010, FU-3011 (P16.25, 26 Dec 2026): before any real customer's file is read (P16.26), one real
+    export of each finance and named product, so its profile is checked against it. Send the kind only: the column names,
+    no rows. The QuickBooks Online profile is known not to match (its export is an Excel file with other column names),
+    and Sage's probably does not. Default if you say nothing: the profiles stay marked unchecked, and none is relied on
+    for a real customer.
   - FU-3497 (G164, 26 Dec 2026): you ruled "Both must agree" for a customer's final switch-over and going live. A third
     HIGH act of the same kind, putting right an identity, finance, legal, staff or regulated record while a customer
     moves in, was not in the question and stays as built: only a representative who is an administrator can have one
@@ -759,6 +764,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     yet (QURAN_TEXT_FETCH). On this laptop too: set it to true in the laptop's own environment, and for the run of
     scripts/demo_backend.py prepare. Default if you say nothing: it is off; the texts already kept are shown, and the
     page says that any other is not available here yet. A fresh installation keeps none, so it shows none of the Qur'an.
+  - FU-9752 (G181): whether a typed text goes to an outside AI model only when the person marks that one request as fit to
+    go (recommended: yes). Default if you say nothing: your ruling of 22 Nov 2026 stands (no mark is asked), and the
+    outside model stays off, so nothing goes.
   - FU-2856 (G50, W1912 and W1913): the reflection prompts, the Fitrah aid's aspect list (from a named scholar), the
     topics of ayat and the guidance texts are empty; name the sources and the scholar. Default if you say nothing:
     each list says it is empty.

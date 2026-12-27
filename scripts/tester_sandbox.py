@@ -681,6 +681,10 @@ def serve(root: Path, bound: float = 180.0, port: Optional[int] = None, wrap: Op
     head = marker(root)
     if head is None or head.get("torn_down"):
         raise Refused("the root is not a tester sandbox that is still open")
+    was = (head.get("serving") or {}).get("port")
+    if was and answers(int(was)):                # G183: the marker would forget the first server, and no stop would end it
+        raise Refused(f"it is being served already, on 127.0.0.1:{was}: stop it first (python scripts/tester_sandbox.py stop --root "
+                      f"{root})")
     port = port or free_port()
     if answers(port):
         raise Refused(f"something already answers on 127.0.0.1:{port}; a second server would drive the wrong process")

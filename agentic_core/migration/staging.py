@@ -560,10 +560,13 @@ def erase_subject(mandate_id: str, source_refs: List[str], *, by: Any, reason: s
 def erase_hook(mandate_id: str, source_refs: Optional[List[str]], who: Dict[str, Any], reason: str) -> int:
     """The journal's data-subject row "migrations/staging" (erase_person.SUBJECT_HOOKS): source_refs None is the whole
     mandate's zones, else one subject's records. Run again (the journal's replay after a restore) it erases what the
-    restore brought back and counts only that; nothing already erased is counted twice."""
+    restore brought back and counts only that; nothing already erased is counted twice. G159: with them, what a step
+    of the graph was given of theirs (execute.erase_steps)."""
+    from agentic_core.migration import execute as X
+    steps = X.erase_steps(mandate_id, source_refs, who, reason) if M.valid_id(mandate_id) else 0      # G159
     if source_refs is None:
-        return _erase_mandate(mandate_id, who, reason)
-    return _erase_subject(mandate_id, list(source_refs), who, reason)
+        return steps + _erase_mandate(mandate_id, who, reason)
+    return steps + _erase_subject(mandate_id, list(source_refs), who, reason)
 
 
 def _erase_mandate(mandate_id: str, who: Dict[str, Any], reason: str) -> int:

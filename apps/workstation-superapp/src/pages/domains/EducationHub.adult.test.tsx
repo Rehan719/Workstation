@@ -65,6 +65,8 @@ describe('the Education forms\' confirmation that the learners are adults, rende
     fireEvent.click(box());
     expect(box().checked).toBe(true);
     expect(screen.getByTestId(`${ADULT}-said`).textContent).toContain('Ticked for this request only');
+    //  G181: after the tick a request may leave, so what the platform does not recognise is said there too
+    expect(screen.getByTestId(`${ADULT}-said`).textContent).toContain('It does not recognise everything');
     fireEvent.click(screen.getByText('Generate lesson plan'));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post.mock.calls[0][0]).toBe('/api/v1/education/lesson-plan');

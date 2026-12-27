@@ -208,19 +208,20 @@ def main(argv: List[str] | None = None) -> int:
     if not argv:
         print("usage: audit_census_partition.py CENSUS.json [--surfaces]")
         return 2
+    said = sys.stderr if "--surfaces" in argv[1:] else sys.stdout     # G183: --surfaces is written to a file, where a refusal is not seen
     try:
         census = json.loads(pathlib.Path(argv[0]).read_text(encoding="utf-8"))
         declared = json.loads(SLICES.read_text(encoding="utf-8"))
     except Exception as e:                                  # noqa: BLE001 - said, never read as an empty census
-        print(f"REFUSING: the census or the slices could not be read ({type(e).__name__}: {e}). That is not a pass.")
+        print(f"REFUSING: the census or the slices could not be read ({type(e).__name__}: {e}). That is not a pass.", file=said)
         return 2
     if not census.get("routes") and not census.get("pages"):
         print("REFUSING: examined nothing - the census holds no route and no page, so there is nothing to slice. "
-              "That is not a pass.")
+              "That is not a pass.", file=said)
         return 2
     if census.get("routes") and not census.get("route_modules"):
         print("REFUSING: the census does not say which module serves each route (it was made before W970), so its "
-              "routes cannot be sliced. Make it again with scripts/audit_surface_census.py.")
+              "routes cannot be sliced. Make it again with scripts/audit_surface_census.py.", file=said)
         return 2
     out = partition(census, declared)
     if "--surfaces" in argv[1:]:

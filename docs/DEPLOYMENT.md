@@ -1110,10 +1110,12 @@ work to the floor (round W1635).
 recognises, and it does not recognise everything. On 2026-12-26 an independent reviewer's made-up texts about somebody's
 health or childhood were not recognised in 52 of 75 cases by the word lists. Since then a call may leave only when the
 platform can place the whole prompt as ordinary (`agentic_core/ai/placed_text.py`): no word for people ("I", "we", "she", a
-mother), and no word missing from its list of ordinary words (a name, another language, a rare word). On the builder's
+mother), and no word missing from its list of ordinary words (most names, another language, a rare word). On the builder's
 own sample of that day 15 of 40 plain statements still got past, and 10 of 40 ordinary requests were kept in. So
 the switch stays off until somebody other than the builder has measured the screen on a sample its builder never saw, and the
-figure has been put to the Owner. What is kept in is answered on the platform; nothing is refused.
+figure has been put to the Owner. What is kept from an outside model is answered on the platform and is not refused. The doors that
+already refused a text naming care or health (a scholarly search, an MCP call, an organisation's AI) read the longer list of
+care words too, whether the switch is on or off, so they refuse some texts they took before.
 
 **Measured on a sample its builder never saw (G181 review 1, 2026-12-27).** The reviewer, another AI session, wrote 100 private
 and 100 ordinary made-up texts before opening the rule, its lists or the builder's texts, and drove them through the general

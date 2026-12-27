@@ -1177,11 +1177,16 @@ def profile_kept_in(profile_text: Any) -> Optional[str]:
         ("speaks of a person (", "speaks of a person"),
         ("not on this platform's list of ordinary words", "holds a word that is not on this platform's list of ordinary words"),
         ("can be about an illness or a child", "holds a word that can be about an illness or a child"),
+        ("does not cover, and", "holds a script this platform's list of ordinary words does not cover"),
+        ("could not be read against", "could not be read against the list of ordinary words"),
         ("could not be run", "could not be read by the religious-content screen")) if clause in _why1682]
+    #  G181 review 2 - the Owner's ruling 4 names religion, care and children's education; a text kept because it cannot be
+    #  placed as ordinary is kept by this platform's own rule, and the sentence does not give it to the Owner
+    _by181 = (NOT_PLACED_CLAUSE if NOT_PLACED_CLAUSE in _why1682 else
+              "the one rule keeps such material on the platform whatever a call declares (the Owner's ruling 4 of 2026-11-27)")
     return ("no call of this request was sent outside the platform: your saved profile, which this platform puts "
             "before the prompt, " + (" and ".join(_found1682) or "holds material the one rule keeps on the platform")
-            + ", and the one rule keeps such material on the platform whatever a call declares (the Owner's ruling 4 "
-            "of 2026-11-27). It was served on the platform; nothing was refused. The profile's own words are not "
+            + f", and {_by181}. It was served on the platform; nothing was refused. The profile's own words are not "
             "repeated here")
 
 

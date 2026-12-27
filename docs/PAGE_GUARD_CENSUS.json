@@ -15,9 +15,9 @@
   "scan_only_no_open_clause": 32,
   "pages": 315,
   "rendered_test_files": 441,
-  "testids_declared": 3017,
-  "testids_exercised": 2179,
-  "testids_not_exercised": 838,
+  "testids_declared": 3019,
+  "testids_exercised": 2180,
+  "testids_not_exercised": 839,
   "testid_templates": 204,
   "testid_templates_exercised": 142
  },
@@ -6471,8 +6471,8 @@
    "unclassified": 3,
    "driving_a_route": 29,
    "rendered_tests": 8,
-   "testids": 24,
-   "testids_exercised": 22
+   "testids": 25,
+   "testids_exercised": 23
   },
   "apps/workstation-superapp/src/components/EducationRoutesOut.tsx": {
    "tests": 0,
@@ -7131,7 +7131,7 @@
    "unclassified": 2,
    "driving_a_route": 9,
    "rendered_tests": 1,
-   "testids": 10,
+   "testids": 11,
    "testids_exercised": 9
   },
   "apps/workstation-superapp/src/components/employment/ApplicationStudio.tsx": {
@@ -25563,6 +25563,13 @@
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx"
    ]
   },
+  "avatar-kept-on-platform": {
+   "pages": [
+    "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
+   ],
+   "exercised": false,
+   "queried_by": []
+  },
   "avatar-not-cleared": {
    "pages": [
     "apps/workstation-superapp/src/components/conversation/ConversationView.tsx"
@@ -31252,6 +31259,15 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx"
+   ]
+  },
+  "domain-kept-on-platform": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DomainTool.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx"
    ]
   },
   "domain-profile-not-usable": {

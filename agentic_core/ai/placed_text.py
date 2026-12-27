@@ -15,14 +15,15 @@ data_class.domain_class reads it after its own screens, and the two places an ou
 once more over the whole prompt that would leave (data_class.preflight, sends=).
 
 WHAT IT KEEPS IN THAT IS ORDINARY (said, not hidden): any text in the first person ("I want to open a
-bakery", "we sell garden furniture"); a customer's, a firm's or a town's name; a brand; most technical words; every language but English. Such a
+bakery", "we sell garden furniture"); a customer's, a firm's or most towns' names; a brand; most technical words; every language but English. Such a
 text is served by the platform's own model or its floor; nothing is refused.
 Review 1 (2026-12-27) added what no list can read and what identifies by a number: a word spelled out letter by letter, with
 a figure in a letter's place or in codes, and the shapes of the platform's privacy screen (contribute.personal_shapes).
 Not caught: letters given as plain numbers, an account number with no known shape. Its blind measurement: 8 of 100 private
 texts past the rule, 50 of 100 ordinary ones kept in (docs/DEPLOYMENT.md).
 WHAT IT CANNOT CATCH: a sad thing said wholly in ordinary words that names nobody and stands on no list ("the lump came
-back", "caught using at work again"). "You", "your", "our" and "their" are business words here and keep nothing in. On the
+back", "caught using at work again"). The names of 16 large UK cities, and a name that is also a
+word (Rose, Mark, Bill), are on the list of ordinary words and keep nothing in. "You", "your", "our" and "their" are business words here and keep nothing in. On the
 builder's own made-up sample, written after the rule and read once on 2026-12-26, 15 of 40 such plain statements got past
 (38 of 40 past the lists alone; integration_tests/g181_words.py): this rule narrows what may leave and clears nothing.
 

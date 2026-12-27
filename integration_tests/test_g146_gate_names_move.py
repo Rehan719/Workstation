@@ -324,6 +324,10 @@ def test_g146_c6_no_ai_path_key_or_machine_satisfies_either_exit(monkeypatch, tm
     assert writer == set(), writer
     #  CHANGED ON PURPOSE (batch M landing, G149): the waiting census names every store in a table and opens none
     #  (test_g149_safety.py test_g149_the_waiting_census_opens_no_store_)
+    #  G183: G159's bundle names it in the table of what it leaves out, and reads it nowhere (driven:
+    #  test_g183_the_stores_left_out_are_read_by_no_bundle_)
+    from bundle_left_out import only_left_out
+    store_named = {r for r in store_named if not only_left_out(r, H.MANIFEST_STORE.replace(".", r"\.") + "|MANIFEST_STORE")}
     assert store_named <= {"agentic_core/holds.py", "agentic_core/owner_records.py",
                            "agentic_core/api/_waiting_census.py"}, store_named
     assert asked == {"agentic_core/holds.py"}, asked

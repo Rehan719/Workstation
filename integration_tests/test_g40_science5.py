@@ -305,6 +305,7 @@ def test_w2327_review1_evidence_the_one_rule_keeps_keeps_the_journey_on_the_plat
     #  journey that carries evidence may stay and then says that (FU-2943); one without evidence goes (the last leg)
     ext = r.json()["external_ai"]
     assert ext["data_class"] == "person_entered" or dc.NOT_PLACED_CLAUSE in ext["basis"], ext
+    assert seen["genesis_research"]["send"] is (ext["data_class"] == "person_entered"), ("the answer and the call disagree", seen, ext)
     #  the evidence's own words name care or health material
     care = _enquiry(None, can="insulin dosing for made-up diabetic patients")
     seen.clear()
