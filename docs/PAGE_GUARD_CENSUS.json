@@ -13,13 +13,13 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 0,
-  "pages": 330,
-  "rendered_test_files": 463,
-  "testids_declared": 3125,
-  "testids_exercised": 2560,
-  "testids_not_exercised": 565,
+  "pages": 332,
+  "rendered_test_files": 465,
+  "testids_declared": 3137,
+  "testids_exercised": 2571,
+  "testids_not_exercised": 566,
   "testids_acts_not_exercised": 1,
-  "testids_says_not_exercised": 200,
+  "testids_says_not_exercised": 201,
   "testids_control_not_exercised": 114,
   "testids_structure_not_exercised": 250,
   "testid_templates": 221,
@@ -10410,8 +10410,8 @@
    "unclassified": 2,
    "driving_a_route": 6,
    "rendered_tests": 4,
-   "testids": 23,
-   "testids_exercised": 19
+   "testids": 24,
+   "testids_exercised": 20
   },
   "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.tsx": {
    "tests": 4,
@@ -37772,6 +37772,15 @@
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx"
    ]
   },
+  "held-still": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PinnedTextNote.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx"
+   ]
+  },
   "help-first": {
    "pages": [
     "apps/workstation-superapp/src/components/HelpFirst.tsx"
@@ -51859,6 +51868,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/support/Support.test.tsx"
+   ]
+  },
+  "support-help-answer": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx"
    ]
   },
   "support-knowledge": {

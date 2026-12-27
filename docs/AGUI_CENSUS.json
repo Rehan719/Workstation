@@ -71,11 +71,11 @@
  "totals": {
   "yes": 13,
   "no": 0,
-  "not_streaming": 383
+  "not_streaming": 385
  },
  "religion_children": {
   "about": "P17.16 ACCEPT (2): the religion, Qur'an and children's pages, each held to the label, Arabic and interrupt rules (see the script); 'applies when built': no page of the set streams today",
-  "files": 66,
+  "files": 68,
   "readers": [],
   "refusals": {}
  },
@@ -269,6 +269,7 @@
   {"path": "apps/workstation-superapp/src/components/qep/MemorisationExtras.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/ModerationQueue.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/OfflinePackOffer.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/qep/PinnedTextNote.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/PlanFile.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/PracticeTake.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/QEPIntelligence.tsx", "agui": "not_streaming"},
@@ -278,6 +279,7 @@
   {"path": "apps/workstation-superapp/src/components/qep/Reflection.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/ReviewMap.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx", "agui": "not_streaming"},
+  {"path": "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/SpotChecks.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx", "agui": "not_streaming"},
   {"path": "apps/workstation-superapp/src/components/qep/TeachingSession.tsx", "agui": "not_streaming"},

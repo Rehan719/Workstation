@@ -2155,6 +2155,12 @@
    "scripts": [
     "scripts/round_tools/captures/g168_immersive_capture.py"
    ]
+  },
+  "integration_tests/fixtures/no_pinned_text.py": {
+   "written_by": [
+    "G184"
+   ],
+   "how": "Not captured: a few lines written by hand for merged round G184, which show a guard the tree as it is with the Owner's Qur'an text file not pinned; it holds no verse and there is nothing to capture."
   }
  },
  "not_kept": {

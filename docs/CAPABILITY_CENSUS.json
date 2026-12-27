@@ -43910,7 +43910,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 463 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 465 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52899,7 +52899,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 804 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 808 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54096,7 +54096,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 256 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 258 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56636,7 +56636,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 483 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 486 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -73750,7 +73750,8 @@
     "health_contract": "none yet",
     "recovery_actions": "none: escalate",
     "depends_on": [
-     "module:agentic_core/ai/data_class.py"
+     "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/config.py"
     ],
     "guards": "none"
    },
@@ -74571,9 +74572,12 @@
      "module:agentic_core/organism/biobus.py",
      "module:agentic_core/route_inventory.py",
      "route_group:agentic_core/api/board.py",
+     "route_group:agentic_core/api/business_plan.py",
+     "route_group:agentic_core/api/change_control.py",
      "route_group:agentic_core/api/living_plan.py",
      "route_group:agentic_core/api/sovereign_evolution.py",
-     "route_group:agentic_core/api/transformation.py"
+     "route_group:agentic_core/api/transformation.py",
+     "route_group:agentic_core/auth/core.py"
     ],
     "guards": "none"
    },
@@ -75590,6 +75594,7 @@
      "module:agentic_core/ai/memory.py",
      "module:agentic_core/api/_irreversible.py",
      "module:agentic_core/auth/erase_person.py",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/retention.py",
@@ -75675,6 +75680,7 @@
     "depends_on": [
      "check:immune",
      "module:agentic_core/auth/owner_ids.py",
+     "module:agentic_core/config.py",
      "module:agentic_core/plan_followups.py",
      "module:agentic_core/plan_priority.py",
      "module:agentic_core/route_inventory.py",
@@ -75752,6 +75758,7 @@
     "depends_on": [
      "check:holds",
      "module:agentic_core/api/_irreversible.py",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/commercial/token_ledger.py",
      "module:agentic_core/config.py",
@@ -76983,6 +76990,7 @@
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_irreversible.py",
      "module:agentic_core/api/_strict_models.py",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/capability_scope.py",
      "module:agentic_core/config.py",
@@ -77212,6 +77220,7 @@
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/api/_irreversible.py",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
@@ -78314,6 +78323,7 @@
      "module:agentic_core/api/_waiting_people.py",
      "module:agentic_core/auth/access_grants.py",
      "module:agentic_core/auth/child_accounts.py",
+     "module:agentic_core/auth/erase_person.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/avatars/core/ratifications.py",
      "module:agentic_core/config.py",
@@ -78368,6 +78378,7 @@
     "depends_on": [
      "check:holds",
      "module:agentic_core/api/_irreversible.py",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/retention.py",
@@ -79045,6 +79056,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/api/_irreversible.py",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/body_cap.py",
      "module:agentic_core/config.py",
@@ -79320,6 +79332,7 @@
      "gateway",
      "module:agentic_core/ai/data_class.py",
      "module:agentic_core/ai/figures_rule.py",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/legal/specialist.py",
@@ -79371,6 +79384,7 @@
      "module:agentic_core/api/_irreversible.py",
      "module:agentic_core/auth/child_accounts.py",
      "module:agentic_core/auth/erase_person.py",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/entities.py",
@@ -79560,6 +79574,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "check:holds",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/religious_domain/circle.py",
      "module:agentic_core/religious_domain/circle_extras/board.py",
      "module:agentic_core/religious_domain/circle_extras/competitions.py",
@@ -79819,6 +79834,7 @@
     "depends_on": [
      "module:agentic_core/api/_irreversible.py",
      "module:agentic_core/auth/erase_person.py",
+     "module:agentic_core/auth/one_delete.py",
      "module:agentic_core/religious_domain/reflection/__init__.py",
      "module:agentic_core/religious_domain/reflection/fitrah.py",
      "module:agentic_core/religious_domain/reflection/prompts.py",
@@ -82171,6 +82187,7 @@
     "file": "agentic_core/ai/memory.py",
     "is": null,
     "imports": [
+     "agentic_core/auth/erase_person.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/store_paths.py"
@@ -82374,7 +82391,8 @@
     "file": "agentic_core/ai/use_register.py",
     "is": "route_group:agentic_core/ai/use_register.py",
     "imports": [
-     "agentic_core/ai/data_class.py"
+     "agentic_core/ai/data_class.py",
+     "agentic_core/config.py"
     ],
     "stores": []
    },
@@ -82875,9 +82893,12 @@
     "is": "route_group:agentic_core/api/cognition.py",
     "imports": [
      "agentic_core/api/board.py",
+     "agentic_core/api/business_plan.py",
+     "agentic_core/api/change_control.py",
      "agentic_core/api/living_plan.py",
      "agentic_core/api/sovereign_evolution.py",
      "agentic_core/api/transformation.py",
+     "agentic_core/auth/core.py",
      "agentic_core/gaas/v5/__init__.py",
      "agentic_core/organism/biobus.py",
      "agentic_core/route_inventory.py"
@@ -83399,6 +83420,7 @@
      "agentic_core/api/religion.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/erase_person.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/record_returns.py",
      "agentic_core/config.py",
@@ -83452,6 +83474,7 @@
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
+     "agentic_core/config.py",
      "agentic_core/organism/immune.py",
      "agentic_core/plan_followups.py",
      "agentic_core/plan_priority.py",
@@ -83487,6 +83510,7 @@
      "agentic_core/api/pricing.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/catalog/api.py",
      "agentic_core/commercial/token_ledger.py",
@@ -84104,6 +84128,7 @@
      "agentic_core/api/synthesis_studio.py",
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/capability_scope.py",
      "agentic_core/catalog/api.py",
@@ -84212,6 +84237,7 @@
      "agentic_core/api/_irreversible.py",
      "agentic_core/api/agreements.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
@@ -84796,6 +84822,7 @@
      "agentic_core/auth/access_grants.py",
      "agentic_core/auth/child_accounts.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/erase_person.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/avatars/core/ratifications.py",
      "agentic_core/config.py",
@@ -84821,6 +84848,7 @@
     "imports": [
      "agentic_core/api/_irreversible.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
@@ -85188,6 +85216,7 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/entity_service.py",
      "agentic_core/auth/names.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/remove_account.py",
      "agentic_core/config.py",
@@ -85241,6 +85270,27 @@
     "stores": [
      "store:names_history.json"
     ]
+   },
+   {
+    "file": "agentic_core/auth/one_delete.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/logger.py",
+     "agentic_core/ai/memory.py",
+     "agentic_core/api/kept.py",
+     "agentic_core/api/marketplace.py",
+     "agentic_core/api/resource_fabric.py",
+     "agentic_core/api/wellbeing.py",
+     "agentic_core/auth/erase_person.py",
+     "agentic_core/config.py",
+     "agentic_core/ingestion/api.py",
+     "agentic_core/projects/api.py",
+     "agentic_core/religious_domain/circle.py",
+     "agentic_core/religious_domain/reflection/writing.py",
+     "agentic_core/science/evidence.py",
+     "agentic_core/science/library.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/auth/outside_signin.py",
@@ -86543,6 +86593,7 @@
     "file": "agentic_core/economy/price_catalogue.py",
     "is": null,
     "imports": [
+     "agentic_core/config.py",
      "agentic_core/economy/generation_price.py",
      "agentic_core/economy/living_vsbs.py",
      "agentic_core/economy/not_for_sale.py",
@@ -87291,6 +87342,7 @@
     "imports": [
      "agentic_core/api/_irreversible.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/body_cap.py",
      "agentic_core/config.py",
@@ -91198,6 +91250,7 @@
      "agentic_core/ai/figures_rule.py",
      "agentic_core/ai/gateway.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/interop/agui/adapter.py",
@@ -91360,6 +91413,7 @@
      "agentic_core/auth/child_accounts.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/erase_person.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/economy/entities.py",
@@ -91700,6 +91754,7 @@
     "is": "route_group:agentic_core/religious_domain/circle_extras/__init__.py",
     "imports": [
      "agentic_core/auth/core.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/holds.py",
      "agentic_core/religious_domain/api.py",
      "agentic_core/religious_domain/circle.py",
@@ -92299,6 +92354,7 @@
      "agentic_core/api/_irreversible.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/erase_person.py",
+     "agentic_core/auth/one_delete.py",
      "agentic_core/religious_domain/reflection/__init__.py",
      "agentic_core/religious_domain/reflection/fitrah.py",
      "agentic_core/religious_domain/reflection/prompts.py",

@@ -1107,7 +1107,7 @@
     "test_w1950_",
     "test_w1676b_"
    ],
-   "open_rows": 9
+   "open_rows": 12
   },
   {
    "id": "P4.3",
@@ -1173,7 +1173,7 @@
     "test_w1739_",
     "test_w1740_"
    ],
-   "open_rows": 8
+   "open_rows": 7
   },
   {
    "id": "P5.2",
@@ -4386,7 +4386,7 @@
    "guards": [
     "test_w3301_"
    ],
-   "open_rows": 4
+   "open_rows": 3
   },
   {
    "id": "P17.40",
@@ -5235,7 +5235,7 @@
   }
  ],
  "census": {
-  "routes": 1377,
+  "routes": 1378,
   "pages": 79,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5257,7 +5257,7 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1377,
+   "route": 1378,
    "route_group": 153,
    "step": 30,
    "store": 295,
@@ -5466,7 +5466,7 @@
   },
   {
    "id": "AC02",
-   "strength": "none",
+   "strength": "E2",
    "holds": [
     "H01",
     "H03",
@@ -5478,7 +5478,7 @@
     "E2 guard test_w1728_",
     "E2 guard test_w1950_",
     "E0 register docs/HOLDS_REGISTER.json",
-    "E2 record ev-b4c4c296c45d"
+    "E2 record ev-e9f3044d7a8b"
    ]
   },
   {
@@ -5518,7 +5518,7 @@
    "evidence": [
     "E2 guard test_w1802_",
     "E0 register docs/HOLDS_REGISTER.json",
-    "E2 record ev-01ae502818be"
+    "E2 record ev-08cc74b6d3af"
    ]
   },
   {
@@ -5778,9 +5778,7 @@
   "AC05: H07 is named in no current release manifest",
   "AC12: H47 is named in no current release manifest"
  ],
- "problems": [
-  "AC02: its evidence record ev-b4c4c296c45d does not resolve"
- ],
+ "problems": [],
  "coverage": [
   {
    "slice": "entities",
