@@ -16,9 +16,9 @@
   "pages": 334,
   "rendered_test_files": 469,
   "testids_declared": 3138,
-  "testids_exercised": 2572,
-  "testids_not_exercised": 566,
-  "testids_acts_not_exercised": 1,
+  "testids_exercised": 2573,
+  "testids_not_exercised": 565,
+  "testids_acts_not_exercised": 0,
   "testids_says_not_exercised": 201,
   "testids_control_not_exercised": 114,
   "testids_structure_not_exercised": 250,
@@ -7721,7 +7721,7 @@
    "driving_a_route": 0,
    "rendered_tests": 1,
    "testids": 12,
-   "testids_exercised": 6
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/components/HelpLine.tsx": {
    "tests": 0,
@@ -8092,6 +8092,16 @@
    "rendered_tests": 2,
    "testids": 16,
    "testids_exercised": 14
+  },
+  "apps/workstation-superapp/src/components/SendOutside.tsx": {
+   "tests": 1,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 0,
+   "testids_exercised": 0
   },
   "apps/workstation-superapp/src/components/ServingNow.tsx": {
    "tests": 3,
@@ -25899,11 +25909,13 @@
   "test_w998_fu399_organism_anatomy_names_every_failed_read_and_never_shows_an_unread_log_as_empty": {
    "pages": [
     "apps/workstation-superapp/src/components/ReadFailures.tsx",
+    "apps/workstation-superapp/src/components/SendOutside.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx"
    ],
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/SendOutside.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.lab.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.nested.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.test.tsx",
@@ -37786,9 +37798,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/HelpFirst.tsx"
    ],
-   "exercised": false,
-   "queried_by": [],
-   "carries": "acts"
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
   },
   "help-first-beside": {
    "pages": [

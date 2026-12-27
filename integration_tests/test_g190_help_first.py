@@ -340,6 +340,10 @@ def test_g190_another_language_gets_the_help_itself_where_a_help_line_is_already
         assert H.hear({"a": t}) is None, t
     d = c.post("/api/v1/support/ask", json={"query": W.OTHER_LANGUAGES[0]}).json()
     assert d["help_first"]["level"] == "unread" and H.UNREAD_SAID in d["help_first"]["said"]
+    #  a reference is no language: its letters were counted as five foreign words, by the chance of its digits
+    for code in ("training w1718c3a9bf0c2de-t", "ref 3f1a9c2b7d4e", "A1B2C3D4E5F6 G7H8J9"):
+        assert H.hear({"a": code}, help_line=True) is None, code
+    assert H.hear({"a": W.OTHER_LANGUAGES[0] + " a1b2c3d4"}, help_line=True)["level"] == "unread"
 
 
 # ── a child ───────────────────────────────────────────────────────────────────────────────────────────

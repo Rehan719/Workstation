@@ -679,7 +679,7 @@
    "guards": [
     "test_w786_"
    ],
-   "open_rows": 4
+   "open_rows": 6
   },
   {
    "id": "P2.41",
@@ -4212,7 +4212,7 @@
     "test_w3301_",
     "test_w3321_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P17.22",
@@ -4339,7 +4339,7 @@
     "test_w3301_",
     "test_w3334_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P17.35",
@@ -5140,7 +5140,7 @@
   },
   {
    "id": "entities",
-   "routes": 120,
+   "routes": 121,
    "pages": 7
   },
   {
@@ -5235,7 +5235,7 @@
   }
  ],
  "census": {
-  "routes": 1378,
+  "routes": 1379,
   "pages": 79,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5257,7 +5257,7 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1378,
+   "route": 1379,
    "route_group": 153,
    "step": 30,
    "store": 295,

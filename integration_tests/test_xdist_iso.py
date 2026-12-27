@@ -71,7 +71,20 @@ def test_the_suite_calls_no_outside_service_and_the_quran_provider_fails_closed(
     monkeypatch.setattr(socket.socket, "connect", connect)
     monkeypatch.setattr(rd, "_QURAN_CACHE", tmp_path)
     monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): off, the provider is not even tried
+    #  CHANGED ON PURPOSE (G184): the Owner's file answers before any provider, and nothing is asked; with no file pinned the
+    #  provider is tried, as here
+    asked, ask = [], rd._read_answer
+
+    async def seen(url, *a, **k):
+        asked.append(url)
+        return await ask(url, *a, **k)
+    monkeypatch.setattr(rd, "_read_answer", seen)
+    asyncio.run(rd.fetch_ayah_arabic(1, 1))
+    assert asked == [] and opened == [] and list(tmp_path.iterdir()) == [], opened
+    monkeypatch.setattr(rd._pinned, "pinned", lambda: False)
+    monkeypatch.setattr(rd, "_NO_TEXT_SINCE", {})
     assert asyncio.run(rd.fetch_ayah_arabic(1, 1)) is None
+    assert len(asked) == 1 and asked[0].startswith(rd._QURAN_API), ("the provider was not tried", asked)
     assert list(tmp_path.iterdir()) == [] and opened == [], opened
 
     async def get():

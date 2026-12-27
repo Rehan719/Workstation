@@ -64,7 +64,7 @@ describe('G190 review 1, the line on every page', () => {
     const asked = answer(503, { detail: 'busy' });
     render(<HelpLine />);
     fireEvent.click(screen.getByTestId('help-line-open'));
-    expect((await screen.findByTestId('urgent-missing')).textContent).toBe(URGENT_MISSING);
+    await waitFor(() => expect(screen.getByTestId('urgent-missing').textContent).toBe(URGENT_MISSING));
     expect(screen.getByTestId('help-line-999').textContent).toBe(LINE_999);
     fireEvent.click(screen.getByTestId('help-line-close'));
     fireEvent.click(screen.getByTestId('help-line-open'));

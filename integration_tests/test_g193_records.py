@@ -261,6 +261,32 @@ def test_g193_a_source_of_the_science_library_stays_deleted(monkeypatch, tmp_pat
           lambda i: i in p.read_text(encoding="utf-8"), *ids)
 
 
+def test_g193_a_delete_made_with_sign_in_off_is_made_again_once_it_is_on(monkeypatch, tmp_path, journal):
+    """Found by the suite (run 52130534047): a science library's delete of the one person of a platform with sign-in off, replayed
+    after sign-in was turned on, was refused for want of an account, so the replay stopped and the whole platform stayed held."""
+    import dataclasses
+    from agentic_core import config
+    from agentic_core.science import evidence as E, library as L
+    monkeypatch.setattr(config, "settings", dataclasses.replace(config.settings, data_dir=str(tmp_path / "data")))
+    monkeypatch.setenv("AUTH_ENABLED", "false")
+    cols = [c.get("collection_id") or c["id"] for c in (L.create_collection(None, None, n) for n in ("one", "two"))]
+    srcs = [E.add_source(None, None, {"title": f"a made-up paper {n}"}, "entered_by_person")["id"] for n in ("one", "two")]
+    p = E._path(E.owner_key(None))
+
+    def gone(kind, delete, which):
+        def now():
+            delete(None, E.ANY, which)
+            OD.journal(kind, which)
+            monkeypatch.setenv("AUTH_ENABLED", "true")          # the Owner turns sign-in on; then an older copy comes back
+        return now
+    for kind, delete, (out, stays) in (("science_collection", L.delete_collection, cols), ("science_source", L.delete_source, srcs)):
+        monkeypatch.setenv("AUTH_ENABLED", "false")
+        _back([p], gone(kind, delete, out), lambda i: i in p.read_text(encoding="utf-8"), out, stays)
+    with pytest.raises(E.Refused):                              # and nobody else reaches that file with no account
+        L.delete_collection(None, E.ANY, cols[1])
+    assert cols[1] in p.read_text(encoding="utf-8")
+
+
 # ── FU-3570: a cache knows its file by a descriptor ───────────────────────────────────────────────────────────────────
 def _by_a_path(src: str) -> bool:
     """Whether the code reads a file's change time from what a PATH answers: os.stat(p) or p.stat(), not os.fstat(fd)."""

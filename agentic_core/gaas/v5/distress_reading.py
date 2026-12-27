@@ -52,7 +52,9 @@ _SQUASH = re.compile(r"([a-z])\1{2,}")
 
 def plain(text: Any) -> str:
     """The words in one spelling: one form of each letter, nothing nobody sees, lower case, the common misspellings mended."""
-    t = "".join(c for c in unicodedata.normalize("NFKC", str(text or "")) if unicodedata.category(c) != "Cf")
+    t = str(text or "")
+    if not t.isascii():                                     # plain ASCII is its own NFKC and holds no hidden sign
+        t = "".join(c for c in unicodedata.normalize("NFKC", t) if unicodedata.category(c) != "Cf")
     t = t.replace("\u2019", "'").replace("\u2018", "'").replace("`", "'").lower()
     t = re.sub(r"(?<=[a-z])[*0@1$](?=[a-z])", lambda m: {"0": "o", "1": "i", "@": "a", "$": "s", "*": "i"}[m.group(0)], t)
     #  letters set apart ("k i l l"): put together where a whole word of them is
@@ -418,6 +420,7 @@ def unread_language(text: Any) -> bool:
         return False
     if sum(1 for c in letters if "LATIN" not in unicodedata.name(c, "")) * 2 > len(letters):
         return True
-    words = re.findall(r"[^\W\d_']+(?:'[^\W\d_]+)?", t)
+    #  a word with a digit in it is a reference or a code ("w1718c3ab9f"), whole: its letters are no words of any language
+    words = [w for w in re.findall(r"[^\W_']+(?:'[^\W\d_]+)?", t) if not (w.isascii() and re.search(r"\d", w))]
     known = {w for w in words if w in _ENGLISH}
     return len(words) >= 5 and (len(known) < 2 if len(words) < 20 else sum(1 for w in words if w in _ENGLISH) * 10 < len(words))

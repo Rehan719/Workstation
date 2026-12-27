@@ -29,6 +29,7 @@ describe('G190 help first', () => {
     expect(words.className).toContain('text-base');
     expect(screen.getByRole('dialog', { name: HELP.heading })).toBeTruthy();
     expect(screen.getByTestId('help-first-place').textContent).toContain('A made-up line, 000');
+    expect(screen.getByTestId('help-first-awaiting').textContent).toBe(HELP.awaiting);
     fireEvent.click(screen.getByTestId('help-first-close'));
     await waitFor(() => expect(screen.queryByTestId('help-first')).toBeNull());
     expect(document.activeElement).toBe(screen.getByText('before'));

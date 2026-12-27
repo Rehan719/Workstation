@@ -152,9 +152,10 @@ def read(owner_id: Optional[str]) -> Dict[str, Any]:
     return _load(_path(owner_key(owner_id)), owner_id) or _empty(owner_id)
 
 
-def mutate(owner_id: Optional[str], change: Callable[[Dict[str, Any]], Any]) -> Any:
-    """One hold of the file's lock: read whole, change, write whole. CHANGE raises Refused to write nothing."""
-    owner_id = _owner(owner_id)
+def mutate(owner_id: Optional[str], change: Callable[[Dict[str, Any]], Any], again: bool = False) -> Any:
+    """One hold of the file's lock: read whole, change, write whole. CHANGE raises Refused to write nothing. AGAIN is the erasure
+    journal's replay alone (auth/one_delete.py): a delete made while sign-in was off is made again in the same file once it is on."""
+    owner_id = owner_id if again else _owner(owner_id)
     path = _path(owner_key(owner_id))
     with store_lock(path):
         doc = _load(path, owner_id)
