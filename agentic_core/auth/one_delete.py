@@ -283,7 +283,7 @@ def _science(which: str):
         for e, thing in rows:
             owner = None if e["user_id"] == thing else e["user_id"]
             try:
-                getattr(library, which)(owner, evidence.ANY, thing)
+                getattr(library, which)(owner, evidence.ANY, thing, again=True)
             except evidence.Unknown:
                 continue
             done.append((e, thing))

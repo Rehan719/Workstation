@@ -28,6 +28,7 @@ Everything here is made up: people, businesses, products, prices (virtual WST or
 from __future__ import annotations
 
 import datetime
+import contextlib
 import json
 import os
 import pathlib
@@ -69,7 +70,7 @@ BY_THE_DRIVER: Dict[str, str] = {
     "J": "the buyer's wallet is opened and the fixture balance set; the peer is listed, given its key and moved to approved by "
          "calls that stand for the terminal; its approval is a person's, through the routes",
     "R": "the source ids are made by the fixture maker's own function; a call puts the made-up credential and the operator's "
-         "word on whose it is into the process; what the named reader may see is read by the stores' own rule, since the channel and knowledge "
+         "word on whose it is into the process, or starts the server again with them; what the named reader may see is read by the stores' own rule, since the channel and knowledge "
          "routes are held; the bundle is restored by the restore command's own function",
     "A10": "all of it: the rehearsal is the drill's own process",
     "N07": "the choosing rule and the filing are the exercise's own functions; the change is submitted by a request",
@@ -165,6 +166,18 @@ class World:
     def own(self, module: Any, name: str, path: pathlib.Path) -> None:
         """A store whose path the module fixes, moved under the test's own folder (the served run has its own)."""
         self.mp.setattr(module, name, lambda: path)
+
+    @contextlib.contextmanager
+    def pulls_from(self, port: int) -> Any:
+        """(put, others) for the pull step alone: PUT sets the machine's settings, OTHERS answers the connections refused, every one
+        but those to 127.0.0.1:port. Undone at its end."""
+        with self.mp.context() as mp:
+            refused = _only(mp, port)
+
+            def put(settings: Dict[str, str]) -> None:
+                for k, v in settings.items():
+                    mp.setenv(k, v)
+            yield put, lambda: refused
 
     def switch(self, names: List[str], on: bool) -> None:
         for s in names:
@@ -1136,7 +1149,7 @@ def _pulled(W: World, m: Migration) -> Dict[str, Any]:
     from agentic_core.adapters import pull as G
     name, stand = "MIGRATION_SECRET_JOURNEY", _Bookings()
     try:
-        with W.mp.context() as mp:
+        with W.pulls_from(stand.port) as (put, others):
             config = {"url": stand.url("/v1/bookings"), "cursor": "made_on", "source": "bookings", "object": "bookings",
                       "credential_ref": name}
 
@@ -1144,17 +1157,15 @@ def _pulled(W: World, m: Migration) -> Dict[str, Any]:
                 body = {"source_id": m.pulled, "kind": kind, "config": {**config, **other} if kind == "rest" else other}
                 said = str(m.post("sources/pull", {**body, "object": obj}, code).get("detail"))
                 assert why in said, (why, said)
-            others = _only(mp, stand.port)
             refused(G.OFF, 403)                                          # as the machine stands: off
-            mp.setenv(PULL_ON, "true")
-            mp.setenv("WS_CONTAINED", "1")                                  # the gate's own rule: loopback literals alone
-            mp.setenv(name, stand.token)
+            #  the gate's own rule under WS_CONTAINED: loopback literals alone
+            put({PULL_ON: "true", "WS_CONTAINED": "1", name: stand.token})
             refused(G.NOT_ITS_CREDENTIAL, 403)                              # the operator has not said whose it is
-            mp.setenv(G.CREDENTIALS_FOR, f"{m.id}|127.0.0.1|{name}")
+            put({G.CREDENTIALS_FOR: f"{m.id}|127.0.0.1|{name}"})
             refused(G.OFF_LIST, 403, url=f"http://localhost:{stand.port}/v1/bookings")
-            assert stand.asked == [] and others == [], "a refused pull opened something"
+            assert stand.asked == [] and others() == [], "a refused pull opened something"
             refused("could not be reached", 502, url=stand.url("/v1/elsewhere"), source="elsewhere")                                 # its next page is at another port
-            assert others == [("127.0.0.1", stand.shut)], others
+            assert others() == [("127.0.0.1", stand.shut)], others()
             refused(G.NO_DRIVER.format(kind="sftp"), 503, "sftp", host="127.0.0.1", folder="/exports", source="files")
             for d in G.DIALECTS:
                 refused(G.NO_DRIVER.format(kind=d), 503, "sql_server", "orders", dialect=d, host="127.0.0.1", database="shop",
@@ -1162,7 +1173,8 @@ def _pulled(W: World, m: Migration) -> Dict[str, Any]:
             del stand.asked[:]
             act = {"source_id": m.pulled, "kind": "rest", "config": config}
             got, again = m.post("sources/pull", act)["pull"], m.post("sources/pull", act)["pull"]
-            assert len(others) == 1 and len(stand.asked) == 6, (others, stand.asked)
+            tried = len(others())
+            assert tried == 1 and len(stand.asked) == 6, (others(), stand.asked)
         refused(G.OFF, 403)                                                 # and off again
     finally:
         stand.httpd.shutdown()
@@ -1176,7 +1188,7 @@ def _pulled(W: World, m: Migration) -> Dict[str, Any]:
     held = [p for p in W.data.rglob("*") if p.is_file() and stand.token.encode() in p.read_bytes()]
     assert not held, "the made-up credential was kept"
     return {"records": got["records"], "pages": 3, "in_the_ledger": led["count"], "new_on_a_second_read": again["records"],
-            "other_connections_refused": len(others), "no_driver": ["sftp", *G.DIALECTS]}
+            "other_connections_refused": tried, "no_driver": ["sftp", *G.DIALECTS]}
 
 
 @journey("R", "The reference migration: a made-up SME brought in end to end, cut over, returned, exported and left",
@@ -1519,8 +1531,14 @@ SEAM = '''import hashlib, json, os, pathlib, signal, socket
 D = pathlib.Path(os.environ["JOURNEY_SEAM"])
 
 
+real_connect = socket.socket.connect
+
+
 def refuse(self, address, *a, **k):
-    with open(D / "connect.log", "a") as fh:
+    pulls = D / "pull_port"                                   # while the pull step runs: its stand-in's port alone
+    if pulls.exists() and address == ("127.0.0.1", int(pulls.read_text())):
+        return real_connect(self, address)
+    with open(D / ("pull.log" if pulls.exists() else "connect.log"), "a") as fh:
         fh.write(repr(address) + chr(10))
     raise ConnectionRefusedError("a journey's server connects nowhere")
 
@@ -1574,6 +1592,7 @@ class ServedWorld(World):
         (self.seam / "sitecustomize.py").write_text(SEAM, encoding="utf-8")
         self.jobs, self.cca = self.data / "jobs", self.data / "change_control"
         self.on: List[str] = []
+        self.extra: Dict[str, str] = {}
         self.root_now = self.data
         self.starts, self.kills, self.peers_server = 0, 0, None
         self.refused_as_unknown = []
@@ -1595,7 +1614,7 @@ class ServedWorld(World):
     def _env(self, e: Dict[str, str]) -> Dict[str, str]:
         return {**e, "PYTHONPATH": str(self.seam) + os.pathsep + e["PYTHONPATH"], "JOURNEY_SEAM": str(self.seam),
                 "DATA_DIR": str(self.root_now), "WORKSTATION_DATA_DIR": str(self.root_now),
-                "WORKSTATION_UEG_PATH": str(self.root_now / "ueg.json"), **{s: "true" for s in self.on}}
+                "WORKSTATION_UEG_PATH": str(self.root_now / "ueg.json"), **{s: "true" for s in self.on}, **self.extra}
 
     def restored_whole(self) -> Dict[str, int]:
         """The whole installation backed up by the platform's own tool, restored into an empty folder and served from
@@ -1731,6 +1750,27 @@ class ServedWorld(World):
             assert self.peers_server.poll() is None and time.time() < end, (self.tmp / "listener.log").read_text()[-900:]
             time.sleep(0.5)
         return httpx.Client(base_url=f"http://127.0.0.1:{port}", headers={"host": HOST}, timeout=120, trust_env=False)
+
+    @contextlib.contextmanager
+    def pulls_from(self, port: int) -> Any:
+        """As World's, in the server: each setting is in its environment when it starts, so it is started again with them; the
+        seam lets the one loopback port through and writes every other try apart."""
+        import ast
+        log, gate = self.seam / "pull.log", self.seam / "pull_port"
+        log.write_text("")
+        gate.write_text(str(port))
+
+        def put(settings: Dict[str, str]) -> None:
+            self.extra = {**self.extra, **settings}
+            self.stop()
+            self.start()
+        try:
+            yield put, lambda: [ast.literal_eval(x) for x in log.read_text().splitlines()]
+        finally:
+            gate.unlink()
+            self.extra = {}
+            self.stop()
+            self.start()
 
     def killed_at_the_order(self, act: Callable[[], Any]) -> None:
         import signal

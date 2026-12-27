@@ -32892,7 +32892,8 @@ def test_w542_a_support_change_is_the_agencys_to_decide_and_a_ledger_miss_is_rep
             assert "?? 0" not in _ln and "|| 0" not in _ln, ("the page defaults the rate to a number", _ln)
     assert "sla.basis" in _tsx, "the page does not print the backend's own basis for the rate"
     assert "provenanceBadge" in _tsx, "the page shows an answer without the shared provenance helper"
-    assert "ans.ledger.basis" in _tsx, "the page paraphrases the ledger state instead of printing it"
+    #  CHANGED ON PURPOSE (G190): help said in place of an answer has no ledger entry, so the basis is read where there is one
+    assert "{ans.ledger?.basis}</span>" in _tsx, "the page paraphrases the ledger state instead of printing it"
     #  and it is REACHED: registered as a route and offered in the navigation. ACTIVE, not merely present —
     #  a commented-out route still contains its own path string, so `'path="/support"' in src` passes on a
     #  page nobody can open. That is the same hole as a JSX gate naming its field in both the condition and
@@ -106841,12 +106842,26 @@ def test_w1195_p518_an_explicit_ask_for_a_reserved_instrument_is_refused_at_the_
         assert r.status_code == 200, ("a mention or an address in the parties read as an ask", parties, r.text[:200])
     assert len(sent) == n + 2
     n = len(sent)
+    from agentic_core import help_first as _hf190
+    read190, _hear190 = [], _hf190.hear
+
+    def _timed190(*a, **k):
+        t1 = time.thread_time()
+        try:
+            return _hear190(*a, **k)
+        finally:
+            read190.append(time.thread_time() - t1)
+    monkeypatch.setattr(_hf190, "hear", _timed190)
     for text, status in (("A letter to the agent. " * 4400 + "Draft the TR1 for my flat.", 409),
                          (("We share your details with lenders to arrange a mortgage on your home. " * 1400)[:100000], 200),
                          (("Do it. " * 14286)[:100000], 200)):     # an ask in every sentence
+        read190.clear()
         t0 = time.process_time()   # the screen's own work: other programs on a loaded machine do not lengthen it
         r = client.post("/api/v1/law/generate", json={"template_id": "service_agreement", "custom_instructions": text})
-        took = time.process_time() - t0
+        #  CHANGED ON PURPOSE (G190): the reading for help first now goes before every door; its work is held to the same
+        #  bound by itself, and the rest of the request to the bound it had
+        took = time.process_time() - t0 - sum(read190)
+        assert len(read190) == 1 and read190[0] < 2.0, read190
         assert len(text) >= 99000 and r.status_code == status and took < 2.0, (len(text), r.status_code, took)
     assert len(sent) == n + 2, "the long ask was drafted, or a long ordinary request was refused"
     n = len(sent)
@@ -111637,6 +111652,15 @@ def test_w1238_the_ceo_reply_is_shown_as_formatted_text_through_one_shared_rende
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
 #  W1239 - with no model connected, the AI CEO says so in plain words instead of showing the floor's frame
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _nothing_said_before(monkeypatch):
+    """No meeting minuted and no profile saved by an earlier test of the same process. Since G181 (the Owner's "Yes, tick each
+    request") a word of either that cannot be placed as ordinary keeps the CEO's call on the platform, and the notice says so."""
+    from agentic_core.ai import user_context as _uc
+    from agentic_core.api.v138 import ceo as _ceo
+    monkeypatch.setattr(_ceo.meeting_log, "log", [])
+    monkeypatch.setattr(_uc, "load_preamble", lambda owner_id: "")
+
+
 def test_w1239_with_no_model_connected_the_ceo_says_so_instead_of_showing_the_floors_frame(client, monkeypatch):
     """W1239. Found on the live site (no model on the machine): asked "Hi" and "what are your priorities", the AI CEO
     answered with the structured floor's frame ("## Assessment", the request's most frequent words, "WITHHELD — no
@@ -111699,6 +111723,7 @@ def test_w1239_with_no_model_connected_the_ceo_says_so_instead_of_showing_the_fl
     #  1. a fresh server's stores: nothing held
     monkeypatch.setattr(_board, "_load", lambda: [])
     monkeypatch.setattr(_bp, "_load", lambda scope: {"objectives": []})
+    _nothing_said_before(monkeypatch)
     said = {}
     for ask in ("Hi", "what are your priorities"):
         fr, text = frames(ask)
@@ -111993,6 +112018,7 @@ def test_w1240_without_a_model_the_ceo_recites_the_plans_open_items_as_stored_in
 
     monkeypatch.setattr(_board, "_load", lambda: [])
     monkeypatch.setattr(_bp, "_load", lambda scope: {"objectives": []})
+    _nothing_said_before(monkeypatch)
 
     def frames(message):
         r = client.post("/api/v138/ceo/chat", json={"message": message, "context": []})
@@ -163594,7 +163620,9 @@ def test_w1971_a_lesson_awaiting_a_scholar_is_screened_beside_the_queue_and_noth
     panel = _w1971_src("components/qep/ScholarReviewPanel.tsx")
     block = panel[panel.index('<div data-testid="scholar-lessons">'):panel.index("</Card></div>")]
     assert "<ScreenBeside s={lessonScreens[l.content_key]} />" in block and "decide(" not in block and "<Button" not in block
-    assert "{screens[it.content_key] && <ScreenBeside s={screens[it.content_key]} />}" in panel
+    #  CHANGED ON PURPOSE (G184 review 2): the statement on the text's edition names its own source; every item keeps its screen
+    assert ("{screens[it.content_key] && <ScreenBeside s={screens[it.content_key]} "
+            "named={it.content_key.startsWith(EDITION_KEY)} />}") in panel
     vt = _w1971_src("components/qep/ScholarReviewPanel.lessons.test.tsx")
     assert "expect(within(lesson).queryAllByRole('button')).toHaveLength(0);" in vt and \
         "expect(screen.queryByTestId('scholar-lessons')).toBeNull();" in vt

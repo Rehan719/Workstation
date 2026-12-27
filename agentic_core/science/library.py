@@ -421,7 +421,8 @@ def source_name(doc: Dict[str, Any], sid: str) -> str:
     return str(title or (ids[0] if ids else sid))
 
 
-def delete_source(owner_id, vsb_id, source_id: str, ask: Optional[Callable[[str], None]] = None) -> Dict[str, Any]:
+def delete_source(owner_id, vsb_id, source_id: str, ask: Optional[Callable[[str], None]] = None,
+                  again: bool = False) -> Dict[str, Any]:
     """A source with its spans, documents and notes: this cannot be undone, so ASK (given the source's name, once the
     source is known to be the caller's) refuses unless it was typed back; a refusal writes nothing."""
     scope = _scope(owner_id, vsb_id)
@@ -432,10 +433,11 @@ def delete_source(owner_id, vsb_id, source_id: str, ask: Optional[Callable[[str]
         if ask is not None:
             ask(source_name(doc, source_id))
         return _drop_source(doc, lib, source_id)
-    return {"removed": evidence.mutate(owner_id, change), "what_remains": REMAINS_SOURCE}
+    return {"removed": evidence.mutate(owner_id, change, again), "what_remains": REMAINS_SOURCE}
 
 
-def delete_collection(owner_id, vsb_id, col_id: str, ask: Optional[Callable[[str], None]] = None) -> Dict[str, Any]:
+def delete_collection(owner_id, vsb_id, col_id: str, ask: Optional[Callable[[str], None]] = None,
+                      again: bool = False) -> Dict[str, Any]:
     """A collection and its kept versions (its sources stay): this cannot be undone, so ASK (given the collection's
     name, once it is known to be the caller's) refuses unless it was typed back; a refusal writes nothing."""
     scope = _scope(owner_id, vsb_id)
@@ -447,7 +449,7 @@ def delete_collection(owner_id, vsb_id, col_id: str, ask: Optional[Callable[[str
             ask(str(rec.get("name") or ""))
         del lib["collections"][col_id]
         return {"collections": 1}
-    return {"removed": evidence.mutate(owner_id, change), "what_remains": REMAINS_COLLECTION}
+    return {"removed": evidence.mutate(owner_id, change, again), "what_remains": REMAINS_COLLECTION}
 
 
 def delete_everything(owner_id, vsb_id) -> Dict[str, Any]:
