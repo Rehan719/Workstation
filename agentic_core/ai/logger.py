@@ -216,17 +216,19 @@ _UNOWNED = "owner_id IS NULL AND (owner_basis IS NULL OR owner_basis <> ?) AND u
 
 
 def unowned_rows(db_path=None) -> dict:
-    """{"rows", "oldest", "platform"}: the rows under no name, the oldest's time, and how many say whose work they are."""
+    """{"rows", "oldest", "platform", "older"}: the rows under no name, the oldest's time, how many say whose work they are,
+    and how many rows under a name were kept before a row said why it is that person's (G186: those are not looked into)."""
     from agentic_core.ai.words_owner import SIGN_IN_OFF, WORK
     path = str(db_path or interaction_logger.db_path)
     if not os.path.exists(path):
-        return {"rows": 0, "oldest": None, "platform": 0}
+        return {"rows": 0, "oldest": None, "platform": 0, "older": 0}
     conn = _open_strict(path)
     try:
         n, oldest, ours = conn.execute(
             "SELECT COUNT(*), MIN(timestamp), COALESCE(SUM(owner_basis LIKE ? || '%'), 0) FROM logs WHERE " + _UNOWNED,
             [WORK, SIGN_IN_OFF]).fetchone()
-        return {"rows": n, "oldest": oldest, "platform": ours}
+        older = conn.execute("SELECT COUNT(*) FROM logs WHERE owner_id IS NOT NULL AND owner_basis IS NULL").fetchone()[0]
+        return {"rows": n, "oldest": oldest, "platform": ours, "older": older}
     except sqlite3.DatabaseError as exc:
         raise LogUnreadable(f"the interaction log could not be read whole ({exc.__class__.__name__})") from None
     finally:

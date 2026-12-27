@@ -719,6 +719,16 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     no rows. The QuickBooks Online profile is known not to match (its export is an Excel file with other column names),
     and Sage's probably does not. Default if you say nothing: the profiles stay marked unchecked, and none is relied on
     for a real customer.
+  - FU-9905 (G186, 26 Dec 2026): how long to keep an older prompt with nobody's name on it. Every prompt is now kept under
+    the name of the person who sent it, and an erasure reaches it; what was kept before with no name may hold anyone's
+    words, so an erasure cannot reach it, and says so. Give the number of days. Recommended: 30, as an AG-UI run (the
+    same kind of record) is kept. Default if you say nothing: nothing ages them out, and every erasure and every
+    person's own file goes on saying that they may hold the person's words.
+  - FU-9907 (G186, 26 Dec 2026): what a person takes once they are no longer a child. While they are one, their records
+    go to their own guardian alone, and that ends with the guardian's link. Nothing on the platform turns a child's
+    account into an adult's yet, so nobody waits on this. Say whether the grown person takes their own old records.
+    Recommended: yes. Default if you say nothing: those records are in nobody's file. (Settled 27 Dec 2026, as recommended:
+    a guardian's file says recordings the child chose to keep are never in it, and not whether there are any.)
   - FU-3497 (G164, 26 Dec 2026): you ruled "Both must agree" for a customer's final switch-over and going live. A third
     HIGH act of the same kind, putting right an identity, finance, legal, staff or regulated record while a customer
     moves in, was not in the question and stays as built: only a representative who is an administrator can have one

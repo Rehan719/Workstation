@@ -1626,7 +1626,7 @@ def unowned() -> dict:
         raise Refused(str(exc)) from None
     rows = _strict(MEMORY_FILE, [], list) if pathlib.Path(MEMORY_FILE).exists() else []
     return {"interactions.db": log["rows"], "memory.json": sum(1 for r in rows if _nobodys(r)),
-            "platform_rows": log["platform"]}
+            "platform_rows": log["platform"], "older_rows": log["older"]}
 
 
 def age_out_unowned(now=None, reg: dict | None = None) -> dict:
@@ -1713,7 +1713,11 @@ def _unowned_said() -> str:
             f"nobody's name ({n['platform_rows']} of them the platform's own work), so an erasure by name does not reach "
             f"them and cannot tell whether any holds this person's words; {rule}. What another person was answered about this "
             "person's business or record is kept without its words; one kept before that rule is under the asker's "
-            "name and is not erased with this person")
+            "name and is not erased with this person. "
+            f"{n['older_rows']} older row(s) under other names were kept before a row said whose words it holds: one of "
+            "them may hold this person's words (a colleague's draft, an administrator's report); they are not looked "
+            "into, nothing ages them out, and each goes only when its own asker's records are erased. So not all of "
+            "this person's words are known to be erased")
 
 
 def _not_reached() -> str:

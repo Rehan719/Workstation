@@ -1107,7 +1107,7 @@
     "test_w1950_",
     "test_w1676b_"
    ],
-   "open_rows": 3
+   "open_rows": 6
   },
   {
    "id": "P4.3",
@@ -3820,12 +3820,12 @@
   {
    "id": "P16.21",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3119",
    "guards": [
     "test_w3024_",
     "test_w3119_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.22",

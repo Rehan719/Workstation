@@ -58273,11 +58273,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.21",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3525",
       "note": "",
       "tier": 2,
-      "slot_source": "P16.21: its clause (4), in the Owner's word of 2026-12-26"
+      "slot_source": "P16.21: its clause (4), in the Owner's word of 2026-12-26",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built by G186, whose own number is given at its landing (W3525 is the round of the bundle it completes). bundle.py THE_EXCEPTION, live_parts and own_parts; held by integration_tests/test_g186_bundle_erasure.py, bundle_erasure_table.py and the marks drive on the finished files Learned: nothing new was learned",
+      "closed_on": "2026-12-26",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3517",
@@ -58336,6 +58341,104 @@
       "note": "G166 review 1 (2026-12-26) read the two clauses against the code and both hold: (1) each trial keeps its rows, differences or clock readings, and a figure is computed again from them; (2) a score-like key is refused in a definition, an arm's measures and a kept record. The sentence after them (nothing here sets a switch, listens, or sends anything to anyone) is no longer true to the letter: E6's child listens on 127.0.0.1 with sign-in on in that one process, as FU-3062 asked. The landing says so when it marks the item. G166 review 2 (2026-12-26): the listener cannot be moved to the test driver and FU-3062 stay met: its ACCEPT asks that E6 itself gain the path \"through the loopback listener with sign-in on in the arm's sandbox\", and E6 is run by the lab's own runner at the Owner's command, so what starts the listener is the product's lab. P17.34 therefore STAYS OPEN: its sentence \"nothing here sets a switch, listens\" is not true of that one path. It closes when the Owner says that a loopback listener inside a trial's own sandbox is allowed there, or when that path is taken out and FU-3062 opened again. No landing marks it before.",
       "slot_source": "the item whose last row this round closed",
       "tier": 2
+    },
+    {
+      "id": "FU-9905",
+      "title": "OWNER: how long an older prompt with nobody's name on it is kept, before it is aged out",
+      "why": "G186 (FU-3517): since this round every prompt a signed-in person sends is kept under their name, and an erasure reaches it. What earlier versions kept in the interaction log and the AI memory store with nobody's name on it may hold a person's words, and no rule can tell whose, so no erasure reaches it: the erasure's report, its journal line and the person's own bundle each say so. The rule that ages such rows out is built (agentic_core/retention.py age_out_unowned) and does nothing until its period, unowned_days in docs/RETENTION_REGISTER.json, is set: a period is the Owner's. RECOMMENDED: 30 days, because an AG-UI run, the same kind of record (a prompt and its answer), is kept 30 days. Two things a period does not settle: a row kept while sign-in was off is the one person's own and looks the same as one with no name, so it goes with them; and an older row under another person's name may hold this person's words (a colleague's draft, an administrator's report): it is not looked into, and goes only when its own asker's records are erased. ACCEPT: the Owner's dated word gives the period; it is entered on both stores of the register, and an erasure's report then says the period in place of \"not decided\".",
+      "source": "G186 (FU-3517, 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "docs/RETENTION_REGISTER.json",
+        "agentic_core/retention.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "a period of keeping is the Owner's; placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-9906",
+      "title": "A snapshot copies neither the seats, nor the pay runs, nor the organisations' own stores, so a restore from one loses them",
+      "why": "Found by G186: agentic_core/ops/snapshots.py copies the stores the retention register's walk finds. people/seats.json and people/pay_runs.json stand in the register as entries not yet built (\"pending\"), though both are written now, and realms/ has no entry. A backup restored after a loss would hold no seat and no pay run. A person's own bundle reads seats where they are kept (bundle.py NOT_IN_A_SNAPSHOT), so it is not affected. ACCEPT: the three are in the register as built, a snapshot copies them, a restore returns them, and a store that is written and not copied is red.",
+      "source": "G186 (FU-3516, 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ops/snapshots.py",
+        "docs/RETENTION_REGISTER.json"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2: the retention register says which stores a snapshot copies",
+      "tier": 2
+    },
+    {
+      "id": "FU-9907",
+      "title": "OWNER: whether a child who is now an adult takes the records kept while they were a child",
+      "why": "G186 (FU-3516): the children's rules give a child's records to their own guardian while the link stands, and end them with it. No act of the platform turns a child's account into an adult's, so nobody is without them today; were one made, no rule says what the grown person takes, those records would be in nobody's file and an erasure would still take them; the person's file says that a child's records go to a guardian alone. SETTLED 2026-12-27 (G186 step 3, first review; the Owner's standing word to go with the recommendation, as the coordinator passed it on): a guardian's file says that recordings the child chose to keep are never in it, without saying whether there are any, because they were promised to the child alone (child_accounts.py file_view, held by test_g186_s3r1_a_guardians_file_). RECOMMENDED for what is left: the grown person takes their own sittings, portions and consent record, because the records are about them and nobody else can ask. ACCEPT: the Owner's dated word, then the rule in agentic_core/auth/child_accounts.py and the file to it.",
+      "source": "G186 (FU-3516, 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/auth/child_accounts.py",
+        "agentic_core/migration/bundle.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "who reads a child's records is the Owner's; placeholder id, renumbered at the landing",
+      "tier": 2
+    },
+    {
+      "id": "FU-9908",
+      "title": "After the audit: the write routes the marks drive calls and gets no answer from, driven with a body they take",
+      "why": "G186 (FU-3517): the marks drive calls each of 622 write routes as seven made-up people, and 258 answer none of them with success (a refusal, a hold, a missing second person or a body the drive cannot make). That a person's prompt is kept under their name does not rest on them: the gateway keeps every prompt in one place, and a guard holds that no other writer stands beside it (integration_tests/test_g186_words_owner.py). Nor do the stores they would write: each is named with its reason (bundle_marks_journeys.py UNWRITTEN) and its rule is tested on a made row. ACCEPT: each such route is driven to an answer or named with the reason it cannot be, and the marks drive then finds nothing of another's, nothing lost and nothing missing.",
+      "source": "G186 (FU-3516, 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "integration_tests/bundle_marks_drive.py",
+        "integration_tests/bundle_marks_journeys.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2: whose words are kept, beside FU-3517; after the audit",
+      "tier": 2
+    },
+    {
+      "id": "FU-9909",
+      "title": "Stores that keep a person's words and that neither the erasure nor the person's own file reaches",
+      "why": "Found by G186's second review of step 3, by listing every path the product code joins to its data root and asking which of the retention register, the erasure and the bundle names it. P16.21's clause (4) measures the file against what the erasure reaches, so none of these is in it. (1) synthesis_outputs/*: the whole text of each output of a person's project; the project goes with the erasure, the text stays, and no list of whose it is is left. (2) proposals/*.json: a project's title. (3) journey_artefacts/*.json: the bill of materials read out of a Genesis journey, which itself goes. The realms a person made were the same and are mended by G188 (FU-9906); swarm_runs.json was too, and G186's first step erases and carries it. ACCEPT: each is erased with its owner's records and carried in their file, or named in the register as kept, with why; and a guard goes red for a store the code writes with an owner that no erasure, no reason and no bundle rule names.",
+      "source": "G186 step 3, review 2 (2026-12-27)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/api/swarm.py",
+        "agentic_core/projects/api.py",
+        "agentic_core/api/develop_artefact.py",
+        "agentic_core/retention.py",
+        "agentic_core/migration/bundle.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2: the erasure's own item; placeholder id, renumbered at the landing",
+      "tier": 1
     }
   ],
   "routes": [

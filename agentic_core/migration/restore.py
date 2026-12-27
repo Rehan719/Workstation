@@ -478,6 +478,21 @@ class _Live:
         return was if B.canonical(was) in self.whole else None
 
 
+def _the_same_but_for_others(was: Any, now: Any) -> bool:
+    """G186: whether a live row is the one a person's bundle holds without its other people (bundle.py without_others): each
+    value the same, or said there to be another's."""
+    if was == B.LEFT_THERE:
+        return True
+    if isinstance(was, str) and any(x in was for x in (B.NOT_YOU, B.NOT_YOUR_BUSINESS, B.NOT_YOUR_WORDS, B.ASK_LEFT_OUT)):
+        return isinstance(now, str)
+    if isinstance(was, dict) and isinstance(now, dict):
+        return all(_the_same_but_for_others(v, now[k]) or k == "agent" and v is None if k in now else any(
+            x in k for x in (B.NOT_YOU, B.NOT_YOUR_BUSINESS)) for k, v in was.items())
+    if isinstance(was, list) and isinstance(now, list):
+        return len(was) == len(now) and all(map(_the_same_but_for_others, was, now))
+    return B.canonical(was) == B.canonical(now)
+
+
 def _ended_in(was: Any, now: Any, depth: int = 0) -> Optional[str]:
     """Whether a record of the business's own stores that the bundle holds in force carries a mark of its end in the live
     store: the same record, by its place or its id, down to the rows within a row."""
@@ -608,6 +623,10 @@ def _refuse_ended_person(b: Dict[str, Any], parts: Dict[str, List[Any]]) -> None
         if e.get("event") == "self_deleted" and e.get("user_id") == me and (
                 str(e.get("id")) not in known if isinstance(known, list) else str(e.get("at")) >= str(b.get("made_at"))):
             raise Refused(ENDED_SAID.format(why="you deleted records of your own"), 409)
+    #  G186: a child's records in a guardian's file, once the child's own rules no longer give them to this person
+    now = B.children_in(B.live_parts(me))
+    if any(k not in now for k in B.children_in(parts.get("own_parts"))):
+        raise Refused(ENDED_SAID.format(why=B.CHILD_ENDED_SAID), 409)
     root = pathlib.Path(M.root()).parent
     names, _others = B._accounts(me)
     keys = B._keys_of(me, [n for n in names if n])
@@ -629,9 +648,8 @@ def _refuse_ended_person(b: Dict[str, Any], parts: Dict[str, List[Any]]) -> None
         for r in rows:
             was, key = r.get("record"), r.get("key")
             if str(key).startswith(("item", "sqlite:")):
-                now = listed.of(was)
-                if now is None and rel in B.ASKS:                      # an ask some of whose words were left out (G186)
-                    now = next((x.get("record") for x in live if B.same_ask(was, x.get("record"))), None)
+                now = listed.of(was) or next((x["record"] for x in live if _the_same_but_for_others(was, x.get("record"))
+                                              or rel in B.ASKS and B.same_ask(was, x.get("record"))), None)
             else:
                 now = keyed.get(key)
             if now is None:

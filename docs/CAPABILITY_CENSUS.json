@@ -84285,6 +84285,7 @@
      "agentic_core/auth/review_accounts.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
+     "agentic_core/migration/bundle.py",
      "agentic_core/org/meetings.py",
      "agentic_core/preview/__init__.py",
      "agentic_core/religious_domain/approval_pack.py",
@@ -88362,11 +88363,16 @@
     "imports": [
      "agentic_core/ai/words_owner.py",
      "agentic_core/api/business_plan.py",
+     "agentic_core/api/v250/treaties.py",
      "agentic_core/api/vsb.py",
+     "agentic_core/auth/child_accounts.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/erase_person.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/interop/agui/log.py",
+     "agentic_core/live/captions.py",
+     "agentic_core/live/whiteboard.py",
      "agentic_core/migration/crosswalk.py",
      "agentic_core/migration/execute.py",
      "agentic_core/migration/fidelity.py",
@@ -88378,7 +88384,8 @@
      "agentic_core/ops/snapshots.py",
      "agentic_core/privacy_exposure.py",
      "agentic_core/religious_domain/api.py",
-     "agentic_core/retention.py"
+     "agentic_core/retention.py",
+     "agentic_core/science/review.py"
     ],
     "stores": [
      "store:migration_bundles"

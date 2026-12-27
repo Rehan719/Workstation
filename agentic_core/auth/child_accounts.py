@@ -436,6 +436,10 @@ def withdraw(user, child_name: str) -> dict:
     #  G47 (W1920, FU-2838) - the child's facts (sittings, portions noted, limits, theme) and any code issued for it
     if erase_hook(acct["username"], {"user_id": acct["user_id"]}):
         erased.append("the child's facts, limits and theme, any recordings kept, and any code issued for it")
+    #  G186 (FU-3516): the guardian's own file may hold them: none made or part made outlives the withdrawal
+    from agentic_core.migration import bundle as _b186
+    if _b186.erase_account_hook(acct["username"], acct):
+        erased.append("every bundle held on the server until fetched")
     return {"child": acct["username"], "withdrawn_at": d[acct["user_id"]]["withdrawn_at"], "erased": erased,
             "kept": ("the withdrawal itself (who and when); any message the child sent with tell someone, a "
                      "safeguarding record kept for the safeguarding lead"
@@ -1281,6 +1285,18 @@ def view(user, child_name: str) -> dict:
                         "themes": list(THEMES)},
             "digest": _digest_lines(acct["child"]["display_name"], days),
             "not_a_score": NOT_A_SCORE, "sent": NOTHING_SENT, "band": GUARDIAN_HOLD}
+
+
+KEPT_NEVER_IN_A_FILE = ("Recordings your child chose to keep are never in this file, without saying whether there are any: they "
+                        "were promised to the child alone.")
+
+
+def file_view(user, child_name: str) -> dict:
+    """The guardian's view as a file the guardian takes away holds it (FU-9907, G186 step 3): the same facts, and of kept
+    recordings only that they are never here, in the same words whether or not there are any."""
+    v = view(user, child_name)
+    days = [{k: x for k, x in d.items() if k != "recorded"} for d in v["days"]]
+    return {**v, "days": days, "digest": _digest_lines(v["display_name"], days), "recordings": KEPT_NEVER_IN_A_FILE}
 
 
 def digest(user) -> dict:
