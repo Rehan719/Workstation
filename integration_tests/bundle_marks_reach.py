@@ -115,6 +115,12 @@ def missing(root, name, handed_over=False):
                 continue
             if v in held or uid in v and len(v) < len(uid) + 12 or v == name or len(v) > 12 and v in text:
                 continue
+            #  an ask that carries another made person's mark (a buyer's brief): its row stands and says so where the words stood
+            if rel in B.ASKS and B.ASK_LEFT_OUT in held and {m for m in re.findall(r"zq([a-z]+)zq", v) if m not in name}:
+                continue
+            #  a business handed over: the row says "a business that is not yours" where its id stood
+            if handed_over and re.fullmatch(r"(\w+_)?vsb-[0-9a-f]{10}", v) and any(B.NOT_YOUR_BUSINESS in x for x in held):
+                continue
             store = re.sub(r"[0-9a-f]{8,}[-0-9a-f]*", "*", rel)
             field = "/".join("*" if re.search(r"\d|@", x) or len(x) > 28 else x for x in path)
             if any(re.fullmatch(a, rel) and re.fullmatch(b, field) for a, b, _why in NOT_THEIRS):

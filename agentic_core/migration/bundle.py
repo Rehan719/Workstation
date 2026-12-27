@@ -269,12 +269,12 @@ PERSON_STORES = (
         "integration_served_by", "governance", "ai_provenance", "reusable", "rerunnable", "duration_ms", "created_at",
         "next", "rerun_of", "config_carried", "config_carried_by_position", "rerun_basis")),
     #  G186 review 1 - what the person asked the AI organisation's teams; a run for a business is that business's
-    ("org_cascade_runs.json", None, ("owner_id",),
-        ("run_id", "mission", "domain", "csuite_engaged", "created_at")),
+    ("org_cascade_runs.json", None, ("owner_id",),              # G186, the join: whole, as the erasure takes the row whole
+        ALL),
     ("proposed_catalogue.json", None, ("owner_id",),
-        ("run_id", "mission", "domain", "status", "items", "created_at")),
+        ALL),
     ("swarm_runs.json", None, ("owner_id",),
-        ("run_id", "task", "domain", "realm", "agents_requested", "ceo_synthesis", "created_at")),
+        ALL),
     ("qep_intel/adaptation_registry.json", None, ("owner_id",),
         ("id", "pattern", "from", "to", "status", "ts")),
     ("forecasts_cache.json", "by_owner", ("<key>",),
@@ -1871,7 +1871,7 @@ def _anothers_words(root: pathlib.Path, account_id: str, keys: Dict[str, Optiona
 
     def put(texts: Any, givers: bool, board: bool = False) -> None:
         for x in texts:
-            x = flat(x) if isinstance(x, str) else ""
+            x = _FLOORS_HEAD.sub("", flat(x)) if isinstance(x, str) else ""
             if len(x) >= WORDS_LONG:
                 (mine if givers else begun).add(x[:WORDS_LONG])
             elif board and not givers and len(x) >= 3:
@@ -1934,6 +1934,11 @@ def _anothers_words(root: pathlib.Path, account_id: str, keys: Dict[str, Optiona
                     return True
         return False
     return carries
+
+
+#  how every answer of the platform's own floor begins (ai/native/engine.py): a record is known by the words after it, or
+#  one Board resolution the floor wrote took every such answer out of everybody's file (found at the join of G186)
+_FLOORS_HEAD = re.compile(r"\A(?:#* ?Understanding )?(?:The request concerns: )?")
 
 
 def _uncarried(v: Any) -> Any:

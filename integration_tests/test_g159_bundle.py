@@ -1197,6 +1197,8 @@ def test_g159_review3_a_person_takes_their_own_part_of_every_record_a_rule_names
                     out.setdefault(part, [{}])[0][k] = v
                 elif part:
                     out.setdefault(part, {})[k] = v
+                elif f.endswith("{}"):                          # a table: words by name
+                    out[f[:-2]] = {"d": v}
                 else:
                     out[f] = v
             part, _, k = by[0].rpartition(".")
@@ -1208,6 +1210,7 @@ def test_g159_review3_a_person_takes_their_own_part_of_every_record_a_rule_names
         d = docs.setdefault(rel, {"rows": []})
         #  a word of a state or a kind may be an account's name; an account's id is another's wherever it stands
         named = {f: b["user_id"] if f in B._NOT_A_NAME else b["username"] for f in fields if "." not in f}
+        named.update({f[:-2]: {"d": b["user_id"]} for f in fields if f.endswith("{}")})
         both = row(me, "BOTH", {"at": b["username"], **named}.items())
         for f in fields:
             if "." in f and isinstance(both[f.split(".")[0]], list):
@@ -1267,8 +1270,10 @@ def _in_a_child(fn):
 
 
 @pytest.mark.skipif(not hasattr(os, "fork"), reason="the kill is made in a forked process")
-def test_g159_review3_a_restore_killed_at_each_of_its_steps_leaves_nothing_or_the_whole_and_nothing_live_changes(biz):
+def test_g159_review3_a_restore_killed_at_each_of_its_steps_leaves_nothing_or_the_whole_and_nothing_live_changes(biz, monkeypatch):
     from agentic_core.migration import restore as RS
+    (biz["tmp"] / "opened").mkdir()                                 # what a killed one had opened stays, for the day-old sweep: the
+    monkeypatch.setattr("tempfile.tempdir", str(biz["tmp"] / "opened"))     # test's own folder, not the machine's (150 a run)
     z, _man = _made(biz)
     RS.restore(z, biz["tmp"] / "whole", by=biz["rep"], entity=biz["vid"])
     names, live = set(_tree(biz["tmp"] / "whole")), _tree(biz["data"])

@@ -224,3 +224,51 @@ def test_g186_review2_a_screeners_table_a_teachers_look_and_an_old_uploads_name_
     assert "THEIRS" not in whole and o not in whole and other["username"] not in whole
     assert B._kept_result(B._kept_result(kept[1])) == B._kept_result(kept[1])
     assert B._kept_result(kept[1])["findings"][0]["what_this_is_worth"] == B.FINDING_CHECKED
+
+
+def test_g186_a_bundle_a_killed_restore_had_opened_goes_as_a_server_starts(tmp_path, monkeypatch):
+    """Only the module's own names, a day old, never a link and never what a link points at; a folder that cannot be read, or a
+    sweep that fails, does not stop the start."""
+    import os
+    import time
+
+    from fastapi.testclient import TestClient
+    from agentic_core import app_mvp
+    from agentic_core.migration import restore as RS
+    at, kept = tmp_path / "temp", tmp_path / "kept"
+    for d in (kept, *(at / n for n in ("ws-bundle-aaaaaaaa", "ws-bundle-bbbbbbbb", "ws-bundle-words", "another-aaaaaaaa"))):
+        d.mkdir(parents=True)
+        (d / "x").write_text("a record")
+        if d.name != "ws-bundle-bbbbbbbb":
+            os.utime(d, (1, 1))
+    (at / "ws-bundle-cccccccc").symlink_to(kept, target_is_directory=True)
+    monkeypatch.setattr("tempfile.tempdir", str(at))
+    with TestClient(app_mvp.app):
+        for _ in range(100):
+            if not (at / "ws-bundle-aaaaaaaa").exists():
+                break
+            time.sleep(0.05)
+    assert sorted(p.name for p in at.iterdir() if p.name.startswith(("ws-", "another"))) == [
+        "another-aaaaaaaa", "ws-bundle-bbbbbbbb", "ws-bundle-cccccccc", "ws-bundle-words"]
+    assert (kept / "x").read_text() == "a record"
+    monkeypatch.setattr("tempfile.tempdir", str(tmp_path / "none"))
+    assert RS.sweep_opened() == 0
+    monkeypatch.setattr(RS, "sweep_opened", lambda: 1 / 0)
+    with TestClient(app_mvp.app) as c:
+        assert c.get("/health").status_code == 200
+
+
+def test_g186_an_answer_of_the_platforms_floor_is_not_taken_for_a_board_resolution_that_begins_as_all_do(biz):  # noqa: F811
+    """Found by the drive at the join: one resolution the floor wrote took every such answer out of everybody's file."""
+    from agentic_core.migration import bundle as B
+    me, other, data = biz["rep"], biz["who"]["b"], biz["data"]
+    head = "## Understanding\nThe request concerns: "
+    _put(data, "board_directives.json", [{"directive_id": "d1", "owner": other["username"], "resolution": head + "THEIRS a made-up plan for lunches"}])
+    con = sqlite3.connect(str(data / "interactions.db"))
+    con.execute("CREATE TABLE IF NOT EXISTS logs (id INTEGER PRIMARY KEY, timestamp TEXT, user_query TEXT, ai_response TEXT, owner_id TEXT)")
+    con.executemany("INSERT INTO logs (user_query, ai_response, owner_id) VALUES (?,?,?)", [
+        ("q1", head + "MINE a made-up shop", me["user_id"]), ("q2", head + "THEIRS a made-up plan for lunches", me["user_id"])])
+    con.commit()
+    con.close()
+    whole = _whole(_person(biz)[0])
+    assert "MINE a made-up shop" in whole and "THEIRS" not in whole and whole.count(B.ASK_LEFT_OUT) == 1

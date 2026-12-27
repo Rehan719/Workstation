@@ -186,7 +186,7 @@ def test_g186_r2_a_log_older_than_its_owner_column_put_back_while_the_platform_r
     monkeypatch.setattr(L.interaction_logger, "db_path", str(db))
     L.interaction_logger.log_interaction("law_researcher", "zqnew", "own", owner_id="somebody", basis=W.BY_REQUEST)
     assert [r["question"] for r in L.rows_for("somebody", ["law_researcher"])] == ["zqnew"]
-    assert L.unowned_rows() == {"rows": 1, "oldest": "2020-01-01T00:00:00", "platform": 0}
+    assert L.unowned_rows() == {"rows": 1, "oldest": "2020-01-01T00:00:00", "platform": 0, "older": 0}
 
 
 def test_g186_r2_a_users_store_that_cannot_be_read_is_not_said_to_be_an_ended_account(monkeypatch, tmp_path):
@@ -226,7 +226,7 @@ def test_g186_r2_what_was_kept_with_sign_in_off_is_never_aged_out_and_an_erasure
     reg = {"stores": [{"store": s, "unowned_days": 30} for s in R.UNOWNED_STORES]}
     assert "while sign-in is off nothing ages them out" in R._unowned_said()
     monkeypatch.setattr(core, "auth_enabled", lambda: True)
-    assert R.unowned() == {"interactions.db": 0, "memory.json": 0, "platform_rows": 0}
+    assert R.unowned() == {"interactions.db": 0, "memory.json": 0, "platform_rows": 0, "older_rows": 0}
     assert R.age_out_unowned(now=later, reg=reg) == {"interactions.db": 0, "memory.json": 0}
     assert "zqmine" in mem.read_text(encoding="utf-8")
     assert "1 more row(s) of the log and 1 of the memory store were kept while sign-in was off" in R._unowned_said()

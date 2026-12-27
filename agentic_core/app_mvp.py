@@ -1401,6 +1401,12 @@ async def _startup():
         logger.info("marketplace sales left open: %s", await _mk156.recover_sales())
     except Exception as exc:          # noqa: BLE001 - said; the next purchase settles them
         logger.warning("marketplace sales left open: not settled (%s)", type(exc).__name__)
+    #  G186 - a bundle a killed restore had opened, a day old, goes from the temporary folder; beside the start, never before it
+    try:
+        from agentic_core.migration import restore as _rs186
+        asyncio.get_running_loop().run_in_executor(None, _rs186.sweep_opened)
+    except Exception as exc:          # noqa: BLE001 - said; the next restore sweeps them
+        logger.warning("bundles left opened: not swept (%s)", type(exc).__name__)
     asyncio.create_task(_vitals_loop())
     # Start the continuous-autonomy circadian heartbeat — the organism runs itself.
     try:

@@ -816,15 +816,29 @@ LEFT_FOR = 24 * 3600
 def _sweep(into: pathlib.Path) -> None:
     """G159 review 3: what a killed restore left (its unfinished root beside the folder, the bundle it had opened) holds a
     business's or a person's records and nothing ever removed it. Only names this module makes, a day old."""
-    old = time.time() - LEFT_FOR
-    for base, made in ((into.parent, re.compile(r"\." + re.escape(into.name) + r"\.[0-9a-f]{12}\.restoring\Z")),
-                       (pathlib.Path(tempfile.gettempdir()), re.compile(r"ws-bundle-[a-z0-9_]{8}\Z"))):
-        for p in base.iterdir() if base.is_dir() else ():
+    _remove_old(into.parent, re.compile(r"\." + re.escape(into.name) + r"\.[0-9a-f]{12}\.restoring\Z"))
+    sweep_opened()
+
+
+def sweep_opened() -> int:
+    """The bundles a killed restore had opened in the machine's temporary folder: also as a server starts (app_mvp.py), so
+    that they do not wait there for another restore (G186). How many went; never raises."""
+    return _remove_old(pathlib.Path(tempfile.gettempdir()), re.compile(r"ws-bundle-[a-z0-9_]{8}\Z"))
+
+
+def _remove_old(base: pathlib.Path, made: "re.Pattern[str]") -> int:
+    old, n = time.time() - LEFT_FOR, 0
+    try:
+        for p in base.iterdir():
             try:
                 if made.match(p.name) and p.is_dir() and not p.is_symlink() and p.stat().st_mtime < old:
                     shutil.rmtree(p, ignore_errors=True)
+                    n += 1
             except OSError:
                 continue
+    except OSError:                                         # no such folder, or not this process's to read
+        pass
+    return n
 
 
 def _put_in_place(made: pathlib.Path, into: pathlib.Path) -> None:
