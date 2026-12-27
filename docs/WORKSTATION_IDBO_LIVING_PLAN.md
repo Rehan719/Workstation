@@ -628,6 +628,10 @@ under a lockstep test, so the API dropped with it in the same commit.
 ---
 
 ## 8. Changelog (dated, append-only)
+- **2026-12-27 (G192, W3537; P5.1)** — The suite runs on the build server in two parts at the same time, on Linux and on
+  Windows. A test's part is a hash of its name, so each test is in exactly one: 1,923 and 2,681 of the 4,604 collected.
+  A test that fails is named in the log when it fails, so a run its time limit ends still says which. Not measured yet:
+  how long each part takes on the build server.
 - **2026-12-27 (G188, W3528; P4.2; FU-3550 and FU-3551 closed)** — A restore could undo a no. An older copy brought back
   two of the Owner's withdrawn records, an approval the scholar had returned, ended accounts and withdrawn consents; and a
   missing or emptied consent store was read as consent, so a withdrawn child was let in. Now every store in which a later

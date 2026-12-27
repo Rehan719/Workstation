@@ -880,11 +880,64 @@ def _warm_the_spine_pyc(config):
         pass
 
 
+#  G192 (W3537) - THE SUITE IN PARTS THAT ARE COMPLEMENTS BY CONSTRUCTION. CI runs the suite of each system in two jobs at
+#  the same time, `--suite-part 1/2` and `--suite-part 2/2`. There is no list of tests: the part of a test is one number,
+#  a hash of its name modulo the number of parts, so a test (also one written tomorrow) is in exactly one part. The name is
+#  the FILE, so a file's fixtures and order stay together, but for the spine: that one file is 1,800 of 4,600 tests and
+#  60 to 67% of the time of eleven runs of 26 and 27 December 2026, so its tests are parted by their own names (without
+#  the parameters). sha256, not hash(): Python salts hash() anew in every process, and each worker must find the same.
+#  An OPTION and not an environment variable: a test here starts pytest itself, and a child that inherited a part would
+#  drop the tests it was asked for and say nothing. Without the option every test runs; a part that makes no sense stops
+#  the run (exit 4) before a test starts.
+_PARTED_BY_TEST = "test_mvp_spine.py"
+
+
+def suite_part_of(nodeid: str, of: int) -> int:
+    """The one part, 1 to `of`, that holds this test."""
+    import hashlib
+    file, _, test = nodeid.partition("::")
+    name = file.replace("\\", "/").rsplit("/", 1)[-1]
+    if name == _PARTED_BY_TEST:
+        name += "::" + test.split("[", 1)[0]
+    return int(hashlib.sha256(name.encode("utf-8")).hexdigest(), 16) % of + 1
+
+
+def suite_part_asked(config):
+    """(part, of), or None when the whole suite is asked for."""
+    import re
+    said = getattr(getattr(config, "option", None), "suite_part", None)
+    if said is None:
+        return None
+    m = re.fullmatch(r"([1-9][0-9]?)/([1-9][0-9]?)", said, re.ASCII)
+    if not m or int(m[1]) > int(m[2]):
+        raise pytest.UsageError(f"--suite-part takes N/OF, as in 1/2, with N from 1 to OF; it was given {said!r}")
+    return int(m[1]), int(m[2])
+
+
+def pytest_addoption(parser):
+    parser.addoption("--suite-part", action="store", default=None, metavar="N/OF",
+                     help="run part N of OF of the suite; the parts together are the whole and share no test")
+
+
+def pytest_collection_modifyitems(config, items):
+    asked = suite_part_asked(config)
+    if asked is None:
+        return
+    part, of = asked
+    others = [i for i in items if suite_part_of(i.nodeid, of) != part]
+    if others:
+        config.hook.pytest_deselected(items=others)          # said as deselected, as -k's are
+        items[:] = [i for i in items if suite_part_of(i.nodeid, of) == part]
+
+
 def pytest_configure(config):
     #  RUNS IN EVERY PROCESS, controller and workers alike — which is exactly what is needed, because each
     #  one must decide for itself whether it may write the shared progress file, and each must arm its own
     #  watchdog: a stalled WORKER is the thing FU-301 needs a stack from, and only that worker can take it.
     _IS_WORKER["v"] = hasattr(config, "workerinput")
+    suite_part_asked(config)                    # G192 - a part that makes no sense stops the run here, before a worker starts
+    if not _IS_WORKER["v"] and hasattr(config, "pluginmanager"):
+        config.pluginmanager.register(_NamesEachFailureAsItHappens(config), "g192_names_each_failure")
     _warm_the_spine_pyc(config)
     if _STALL_DIR:
         try:
@@ -994,6 +1047,28 @@ def pytest_runtest_logreport(report):
             _write_progress()
 
 
+class _NamesEachFailureAsItHappens:
+    """G192 (W3537) - A RUN CUT SHORT STILL SAYS WHICH TESTS FAILED. pytest names the failed tests after the last one has
+    ended, so when a time limit stopped run 52085239714 at 97% its 12 failures were 12 letters F and no name. Registered
+    on the controller only (xdist brings it every worker's report, a dead worker's test too) and flushed, since what ends
+    a run gives no time to. The test's name and nothing else, spelled as the names at the end of a finished run spell it (those
+    stay as they were): no assertion text and no captured output."""
+
+    def __init__(self, config):
+        self._config = config
+
+    def pytest_runtest_logreport(self, report):
+        if not report.failed:
+            return
+        try:
+            tr = self._config.pluginmanager.get_plugin("terminalreporter")
+            if tr is not None:
+                where = "" if report.when == "call" else f" (in its {report.when})"
+                tr.write(f"\nFAILED NOW {report.nodeid}{where}\n", flush=True)
+        except Exception:          # noqa: BLE001 - an instrument never breaks the run it reports on
+            pass
+
+
 def pytest_sessionfinish(session, exitstatus):
     #  W889 (FU-1141) - a worker hands what the gateway's rate limiter cost it to the controller, which says it
     if hasattr(session.config, "workerinput") and isinstance(getattr(session.config, "workeroutput", None), dict):
@@ -1092,6 +1167,10 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         return
     #  G169 (FU-3006) - the run says whether it was sealed: a passing suite looks the same either way
     terminalreporter.write_line(_net_seal.line())
+    #  G192 - half a suite that passed looks like a whole one
+    asked = suite_part_asked(config)
+    if asked:
+        terminalreporter.write_line(f"this run was part {asked[0]} of {asked[1]} of the suite, not the whole of it")
     if _LIMITER_BY_WORKER:
         figures = dict(_LIMITER_BY_WORKER)
     elif config.pluginmanager.has_plugin("dsession"):

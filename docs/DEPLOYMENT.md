@@ -1691,6 +1691,12 @@ merge to `main` follows these steps:
 4. A pull request's own runs show Backend on Windows as skipped. A skipped job is not a pass, and no merge rests on
    it.
 
+The suite runs in two parts at the same time on each system (G192, W3537, 2026-12-27): "(1)" and "(2)" after the job's
+name. Each test is in exactly one part, by a hash of its name (`--suite-part` in `integration_tests/conftest.py`), so a
+part that is green is half an answer and the merge waits for both. A test that fails is named in the log when it fails
+("FAILED NOW" and its name), so a part that its time limit ends still says which tests failed. By hand,
+`python -m pytest integration_tests -q --suite-part 1/2` runs the first; without the option the whole suite runs.
+
 GitHub offers a run started by hand only once the workflow on `main` carries the `workflow_dispatch` trigger, so the
 merge that first brings this workflow to `main` cannot be preceded by such a run. For that merge, the session starts
 the run on `main` with `windows` true straight after the merge, and the next merge waits until it is green.
