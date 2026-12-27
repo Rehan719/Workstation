@@ -3,6 +3,7 @@ import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { IMMERSIVE_HELD, PALACE_ROUTE, readImmersive, type ImmersiveHold, type PalaceAnswer, type WalkStep } from '../../lib/immersive';
 import { ArabicLabel, passageWords } from '../qep/ArabicLabel';
+import { SourceCredit } from '../qep/QuotedText';
 import { Scene, type SceneDescription } from './Scene';
 
 //  W1918 (P6.9 clause 4) - THE MEMORY PALACE: the learner's own private scene of fixed rooms and places (loci), where
@@ -32,7 +33,8 @@ export function palaceScene(a: PalaceAnswer): SceneDescription {
   };
 }
 
-const Verses: React.FC<{ s: WalkStep }> = ({ s }) => (
+//  G187 review 2 - a verse of the pinned file is never drawn without its publisher's credit, notice and link
+const Verses: React.FC<{ s: WalkStep; source: PalaceAnswer['source'] }> = ({ s, source }) => (
   <div data-testid="memory-palace-verses" className="space-y-1">
     {(s.verses ?? []).map(v => (
       <div key={v.ref} data-testid="memory-palace-verse">
@@ -43,6 +45,7 @@ const Verses: React.FC<{ s: WalkStep }> = ({ s }) => (
           : <p className="text-xs text-ink-muted">{v.said}</p>}
       </div>
     ))}
+    {source && (s.verses ?? []).some(v => v.text_arabic) && <p data-testid="memory-palace-source" className="text-xs text-ink-muted"><SourceCredit source={source} /></p>}
   </div>
 );
 
@@ -104,7 +107,7 @@ export const MemoryPalace: React.FC<{ signedIn: boolean }> = ({ signedIn }) => {
             {step && (
               <div data-testid="memory-palace-place" className="space-y-1">
                 <p className="text-xs text-ink-secondary">Place {step.step}: {step.room_name}, {step.name}. {step.passage ? step.passage.said : 'Nothing is placed here.'}</p>
-                {step.passage && <Verses s={step} />}
+                {step.passage && <Verses s={step} source={answer.source} />}
                 <fieldset className="flex flex-wrap items-end gap-1 text-xs text-ink-secondary">
                   <legend className="text-xs text-ink-muted">Place a passage here, by its numbers</legend>
                   <label>Surah <input data-testid="palace-surah" type="number" min={1} max={114} value={form.surah}

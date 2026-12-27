@@ -285,6 +285,8 @@ there. A guard runs it on Windows, in Windows PowerShell 5.1 and in PowerShell 7
 DONE on 26 December 2026 (G187): the file is in the tree and pinned, and the seven tests are changed. Nothing here is left
 for you to run; the steps stay as the record of how it was done. What waits is a scholar's: how a verse 1 that opens with
 the Basmala is named in a quote, and that this edition is the right one (FU-3540). Tanzil's answer is still awaited.
+The file's notice also asks its users to look for a newer version at the publisher's site. Nothing on the platform does that
+by itself: look there now and then in your browser. A newer version is a new file for you to choose, never a change to this one.
 
 You chose this file on 4 December: Tanzil's Uthmani text, version 1.1 (`quran-uthmani.txt`, 1,396,684 bytes, 6,236 verse
 lines and the publisher's notice, by that day's record). Your laptop session found it on 26 December, one copy, its
@@ -338,7 +340,7 @@ bytes, enters the digest in two places, and reads the file back. If any of that 
 prints or records the folder the file came from.
 
 What stays held afterwards: H23 (the study companion) and H34 (the AI quoting the Qur'an) both stay on, so no
-visitor sees anything new. The command cannot say that the edition is the right one: a scholar still confirms it (FU-2164),
+visitor sees anything new. The command cannot say that the edition is the right one: a scholar still confirms it (FU-3540),
 and approves the explanation sources, before any release. The text is used only as Tanzil allows: exact copies, credit to
 the Tanzil Project with a link, its notice kept. Its licence page does not mention commercial use, its FAQ says "for
 non-commercial purposes", and your question to Tanzil is not answered yet, so nothing that is sold may use the text until

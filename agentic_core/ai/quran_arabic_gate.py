@@ -249,6 +249,13 @@ def file_notice(root: Optional[pathlib.Path] = None) -> Optional[str]:
     return "\n".join(lines[at:end])
 
 
+def source_said(root: Optional[pathlib.Path] = None) -> Optional[Dict[str, str]]:
+    """G187 review 2 - whom the pinned text credits, for whatever shows its words: the row, the file's own notice and the
+    publisher's page to link to. None while no file is pinned or the row is not current."""
+    row, notice = _licence_row(pathlib.Path(root or ROOT)), file_notice(root)
+    return {"row": str(row["id"]), "notice": notice, "page": str(row.get("page") or "")} if row and notice else None
+
+
 _QUARTER_SIGN = chr(0x6DE)
 
 

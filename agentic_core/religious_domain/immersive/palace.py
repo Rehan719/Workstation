@@ -175,8 +175,12 @@ def walk(rec: Optional[Dict[str, Any]], with_verses: bool = True) -> List[Dict[s
 
 
 def _answer(rec: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    from agentic_core.ai import quran_arabic_gate as _qag
+    steps = walk(rec)
+    #  G187 review 2 - the file's notice asks for its source, its notice and a link wherever its text is shown
+    shown = any(v["text_arabic"] for s in steps for v in s.get("verses") or [])
     return {"palace": None if rec is None else {"palace_id": rec["palace_id"], "made_at": rec.get("made_at")},
-            "rooms": rooms(), "walk": walk(rec), "said": NOT_A_CERTIFICATION,
+            "rooms": rooms(), "walk": steps, "source": _qag.source_said() if shown else None, "said": NOT_A_CERTIFICATION,
             "basis": ("your own palace, private to you: the places are fixed, each passage is named by its numbers "
                       "and its verses are shown only in the verified dataset's bytes; nothing here is a score")}
 

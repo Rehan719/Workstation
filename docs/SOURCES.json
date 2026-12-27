@@ -597,6 +597,14 @@
    "dataset_pins": {
     "docs/quran/tanzil-uthmani-v1.1.txt": "7f30c647331a61100ebf24a80507dc0fcdd9f2df97f1312b5b2dfcb982a7f326"
    },
+   "notice_conditions": {
+    "from": "the notice inside docs/quran/tanzil-uthmani-v1.1.txt, read whole by G187's second review (2026-12-27); each condition in our words, with what the platform does",
+    "unchanged": "the text may be copied and passed on only as it is. The file is kept byte for byte (its SHA-256 is checked at each reading) and only its own bytes, whole verses or whole words of one, are shown",
+    "source_and_link": "wherever the text is used the Tanzil Project is named, with a link to tanzil.net. Where words of this file are drawn (the AI's quotes, the memory palace) the notice's lines and a link to the publisher's page stand with them",
+    "notice_kept": "the notice stays in every copy of the text and is given in what holds a large part of it. It is whole in the file and so in the image that copies it",
+    "updates": "the notice asks its users to look for updates at the publisher's site. Nothing on the platform does this by itself: the link lets a reader look, and looking for a newer version is the Owner's (docs/OWNER_SITTINGS.md). A newer version is another file, chosen by the Owner and pinned by a round",
+    "not_in_the_notice": "commercial use: the notice says nothing of it, for or against; it is not settled and Tanzil's answer is awaited (asked, FU-3438), so nothing that is sold may use the text"
+   },
    "licence_check": {
     "read_on": "2026-12-21",
     "read_by": "the Owner's laptop session (read-only)",
