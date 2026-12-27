@@ -662,7 +662,7 @@ def test_g164_p184_a_seats_stage_asked_for_a_forecast_figure_reaches_no_floor(mo
 def test_g164_records_each_ruling_is_on_its_item_with_its_date_and_words_and_a_mark_only_where_its_clauses_are_met():
     """The Owner's rulings of 26 Dec 2026, read back from the plan, the register and the records they settle: P14.14 and
     P12.10 are marked, with no open row; the next protocol revision's row stays open, after launch, where it does not
-    hold the audit; P15.14 is not marked and says what it waits for."""
+    hold the audit; P15.14 is marked once its last row's run was made (G187)."""
     from agentic_core import plan_followups as fu
     fable, reg = _read("docs/FABLE_DELIVERY_PROMPT.md"), json.loads(_read("docs/FOLLOWUPS.json"))
     done = {i["slot"]: i["done"] for i in fu.plan_items(fable)}
@@ -684,8 +684,9 @@ def test_g164_records_each_ruling_is_on_its_item_with_its_date_and_words_and_a_m
     acc = " ".join(_read("docs/ACCELERATION_OPTIONS.md").split())
     assert "no further list needed" in acc and "completes this row" not in acc
     #  (b) and what is left on P15.14
-    assert rows["FU-2951"]["status"] == "dropped" and not done["P15.14"]
-    assert "FU-2954" in on("P15.14") and "NOT marked done" in text["P15.14"]
+    #  CHANGED ON PURPOSE (merged round G187): that run was made on the Owner's laptop, so the item is marked, on its record
+    assert rows["FU-2951"]["status"] == "dropped" and done["P15.14"] and on("P15.14") == []
+    assert rows["FU-2954"]["status"] == "done" and "COMPLETION RECORD (merged round G187" in text["P15.14"]
 
 
 def test_g164_records_the_dropped_coding_agent_starts_nothing_even_with_its_licence_and_environment_met(monkeypatch):

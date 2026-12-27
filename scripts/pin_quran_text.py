@@ -71,10 +71,10 @@ def seen(raw: bytes) -> List[str]:
         return [f"size: {len(raw)} bytes (the chosen file: {CHOSEN_BYTES})", "it is not UTF-8 text"]
     body = [x for x in lines if x and not x.startswith("#")]
     keys = {tuple(x.split("|", 2)[:2]) for x in body if re.fullmatch(r"[0-9]+\|[0-9]+\|.+", x)}
-    ends = "Windows (CRLF)" if raw.count(b"\r\n") == raw.count(b"\n") > 0 else "not all Windows (CRLF)"
+    ends = "Windows (CRLF)" if raw.count(b"\r\n") == raw.count(b"\n") > 0 else "plain (LF)" if b"\r" not in raw else "mixed"
     return [f"size: {len(raw)} bytes (the chosen file: {CHOSEN_BYTES})",
             f"lines written SURAH|AYAH|TEXT: {len(keys)} different verses in {len(body)} lines (the chosen file: {VERSES})",
-            f"line ends: {ends} (the chosen file: Windows, CRLF)",
+            f"line ends: {ends} (the chosen file: plain, LF)",
             "the publisher's notice: " + ("present" if any(x.startswith("#") and "Tanzil" in x for x in lines) else "missing")]
 
 

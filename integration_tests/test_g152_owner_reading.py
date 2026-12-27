@@ -354,14 +354,18 @@ def test_g152_tanzil_commercial_use_is_not_settled_both_quotations_stand_and_the
     assert t["permits"] == ["show the text verbatim, unchanged, crediting the Tanzil Project with a link to tanzil.net and "
                             "keeping its copyright notice", "bundle verbatim copies in an application on those conditions"]
     assert Q.device_storable_editions() == ["quran-simple", "quran-simple-enhanced", "quran-uthmani"]
-    assert t["dataset_pins"] == {}                                            # FU-2164 stays open: no file is pinned
+    #  CHANGED ON PURPOSE (merged round G187, FU-2164): the Owner's file is pinned, one file and no other, which settles
+    #  nothing about commercial use
+    assert t["dataset_pins"] == {"docs/quran/tanzil-uthmani-v1.1.txt":
+                                 "7f30c647331a61100ebf24a80507dc0fcdd9f2df97f1312b5b2dfcb982a7f326"}
     #  asked on 26 Dec 2026, as the laptop session reports: until an answer is recorded nothing here moves
     fus = _doc("docs/FOLLOWUPS.json")["items"]
     ask = [r for r in fus if r["title"].startswith("OWNER: the Tanzil Project was asked on 2026-12-26")]
     assert len(ask) == 1 and ask[0]["slot"] == "OWNER" and "as the Owner's laptop session reports" in ask[0]["why"]
     assert t["asked"]["on"] == ON and len(t["asked"]["asked"]) == 4 and "laptop session" in t["asked"]["reported_by"]
     assert t["asked"]["answer"] is None and ask[0]["status"] == "open", "an answer moves the row, its permits and this guard"
-    assert next(r for r in fus if r["id"] == "FU-2164")["status"] == "open"
+    landed = next(r for r in fus if r["id"] == "FU-2164")
+    assert (landed["status"], landed["closed_by"]) == ("done", "W3527") and "nothing that is sold" in landed["note"]
 
 
 #  THE CENSUS: every module that reads the sourced text (its fetch, its cache, its dataset, or its routes), and nothing else

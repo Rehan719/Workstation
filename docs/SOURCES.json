@@ -580,7 +580,10 @@
    "used_by": [
     "agentic_core/religious_domain/api.py",
     "agentic_core/ai/quran_arabic_gate.py",
-    "agentic_core/economy/not_for_sale.py"
+    "agentic_core/economy/not_for_sale.py",
+    "agentic_core/religious_domain/immersive/palace.py",
+    "agentic_core/religious_domain/study_companion/companion.py",
+    "agentic_core/api/quran_quotes.py"
    ],
    "hosts": [],
    "permits": [
@@ -590,8 +593,18 @@
    "notice": "Tanzil Quran Text\nCopyright (C) 2007-2021 Tanzil Project\nLicense: Creative Commons Attribution 3.0",
    "notice_read_on": "2026-11-28",
    "notice_read_by": "the Owner's local session, in a browser, 28 Nov 2026 23:34-23:41 UTC, word for word (entered by W1730, merged round M06)",
-   "use_w1956": "the byte check and the renderer (W1956): an AI's Arabic quote is shown only as this text's own bytes for the words it cites, read from the one file dataset_pins names by its sha256 (the same pins as scripts/quran_content_scan.py's DATASET_PINS, under docs/, knowledge/ or agentic_core/, which the image copies), verbatim and with this notice; no file is pinned yet, so every quote is withheld",
-   "dataset_pins": {},
+   "use_w1956": "the byte check and the renderer (W1956): an AI's Arabic quote is shown only as this text's own bytes for the words it cites, read from the one file dataset_pins names by its sha256 (the same pin as scripts/quran_content_scan.py's DATASET_PINS), docs/quran/tanzil-uthmani-v1.1.txt, which the image copies, verbatim and with the file's own notice; read also by the study companion (a reference only), the memory palace and the check that nothing sold carries it (G187, W3527). A quote named as verse 1 that holds the Basmala the file writes at the head of that line (112 surahs) is withheld until a scholar says how it is named (FU-3540). For a scholar to confirm before release: that this edition is the right one. It is shown only to the accounts holds H16, H23 and H34 open, never to a visitor.",
+   "dataset_pins": {
+    "docs/quran/tanzil-uthmani-v1.1.txt": "7f30c647331a61100ebf24a80507dc0fcdd9f2df97f1312b5b2dfcb982a7f326"
+   },
+   "notice_conditions": {
+    "from": "the notice inside docs/quran/tanzil-uthmani-v1.1.txt, read whole by G187's second review (2026-12-27); each condition in our words, with what the platform does",
+    "unchanged": "the text may be copied and passed on only as it is. The file is kept byte for byte (its SHA-256 is checked at each reading) and only its own bytes, whole verses or whole words of one, are shown",
+    "source_and_link": "wherever the text is used the Tanzil Project is named, with a link to tanzil.net. Where words of this file are drawn (the AI's quotes, the memory palace) the notice's lines and a link to the publisher's page stand with them",
+    "notice_kept": "the notice stays in every copy of the text and is given in what holds a large part of it. It is whole in the file and so in the image that copies it",
+    "updates": "the notice asks its users to look for updates at the publisher's site. Nothing on the platform does this by itself: the link lets a reader look, and looking for a newer version is the Owner's (docs/OWNER_SITTINGS.md). A newer version is another file, chosen by the Owner and pinned by a round",
+    "not_in_the_notice": "commercial use: the notice says nothing of it, for or against; it is not settled and Tanzil's answer is awaited (asked, FU-3438), so nothing that is sold may use the text"
+   },
    "licence_check": {
     "read_on": "2026-12-21",
     "read_by": "the Owner's laptop session (read-only)",
@@ -648,6 +661,33 @@
     ],
     "answer": null,
     "state": "waiting for the answer: no permit, and nothing in licence_check, changes until a summary of it is recorded here (FU-3438)"
+   },
+   "download_note": {
+    "basis": "what the note kept beside the file records, passed on by the Owner's laptop session on 26 December 2026; it is nobody's fresh recollection, and the acceptance it speaks of is the note's statement, not a new approval",
+    "passed_on": "2026-12-26",
+    "file": "docs/quran/tanzil-uthmani-v1.1.txt",
+    "sha256": "7f30c647331a61100ebf24a80507dc0fcdd9f2df97f1312b5b2dfcb982a7f326",
+    "downloaded_utc": "2026-12-04T16:23Z",
+    "downloaded_by": "a local session, by the note",
+    "from": "https://tanzil.net/download/",
+    "served_by": "https://tanzil.net/pub/download/index.php",
+    "choices": {
+     "quranType": "uthmani",
+     "outType": "txt-2",
+     "outType_says": "Text (with aya numbers)",
+     "on": [
+      "pause marks",
+      "sajdah signs",
+      "rub-el-hizb signs",
+      "tatweel (the form's default)"
+     ],
+     "off": [
+      "sequential tanweens (the form's default)"
+     ]
+    },
+    "says": "the Owner had chosen Uthmani, and this accepted Tanzil's Terms of Use; 6,236 verse lines, 114 surahs, Tanzil's 30-line notice; every line ending CRLF as served; verbatim copies only, the source clearly indicated, a link to tanzil.net; the edition is for the scholar to confirm",
+    "read_from_the_file": "G187 (W3527), counted from the pinned bytes: 1,396,684 bytes, 6,236 verse lines, 114 surahs; the last 30 lines are the notice (28 that begin with # and 2 empty), which holds the lines \"Tanzil Quran Text (Uthmani, Version 1.1)\" and \"License: Creative Commons Attribution 3.0\"; pause, sajdah (15) and rub-el-hizb (199) signs and tatweel (6,848) are in it",
+    "does_not_fit": "line ends: the note says CRLF as served; the pinned file holds 6,266 line feeds and no carriage return, and its digest is the one recorded on 4 December. The copy may have been written with plain line ends when it was saved; why is not known. The file is kept as it is"
    }
   },
   {
@@ -4398,7 +4438,18 @@
    "permits": [
     "show article text, credited by a link to the article, kept separate from this platform's own text, with any changed or added text shared under CC BY-SA 4.0 or later"
    ],
-   "share_alike": {"text_hosts": ["wikipedia.org"], "api_hosts": ["api.wikimedia.org"], "shown_through": ["agentic_core/share_alike.py", "apps/workstation-superapp/src/components/ShareAlikeText.tsx"]},
+   "share_alike": {
+    "text_hosts": [
+     "wikipedia.org"
+    ],
+    "api_hosts": [
+     "api.wikimedia.org"
+    ],
+    "shown_through": [
+     "agentic_core/share_alike.py",
+     "apps/workstation-superapp/src/components/ShareAlikeText.tsx"
+    ]
+   },
    "licence_check": {
     "read_on": "2026-12-21",
     "read_by": "the Owner's laptop session (read-only)",

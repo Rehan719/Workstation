@@ -21,7 +21,7 @@ import os
 import pathlib
 import re
 import unicodedata
-from typing import Any, Dict, Iterator, List, Optional, Tuple
+from typing import Any, Dict, FrozenSet, Iterator, List, NamedTuple, Optional, Set, Tuple
 
 EXCLUSIONS = (
     {"id": "faith_content",
@@ -127,27 +127,57 @@ def _runs(seq: Any, n: int) -> Iterator[Any]:
     return (seq[i:i + n] for i in range(len(seq) - n + 1))
 
 
+#  G187 review 2 - HALF a letter run: of so many letters in a row of a verse, one block of half as many that starts at a
+#  multiple of it is always whole within them, so the blocks alone find the few verses worth reading
+_BLOCK = SOURCE_TEXT_LETTERS // 2
+
+
+class _Whole(NamedTuple):
+    """The pinned text ready to compare with: its runs of SOURCE_TEXT_WORDS words, and its blocks of _BLOCK letters, each
+    with the verses (their letters joined) that hold it. G187 review 2: every verse was walked again for every text, some 17
+    thousandths of a second each, on the loop that answers everybody, twice for each priced listing a page lists."""
+    words: FrozenSet[Tuple[str, ...]]
+    blocks: Dict[str, Tuple[str, ...]]
+
+
 @functools.lru_cache(maxsize=1)
-def _whole_text(pins: Tuple[Tuple[str, str], ...]) -> Tuple[Tuple[str, ...], ...]:
+def _whole_text(pins: Tuple[Tuple[str, str], ...]) -> Optional[_Whole]:
     from agentic_core.ai import quran_arabic_gate as _gate
-    return tuple(tuple(_bare(v)) for v in (_gate.dataset() or {}).values())
+    verses = [tuple(_bare(v)) for v in (_gate.dataset() or {}).values()]
+    if not verses:
+        return None
+    blocks: Dict[str, List[str]] = {}
+    for v in map("".join, verses):
+        for i in range(0, len(v) - _BLOCK + 1, _BLOCK):
+            blocks.setdefault(v[i:i + _BLOCK], []).append(v)
+    return _Whole(frozenset(r for v in verses for r in _runs(v, SOURCE_TEXT_WORDS)),
+                  {k: tuple(set(v)) for k, v in blocks.items()})
 
 
-def _pinned_verses() -> Tuple[Tuple[Tuple[str, ...], ...], bool]:
-    """G165 (FU-3441) - every verse of the one pinned, permitted text file where the tree holds it (the Arabic gate's own
-    reader, which refuses any other bytes); none while no file is pinned, and NOT_SEEN then says what is not seen. With them,
-    whether a pinned file could not be read."""
+def _in_whole(whole: _Whole, by_word: Set[Any], by_letter: Set[Any]) -> bool:
+    """Whether a run of the text's words or letters stands in a verse of the pinned text: the same answer as walking each
+    verse gives (test_g187r2_ compares the two)."""
+    if not whole.words.isdisjoint(by_word):
+        return True
+    near = {b for r in by_letter for b in _runs(r, _BLOCK)}
+    return any(r in by_letter for v in {v for b in near for v in whole.blocks.get(b, ())} for r in _runs(v, SOURCE_TEXT_LETTERS))
+
+
+def _pinned_verses() -> Tuple[Optional[_Whole], bool]:
+    """G165 (FU-3441) - the one pinned, permitted text file where the tree holds it (the Arabic gate's own reader, which
+    refuses any other bytes); None while no file is pinned, and NOT_SEEN then says what is not seen. With it, whether a
+    pinned file could not be read."""
     from agentic_core.ai import quran_arabic_gate as _gate
     try:
         pins = tuple(sorted(_gate.tracked_pins().items()))       # a pin is its file's digest, so one pin is one text
         if not pins:
-            return (), False
+            return None, False
         whole = _whole_text(pins)
-        if not whole:
+        if whole is None:
             _whole_text.cache_clear()                            # asked again next time, never remembered as empty
-        return whole, not whole
+        return whole, whole is None
     except (OSError, ValueError, AttributeError):
-        return (), True
+        return None, True
 
 
 def _fetched_verses() -> Tuple[Tuple[Tuple[str, ...], ...], bool]:
@@ -212,10 +242,13 @@ def source_text_in(*texts: Any) -> Optional[str]:
     by_letter = set(_runs("".join(words), SOURCE_TEXT_LETTERS))
     if by_word or by_letter:
         (pinned, lost), (fetched, torn) = _pinned_verses(), _fetched_verses()
-        for v in pinned + fetched:
+        found = "it holds words of a verse this platform has read from its source"
+        if pinned is not None and _in_whole(pinned, by_word, by_letter):
+            return found
+        for v in fetched:
             if (by_word and any(r in by_word for r in _runs(v, SOURCE_TEXT_WORDS))
                     or by_letter and any(r in by_letter for r in _runs("".join(v), SOURCE_TEXT_LETTERS))):
-                return "it holds words of a verse this platform has read from its source"
+                return found
         if lost or torn:
             return UNREAD_COPY
     return None

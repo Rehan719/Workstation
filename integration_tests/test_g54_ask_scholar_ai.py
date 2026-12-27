@@ -214,7 +214,7 @@ def test_w1954_drafts_only_from_the_licensed_corpus_every_sentence_cited_and_sup
     assert (sentences, why) == ([], [support_check.REASONS["arabic"]]), why
     assert len((tmp_path / "g54_blocks.jsonl").read_text(encoding="utf-8").splitlines()) == n_logged + 1
     logged = [json.loads(x) for x in (tmp_path / "g54_blocks.jsonl").read_text(encoding="utf-8").splitlines()]
-    assert logged and all(e.get("why") in ("no_reference", "no_dataset", "not_the_source") for e in logged), logged
+    assert logged and all(e.get("why") in ("no_reference", "no_dataset", "not_the_source", "marks_differ") for e in logged), logged
     planted["text"] = "{{quran:1:1:1-2}}: patience is praised as a virtue [E1]."
     b = client.post(A, json={"question": QUESTION}, headers=H["la"]).json()
     assert b["shown"] and b["sentences"][0]["text"].startswith("{{quran:1:1:1-2}}"), b

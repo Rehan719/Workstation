@@ -803,6 +803,17 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     check is built now, or may you or someone on the team label them, as P6.17's own words leave open? Recommended:
     independent people, as built now; sentences you or the team label may help in development, and never let an answer
     type be shown. Default if you say nothing: it waits for independent people and no answer type is shown.
+  - FU-3540 (G187, 26 Dec 2026): in the Qur'an text file you put in, the Basmala (the words said before a chapter)
+    stands on the same line as verse 1 in 112 chapters. Ask a scholar three things and give us the answers with the date.
+    (1) When someone quotes those words there, are they called verse 1, and does counting the verse's words start with
+    them or after them? (2) The file has small signs that stand alone between words (for pausing, for a quarter of a part,
+    for prostration): may each be counted with the word beside it, and never as a word? (3) Is this edition, Tanzil's
+    Uthmani text, version 1.1, the right one to show people? Default if you say nothing: such a quote stays withheld and
+    says why, and no visitor is shown the text from the file.
+  - FU-3541 (G187 review 2, 27 Dec 2026): the platform carries no font for the Qur'an's text and uses the device's own.
+    On one machine a verse was drawn without its last letter, though the text behind it is right. Which font may the
+    platform carry, and will a scholar look at verses drawn with it? Recommended: a font made for this text whose
+    licence lets us carry it. Default if you say nothing: none is added, and the pages that draw this text wait.
   - FU-2861 (G46, W1922): a launch from an institution's learning platform signs no one in; rule whether it may (a
     link only by the account's holder signed in). Default if you say nothing: a launch signs no one in.
   - FU-2863 (G46, W1901): a teacher's onboarding is a second command after naming the circle's educator; rule whether
@@ -889,6 +900,7 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
         sudo apt-get install -y nodejs npm && python -m pytest integration_tests/test_g72_mcp_sandbox.py -k fu2622 -rs
 
     Wanted: 2 passed, none skipped.
+    (Done on 26 December 2026, as the laptop session reports: 2 passed, none skipped; kept here for a later run.)
   - (Done on 26 December 2026: it finished in 94.6 seconds of its 120, one run; kept here for a later measurement.)
     AE02 measured once on the slot it timed out on (FU-3423, G153), in PowerShell, on the development worker. The lab
     sends only what you signed, and your signature is in the data folder of the clone you signed in

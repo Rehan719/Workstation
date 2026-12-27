@@ -15,8 +15,8 @@
   "scan_only_no_open_clause": 0,
   "pages": 322,
   "rendered_test_files": 456,
-  "testids_declared": 3080,
-  "testids_exercised": 2518,
+  "testids_declared": 3083,
+  "testids_exercised": 2521,
   "testids_not_exercised": 562,
   "testids_acts_not_exercised": 7,
   "testids_says_not_exercised": 192,
@@ -8490,8 +8490,8 @@
    "unclassified": 1,
    "driving_a_route": 2,
    "rendered_tests": 1,
-   "testids": 16,
-   "testids_exercised": 13
+   "testids": 18,
+   "testids_exercised": 15
   },
   "apps/workstation-superapp/src/components/immersive/ModelViewer.tsx": {
    "tests": 1,
@@ -9080,8 +9080,8 @@
    "unclassified": 0,
    "driving_a_route": 1,
    "rendered_tests": 1,
-   "testids": 6,
-   "testids_exercised": 5
+   "testids": 7,
+   "testids_exercised": 6
   },
   "apps/workstation-superapp/src/components/qep/RecitationScoring.tsx": {
    "tests": 3,
@@ -40584,6 +40584,15 @@
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
    ]
   },
+  "memory-palace-not-confirmed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
+   ]
+  },
   "memory-palace-place": {
    "pages": [
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
@@ -40611,6 +40620,15 @@
    ]
   },
   "memory-palace-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx"
+   ]
+  },
+  "memory-palace-source": {
    "pages": [
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.tsx"
    ],
@@ -46167,6 +46185,15 @@
    "carries": "structure"
   },
   "qep-quote-arabic": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/QuotedText.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/QuotedText.test.tsx"
+   ]
+  },
+  "qep-quote-not-confirmed": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/QuotedText.tsx"
    ],
