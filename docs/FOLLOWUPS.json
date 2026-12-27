@@ -57597,6 +57597,26 @@
       "tier": 3
     },
     {
+      "id": "FU-3524",
+      "title": "While it is being checked who is signed in, or when that check fails, a child on the way to their page sees no way to get help",
+      "why": "components/ChildModeGate.tsx wraps the whole app and asks GET /api/v1/auth/me before it draws anything. Until the answer comes, and when it fails, it draws one neutral screen for everybody. It cannot know there which page is meant: child mode has no address of its own; the token says only the account's name, its id, its kind and its role, and a child's role is not one of its own; and the gate asks again only when who is signed in may have changed, so its last answer says nothing of the next person. The coordinator asked on 27 December 2026 for the three lines of HELP (pages/children/ChildMode.tsx) there on the way to the child's page only, or for this row if the check cannot know. ACCEPT, one of two, to be decided: (a) the three lines stand on that neutral screen for everybody, which changes what an adult sees for the moment of the check and when it fails; or (b) a child's sign-in answer says so and the browser keeps that mark beside the token until sign-out, which leaves on a shared browser that a child uses it. Either way the lines come from HELP, first and at its size, with a guard for the check, its failure and no answer; ChildMode.test.tsx's guard that this screen names no child or adult is then changed on purpose.",
+      "source": "G174 (W3520): the coordinator's reading of g174-help, 2026-12-27",
+      "found": "2026-12-27",
+      "files": [
+        "apps/workstation-superapp/src/components/ChildModeGate.tsx",
+        "apps/workstation-superapp/src/pages/children/ChildMode.tsx",
+        "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.13",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.13 clause 3 (urgent routes first)",
+      "tier": 2
+    },
+    {
       "id": "FU-3468",
       "title": "The VR entry of the equipment viewer has been driven only with a stubbed headset",
       "why": "G158 (FU-2733): the immersive session is driven by a rendered test with a stubbed navigator.xr, and in a real browser its refusal was seen (no headset, so the session did not start and the page said so). No person has looked at the scene in a headset: its size, its distance and whether its text is readable there are unchecked. ACCEPT: a person enters VR once from Headquarters, Studios, on a real headset, reads the label and the parts list, ends the session, and says what they saw; a fault found is fixed with its test.",
