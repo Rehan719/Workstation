@@ -291,7 +291,7 @@ async def publisher_text(name: str, path: str, timeout: float = 10.0, check=None
         return held, None
     #  G184 review 1 - nor the words of any other Arabic edition, for whoever the text is held from: the simple editions' kept
     #  copies answered a visitor, and a child, with the same verses at the same address with one word changed
-    if path.rsplit("/", 1)[-1] in _ALLOWED_EDITIONS and _pinned.held():
+    if path.rsplit("/", 1)[-1] in _ALLOWED_EDITIONS and _pinned.held_other():
         raise TextNotHere(_pinned.HELD_OTHER)
     held = _kept(name, path)
     if held:
@@ -1079,7 +1079,7 @@ async def list_suwar(response: _Kept184 = None):
 @router.get("/surah/{number}")
 async def get_surah(number: int, edition: str = "quran-uthmani", response: _Kept184 = None):
     """Get complete surah text. number: 1-114. Source: alquran.cloud — NOT AI-generated."""
-    _pinned.keep_nothing(response)                                             # G184 review 1
+    _pinned.keep_nothing(response, edition)                                    # G184 review 1
     if not 1 <= number <= 114:
         raise HTTPException(status_code=400, detail="Surah number must be 1-114.")
     if edition not in _ALLOWED_EDITIONS:
@@ -1128,7 +1128,7 @@ async def get_surah(number: int, edition: str = "quran-uthmani", response: _Kept
 @router.get("/ayah/{surah_number}/{ayah_number}")
 async def get_ayah(surah_number: int, ayah_number: int, edition: str = "quran-uthmani", response: _Kept184 = None):
     """Get a single ayah. Source: alquran.cloud."""
-    _pinned.keep_nothing(response)                                             # G184 review 1
+    _pinned.keep_nothing(response, edition)                                    # G184 review 1
     if not 1 <= surah_number <= 114:
         raise HTTPException(status_code=400, detail="Surah number must be 1-114.")
     # refuter catch: an out-of-bounds ayah used to hit the upstream 404 and come back rebranded

@@ -2,7 +2,7 @@
 the list of a person's kept questions, or the recall store. The words are the made-up file's of test_g184_pinned_quran.py."""
 from __future__ import annotations
 
-from test_g184_pinned_quran import KEPT, MINE, Q, ROUTES, _name, _publisher, client, people, place  # noqa: F401
+from test_g184_pinned_quran import KEPT, MINE, Q, REL, ROUTES, _name, _publisher, client, people, place  # noqa: F401
 
 NO_STORE = "no-store"
 COMPOSED = "g184 words a model composed about the verse"
@@ -48,6 +48,18 @@ def test_g184r1_no_other_arabic_edition_answers_for_a_text_that_is_held(people, 
         assert KEPT in people.ask("owner", "GET", url).text, url
     people.ask(None, "GET", f"{Q}/translation/112/2")
     assert place.asked and "/en." in place.asked[-1], place.asked
+    #  L4 (review 2, the coordinator's word): a scholar's yes to the Uthmani file opens that file and no other edition, nor may
+    #  a device keep one; nor does a file that fails its check open them
+    people.sr.add_scholar("g184-scholar", "Made-up scholar", "made up", "the Owner")
+    assert pt.submit_for_review() and people.confirm().status_code == 200
+    assert people.ask("signed_up", "GET", f"{Q}/ayah/112/2").status_code == 200
+    for url in urls:
+        r = people.ask("signed_up", "GET", url)
+        assert (r.status_code, r.json()) == (423, {"detail": pt.HELD_OTHER}), (url, r.text[:200])
+        r = people.ask("owner", "GET", url)
+        assert KEPT in r.text and r.headers.get("cache-control") == NO_STORE, url
+    (place.root / REL).write_bytes(b"1|1|short")
+    assert people.ask("signed_up", "GET", urls[0]).json() == {"detail": pt.HELD_OTHER}
     place.row()["dataset_pins"] = {}
     place.write()
     assert KEPT in people.ask(None, "GET", urls[0]).text

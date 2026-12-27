@@ -39,7 +39,7 @@ SOURCE = "the Tanzil Project's text, from the file kept with this platform"
 NOT_CONFIRMED = "A scholar has yet to confirm this edition for this platform."
 CONFIRMED = "A scholar confirmed this edition for this platform on {on}{footing}."
 HELD = "The Arabic is here but is not shown until a scholar has confirmed this edition."
-HELD_OTHER = "This edition of the Arabic is not shown until a scholar has confirmed the text kept with this platform."
+HELD_OTHER = "This edition of the Arabic is not shown: no scholar has been asked to confirm it for this platform."
 REVIEW_KEY = "quran-edition:tanzil-uthmani"               # scholar_review.EDITION_PREFIX: decided only at /decide
 SURFACE = "quran-edition"
 NOT_SERVED = ("the file of the text kept with this platform did not pass its check, so nothing of it is shown and no other "
@@ -134,9 +134,10 @@ def _still_on_the_roster(_sr, decision: Dict[str, Any]) -> bool:
     return isinstance(gone, list) and all(isinstance(g, dict) and "" < str(g.get("retired_at") or "") < at for g in gone)
 
 
-def keep_nothing(response: Any) -> None:
-    """Marks a route's answer as not to be kept by any browser or offline copy while no scholar has confirmed the file."""
-    if response is not None and pinned() and confirmation() is None:
+def keep_nothing(response: Any, edition: str = EDITION) -> None:
+    """Marks a route's answer as not to be kept by any browser or offline copy while no scholar has confirmed the file, and
+    always for another Arabic edition, which no scholar was asked about."""
+    if response is not None and pinned() and (edition != EDITION or confirmation() is None):
         response.headers["Cache-Control"] = "no-store"
 
 
@@ -148,8 +149,18 @@ def note() -> str:
 def opens() -> bool:
     """Whether the person this request is from may be shown the text: everyone once a scholar has confirmed this file; until
     then the people hold H23 opens for, read from the users store as the Arabic gate reads them. Fails closed."""
-    if confirmation():
-        return True
+    return bool(confirmation()) or in_preview()
+
+
+def held_other() -> bool:
+    """Whether another Arabic edition (the simple ones) is not shown to this person: while a file is pinned, a scholar's word on
+    it is no word on them (the coordinator, 2026-12-27). An edition opens on an approval of its own digest, and none is
+    pinned or asked for, so only the preview's readers have them, whatever became of the file or its confirmation."""
+    return pinned() and not in_preview()
+
+
+def in_preview() -> bool:
+    """Whether the hold's own readers include this person. Fails closed."""
     try:
         from agentic_core import holds as _holds, preview as _pv
         from agentic_core.api._ai_provenance import request_user
