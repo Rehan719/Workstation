@@ -233,3 +233,43 @@ def test_g188_n1_a_backup_takes_the_books_that_share_entries_from_one_place(root
     got = _cli("restore", archive, "--into", tmp_path / "three", d=root)
     assert got.returncode == 0 and "economy/v-2_ledger.json (1)" in got.stdout and f"{LEDGER} (2)" in got.stdout, got.stdout
     assert json.loads((tmp_path / "three" / EVENTS).read_text())[0]["consumed"] is False
+
+
+def test_g188_n1_a_restore_that_stops_says_whether_anything_was_changed(root, monkeypatch):  # noqa: F811
+    from agentic_core.auth import erase_person
+    from agentic_core.ops import approvals
+    _quiet(monkeypatch)
+    _put(root, SOLE, {"lines": [], "entries": [{"entry_id": "e-1"}]})
+    sid, _ = _taken(root)
+    _put(root, SOLE, {"lines": [], "entries": [{"entry_id": "e-1"}, {"entry_id": "e-2"}]})
+    live = (root / SOLE).read_bytes()
+
+    async def execute(*a, perform=None, **k):              # the approval itself is test_w2114's
+        try:
+            return {"ok": True, "result": perform()}
+        except Exception as e:                             # noqa: BLE001 - as approvals.execute answers one
+            return {"ok": False, "error": f"{type(e).__name__}: {e}"}
+    monkeypatch.setattr(approvals, "execute", execute)
+    monkeypatch.setattr(approvals, "_executor_keys", lambda who: {"made-up"})
+
+    def said():
+        with pytest.raises(S.Refused) as r:
+            asyncio.run(S.restore_store(sid, SOLE, "cca-0123456789", {"username": "made-up"}))
+        return r.value
+
+    def one_more(*a, **k):
+        _put(root, SOLE, {"lines": [], "entries": [{"entry_id": f"e-{n}"} for n in range(1, 4)]})
+    with monkeypatch.context() as m:                       # an entry came in after the approval was used
+        m.setattr(erase_person, "restore_begun", one_more)
+        r = said()
+        assert r.status == 409 and "Nothing was changed" in r.detail and "kept beside" not in r.detail, r.detail
+    _put(root, SOLE, live.decode())
+    with monkeypatch.context() as m:                       # the disk is full
+        m.setattr(S.shutil, "copyfile", lambda *a: (_ for _ in ()).throw(OSError("made up: no space")))
+        r = said()
+        assert "nothing was changed: the live store is as it was" in r.detail and (root / SOLE).read_bytes() == live, r.detail
+    monkeypatch.setattr(erase_person, "replay", lambda **k: (_ for _ in ()).throw(OSError("made up")))
+    r = said()
+    kept = next((root / SOLE).parent.glob("*.before-restore-*"))
+    assert "WAS put back" in r.detail and kept.name in r.detail and "start the server again" in r.detail, r.detail
+    assert kept.read_bytes() == live != (root / SOLE).read_bytes()
