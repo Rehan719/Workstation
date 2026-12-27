@@ -124,6 +124,15 @@ async def _verse_text(s: int, a: int) -> str:
     """The verse as the platform's text routes cached it, from this machine only (never fetched here)."""
     q = _q()
     q._check_ref(s, a)
+    if q._from_file(q.PRACTICE_EDITION):                    # G184 - the pinned file, read on this machine; nothing is asked for
+        held = q._pinned.verses()
+        if held is None and q._pinned.held():
+            raise HTTPException(status_code=423, detail=f"{q._pinned.HELD} Nothing was scored and nothing was kept.")
+        if held is None:
+            raise HTTPException(status_code=409, detail=(
+                f"The text of {s}:{a} is not here: {q._pinned.NOT_SERVED}. Nothing was scored and nothing was kept."))
+        text, _note = await q.normalise_ayah_text(held[(s, a)], s, a)
+        return text
     cached = q._cache_read(f"ayah_{s}_{a}_quran-uthmani")
     inner = cached.get("data") if isinstance(cached, dict) else None
     inner = inner.get("data") if isinstance(inner, dict) else None

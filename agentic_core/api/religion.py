@@ -474,6 +474,10 @@ async def quran_tafsir(req: QuranTafsirRequest):
             break   # source down — do not stall through the remaining fetch timeouts
         sourced.append(f"({_a}) {_txt}")
     arabic_text = "\n".join(sourced) if sourced else None
+    from agentic_core.religious_domain import pinned_text as _pt184          # G184 - which source the Arabic came from
+    from agentic_core.religious_domain.api import _credit as _credit184
+    _from184 = _pt184.SOURCE if _pt184.pinned() else "alquran.cloud"
+    _held184 = _pt184.HELD if not sourced and _pt184.held() else None        # G184 - here, and not shown to this person
     if sourced and len(sourced) < ayah_end - ayah_start + 1:   # second review of G156: a part shown under the whole's name
         _short = (f"the Arabic shown is {surah}:{ayah_start}" + (f"-{ayah_start + len(sourced) - 1}" if len(sourced) > 1 else "")
                   + f" only: the text of {surah}:{ayah_start + len(sourced)} is not kept here and was not read from its source")
@@ -489,7 +493,7 @@ async def quran_tafsir(req: QuranTafsirRequest):
            "repeated in them\n\n" if arabic_text else
            # (refutation) the source was not read (G156: it may not have been asked): nothing is shown above, so the subject says so
            f"Subject: tafsir of {reference} — the authoritative Arabic text could not be fetched and is not quoted\n\n")
-        + (f"THE AUTHENTIC ARABIC TEXT (sourced from alquran.cloud — quote ONLY this; never "
+        + (f"THE AUTHENTIC ARABIC TEXT (sourced from {_from184} — quote ONLY this; never "
            f"produce Quranic Arabic from memory):\n{arabic_text}\n\n" if arabic_text else
            "NOTE: the authoritative text is not available here. Do NOT reproduce the Arabic text "
            "from memory — write the tafsir ABOUT the referenced passage without quoting Arabic.\n\n")
@@ -560,6 +564,7 @@ async def quran_tafsir(req: QuranTafsirRequest):
         floor_note = ("served by the deterministic native floor — no translation or transliteration is "
                       "offered (" + _TRANSLATION_BASIS + "; the floor composes headings, not meaning). "
                       + ("The sourced Arabic above is authentic; " if arabic_text else
+                         f"{_held184} " if _held184 else
                          "No Arabic is shown because it is not kept here and was not read from its source; ")
                       + "no exegesis, linguistic analysis, cross-references or lessons are offered here: the "
                         "floor composes headings, not scholarship, and those sections are withheld. Study "
@@ -569,8 +574,9 @@ async def quran_tafsir(req: QuranTafsirRequest):
         "tafsir_id": uuid.uuid4().hex[:10],
         "reference": reference,
         "arabic_text": arabic_text,
-        "arabic_source": ("alquran.cloud — authentic sourced text, never AI-generated" if arabic_text
-                          else "unavailable — not kept here and not read from its source; the Arabic is never AI-generated, "
+        "arabic_source": ((f"{_from184} — authentic sourced text, never AI-generated"
+                           + (f". {_credit184(_pt184.EDITION)}" if _pt184.pinned() else "")) if arabic_text
+                          else _held184 or "unavailable — not kept here and not read from its source; the Arabic is never AI-generated, "
                                "so none is shown"),
         **({"range_note": range_note} if range_note else {}),
         "surah": surah,
@@ -593,7 +599,8 @@ async def quran_tafsir(req: QuranTafsirRequest):
         #  'a structured frame' rather than 'AI-labelled content' when the floor wrote it
         "disclaimer": (
             "Study aid — NOT a scholarly tafsir and NOT a ruling. "
-            + ("The Arabic is sourced from alquran.cloud and is never AI-generated. " if arabic_text else
+            + (f"The Arabic is sourced from {_from184} and is never AI-generated. " if arabic_text else
+               f"{_held184} It is never AI-generated. " if _held184 else
                "No Arabic is shown: it could not be fetched, and it is never AI-generated. ")
             #  REL - three states. Withheld: nothing a model composed is shown, so there is no "it" to read.
             #  Floor: as before, word for word. Approved: AI-labelled content, and why it is shown.

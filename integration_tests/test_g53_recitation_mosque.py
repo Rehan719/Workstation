@@ -75,6 +75,9 @@ def _cache_verse(monkeypatch, verse):
     from agentic_core.religious_domain import api as q
     cache = {"ayah_2_7_quran-uthmani": {"fetched_at": "made-up", "data": {"data": {"text": verse}}}}
     monkeypatch.setattr(q, "_cache_read", lambda name: cache.get(name))
+    #  CHANGED ON PURPOSE (merged round G184): the made-up verse is a kept copy, read only while no file of the text is pinned
+    from fixtures import no_pinned_text
+    no_pinned_text.taken_away(monkeypatch)
 
 
 def _files(root):

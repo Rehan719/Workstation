@@ -34359,7 +34359,7 @@
     "agentic_core/religious_domain/study_companion/__init__.py#_holds.is_open(\"H23\", u)"
    ],
    "exists": true,
-   "reached": "agentic_core/religious_domain/study_companion/api.py (GET and POST /api/v1/qep/study-companion), read by components/qep/StudyCompanion.tsx, mounted once in components/QEPStudio.tsx",
+   "reached": "agentic_core/religious_domain/study_companion/api.py (GET and POST /api/v1/qep/study-companion), read by components/qep/StudyCompanion.tsx, mounted once in components/QEPStudio.tsx; and agentic_core/religious_domain/pinned_text.py (opens: the Qur'an's text from the Owner's pinned file, for this hold's readers only until a scholar confirms the file's digest)",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43555,7 +43555,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 441 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 443 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -43740,6 +43740,7 @@
     "apps/workstation-superapp/src/components/qep/ModerationQueue.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/OwnStreak.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx",
     "apps/workstation-superapp/src/components/qep/PracticeTake.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
@@ -43755,6 +43756,7 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.breakouts.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.mute.test.tsx",
@@ -52514,7 +52516,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 766 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 770 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52874,6 +52876,8 @@
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePackOffer.tsx",
     "apps/workstation-superapp/src/components/qep/OwnStreak.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedTextNote.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.tsx",
     "apps/workstation-superapp/src/components/qep/PracticeTake.test.tsx",
@@ -52898,6 +52902,8 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx",
     "apps/workstation-superapp/src/components/qep/SpotChecks.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.tsx",
@@ -53669,7 +53675,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 240 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 242 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -53735,6 +53741,8 @@
     "apps/workstation-superapp/src/components/org/BetweenChannel.test.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.test.tsx",
     "apps/workstation-superapp/src/components/org/Headquarters.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.ts",
@@ -56191,7 +56199,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 460 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 462 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56381,6 +56389,7 @@
     "apps/workstation-superapp/src/components/qep/ModerationQueue.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/OwnStreak.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx",
     "apps/workstation-superapp/src/components/qep/PracticeTake.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
@@ -56396,6 +56405,7 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.breakouts.test.tsx",
     "apps/workstation-superapp/src/components/qep/TeachingSession.mute.test.tsx",
@@ -76233,6 +76243,7 @@
      "module:agentic_core/ai/native/model_resource.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/legal/specialist.py",
+     "module:agentic_core/religious_domain/pinned_text.py",
      "route_group:agentic_core/api/scholar_review.py",
      "route_group:agentic_core/religious_domain/api.py"
     ],
@@ -76452,6 +76463,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/auth/entity_service.py",
+     "module:agentic_core/auth/loop_principals.py",
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/auth/testers.py",
      "module:agentic_core/config.py",
@@ -78622,6 +78634,7 @@
      "module:agentic_core/religious_domain/memorization/engine.py",
      "module:agentic_core/religious_domain/memorization/practice.py",
      "module:agentic_core/religious_domain/passages.py",
+     "module:agentic_core/religious_domain/pinned_text.py",
      "module:agentic_core/religious_domain/quran_foundation.py",
      "module:agentic_core/religious_domain/roles.py",
      "module:agentic_core/religious_domain/study_companion/__init__.py",
@@ -78903,6 +78916,7 @@
      "module:agentic_core/ai/quran_arabic_gate.py",
      "module:agentic_core/config.py",
      "module:agentic_core/religious_domain/composed_text.py",
+     "module:agentic_core/religious_domain/pinned_text.py",
      "module:agentic_core/religious_domain/roles.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/religious_domain/api.py",
@@ -81505,7 +81519,8 @@
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
-     "agentic_core/religious_domain/composed_text.py"
+     "agentic_core/religious_domain/composed_text.py",
+     "agentic_core/religious_domain/pinned_text.py"
     ],
     "stores": [
      "store:quran_arabic_blocks.jsonl"
@@ -83196,7 +83211,8 @@
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/scholar_review.py",
      "agentic_core/legal/specialist.py",
-     "agentic_core/religious_domain/api.py"
+     "agentic_core/religious_domain/api.py",
+     "agentic_core/religious_domain/pinned_text.py"
     ],
     "stores": []
    },
@@ -83312,6 +83328,7 @@
      "agentic_core/api/waiting.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
@@ -90410,6 +90427,7 @@
      "agentic_core/religious_domain/memorization/engine.py",
      "agentic_core/religious_domain/memorization/practice.py",
      "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/pinned_text.py",
      "agentic_core/religious_domain/quran_foundation.py",
      "agentic_core/religious_domain/recitation_scoring/__init__.py",
      "agentic_core/religious_domain/reflection/routes.py",
@@ -90432,7 +90450,8 @@
      "agentic_core/auth/core.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
-     "agentic_core/preview/__init__.py"
+     "agentic_core/preview/__init__.py",
+     "agentic_core/religious_domain/pinned_text.py"
     ],
     "stores": [
      "store:owner_release_records.json",
@@ -90945,6 +90964,7 @@
      "agentic_core/religious_domain/api.py",
      "agentic_core/religious_domain/composed_text.py",
      "agentic_core/religious_domain/immersive/articulation.py",
+     "agentic_core/religious_domain/pinned_text.py",
      "agentic_core/religious_domain/roles.py"
     ],
     "stores": [
@@ -91119,6 +91139,22 @@
     "file": "agentic_core/religious_domain/passages.py",
     "is": null,
     "imports": [],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/religious_domain/pinned_text.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/quran_arabic_gate.py",
+     "agentic_core/api/_ai_provenance.py",
+     "agentic_core/api/scholar_review.py",
+     "agentic_core/auth/core.py",
+     "agentic_core/holds.py",
+     "agentic_core/preview/__init__.py",
+     "agentic_core/religious_domain/api.py",
+     "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/study_companion/__init__.py"
+    ],
     "stores": []
    },
    {
@@ -91356,6 +91392,7 @@
      "agentic_core/religious_domain/composed_text.py",
      "agentic_core/religious_domain/memorisation_extras/tips.py",
      "agentic_core/religious_domain/passages.py",
+     "agentic_core/religious_domain/pinned_text.py",
      "agentic_core/religious_domain/reflection/prompts.py",
      "agentic_core/religious_domain/worship/duas.py"
     ],

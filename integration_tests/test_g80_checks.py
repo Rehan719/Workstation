@@ -554,7 +554,9 @@ SENTENCES = [
     ("ReligionHub", "/api/v1/religion/quran-tafsir", "Study an ayah",
      {"surah": 1, "ayah_start": 2},
      [("The Arabic is RETRIEVED from an authorised source and never generated",
-       lambda b: b["arabic_text"] is None and "never AI-generated" in b["arabic_source"]),
+       #  CHANGED ON PURPOSE (merged round G184): the Owner's file is read, so the verse is there, under that file's name
+       lambda b: bool(b["arabic_text"]) and b["arabic_source"].startswith("the Tanzil Project's text, from the file kept")
+       and "never AI-generated" in b["arabic_source"]),
       ("never a substitute for a teacher", lambda b: _says(b["disclaimer"], "not a scholarly tafsir")),
       ("Workstation's own AI then writes structured study notes", _in_house)]),
     ("ReligionHub", "/api/v1/religion/halal-review", "Describe a product and this screens your declared ingredients",

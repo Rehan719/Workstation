@@ -714,7 +714,7 @@
    "site": {
     "file": "agentic_core/religious_domain/study_companion/__init__.py",
     "check": "_holds.is_open(\"H23\", u)",
-    "asked_by": "agentic_core/religious_domain/study_companion/api.py (GET and POST /api/v1/qep/study-companion), read by components/qep/StudyCompanion.tsx, mounted once in components/QEPStudio.tsx"
+    "asked_by": "agentic_core/religious_domain/study_companion/api.py (GET and POST /api/v1/qep/study-companion), read by components/qep/StudyCompanion.tsx, mounted once in components/QEPStudio.tsx; and agentic_core/religious_domain/pinned_text.py (opens: the Qur'an's text from the Owner's pinned file, for this hold's readers only until a scholar confirms the file's digest)"
    },
    "how": "gate",
    "opens_to_the_public_when": "a scholar approves the explanation sources and the Owner's release",

@@ -57043,7 +57043,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G184 (2026-12-26): once the Owner's file of the Uthmani text is pinned, that text is read from the file and is never asked for (and is shown in preview only until a scholar confirms it). The question then covers only what the file does not hold: the list of the chapters' names, the simple editions and the translations of the meanings.",
       "tier": 2
     },
     {
@@ -58385,7 +58385,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G184 (2026-12-27): question (3) is now what the pages wait on. Until it is answered, the text is shown in preview only: to the people hold H23 opens for, never on a child's account; everybody else reads \"The Arabic is here but is not shown until a scholar has confirmed this edition.\", and no kept copy or other edition stands in. HOW IT IS ANSWERED: python -m agentic_core.religious_domain.scholar_texts submit queues one statement naming the file's SHA-256; a scholar on the roster approves it from their own account at the scholar review (with sign-in off the Owner enters the scholar's word, marked attested, not verified). That opens the text to everybody, dated on each page; another digest closes it again. It answers neither (1) nor (2): a quote that holds the Basmala stays withheld. On the pages the Basmala of verse 1 is shown apart from the verse, in the line's own bytes, on all 112 surahs that open with it.",
       "tier": 2
     },
     {
@@ -58404,7 +58404,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G184 (2026-12-27): until a font is carried, every page that draws a verse says that the device may not draw every letter or mark, and so does the scholar's review page above the decision on the edition (components/qep/ScreenFontNote.tsx). The round that puts the font file into the build turns FONT_CARRIED true there; test_g184_the_font_line_ holds the two together. A scholar's confirmation does not remove the line.",
       "tier": 1
     }
   ],

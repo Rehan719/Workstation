@@ -5,6 +5,7 @@ import { ArabicLabel, passageWords } from './ArabicLabel';
 import { ReferencePlayer } from './ReferencePlayer';
 import { Articulation } from '../immersive/Articulation';   // W1918 (P6.9) - where each letter is said, offered here (held)
 import { getPrefs } from '../../lib/userPrefs';   // G49 (FU-2878) - the person's pacing, read here
+import { ScreenFontNote } from './ScreenFontNote';   // G184
 
 //  W1906 (P6.3 clause 3) - THE LESSON PLAYER. Everything drawn is the server's answer (GET /api/v1/qep/player/{id};
 //  religious_domain/authored_lessons/player.py): a learner is played only the version a scholar on the roster approved,
@@ -45,6 +46,7 @@ const Passage: React.FC<{ p: Part; audio: boolean }> = ({ p, audio }) => {
           <ArabicLabel passage={passageWords(p.verse ?? '')} />
           <p aria-hidden="true" lang="ar" dir="rtl" className="text-lg text-white leading-loose font-arabic">{ayah.text_arabic}</p>
           {ayah.credit && <p className="text-xs text-ink-muted">{ayah.credit}</p>}
+          <ScreenFontNote />
         </>
       )}
       {err && <p data-testid="player-passage-err" className="text-xs text-warn">{err}</p>}

@@ -100,8 +100,8 @@ NO_DATASET = ("Arabic withheld: no licensed dataset is pinned in the platform ye
 #  G187 review 1 - a file is pinned and is not as pinned (its bytes, a second pin, a line of it): never said as "none is pinned"
 NOT_AS_PINNED = ("Arabic withheld: the file of the text kept with this platform did not pass its check, so nothing of it is "
                  "shown")
-#  G187 review 1 (the coordinator's ruling of 27 Dec 2026) - said wherever a word of the file is shown. It stays until a round
-#  reads a scholar's own dated record that names this file's digest; nothing here is such a record
+#  G187 review 1 (the coordinator's ruling of 27 Dec 2026) - said wherever a word of the file is shown. It stays until a scholar's
+#  own dated record names this file's digest (G184: pinned_text.confirmation(), read by edition_said() and by the pages)
 NOT_CONFIRMED = "No scholar has confirmed this text for this platform yet."
 NO_PASSAGE = "Arabic withheld: the reference names no passage of the verified source"
 INSTRUCTION = ("Quran passages: quote them by reference only, written " + REFERENCE_FORM + " with the verse's first and "
@@ -184,6 +184,14 @@ def tracked_pins(root: Optional[pathlib.Path] = None) -> Dict[str, str]:
     if not isinstance(pins, dict):
         return {}
     return {str(k): str(v) for k, v in pins.items()}
+
+
+def edition_said() -> Dict[str, Optional[str]]:
+    """G184 - what is said beside every word of the file: that no scholar has confirmed it, or the scholar's dated confirmation
+    of this very digest. The one record both, and who may read the text, come from is pinned_text.confirmation()."""
+    from agentic_core.religious_domain import pinned_text as _pt
+    said = _pt.note() if _pt.confirmation() else None
+    return {"not_confirmed": None if said else NOT_CONFIRMED, "confirmed": said}
 
 
 def no_text_said() -> str:

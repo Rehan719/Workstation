@@ -626,6 +626,15 @@ under a lockstep test, so the API dropped with it in the same commit.
 ---
 
 ## 8. Changelog (dated, append-only)
+- **2026-12-27 (G184; P6.18; FU-3540 stays open)** — The Qur'an pages read the Uthmani text from the Owner's pinned file, with
+  no outside request, in preview only: the people hold H23 already opens for are shown it. Everybody else reads
+  that the Arabic is here but is not shown until a scholar has confirmed the edition, and no older copy or other edition stands
+  in. A scholar's dated approval of the statement naming the file's digest, on the existing review record, opens it; another
+  digest closes it again. The digest is checked at every reading, and a file that fails shows nothing and says so. The Tanzil
+  Project is credited and linked. Names, juz and page come from kept copies and are said to. The same
+  act changes the sentence beside an AI's quote and in the memory palace. Wherever a verse is drawn, and above the scholar's
+  decision, a line says that the device may not draw every letter (FU-3541) until a font is carried. No switch, no new hold, no
+  sale rule changed.
 - **2026-12-26 (G187, W3527; P6.18, P15.14, FU-2164, FU-2954)** — The Qur'an text file the Owner chose is in the tree and
   pinned, unchanged. For the accounts the holds open, an AI's quote passes only when it is the file's own bytes at the verse
   it names; one letter or mark changed, a wrong reference, a joined or cut quote and another edition are withheld, and where

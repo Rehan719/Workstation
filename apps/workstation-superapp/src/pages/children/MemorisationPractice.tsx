@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ChildrenToolScreen, readTool, Screened, useTool } from './ChildrenToolScreen';
+import { PinnedTextNote } from '../../components/qep/PinnedTextNote';
 import { passageWords } from '../../components/qep/ArabicLabel';   // F02 (W1971) - the passage named by its numbers
+import { ScreenFontNote } from '../../components/qep/ScreenFontNote';   // G184
 
 // W1813 (P5.21 clause 4) - memorisation practice's screen, held behind the gate (ChildrenToolScreen). Open, it draws
 // the verse's first word as the route fetched it, the route's own wording and buttons, and the edition the route
@@ -11,7 +13,7 @@ import { passageWords } from '../../components/qep/ArabicLabel';   // F02 (W1971
 // Arabic; just before it a label names the passage by its numbers, and says, in the pack's words (its last wording line,
 // which the scholar and the safeguarding review read and sign off with the pack), that no recitation is offered here.
 interface Practice extends Screened {
-  ref: string; shown: string; hidden_words: number; text?: string; source: string; edition: string;
+  ref: string; shown: string; hidden_words: number; text?: string; source: string; edition: string; credit?: string; edition_note?: string;
 }
 interface Next { word?: string | null; position?: number }
 
@@ -57,6 +59,8 @@ export const MemorisationPractice: React.FC = () => {
           </div>
           {said && <p role="alert" data-testid="memorisation-refused" className="text-xs text-danger">{said}</p>}
           <p data-testid="memorisation-source" className="text-xs text-ink-muted">{w[4]} {p.source} ({p.edition})</p>
+          <PinnedTextNote answer={p} credit link={false} />{/* G184 */}
+          <ScreenFontNote />
         </>);
       }}
     </ChildrenToolScreen>
