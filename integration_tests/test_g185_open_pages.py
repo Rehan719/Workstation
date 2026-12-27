@@ -242,10 +242,13 @@ def test_fu3514_what_a_report_says_of_a_person_can_be_removed_for_good_by_its_nu
 def test_fu3514_no_text_a_person_can_send_hides_the_reports_from_the_owner(reports):
     c, H, AX = reports
     for raw in ('"a \\ud800 b c"', '"<script>x</script>"', '"a \\u0000\\u2028 b c"'):
-        AX._from.clear()
-        c.post(REPORTS, content='{"about": "barrier", "words": ' + raw + '}', headers={"content-type": "application/json"})
-        got = c.get(REPORTS, headers=H["adm"])
-        assert got.status_code == 200 and isinstance(got.json()["reports"], list), raw
+        for field in ("words", "page", "reply_to"):                      # the join: each field a person can fill
+            AX._from.clear()
+            n = len(c.get(REPORTS, headers=H["adm"]).json()["reports"])
+            rest = "" if field == "words" else '"words": "a b c", '
+            sent = c.post(REPORTS, content='{"about": "barrier", ' + rest + f'"{field}": {raw}' + '}', headers={"content-type": "application/json"})
+            got = c.get(REPORTS, headers=H["adm"])
+            assert sent.status_code == 201 and got.status_code == 200 and len(got.json()["reports"]) == n + 1, (raw, field)
 
 
 def test_fu3514_the_module_sends_nothing_and_asks_no_model():
