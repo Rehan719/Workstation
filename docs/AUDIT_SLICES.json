@@ -287,12 +287,10 @@
     "agentic_core.api.support",
     "agentic_core.api.support_claims",
     "agentic_core.api.ops",
-    "agentic_core.api.data_complaints",
-    "agentic_core.support.data_complaints"
+    "agentic_core.api.data_complaints"
    ],
    "pages": [
-    "./pages/support",
-    "./pages/DataComplaint"
+    "./pages/support"
    ],
    "tester_roles": [
     "care-reviewer",

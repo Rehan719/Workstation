@@ -34,7 +34,7 @@ RUN = (
     "fabric_contracts.py --check", "fact_census.py --check", "fix_rule_check.py", "followups.py check",
     "hold_readiness.py check", "instrument_record.py check", "ip_licence_pack.py --check", "law_review_set.py --check",
     "literal_outcomes.py", "locale_coverage.py --check", "make_practice_model.py --check",
-    "mcp_conformance.py check", "model_coverage.py --check",
+    "mcp_conformance.py check", "model_coverage.py --check", "nidirect_steps.py check",
     "organisation_coverage.py --check", "owner_briefing.py --check", "page_guard_census.py --check",
     "privacy_check.py", "protocol_register.py check", "readme_figures.py --check", "recitation_calibration.py check",
     "regulatory_register.py --check", "render_app_icons.py --check", "render_vision_carried.py --check",

@@ -162,12 +162,15 @@ def test_g165r2_the_census_knows_the_rule_by_its_import_alone():
 
 
 # ═══ F3 ten doors nobody listed, a model that always makes figures up ═══
-MADE_UP = ("## Summary\nA good plan. The market is worth \u00a34,731,000 and grows 17% a year. Your revenue in year 1 will be "
+#  no figure here is one a count of the platform's own could be (2026-12-27): with 17 kept operations the Chief's own prompt said
+#  "17 runs", a number in the prompt is a given one by the rule, and this test failed after others and passed alone. The words are as
+#  long as they were: some doors show a piece cut to a length, and a cut that falls before a mark is FU-3491
+MADE_UP = ("## Summary\nA good plan. The market is worth \u00a34,731,000 and grew 7.4% a year. Your revenue in year 1 will be "
            "\u00a3127,350 from 640 customers.\n## Costs\n- oven unit | 2 x 45.50 | 91.00\nBudget: 23,900 pounds. Typical salary range: "
-           "\u00a361,400 to \u00a372,800. The fee is \u00a349 a month.\n## ROI\nReturn on investment 34%. Payback in 14 months. Savings of "
+           "\u00a361,400 to \u00a372,800. A fee is \u00a34.95 a month.\n## ROI\nReturn on the money 4.6%. Payback: 14.5 months. Savings of "
            "$8,250. NPV 91500. Valuation: 2.3m.\n")
 #  what may stand only with the words "not in what you gave" straight after it, or not at all
-_FIGURE = ["4,731,000", "17%", "127,350", "45.50", "91.00", "23,900 pounds", "61,400", "72,800", "\u00a349", "34%", "14 months",
+_FIGURE = ["4,731,000", "7.4%", "127,350", "45.50", "91.00", "23,900 pounds", "61,400", "72,800", "\u00a34.95", "4.6%", "14.5 months",
            "8,250", "91500", "2.3m"]
 DOORS = {
     "/api/v1/employment/career-path": {"current_role": "a baker", "target_role": "a head baker"},
