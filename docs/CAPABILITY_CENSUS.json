@@ -75492,6 +75492,7 @@
     "depends_on": [
      "module:agentic_core/ai/native/orchestrator.py",
      "module:agentic_core/ai/words_owner.py",
+     "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/usage.py",
      "module:agentic_core/gaas/v5/__init__.py",
@@ -82943,6 +82944,7 @@
     "imports": [
      "agentic_core/ai/native/orchestrator.py",
      "agentic_core/ai/words_owner.py",
+     "agentic_core/api/_ai_provenance.py",
      "agentic_core/api/deliverables.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/api/swarm.py",
@@ -90343,6 +90345,24 @@
     "stores": []
    },
    {
+    "file": "agentic_core/person_rows.py",
+    "is": null,
+    "imports": [
+     "agentic_core/ai/ceo/memory_v01.py",
+     "agentic_core/api/agent_hub.py",
+     "agentic_core/api/integration_surface.py",
+     "agentic_core/api/marketplace.py",
+     "agentic_core/api/operational_excellence.py",
+     "agentic_core/auth/owner_ids.py",
+     "agentic_core/avatars/core/ratifications.py",
+     "agentic_core/config.py",
+     "agentic_core/migration/bundle.py",
+     "agentic_core/notifications.py",
+     "agentic_core/retention.py"
+    ],
+    "stores": []
+   },
+   {
     "file": "agentic_core/personalisation/__init__.py",
     "is": null,
     "imports": [],
@@ -91862,6 +91882,7 @@
      "agentic_core/ops/snapshots.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/meetings.py",
+     "agentic_core/person_rows.py",
      "agentic_core/projects/api.py",
      "agentic_core/religious_domain/api.py",
      "agentic_core/religious_domain/authored_lessons/completion.py",
@@ -92129,7 +92150,8 @@
     "imports": [
      "agentic_core/api/vsb.py",
      "agentic_core/auth/core.py",
-     "agentic_core/config.py"
+     "agentic_core/config.py",
+     "agentic_core/science/observatory.py"
     ],
     "stores": [
      "store:computed:agentic_core/science/evidence.py:_path"

@@ -147950,7 +147950,10 @@ def test_w1717_an_administrators_erasure_of_one_made_up_person_reaches_every_sto
     left = _rt.canary_reach(root, ca)
     for f in left:
         hit = _rt.entry_for(f, reg)
-        assert hit and hit[0] in kept, ("L1: an erasable store still holds the erased person's canary", f, hit)
+        #  CHANGED ON PURPOSE (2026-12-27, G186 step 5, FU-9911): an erasure now reaches a business's stores for the names and
+        #  words that are the person's alone, and the entry's "leaves" says what of a business's record stays, and why
+        assert hit and (hit[0] in kept or len(entries[hit[0]].get("leaves") or "") > 40), (
+            "L1: an erasable store still holds the erased person's canary, and no entry says why", f, hit)
     mem = json.loads((root / "memory.json").read_text(encoding="utf-8"))
     assert [r for r in mem if ca in json.dumps(r)] == [], "L1: a row of ann's is in memory"
     db = root / "interactions.db"

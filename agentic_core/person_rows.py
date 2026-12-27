@@ -522,7 +522,40 @@ def erase_set_aside(name: str, acct: Any) -> int:
                     doc[at] = part
                 return got, doc
             n += _changed(p, fn)
+        if _by_register_goes(rel):                      # and last, whoever a row that stays still names
+            n += _changed(p, lambda doc: _unnamed(doc, who))
     return n
+
+
+def _by_register_goes(rel: str) -> bool:
+    """Whether an erasure reaches the store a set-aside file came from: one the register keeps whole is kept whole here too."""
+    from agentic_core import retention as R
+    reg = R.load_register()
+    rows = [e for e in reg["stores"] if e["store"] in R.entry_for(rel, reg)]
+    return bool(rows) and not any(e.get("kept") for e in rows)
+
+
+def _unnamed(doc: Any, who: Who) -> Tuple[int, Any]:
+    """Every value and key that is the account, to the letter, replaced: a copy no page reads has no use for whose a row was, and
+    the rules of its live store (a circle's learner, a listing's maker) take the same names there one by one."""
+    n = 0
+
+    def is_them(x: Any) -> bool:
+        return isinstance(x, str) and (x in who.sure or x == who.name and who.alone)
+
+    def walk(v: Any) -> Any:
+        nonlocal n
+        if is_them(v):
+            n += 1
+            return ERASED
+        if isinstance(v, list):
+            return [walk(x) for x in v]
+        if isinstance(v, dict):
+            n += sum(map(is_them, v))
+            return {ERASED if is_them(k) else k: walk(x) for k, x in v.items()}
+        return v
+    new = walk(doc)
+    return n, new
 
 
 def sweep_locks(name: str, acct: Any) -> int:

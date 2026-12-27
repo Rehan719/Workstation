@@ -1061,8 +1061,12 @@ def _erase_lesson_author(name, acct):
 def _erase_authored_lessons(name, acct):
     """W1905 - the person's lessons as an author (qep_authored_lessons): every version no scholar approved removed,
     an approved one kept with its author shown as a former author."""
+    from agentic_core.config import StoreUnavailable
     from agentic_core.religious_domain.authored_lessons import store
-    return store.erase_person(name)
+    try:
+        return store.erase_person(name)
+    except StoreUnavailable as exc:
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
 
 
 def _erase_explanation_requests(name, acct):

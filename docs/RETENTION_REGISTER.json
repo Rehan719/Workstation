@@ -1816,7 +1816,8 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "unowned_days": null,
-   "unowned_days_says": "not decided: the Owner's. While it is null nothing under nobody's name is aged out; 30 days is recommended, as an AG-UI run is kept. A period also takes what an earlier version kept while sign-in was off, with no mark to tell it by: every erasure's report counts the rows and entries that do not say, to be read before a period is set"
+   "unowned_days_says": "not decided: the Owner's. While it is null nothing under nobody's name is aged out; 30 days is recommended, as an AG-UI run is kept. A period also takes what an earlier version kept while sign-in was off, with no mark to tell it by: every erasure's report counts the rows and entries that do not say, to be read before a period is set",
+   "leaves": "another person's own question or answer that quotes words of theirs (a colleague who asked about a business they both work in): it is that person's record, and goes with their erasure"
   },
   {
    "store": "jobs",
@@ -2160,7 +2161,8 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "unowned_days": null,
-   "unowned_days_says": "not decided: the Owner's. While it is null nothing under nobody's name is aged out; 30 days is recommended, as an AG-UI run is kept. A period also takes what an earlier version kept while sign-in was off, with no mark to tell it by: every erasure's report counts the rows and entries that do not say, to be read before a period is set"
+   "unowned_days_says": "not decided: the Owner's. While it is null nothing under nobody's name is aged out; 30 days is recommended, as an AG-UI run is kept. A period also takes what an earlier version kept while sign-in was off, with no mark to tell it by: every erasure's report counts the rows and entries that do not say, to be read before a period is set",
+   "leaves": "another person's own question or answer that quotes words of theirs (a colleague who asked about a business they both work in): it is that person's record, and goes with their erasure"
   },
   {
    "store": "meta/gaas_v5_ueg.json",
@@ -2653,7 +2655,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "leaves": "a version a scholar on the roster approved, with its author shown as \"a former author\": the record of what learners were shown (A.12.3)"
   },
   {
    "store": "qep_explanation_requests",

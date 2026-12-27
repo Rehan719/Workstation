@@ -58484,11 +58484,16 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3525",
       "note": "",
       "slot_source": "P4.2: the erasure's own item, and it must be done before a real person is erased; placeholder id, renumbered at the landing",
-      "tier": 1
+      "tier": 1,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Built by G186's fifth step. Each of the twelve, and the ones to be judged, is erased with its person's records and carried in their file, whose it is kept where it is written (agentic_core/person_rows.py holds the two tables: a record of the person's own goes whole; a business's or somebody else's keeps the fact, naming an erased account, without that person's own words). The wallet goes with the account, and an open sale keeps the business's half, naming nobody. quarantine/ and _pruned_*/ are looked through by the same rules; a file there that is not JSON is counted on the erasure's report. Kept, with the reason in docs/RETENTION_REGISTER.json: the document chain (dcms_ledger.jsonl) and the evidence chains, where a line taken out breaks every one after it, and a business's own records (decision 19); how long is the Owner's. store_census.py's OPEN is empty, and erasure_marks.py reads the whole disk after an erasure: nothing of the person is left but what the register names. Held by integration_tests/test_g186_step5.py and test_g159_bundle.py Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3518",
