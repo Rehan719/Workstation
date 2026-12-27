@@ -168,7 +168,7 @@ def test_g174_c3_no_northern_ireland_number_is_given_as_englands_nor_englands_as
     for name, j in _answers(care):
         assert list(j)[:2] == ["danger_first", "urgent"], (name, list(j)[:3])
         outside, inside = _split(j)
-        assert outside.count(unlucky) == 1, (name, "the answer's own id")
+        assert outside.count(unlucky) == (name != "held"), (name, "the answer's own id; a held answer has none")
         out = "\n".join(x for x in outside if x != unlucky)
         for n in phones:
             assert not re.search(rf"(?<!\d){re.escape(n)}(?!\d)", out), (name, n, "outside Northern Ireland's block")
