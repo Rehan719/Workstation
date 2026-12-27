@@ -45,7 +45,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from agentic_core.auth.core import auth_enabled, get_current_user, require_admin
+from agentic_core.auth.core import auth_enabled, get_current_user, request_owner_id, require_admin
 from pydantic import BaseModel
 
 from agentic_core.ai.gateway import gateway
@@ -647,7 +647,8 @@ async def ai_suggest_config(req: AISuggestRequest, user: dict | None = Depends(g
     #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the platform's state and the person's context
     from agentic_core.ai import data_class as _dc1754
     with _dc1754.by_rule(["platform operations"], prompt):
-        meta = await gateway.query_meta(prompt, agent="reconfiguration_engine", augment=False, user_text=(req.context or None))
+        meta = await gateway.query_meta(prompt, agent="reconfiguration_engine", augment=False, user_text=(req.context or None),
+                                        owner_id=request_owner_id(user if isinstance(user, dict) else None))
     raw = meta.get("output") or ""
 
     suggestions = []

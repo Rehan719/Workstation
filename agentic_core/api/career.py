@@ -313,7 +313,7 @@ async def generate_career_docs(req: GenerateRequest, user: dict | None = Depends
         #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the candidate's record
         from agentic_core.ai import data_class as _dc1754
         with _dc1754.by_rule(["employment"], prompt, _record856.get("material")):
-            content, provenance = await ai_text(prompt, "career_generator",
+            content, provenance = await ai_text(prompt, "career_generator", owner_id=request_owner_id(user if isinstance(user, dict) else None),
             user_text=person_said(req.instructions), **_record856)
         _cut856 = material_cut_said(provenance, "THE CANDIDATE RECORD")
         if _cut856:
@@ -422,7 +422,7 @@ async def job_search(req: JobSearchRequest, user: dict | None = Depends(get_curr
     #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the candidate's profile and search
     from agentic_core.ai import data_class as _dc1754
     with _dc1754.by_rule(["employment"], prompt, _search856.get("material")):
-        raw, provenance = await ai_text(prompt, "career_job_search",
+        raw, provenance = await ai_text(prompt, "career_job_search", owner_id=request_owner_id(user if isinstance(user, dict) else None),
             user_text=person_said(req.query, req.instructions), **_search856)
 
     # W574 (M1 R5.1) — THE PROMPT'S OWN FIELD TEMPLATE CAME BACK AS A JOB LISTING. The deterministic

@@ -189843,6 +189843,9 @@ W3102R2_NAME_QUERIES_JUDGED = {
     ("agentic_core/ai/logger.py", "return_row", "AND owner_id = ?"):
         (1, "binds one row chosen by its kept id; the name is a second condition only, so a row whose name changed "
             "since it was offered is not bound (auth/record_returns.py asks the name's holder again first)"),
+    #  CHANGED ON PURPOSE (G186, FU-3517): a count for the erasure's report, judged here (step 1 added it unjudged)
+    ("agentic_core/ai/logger.py", "unowned_rows", "WHERE owner_id IS NOT"):
+        (1, "counts the rows under any name that do not say why they are that person's; it selects nobody's and shows none"),
     ("agentic_core/ai/logger.py", "returned_ids", "WHERE owner_id = ?"):
         (1, "reads only which of a name's rows were returned and to which account id, for api/kept.py, which keeps "
             "the caller's by the account-id rule (kept._theirs) and never shows the map"),

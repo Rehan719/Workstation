@@ -111,6 +111,10 @@ def main(to):
     p.write_text("{not json", encoding="utf-8")
     out["unread"] = [d.c.post("/api/v1/migrations/bundles/me", headers=d.H["alice"]).status_code, MF.main(["--delete-left-behind"])]
     p.write_bytes(whole)
+    #  and an erasure asked for before any bundle or start has given them their owner
+    (data / "made_files" / f"{made['alice']['output']}.json").unlink()
+    old = data / "proposals" / f"{made['alice']['proposal']}.json"
+    old.write_text(json.dumps({k: v for k, v in js(old).items() if not k.startswith("owner")}), encoding="utf-8")
     rep = R.erase(d.names["alice"])
     out["stopped"], out["left said"] = rep["stopped"], rep["left_behind"]
     out["report"] = R.report_text(rep)

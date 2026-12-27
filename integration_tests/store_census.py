@@ -39,12 +39,12 @@ NOBODYS = {
         "meta/genome_ledger.json", "meta/ueg_graph.json", "method_amendments.json", "method_breaches.json", "review_misses.json",
         "review_calibration_runs.json", "review_tier_records.json", "operations_outcomes.json", "ops_observations.json",
         "ops_briefs.json", "ops_sandbox/sink.jsonl", "ops_sandbox/dead_letter.jsonl", "ops_approvals.json", "request_log.jsonl",
-        "science/hazard_screen/record.jsonl", "law_reads/reads.jsonl", "deliverable_costs.json",
+        "science/hazard_screen/record.jsonl", "law_reads/reads.jsonl",
         "computed:agentic_core/science/observatory.py:_due_path"),
     "the platform's records of documents and acts under an entity's or a system's name, in a chain an entry cannot leave": (
         "dcms_ledger.jsonl", "dcms_registry.json", "ueg_audit.log", "token_ledger_snapshot.json"),
     "a business's own record, kept with it (decision 19) and in its own bundle or said there": (
-        "computed:agentic_core/economy/profiles.py:_path", "economy", "economy_invoices.json", "economy_venture_funding_share.json",
+        "computed:agentic_core/economy/profiles.py:_path", "deliverable_costs.json", "economy", "economy_invoices.json", "economy_venture_funding_share.json",
         "economy_charity_directives.json", "economy_charity_signals.json", "economy_owner_accruals_pending.json",
         "economy_pending_transfers.json", "economy_waterfall_overrides.json", "entity_signatures.json", "entity_specialists.json",
         "revenue_events.json", "vsb_compliance_history.json", "vsb_contracts.json", "vsb_repos", "transformation_runs",

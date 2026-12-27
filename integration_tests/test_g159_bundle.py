@@ -413,7 +413,7 @@ def test_g159_review_no_store_but_the_businesss_own_is_in_its_bundle_and_the_lis
         "composition_runs.json", "customers/x.json", "deliverables.json", "economy/x.json", "economy_funding/x.json",
         "economy_invoices.json", "economy_obligations/x.json", "economy_venture_funding_share.json",
         "economy_ventures_portfolio.json", "entity_assets.json", "entity_profiles/x.json", "entity_signatures.json",
-        "entity_specialists.json", "genesis_journeys/x.json", "living_vsbs.json", "marketplace/x.json",
+        "entity_specialists.json", "genesis_journeys/x.json", "journey_artefacts/x.json", "living_vsbs.json", "marketplace/x.json",
         "org/organisation_designs.json", "people/imported.json", "pricing_choices.json", "pricing_terms_kept.json",
         "projects/x.json", "resource_compositions.json", "revenue_events.json", "swarm_cascades.json",
         "vsb_assurance/x.json", "vsb_compliance_history.json", "vsb_contracts.json",
