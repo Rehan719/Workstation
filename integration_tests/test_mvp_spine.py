@@ -130014,6 +130014,11 @@ def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each
             "agentic_core/auth/record_returns.py": (
                 "an administrator offers an allocation or a request that is no one's to the account holding the name it "
                 "is kept beside; that person is shown its times and state, never another's, and no figure"),
+            #  CHANGED ON PURPOSE (2026-12-27, G186 step 5, FU-9911): a person's own rows are erased and carried
+            "agentic_core/migration/bundle.py": (
+                "a person's own file carries the rows that name their account as the owner, and no one else's; driven: "
+                "test_g186_step5_the_persons_file_carries_each_and_nobody_elses"),
+            "agentic_core/person_rows.py": "the erasure takes the erased person's own rows out; it shows none",
         }
         root = pathlib.Path(hz.__file__).resolve().parents[1]
         door = re.compile(r"from agentic_core\.horizon import[^\n]*\b(?:kernel|muhasabah|archive)\b|agentic_core\.horizon"
@@ -186538,6 +186543,11 @@ W3101R2_NAME_COMPARES_JUDGED = {
         (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/memorisation_extras/plans.py", "erase_person", "owner == name"):
         (1, _W3101R2_ERASE),
+    #  CHANGED ON PURPOSE (2026-12-27, G186 step 5, FU-9911)
+    ("agentic_core/person_rows.py", "is_them", "x == who.name"): (
+        1, "the erasure, in a copy set aside that no page reads: only where no other account ever held the name"),
+    ("agentic_core/person_rows.py", "sweep_locks", "said == who.name"): (
+        1, "the erasure: a lock left beside no store, named for the person, only where no other account ever held the name"),
     ("agentic_core/retention.py", "_erase_memory", "r['metadata'].get('owner_id') == name"): (1, _W3101R2_ERASE),
     ("agentic_core/retention.py", "_erase_workspace", "doc.get('owner_id') != name"): (1, _W3101R2_ERASE),
     ("agentic_core/retention.py", "_external", "r['metadata'].get('owner_id') == name"):

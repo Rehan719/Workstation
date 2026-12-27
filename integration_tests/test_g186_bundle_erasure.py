@@ -27,8 +27,9 @@ def test_g186_the_erasures_own_table_and_the_files_rules_say_the_same(monkeypatc
     from agentic_core.auth import erase_person as EP
     from agentic_core.migration import bundle as B
     assert wrong() == []
-    #  two rows take nothing of a person's that is not elsewhere: said here, so a third is a decision
-    assert [k for k, v in ERASED_AND_CARRIED.items() if not v] == ["pricing_terms_kept.json", "migration_bundles"]
+    #  three rows take nothing of a person's that is not elsewhere: said here, so a fourth is a decision
+    #  CHANGED ON PURPOSE (G186 step 5, FU-9911): the rows an Owner's script set aside, which the file says are not in it
+    assert [k for k, v in ERASED_AND_CARRIED.items() if not v] == ["pricing_terms_kept.json", "quarantine", "migration_bundles"]
     #  a store added tomorrow to either half of the erasure's table is red until it is in one of the two
     assert wrong(erasers={**R.ERASERS, "tomorrow.json": 1}) and wrong(hooks={**EP.HOOKS, "tomorrow": 1})
     #  a rule taken away is red for the store it read
@@ -343,7 +344,7 @@ def test_g186_an_erasure_says_in_its_own_record_what_it_could_not_reach(biz, mon
 
 
 def test_g186_a_seat_is_in_its_holders_file_when_it_stands_and_when_it_ended(biz):  # noqa: F811
-    """A snapshot does not copy people/seats.json, so it is read where it is kept."""
+    """A snapshot copies people/seats.json (FU-9906), so it is read there, once."""
     me, b = biz["rep"], biz["who"]["b"]
 
     def seat(p, word, state):

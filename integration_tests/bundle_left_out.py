@@ -30,7 +30,7 @@ BUNDLE = "agentic_core/migration/bundle.py"
 TABLE, LISTED_BY = "LEFT_OUT", {"census", "person_said"}
 MARK = "zqleftoutzq"
 #  the stores the guards name, each with the places of it a row is put
-MOVED = ("quran_cache/*.json", "horizon/intent.json", "horizon/lessons.json", "owner_release_manifests.json",
+MOVED = ("quran_cache/*.json", "owner_release_manifests.json",
          "owner_external_documents.json", "owner_instrument_clearances.json", "owner_release_records.json", "owner_qep_wording_records.json",
          "owner_qep_privacy_signoff_records.json", "child_consent.json", "child_facts.json", "child_codes.json")
 

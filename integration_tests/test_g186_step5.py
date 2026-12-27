@@ -92,6 +92,9 @@ WHOLE = ("handoffs/", "agent_messages/", "horizon/lessons.json", "resource_compo
          "assembly_specifications.json", "swarm_cascades.json", "meeting_log.json", "integration/activity_", "token_ledger")
 
 
+NAMED = ("deliverables.json", "swarm_cascades.json")
+
+
 def put(data, more):
     for rel, doc in more.items():
         p = data / rel
@@ -134,7 +137,7 @@ def main(to):
         got = [json.loads(x) for n in z.namelist() if n.endswith(".jsonl") for x in z.read(n).decode("utf-8").splitlines() if x.strip()]
     out["carried"] = sorted({str(r.get("store") or r.get("kept_in")) for r in got})
     out["others in it"] = [m for m in (NAMES["bobby"], UID["bobby"], "zqbobbyzq") if m in text]
-    out["said aside"] = B.ASIDE_SAID in text
+    out["said aside"] = "your erasure takes yours out of them" in text
     #  what an Owner's script set aside: both folders, and the list kept in a manifest
     live = [p for p in data.rglob("*") if p.is_file() and p.relative_to(data).as_posix() in {**rows("alice"), **rows("bobby")}]
     for p in live:
@@ -150,7 +153,7 @@ def main(to):
     #  a sale cut off half way: one of a business, one of nobody's; and a purchase of bobby's
     snap = data / "token_ledger_snapshot.json"
     out["before"] = {k: [x[0] for x in v] for k, v in left(data, NAMES["alice"], UID["alice"], ["zqalicezq"]).items()}
-    out["bobby before"] = whole("bobby")
+    out["bobby before"], out["held before"] = whole("bobby"), sorted(whole("alice"))
     rep = R.erase(NAMES["alice"])
     out["stopped"], out["done"] = rep["stopped"], {d["store"]: d["removed"] for d in rep["done"]}
     out["report"] = R.report_text(rep)
@@ -194,7 +197,12 @@ def test_g186_step5_nothing_of_an_erased_person_is_left_on_the_disk_but_what_the
     #  each is red here
     for rel in rows("alice"):
         for at in ("", "quarantine/20261201T000000Z/", "_pruned_20261201/files/"):
-            assert at + rel in drove["before"], (at + rel, "the reading does not see it")
+            assert at + rel in drove["held before"], at + rel
+            #  a store whose entry says a business's record stays with its owner's name is read row by row below
+            assert at + rel in drove["before"] or rel in NAMED, (at + rel, "the reading does not see it")
+    for at in ("", "quarantine/20261201T000000Z/", "_pruned_20261201/files/"):
+        for rel in NAMED:
+            assert [r["id"] for r in drove["files"][at + rel] if "alice" in r["id"]] == ["b-alice"] * (rel == "deliverables.json"), at + rel
     assert drove["left"] == {}
     for rel in drove["stands"]:
         assert not [w for w in WHOLE if w in rel], (rel, "a person's own record stands")

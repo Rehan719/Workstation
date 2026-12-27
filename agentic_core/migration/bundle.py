@@ -205,9 +205,9 @@ EXCHANGES_SAID = ("they hold other buyers' and other systems' records together, 
 OWNERS_SAID = "written by the platform's Owner alone, about the platform: not included. " + ASK
 PLATFORM_SAID = "none is kept as a person's record: not included. If you think one is about you: " + ASK
 OTHER_FIELD_SAID = ("a bundle carries the fields its rules name, and leaves out one added since: not included. " + ASK)
-ASIDE_SAID = ("rows taken out of use, which no page shows: not included. Your erasure takes yours out of them too. " + ASK)
 EARLIER_SAID = ("a record that states no time, under a name an earlier account also held: whose it is is not known, so it is not "
-                "included. " + ASK)
+                "included. Rows the Owner's commands took out of use, which no page shows, are not either; your erasure takes "
+                "yours out of them. " + ASK)
 #  FU-3515 (G159 review 2) - WHAT OF THE PLATFORM'S STORES IS A PERSON'S. One row a store: (the store, the part of its
 #  document its rows are under or None, the fields that say whose a row is - the first a row gives decides -, and the
 #  fields carried with those). The account's id decides; a name decides only for the time its account held it (whose()).
@@ -534,8 +534,6 @@ PERSON_PARTS = (
     ("economy/*_ledger.json", ("requested_by",), ("reason", "amount", *DID)),
     ("transformation_runs/*.json", ("asked_by",), ("scope", "objective", *DID)),
     ("people/seats.json", ("entered_by",), ("entered_at",)))
-#  stores a snapshot does not copy: the person's part is read from the live store as the bundle begins (live_parts)
-NOT_IN_A_SNAPSHOT = ("people/seats.json",)
 #  of the account itself: what the person is known by. How they sign in is THE_EXCEPTION's first row
 THE_MERCHANT = "the merchant's owner"                    # who disputes.py says moved a dispute, when its buyer did not
 ACCOUNT_CARRIED = ("username", "role", "email", "display_name", "invited_at", "status", "tester_role", "account_kind")
@@ -1836,9 +1834,6 @@ def live_parts(account_id: str) -> List[Dict[str, Any]]:
     for said in captions.typed_by(account_id) + whiteboard.drawn_by(account_id):       # an erasure takes them (live/rooms.py forget)
         out.append({"kept_in": IN_A_ROOM, "as": ["the person who typed or drew it"], "record": said})
     me = next((a for a in [core._get_user_strict(n) for n in names] if a), None)
-    root = pathlib.Path(M.root()).parent
-    for rel in NOT_IN_A_SNAPSHOT:
-        out.extend(owner_ids._walk(lambda: list(person_parts(root, rel, account_id, keys))))
     if me:                                                  # the account itself, without what signs in to it
         out.append({"kept_in": "users.json", "as": ["you"], "record": {k: me[k] for k in (
             *ACCOUNT_CARRIED, "created_at") if me.get(k)}})
@@ -1872,9 +1867,8 @@ def person_said(omissions: Dict[str, Dict[str, Any]]) -> None:
          OLD_RUNS_SAID, 0)
     omit(omissions, RUNS_WHAT, RUNS_SAID, 0)
     omit(omissions, "interactions.db, memory.json: an older prompt with nobody's name, or another person's, on it", UNOWNED_SAID, 0)
-    omit(omissions, "quarantine, _pruned_: older rows a command of the Owner's took out of a store and set aside", ASIDE_SAID, 0)
     omit(omissions, "a field of any store that no rule names", OTHER_FIELD_SAID, 0)
-    omit(omissions, "a record of any store kept under a name an earlier account held", EARLIER_SAID, 0)
+    omit(omissions, "a record kept under a name an earlier account held, or set aside out of use (quarantine, _pruned_)", EARLIER_SAID, 0)
     for p in census("person")[0]:
         omit(omissions, f"{p}: this kind of record", NO_RULE_SAID.format(whose="a person's"), 0)
 
@@ -2221,7 +2215,7 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
                 yield {**row, "record": sifted(row["record"])}
         yield from file_parts(root, account_id, keys, omissions, not_theirs)
         for row in meta.get("live") or []:
-            yield from part([row]) if row["kept_in"] in NOT_IN_A_SNAPSHOT else [row]
+            yield row
 
     def security():
         for ln in _lines(root, "access_grant_log.jsonl", whole=True):

@@ -770,7 +770,7 @@ def erase_person(name: str) -> int:
     withdraw = []
     for p in sorted(d.glob("L-*.json")):
         with store_lock(p):
-            rec = load(p.stem)              # FU-9911 - one not read whole stops the erasure, said: it was passed over in silence
+            rec = load(p.stem)              # one not read whole stops the erasure, said: it was passed over in silence
             if not rec or rec.get("author") != name:
                 continue
             kept = []
