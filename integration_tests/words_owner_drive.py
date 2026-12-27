@@ -95,7 +95,8 @@ def routes(app, held, seen):
             return {}
         real, jobs.RUNNERS["ops.observe"] = jobs.RUNNERS["ops.observe"], runner
         try:
-            await jobs.run({"id": "job-made-up", "kind": "ops.observe", "limits": {"seconds": 20}, "payload": None,
+            #  120 s: 180 questions are asked at once, and on a busy machine 20 s ended each job before it asked
+            await jobs.run({"id": "job-made-up", "kind": "ops.observe", "limits": {"seconds": 120}, "payload": None,   # as the client's own
                             "commission_id": None, "lease": None})
         except Exception as exc:                                     # noqa: BLE001 - it holds no lease; it ran
             seen["job"] = type(exc).__name__
