@@ -26,7 +26,7 @@ CUT = b'{"children": {"1": [{"surah": 1, "cut sh'
 def _rec(thing):
     return {"children": {"1": [{"surah": 1, "from_ayah": 1, "to_ayah": 2, "on": "2026-12-01"}],
                          "2": [{"surah": 2, "from_ayah": 1, "to_ayah": 2, "on": "2026-12-01"}]},
-            "ids": {"children:1": thing, "children:2": f"{thing}-stays"}, "began_at": "2026-12-01T00:00:00Z"}
+            "ids": {"children:1": thing, "children:2": f"stays-{len(thing)}"}, "began_at": "2026-12-01T00:00:00Z"}
 
 
 # ── FU-3782: the replay ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -135,10 +135,10 @@ def test_g193_l_child_mode_is_never_open_to_a_child_whose_record_cannot_be_read_
     r = w.c.post(f"{H}/tell-someone", headers=old, json={"text": "made up words", "page": "home"})
     assert r.status_code == 200 and r.json()["sent"] and "made up words" in CA.queue_path().read_text(encoding="utf-8"), r.text
     #  help, safeguarding, sign-in and every other child, as before
-    assert w.c.get("/api/v1/where-help-is").status_code == 200
-    assert w.c.post("/api/v1/care/safeguarding", json={}).status_code < 500
+    assert w.c.get("/api/v1/support/help-now").status_code == 200
+    assert w.c.post("/api/v1/care/safeguarding", json={}, headers=w.head("admin")).status_code == 422
     assert w.head("admin") and w.head(w.G["stays"]["username"]) and w.head(w.N["user"])
-    assert w.c.get(f"{H}/safeguarding", headers=w.head("admin")).status_code < 500
+    assert w.c.get(f"{H}/safeguarding", headers=w.head("admin")).status_code in (200, 403)
     assert w.c.get(f"{H}/home", headers=fine).json()["tools"] and {"signs in", "read about"} <= w.reached("withdrawn")
     said = json.dumps(w.c.get("/api/v1/waiting", headers=w.head("admin")).json()["unread"])
     assert p.name in said and kid["username"] not in said and w.G["stays"]["username"] not in said, said

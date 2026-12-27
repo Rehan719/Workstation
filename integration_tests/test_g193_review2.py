@@ -29,7 +29,7 @@ from agentic_core.app_mvp import app
 root = pathlib.Path(os.environ["DATA_DIR"])
 out = {}
 with TestClient(app, raise_server_exceptions=False) as c:
-    for name, how, path in (("help", "get", "/api/v1/where-help-is"), ("sign-in", "post", "/api/v1/auth/login"),
+    for name, how, path in (("help", "get", "/api/v1/support/help-now"), ("sign-in", "post", "/api/v1/auth/token"),
                             ("safeguarding", "post", "/api/v1/care/safeguarding"), ("uploads", "get", "/api/v1/ingest/list"),
                             ("waiting", "get", "/api/v1/waiting"), ("projects", "get", "/api/v1/projects/")):
         r = getattr(c, how)(path, **({"json": {}} if how == "post" else {}))
@@ -76,7 +76,7 @@ def test_g193_r2_the_platform_starts_and_serves_with_three_damaged_files_and_a_m
     assert got, (r.stdout + r.stderr)[-2500:]
     out = json.loads(got[6:])
     for name in ("help", "sign-in", "safeguarding"):
-        assert out[name][0] < 500, (name, out[name])
+        assert out[name][0] < 500 and out[name][0] != 404, (name, out[name])
     assert out["uploads"][0] == 503 and "stays shut" in out["uploads"][1], "a damaged list was shown as an empty one"
     assert out["untouched"].encode() == CUT
     said = [x["said"] for x in json.loads(out["waiting"][1])["unread"] if x["store"] == "a store that is shut"]
