@@ -382,7 +382,6 @@ export const QEPStudio: React.FC = () => {
   //  one drawing of the 0-5 answer, under a verse that is shown and under the sentence where it is not (G184 review 2)
   const recallQuality = (
     <>
-      <p className="text-xs text-ink-muted mb-2">{reviewRef} · recall quality (0 = blackout, 5 = perfect):</p>
       <div className="flex gap-1.5 mb-2">
         {[0, 1, 2, 3, 4, 5].map(q => (
           <button key={q} type="button" onClick={() => submitReview(q)} disabled={busy === 'review'}
@@ -616,14 +615,6 @@ export const QEPStudio: React.FC = () => {
             )}
           </div>
           {reviewErr && <p role="alert" data-testid="qep-review-error" className="text-danger text-xs font-bold mb-2">{reviewErr}</p>}
-          {/* G184 review 2 - a due verse whose text is not shown to this learner is still theirs to review, from their own copy */}
-          {reviewRef && reviewHeld && (
-            <div data-testid="review-held" className="p-3 rounded-xl bg-overlay border border-subtle mb-2">
-              <HeldStill />
-              {recallQuality}
-              {reviewResult && <p className="text-xs text-ok">next review in {reviewResult.new_interval_days} day(s) ({reviewResult.next_review_date})</p>}
-            </div>
-          )}
           {queueSaid && <p role="status" data-testid="qep-queue-said" className="text-xs font-bold mb-2">{queueSaid}</p>}
           {queueAnswers.length > 0 && (
             <ul data-testid="qep-queue-answers" className="text-xs text-ink-secondary mb-2">
@@ -678,6 +669,7 @@ export const QEPStudio: React.FC = () => {
                   <p className="text-xs text-ink-muted mt-1">{meaning.register_note}. Licence basis: {meaning.licence_basis}</p>
                 </div>
               )}
+              <p className="text-xs text-ink-muted mb-2">{reviewRef} · recall quality (0 = blackout, 5 = perfect):</p>
               {recallQuality}
               {reviewResult && (
                 <>
@@ -724,6 +716,15 @@ export const QEPStudio: React.FC = () => {
                 {/* W1723 (FU-1960) - decision 10: the figures are shown for this check and not stored, in the answer's words */}
                 {recall && recallSaid?.stored_basis && <p data-testid="recall-not-stored" className="text-xs text-ink-muted mt-1">{recallSaid.stored_basis}</p>}
               </div>
+            </div>
+          )}
+          {/* G184 review 2 - a due verse whose text is not shown to this learner is still theirs to review, from their own copy */}
+          {reviewRef && reviewHeld && (
+            <div data-testid="review-held" className="p-3 rounded-xl bg-overlay border border-subtle mb-2">
+              <HeldStill />
+              <p className="text-xs text-ink-muted mb-2">{reviewRef} · recall quality (0 = blackout, 5 = perfect):</p>
+              {recallQuality}
+              {reviewResult && <p className="text-xs text-ok">next review in {reviewResult.new_interval_days} day(s) ({reviewResult.next_review_date})</p>}
             </div>
           )}
         </Card>
