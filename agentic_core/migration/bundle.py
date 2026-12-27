@@ -206,8 +206,7 @@ OWNERS_SAID = "written by the platform's Owner alone, about the platform: not in
 PLATFORM_SAID = "none is kept as a person's record: not included. If you think one is about you: " + ASK
 OTHER_FIELD_SAID = ("a bundle carries the fields its rules name, and leaves out one added since: not included. " + ASK)
 EARLIER_SAID = ("a record that states no time, under a name an earlier account also held: whose it is is not known, so it is not "
-                "included. Rows the Owner's commands took out of use, which no page shows, are not either; your erasure takes "
-                "yours out of them. " + ASK)
+                "included. Rows set aside out of use are not either; your erasure takes yours out of them. " + ASK)
 #  FU-3515 (G159 review 2) - WHAT OF THE PLATFORM'S STORES IS A PERSON'S. One row a store: (the store, the part of its
 #  document its rows are under or None, the fields that say whose a row is - the first a row gives decides -, and the
 #  fields carried with those). The account's id decides; a name decides only for the time its account held it (whose()).

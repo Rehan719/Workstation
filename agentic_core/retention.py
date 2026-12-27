@@ -668,6 +668,7 @@ def _erase_workspace(name, acct):
 
 def _erase_projects(name, acct):
     from agentic_core.projects import api as pa
+    from agentic_core.config import store_lock
     n = 0
     with store_lock(pa._STORE):                                # FU-9911 - a run that is writing one waits
         for p in sorted(pathlib.Path(pa._STORE).glob("*.json")):
