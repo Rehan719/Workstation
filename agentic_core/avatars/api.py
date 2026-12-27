@@ -48,6 +48,8 @@ from agentic_core.api._strict_models import STRICT     # W1796 (G14)
 
 from agentic_core.ai.gateway import gateway
 from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
+from agentic_core.religious_domain import verse_commentary as _verse184     # G184 (W3543)
+_told184 = _verse184.told
 from agentic_core.avatars.core.avatar_engine import AvatarState
 
 logger = logging.getLogger(__name__)
@@ -357,7 +359,7 @@ async def _ollama_vision(image_base64: str, message: str) -> Optional[str]:
         async with httpx.AsyncClient(timeout=float(os.getenv("OLLAMA_VISION_TIMEOUT", "30"))) as client:
             r = await client.post(ollama_url, json={
                 "model": model,
-                "prompt": f"{message}\n\nDescribe what is relevant in this image for the user's request. Be specific and honest; if the image is unclear, say so.",
+                "prompt": _told184(f"{message}\n\nDescribe what is relevant in this image for the user's request. Be specific and honest; if the image is unclear, say so."),
                 "images": [image_base64],
                 "stream": False,
             })
@@ -612,6 +614,9 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
     from agentic_core.ai import gateway as _w2909_gateway
     _held_r1: Optional[str] = None       # G138 review 1 - why a vision model named here is held by the coverage gate
     _vision_halt2909 = _w2909_gateway.console_pre_gate("avatar-vision") if request.image_base64 else None
+    #  G184 (W3543, its review) - a picture sent with an ask to explain a verse is read by no model: the chat below refuses it
+    if request.image_base64 and not _vision_halt2909 and _verse184.asks(request.message):
+        _vision_halt2909 = {"refused_reason": _verse184.RULE}
     if request.image_base64 and _vision_halt2909:
         image_status = "refused_by_policy_gate"
         image_note = ("(Image attached and received, and not analysed: "
@@ -666,7 +671,7 @@ async def chat(request: ChatRequest, user: dict | None = Depends(get_current_use
                         messages=[{
                             "role": "user",
                             "content": [
-                                {"type": "text", "text": f"{request.message}\n\nDescribe what's relevant in this image for the user's request."},
+                                {"type": "text", "text": _told184(f"{request.message}\n\nDescribe what's relevant in this image for the user's request.")},
                                 {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{request.image_base64}"}},
                             ],
                         }],

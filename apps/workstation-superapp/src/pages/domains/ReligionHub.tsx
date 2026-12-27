@@ -37,11 +37,9 @@ const scholarReviewLines = (r: any) => (
 
 // T2B (row 6) — the four tool blurbs described the floor's rule only. Since REL a MODEL-served answer is
 // withheld as well, until a named scholar approves that exact text (the response says so in `review_note`
-// and `scholar_review`, printed by scholarReviewLines above). One sentence, used by all four tabs.
+// and `scholar_review`, printed by scholarReviewLines above). One sentence, used by three tabs
+// (G184: the fourth, the study notes, asks no model since the Owner's ruling of 27 December 2026).
 const MODEL_ANSWER_RULE = 'When a model serves instead, everything it composes is withheld until a named scholar on the roster has approved that exact text: the result says so on a line headed Scholar review, and once the text is approved that line names who approved it.';
-// ...and the tafsir blurb said nothing of the floor, which writes no study notes at all.
-const TAFSIR_FLOOR_RULE = 'When only the deterministic floor is serving, no study notes are written: the notes, a translation and a transliteration are withheld, and the result names them.';
-
 const RELIGION_TABS = ['wisdom', 'dialogue', 'tafsir', 'halal', 'hadith', 'qep'] as const;
 
 //  F02 (W1971; the rows W1775 and W1809 found) - THIS HUB TAKES RELIGIOUS TEXT, SO NOTHING HERE TAKES IT BY VOICE: its four
@@ -117,7 +115,7 @@ export const ReligionHub: React.FC = () => {
 
             <Card className="p-10 space-y-10 min-w-0">
                {/* W2407 first-impression pass (2026-12-05; the page audit's B10) - the six tabs ran past the card into the
-                   next column (at 1280 px Tafsir and Halal Review, at 1600 px Halal Review and Hadith, lay under it and
+                   next column (at 1280 px Tafsir (now Passages) and Halal Review, at 1600 px Halal Review and Hadith, lay under it and
                    took no click): the heading and the strip wrap, and the strip wraps its own tabs, inside the card */}
                <div className="flex flex-wrap justify-between items-center gap-4" data-testid="religion-scholarly-head">
                   <h3 className="text-2xl font-black text-ink flex items-center gap-4 uppercase tracking-tight">
@@ -127,7 +125,7 @@ export const ReligionHub: React.FC = () => {
                   <div className="flex flex-wrap min-w-0 max-w-full gap-2 p-1 rounded-2xl bg-surface border border-subtle" data-testid="religion-scholarly-tabs">
                      <button type="button" onClick={() => setActiveTab('wisdom')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'wisdom' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Wisdom</button>
                      <button type="button" onClick={() => setActiveTab('dialogue')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'dialogue' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Dialogue</button>
-                     <button type="button" onClick={() => setActiveTab('tafsir')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'tafsir' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Tafsir</button>
+                     <button type="button" onClick={() => setActiveTab('tafsir')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'tafsir' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Passages</button>
                      <button type="button" onClick={() => setActiveTab('halal')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'halal' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Halal Review</button>
                      <button type="button" onClick={() => setActiveTab('hadith')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'hadith' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>Hadith</button>
                      <button type="button" onClick={() => setActiveTab('qep')} className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${activeTab === 'qep' ? 'bg-surface-raised text-accent shadow-lg' : 'text-ink-muted hover:text-ink'}`}>QEP Flagship</button>
@@ -213,17 +211,17 @@ export const ReligionHub: React.FC = () => {
                   ) : activeTab === 'tafsir' ? (
                     <DomainTool
                       title={T['tafsir'].title}
-                      /* W498 (FU-203, class C6) — the old copy claimed the notes were drawn from the classical
-                         exegetes. That is a lineage the run does not have: its own disclaimer calls it
-                         an AI study aid and not scholarship. */
-                      description={<>Study an ayah. The Arabic is RETRIEVED from an authorised source and never generated;
-                        Workstation's <span className="text-accent">own</span> AI then writes structured study notes
-                        (classical, thematic, contemporary or linguistic) to be read <em>against</em> the classical tafasir —
-                        not drawn from them, and never a substitute for a teacher. {TAFSIR_FLOOR_RULE} {MODEL_ANSWER_RULE}</>}
+                      /* G184 (W3543), CHANGED ON PURPOSE — the Owner's ruling of 27 December 2026 ("Yes, stop it"): no AI
+                         is asked to explain, interpret or comment on a verse. The tab shows the sourced text and
+                         says what a person can do; it wrote study notes before. */
+                      description={<>Read a passage by its chapter and verse numbers. The Arabic is RETRIEVED from an authorised source and
+                        never generated. No AI here writes commentary on a verse: to study its meaning, write your own notes, ask a
+                        qualified scholar or teacher, or read a published commentary by a named scholar.</>}
                       endpoint="/api/v1/religion/quran-tafsir"
                       resultKey="tafsir"
                       dictation={false}
-                      submitLabel="Generate tafsir"
+                      refinable={false}
+                      submitLabel="Show the passage"
                       renderExtra={(r: any) => (
                         <div className="space-y-2" data-testid="tafsir-extra">
                           {/* W456 (P1.8, §11 rules 2/4/5) — the sourced Arabic, its source, the reference, the range cap and the floor note reach the screen */}
@@ -241,25 +239,20 @@ export const ReligionHub: React.FC = () => {
                           )}
                           {r.arabic_source && !r.arabic_held && <p className="text-xs text-ink-muted">Arabic: {r.arabic_source}</p>}
                           {r.range_note && <p className="text-xs text-warn font-bold">Range: {r.range_note}</p>}
-                          {r.floor_note && <p className="text-xs text-warn font-bold leading-snug">{r.floor_note}</p>}
-                          {scholarReviewLines(r)}
-                          {Array.isArray(r.sections_withheld) && r.sections_withheld.length > 0 && (
-                            <p className="text-xs text-ink-muted" data-testid="tafsir-withheld">{r.floor_note
-                              ? <>Withheld on the floor: {r.sections_withheld.join(' · ')}</>
-                              : <>Removed from this reply: {r.sections_withheld.join(' · ')}</>}</p>
-                          )}
-                          {/* W671 (ledger v16 R1.3) — where a translation of the meanings comes from. The floor note
-                              already carries the same sentence, so it is shown here only when there is no floor note. */}
-                          {!r.floor_note && typeof r.translation_source?.basis === 'string' && (
+                          {/* W671 (ledger v16 R1.3) — where a translation of the meanings comes from */}
+                          {typeof r.translation_source?.basis === 'string' && (
                             <p className="text-xs text-ink-muted" data-testid="tafsir-translation-source">No translation or transliteration is offered: {r.translation_source.basis}</p>
                           )}
+                          {/* G184 — the person's own notes: where they already keep them, private to them */}
+                          <p className="text-xs text-ink-muted" data-testid="passage-own-notes">Your own notes on a passage are in the
+                            Quran Education Platform, under “your private notes”, where they are open to your account: only you read them.{' '}
+                            <button type="button" className="underline text-accent" onClick={() => setActiveTab('qep')}>Open it</button></p>
                         </div>
                       )}
                       fields={[
                         { name: 'surah', label: 'Surah (1–114)', type: 'text', default: '1' },
                         { name: 'ayah_start', label: 'Ayah (start)', type: 'text', default: '1' },
                         { name: 'ayah_end', label: 'Ayah (end — 0 for a single ayah)', type: 'text', default: '0' },
-                        { name: 'tafsir_approach', label: 'Approach', type: 'select', options: ['classical', 'thematic', 'contemporary', 'linguistic'], default: 'classical' },
                       ]}
                     />
                   ) : activeTab === 'halal' ? (

@@ -551,14 +551,16 @@ SENTENCES = [
       ("the primary sources, the school's position and the legal reasoning are WITHHELD",
        lambda b: _withheld(b, "Primary Sources", "School", "Legal Reasoning")),
       ("the run says so on its face", lambda b: "NO jurisprudential research happened" in b["floor_note"])]),
-    ("ReligionHub", "/api/v1/religion/quran-tafsir", "Study an ayah",
+    ("ReligionHub", "/api/v1/religion/quran-tafsir", "Read a passage by its chapter and verse numbers",
      {"surah": 1, "ayah_start": 2},
      [("The Arabic is RETRIEVED from an authorised source and never generated",
        #  CHANGED ON PURPOSE (merged round G184): the Owner's file is read, so the verse is there, under that file's name
        lambda b: bool(b["arabic_text"]) and b["arabic_source"].startswith("the Tanzil Project's text, from the file kept")
        and "never AI-generated" in b["arabic_source"]),
-      ("never a substitute for a teacher", lambda b: _says(b["disclaimer"], "not a scholarly tafsir")),
-      ("Workstation's own AI then writes structured study notes", _in_house)]),
+      #  CHANGED ON PURPOSE (G184, W3543): the page promised study notes by the platform's AI, until the Owner's ruling of 27 December 2026
+      ("No AI here writes commentary on a verse", lambda b: b["refused"] is True and b["ai_provenance"]["composed"] is False
+       and _says(b["tafsir"], "no AI here explains or interprets a verse")),
+      ("ask a qualified scholar or teacher", lambda b: _says(b["disclaimer"], "not a scholarly tafsir", "qualified teacher"))]),
     ("ReligionHub", "/api/v1/religion/halal-review", "Describe a product and this screens your declared ingredients",
      {"product_name": "x", "product_description": "x", "ingredients": ["water", "gelatin"], "target_markets": ["UK"]},
      [("in-house, deterministic", lambda b: _in_house(b) and "deterministic" in b["ingredient_screen"]["basis"]),

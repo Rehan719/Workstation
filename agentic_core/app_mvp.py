@@ -478,7 +478,7 @@ app.include_router(tools_api.router, prefix="/api", dependencies=[_Depends(_get_
 # 32. (W793, FU-984 R5[6]) the Cross-Platform Bridge (wearable, voice, AR scaffolding) is ARCHIVED
 #     (_archive/agentic_core/api/cross_platform.py): stubs nothing in the product called.
 
-# 33. Religion domain (fiqh research, Quran tafsir, halal review, interfaith)
+# 33. Religion domain (fiqh research, the Quran's text by its numbers, halal review, interfaith)
 from agentic_core.api import religion as religion_api
 app.include_router(religion_api.router, dependencies=[_Depends(_get_current_user)])
 

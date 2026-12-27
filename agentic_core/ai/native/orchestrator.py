@@ -547,6 +547,10 @@ class NativeOrchestrator:
             res["output"], res["arabic"] = apply_arabic_rule(_out1956, language)
             if _rec1956 is not None:
                 res["arabic"] = {**res["arabic"], "quran_gate": _rec1956}
+            #  G184 (W3543, its review) - a model's words about a verse are not handed on (religious_domain/verse_commentary.py)
+            if not str(res.get("served_by") or "native").startswith("native"):
+                from agentic_core.religious_domain import verse_commentary as _vc184
+                res["output"] = _vc184.ruled(res["output"], agent)
         return res
 
     async def _complete(self, prompt: str, agent: str = "assistant",
@@ -784,6 +788,8 @@ class NativeOrchestrator:
             _g138 = _cov138.admit_local(model)
             if not _g138["admitted"]:
                 raise ResourceSkipped(name, f"held by the coverage gate: {_g138['why']}")
+            from agentic_core.religious_domain import verse_commentary as _vc184
+            prompt = _vc184.told(prompt)        # G184 (W3543, its review) - every model, in one sentence; the floor is none
             url = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
             # §6 (W323) — the owned model can actually SERVE: the old read=25.0 hard cap was a
             # self-inflicted ceiling (real warm node generation measured ~72s), so the owned model
@@ -853,6 +859,9 @@ class NativeOrchestrator:
         without one), and the call evidence (model_roles.note) says each step. No model is named in this file."""
         prompt = _pm181.outside_text(prompt)             # OWNER RULING 2026-12-27 - without what earlier requests said
         _dc_send899(name, prompt)                        # W899 (FU-610) - the class of what it carries, first
+        #  G184 (W3543, its review) - the platform's own sentence, after the reading of what the person's words are
+        from agentic_core.religious_domain import verse_commentary as _vc184
+        prompt = _vc184.told(prompt)
         from agentic_core.ai import model_roles as _mr2002, spend_ledger as _sl2003
         max_out = int(os.getenv("GATEWAY_MAX_TOKENS", "4096"))
         adm = _sl2003.admit_call(name, prompt, max_output=max_out)

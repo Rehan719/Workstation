@@ -44,8 +44,8 @@ RULES: List[Dict[str, str]] = [
     {"id": "R3", "rule": "A child's audio never leaves the device and is never sent to an outside service."},
     {"id": "R4", "rule": "No rankings or leaderboards, no awards, no streaks. A challenge is only against the child's "
                          "own past, and a circle sees only its shared total."},
-    {"id": "R5", "rule": "No religious ruling and no composed explanation of a verse is shown unless this scholar has "
-                         "approved that exact text; anything else is withheld, and the screen says so."},
+    {"id": "R5", "rule": "No religious ruling is shown unless this scholar has approved that exact text; anything else is "
+                         "withheld, and the screen says so. No AI explains a verse, so no such explanation is offered."},
     {"id": "R6", "rule": "A parent or teacher runs every children's tool. A child does not sign in, and no child's "
                          "name, age or school is recorded."},
     {"id": "R7", "rule": "Nothing about a child's progress is kept as a measure of the child; what is kept is which "

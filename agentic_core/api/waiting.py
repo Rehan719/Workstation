@@ -406,7 +406,7 @@ def _reviews(user) -> tuple:
         return [], []
     items, unread = [], []
     for key, r in recs.items():
-        if not isinstance(r, dict) or r.get("state") != sr.IN_REVIEW:
+        if not isinstance(r, dict) or r.get("state") != sr.IN_REVIEW or sr._closed(key, r):     # G184: closed waits on nobody
             continue
         since = str(r.get("submitted_at") or "")
         items.append({"source": "review", "kind": "review", "content_key": key,

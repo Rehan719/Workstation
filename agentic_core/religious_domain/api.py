@@ -2653,6 +2653,15 @@ async def _example_passages1723(body) -> list:
     return out
 
 
+from agentic_core.religious_domain import verse_commentary as _vc184                 # noqa: E402 - G184 (W3543)
+
+
+def _no_commentary184(*words: str) -> None:
+    """A lesson or a study plan that asks what a verse means is refused before a model is called, and nothing is queued."""
+    if _vc184.asks(" ".join(w for w in words if w)) or any(_vc184.asks(w) for w in words):
+        raise HTTPException(status_code=409, detail=_vc184.SAID)
+
+
 class TajweedLessonRequest(BaseModel):
     rule_name: str        # e.g. "idgham", "ikhfa", "madd al-lazim"
     level: str = "beginner"  # beginner | intermediate | advanced
@@ -2669,6 +2678,7 @@ async def tajweed_lesson(req: TajweedLessonRequest):
     #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
     from agentic_core.legal import specialist as _sp1975
     _sp1975.refuse_at_door("this lesson", "qep", ("the rule", req.rule_name), ("the level", req.level))
+    _no_commentary184(req.rule_name, req.level)
     prompt = (
         f"This account supports tajweed learning. "
         f"Generate a structured lesson plan for the tajweed rule: {req.rule_name}\n"
@@ -2681,7 +2691,7 @@ async def tajweed_lesson(req: TajweedLessonRequest):
         f"as [verse surah:ayah]\n"
         f"5. Common mistakes to avoid\n"
         f"6. Practice exercises\n\n"
-        f"{_NO_ARABIC_ASKED}\n"
+        f"{_NO_ARABIC_ASKED}\n{_vc184.NOT_ASKED}\n"
         f"IMPORTANT: This is educational support only. Learners should verify with a qualified teacher (Shaykh/Ustadha)."
     )
     # W439 — provenance travels with faith content: gateway.query dropped served_by, so a
@@ -2946,6 +2956,7 @@ async def qep_curriculum(req: QepCurriculumRequest):
     #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
     from agentic_core.legal import specialist as _sp1975
     _sp1975.refuse_at_door("this curriculum", "qep", ("the subject", req.subject), ("the level", req.level))
+    _no_commentary184(req.subject, req.level)
     from agentic_core.api import scholar_review as _sr
 
     _weeks = min(max(int(req.duration_weeks), 4), 52)
@@ -2956,7 +2967,7 @@ async def qep_curriculum(req: QepCurriculumRequest):
         f"## Resources (named editions and authors only)\n\n"
         f"State a scholarly position only where it is agreed; where schools differ, say that they differ "
         f"and name them rather than choosing.\n"
-        f"{_NO_ARABIC_ASKED}"                         # W1723 (FU-1961)
+        f"{_NO_ARABIC_ASKED}\n{_vc184.NOT_ASKED}"                         # W1723 (FU-1961); G184 (W3543)
     )
     meta = await gateway.query_meta(prompt, agent="qep_curriculum", augment=False, user_text=(req.subject or None))
     #  W1723 (FU-1961) - W738's rule at this door too, before the body is queued or published

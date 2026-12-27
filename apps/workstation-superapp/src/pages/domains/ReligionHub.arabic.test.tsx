@@ -29,7 +29,7 @@ function voiced(root: HTMLElement): string[] {
 function serve(reference: string) {
   vi.spyOn(axios, 'get').mockImplementation(async () => ({ status: 200, data: captured.schools }) as never);
   vi.spyOn(axios, 'post').mockImplementation(async () => ({ status: 200, data: {
-    tafsir: 'Made-up study notes.', reference, arabic_text: `${AR(1)} ${AR(2)}`, arabic_source: 'a made-up source',
+    tafsir: 'Made-up refusal.', reference, arabic_text: `${AR(1)} ${AR(2)}`, arabic_source: 'a made-up source',
   } }) as never);
   vi.stubGlobal('fetch', vi.fn(async (url: string) => (
     { ok: false, status: 404, statusText: '', json: async () => ({ detail: `not served in this test: ${url}` }) })));
@@ -38,7 +38,7 @@ function serve(reference: string) {
 async function tafsir(reference: string): Promise<{ root: HTMLElement; label: string }> {
   serve(reference);
   const { container } = render(<MemoryRouter initialEntries={['/religion?tab=tafsir']}><AdaptiveUIProvider><ReligionHub /></AdaptiveUIProvider></MemoryRouter>);
-  fireEvent.click(screen.getByRole('button', { name: /Generate tafsir/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Show the passage/ }));
   await waitFor(() => expect(screen.getByText(`${AR(1)} ${AR(2)}`)).toBeTruthy());
   const nodes = Array.from(container.querySelectorAll('[lang="ar"]'));
   expect(nodes).toHaveLength(1);

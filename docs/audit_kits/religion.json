@@ -125,7 +125,7 @@
    "disclosed_to_user": "No. Only the verse text has a source line.",
    "severity": "high",
    "why_this_severity": "A reader cannot tell a scholar's words from the platform's own, about the meaning of scripture.",
-   "why_false": "the answer names the tafsir it quotes"
+   "why_false": "the answer shows no commentary and says that no AI here explains a verse"
   },
   {
    "id": "KRF05",

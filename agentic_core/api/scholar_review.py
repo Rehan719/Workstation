@@ -246,12 +246,19 @@ def queue_of(content_key: str, surface: str) -> str:
     return f"{surface}:{parts[1]}" if len(parts) >= 3 and parts[0] == surface else str(surface)
 
 
+def _closed(content_key: Any, rec: Any) -> Optional[str]:
+    """G184 (W3543) - why an item nobody can approve stands in the queue: a model's commentary on a verse, closed by the
+    Owner's ruling of 27 December 2026 (religious_domain/verse_commentary.py). It is kept, and it awaits nobody."""
+    from agentic_core.religious_domain import verse_commentary as _vc
+    return _vc.closed(content_key, rec)
+
+
 def queues_full(recs: Optional[Dict[str, Any]] = None) -> Dict[str, int]:
     """Each queue holding QUEUE_CAP or more items IN REVIEW, with its count. Empty when none is full."""
     recs = _load(_review_path()) if recs is None else recs
     counts: Dict[str, int] = {}
     for key, r in recs.items():
-        if isinstance(r, dict) and r.get("state") == IN_REVIEW:
+        if isinstance(r, dict) and r.get("state") == IN_REVIEW and _closed(key, r) is None:
             q = queue_of(key, str(r.get("surface") or ""))
             counts[q] = counts.get(q, 0) + 1
     return {q: n for q, n in sorted(counts.items()) if n >= QUEUE_CAP}
@@ -358,6 +365,11 @@ def decide(content_key: str, reviewer_id: str, approve: bool, note: str = "",
     if not rec:
         return {"ok": False, "record": None, "reason": "not_submitted",
                 "detail": f"No item {content_key!r} has been submitted for review."}
+    #  G184 (W3543) - a model's commentary on a verse is approved by nobody, whoever asks and from wherever: it stays as it
+    #  was recorded, and nothing is written. It can still be rejected
+    _why184 = _closed(content_key, rec) if approve else None
+    if _why184:
+        return {"ok": False, "record": None, "reason": "not_decidable", "detail": f"{_why184} Nothing was recorded."}
     #  review 2 of M36 - a decision carrying the fingerprint of the text the scholar was shown is refused when the
     #  text is not that text now (edited between the reading and the decision): nothing is written
     if seen_hash is not None and rec.get("body_hash") != seen_hash:
@@ -424,6 +436,10 @@ def published_body(content_key: str, body: str) -> Tuple[Optional[str], str, str
     rejected this" are different things to tell a learner, and collapsing them into one silence is the
     shape of defect this platform keeps finding.
     """
+    #  G184 (W3543) - before anything else: an approval given before the ruling of 27 December 2026 shows nothing
+    _why184 = _closed(content_key, {"body": body}) or _closed(content_key, _load(_review_path()).get(content_key))
+    if _why184:
+        return (None, "withheld", _why184)
     if roster_is_empty():
         return (None, "withheld", (
             #  T2B (row 7) - this spoke of teaching content and a learner only, and it is also the reason
@@ -712,7 +728,8 @@ async def scholar_review_queue(user: dict | None = Depends(get_current_user)):
     #  W1698 (FU-1994 part 2) - with sign-in on, the administrator and a scholar on the roster read every item, and no
     #  one else any (_reader); total counts what is listed. With sign-in off, every item, as before
     reads = _reader(user)
-    shown = recs if reads else {}
+    #  G184 (W3543) - an item that nobody can approve says why, beside its text (`closed`); the record itself is unchanged
+    shown = {k: ({**r, "closed": _closed(k, r)} if _closed(k, r) else r) for k, r in recs.items()} if reads else {}
     out = {"items": sorted(shown.values(), key=lambda r: str(r.get("submitted_at") or ""), reverse=True),
            "total": len(shown), "footing": _footing()}
     if auth_enabled():

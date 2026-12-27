@@ -4,7 +4,7 @@ w1976f_religion_capture.py TREE OUT).
 W1976f (F06, part 6): what the religion hub's research tools answer on the deterministic floor (no model installed;
 W498 and W671: the route WITHHOLDS its scholarly sections when only the floor served it, and says so). Asked as the
 hub's own forms send them, each with a made-up question in English: the jurisprudence research (its default school),
-the hadith study (its default focus) and the tafsir study notes (its default passage); with the schools route the hub
+the hadith study (its default focus) and the passage page (its default passage; no notes are written since G184); with the schools route the hub
 reads on opening. No passage text is typed here. Sign-in off (the install's defaults; no switch is given a value)."""
 import json
 import os
@@ -19,6 +19,8 @@ sys.path.insert(0, TREE)
 os.chdir(TREE)
 from fastapi.testclient import TestClient            # noqa: E402
 from agentic_core.app_mvp import app                 # noqa: E402
+from agentic_core.religious_domain import pinned_text  # noqa: E402
+pinned_text.pinned = lambda: False                   # G184 (W3543) - a fixture carries no verse: as on a machine with no file pinned
 
 
 def kept(r, ask=None):
