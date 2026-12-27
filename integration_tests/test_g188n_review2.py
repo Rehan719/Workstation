@@ -165,8 +165,10 @@ def test_g188n_the_wallets_are_carried_and_no_restore_gives_spent_credits_back(r
     take, left = SN._candidates()
     assert rel in [r for _, r, _ in take], [x for x in left if x["path"] == rel]
     assert "a credential" in next(x["why"] for x in left if x["path"] == "made_token.json")
-    text = live.read_text(encoding="utf-8")
-    assert "PRIVATE" not in text and "private" not in text
+    #  it holds these fields and no secret: one added to it makes it a credential's store, and this red
+    doc = json.loads(live.read_text(encoding="utf-8"))
+    assert set(doc) <= {"ledgers", "last_tx_hash", "open_sales"} and set(doc["ledgers"]["made-up-a"]) == {
+        "balance", "tier", "total_consumed", "last_refill", "created_at", "public_key"}, doc
     sid = SN.take(by="g188n wallets")["snapshot"]
     copy = SN.folder() / sid / "files" / rel
     assert SN._moved_since(rel, copy, live) is None

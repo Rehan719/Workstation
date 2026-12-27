@@ -195448,7 +195448,14 @@ def test_w2114_a_snapshot_is_verified_by_a_restore_and_an_erased_person_stays_er
     assert [o for o in m["omitted"] if o["path"] == "users.json" and "credentials" in o["why"]], m["omitted"][:5]
     om = [o for o in m["omitted"] if o["path"] == "w2114_made_up.key"]
     assert om and "credential" in om[0]["why"], om
-    assert not [p for p in paths if S.CREDENTIAL.search(pathlib.Path(p).name)], "L1: a credential was copied"
+    #  review 2 of FU-9906 - one store only sounds like one: the wallets. It is named here, and holds these fields and no other
+    named = [p for p in paths if S.CREDENTIAL.search(pathlib.Path(p).name)]
+    assert S.NO_CREDENTIAL == ("token_ledger_snapshot.json",)
+    assert not set(named) - set(S.NO_CREDENTIAL), "L1: a credential was copied"
+    for p in named:
+        w2114 = json.loads((S.folder() / t["snapshot"] / "files" / p).read_text(encoding="utf-8"))
+        assert set(w2114) <= {"ledgers", "last_tx_hash", "open_sales"} and not {k for r in w2114["ledgers"].values() for k in r} - {
+            "balance", "tier", "total_consumed", "last_refill", "created_at", "public_key"}, "L1: the wallets' store holds more than it did"
     snapdir = S.folder() / t["snapshot"]
     #  PR 479 (Windows CI): the folder 0700 and the copy 0600 where the mode bits say who may read (POSIX); on Windows
     #  os.chmod sets only the read-only bit, so there the folder is a folder and the copy a plain file the keeper can
