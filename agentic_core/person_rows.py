@@ -418,8 +418,10 @@ def erase_integration(name: str, acct: Any) -> int:
     """integration/: the person's activity and preferences files; a security report they sent stays as the platform's record that
     one was received, without their words or name."""
     from agentic_core.api import integration_surface as surface
+    from agentic_core.config import store_lock
     who = Who(name, acct)
-    return sum(_integration(p, who) for p in sorted(pathlib.Path(surface._DATA).glob("*.json")))
+    with store_lock(surface._DATA):                     # the lock the folder's writers take: one beside a file would keep its name
+        return sum(_integration(p, who) for p in sorted(pathlib.Path(surface._DATA).glob("*.json")))
 
 
 def _integration(p: pathlib.Path, who: Who) -> int:

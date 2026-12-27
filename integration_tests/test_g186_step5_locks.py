@@ -74,10 +74,11 @@ def test_g186_step5_locks_an_erasure_that_meets_a_write_is_not_undone(which, tmp
     theirs = {"id": GONE, "title": GONE, "file_id": GONE}
     empty = {"gates_run": 0, "defects_total": 1, "defects": [theirs]} if which == "quality" else [theirs]
     path.write_text(json.dumps(empty), encoding="utf-8")
+    lock = tmp_path if which in ("activity", "reports") else path
     real, threads = config.atomic_write_json, []
 
     def erase():
-        with config.store_lock(path):
+        with config.store_lock(lock):
             doc = json.loads(path.read_text(encoding="utf-8"))
             rows = doc["defects"] if isinstance(doc, dict) else doc
             rows[:] = [r for r in rows if GONE not in json.dumps(r)]
@@ -96,6 +97,18 @@ def test_g186_step5_locks_an_erasure_that_meets_a_write_is_not_undone(which, tmp
     threads[0].join(30)
     left = path.read_text(encoding="utf-8")
     assert not threads[0].is_alive() and GONE not in left and KEPT in left, left
+
+
+def test_g186_step5_locks_the_erasure_takes_the_lock_of_the_integration_folder(tmp_path, monkeypatch):
+    from agentic_core import config, person_rows as P
+    from agentic_core.api import integration_surface as s
+    seen = []
+    monkeypatch.setattr(s, "_DATA", tmp_path)
+    (tmp_path / "bounty.json").write_text("[]", encoding="utf-8")
+    monkeypatch.setattr(P, "Who", lambda *_a: None)
+    monkeypatch.setattr(P, "_integration", lambda p, who: seen.append(config._thread_lock_for(tmp_path).depth > 0) or 0)
+    P.erase_integration("made-up", {})
+    assert seen == [True]
 
 
 def test_g186_step5_locks_the_uploads_held_in_memory_are_read_again_after_an_erasure_by_another_process(tmp_path, monkeypatch):

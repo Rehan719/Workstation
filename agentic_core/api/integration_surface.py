@@ -538,7 +538,7 @@ async def user_activity(req: Activity, user: dict | None = Depends(get_current_u
     if p.name != name or p.parent != _DATA:
         raise HTTPException(status_code=422, detail=("The user id names a file outside the activity folder, so "
                                                      "nothing was read or written."))
-    with store_lock(p):                               # FU-3800 - the lock an erasure takes
+    with store_lock(_DATA):                           # FU-3800 - the lock an erasure takes
         made_files.refuse_ended()
         try:
             log = read_json_strict(p, list, expect=list)
@@ -854,7 +854,7 @@ async def bounty_submit(req: BountySubmission, user: dict | None = Depends(get_c
     #  It is read whole or refused, with nothing written.
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
     from agentic_core import made_files
-    with store_lock(p):                                     # FU-3800 - the lock an erasure takes
+    with store_lock(_DATA):                                 # FU-3800 - the lock an erasure takes
         made_files.refuse_ended()
         try:
             subs = read_json_strict(p, list, expect=list)

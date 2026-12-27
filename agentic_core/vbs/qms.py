@@ -22,8 +22,9 @@ WRITES_REFUSED_BASIS = (
 def _locked(write):
     """FU-3800 - a writer reads, changes and writes the QMS store under the lock an erasure of a person takes."""
     def held(self):
-        from agentic_core.config import data_path, store_lock
-        return store_lock(data_path(self._store_name))
+        from agentic_core.config import store_lock
+        self._load_state()                              # it says where the store is now; WRITE reads it again under the lock
+        return store_lock(self._at)
 
     @functools.wraps(write)
     def under(self, *a, **k):
@@ -122,7 +123,8 @@ class QualityManagementSystem:
         #  FU-9911 - an erasure takes a person's words out of this file, in this process or by a command in another one: a
         #  copy held in memory from before would write them back at the next defect, so a file that has changed is read again
         from agentic_core.config import data_path
-        now = self._signature(data_path(self._store_name))
+        self._at = data_path(self._store_name)
+        now = self._signature(self._at)
         if self._state is not None and self._read_at is not None and now != self._read_at:
             self._state = None
         if self._state is None:
