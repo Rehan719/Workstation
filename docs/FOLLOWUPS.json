@@ -56789,7 +56789,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": " G162 (W3508, 2026-12-26): the platform's queue and its busy answer (503) are built, FU-3472 and FU-3476's limits included. Left: the point where the image refuses, under the release machine's caps, measured by the next heavy-caps run on GitHub's runner.",
+      "note": "G162 (W3508, 2026-12-26): the platform's queue and its busy answer (503) are built, FU-3472 and FU-3476's limits included. Left: the point where the image refuses, under the release machine's caps, measured by the next heavy-caps run on GitHub's runner. G195 (W3540, 2026-12-27): THE BOUND DID NOT HOLD ON THE PLATFORM ITSELF. Tried on the build machine under the same caps, 1,024 callers at once were all let in and /health waited 10 s behind 128: the reads work on the server's own loop, so each ended before the next was counted, and the made-up app the bound was tested on gives way where the real one does not. Mended: requests are counted as they arrive and started one at a time (agentic_core/overload.py; test_g195_busy_). The heavy-caps job finds the refusal point and asks /health meanwhile. Closes on that job's kept record.",
       "tier": 2
     },
     {
@@ -57669,7 +57669,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G195 (W3540, 2026-12-27): the heavy-caps job composes one alone and 1 to 14 at once, writes for one entity step by step, and mixes the two heaviest reads with both, in a second container whose shares are lifted. Tried here first, which found that the gateway's pace of 20 calls a minute, not the work, was what a composing request waited for (FU-3661): it is lifted for the measurement. WRITES_AT_ONCE stands at 7 until the run on GitHub's runner is kept, then is set again from it.",
       "slot_source": "the item FU-3436 rides",
       "tier": 2
     },
@@ -58404,11 +58404,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P16.27",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3540",
       "note": "G166 review 2 (2026-12-26) read P16.27 and P16.25 word by word: neither needs this act before the audit. P16.27: \"What is built is P16.18's switch, off\"; its clauses are \"(1) no round sets the switch; (2) a pull with the switch off is refused\"; its WHEN is \"on the Owner's word, after completion ... it never holds the audit and is listed after it\". P16.25's clauses are the attack rows' guards, the five levels and the list of build items; its statement, \"The synthetic SME migrated end to end through the running application\", names no pulled source, and the SME's own records go in through the served upload. The act is needed before the switch is of any use.",
       "slot_source": "the pull switch's own item: switched on, there is still nothing to start a pull",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "G195: POST /api/v1/migrations/{mandate_id}/sources/pull, the representative's own act (anyone else meets an id that names nothing, a machine is refused), for a source the mandate names at that source's own hosts, through the one pull gate, which stays off until the Owner's word and opens the loopback alone in a test. What came is landed in the raw zone as one file, each record with its reference, and only then does the checkpoint move; a file held for a person leaves it. Found on the way and closed: a representative names both the host and the credential, so one customer could have had another's secret sent to a machine of their own; the operator now says whose each credential is (MIGRATION_CREDENTIALS_FOR, protected, unset: none is sent). Journey R pulls by the act. test_g195_pull_",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3531",
@@ -58949,6 +58954,43 @@
       "status": "open",
       "closed_by": null,
       "note": "",
+      "tier": 2
+    },
+    {
+      "id": "FU-3660",
+      "title": "No page offers the act that pulls a customer's source: a representative can start it only by a request to the server",
+      "why": "G195 built the act (POST /api/v1/migrations/{mandate_id}/sources/pull) and no control on the Centre page, since the pull switch is off until the Owner's word and a button that always refuses helps nobody. ACCEPT: when the switch may be turned on, the Centre page lists the sources a mandate names with a system to read, starts a pull with its answer in counts, and shows nothing while the switch is off.",
+      "source": "G195 (W3540)",
+      "found": "2026-12-27",
+      "files": [
+        "apps/workstation-superapp/src/pages/centre/Centre.tsx",
+        "agentic_core/migration/centre.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.27",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the slot FU-3530 rode",
+      "tier": 3
+    },
+    {
+      "id": "FU-3661",
+      "title": "The AI gateway paces a call even when no model is asked: two people composing a journey at once, the second waits over a minute",
+      "why": "G195 met it under the release machine's caps: one composed journey makes about twenty calls to the gateway, which lets 20 a minute through (GATEWAY_RPM) to keep an outside model's cost down. With no model configured every one of them is answered by the platform's own fixed text and costs nothing, yet is counted: composed alone the first took 2.7 s, and of two at once the slowest took 64 s, longer than a browser commonly waits, while holding one of the seven places for changes. ACCEPT: a call that no model will be asked is not held by the pace, or the pace counts only calls that reach a model that costs; a call that does reach one is paced as now; two journeys composed at once on a machine with no model are each answered inside the time one takes twice over.",
+      "source": "G195 (W3540)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/ai/gateway.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item FU-3436 rides, whose limits a paced call holds",
       "tier": 2
     }
   ],
