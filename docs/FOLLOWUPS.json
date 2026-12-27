@@ -58368,11 +58368,16 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3532",
       "note": "The next round that rides it: G190 (27 December 2026).",
       "slot_source": "the item FU-2943 rides",
-      "tier": 2
+      "tier": 2,
+      "because": "already_satisfied",
+      "because_means": "measured as satisfied by an earlier round; nothing was built for it here",
+      "close_note": "The same defect as FU-3610, which G190 (W3532) took over from this row and built: agentic_core/help_first.py gives help before every route that takes typed words. G190 is a branch of its own and lands before this record or with it; what its reading misses is FU-3612. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-9751",
@@ -58405,7 +58410,7 @@
       "owner_gated": true,
       "slot": "OWNER",
       "status": "done",
-      "closed_by": "W3581",
+      "closed_by": "W3534",
       "note": "",
       "slot_source": "the item FU-2943 rides",
       "tier": 2,
@@ -58468,7 +58473,7 @@
       "slot": "P4.2",
       "status": "open",
       "closed_by": null,
-      "note": "G181 review 1 (2026-12-27): the domain tools' form and the avatar's conversation show the sentence now; the entity's own chat, support, the swarm and the other pages that show an AI answer do not yet. G181's second commit (FU-9752, 27 December 2026): on a page with the tick box, a ticked request that stayed says why beside the box, and an unticked one says it was not ticked. Still to do: a page with no box, and a request made while no send is possible because the saved profile is kept.",
+      "note": "G181 review 1 (2026-12-27): the domain tools' form and the avatar's conversation show the sentence now; the entity's own chat, support, the swarm and the other pages that show an AI answer do not yet. G181's second commit (FU-9752, 27 December 2026): on a page with the tick box, a ticked request that stayed says why beside the box, and an unticked one says it was not ticked. Still to do: a page with no box, and a request made while no send is possible because the saved profile is kept. G181 review 2 (27 December 2026): this must be done before the outside model is turned on. Nothing in the running platform holds that: scripts/outside_doors.py before names this row and FU-9751 while they are open and answers 1, and docs/DEPLOYMENT.md asks for it before the machine's setting is made.",
       "slot_source": "the item FU-2943 rides",
       "tier": 2
     }
@@ -58841,7 +58846,7 @@
       "item": "P4.3",
       "date": "2026-12-27",
       "said": "Yes, tick each request",
-      "recorded_by": "W3581"
+      "recorded_by": "W3534"
     }
   ]
 }
