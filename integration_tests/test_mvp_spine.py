@@ -92385,7 +92385,7 @@ def test_w1093_fu1271_a_cascade_run_for_an_entity_is_curated_listed_and_attribut
     - the owner curating their own run reaches the entity's gate, and once it is met the listing is theirs: its
       creator is the person signed in, and the curated record names them;
     - the run history and the proposed catalogue list an entity's run only for its owner and an administrator, a run
-      for the platform for everyone, and a catalogue whose run is not found only for an administrator; the total
+      for the platform that names no asker only for an administrator (G186), and a catalogue whose run is not found only for an administrator; the total
       counts what is listed, and the basis says the listing is narrowed;
     - with sign-in off nothing changes.
     The stores are shared with the suite's other tests: this test keeps their bytes and puts them back."""
@@ -92466,12 +92466,18 @@ def test_w1093_fu1271_a_cascade_run_for_an_entity_is_curated_listed_and_attribut
         assert (lst.get("vsb_id"), lst.get("creator_id")) == (vid, who["own"]), lst
         assert row(1)["status"] == "curated" and row(1)["curated"][0]["by"] == who["own"], row(1)
 
-        #  an entity's run is listed for its owner and an administrator; the platform's for everyone; one not found,
+        #  CHANGED ON PURPOSE (G186 review 1, FU-3517; decided the safe way): a run for the platform that names no asker was
+        #  listed for everyone, its mission another person's words; it is an administrator's, and no asker is guessed
+        #  an entity's run is listed for its owner and an administrator; the platform's for an administrator; one not found,
         #  or one whose scope is not an entity id, for an administrator
-        for path, key, want in (("/api/v1/swarm/cascade/runs", "runs", ({1, 2}, {2}, {1, 2, 4})),
-                                ("/api/v1/swarm/catalogue/proposed", "proposed", ({1, 2}, {2}, {1, 2, 3, 4}))):
+        for path, key, want in (("/api/v1/swarm/cascade/runs", "runs", ({1}, set(), {1, 2, 4})),
+                                ("/api/v1/swarm/catalogue/proposed", "proposed", ({1}, set(), {1, 2, 3, 4}))):
             got = {k: seen(k, path, key) for k in ("own", "two", "adm")}
             assert [got[k][1] for k in ("own", "two", "adm")] == [{f"{run}{n}" for n in w} for w in want], (path, got)
+        #  CHANGED ON PURPOSE (G186 review 1): opened by its id, one with no asker's name answers as none
+        none = client.post(f"/api/v1/swarm/cascade/runs/w1093-no-run-{tag}/accept", headers=H["two"], json={"delivery_sha256": "0"})
+        hid = client.post(f"/api/v1/swarm/cascade/runs/{run}2/accept", headers=H["two"], json={"delivery_sha256": "0"})
+        assert hid.status_code == 404 and hid.text == none.text.replace(f"w1093-no-run-{tag}", f"{run}2")
         body = {k: seen(k, "/api/v1/swarm/cascade/runs", "runs")[0] for k in ("own", "two", "adm")}
         assert body["own"]["total"] == body["two"]["total"] + 1 and body["adm"]["total"] >= body["own"]["total"]
         assert body["two"]["total_basis"].endswith("for the platform or for an entity of yours"), body["two"]

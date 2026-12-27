@@ -2251,6 +2251,10 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the runs of the AI organisation the person asked for, for no business; a run for a business bears no asker and is kept with the business (G186)",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -2460,6 +2464,10 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the offerings a run the person asked for, for no business, proposed (G186)",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -2544,7 +2552,8 @@
     "agentic_core/api/qep_intelligence.py:<module>"
    ],
    "lives": [
-    "qep_intel/*"
+    "qep_intel/adaptation_registry.json",
+    "qep_intel/recommendation_model.json"
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
@@ -2554,7 +2563,10 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "kept": "kept: the platform's adaptation registry and recommendation weights: no account is recorded on any row, so no row is a person's to find (an adaptation's pattern text is stored with no owner); the Quran's text is never kept here (W1974)"
+   "erasure": {
+    "method": "agentic_core.retention.erase: the patterns the person asked to have adapted (G186); a row kept before G186 names no account and is an administrator's to read; the platform's seeded patterns and recommendation weights are kept, and the Quran's text is never kept here (W1974)",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   }
   },
   {
    "store": "qep_lesson_authors.json",
@@ -3263,6 +3275,10 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the person's delegations to the AI organisation (W1094, G186)",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",

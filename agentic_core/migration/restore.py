@@ -630,6 +630,8 @@ def _refuse_ended_person(b: Dict[str, Any], parts: Dict[str, List[Any]]) -> None
             was, key = r.get("record"), r.get("key")
             if str(key).startswith(("item", "sqlite:")):
                 now = listed.of(was)
+                if now is None and rel in B.ASKS:                      # an ask some of whose words were left out (G186)
+                    now = next((x.get("record") for x in live if B.same_ask(was, x.get("record"))), None)
             else:
                 now = keyed.get(key)
             if now is None:

@@ -359,9 +359,10 @@ def _run_is_theirs(scope, user) -> bool:
 def _row_is_theirs(row: dict, scope, user) -> bool:
     """G186 (FU-3517), review 1 - _run_is_theirs, and of a run for the platform: its mission is the words of the person who
     asked, and an administrator's run answers from the Board's and the plan's, yet it was listed to every signed-in person.
-    A run kept since says whose it is (`owner_id`, or `kept_for` the platform's own work), and is read by that person and
-    an administrator; one kept before says neither and is listed as it was."""
-    if _auth1752() and str(scope or "") in ("", "workstation") and (row.get("owner_id") or row.get("kept_for")):
+    A run kept since says whose it is and is read by that person and an administrator; one that says nobody (kept before,
+    with sign-in off, or by the platform's own work) is an administrator's: no asker is guessed. With sign-in off, as
+    before."""
+    if _auth1752() and ((scope is not None and str(scope) in ("", "workstation")) or (scope is None and row.get("owner_id"))):
         from agentic_core.auth import owner_ids as _oi186
         return _oi186.may_reach(user, row)
     return _run_is_theirs(scope, user)
@@ -544,7 +545,7 @@ async def proposed_catalogue(limit: int = 10, user: dict | None = Depends(get_cu
             "listing_is_incomplete": bool(_why),
             "listing_basis": ("the proposals this store could not be read whole are MISSING from this "
                               "list, so the cascade proposed at least these and possibly more"
-                              if _why else ("every proposal the cascade has persisted for the platform or for an "
+                              if _why else ("every proposal of a cascade you asked for, for the platform or for an "
                                             "entity of yours" if _scoped(user) else
                                             "every proposal the cascade has persisted"))}
 
@@ -567,7 +568,7 @@ async def cascade_runs(limit: int = 10, user: dict | None = Depends(get_current_
             "total_is_incomplete": bool(_why),
             "total_basis": ("the runs this store could not be read whole are MISSING from this total, "
                             "so at least this many have run and possibly more"
-                            if _why else ("every run persisted in the cascade history for the platform or for an "
+                            if _why else ("every run you asked for in the cascade history, for the platform or for an "
                                           "entity of yours" if _scoped(user) else
                                           "every run persisted in the cascade history"))}
 
@@ -612,6 +613,8 @@ async def accept_delivery(run_id: str, req: AcceptDeliveryRequest,
     if run is None:
         raise HTTPException(status_code=404, detail=f"no cascade run {run_id}")
     scope = str(run.get("business_plan_scope") or "")
+    if not _row_is_theirs(run, scope, user if isinstance(user, dict) else None):      # G186 - nor one with no asker's name
+        raise HTTPException(status_code=404, detail=f"no cascade run {run_id}")
     if not scope or scope == "workstation":
         raise HTTPException(status_code=409, detail=(
             "this run was scoped to the platform itself, not delivered to an entity, so there is nothing to accept"))
