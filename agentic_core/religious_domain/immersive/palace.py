@@ -52,6 +52,10 @@ IDS_ONLY = ("Nothing was kept: a placement names a passage by its numbers only (
             "whole number); no text, and no other field, is taken.")
 NO_DATASET_SAID = ("no licensed dataset is pinned in the platform yet, so the verse's Arabic is not shown: it is shown "
                    "only as the verified dataset's bytes at its id")
+NOT_AS_PINNED_SAID = ("the file of the text kept with this platform did not pass its check, so nothing of it is shown")
+#  G187 review 1 - a release of H16 (scenes, letters, the palace) is not a scholar's word on this file: past the hold's own
+#  readers the places and numbers open and the words do not
+TEXT_HELD_SAID = "the Arabic is here but is not shown until a scholar has confirmed this text"
 _ARABIC = _ct.VOICE_ARABIC_RE         # the Arabic blocks, presentation forms and digits (W1826's ranges)
 _FIELDS = ("surah", "ayah_from", "ayah_to")
 _ASKS = [Depends(get_current_user)]
@@ -106,6 +110,12 @@ def key_for(name: str) -> str:
     return own if _q._UID_RE.fullmatch(own) else "u-" + hashlib.sha256(own.encode("utf-8")).hexdigest()[:24]
 
 
+def _hold_reader(who) -> bool:
+    """The hold's own readers (H16), asked in this one place: whether or not the hold is released to the public."""
+    from agentic_core import holds as _holds
+    return _holds.is_open("H16", who)
+
+
 def opened(user) -> bool:
     """The hold's decision (H16) for the account signed in: a review account's, never a child's."""
     from agentic_core import holds as _holds
@@ -114,7 +124,14 @@ def opened(user) -> bool:
     who = _person2702(user)
     if who is None or isinstance(who.get("child"), dict) or _core.is_child_account(who):
         return False
-    return _holds.released("H16") or _holds.is_open("H16", who)
+    return _holds.released("H16") or _hold_reader(who)
+
+
+def text_for(who) -> bool:
+    """G187 review 1 - whether the file's words may be in this person's answer (opened() has been asked): until a scholar has
+    confirmed the file, the hold's own readers only, so a release of H16 to the public does not carry the text with it."""
+    from agentic_core import holds as _holds
+    return not _holds.released("H16") or _hold_reader(who)
 
 
 def _caller(user) -> str:
@@ -138,11 +155,13 @@ def _own(d: Dict[str, Any], key: str, palace_id: str) -> Dict[str, Any]:
     return rec
 
 
-def verses(surah: int, first: int, last: int, data=None) -> List[Dict[str, Any]]:
+def verses(surah: int, first: int, last: int, data=None, missing: Optional[str] = None) -> List[Dict[str, Any]]:
     """Each verse of the range in the verified dataset's own bytes at its id, or None with the reason."""
     from agentic_core.ai import quran_arabic_gate as _qag
     from agentic_core.religious_domain import api as _q
     data = _qag.dataset() if data is None else data
+    if not data and missing is None:             # review 1: a pinned file that is not as pinned is not said as "none is pinned"
+        missing = NOT_AS_PINNED_SAID if _qag.tracked_pins() else NO_DATASET_SAID
     out = []
     for a in range(first, last + 1):
         text = data.get((surah, a)) if isinstance(data, dict) else None
@@ -151,15 +170,16 @@ def verses(surah: int, first: int, last: int, data=None) -> List[Dict[str, Any]]
         text = None if opens else text
         out.append({"ref": f"{surah}:{a}", "passage_id": _q._pid(surah, a), "text_arabic": text,
                     "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest() if text else None,
-                    "said": ("the verified dataset's bytes at this verse's id" if text else _qag.OPENING if opens else NO_DATASET_SAID)})
+                    "said": ("the pinned file's bytes at this verse's id" if text else _qag.OPENING if opens else missing or NO_DATASET_SAID),
+                    "not_confirmed": _qag.NOT_CONFIRMED if text else None})
     return out
 
 
-def walk(rec: Optional[Dict[str, Any]], with_verses: bool = True) -> List[Dict[str, Any]]:
+def walk(rec: Optional[Dict[str, Any]], with_verses: bool = True, text: bool = True) -> List[Dict[str, Any]]:
     """The loci in walk order, each with its passage (or none), and the passage's verses from the dataset."""
     from agentic_core.ai import quran_arabic_gate as _qag
     placed = (rec or {}).get("placements") or {}
-    data = _qag.dataset() if with_verses and placed else None
+    data = _qag.dataset() if with_verses and placed and text else None
     out = []
     for i, lo in enumerate(loci(), start=1):
         p = placed.get(lo["locus_id"])
@@ -169,16 +189,17 @@ def walk(rec: Optional[Dict[str, Any]], with_verses: bool = True) -> List[Dict[s
             step["passage"]["said"] = (f"surah {p['surah']}, ayah {p['ayah_from']}" if p["ayah_from"] == p["ayah_to"]
                                        else f"surah {p['surah']}, ayaat {p['ayah_from']} to {p['ayah_to']}")
             if with_verses:
-                step["verses"] = verses(p["surah"], p["ayah_from"], p["ayah_to"], data if data is not None else {})
+                step["verses"] = verses(p["surah"], p["ayah_from"], p["ayah_to"], data if data is not None else {},
+                                         None if text else TEXT_HELD_SAID)
         out.append(step)
     return out
 
 
-def _answer(rec: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+def _answer(rec: Optional[Dict[str, Any]], who) -> Dict[str, Any]:
     return {"palace": None if rec is None else {"palace_id": rec["palace_id"], "made_at": rec.get("made_at")},
-            "rooms": rooms(), "walk": walk(rec), "said": NOT_A_CERTIFICATION,
+            "rooms": rooms(), "walk": walk(rec, text=text_for(who)), "said": NOT_A_CERTIFICATION,
             "basis": ("your own palace, private to you: the places are fixed, each passage is named by its numbers "
-                      "and its verses are shown only in the verified dataset's bytes; nothing here is a score")}
+                      "and its verses are shown only in the pinned file's bytes; nothing here is a score")}
 
 
 @router.get("", dependencies=_ASKS)
@@ -187,7 +208,7 @@ async def palace_own(user: dict | None = Depends(get_current_user)):
     from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
     who = _person2702(user)
     key = _caller(who)
-    return _answer(_load()["palaces"].get(key))
+    return _answer(_load()["palaces"].get(key), who)
 
 
 @router.post("", dependencies=_ASKS)
@@ -208,7 +229,7 @@ async def palace_make(user: dict | None = Depends(get_current_user)):
                                      "made_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "placements": {}})
             d["palaces"][key] = rec
             _save(d)
-    return _answer(rec)
+    return _answer(rec, who)
 
 
 @router.get("/{palace_id}", dependencies=_ASKS)
@@ -217,7 +238,7 @@ async def palace_read(palace_id: str, user: dict | None = Depends(get_current_us
     from agentic_core.holds import install_person as _person2702   # W2702 - sign-in off: the install's owner
     who = _person2702(user)
     key = _caller(who)
-    return _answer(_own(_load(), key, palace_id))
+    return _answer(_own(_load(), key, palace_id), who)
 
 
 def _placement(raw: bytes) -> Dict[str, int]:
@@ -276,7 +297,7 @@ async def palace_place(palace_id: str, locus_id: str, request: Request,
         rec.setdefault("placements", {})[locus_id] = {**placed,
                                                       "placed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
         _save(d)
-    return _answer(rec)
+    return _answer(rec, who)
 
 
 @router.delete("/{palace_id}/loci/{locus_id}", dependencies=_ASKS)
@@ -294,7 +315,7 @@ async def palace_clear(palace_id: str, locus_id: str, user: dict | None = Depend
         rec = _own(d, key, palace_id)
         if (rec.get("placements") or {}).pop(locus_id, None) is not None:
             _save(d)
-    return _answer(rec)
+    return _answer(rec, who)
 
 
 # ── the learner's export, their delete and the account erasure ──────────────────────────────────────────────────

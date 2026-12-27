@@ -3,6 +3,7 @@ import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../../lib/api';
 import { IMMERSIVE_HELD, PALACE_ROUTE, readImmersive, type ImmersiveHold, type PalaceAnswer, type WalkStep } from '../../lib/immersive';
 import { ArabicLabel, passageWords } from '../qep/ArabicLabel';
+import { NOT_CONFIRMED } from '../qep/QuotedText';
 import { Scene, type SceneDescription } from './Scene';
 
 //  W1918 (P6.9 clause 4) - THE MEMORY PALACE: the learner's own private scene of fixed rooms and places (loci), where
@@ -39,7 +40,8 @@ const Verses: React.FC<{ s: WalkStep }> = ({ s }) => (
         <p className="text-xs text-ink-muted">{passageWords(v.ref)}</p>
         {v.text_arabic
           ? (<><ArabicLabel passage={passageWords(v.ref)} />
-            <p aria-hidden="true" lang="ar" dir="rtl" className="text-lg text-white leading-loose font-arabic">{v.text_arabic}</p></>)
+            <p aria-hidden="true" lang="ar" dir="rtl" className="text-lg text-white leading-loose font-arabic">{v.text_arabic}</p>
+            <p data-testid="memory-palace-not-confirmed" className="text-xs text-warn">{v.not_confirmed || NOT_CONFIRMED}</p></>)
           : <p className="text-xs text-ink-muted">{v.said}</p>}
       </div>
     ))}

@@ -124,6 +124,8 @@ HELD_FOR = ("a scholar's reading: whether the run is Quran text, a name or an in
 #  a scholar's to say
 DATASET_ROW = "tanzil-text-licence"
 DATASET_PINS: Dict[str, str] = {"docs/quran/tanzil-uthmani-v1.1.txt": "7f30c647331a61100ebf24a80507dc0fcdd9f2df97f1312b5b2dfcb982a7f326"}
+QUOTED_OUTSIDE = ("{n} run(s) of the pinned Quran text written outside its file: no scholar has confirmed it, so it is named by "
+                  "its numbers and read from the file, never typed or copied")
 CLASSES = ("dataset", "dataset quote", "test letters", "held", "new")
 #  paths that name the keys or the addresses and hold no saved answer, each with why
 ALLOWED: Dict[str, str] = {
@@ -378,6 +380,10 @@ def scan(root: Optional[pathlib.Path] = None, files: Optional[List[str]] = None,
                 left[rid] = left.get(rid, 0) + k
         if left:
             unclassified[rel] = left
+        #  G187 review 1 - pinning the file made every quote of it pass in any file, a page's source included, where a
+        #  visitor reads it. No scholar has confirmed the text, so a typed quote outside the pinned file is a finding
+        if dataset is None and got.get("dataset quote"):
+            findings.append({"path": rel, "kind": QUOTED_OUTSIDE.format(n=sum(got["dataset quote"].values()))})
         if got.get("new"):
             new_runs[rel] = sum(got["new"].values())
         if not said:
@@ -415,7 +421,7 @@ def main(argv=None) -> int:
     for rel, k in sorted(res["arabic_new"].items()):
         bad = True
         print(f"  FOUND: {shown(rel)} - {k} NEW unclassified Arabic run(s) with marks, held nowhere: build test Arabic from "
-              f"plain abjad letters with chr(), quote only the pinned dataset, or hold the run for a scholar ({HELD})")
+              f"plain abjad letters with chr(), name a verse by its numbers, or hold the run for a scholar ({HELD})")
     if bad:
         return 1
     print("ok: no saved answer, audio file, Mushaf font or image, or content address outside the allowed paths, and no "
