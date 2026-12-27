@@ -509,7 +509,7 @@ def test_fu3043_a_pull_resolves_once_checks_every_address_and_opens_the_one_it_c
     assert con.host == "records.example.test", "the certificate would be checked against the address"
     handed = []
     monkeypatch.setattr(G, "_DRIVERS", {"sftp": lambda **k: handed.append(k) or object()})
-    monkeypatch.setattr(G, "_credential", lambda ref: "made-up")
+    monkeypatch.setattr(G, "_credential", lambda ref, *whose: "made-up")
     answers[:] = [[PUBLIC]]
     G._driver("sftp", "m", "records.example.test", 22, None)
     assert handed[0]["address"] == PUBLIC and handed[0]["host"] == "records.example.test"

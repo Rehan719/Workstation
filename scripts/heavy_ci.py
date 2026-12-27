@@ -731,7 +731,7 @@ def caps(run: Run) -> int:
                                                      "the gateway's pace lifted (GATEWAY_RPM)", paced()))
     if bad:
         _not_whole().parent.mkdir(parents=True, exist_ok=True)
-        _not_whole().write_text("\n".join(bad), encoding="utf-8")
+        _not_whole().write_text("\n".join(bad), encoding="utf-8", newline="\n")
     return 0
 
 

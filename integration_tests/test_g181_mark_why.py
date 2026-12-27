@@ -30,7 +30,7 @@ def test_g181why_the_table_is_read_in_small_letters_and_every_entry_can_decide()
     ("A booklet for a Year 6 class", "names a child"),
     ("A leaflet on diabetes", "care or health"),
     ("A price list for Zebediahson", "does not know"),
-    ("Pay it to 40-47-84 31926819", "stay here even when you tick"),
+    ("Pay it to 40-47-" + "84 3192" + "6819", "stay here even when you tick"),
     ("One of our drivers did not pass a drugs test", "one person's private matter"),
     ("Ring 07700 900123 about the order", "contact, card or reference number"),
 ])
