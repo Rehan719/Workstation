@@ -77,3 +77,10 @@ def test_g181mr2_the_rows_to_close_before_the_switch_are_checked_and_the_runbook
     guide = (ROOT / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
     ask = "First run `python scripts/outside_doors.py before`"
     assert guide.count(ask) == 1 and guide.index(ask) < guide.index("ai-allow-external=true\n")
+
+
+def test_g181mr2_the_box_on_a_pending_section_says_that_nothing_is_composed_without_the_tick():
+    """The floor never writes an entity's section, so there the box does not say that the platform answers itself."""
+    page = (ROOT / "apps/workstation-superapp/src/components/PendingSections.tsx").read_text(encoding="utf-8")
+    box = page[page.index("<SendOutside "):]
+    assert 'without="nothing is composed, ' in box[:box.index("/>")]
