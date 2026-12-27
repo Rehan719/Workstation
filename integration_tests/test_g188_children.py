@@ -32,6 +32,8 @@ class World:
         if not core._AUTH_DEPS_OK:
             pytest.skip("auth crypto deps not installed")
         self.c, self.mp, self.tmp, self.log = client, mp, tmp, ""
+        for k in ("WORKSTATION_UEG_PATH", "PROJECTS_DIR", "LISTINGS_DIR", "ERASURE_JOURNAL_MIRROR"):
+            mp.delenv(k, raising=False)                     # one data root
         self.live = tmp / "data"
         self.live.mkdir()
         log, uses = RA.log_path, RA.uses_path
@@ -351,3 +353,42 @@ def test_g188r2_no_snapshot_or_bundle_brings_back_a_childs_records(world, monkey
         with pytest.raises(R.Refused):
             R._safe_rel(name)
     assert not [q for q in (S.folder() / sid).rglob("*") if q.suffix == ".wav"]
+
+
+def test_g188r2_a_restore_that_did_not_finish_leaves_child_mode_shut(world, monkeypatch):
+    """The look at the live folder that stops (exit 1), and a restore killed at each step: served all the same, no child is in."""
+    w = world
+    early, _late = _early_and_late(w)
+
+    real_older = BS._older
+    for name, fn, by in (("cannot look", "_older", RuntimeError("made up")), ("killed as it looks", "_older", KeyboardInterrupt()),
+                         ("killed after the files", "_set_times", KeyboardInterrupt()), ("killed after the check", "_sha256", KeyboardInterrupt())):
+        w.serve(w.live)
+        into, w.log = w.tmp / name.replace(" ", "-"), ""
+
+        def stop(*a, _by=by, **k):
+            raise _by
+        with monkeypatch.context() as m:
+            m.setattr(BS, fn, stop)
+            if isinstance(by, KeyboardInterrupt):
+                with pytest.raises(KeyboardInterrupt):
+                    BS.restore(early, into)
+            else:
+                assert BS.restore(early, into) == 1 and "DO NOT USE THIS FOLDER" in w.log and "Child mode is shut" in w.log
+        assert (into / "users.json").is_file() and (into / CA.CONSENT_NAME).is_file()
+        w.serve(into, start=True)
+        assert not _shut(w, *KIDS), name
+    #  the blind: without the file made first, the same folder lets the withdrawn child in
+    w.serve(w.tmp / "cannot-look")
+    CA._closing_files()[0].unlink()
+    assert _shut(w, "withdrawn")
+    #  the real program stopped half way, once it has brought the live consents and not yet the live accounts
+    w.serve(w.live)
+    into = w.tmp / "half"
+    monkeypatch.setattr(BS, "_older", lambda manifest, written, folder: real_older(
+        manifest, {**written, "users.json": folder / "not-there" / "users.json"}, folder))
+    assert BS.restore(early, into) == 1 and "DO NOT USE THIS FOLDER" in w.log, w.log
+    w.serve(into, start=True)
+    assert not _shut(w, *KIDS)
+    CA._closing_files()[0].unlink()                     # the blind: a guardian whose access was ended is back in the accounts
+    assert _shut(w, "orphan")

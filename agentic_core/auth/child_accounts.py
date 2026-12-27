@@ -240,10 +240,9 @@ def _write(d: dict) -> None:
 #  lost by the next restore, opened every child at once when it was taken away, and on Windows took a hidden ".txt"), with
 #  each child whose guardian was asked since. A file beside the store whose name begins OLDER_COPY closes every child too: it
 #  is what a restore makes when the store cannot be written, and what a person may make by hand
-OLDER_COPY = "child_consent.older-copy"
+from agentic_core.older_copies import ASK_COMMAND, CHILD_CLOSED as OLDER_COPY, CHILD_CLOSED_SAID as OLDER_COPY_SAID  # noqa: E402
+
 CLOSED_KEY = "older_copy"
-OLDER_COPY_SAID = ("The consent records were put back from a backup, which may be older than a change your guardian made, so "
-                   "child mode is closed until the Owner has asked them.")
 CONSENT_UNREAD = "The guardian's consent for this child account could not be read, so child mode is closed to it."
 CONSENT_ROW = "consent_row"             # on a child's account: its row in the consent store was written (begin)
 
@@ -271,8 +270,9 @@ def consent_may_be_older(child_id=None) -> bool:
     return not (isinstance(row, dict) and row.get("said") == "yes")
 
 
-def close_child_mode(folder=None, why: str = "a restore") -> None:
-    """Child mode closed to every child of the data folder until each guardian is asked again, whoever was asked before."""
+def close_child_mode(folder=None, why: str = "a restore") -> bool:
+    """Child mode closed to every child of the data folder until each guardian is asked again, whoever was asked before.
+    Whether the consent store itself says so (else the file beside it does)."""
     from agentic_core.config import atomic_write_json, store_lock
     d = pathlib.Path(folder or _dir())
     p = d / CONSENT_NAME
@@ -282,8 +282,10 @@ def close_child_mode(folder=None, why: str = "a restore") -> None:
             held = _read_store(p)
             held[CLOSED_KEY] = {"at": _now(), "why": str(why)[:200], "asked": {}}
             atomic_write_json(p, held)
+        return True
     except (OSError, ValueError):                       # a store that is not whole is closed already; the file says why
-        (d / OLDER_COPY).write_text(OLDER_COPY_SAID, encoding="utf-8")
+        (d / OLDER_COPY).write_bytes(OLDER_COPY_SAID.encode("utf-8"))
+        return False
 
 
 def close_after_a_disk_restore(since: str) -> None:
@@ -650,7 +652,6 @@ def guardian_said(child_name: str, said: str, by: str) -> dict:
     return {"child": child_name, "teacher_links_ended": ended}
 
 
-ASK_COMMAND = "python -m agentic_core.auth.review_accounts"
 CLOSED_SAID = ("Child mode is closed to {n}. The consent records came from a backup, or were lost, so a guardian may have said no "
                "since. Ask each guardian. Then, on the computer that runs the platform, open a terminal in the platform's folder "
                "and run: " + ASK_COMMAND + " ask-guardians. It lists each child and says what to type next.")

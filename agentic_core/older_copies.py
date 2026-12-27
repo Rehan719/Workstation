@@ -63,6 +63,13 @@ ROWS: Dict[str, Tuple[str, str]] = {
 }
 #  the stores that say who may reach a child: where one of them cannot be held against a live copy, child mode is closed
 CHILD_STORES = ("child_consent.json", "child_facts.json", "users.json", "teacher_vetting.json")
+#  a file whose name begins so, beside the consent store, closes child mode to every child (child_accounts). A restore makes
+#  it before it writes anything else and takes it away last, so a folder whose restore did not finish is closed if it is
+#  served all the same
+CHILD_CLOSED = "child_consent.older-copy"
+CHILD_CLOSED_SAID = ("The consent records were put back from a backup, which may be older than a change your guardian made, so "
+                     "child mode is closed until the Owner has asked them.")
+ASK_COMMAND = "python -m agentic_core.auth.review_accounts"
 #  only added to, so two copies are joined and neither loses a line; and a live store that is gone was lost, never ended
 JOINED = ("erasure_journal.jsonl", "safeguarding_queue.jsonl")
 LOST_NOT_ENDED = ("child_consent.json", "child_facts.json", *JOINED)
