@@ -13,8 +13,8 @@ import { PlanOpening } from '../../components/PlanOpening';   // W505 (FU-074)
 import { EntityChip } from '../../components/EntityChip';   // W2411 (G14; P11.20) - the entity's identity, on its chip only
 import { DecisionCard } from '../../components/DecisionCard';   // W1798 (G14) - a review gate is decided on a decision card
 import { layerSource } from './BusinessPlan';                  // W822 (FU-830) - one helper, both pages
-import { browserHears, browserReads, HEARD_ELSEWHERE, HEARD_ON_DEVICE, NO_BROWSER_VOICE, openRecogniser, READ_ELSEWHERE, READ_NOT_HERE,
-         READ_ON_DEVICE, readAloud, stopReading, useClosedToBrowserVoice, useHearsOnDevice, useReadsOnDevice } from '../../lib/browserSpeech';   // G185 (FU-3512)
+import { browserHears, browserReads, HEARD_ELSEWHERE, NO_BROWSER_VOICE, openRecogniser, READ_ELSEWHERE, READ_NOT_HERE,
+         READ_ON_DEVICE, readAloud, stopReading, useClosedToBrowserVoice, useReadsOnDevice } from '../../lib/browserSpeech';   // G185 (FU-3512)
 import { DictateButton } from '../../components/DictateButton';   // P3.30 (ledger v16 R3.14, R2.9)
 import { LocalVoiceButton } from '../../components/LocalVoiceButton';   // FU-2918 (G71) - the Chief's instruction by the local voice
 import { getPrefs } from '../../lib/userPrefs';
@@ -280,7 +280,6 @@ export const VSBCockpit: React.FC = () => {
   const voiceClosed = closedSubject || !detail || (!!detail.vsb_id && detail.vsb_id !== selected);
   const voiceClosedNow = React.useRef(voiceClosed);
   voiceClosedNow.current = voiceClosed;
-  const hearsHere = useHearsOnDevice('en-GB');
   const readsHere = useReadsOnDevice();
 
   // W440 refuter catch: nothing tracked the LIST fetch — the "no VSBs" empty state (and the
@@ -798,7 +797,7 @@ export const VSBCockpit: React.FC = () => {
   const listenVoice = () => {
     if (!canHear || voiceClosed) return;
     if (listening) { try { recognitionRef.current?.stop(); } catch { silenceIsRight('the browser speech recognition may already have stopped')(); } return; }
-    const rec = openRecogniser('en-GB', hearsHere);
+    const rec = openRecogniser('en-GB');
     recognitionRef.current = rec;
     rec.interimResults = false; rec.maxAlternatives = 1;
     rec.onresult = (e: any) => {
@@ -2308,7 +2307,7 @@ export const VSBCockpit: React.FC = () => {
                 </p>
               )}
               {canHear && <p id="cockpit-voice-where" data-testid="cockpit-voice-where" className="text-xs text-ink-muted">
-                {voiceClosed ? NO_BROWSER_VOICE : hearsHere ? HEARD_ON_DEVICE : HEARD_ELSEWHERE}</p>}
+                {voiceClosed ? NO_BROWSER_VOICE : HEARD_ELSEWHERE}</p>}
               {canSpeak && <p id="cockpit-read-where" data-testid="cockpit-read-where" className="text-xs text-ink-muted">
                 {voiceClosed ? READ_NOT_HERE : readsHere ? READ_ON_DEVICE : READ_ELSEWHERE}</p>}
               <p className="text-xs text-ink-muted">An image is read by a vision model on this platform when one is set up; the reply says which read it, and says so when none did.</p>

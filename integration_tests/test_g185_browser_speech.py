@@ -40,7 +40,7 @@ def test_fu3512_a_planted_opener_and_a_silent_control_are_each_found(tmp_path):
     new = tmp_path / SRC / "pages" / "New.tsx"
     for planted, why in (("const S = (window as any).webkitSpeechRecognition;", "names the browser's speech engine itself"),
                          ("window['speechSynthesis'].speak(u);", "names the browser's speech engine itself"),
-                         ("const r = openRecogniser('en-GB', false);", "opens the browser's voice into words and is not"),
+                         ("const r = openRecogniser('en-GB');", "opens the browser's voice into words and is not"),
                          ("import { openRecogniser as listen } from '../lib/browserSpeech';", "opens the browser's voice into words and is not"),
                          ("readAloud(text, {});", "opens the browser's words into voice and is not")):
         new.write_text(planted, encoding="utf-8")
@@ -48,10 +48,15 @@ def test_fu3512_a_planted_opener_and_a_silent_control_are_each_found(tmp_path):
     new.unlink()
     button = tmp_path / SRC / "components/DictateButton.tsx"
     whole = button.read_text(encoding="utf-8")
-    button.write_text(whole.replace("{onDevice ? HEARD_ON_DEVICE : HEARD_ELSEWHERE}", ""), encoding="utf-8")
+    button.write_text(whole.replace("{HEARD_ELSEWHERE}", ""), encoding="utf-8")
     assert any("does not show where" in f for f in PF.speech_findings(tmp_path))
     button.write_text(whole, encoding="utf-8")
     lib = tmp_path / SRC / "lib/browserSpeech.ts"
+    #  review 1: asking the browser whether it hears on the device closed the whole page in Chromium without that service
+    held = lib.read_text(encoding="utf-8")
+    lib.write_text(held + "\nexport const ask = () => recogniserClass()!.available({ langs: ['en-GB'] });\n", encoding="utf-8")
+    assert any("asks the browser whether it hears on the device" in f for f in PF.speech_findings(tmp_path))
+    lib.write_text(held, encoding="utf-8")
     lib.write_text(lib.read_text(encoding="utf-8").replace("'/care', ", ""), encoding="utf-8")
     assert PF.speech_findings(tmp_path) == ["/care is not closed to the browser's recogniser"]
 

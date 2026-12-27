@@ -229,8 +229,7 @@ export const Settings: React.FC = () => {
             {' '}{interfaceLanguages(LANGUAGES).length} language(s), and dictation is limited by your
             browser's speech recognition rather than by us. Whether recognition exists at all, and which
             languages it covers, is your browser and operating system's business — we set the language on
-            it and nothing more. {dictationAvailable && <span data-testid="settings-voice-where">{HEARD_ELSEWHERE} The
-            dictation button says so where your browser answers that it is done on this device instead. It is not offered on
+            it and nothing more. {dictationAvailable && <span data-testid="settings-voice-where">{HEARD_ELSEWHERE} It is not offered on
             the pages of faith, children, care or law.</span>}
           </p>
         </div>

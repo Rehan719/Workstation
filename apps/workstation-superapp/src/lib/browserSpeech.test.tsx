@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DictateButton } from '../components/DictateButton';
 import { useAvatarSession } from '../hooks/useAvatarSession';
-import { closedPage, HEARD_ELSEWHERE, HEARD_ON_DEVICE, NO_BROWSER_VOICE, READ_NOT_HERE, readAloud, useClosedToBrowserVoice } from './browserSpeech';
+import { closedPage, HEARD_ELSEWHERE, NO_BROWSER_VOICE, READ_NOT_HERE, readAloud, useClosedToBrowserVoice } from './browserSpeech';
 import { SessionAnswer } from './sessionAnswer';
 
 const made: any[] = [];
@@ -36,28 +36,16 @@ describe('the browser\'s speech engines (G185, FU-3512)', () => {
     expect((made[0] as any).processLocally).toBe(false);
   });
 
-  it('says "on this device" only on the browser\'s plain yes, and then keeps the listening there', async () => {
-    const asked: unknown[] = [];
-    engine(async o => { asked.push(o); return 'available'; });
+  it('never asks the browser whether it hears on the device, which closes the page in some browsers, and never says so (review 1)', async () => {
+    const asked = vi.fn(async () => 'available');
+    engine(asked);
     render(<DictateButton onTranscript={() => undefined} lang="en-GB" />);
     await settle();
-    expect(asked).toEqual([{ langs: ['en-GB'], processLocally: true }]);
-    expect(screen.getByTestId('dictate-where').textContent).toBe(HEARD_ON_DEVICE);
+    expect(asked).not.toHaveBeenCalled();
+    expect(screen.getByTestId('dictate-where').textContent).toBe(HEARD_ELSEWHERE);
     fireEvent.click(button()!);
-    expect((made[0] as any).processLocally).toBe(true);
-  });
-
-  it('takes no other answer for a yes', async () => {
-    const answers: [(o: unknown) => Promise<string>, boolean][] = [
-      [async () => 'downloadable', true], [async () => 'unavailable', true],
-      [async () => { throw new Error('no'); }, true], [async () => 'available', false]];   // the last cannot be told to stay
-    for (const [a, local] of answers) {
-      engine(a, local);
-      const { unmount } = render(<DictateButton onTranscript={() => undefined} />);
-      await settle();
-      expect(screen.getByTestId('dictate-where').textContent).toBe(HEARD_ELSEWHERE);
-      unmount();
-    }
+    expect((made[0] as any).processLocally).toBe(false);
+    expect(asked).not.toHaveBeenCalled();
   });
 
   it('is never offered on the pages of faith, health and law, for those subjects, or to a child', async () => {

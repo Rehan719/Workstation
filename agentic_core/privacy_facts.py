@@ -360,8 +360,8 @@ def browser_speech(root: pathlib.Path) -> Dict[str, Any]:
             hears.append(rel)
         if rel != SPEECH_MODULE and re.search(r"\breadAloud\b", text):
             reads.append(rel)
-    said = {n: "".join(re.findall(r"'([^']*)'", m.group(1))) for n in ("HEARD_ELSEWHERE", "HEARD_ON_DEVICE",
-            "READ_ELSEWHERE", "READ_ON_DEVICE", "READ_NOT_HERE", "NO_BROWSER_VOICE")
+    said = {n: "".join(re.findall(r"'([^']*)'", m.group(1))) for n in ("HEARD_ELSEWHERE", "READ_ELSEWHERE",
+            "READ_ON_DEVICE", "READ_NOT_HERE", "NO_BROWSER_VOICE")
             if (m := re.search(rf"export const {n} = (.*?);\n", module, re.S))}
     lists = {n: re.findall(r"'([^']+)'", m.group(1)) for n in ("CLOSED_PAGES", "CLOSED_SUBJECTS")
              if (m := re.search(rf"export const {n} = \[(.*?)\]", module))}
@@ -373,8 +373,7 @@ def browser_speech(root: pathlib.Path) -> Dict[str, Any]:
             "named_by": names, "voice_to_words": hears, "words_to_voice": reads,
             "closed_pages": lists.get("CLOSED_PAGES", []), "closed_subjects": lists.get("CLOSED_SUBJECTS", []),
             "said_beside_the_control": said,
-            "on_this_device_said_only_when": ("the browser answers that this language is recognised on the device, and is "
-                                              "then told to keep it there; or marks the voice it reads with as local"),
+            "on_this_device_said_only_when": "the browser marks the voice it reads with as local; of the microphone, never",
             "read_from": [SPEECH_MODULE, "agentic_core/privacy_facts.py SPEECH_HEARS and SPEECH_READS"]}
 
 
@@ -384,6 +383,8 @@ def speech_findings(root: pathlib.Path = ROOT) -> List[str]:
     for rel in d["named_by"]:
         if rel != SPEECH_MODULE:
             out.append(f"{rel} names the browser's speech engine itself: only {SPEECH_MODULE} may")
+    if re.search(r"\.\s*available\b|\bprocessLocally\s*[:=]", _code(_read(root, SPEECH_MODULE))):   # review 1
+        out.append(f"{SPEECH_MODULE} asks the browser whether it hears on the device: that closes the page in some browsers")
     for kind, found, record, said in (("voice into words", d["voice_to_words"], SPEECH_HEARS, "HEARD_ELSEWHERE"),
                                       ("words into voice", d["words_to_voice"], SPEECH_READS, "READ_ELSEWHERE")):
         out += [f"{rel} opens the browser's {kind} and is not on the record" for rel in found if rel not in record]
@@ -392,8 +393,8 @@ def speech_findings(root: pathlib.Path = ROOT) -> List[str]:
                 if len(re.findall(rf"\b{said}\b", _read(root, shows))) < 2]        # imported and drawn
     missing = SPEECH_CLOSED - set(d["closed_pages"])
     out += [f"{p} is not closed to the browser's recogniser" for p in sorted(missing)]
-    if len(d["said_beside_the_control"]) != 6:
-        out.append(f"{SPEECH_MODULE} does not hold its six sentences")
+    if len(d["said_beside_the_control"]) != 5:
+        out.append(f"{SPEECH_MODULE} does not hold its five sentences")
     return out
 
 

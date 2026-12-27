@@ -4,9 +4,10 @@
 //  - no page file but this one names either engine (agentic_core/privacy_facts.py SPEECH_FILES is the record of who
 //    may; its --check is red for any other);
 //  - each control that opens one shows the sentence below beside it, before it is pressed, not in a tooltip alone;
-//  - "on this device" is said only where the browser itself answers so: SpeechRecognition.available(...) with
-//    processLocally answering 'available', and the recogniser is then told to stay on the device; a voice only where
-//    the browser marks it localService, and that voice is then the one used;
+//  - of the microphone, "on this device" is never said and never asked (review 1): the question,
+//    SpeechRecognition.available with processLocally, closed the whole page in a browser built without that service, only
+//    because the button was drawn. "May send" is true of every browser. A voice that reads is said to be on this device
+//    only where the browser marks it localService, and that voice is then the one used;
 //  - the pages where a voice is religious practice, health, a legal matter or about a child, and a child, never get
 //    either engine, whatever the browser answers: "local" is the browser's own word for a voice, which no page can check
 //    (review 1). A page about such a subject (an entity of care in the cockpit) closes the companion beside it too.
@@ -16,8 +17,6 @@ import { silenceIsRight } from '../components/ReadFailures';
 
 export const HEARD_ELSEWHERE = 'Your browser may send your voice to the company that makes it, perhaps in another country, '
   + 'to turn it into words. This platform receives only the words.';
-export const HEARD_ON_DEVICE = 'Your browser says it turns your voice into words on this device. This platform receives '
-  + 'only the words.';
 export const READ_ELSEWHERE = 'Spoken replies: your browser may send the words to the company that makes it, perhaps in '
   + 'another country, to read them aloud.';
 export const READ_ON_DEVICE = 'Spoken replies: your browser says its voice for this is on this device.';
@@ -77,31 +76,12 @@ function recogniserClass(): (new () => Recogniser) | null {
 
 export const browserHears = (): boolean => recogniserClass() !== null;
 
-/** Whether the browser says it recognises this language on the device, now. Anything but its plain 'available' is no. */
-async function hearsOnDevice(lang: string): Promise<boolean> {
-  const C = recogniserClass() as any;
-  if (!C || typeof C.available !== 'function' || !('processLocally' in (C.prototype ?? {}))) return false;
-  try { return (await C.available({ langs: [lang], processLocally: true })) === 'available'; } catch { return false; }
-}
-
-/** The same, for a control on screen: false until the browser has answered for this language. */
-export function useHearsOnDevice(lang: string): boolean {
-  const [yes, setYes] = useState<{ lang: string; yes: boolean }>({ lang, yes: false });
-  useEffect(() => {
-    let live = true;
-    void hearsOnDevice(lang).then(y => { if (live) setYes({ lang, yes: y }); });
-    return () => { live = false; };
-  }, [lang]);
-  return yes.lang === lang && yes.yes;
-}
-
-/** A recogniser for one listening. onDevice is what the sentence beside the button said: then it may not leave it. */
-export function openRecogniser(lang: string, onDevice: boolean): Recogniser {
+/** A recogniser for one listening. */
+export function openRecogniser(lang: string): Recogniser {
   const C = recogniserClass();
   if (!C) throw new Error('this browser has no speech recognition');
   const rec = new C();
   rec.lang = lang;
-  if (onDevice) rec.processLocally = true;
   return rec;
 }
 

@@ -1,7 +1,7 @@
 import { silenceIsRight } from './ReadFailures';   // W961 (FU-1181)
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Mic, Loader2 } from 'lucide-react';
-import { browserHears, HEARD_ELSEWHERE, HEARD_ON_DEVICE, NO_BROWSER_VOICE, openRecogniser, useClosedToBrowserVoice, useHearsOnDevice } from '../lib/browserSpeech';
+import { browserHears, HEARD_ELSEWHERE, NO_BROWSER_VOICE, openRecogniser, useClosedToBrowserVoice } from '../lib/browserSpeech';
 import { holdsArabicScript } from '../lib/arabicVoice';   // F02 (W1971) - the voice's own ranges, never a second copy
 
 // E6 — voice input (§9 multimodal). A mic button that dictates speech into a text field using the browser's
@@ -59,7 +59,6 @@ interface DictateButtonProps {
 
 export const DictateButton: React.FC<DictateButtonProps> = ({ onTranscript, lang = 'en-US', subject }) => {
   const closed = useClosedToBrowserVoice(subject);
-  const onDevice = useHearsOnDevice(lang);
   const noteId = useId();
   const [listening, setListening] = useState(false);
   const [err, setErr] = useState('');
@@ -81,7 +80,7 @@ export const DictateButton: React.FC<DictateButtonProps> = ({ onTranscript, lang
     if (listening) { try { recRef.current?.stop?.(); } catch { silenceIsRight('the browser speech recognition may already have stopped when it is stopped again')(); } return; }
     setErr('');
     try {
-      const rec = openRecogniser(lang, onDevice);
+      const rec = openRecogniser(lang);
       rec.continuous = false;
       rec.interimResults = false;
       rec.onresult = (e: any) => {
@@ -107,7 +106,7 @@ export const DictateButton: React.FC<DictateButtonProps> = ({ onTranscript, lang
         }`}>
         {listening ? <Loader2 size={11} className="animate-spin" /> : <Mic size={11} />} {listening ? 'Listening…' : 'Dictate'}
       </button>
-      <span id={noteId} data-testid="dictate-where" className="text-xs text-ink-muted max-w-xs">{onDevice ? HEARD_ON_DEVICE : HEARD_ELSEWHERE}</span>
+      <span id={noteId} data-testid="dictate-where" className="text-xs text-ink-muted max-w-xs">{HEARD_ELSEWHERE}</span>
       {err && <span data-testid="dictate-said" className="text-xs text-warn font-bold">{err}</span>}
     </div>
   );
