@@ -396,7 +396,8 @@
    "store": "child_consent.json",
    "kind": "beside_a_store",
    "writer": [
-    "agentic_core/auth/child_accounts.py:consent_path"
+    "agentic_core/auth/child_accounts.py:consent_path",
+    "agentic_core/auth/child_accounts.py:close_child_mode"
    ],
    "lives": [
     "child_consent.json"

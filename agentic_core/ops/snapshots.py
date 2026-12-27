@@ -13,7 +13,7 @@ format's MANIFEST.json: per file its path under the data root, its register entr
 count; the files it did NOT copy, each with why (never a credential: a key, a secret, a password or token file is
 omitted and the live one is kept by a restore, and so are the stores that hold credentials under another name,
 CREDENTIAL_STORES (review 1); never the Owner's own records, the K_local model-tag key, a link, or the Owner's local
-preview, whose store is never snapshotted at all (NEVER_COPIED, OWNER_RECORDS, review 2); never a temporary file, a lock
+preview, whose store is never snapshotted at all (NEVER_COPIED, owner_stores, review 2); never a temporary file, a lock
 or a sandbox; never a customer's upload as received, the migration quarantine and raw zones' files, which no
 restore puts back (CUSTOMER_UPLOAD_SAID); never a file no register entry names); the chains; who took it. Refused,
 with nothing written, when the data volume's free space after the copy would fall below the readiness probe's floor
@@ -40,7 +40,9 @@ seconds apart; review 2: the HOLD (erase_person.hold) is made before the swap an
 finished whole, so nothing is served between them, nor after a replay that stopped (a journal line that is not whole, an
 erasure that stopped) until the Owner repairs it. The erasure journal, the names' history and the MCP grant ledger
 (review 2: an older copy would bring back a revoked grant) are never restored
-(NEVER_RESTORED); the stores that hold credentials (CREDENTIAL_STORES: the users store, the second factor's) are never
+(NEVER_RESTORED), nor are the Owner's own records, which a snapshot made before W3528 may still hold
+(agentic_core/owner_stores.py), nor a store whose later record is somebody's no (agentic_core/older_copies.py: a returned
+approval, a withdrawn consent); every other JSON store is held against the live one first; the stores that hold credentials (CREDENTIAL_STORES: the users store, the second factor's) are never
 copied at all.
 
 NOTHING IN THE SNAPSHOT FOLDER IS SERVED: no route reads a file of it; GET /api/v1/ops/snapshots lists each snapshot's
@@ -59,6 +61,7 @@ import tempfile
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
+from agentic_core import older_copies, owner_stores
 from agentic_core.ops import contracts as C
 
 FOLDER = "ops_snapshots"
@@ -90,7 +93,8 @@ CREDENTIAL_STORES = {
 #  local preview store's markers (W3400: the preview's made-up people are never the platform's data)
 #  G124: the outside-review states (owner_outside_review_states.json) are the Owner's records too; G136a: and the
 #  record of the Owner's own accounts (owner_own_accounts.json, FU-3135)
-OWNER_RECORDS = re.compile(r"^owner_(release|external|qep|outside|own)_[a-z_]*\.json$")
+#  W3528: which those are is agentic_core/owner_stores.py's to say, a list the Owner's command itself is held to. A pattern of
+#  five words stood here, and two stores written since (the instruments' clearances, the held science sources) were copied
 NEVER_COPIED = {
     "audit_model_tag.key": "the K_local model-tag key (audit_calibration.py): a key, never copied",
     "audit_model_ids": "the plain model ids beside the K_local key (audit_calibration.py): never copied",
@@ -104,8 +108,7 @@ NEVER_COPIED = {
     "child_recordings": "a child's kept recordings: kept in the child's own folder only and erased at once when the "
                         "guardian switches keeping off; a copy here would outlive that erasure",
 }
-OWNER_RECORDS_SAID = ("the Owner's own records (agentic_core/owner_records.py: written only by the Owner's command, "
-                      "kept by the Owner's user): never copied; an older copy put back would undo a later withdrawal")
+OWNER_RECORDS_SAID = owner_stores.SAID
 #  ... and stores a restore of one store never puts back, though a snapshot copies them
 NEVER_RESTORED = {
     "mcp/grants.json": "the grant ledger decides which MCP host may read: an older copy would bring back a grant "
@@ -263,6 +266,16 @@ def _customer_upload(rel: str) -> bool:
             and parts[3] in ("files", "spill"))
 
 
+def _owners():
+    """The names of the Owner's stores (W3528). One that cannot be told stops a snapshot and a restore, and says so."""
+    try:
+        return owner_stores.names()
+    except Exception as exc:                            # noqa: BLE001 - whatever stopped it, nothing goes on without the list
+        raise Refused(503, "refused: where the Owner's own records are kept could not be told whole (agentic_core/"
+                           f"owner_stores.py: {type(exc).__name__}), so an older copy of one could be taken or put back; "
+                           "nothing was written") from exc
+
+
 def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[str, str]]]:
     """(the files to copy with their path under the root and register entries, the files omitted with why)."""
     from agentic_core import retention
@@ -270,6 +283,7 @@ def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[
     root = _root()
     chains = {str(p.resolve()) for _, p in _chains() if p.is_file()}
     take, omitted = [], []
+    owners = _owners()
     for dirpath, dirs, files in os.walk(root):
         rel_dir = pathlib.Path(dirpath).relative_to(root)
         for d in [d for d in dirs if d in NEVER_COPIED]:
@@ -284,7 +298,7 @@ def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[
             if name in NEVER_COPIED:
                 omitted.append({"path": rel, "why": NEVER_COPIED[name]})
                 continue
-            if OWNER_RECORDS.match(name):
+            if owner_stores.is_one(rel, owners):
                 omitted.append({"path": rel, "why": OWNER_RECORDS_SAID})
                 continue
             if str(p.resolve()) in chains or str(p.resolve()).endswith(".anchor") and \
@@ -553,15 +567,66 @@ def _target(rel: str) -> str:
 
 
 def _restorable(rel: str) -> None:
-    """W2114 review 1 - the erasure journal, the names' history and the stores of credentials are never restored."""
-    if rel in NEVER_RESTORED:
-        raise Refused(409, f"refused: {NEVER_RESTORED[rel]}; nothing was changed")
-    if rel in NEVER_RESTORED_COUNTS:
-        raise Refused(409, f"refused: {NEVER_RESTORED_COUNTS[rel]}; nothing was changed")
+    """W2114 review 1 - the erasure journal, the names' history and the stores of credentials are never restored; W3528 -
+    nor are the Owner's records, though an older snapshot holds them. Review 1 of G188 - the name is asked as the disk will
+    hold it: "NAME/." of a changed manifest, a stream, or a link or a Windows short name (which resolve() spells out) to a
+    live store is that store."""
+    owners = _owners()
+    root = _root().resolve()
+    try:
+        live = root.joinpath(*rel.replace("\\", "/").split("/")).resolve()
+    except (OSError, ValueError, RuntimeError):         # a NUL, a link to itself
+        raise Refused(409, "refused: that is not a store's name; nothing was changed") from None
+    asked = [owner_stores.as_on_disk(rel)] + ([live.relative_to(root).as_posix()] if root in live.parents else [])
+    for name in dict.fromkeys(asked):
+        _refuse_never(name, owners)
+
+
+_NEVER_AS_NAMED = {k.casefold(): why for k, why in {**NEVER_RESTORED, **NEVER_RESTORED_COUNTS}.items()}
+
+
+def _refuse_never(rel: str, owners) -> None:
+    if owner_stores.is_one(rel, owners):
+        raise Refused(409, f"refused: {OWNER_RECORDS_SAID}; nothing was changed")
+    rel = rel.casefold()
+    if rel in _NEVER_AS_NAMED:
+        raise Refused(409, f"refused: {_NEVER_AS_NAMED[rel]}; nothing was changed")
     if rel.split("/", 1)[0] == "migrations":
         raise Refused(409, f"refused: {NEVER_RESTORED_MIGRATIONS}; nothing was changed")
     if rel.split("/", 1)[0] in ("org", "notifications"):
         raise Refused(409, f"refused: {NEVER_RESTORED_PEOPLE}; nothing was changed")
+    if older_copies.said(rel):
+        raise Refused(409, f"refused: {older_copies.said(rel)}; nothing was changed")
+
+
+def never_put_back(rel: str) -> bool:
+    """Whether an older copy of this store is never put over the live one (what _restorable refuses)."""
+    try:
+        _restorable(rel)
+    except Refused:
+        return True
+    return False
+
+
+def _nothing_ended(rel: str, copy: pathlib.Path) -> None:
+    """FU-3551 - a store on no list, held against the live one by the rule a bundle's restore has: a copy that holds in force
+    what a person ended, withdrew, refused or decided since is refused. A live store that is not there or cannot be read whole
+    is what a restore is for: then nothing can tell, and the person who approves decides (file_restore says so)."""
+    why = ended_since(copy, _root() / owner_stores.as_on_disk(rel))
+    if why:
+        raise Refused(409, f"refused: {why} after this snapshot was taken, and restoring the store would undo that; nothing was "
+                           "changed")
+
+
+def ended_since(copy: pathlib.Path, live: pathlib.Path) -> Optional[str]:
+    if live.suffix != ".json" or not live.is_file() or not copy.is_file():
+        return None
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    from agentic_core.migration.restore import _ended_in
+    try:
+        return _ended_in(read_json_strict(copy, None), read_json_strict(live, None))
+    except StoreUnavailable:
+        return None
 
 
 def _restore_args(m: Dict[str, Any], rel: str) -> Dict[str, Any]:
@@ -572,6 +637,7 @@ def _restore_args(m: Dict[str, Any], rel: str) -> Dict[str, Any]:
     row = next((r for r in m["files"] if r["path"] == rel), None)
     if row is None:
         raise Refused(404, "the snapshot holds no such store; nothing was changed")
+    _nothing_ended(rel, folder() / m["id"] / "files" / rel)
     return {"snapshot": m["id"], "path": rel, "sha256": row["sha256"]}
 
 
@@ -585,7 +651,9 @@ async def file_restore(sid: str, rel: str, principal: Optional[str], hours: int 
     exp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(approvals._clock() + min(24, max(1, hours)) * 3600 - 60))
     payload = approvals.payload_for(ACTION, [_target(rel)], environment=env, expires_at=exp, args=args)
     return await approvals.file_approval(payload, principal,
-                                         rationale="W2114: restore one store from a verified local snapshot")
+                                         rationale="W2114: restore one store from a verified local snapshot. What was "
+                                                   "added, changed or deleted in it since is lost; if the live store cannot "
+                                                   "be read, what a person ended in it since cannot be told")
 
 
 async def restore_store(sid: str, rel: str, approval_id: Optional[str], executor: Any) -> Dict[str, Any]:
@@ -628,6 +696,7 @@ def _do_restore(sid: str, rel: str, sha: str, approval_id: str) -> Dict[str, Any
     if pathlib.Path(_root()).resolve() not in live.resolve().parents:
         raise RuntimeError("the path leaves the data root")
     _restorable(rel)
+    _nothing_ended(rel, src)
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     kept = None
     #  W2114 review 1 - THE ORDER: (1) the journal's "restore begun" line, fsynced, before the live file is touched (it

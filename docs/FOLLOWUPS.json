@@ -58780,6 +58780,90 @@
       "note": "Closed by G174 (W3520, 2026-12-27) on the coordinator's decision of 27 December 2026, under the Owner's standing word: (a), for everybody, nothing stored, with one limit. The three lines of HELP stand first on that screen, at the child's page's size, when the check has taken more than one second, and at once when it fails or gets no answer; a quick check shows none. Once shown they stay while it is asked again. Guards for slow, failed and quick: ChildMode.test.tsx, whose guard that the screen names no child or adult was changed on purpose to read the screen's own words.",
       "slot_source": "P5.13 clause 3 (urgent routes first)",
       "tier": 2
+    },
+    {
+      "id": "FU-3550",
+      "title": "A restore could bring back an older copy of two of the Owner's own records and so undo their withdrawal",
+      "why": "Snapshots left out the Owner's records by a pattern of five words, and two stores written since (a Science instrument's clearance, a held science source) slipped past it; no restore refused any of the ten if an older snapshot held one, and a backup archive's restore put all of them back as live. The latest record decides, so an older copy opened again what the Owner had shut. ACCEPT: every store the Owner's command writes is on one list the command itself is held to; none is copied into a snapshot, each is named as left out, no restore of any snapshot, bundle or backup makes an older one live, and each way is driven with a blind.",
+      "source": "G183's drive of the bundle's left-out stores (2026-12-26); mended by G188",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ops/snapshots.py",
+        "agentic_core/owner_stores.py",
+        "agentic_core/owner_records.py",
+        "scripts/backup_stores.py",
+        "agentic_core/migration/restore.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "done",
+      "closed_by": "W3528",
+      "note": "",
+      "slot_source": "P4.2 is the retention register, what is kept of each store and what brings a copy of it back; needed before a real person or the Owner relies on a restore",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-26"
+    },
+    {
+      "id": "FU-3551",
+      "title": "A restore of the scholar's pack decisions can bring back an approval the scholar returned since",
+      "why": "The children's tools open on the Owner's release and on the scholar's latest decision on the pack (scholar_pack_decisions.json). That store is not the Owner's record, so a snapshot copies it and a restore puts it back: a copy older than the scholar's return of the same pack makes it approved again while the Owner's release still stands. A restore needs a person's approval each time, but nothing tells that person. ACCEPT: no restore of a snapshot or a backup makes a pack approved that the scholar returned since, driven with a blind; every other store whose latest record shuts a gate is looked at the same way and listed with its answer.",
+      "source": "G188 (W3528), reading what the children's gate rests on",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ops/snapshots.py",
+        "agentic_core/religious_domain/approval_pack.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "done",
+      "closed_by": "W3528",
+      "note": "",
+      "slot_source": "P4.2 is the retention register, what is kept of each store and what brings a copy of it back; needed before a real person or the Owner relies on a restore",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/older_copies.py: every store in which a later record is somebody's no, on one list; no snapshot puts one back, a bundle brings none of the platform's own, a backup takes the live copy where there is one and else shuts what it can and names the rest",
+      "closed_on": "2026-12-26"
+    },
+    {
+      "id": "FU-3552",
+      "title": "A person's delete of one kept question is written in no journal, so an older copy of the conversation log brings it back",
+      "why": "The platform's one database, interactions.db, is not compared with the live one at a restore. It holds nobody's no, and an erased person's rows, or all of a page's questions deleted at once, are taken out again at the first start, because each is a line of the erasure journal. The delete of ONE question (DELETE of a kept row by its id, agentic_core/api/kept.py) writes no line, so a backup, a disk or a snapshot older than it brings that question and its answer back, unsaid. ACCEPT: that delete is a line of the journal naming the row's kept id and no words of it; the replay takes the row and the recall entries made from it out again; driven through a backup's restore with a blind; and every other delete by a person of one thing of their own is looked at the same way and listed with its answer.",
+      "source": "G188 (W3528), joining its two reviews",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/api/kept.py",
+        "agentic_core/auth/erase_person.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2 is the retention register, what is kept of each store and what brings a copy of it back",
+      "tier": 2
+    },
+    {
+      "id": "FU-3553",
+      "title": "A live data folder put back by a copy that keeps no times looks newer than a later backup, and its approvals are taken",
+      "why": "A backup's restore tells an older live folder by its files' times, and by a record that stands in it though the archive says it was ended. An older folder copied back by a tool that sets the times to now, whose store only adds a line for each decision (scholar_pack_decisions.json), shows neither: the later return is missing, nothing says so, and the live copy is taken. Child mode is closed in the cases that touch a child's own stores. ACCEPT: the restore finds that the live folder lacks lines or decisions the archive holds, in any store that is only added to, keeps the archive's no and says so; a live store that was cut or emptied is still not taken for an older folder; both driven, with a blind.",
+      "source": "G188 (W3528), joining its two reviews",
+      "found": "2026-12-27",
+      "files": [
+        "scripts/backup_older.py",
+        "agentic_core/older_copies.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2 is the retention register, what is kept of each store and what brings a copy of it back",
+      "tier": 2
     }
   ],
   "routes": [

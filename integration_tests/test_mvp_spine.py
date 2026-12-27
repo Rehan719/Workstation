@@ -71400,6 +71400,10 @@ def test_w749_an_instrument_that_examined_nothing_refuses_and_reads_what_it_name
         #  --check refuses, exit 1, a stale rendering); it examines no set
         "scripts/render_vision_carried.py": "renders the Phase 6 completion records and carried-at tables from their "
                                             "sources (--check exits 1 when one is stale)",
+        #  CHANGED ON PURPOSE (2026-12-27, G188 W3528): a step of the backup's restore, run by backup_stores.py alone, which
+        #  refuses an archive that lists nothing before this runs; it is handed one restore and reports on no set of its own
+        "scripts/backup_older.py": "the step of scripts/backup_stores.py restore that keeps a person's later no (never run "
+                                   "by hand)",
         "scripts/run_auth_backend.py": "boots a backend", "scripts/init_data.py": "seeds a data store",
         "scripts/install_privacy_hook.py": "installs a git hook",
         "scripts/move_to_private_store.py": "moves files on the Owner's instruction",

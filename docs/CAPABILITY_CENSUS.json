@@ -65109,7 +65109,8 @@
     "guards": "none",
     "register": "in the register",
     "writers": [
-     "agentic_core/auth/child_accounts.py:consent_path"
+     "agentic_core/auth/child_accounts.py:consent_path",
+     "agentic_core/auth/child_accounts.py:close_child_mode"
     ]
    },
    "exists": true,
@@ -84547,8 +84548,10 @@
      "agentic_core/auth/core.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/review_accounts.py",
+     "agentic_core/auth/teacher_vetting.py",
      "agentic_core/config.py",
      "agentic_core/holds.py",
+     "agentic_core/older_copies.py",
      "agentic_core/org/meetings.py",
      "agentic_core/preview/__init__.py",
      "agentic_core/religious_domain/approval_pack.py",
@@ -84604,6 +84607,7 @@
     "is": null,
     "imports": [
      "agentic_core/auth/access_grants.py",
+     "agentic_core/auth/child_accounts.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/entity_service.py",
      "agentic_core/auth/names.py",
@@ -88921,7 +88925,9 @@
      "agentic_core/migration/screens.py",
      "agentic_core/migration/spec.py",
      "agentic_core/migration/staging.py",
-     "agentic_core/ops/snapshots.py"
+     "agentic_core/older_copies.py",
+     "agentic_core/ops/snapshots.py",
+     "agentic_core/owner_stores.py"
     ],
     "stores": []
    },
@@ -89165,6 +89171,14 @@
     "stores": [
      "store:computed:agentic_core/notifications.py:_path"
     ]
+   },
+   {
+    "file": "agentic_core/older_copies.py",
+    "is": null,
+    "imports": [
+     "agentic_core/owner_stores.py"
+    ],
+    "stores": []
    },
    {
     "file": "agentic_core/omnimedia/__init__.py",
@@ -89559,11 +89573,14 @@
      "agentic_core/auth/erase_person.py",
      "agentic_core/config.py",
      "agentic_core/gaas/v5/ueg.py",
+     "agentic_core/migration/restore.py",
+     "agentic_core/older_copies.py",
      "agentic_core/ops/alerts.py",
      "agentic_core/ops/approvals.py",
      "agentic_core/ops/contracts.py",
      "agentic_core/ops/mode.py",
      "agentic_core/ops/probes.py",
+     "agentic_core/owner_stores.py",
      "agentic_core/preview/__init__.py",
      "agentic_core/preview/seed.py",
      "agentic_core/retention.py",
@@ -90407,6 +90424,7 @@
      "agentic_core/ivva/outside_review.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/owner_signing.py",
+     "agentic_core/owner_stores.py",
      "agentic_core/owners_terminal.py",
      "agentic_core/religious_domain/approval_pack.py",
      "agentic_core/religious_domain/consent.py",
@@ -90422,6 +90440,21 @@
     "is": null,
     "imports": [
      "agentic_core/owners_terminal.py"
+    ],
+    "stores": []
+   },
+   {
+    "file": "agentic_core/owner_stores.py",
+    "is": null,
+    "imports": [
+     "agentic_core/auth/owner_accounts.py",
+     "agentic_core/holds.py",
+     "agentic_core/ivva/outside_review.py",
+     "agentic_core/migration/mandate.py",
+     "agentic_core/religious_domain/approval_pack.py",
+     "agentic_core/religious_domain/consent.py",
+     "agentic_core/science/instruments.py",
+     "agentic_core/science/providers/held.py"
     ],
     "stores": []
    },
