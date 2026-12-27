@@ -58978,6 +58978,43 @@
       "note": "",
       "slot_source": "the same slot as FU-3552, whose remainder it is",
       "tier": 2
+    },
+    {
+      "id": "FU-3720",
+      "title": "One store copied back without the list that names what it holds brings a deleted thing back unsaid",
+      "why": "G193's replay finds a deleted kept question by its row of the interaction log, an upload by its row of the registry and a shared recording by its row of the circle's store. Where only memory.json, the uploads folder or the recordings folder is copied back by hand, the row is not there and the recall entry or the bytes stay. ACCEPT: the replay takes out the bytes whose name bears a deleted id, and a recall entry can be told by an id of its own, with a guard; or the item says why not.",
+      "source": "G193 (W3538), review 1",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/auth/one_delete.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the same slot as FU-3552, whose remainder it is",
+      "tier": 2
+    },
+    {
+      "id": "FU-3721",
+      "title": "A stop between a single delete and its journal line leaves the delete unjournalled",
+      "why": "Each route deletes the thing and then writes the line (agentic_core/auth/one_delete.py journal), as each delete of everything does. A stop between the two leaves a delete no restore replays, and nothing says so. ACCEPT: the intention is written before the thing goes, and a replay of one whose thing still stands does not take out what its person kept, with a guard; or the item says why not.",
+      "source": "G193 (W3538), review 1",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/auth/one_delete.py",
+        "agentic_core/auth/erase_person.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the same slot as FU-3552, whose remainder it is",
+      "tier": 2
     }
   ],
   "routes": [

@@ -3,7 +3,8 @@
 A delete of everything has been a line of the erasure journal since G58; a delete of ONE thing was written nowhere, so an older
 copy of its store (a snapshot, a backup, the disk) brought it back unsaid. Now each is one "self_deleted" line whose store is
 "one_thing": which kind of thing, its id and the account; never a word of it. The id is random and given once, so nothing
-made since can bear it, and the replay takes out exactly that thing, whenever a copy brings it back.
+made since can bear it, and the replay takes out exactly that thing, whenever a copy brings it back. One id is not: a project a
+migration brings over has the same id each time it is brought, so one made after the delete is kept (_made_since).
 
 KINDS is the table: how each kind is taken out again. ANSWERS says for every DELETE route the platform mounts whether it is
 journalled here, journalled elsewhere, or why it is not; a route added without an answer is red (test_g193_records.py)."""
@@ -143,12 +144,24 @@ def _week_shares(rows):
     return done
 
 
+def _made_since(p, at: str) -> bool:
+    """Whether the project now there was made after the delete at AT (whose time is a whole second: one made in it is taken as before)."""
+    import calendar
+    import json
+    import time
+    try:
+        made = json.loads(p.read_text(encoding="utf-8")).get("created_at")
+    except (OSError, ValueError, AttributeError):
+        return False
+    return isinstance(made, (int, float)) and made >= calendar.timegm(time.strptime(at, "%Y-%m-%dT%H:%M:%SZ")) + 1
+
+
 def _files(where: Callable[[str], Any]):
     def out(rows):
         done = []
         for e, thing in rows:
             p = where(thing) if thing.isalnum() else None
-            if p is not None and p.is_file():
+            if p is not None and p.is_file() and not (where is _project and _made_since(p, str(e["at"]))):
                 p.unlink()
                 done.append((e, thing))
         return done

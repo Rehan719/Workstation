@@ -149,18 +149,19 @@ def platform_alone(rel: Any) -> bool:
 
 def lacks(rel: Any, was: Any, now: Any) -> bool:
     """Whether NOW, a live copy of a store that is only added to, lacks a decision WAS holds. One that is empty, or whose shape is not
-    the store's, is damaged and says nothing (False: the restore judges it as that)."""
+    the store's, lacks them all (review 1: it was taken for the newer copy, and the archive's decisions put aside); one that is not
+    there or does not read (None) says nothing."""
     rows = next((f for k, f in ADDED_TO.items() if _match(norm(rel), k)), None)
-    if rows is None or not was or not now:
+    if rows is None or not was or now is None:
         return False
-    try:
-        held = rows(was), rows(now)
-        if not all(isinstance(h, list) for h in held):
-            return False
-        a, b = ({json.dumps(r, sort_keys=True, default=str) for r in h} for h in held)
-    except (AttributeError, KeyError, TypeError):
-        return False
-    return bool(b) and not a <= b
+
+    def held(d):
+        try:
+            h = rows(d)
+            return {json.dumps(r, sort_keys=True, default=str) for r in h} if isinstance(h, list) else set()
+        except (AttributeError, KeyError, TypeError):
+            return set()
+    return not held(was) <= held(now)
 
 
 def is_book(rel: Any) -> bool:
