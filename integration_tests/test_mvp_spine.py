@@ -32629,7 +32629,7 @@ def test_w539_the_pass_set_comparator_can_say_different_and_incomplete():
     assert "539 node ids" in _prompt, "the bar does not say how many nodes the comparison covered"
 
 
-def test_w541_support_answers_carry_provenance_and_nothing_resolves_itself(client):
+def test_w541_support_answers_carry_provenance_and_nothing_resolves_itself(client, tmp_path, monkeypatch):
     """P3.18 Round A — the archived support simulation's shape recovered without its claims.
 
     What is being refused: _archive/agentic_core/support/ slept a tier-shaped latency, returned
@@ -32645,6 +32645,8 @@ def test_w541_support_answers_carry_provenance_and_nothing_resolves_itself(clien
 
     _root = _P(__file__).resolve().parents[1]
     from agentic_core.support import tickets as T
+    #  its own store: the figures below are absolute, and a ticket another test left in the shared one was counted as this one's
+    monkeypatch.setattr(T, "_store", lambda: tmp_path / "support_tickets.json")
 
     # ── 1. A RATE CANNOT BE PRODUCED WITHOUT A CONFIRMATION ────────────────────────────────────
     #  Three states, and the middle one is what the simulation collapsed: answered is not resolved.
