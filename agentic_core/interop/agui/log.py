@@ -265,7 +265,7 @@ def _append_row(p: pathlib.Path, row: Dict[str, Any], sync: bool) -> None:
         if raw and not raw.endswith(b"\n"):
             with open(p, "r+b") as fh:                    # a torn final line (a killed writer) is cut off first
                 fh.truncate(raw.rfind(b"\n") + 1)
-    fd = os.open(str(p), os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+    fd = os.open(str(p), os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o600)
     try:
         os.write(fd, data)
         if sync:
