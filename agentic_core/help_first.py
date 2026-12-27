@@ -192,7 +192,7 @@ def beside_text(*words: Any) -> Tuple[Optional[str], bool]:
 
 
 def refuse(*pairs: Tuple[str, Any]) -> None:
-    """For a document door, before anything runs: 409 whose words are the help itself, or nothing."""
+    """For a document door, before anything runs: a refusal whose words are the help itself, or nothing."""
     got = withheld(*pairs)
     if got:
         from fastapi import HTTPException
