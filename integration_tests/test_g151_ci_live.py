@@ -377,6 +377,11 @@ def test_g151_records_name_nothing_but_the_tools_and_the_limits_are_the_rules_ov
         jobs.update(yaml.safe_load((ROOT / ".github/workflows" / wf).read_text(encoding="utf-8"))["jobs"])
     assert set(jobs) == set(slowest)
     for j, job in jobs.items():
+        #  CHANGED ON PURPOSE by G195 (2026-12-27): the release image's job does more than its kept runs did, so the rule has no
+        #  figure for it yet: 40 minutes until its first run is kept here, then the rule again
+        if j == "heavy-caps" and not any("caps-together" in r["taught"] for r in runs):
+            assert job["timeout-minutes"] == 40
+            continue
         assert job["timeout-minutes"] == max(5, 5 * math.ceil(2 * slowest[j] / 60 / 5)), (j, slowest[j])
 
 

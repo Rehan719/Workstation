@@ -398,10 +398,11 @@ jobs:
           echo "ap2: removed (its environment, its source and the data root deleted)"
 
   heavy-caps:
-    name: The release image under 1 GiB and 0.25 of one CPU, loopback only, read routes only
+    name: The release image under 1 GiB and 0.25 of one CPU, loopback only, made-up requests
     runs-on: ubuntu-latest
-    #  set by W1678's rule from its measured runs (G157, 26 Dec 2026; docs/ci_live_runs_2026-12-26.json): the slowest 315 s
-    timeout-minutes: 15
+    #  G195 (FU-3436, FU-3473): two more measurements than the 315 s run W1678's rule set 15 from, and a second container;
+    #  not yet run on GitHub, so this is room for them (test_g195_). The rule sets it again from their first run
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4 (v4.4.0)
         with:
@@ -419,14 +420,26 @@ jobs:
           sudo iptables -I DOCKER-USER 4 -s 10.0.0.0/8 ! -d 10.0.0.0/8 -j REJECT
           echo "containers: no route beyond the runner's container networks"
       #  release_image.yml's flags (the dry run's memory cap, no swap, the floor only, startup.sh's log rotation) and the
-      #  e2-micro's sustained processor share
+      #  e2-micro's sustained processor share. G195: the server believes the front's word for who is asking, as the
+      #  release machine's does, so the driver can stand in for many people; and the AI
+      #  gateway's own pace (20 calls a minute, about one composed journey) is lifted, or the waiting in it would be measured
       - name: The release image - start under the caps
         run: >-
           docker run --detach --name workstation-ci --publish=127.0.0.1:8000:8000
           --log-opt max-size=10m --log-opt max-file=3 --memory=1g --memory-swap=1g --cpus=0.25 -e AI_DISABLE_LOCAL=1
-          workstation:ci > /dev/null
-      - name: The release image - measured (read routes only)
+          -e GATEWAY_RPM=6000 -e "FORWARDED_ALLOW_IPS=*" workstation:ci > /dev/null
+      - name: The release image - measured (its read routes, and where it says it is busy)
         run: python3 scripts/heavy_ci.py caps
+      #  G195 (FU-3473): the same image and caps, the shares lifted in that one process, so the limits themselves are met
+      - name: The release image, its shares lifted - start under the caps
+        run: >-
+          docker rm --force workstation-ci > /dev/null &&
+          docker run --detach --name workstation-ci --publish=127.0.0.1:8000:8000
+          --log-opt max-size=10m --log-opt max-file=3 --memory=1g --memory-swap=1g --cpus=0.25 -e AI_DISABLE_LOCAL=1
+          -e GATEWAY_RPM=6000 -e "FORWARDED_ALLOW_IPS=*" -v "$PWD/.github/heavy/caps_server.py:/caps_server.py:ro" workstation:ci
+          python /caps_server.py > /dev/null
+      - name: The release image, its shares lifted - measured (heavy requests worked together)
+        run: python3 scripts/heavy_ci.py caps-together
       - name: The release image - removal
         if: ${{ always() }}
         run: |

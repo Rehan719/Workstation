@@ -17,6 +17,9 @@ IT CHANGES NOTHING: only GET routes are asked, nothing is posted, no setting is 
 stopped or restarted, and the one file written is the dated record named by --out. The Owner pastes that record into
 the local session. No address, host or credential is written into the record.
 
+G195 (FU-3436, FU-3473): what follows WHEN THE PLATFORM IS BUSY below is not part of this run and has no option here. It
+posts made-up requests, so only the heavy-caps job calls it, on the image that job made and removes.
+
 SIGNED IN (review 2 of M21): with sign-in on, every route but /health answers 401 to a caller with no credential. The
 Owner may give the script a sign-in token of their own, never typed on the command line: in the environment variable
 RELEASE_CAPS_TOKEN, or in a file named by --token-file that lies outside this repository. It is sent only as the
@@ -360,6 +363,285 @@ def cgroup_caps(mem_dir: Optional[str], cpu_dir: Optional[str]) -> Dict[str, Any
             if quota is not None and quota > 0 and period:
                 caps["cpu_share"] = round(quota / period, 4)
     return caps
+
+
+# ── the platform when it is busy, and requests that compose or change something (G195; FU-3436, FU-3473) ─────────
+#  Run ONLY by the heavy-caps job against the image that job started and will remove (scripts/heavy_ci.py), and by a
+#  round's own capped server: it posts, so it is no part of main() above, which asks reads only. It speaks to the loopback
+#  literal alone. A caller here is a made-up name in X-Forwarded-For: the server the job starts believes that header
+#  (FORWARDED_ALLOW_IPS), as the release machine's believes its own front, so many people can be stood in for.
+LOAD_BASE = re.compile(r"http://127\.0\.0\.1:\d{2,5}")
+LIGHT = "/api/v1/plan/followups"                 # the read every ramp before asked: already computed when it is asked
+COLD = ("/api/v1/plan/followups", "/api/v1/plan")
+MADE_UP = {"name": "Made Up Bakery", "problem": "Families in our made-up town cannot get fresh bread before work. A small made-up "
+           "bakery sells them sourdough bread and cakes, ordered the day before. It follows food hygiene regulation.",
+           "domain": "enterprise", "ship_output": False}
+CARRIED = {"concept": ("phase_1_conceptualisation", "concept"), "research": ("stage_3_innovate_research",),
+           "design": ("phase_2_design_development",), "operations": ("stage_7_operational_intelligence",),
+           "commercialisation": ("phase_3_commercialisation",)}
+WRITES = ("website", "webapp", "mobile", "repo")
+RAMP_MOST = 256                                  # a ramp ends at its first refusal, or here
+CHANGES_RAMP = (1, 2, 4, 8, 16, 32)
+WORKED_AT_ONCE = (1, 2, 4, 7, 10, 14)            # with the shares lifted: this many changes worked together
+Ask = Callable[..., Dict[str, Any]]
+
+
+def asker(base: str, timeout: float = 120.0) -> Ask:
+    """ask(method, path, body=None, who=None) -> {status, seconds, retry_after, busy, body}: one request to the loopback
+    literal, with no proxy and no redirect. No answer is status None, never an exception."""
+    import urllib.error
+    import urllib.request
+    if not LOAD_BASE.fullmatch(base):
+        raise SystemExit("this part posts made-up requests, so it asks 127.0.0.1 only")
+
+    class _Stay(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k):
+            return None
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _Stay())
+
+    def ask(method: str, path: str, body: Any = None, who: Optional[str] = None) -> Dict[str, Any]:
+        req = urllib.request.Request(base + path, method=method,
+                                     data=None if method == "GET" else json.dumps(body or {}).encode("utf-8"))
+        if method != "GET":
+            req.add_header("Content-Type", "application/json")
+        if who:
+            req.add_header("X-Forwarded-For", who)
+        t0 = time.monotonic()
+        try:
+            with opener.open(req, timeout=timeout) as r:
+                status, head, raw = r.status, r.headers, r.read()
+        except urllib.error.HTTPError as e:
+            try:
+                status, head, raw = e.code, e.headers, e.read()
+            except Exception:                               # noqa: BLE001 - the answer broke off
+                status, head, raw = e.code, e.headers, b""
+        except Exception:                                   # noqa: BLE001 - no answer: kept as one
+            return {"status": None, "seconds": time.monotonic() - t0, "retry_after": None, "busy": False, "body": None}
+        took = time.monotonic() - t0
+        said = None
+        if method != "GET" or status == 503:
+            try:
+                said = json.loads(raw.decode("utf-8"))
+            except ValueError:
+                pass
+        return {"status": status, "seconds": took, "retry_after": head.get("Retry-After"),
+                "busy": status == 503 and isinstance(said, dict) and said.get("busy") is True, "body": said}
+    return ask
+
+
+def _counts(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+    st = [r["status"] for r in rows]
+    ok = [r["seconds"] for r in rows if _answered(r["status"])]
+    no = [r["seconds"] for r in rows if r["status"] == 503]
+    out: Dict[str, Any] = {"asked": len(rows), "statuses": {str(s): st.count(s) for s in sorted(set(st), key=str)},
+                           "answered_slowest_s": round(max(ok), 4) if ok else None}
+    if no:
+        out["refused"] = {"count": len(no), "slowest_s": round(max(no), 4), "all_said_busy": all(
+            r["busy"] for r in rows if r["status"] == 503), "retry_after": sorted({str(r["retry_after"]) for r in rows
+                                                                                 if r["status"] == 503})}
+    return out
+
+
+def at_once(ask: Ask, calls: List[Tuple[str, str, str, Any, Optional[str]]], stats: Stats) -> Dict[str, Any]:
+    """Every call (label, method, path, body, who) started together; /health asked, and the memory read, meanwhile."""
+    done, health, memory = threading.Event(), [], []
+
+    def meanwhile() -> None:
+        while True:
+            health.append(ask("GET", "/health"))
+            m = stats()
+            if isinstance(m, (int, float)):
+                memory.append(float(m))
+            if done.wait(0.1):
+                return
+    t = threading.Thread(target=meanwhile, daemon=True)
+    t.start()
+    gate = threading.Barrier(len(calls))
+
+    def one(c):
+        gate.wait(timeout=60)
+        return ask(c[1], c[2], c[3], c[4])
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(calls)) as pool:
+        got = list(pool.map(one, calls))
+    done.set()
+    t.join(timeout=130)
+    up = [h["seconds"] for h in health if _answered(h["status"])]
+    out = {"at_once": len(calls), **_counts(got)}
+    labels = sorted({c[0] for c in calls})
+    if len(labels) > 1:
+        out["by_kind"] = {k: _counts([g for g, c in zip(got, calls) if c[0] == k]) for k in labels}
+    out["health_meanwhile"] = {"asked": len(health), "answered": len(up),
+                               "slowest_s": round(max(up), 4) if up else None}
+    out["memory_peak_mib"] = max(memory) if memory else None
+    return out
+
+
+def refusal_point(ask: Ask, stats: Stats, one_person: bool, most: int = RAMP_MOST) -> Dict[str, Any]:
+    """The light read asked by 1, 2, 4 ... at once until one is told the platform is busy, then between the last count
+    all answered and the first refused until the two are neighbours: where the 503 starts, as met. Every caller one
+    person, or each another person; then one caller more, once the queue has emptied."""
+    steps: List[Dict[str, Any]] = []
+
+    def step(n: int) -> bool:
+        time.sleep(0.3)
+        r = at_once(ask, [("read", "GET", LIGHT, None, "made-up-one" if one_person else f"made-up-{i}")
+                          for i in range(n)], stats)
+        steps.append(r)
+        return "refused" in r
+    ask("GET", LIGHT, None, "made-up-first")                    # computed before the ramp, so the ramp shows the queue
+    clean, bad, n = 0, None, 1
+    while n <= most:
+        if step(n):
+            bad = n
+            break
+        clean, n = n, n * 2
+    while bad and bad - clean > 1:
+        mid = (clean + bad) // 2
+        if step(mid):
+            bad = mid
+        else:
+            clean = mid
+    after = ask("GET", LIGHT, None, "made-up-one" if one_person else "made-up-0")
+    return {"callers_are": "one person" if one_person else "each another person, none signed in", "route": LIGHT,
+            "refused_from": bad, "most_all_answered": clean, "steps": steps,
+            "asked_again_after": after["status"]}
+
+
+def journey(i: int) -> Dict[str, Any]:
+    """A made-up idea, each its own words, so that no two are one computation."""
+    return {"problem": f"{MADE_UP['problem']} It is shop number {i} of the made-up town.", "domain": MADE_UP["domain"]}
+
+
+def composing(n: int, first: int) -> List[Tuple[str, str, str, Any, Optional[str]]]:
+    """n made-up people, each asking for a whole journey to be composed."""
+    return [("compose", "POST", "/api/v1/genesis/journey", journey(first + i), f"made-up-{first + i}") for i in range(n)]
+
+
+def one_entity(ask: Ask) -> Dict[str, Any]:
+    """One made-up entity composed, established and written, one request after another: {steps, vsb_id}."""
+    steps, vid = [], None
+
+    def step(name: str, path: str, body: Any) -> Any:
+        r = ask("POST", path, body, "made-up-owner")
+        steps.append({"step": name, "status": r["status"], "seconds": round(r["seconds"], 4)})
+        return r["body"] if _answered(r["status"]) and isinstance(r["body"], dict) else None
+
+    def text(d: Any, path: Tuple[str, ...]) -> str:
+        for k in path:
+            d = d.get(k) if isinstance(d, dict) else None
+        return d if isinstance(d, str) else ""
+    j = step("journey", "/api/v1/genesis/journey", {k: MADE_UP[k] for k in ("problem", "domain")})
+    if j:
+        e = step("establish", "/api/v1/genesis/establish", {
+            **MADE_UP, **{k: text(j, at) for k, at in CARRIED.items()}, "floor_served_confirmed": True,
+            "journey_id": j.get("journey_id") or "", "ai_provenance": j.get("ai_provenance") or {}})
+        vid = (e or {}).get("vsb_id")
+    if vid:
+        step("app-archetype", f"/api/v1/vsb/{vid}/app-archetype", {"archetype": "catalogue_orders"})
+        for w in WRITES:
+            step(w, f"/api/v1/vsb/{vid}/{w}", {})
+    return {"vsb_id": vid, "steps": steps}
+
+
+def _parts(parts: List[Tuple[str, Callable[[], Any]]], say: Callable[[str], None]) -> Dict[str, Any]:
+    """Each part in turn. One that breaks is named and the next still runs: a run is not repeated for a slip in one."""
+    out: Dict[str, Any] = {}
+    for name, do in parts:
+        t0 = time.monotonic()
+        try:
+            out[name] = do()
+            say(f"{name}: done in {round(time.monotonic() - t0, 1)} s")
+        except Exception as e:                              # noqa: BLE001 - said, and the run is not whole
+            out[name] = {"not_measured": f"{type(e).__name__} at line {e.__traceback__.tb_next.tb_lineno if e.__traceback__ and e.__traceback__.tb_next else '?'}"}
+            say(f"{name}: NOT MEASURED ({out[name]['not_measured']})")
+    return out
+
+
+def busy_as_shipped(ask: Ask, stats: Stats, say: Callable[[str], None] = lambda s: None,
+                    ramp_most: int = RAMP_MOST, changes: Tuple[int, ...] = CHANGES_RAMP) -> Dict[str, Any]:
+    """The image as it is: where reads are refused, for one person and for many, and where changes are."""
+    def ramp() -> Dict[str, Any]:
+        steps, first = [], 1000
+        for n in changes:
+            steps.append(at_once(ask, composing(n, first), stats))
+            first += n
+            if "refused" in steps[-1]:
+                break
+        bad = next((s["at_once"] for s in steps if "refused" in s), None)
+        return {"refused_from": bad, "steps": steps, "asked_again_after": ask("GET", LIGHT, None, "made-up-0")["status"]}
+    return _parts([("reads_by_one_person", lambda: refusal_point(ask, stats, True, ramp_most)),
+                   ("reads_by_many_people", lambda: refusal_point(ask, stats, False, ramp_most)),
+                   ("changes_by_many_people", ramp)], say)
+
+
+def worked_together(ask: Ask, stats: Stats, say: Callable[[str], None] = lambda s: None,
+                    ramp_most: int = RAMP_MOST, counts: Tuple[int, ...] = WORKED_AT_ONCE) -> Dict[str, Any]:
+    """The same image with the shares of the people not signed in lifted (.github/heavy/caps_server.py), so that as many
+    changes as a count names are worked at once: what the limits themselves are set from."""
+    owned: Dict[str, Any] = {}
+
+    def cold() -> Dict[str, Any]:
+        #  first, on a server nothing has asked anything: the two heaviest reads still to compute, and people composing
+        return at_once(ask, [(p, "GET", p, None, f"made-up-r{i}{p}") for p in COLD for i in range(2)]
+                       + composing(4, 2000), stats)
+
+    def alone() -> Dict[str, Any]:
+        got = [ask("POST", "/api/v1/genesis/journey", journey(2100 + i), "made-up-alone") for i in range(3)]
+        return {"seconds": [round(g["seconds"], 4) for g in got], "statuses": [g["status"] for g in got]}
+
+    def ramp() -> List[Dict[str, Any]]:
+        out, first = [], 3000
+        for n in counts:
+            out.append(at_once(ask, composing(n, first), stats))
+            first += n
+        return out
+
+    def entity() -> Dict[str, Any]:
+        got = one_entity(ask)
+        owned["vid"] = got.pop("vsb_id")
+        if not owned["vid"]:
+            raise RuntimeError("no entity")
+        return got
+
+    def mixture() -> Dict[str, Any]:
+        v = owned["vid"]
+        return at_once(ask, [(w, "POST", f"/api/v1/vsb/{v}/{w}", {}, f"made-up-w{w}") for w in WRITES]
+                       + composing(3, 4000) + [(p, "GET", p, None, f"made-up-m{p}") for p in COLD], stats)
+    return _parts([("heavy_mixture_on_a_server_just_started", cold), ("one_composed_alone", alone),
+                   ("composed_at_once", ramp), ("one_entity_step_by_step", entity),
+                   ("heavy_mixture_with_an_entitys_writes", mixture),
+                   ("reads_by_many_people", lambda: refusal_point(ask, stats, False, ramp_most))], say)
+
+
+def load_problems(rec: Dict[str, Any]) -> List[str]:
+    """What keeps a load record from being whole: a part that broke, or an ask answered neither 2xx nor busy, or /health
+    not answered while others were refused. Where it refuses is a finding, never a problem."""
+    out = [f"{k}: {v['not_measured']}" for k, v in rec.items() if isinstance(v, dict) and "not_measured" in v]
+
+    def walk(name: str, x: Any) -> None:
+        if isinstance(x, list):
+            for y in x:
+                walk(name, y)
+        elif isinstance(x, dict):
+            if isinstance(x.get("statuses"), dict):
+                odd = {s: c for s, c in x["statuses"].items() if not (s.startswith("2") or s == "503")}
+                if odd:
+                    out.append(f"{name}: answered {odd}")
+                h = x.get("health_meanwhile")
+                if h and h["answered"] < h["asked"]:
+                    out.append(f"{name}: /health answered {h['answered']} of {h['asked']}")
+                if not (x.get("refused") or {"all_said_busy": True})["all_said_busy"]:
+                    out.append(f"{name}: a refusal that did not say the platform is busy")
+                return
+            if isinstance(x.get("statuses"), list) and not all(_answered(s) for s in x["statuses"]):
+                out.append(f"{name}: answered {x['statuses']}")
+            if "step" in x and not _answered(x.get("status")):
+                out.append(f"{name}: {x['step']} answered {x.get('status')}")
+            for y in x.values():
+                walk(name, y)
+    for k, v in rec.items():
+        walk(k, v)
+    return out
 
 
 def main(argv=None) -> int:
