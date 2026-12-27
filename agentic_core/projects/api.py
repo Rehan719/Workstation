@@ -249,18 +249,14 @@ def _save(project: Project) -> None:
         if project._kept and not _path(project.id).exists():
             raise RuntimeError(GONE186)
         _owner_now(project)
-        _write(project)
+        project.updated_at = time.time()
+        #  W1517 (FU-1919) - WRITTEN WHOLE BY REPLACE (atomic_write_json: a temporary file in the same folder, flushed and
+        #  fsynced, then os.replace), as the model's own JSON gives the record; write_text emptied the file first, so a
+        #  kill or a crash mid-write left the project truncated. A write that fails leaves the old record whole.
+        record = json.loads(project.model_dump_json(exclude={"waiting_on_person"}))   # W867: derived
+        record.update(_oi2707.keys_of(project))      # W2707 - the binding is kept on the file (never in an answer)
+        atomic_write_json(_path(project.id), record)
         project._kept = True
-
-
-def _write(project: Project) -> None:
-    project.updated_at = time.time()
-    #  W1517 (FU-1919) - WRITTEN WHOLE BY REPLACE (atomic_write_json: a temporary file in the same folder, flushed and
-    #  fsynced, then os.replace), as the model's own JSON gives the record; write_text emptied the file first, so a
-    #  kill or a crash mid-write left the project truncated. A write that fails leaves the old record whole.
-    record = json.loads(project.model_dump_json(exclude={"waiting_on_person"}))   # W867: derived
-    record.update(_oi2707.keys_of(project))         # W2707 - the binding is kept on the file (never in an answer)
-    atomic_write_json(_path(project.id), record)
 
 
 def _projects_read() -> tuple[list[Project], int]:
@@ -361,9 +357,9 @@ DIRECT_ADVANCE_RETIRED = True
 def _save_proposal(p: Proposal) -> None:
     #  W1517 (FU-1919) - written whole by replace, as a project's record is
     from agentic_core.config import store_lock
-    f = _PROPOSALS_DIR / f"{p.id}.json"
     with store_lock(_PROPOSALS_DIR):                  # FU-9911 - its owner as it stands now
-        atomic_write_json(f, _oi2707.as_it_stands(f, {**json.loads(p.model_dump_json()), **_oi2707.keys_of(p)}))
+        atomic_write_json(_PROPOSALS_DIR / f"{p.id}.json", _oi2707.as_it_stands(
+            _PROPOSALS_DIR / f"{p.id}.json", {**json.loads(p.model_dump_json()), **_oi2707.keys_of(p)}))
 
 
 def _load_proposal(proposal_id: str) -> Proposal:
