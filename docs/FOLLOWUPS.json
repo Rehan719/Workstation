@@ -58353,6 +58353,52 @@
       "status": "open",
       "closed_by": null,
       "note": ""
+    },
+    {
+      "id": "FU-3550",
+      "title": "A restore could bring back an older copy of two of the Owner's own records and so undo their withdrawal",
+      "why": "Snapshots left out the Owner's records by a pattern of five words, and two stores written since (a Science instrument's clearance, a held science source) slipped past it; no restore refused any of the ten if an older snapshot held one, and a backup archive's restore put all of them back as live. The latest record decides, so an older copy opened again what the Owner had shut. ACCEPT: every store the Owner's command writes is on one list the command itself is held to; none is copied into a snapshot, each is named as left out, no restore of any snapshot, bundle or backup makes an older one live, and each way is driven with a blind.",
+      "source": "G183's drive of the bundle's left-out stores (2026-12-26); mended by G188",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ops/snapshots.py",
+        "agentic_core/owner_stores.py",
+        "agentic_core/owner_records.py",
+        "scripts/backup_stores.py",
+        "agentic_core/migration/restore.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "done",
+      "closed_by": "W3528",
+      "note": "",
+      "slot_source": "P4.2 is the retention register, what is kept of each store and what brings a copy of it back; needed before a real person or the Owner relies on a restore",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "closed_on": "2026-12-26"
+    },
+    {
+      "id": "FU-3551",
+      "title": "A restore of the scholar's pack decisions can bring back an approval the scholar returned since",
+      "why": "The children's tools open on the Owner's release and on the scholar's latest decision on the pack (scholar_pack_decisions.json). That store is not the Owner's record, so a snapshot copies it and a restore puts it back: a copy older than the scholar's return of the same pack makes it approved again while the Owner's release still stands. A restore needs a person's approval each time, but nothing tells that person. ACCEPT: no restore of a snapshot or a backup makes a pack approved that the scholar returned since, driven with a blind; every other store whose latest record shuts a gate is looked at the same way and listed with its answer.",
+      "source": "G188 (W3528), reading what the children's gate rests on",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/ops/snapshots.py",
+        "agentic_core/religious_domain/approval_pack.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "done",
+      "closed_by": "W3528",
+      "note": "",
+      "slot_source": "P4.2 is the retention register, what is kept of each store and what brings a copy of it back; needed before a real person or the Owner relies on a restore",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/older_copies.py: every store in which a later record is somebody's no, on one list; no snapshot puts one back, a bundle brings none of the platform's own, a backup takes the live copy where there is one and else shuts what it can and names the rest",
+      "closed_on": "2026-12-26"
     }
   ],
   "routes": [
