@@ -883,7 +883,8 @@ def scholar_review_edition_file(user: dict | None = Depends(get_current_user)):
     except LookupError as e:
         raise HTTPException(status_code=409, detail=str(e)) from None
     if got is None:
-        raise HTTPException(status_code=423, detail=_pt.HELD)
+        from agentic_core.religious_domain.api import TextNotHere, _not_here      # the hold's one answer, said in one place
+        raise _not_here(TextNotHere(_pt.HELD))
     raw, name = got
     return Response(raw, media_type="text/plain; charset=utf-8", headers={
         "Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})

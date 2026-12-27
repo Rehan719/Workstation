@@ -127770,6 +127770,9 @@ def test_w1698_with_sign_in_on_a_second_person_reads_none_of_the_first_persons_o
                         "/api/v1/horizon/archive/search", "/api/v1/horizon/consumption", "/api/v1/horizon/guardrails",
                         "/api/v1/horizon/lessons", "/api/v1/horizon/records", "/api/v1/horizon/seam",
                         "/api/v1/horizon/simulation/stage/{number}", "/api/v1/horizon/states",
+                        #  CHANGED ON PURPOSE (2026-12-27, G184 review 2): the Qur'an text's own file, for the scholar who is
+                        #  asked to confirm it: a tracked file, no person's record; swept here with the others
+                        "/api/v1/scholar-review/edition-file",
                         "/api/v1/scholar-review/pack", "/api/v1/scholar-review/pack.md",
                         "/api/v1/scholar-review/queue", "/api/v1/scholar-review/status",
                         #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): G18 (W2113, W2116) added the known

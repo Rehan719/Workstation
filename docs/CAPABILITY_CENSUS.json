@@ -76993,6 +76993,7 @@
      "module:agentic_core/religious_domain/screening.py",
      "route_group:agentic_core/api/waiting.py",
      "route_group:agentic_core/auth/core.py",
+     "route_group:agentic_core/religious_domain/api.py",
      "store:scholar_review.json",
      "store:scholar_roster.json",
      "store:scholar_roster_retired.json"
@@ -83888,6 +83889,7 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
+     "agentic_core/religious_domain/api.py",
      "agentic_core/religious_domain/approval_pack.py",
      "agentic_core/religious_domain/authored_lessons/store.py",
      "agentic_core/religious_domain/circle.py",
