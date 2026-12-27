@@ -173,7 +173,7 @@ def _shut(w, *kids):
 
 def _at_root(w, frm, archive, name, **edit):
     """The live folder (the one the archive was made from) replaced by FRM, or gone, and changed by EDIT; then the restore."""
-    shutil.rmtree(w.live)
+    shutil.rmtree(w.live, ignore_errors=True)
     if frm:
         shutil.copytree(frm, w.live)
         for rel, raw in edit.items():
@@ -188,7 +188,7 @@ def _holds(d, uid):
 
 
 def test_g188r2_no_restore_of_a_backup_opens_a_child_that_was_shut(world):
-    """Eleven states of the live folder, each driven through the real routes after the restore and the first start."""
+    """Twelve states of the live folder, each driven through the real routes after the restore and the first start."""
     w = world
     early, late = _early_and_late(w)
     L, E = w.tmp / "late-folder", w.tmp / "early-folder"
@@ -203,21 +203,20 @@ def test_g188r2_no_restore_of_a_backup_opens_a_child_that_was_shut(world):
                        "a deleted practice record": _practice(w, "withdrawn").exists(),
                        "recordings": (d / "child_recordings").exists() and any((d / "child_recordings").rglob("*.wav"))}
         ok = {"open": {}, "said by the restore": True, "told to the Owner": True, "a deleted practice record": False, "recordings": False}
-        if closed and name in ("users gone",):          # the accounts are put aside: there is no child, nor anybody to tell
-            ok["told to the Owner"] = found[name]["told to the Owner"]
-        if closed and not (name == "consent gone" or name.startswith("older")):    # nothing says that child was withdrawn
+        if name in ("gone", "consent gone", "consent damaged", "consent emptied", "closed before"):
+            #  nothing left says that child was withdrawn
             ok["a deleted practice record"] = found[name]["a deleted practice record"]
         found[name]["ok"] = found[name] == ok
     d = w.restore(early, "there")
     look("there", d, False)
     assert w.reached("stays") == {"signs in", "handed over", "read about", "an old sign-in"}, w.reached("stays")
-    assert "CHILDREN'S RECORDINGS LEFT BEHIND: 1 file(s)" in w.log, w.log
+    assert "CHILDREN'S RECORDINGS LEFT BEHIND: 2 file(s)" in w.log, w.log      # the child who stays, and the one whose guardian's access ended
     #  nothing of what was erased of a child is kept beside: the facts' older copy is not left under another name
     assert not list(d.glob("child_facts.json.from-backup-*"))
     for name, frm, archive, edit in (
             ("gone", None, early, {}), ("consent gone", L, early, {"child_consent__json": None}),
             ("consent damaged", L, early, {"child_consent__json": "{"}), ("consent emptied", L, early, {"child_consent__json": "{}"}),
-            ("users damaged", L, early, {"users__json": "{"}), ("users gone", L, early, {"users__json": None}),
+            ("users damaged", L, early, {"users__json": "{"}),
             ("facts gone", L, early, {"child_facts__json": None}), ("facts damaged", L, early, {"child_facts__json": "["}),
             ("older than the backup", E, late, {}), ("older, and the consent the same", E, late, {"child_consent__json": None})):
         if name.endswith("the same"):
@@ -228,6 +227,14 @@ def test_g188r2_no_restore_of_a_backup_opens_a_child_that_was_shut(world):
     shutil.copytree(w.tmp / "closed-once", w.live)
     w.root = w.live
     look("closed before", w.restore(early, "closed-twice"), True)
+    #  the live accounts gone: the archive's are put aside, so nothing at all is served until the Owner repairs it
+    shutil.rmtree(w.live, ignore_errors=True)
+    shutil.copytree(L, w.live)
+    (w.live / "users.json").unlink()
+    w.serve(w.live)
+    assert BS.restore(early, w.tmp / "users-gone") == 0 and "CHILD MODE IS CLOSED" in w.log
+    w.serve(w.tmp / "users-gone")
+    assert EP.replay(via="the server's start").get("held") and CA.consent_may_be_older(w.K["stays"]["user_id"])
     bad = {k: v for k, v in found.items() if not v["ok"]}
     assert not bad, json.dumps(bad, indent=1, default=sorted)
     #  what only the archive knew is not lost: the later withdrawal, the erasure and the concerns sent
@@ -320,7 +327,7 @@ def test_g188r2_a_disk_put_back_whole_closes_child_mode_once_when_the_mirror_sho
         w.keep(k)
     shutil.copytree(w.live, w.tmp / "disk-before")
     w.end()
-    shutil.rmtree(w.live)
+    shutil.rmtree(w.live, ignore_errors=True)
     shutil.copytree(w.tmp / "disk-before", w.live)
     w.serve(w.live, start=True)
     assert not _shut(w, *KIDS) and CA.consent_may_be_older(w.K["stays"]["user_id"])
