@@ -314,7 +314,9 @@ def test_g187_with_the_pin_taken_away_or_a_byte_of_the_file_changed_every_quote_
         assert ask(f"x {ref} {V[(1, 1)]} y").split() == f"x {Q.BLOCKED} y".split(), name
         assert logged()[-1]["why"] == "no_dataset", name
         got = quotes(ref)
-        assert (got["dataset_pinned"], got["source"], got["quotes"][0]["withheld"]) == (False, None, Q.NO_DATASET), name
+        #  review 1: a pinned file that is not as pinned is said so, never told as "none is pinned"
+        why = Q.NO_DATASET if name in ("no pin", "the row not current") else Q.NOT_AS_PINNED
+        assert (got["dataset_pinned"], got["source"], got["quotes"][0]["withheld"]) == (False, None, why), name
         assert got["quotes"][0]["arabic"] is None, name
     put({PLACE: SHA}, raw, was)
     assert "withheld" not in ask(f"x {ref} {V[(1, 1)]} y"), "the same root with the file and its pin passes"

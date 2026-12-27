@@ -17,9 +17,12 @@ export const QURAN_REFERENCE = /\{\{quran:(\d{1,3}):(\d{1,3}):(\d{1,3})-(\d{1,3}
 export const BLOCKED = 'Arabic withheld: it did not match the source';
 export const NOT_SHOWN = 'the verified source text is not shown here';
 
+//  G187 review 1 - drawn with every quote, whether or not the answer carries the sentence (quran_arabic_gate.NOT_CONFIRMED)
+export const NOT_CONFIRMED = 'No scholar has confirmed this text for this platform yet.';
+
 type Quote = { reference: string; surah: number; ayah: number; first_word: number; last_word: number;
   arabic: string | null; withheld: string | null };
-type Answer = { quotes: Quote[]; source: { row: string; notice: string; page: string } | null };
+type Answer = { quotes: Quote[]; source: { row: string; notice: string; page: string } | null; not_confirmed?: string | null };
 
 const FORMAT_CHARS = /\p{Cf}/gu;
 
@@ -100,6 +103,7 @@ export const QuotedText: React.FC<{ text: string; className?: string }> = ({ tex
             <span key={i} data-testid="qep-quote">
               <ArabicLabel passage={passage} what="The quoted Arabic of" />
               <span lang="ar" dir="rtl" aria-hidden="true" className="text-lg leading-loose font-arabic" data-testid="qep-quote-arabic">{q.arabic}</span>
+              <span data-testid="qep-quote-not-confirmed" className="text-xs text-warn"> [{answer?.not_confirmed || NOT_CONFIRMED}]</span>
               {answer?.source && <span data-testid="qep-quote-source" className="text-xs text-ink-muted"><SourceCredit source={answer.source} /></span>}
             </span>
           );

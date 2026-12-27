@@ -70,6 +70,9 @@ describe('MemoryPalace: a private memory aid, ids only, its verses the dataset b
     const credit = screen.getByTestId('memory-palace-source');
     expect(credit.textContent).toContain('A made-up notice line · A second made-up line');
     expect(credit.querySelector('a')?.getAttribute('href')).toBe('https://example.com/made-up-page');
+    //  G187 review 1 - the words are said to be confirmed by no scholar, just after them
+    expect(screen.getByTestId('memory-palace-not-confirmed').textContent).toBe('No scholar has confirmed this text for this platform yet.');
+    expect(ar?.nextElementSibling).toBe(screen.getByTestId('memory-palace-not-confirmed'));
     fireEvent.click(screen.getByTestId('memory-palace-next'));
     await waitFor(() => expect(screen.getByTestId('memory-palace-place').textContent).toContain('Place 2'));
     expect(screen.queryByTestId('memory-palace-source')).toBeNull();

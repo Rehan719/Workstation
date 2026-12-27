@@ -15,7 +15,8 @@ W1970 (F01): each phrase of Arabic words carrying marks, typed or built in code 
 escapes), is put in one of three classes, by how it came to be in the file and never by what it says, since whether a
 run is Quran text is a scholar's to say, not this scan's or any tester's or AI's:
   - A VERIFIED-DATASET QUOTE: its bytes are found, whole words, in a licensed dataset file in the tree, each such file
-    pinned by its sha256 (DATASET_PINS; no dataset is in the tree yet, so none is pinned);
+    pinned by its sha256 (DATASET_PINS). G187: outside that file such a quote is a finding, and so are five of a verse's
+    words, or twenty of its letters, in a row with their marks left off or changed (bare_quote); fewer are not seen;
   - CHR()-BUILT TEST LETTERS: built from code points in a test file, of plain abjad letters and the ordinary vowel marks
     only (no Quranic annotation mark), as the rule for test Arabic says;
   - UNCLASSIFIED: anything else, HELD for a scholar's reading when docs/ARABIC_RUNS_HELD.json holds it for that path (by
@@ -27,6 +28,7 @@ and docs/fidelity_runs/ (never opened). Nothing is written, and nothing is fetch
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import pathlib
@@ -124,6 +126,10 @@ HELD_FOR = ("a scholar's reading: whether the run is Quran text, a name or an in
 #  a scholar's to say
 DATASET_ROW = "tanzil-text-licence"
 DATASET_PINS: Dict[str, str] = {"docs/quran/tanzil-uthmani-v1.1.txt": "7f30c647331a61100ebf24a80507dc0fcdd9f2df97f1312b5b2dfcb982a7f326"}
+QUOTED_OUTSIDE = ("{n} run(s) of the pinned Quran text written outside its file: no scholar has confirmed it, so it is named by "
+                  "its numbers and read from the file, never typed or copied")
+BARE_QUOTED = ("words of the pinned Quran text without its marks, or with others, written outside its file: a verse is named by "
+               "its numbers and read from the file, never typed or copied")
 CLASSES = ("dataset", "dataset quote", "test letters", "held", "new")
 #  paths that name the keys or the addresses and hold no saved answer, each with why
 ALLOWED: Dict[str, str] = {
@@ -203,6 +209,7 @@ def entities(text: str) -> str:
     return _ENTITY.sub(lambda m: _cp("0x" + m.group(1)) if m.group(1) else _cp(m.group(2)), text)
 
 
+@functools.lru_cache(maxsize=4)          # a file's text is read twice, by classify and by bare_quote
 def built(text: str, escapes: bool = True) -> str:
     """W1970 (F01) - the text with code points written in code made into the letters they build: a joined tuple of
     code points, String.fromCharCode, chr() and \\u escapes, then the glue between two built letters (a +, the quotes
@@ -230,6 +237,28 @@ def phrases(text: str) -> List[str]:
 def run_id(phrase: str) -> str:
     """A phrase's id in the held list: the sha256 of its UTF-8 bytes (its text is never written or printed)."""
     return hashlib.sha256(phrase.encode("utf-8")).hexdigest()
+
+
+def bare_quote(rel: str, text: str, held: Dict[str, int]) -> bool:
+    """G187 (the join) - whether a file holds five of a verse's words, or twenty of its letters, in a row, whatever its marks,
+    typed or built in code: phrases() sees marked runs only, so a verse typed without marks was not seen. The comparison is
+    the priced door's own (economy/not_for_sale.py). Phrases already held for a scholar are left out, each by its id."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from agentic_core.economy import not_for_sale as nfs
+    whole, _unread = nfs._pinned_verses()
+    if whole is None:
+        return False
+    code = rel.lower().endswith(CODE) and rel != SELF
+    for body in {text, built(text) if code else (text if rel == SELF else entities(text))}:
+        for piece in _PHRASE.sub(lambda m: "\x00" if run_id(m.group(0)) in held else m.group(0), body).split("\x00"):
+            if not _ANY_ARABIC.search(piece):
+                continue
+            words = nfs._bare(piece)
+            if nfs._in_whole(whole, {tuple(r) for r in nfs._runs(words, nfs.SOURCE_TEXT_WORDS)},
+                             set(nfs._runs("".join(words), nfs.SOURCE_TEXT_LETTERS))):
+                return True
+    return False
 
 
 def test_letters(phrase: str) -> bool:
@@ -378,6 +407,12 @@ def scan(root: Optional[pathlib.Path] = None, files: Optional[List[str]] = None,
                 left[rid] = left.get(rid, 0) + k
         if left:
             unclassified[rel] = left
+        #  G187 review 1 - pinning the file made every quote of it pass in any file, a page's source included, where a
+        #  visitor reads it. No scholar has confirmed the text, so a typed quote outside the pinned file is a finding
+        if dataset is None and got.get("dataset quote"):
+            findings.append({"path": rel, "kind": QUOTED_OUTSIDE.format(n=sum(got["dataset quote"].values()))})
+        elif dataset is None and rel not in datasets and datasets and bare_quote(rel, text, held.get(rel) or {}):
+            findings.append({"path": rel, "kind": BARE_QUOTED})
         if got.get("new"):
             new_runs[rel] = sum(got["new"].values())
         if not said:
@@ -415,7 +450,7 @@ def main(argv=None) -> int:
     for rel, k in sorted(res["arabic_new"].items()):
         bad = True
         print(f"  FOUND: {shown(rel)} - {k} NEW unclassified Arabic run(s) with marks, held nowhere: build test Arabic from "
-              f"plain abjad letters with chr(), quote only the pinned dataset, or hold the run for a scholar ({HELD})")
+              f"plain abjad letters with chr(), name a verse by its numbers, or hold the run for a scholar ({HELD})")
     if bad:
         return 1
     print("ok: no saved answer, audio file, Mushaf font or image, or content address outside the allowed paths, and no "

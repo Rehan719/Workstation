@@ -97,6 +97,12 @@ OPENING = ("Arabic withheld: the source file writes the Basmala at the head of t
            "how a quote that holds it is named")
 NO_DATASET = ("Arabic withheld: no licensed dataset is pinned in the platform yet, so the verified source text cannot "
               "be shown")
+#  G187 review 1 - a file is pinned and is not as pinned (its bytes, a second pin, a line of it): never said as "none is pinned"
+NOT_AS_PINNED = ("Arabic withheld: the file of the text kept with this platform did not pass its check, so nothing of it is "
+                 "shown")
+#  G187 review 1 (the coordinator's ruling of 27 Dec 2026) - said wherever a word of the file is shown. It stays until a round
+#  reads a scholar's own dated record that names this file's digest; nothing here is such a record
+NOT_CONFIRMED = "No scholar has confirmed this text for this platform yet."
 NO_PASSAGE = "Arabic withheld: the reference names no passage of the verified source"
 INSTRUCTION = ("Quran passages: quote them by reference only, written " + REFERENCE_FORM + " with the verse's first and "
                "last word numbers, and never write Quran Arabic; the platform shows the verified source text there.")
@@ -178,6 +184,11 @@ def tracked_pins(root: Optional[pathlib.Path] = None) -> Dict[str, str]:
     if not isinstance(pins, dict):
         return {}
     return {str(k): str(v) for k, v in pins.items()}
+
+
+def no_text_said() -> str:
+    """Why dataset() has nothing: no file is pinned, or the pinned file is not as pinned (review 1: the two were told alike)."""
+    return NOT_AS_PINNED if tracked_pins() else NO_DATASET
 
 
 def dataset(pins: Optional[Dict[str, str]] = None,
@@ -315,7 +326,7 @@ def quotable(verses: Optional[Dict[Tuple[int, int], str]], surah: int, ayah: int
              last: int) -> Tuple[Optional[str], Optional[str]]:
     """G187 - (the source's bytes for a reference, None), or (None, the sentence saying why they are withheld)."""
     if verses is None:
-        return None, NO_DATASET
+        return None, no_text_said()
     text = source_words(verses, surah, ayah, first, last)
     if text is None:
         return None, NO_PASSAGE

@@ -32,7 +32,7 @@ def test_g187r2_the_memory_palace_gives_the_files_notice_and_its_publishers_page
 
     def answer(*passage):
         return palace._answer({"palace_id": "pal-made-up", "placements": {
-            first: dict(zip(("surah", "ayah_from", "ayah_to"), passage))} if passage else {}})
+            first: dict(zip(("surah", "ayah_from", "ayah_to"), passage))} if passage else {}}, {"username": "made-up-reader"})
     got = answer(112, 1, 3)
     assert [v["text_arabic"] is None for v in got["walk"][0]["verses"]] == [True, False, False]
     assert got["source"] == Q.source_said() and got["source"]["row"] == "tanzil-text-licence"
@@ -136,3 +136,30 @@ def test_g187r2_the_missing_font_is_the_owners_open_question_until_one_is_carrie
     assert carried or (row["status"] == "open" and row["slot"] == "OWNER")
     for rel in ("docs/FABLE_DELIVERY_PROMPT.md", "docs/RESUME_ON_MY_MACHINE.md"):
         assert "FU-3541 (G187 review 2" in (ROOT / rel).read_text(encoding="utf-8"), rel
+
+
+def test_g187r2_a_verse_typed_without_its_marks_is_found_wherever_it_is_written(tmp_path):
+    """The content scan read marked runs only, so a verse typed bare passed in any file. C1 a verse with its marks off, typed in
+    a page or built from code points, is a finding; C2 three of its words, and other Arabic words, are none; C3 a phrase held for
+    a scholar is not told twice; C4 no word is in what is said."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import quran_content_scan as scan
+    import unicodedata
+    bare = "".join(c for c in Q.dataset()[(2, 255)] if unicodedata.category(c) not in ("Mn", "Me", "Cf")).split()[:12]
+    other = " ".join("".join(chr(0x628 + (i + j) % 7) for j in range(4)) for i in range(9))
+    files = {"src/Page.tsx": "export const x = '" + " ".join(bare) + "';\n",
+             "src/built.py": "x = " + ascii(" ".join(bare)) + "\n",
+             "src/chr.py": "x = " + " + ".join(f"chr({ord(c)})" for c in " ".join(bare)) + "\n",
+             "notes/few.md": " ".join(bare[:3]) + "\n", "notes/other.md": other + "\n"}
+    for rel, text in files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text, encoding="utf-8")
+    pin = next(iter(scan.DATASET_PINS))
+    (tmp_path / pin).parent.mkdir(parents=True)
+    (tmp_path / pin).write_bytes((ROOT / pin).read_bytes())
+    got = scan.scan(tmp_path, files=[pin, *files], allowed={}, held={})
+    assert sorted(f["path"] for f in got["findings"]) == ["src/Page.tsx", "src/built.py", "src/chr.py"]
+    assert {f["kind"] for f in got["findings"]} == {scan.BARE_QUOTED} and scan.BARE_QUOTED.isascii()
+    marked = Q.dataset()[(2, 255)]
+    assert scan.bare_quote("notes/held.md", marked, {}) and not scan.bare_quote(
+        "notes/held.md", marked, {scan.run_id(p): 1 for p in scan.phrases(marked)})
