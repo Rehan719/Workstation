@@ -222,8 +222,8 @@ def test_g190_every_free_text_door_is_read_and_a_new_one_is_found(app):
                     bad.append(f"{m} {p}")
             return sorted(set(bad))
         return asyncio.run(go())
-    #  the doors whose only fields are a secret, a digest or a picture
-    assert quiet(doors) == [], quiet(doors)
+    #  two doors take nothing but the digest of a wording the person was shown: no words of theirs
+    assert quiet(doors) == ["POST /api/v1/business-plan/ratified/enter", "POST /api/v1/qep/consent/opt-in"], quiet(doors)
     left = sorted({f"{m} {p}" for m, p, _k, _b in doors if not H.reads(m, re.sub(r"\{[^}]+\}", "x1", p))})
     assert len(left) <= 16 and all(any(x == m and re.compile(q + r"/?\Z").match(re.sub(r"\{[^}]+\}", "x1", p))
                                        for x, q, _w in H.NOT_TYPED) for m, p in (d.split(" ") for d in left)), left
