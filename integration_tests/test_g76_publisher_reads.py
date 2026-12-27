@@ -51,8 +51,10 @@ READ = {
     "care-act-2014": ("16 December 2026",),
     "citizens-advice-terms": ("personal, non-commercial use only",),
 }
-UNREAD = {"iso-10218-1": "bot check", "iso-10218-2": "bot check", "iso-13482": "bot check", "iso-ts-15066": "bot check",
-          "framework-understanding-by-design": "only part"}
+UNREAD = {"iso-10218-1": "bot check", "iso-10218-2": "bot check", "iso-13482": "bot check", "iso-ts-15066": "bot check"}
+#  CHANGED ON PURPOSE (G174, the Owner's sitting I of 2026-12-26): Understanding by Design and the regulator's reports
+#  were read, and nidirect's pages read again whole (test_g174_owner_sitting_i holds each as read)
+READ_LATER = {"nidirect-urgent-care-pages": "2026-12-26"}
 #  CHANGED ON PURPOSE (G92, W3424): the Quran Foundation's commentary terms were read at the Owner's laptop sitting F
 #  (2026-12-23) and their row is current (test_g92_owner_sitting_f holds it)
 
@@ -77,7 +79,8 @@ def test_g76_r1_each_row_read_is_entered_with_its_date_reader_page_and_quoted_fi
     for rid, said in READ.items():
         r = rows[rid]
         assert r["status"] == "current", (rid, r["status"])
-        assert r["read_on"] == ON and r["read_by"] == BY, (rid, r["read_on"], r["read_by"])
+        assert r["read_on"] == READ_LATER.get(rid, ON), (rid, r["read_on"])
+        assert rid in READ_LATER or r["read_by"] == BY, (rid, r["read_by"])
         #  G78 CHANGED ON PURPOSE: sitting E (2026-12-23) reported each row's address, so page_basis is gone and the
         #  row says it was read again (test_g78_sitting_e T3)
         assert r["page"].startswith("https://") and "page_basis" not in r and r["read_again"]["on"] == "2026-12-23", rid
@@ -113,8 +116,8 @@ def test_g76_r2_rows_not_read_stay_named_and_not_read_with_the_reason():
     for rid in ("iso-10218-1", "iso-10218-2", "iso-13482", "iso-ts-15066"):
         assert rows[rid]["says"].startswith("NOT READ.") and "could not be opened" in rows[rid]["not_read"], rid
     lsb = rows["lsb-ai-consumer-expectations-2026"]
-    assert "PDF files" in lsb["not_read"] and "NOT re-read by a second reader" in lsb["read_by"]
-    assert lsb["read_on"] == "2026-10-13", "the LSB row was not re-read, so its date stands"
+    #  CHANGED ON PURPOSE (G174, 2026-12-26, the Owner's sitting I): the page and both reports were read whole
+    assert lsb["read_on"] == "2026-12-26" and "read whole" in lsb["read_by"] and len(lsb["reports"]) == 2
 
 
 def test_g76_r3_the_corrected_dates_are_the_ones_the_tree_states():
@@ -211,9 +214,10 @@ def test_g76_r8_the_follow_ups_closed_carry_their_rest_and_those_read_in_part_st
         #  CHANGED ON PURPOSE (G148, 2026-12-26): FU-3017 closed (the CI install-step times are recorded)
         #  CHANGED ON PURPOSE (Owner's reading sitting, 2026-12-26): FU-3013 closed (the words quoted, the permits entered)
         assert fus[rest]["status"] == ("done" if rest in ("FU-3017", "FU-3013") else "open"), rest
-    for fid in ("FU-1079", "FU-2039", "FU-2061", "FU-2062", "FU-2106", "FU-2750", "FU-2846", "FU-2857",
-                "FU-2982"):
-        assert fus[fid]["status"] == "open" and "G76 (2026-12-22)" in fus[fid]["note"], fid
+    #  CHANGED ON PURPOSE (G174, 2026-12-26, the Owner's sitting I): FU-2061, FU-2062 and FU-2106 closed
+    later = ("FU-2061", "FU-2062", "FU-2106")
+    for fid in ("FU-1079", "FU-2039", *later, "FU-2750", "FU-2846", "FU-2857", "FU-2982"):
+        assert fus[fid]["status"] == ("done" if fid in later else "open") and "G76 (2026-12-22)" in fus[fid]["note"], fid
     #  G78 CHANGED ON PURPOSE: sitting E (2026-12-23) closed FU-3014 (the crypto page) and FU-3018 (the addresses)
     #  CHANGED ON PURPOSE (G92, W3424): FU-2981's last row (the commentary terms) was read at sitting F, so it closed
     assert fus["FU-2981"]["status"] == "done" and fus["FU-2981"]["closed_by"] == "W3424"

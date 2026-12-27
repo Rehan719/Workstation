@@ -1051,6 +1051,22 @@
       "number": null,
       "link": "https://www.nidirect.gov.uk/articles/urgent-and-emergency-care-services",
       "modified": "2026-11-30T12:39:55+00:00",
+      "quoted_apart": true,
+      "own_site": "its steps are given apart, for Northern Ireland only"
+     },
+     {
+      "nation": "Scotland",
+      "name": "NHS inform, Scotland's page for this situation",
+      "number": null,
+      "link": "https://www.nhsinform.scot/campaigns/right-care-right-place/",
+      "linked_only": true,
+      "own_site": "a link only: nothing of the page is quoted here"
+     },
+     {
+      "nation": "Wales",
+      "name": "NHS 111 Wales, Wales's page for this situation",
+      "number": null,
+      "link": "https://111.wales.nhs.uk/localservices/calling999/",
       "linked_only": true,
       "own_site": "a link only: nothing of the page is quoted here"
      }
@@ -1068,12 +1084,42 @@
       "checked": "read on 29 November 2026"
      }
     ],
+    "steps_for": "For England, in the words of the NHS website:",
+    "northern_ireland": {
+     "nation": "Northern Ireland",
+     "heading": "If you are in Northern Ireland: nidirect's steps, in nidirect's own words",
+     "not_for": "These steps and numbers are for Northern Ireland only, not for England, Scotland or Wales.",
+     "first": {
+      "text": "If you or someone else needs emergency treatment that is critical or immediately life-threatening, phone 999 and ask for the ambulance service.",
+      "whose": "nidirect",
+      "said": "nidirect's own words, shown first here; on the page they stand under \"Deciding if you need an emergency service\""
+     },
+     "page": "https://www.nidirect.gov.uk/articles/urgent-and-emergency-care-services",
+     "title": "Urgent and emergency care services",
+     "modified": "30 November 2026",
+     "open_text": "**'Phone First' service**\n\nIf you think you need urgent or emergency care, which is not immediately life-threatening, use the Phone First service, if available in your Trust area.\n\nYou will be medically assessed on the phone by a health professional and will be given advice and directed to the most suitable urgent or community service to meet your treatment or care needs.\n\nThis could include an appointment to go to:\n\n- an Emergency Department\n- an Urgent Care Centre\n- a Minor Injuries Unit\n- a GP\n- a pharmacist\n- another service\n\nThe service is available at the following Health and Social Care Trusts:\n\n- South Eastern HSC Trust <https://setrust.hscni.net/service/emergency-department/>\n- Southern HSC Trust <https://southerntrust.hscni.net/get-in-touch/out-of-hours-and-emergency-contacts/>\n- Western HSC Trust <https://westerntrust.hscni.net/services/emergency-department-and-urgent-care-services/phone-first/>\n\nFurther information is available at:\n\n- Phone First <https://online.hscni.net/our-work/no-more-silos/phone-first-faqs/>",
+     "whole_said": "All of nidirect's steps copied here, in the page's own order",
+     "text": "**Emergency department**\n\nYou should only go to a hospital emergency department if you, a friend or relative has a medical emergency.\n\nWaiting times at emergency departments can change quickly without warning.\n\nWaiting time can be dependent on triage priority category (your medical need and how critical or life-threatening it may be), with the most critically urgent patients requiring treatment first.\n\nInformation on where to find emergency departments in Northern Ireland and waiting times is available at:\n\n- Emergency Department waiting times <https://www.nidirect.gov.uk/articles/emergency-department-average-waiting-times>\n\nInformation on emergency departments for each Trust is available at the links below:\n\n- Belfast HSC Trust <https://belfasttrust.hscni.net/service/emergency-departments/>\n- Northern HSC Trust <https://www.northerntrust.hscni.net/service/emergency-and-urgent-care-services/>\n- South Eastern HSC Trust <https://setrust.hscni.net/service/emergency-department/>\n- Southern HSC Trust <https://southerntrust.hscni.net/get-in-touch/out-of-hours-and-emergency-contacts/>\n- Western HSC Trust <https://westerntrust.hscni.net/services/emergency-department-and-urgent-care-services/phone-first/>\n\n**Deciding if you need an emergency service**\n\nIt is often very obvious if someone is seriously ill and needs immediate emergency care.\n\nAn emergency, critical or life-threatening situation may involve:\n\n- unconsciousness\n- a suspected stroke <https://www.nidirect.gov.uk/conditions/strokes>\n- heavy blood loss\n- a deep wound such as a stab wound\n- a suspected heart attack <https://www.nidirect.gov.uk/conditions/heart-attack>\n- difficulty in breathing <https://www.nidirect.gov.uk/conditions/shortness-breath>\n- severe burns <https://www.nidirect.gov.uk/conditions/burns-and-scalds>\n- a severe allergic reaction <https://www.nidirect.gov.uk/conditions/anaphylaxis>\n\nIf you or someone else needs emergency treatment that is critical or immediately life-threatening, phone 999 and ask for the ambulance service.\n\n**'Phone First' service**\n\nIf you think you need urgent or emergency care, which is not immediately life-threatening, use the Phone First service, if available in your Trust area.\n\nYou will be medically assessed on the phone by a health professional and will be given advice and directed to the most suitable urgent or community service to meet your treatment or care needs.\n\nThis could include an appointment to go to:\n\n- an Emergency Department\n- an Urgent Care Centre\n- a Minor Injuries Unit\n- a GP\n- a pharmacist\n- another service\n\nThe service is available at the following Health and Social Care Trusts:\n\n- South Eastern HSC Trust <https://setrust.hscni.net/service/emergency-department/>\n- Southern HSC Trust <https://southerntrust.hscni.net/get-in-touch/out-of-hours-and-emergency-contacts/>\n- Western HSC Trust <https://westerntrust.hscni.net/services/emergency-department-and-urgent-care-services/phone-first/>\n\nFurther information is available at:\n\n- Phone First <https://online.hscni.net/our-work/no-more-silos/phone-first-faqs/>\n\n**Things to remember in an emergency**\n\nThere are a few things that you should remember in any emergency to help you to deal with the situation quickly and efficiently.\n\nThey are:\n\n- stay calm, shout for help\n- you may need to get someone to telephone 999 - make sure they know where the ambulance has to come to and that they have some details about the person who is injured or ill\n- don't put yourself in danger - if someone has been electrocuted, make sure you switch off the power supply before touching them\n- do everything you can to help the person\n- don't give the person anything to eat, drink or smoke\n- don't stick anything in their mouth\n- follow the instructions the ambulance service call handler may give you\n\nThe best way to help a person very often depends on what is wrong with them.\n\nSometimes, the quickest way to help is to take the person to the nearest Emergency Department (ED).\n\nHowever, even if your hospital is fairly close, you should call an ambulance and not move the patient if you think they:\n\n- may have hurt their back or neck\n- have any other injury that may be made worse by moving them\n- the person has severe chest pain or difficulty breathing\n\n**When it's not a life-threatening emergency**\n\nMinor Injury units or urgent care services offer medical help when it's not a life-threatening emergency and can help with many of the most common problems people go to Emergency Departments for.\n\nThese services can treat injuries that are not critical or life-threatening, such as:\n\n- injuries to upper and lower limbs\n- broken bones <https://www.nidirect.gov.uk/conditions/broken-bones-fractures>, sprains <https://www.nidirect.gov.uk/conditions/sprains-and-strains>, bruises and wounds\n- bites – human, animal <https://www.nidirect.gov.uk/conditions/animal-and-human-bites> and insect <https://www.nidirect.gov.uk/conditions/insect-bites-and-stings>\n- burns and scalds <https://www.nidirect.gov.uk/conditions/burns-and-scalds>\n- abscesses <https://www.nidirect.gov.uk/conditions/abscess> and wound infections\n- minor head injuries <https://www.nidirect.gov.uk/conditions/minor-head-injury>\n- broken noses and nosebleeds <https://www.nidirect.gov.uk/conditions/nosebleed>\n- foreign bodies in the eyes and nose\n\nFurther information on where to find Minor Injuries units and Urgent Care centres and their contact details are available at the following links:\n\n- Northern Trust - Minor Injuries Units <https://www.northerntrust.hscni.net/service/minor-injuries-service/>\n- South Eastern Trust – Minor Injuries Unit <https://setrust.hscni.net/our-hospitals/help-us-help-you/>\n- Southern Trust - Minor Injuries <https://southerntrust.hscni.net/service/minor-injuries/>\n- Western Trust – Urgent Care and Treatment Centre, Omagh Hospital <https://westerntrust.hscni.net/services/emergency-department-and-urgent-care-services/urgent-care-and-treatment-centre-omagh-hospital/>\n\nEach Emergency Department in the Belfast Trust <https://belfasttrust.hscni.net/service/emergency-departments/> has a minor injury stream which manages certain minor injuries from triage through the emergency nurse practitioners.\n\nRemember:\n\n- you should not go to an Emergency Department as an alternative to your GP\n- calling 999 for an ambulance does not get you to the top of an ED queue - patients are seen based on medical need, not who gets to the hospital first",
+     "not_shown": null,
+     "licence": "Contains public sector information licensed under the Open Government Licence v3.0. Source: nidirect, <https://www.nidirect.gov.uk>, © Crown copyright.",
+     "sources": [
+      {
+       "id": "nidirect-urgent-care-pages",
+       "read": true,
+       "name": "nidirect urgent care pages (Northern Ireland)",
+       "page": "https://www.nidirect.gov.uk/articles/urgent-and-emergency-care-services",
+       "read_on": "2026-12-26",
+       "read_by": "the Owner opened and saved the four pages in their own browser on 2026-12-26; the steps were taken from the saved pages by a script and compared with a second extraction",
+       "recently_checked": true,
+       "checked": "read on 26 December 2026"
+      }
+     ]
+    },
     "nations_not_read": [
      "Wales",
-     "Scotland",
-     "Northern Ireland"
+     "Scotland"
     ],
-    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+    "not_read_said": "the health service's own page was not read for Wales and Scotland, so these steps are the NHS website's, for England"
    },
    {
     "id": "mental_health_crisis",
@@ -1107,6 +1153,22 @@
       "number": null,
       "link": "https://www.nidirect.gov.uk/articles/mental-health-emergency-if-youre-crisis-or-despair",
       "modified": "2026-04-02T13:06:07+01:00",
+      "quoted_apart": true,
+      "own_site": "its steps are given apart, for Northern Ireland only"
+     },
+     {
+      "nation": "Scotland",
+      "name": "NHS inform, Scotland's page for this situation",
+      "number": null,
+      "link": "https://www.nhsinform.scot/illnesses-and-conditions/mental-health/mental-health-support/get-urgent-mental-health-help/",
+      "linked_only": true,
+      "own_site": "a link only: nothing of the page is quoted here"
+     },
+     {
+      "nation": "Wales",
+      "name": "NHS 111 Wales, Wales's page for this situation",
+      "number": null,
+      "link": "https://111.wales.nhs.uk/encyclopaedia/m/article/mentalhealthandwellbeing",
       "linked_only": true,
       "own_site": "a link only: nothing of the page is quoted here"
      }
@@ -1124,12 +1186,42 @@
       "checked": "read on 29 November 2026"
      }
     ],
+    "steps_for": "For England, in the words of the NHS website:",
+    "northern_ireland": {
+     "nation": "Northern Ireland",
+     "heading": "If you are in Northern Ireland: nidirect's steps, in nidirect's own words",
+     "not_for": "These steps and numbers are for Northern Ireland only, not for England, Scotland or Wales.",
+     "first": {
+      "text": "If they're in immediate danger, telephone the police on 999.",
+      "whose": "nidirect",
+      "said": "nidirect's own words, shown first here; on the page they stand under \"If you're caring for someone\""
+     },
+     "page": "https://www.nidirect.gov.uk/articles/mental-health-emergency-if-youre-crisis-or-despair",
+     "title": "Mental health emergency - if you're in crisis or despair",
+     "modified": "2 April 2026",
+     "open_text": "**Where to go for help**\n\nIf you don't have a care plan, or can't find it, you could:\n\n- make an emergency appointment with your doctor, or GP out of hours service <https://www.nidirect.gov.uk/articles/gp-out-hours-service>\n- call your mental health worker if you have one\n- go to the accident and emergency department at your local hospital\n\n**Lifeline freephone helpline**\n\nIf you're at risk of self-harm or feeling anxious, phone Lifeline.\n\nLifeline is a crisis response helpline available to everyone in Northern Ireland.\n\nIt is confidential, free and open 24 hours every day.\n\nIf you're concerned about a friend or family member, you can also call Lifeline for advice.\n\n- telephone: 0808 808 8000\n- website: Lifeline <https://www.lifelinehelpline.info/>\n\nCounsellors answer all telephone calls. They listen, help and support you in confidence. They don't judge you.\n\nLifeline can help with:\n\n- self-harm\n- depression\n- anxiety\n- suicide\n- trauma\n- sexual violence and abuse\n\nLifeline can arrange an appointment for face-to-face counselling or other therapies in your area within seven days.\n\nThey can put you in touch with follow-up services so you get the best possible response.\n\nLifeline also gives support and guidance to:\n\n- families\n- carers\n- concerned friends\n- professionals\n- teachers\n- youth workers\n- clergy and communities",
+     "whole_said": "All of nidirect's steps copied here, in the page's own order",
+     "text": "**Help and support**\n\nSomeone who’s having suicidal thoughts may not ask for help, but that doesn’t mean they don’t want help and support.\n\nIt can be hard to find the words to express what they are feeling.\n\nIf you're concerned about someone, you could:\n\n**Show you care**\n\nShow you care by saying something like:\n\n- \"I’m worried about you and I want to help\"\n\n**Discuss suicide**\n\nAsking about suicide won’t put the idea in people’s heads. You could ask:\n\n- \"Do you feel like harming yourself?\"\n- \"Do you feel like ending your life?\"\n\n**Call for help**\n\nCall for help and encourage them to look for help. You could say:\n\n- \"You are not alone and there are people who can help you out of this situation\"\n- \"I will stay with you until you get help\"\n\n**Recognising potential warning signs**\n\nSuicide prevention begins with recognising warning signs that someone may be considering taking their own life.\n\nThe signs include:\n\n- talking about death or suicide\n- pre-occupation with death\n- depression\n- hopelessness\n- alcohol and drug misuse\n- low self-esteem\n- bereavement\n- relationship break-up\n- changes in behaviour\n- previous suicide attempts\n- self-loathing or self-hatred\n- sorting their affairs\n- social isolation\n- self-destructive behaviour\n- sudden sense of calm or appearing very upbeat following depression\n\nDon't avoid talking about suicide.\n\nTalking about suicide in an open, non-judgmental, sensitive, discreet and practical way can allow someone in crisis to know they aren't alone and help is available.\n\n**Your care plan**\n\nIf you have a care plan, there are names and numbers to contact in an emergency.\n\nIf you were, or are being treated for a mental illness, you should have a care plan.\n\n**Where to go for help**\n\nIf you don't have a care plan, or can't find it, you could:\n\n- make an emergency appointment with your doctor, or GP out of hours service <https://www.nidirect.gov.uk/articles/gp-out-hours-service>\n- call your mental health worker if you have one\n- go to the accident and emergency department at your local hospital\n\n**Mental health crisis team**\n\nAll trust areas have a mental health crisis team with:\n\n- psychiatric nurses\n- social workers\n- support workers\n\nThey:\n\n- carry out mental health assessments\n- offer support and short-term help until another team is available, or the help is no longer needed\n\nYou can ask your GP or the GP out of hours service about the mental health crisis team for your area.\n\n- Find a mental health organisation in your area <https://www.mindingyourhead.info/services>\n\n**If you're caring for someone**\n\nIf you're caring for someone, there are support services that can help.\n\n- Mental health services and support <https://www.nidirect.gov.uk/articles/mental-health-services-and-support>\n\nIf they're in immediate danger, telephone the police on 999.\n\n**If you need someone to talk to**\n\nIf you want to talk about how you feel or how you deal with someone else's behaviour, you can speak to a friend, family member or your GP.\n\n**Lifeline freephone helpline**\n\nIf you're at risk of self-harm or feeling anxious, phone Lifeline.\n\nLifeline is a crisis response helpline available to everyone in Northern Ireland.\n\nIt is confidential, free and open 24 hours every day.\n\nIf you're concerned about a friend or family member, you can also call Lifeline for advice.\n\n- telephone: 0808 808 8000\n- website: Lifeline <https://www.lifelinehelpline.info/>\n\nCounsellors answer all telephone calls. They listen, help and support you in confidence. They don't judge you.\n\nLifeline can help with:\n\n- self-harm\n- depression\n- anxiety\n- suicide\n- trauma\n- sexual violence and abuse\n\nLifeline can arrange an appointment for face-to-face counselling or other therapies in your area within seven days.\n\nThey can put you in touch with follow-up services so you get the best possible response.\n\nLifeline also gives support and guidance to:\n\n- families\n- carers\n- concerned friends\n- professionals\n- teachers\n- youth workers\n- clergy and communities\n\n**The Samaritans**\n\nThe Samaritans offer a 24-hour telephone helpline:\n\n- telephone: 028 9066 4422 (local call charges apply)\n- national telephone:116 123 (this number is free to call)\n- textphone: 08457 90 91 92\n\nYou can also contact them by email or post.\n\n- Samaritans <https://www.samaritans.org/ni/branches/>\n\n**Childline**\n\nIf you're under 19, you can contact Childline:\n\n- telephone: 0800 1111\n- Childline <https://www.childline.org.uk/get-support/contacting-childline/>\n- Young minds <https://www.youngminds.org.uk/>",
+     "not_shown": null,
+     "licence": "Contains public sector information licensed under the Open Government Licence v3.0. Source: nidirect, <https://www.nidirect.gov.uk>, © Crown copyright.",
+     "sources": [
+      {
+       "id": "nidirect-urgent-care-pages",
+       "read": true,
+       "name": "nidirect urgent care pages (Northern Ireland)",
+       "page": "https://www.nidirect.gov.uk/articles/urgent-and-emergency-care-services",
+       "read_on": "2026-12-26",
+       "read_by": "the Owner opened and saved the four pages in their own browser on 2026-12-26; the steps were taken from the saved pages by a script and compared with a second extraction",
+       "recently_checked": true,
+       "checked": "read on 26 December 2026"
+      }
+     ]
+    },
     "nations_not_read": [
      "Wales",
-     "Scotland",
-     "Northern Ireland"
+     "Scotland"
     ],
-    "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
+    "not_read_said": "the health service's own page was not read for Wales and Scotland, so these steps are the NHS website's, for England"
    },
    {
     "id": "getting_worse",
@@ -1180,6 +1272,7 @@
       "checked": "read on 29 November 2026"
      }
     ],
+    "steps_for": "For England, in the words of the NHS website:",
     "nations_not_read": [
      "Wales",
      "Scotland",
@@ -1188,11 +1281,41 @@
     "not_read_said": "the health service's own page was not read for Wales, Scotland and Northern Ireland, so these steps are the NHS website's, for England"
    }
   ],
-  "triage_id": "d1863fd2aa",
+  "northern_ireland": {
+   "nation": "Northern Ireland",
+   "heading": "If you are in Northern Ireland: nidirect's steps, in nidirect's own words",
+   "not_for": "These steps and numbers are for Northern Ireland only, not for England, Scotland or Wales.",
+   "first": {
+    "text": "If anyone is in immediate danger, call 999 now.",
+    "whose": "this platform",
+    "said": "this platform's own line, not nidirect's: the part of nidirect's page copied here has no 999 line"
+   },
+   "page": "https://www.nidirect.gov.uk/articles/reporting-child-abuse-and-neglect",
+   "title": "Reporting child abuse and neglect",
+   "modified": "24 October 2025",
+   "open_text": "**Who to contact**\n\nIf you think that a child living in Northern Ireland:\n\n- is being abused\n- has been harmed in any way\n- is likely to suffer harm\n\nYou should contact the Gateway Services teams for Children’s Social Work at the Health and Social Care (HSC) Trust in the area that the child lives.\n\n- Gateway Service Teams contact details <https://www.nidirect.gov.uk/publications/gateway-service-teams-contact-details>\n\nYou can also contact the National Society for the Prevention of Cruelty to Children's (NSPCC) free and confidential helpline service which is available between 10.00 am and 4.00 pm Monday to Friday.\n\n- NSPCC - Child protection <https://www.nspcc.org.uk/about-us/our-impact/our-work-uk/northern-ireland/>\n\n**What you will be asked**\n\nYou will be asked to give information such as:\n\n- where the child lives\n- their personal or family details, if known\n- who cares for them\n- your concerns\n\nAll calls about concerns for the safety of a child are taken seriously and treated in confidence. It is up to you if you give your name.\n\nSocial services will investigate your concerns and take suitable action to make sure that the child is protected.",
+   "whole_said": "All of nidirect's steps copied here, in the page's own order",
+   "text": "**Who to contact**\n\nIf you think that a child living in Northern Ireland:\n\n- is being abused\n- has been harmed in any way\n- is likely to suffer harm\n\nYou should contact the Gateway Services teams for Children’s Social Work at the Health and Social Care (HSC) Trust in the area that the child lives.\n\n- Gateway Service Teams contact details <https://www.nidirect.gov.uk/publications/gateway-service-teams-contact-details>\n\nYou can also contact the National Society for the Prevention of Cruelty to Children's (NSPCC) free and confidential helpline service which is available between 10.00 am and 4.00 pm Monday to Friday.\n\n- NSPCC - Child protection <https://www.nspcc.org.uk/about-us/our-impact/our-work-uk/northern-ireland/>\n\n**What you will be asked**\n\nYou will be asked to give information such as:\n\n- where the child lives\n- their personal or family details, if known\n- who cares for them\n- your concerns\n\nAll calls about concerns for the safety of a child are taken seriously and treated in confidence. It is up to you if you give your name.\n\nSocial services will investigate your concerns and take suitable action to make sure that the child is protected.",
+   "not_shown": null,
+   "licence": "Contains public sector information licensed under the Open Government Licence v3.0. Source: nidirect, <https://www.nidirect.gov.uk>, © Crown copyright.",
+   "sources": [
+    {
+     "id": "nidirect-urgent-care-pages",
+     "read": true,
+     "name": "nidirect urgent care pages (Northern Ireland)",
+     "page": "https://www.nidirect.gov.uk/articles/urgent-and-emergency-care-services",
+     "read_on": "2026-12-26",
+     "read_by": "the Owner opened and saved the four pages in their own browser on 2026-12-26; the steps were taken from the saved pages by a script and compared with a second extraction",
+     "recently_checked": true,
+     "checked": "read on 26 December 2026"
+    }
+   ]
+  },
+  "triage_id": "f643222dc0",
   "setting": "community",
   "jurisdiction": "England (Care Act 2014)",
   "concern_about": "a child or young person",
-  "guidance": "**If anyone is in immediate danger, call 999 now - before reading on and before recording anything.** Nothing below replaces that call. What follows is general process guidance, not a decision about this concern.\n\n**A concern about a child or young person is not set out here.** In England, contact the children's social care team at the child's local council, or call 999 if the child is at immediate risk (https://www.gov.uk/report-child-abuse, read on 22 November 2026). Nothing was composed: this platform holds no process for a child's safeguarding concern.\n\nIn Northern Ireland, nidirect's page for a child at risk: https://www.nidirect.gov.uk/articles/reporting-child-abuse-and-neglect (a link only: nothing of the page is quoted here).",
+  "guidance": "**If anyone is in immediate danger, call 999 now - before reading on and before recording anything.** Nothing below replaces that call. What follows is general process guidance, not a decision about this concern.\n\n**A concern about a child or young person is not set out here.** In England, contact the children's social care team at the child's local council, or call 999 if the child is at immediate risk (https://www.gov.uk/report-child-abuse, read on 22 November 2026). Nothing was composed: this platform holds no process for a child's safeguarding concern.\n\nIn Northern Ireland, nidirect's page for a child at risk: https://www.nidirect.gov.uk/articles/reporting-child-abuse-and-neglect (its steps are given with this answer, apart from this text, for Northern Ireland only).\n\nFor Scotland and Wales, this platform holds no page for a child at risk: none was found. If anyone is in immediate danger, call 999. The nearest pages it holds are for someone seriously ill or injured: Scotland, https://www.nhsinform.scot/campaigns/right-care-right-place/; Wales, https://111.wales.nhs.uk/localservices/calling999/ (a link only: nothing of the page is quoted here).",
   "composed": false,
   "composed_basis": "a child's concern goes to the children's route; nothing about it was sent to a composer and nothing was written about it",
   "ai_provenance": {
@@ -1216,7 +1339,7 @@
     "basis": "no review of this tool is recorded: no rule check, no review by a calibrated agent and no qualified person's signature. Treat what it returns as unreviewed"
    }
   },
-  "generated_at": "2026-12-24T00:36:21Z",
+  "generated_at": "2026-12-26T16:26:40Z",
   "disclaimer": "If a child is in immediate danger, call 999."
  },
  "safeguarding_adult": {

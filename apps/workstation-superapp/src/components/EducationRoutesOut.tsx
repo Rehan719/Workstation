@@ -7,9 +7,22 @@ import { apiJson, errorMessage } from '../lib/api';
 //  passed since. Nothing here is composed, and no figure, eligibility, deadline or availability is drawn: the official
 //  page says those for the reader's own case. A failed read is said, and nothing is shown in its place.
 type RouteOut = {
-  id: string; subject: string; what_the_page_is: string; not_read?: string; page: string | null; read: boolean;
+  id?: string; source_row: string; subject: string; what_the_page_is: string; not_read?: string; page: string | null; read: boolean;
   read_on: string | null; nation?: string[] | null; recently_checked: boolean | null; status_said: string;
+  //  G174 (FU-2062) - the level the page is for, where the route says one, and a second page of the same route
+  level?: string; beside?: RouteOut[];
 };
+
+//  one official page: what it is, its nation and level, the day it was read, and what was not read
+const Page: React.FC<{ r: RouteOut }> = ({ r }) => (
+  <>
+    {r.page
+      ? <p><a href={r.page} target="_blank" rel="noopener noreferrer" className="text-accent-2 underline">{r.what_the_page_is}</a> · for {nations(r.nation)}{r.level ? ` · level: ${r.level}` : ''}</p>
+      : <p className="text-warn">No page is named: {r.status_said}</p>}
+    {r.page && <p data-testid="education-route-out-read" className={r.recently_checked === false ? 'text-warn' : 'text-ink-muted'}>{r.recently_checked === false ? 'Not recently checked: ' : 'Read: '}{r.status_said}.</p>}
+    {r.not_read && <p className="text-ink-muted">Not read here: {r.not_read}.</p>}
+  </>
+);
 
 const nations = (n?: string[] | null) => (Array.isArray(n) && n.length ? n.join(', ') : 'no nation said');
 
@@ -35,11 +48,13 @@ export const EducationRoutesOut: React.FC = () => {
       {(routes || []).map(r => (
         <div key={r.id} data-testid="education-route-out" className="text-sm space-y-1">
           <p className="font-bold text-ink">{r.subject}</p>
-          {r.page
-            ? <p><a href={r.page} target="_blank" rel="noopener noreferrer" className="text-accent-2 underline">{r.what_the_page_is}</a> · for {nations(r.nation)}</p>
-            : <p className="text-warn">No page is named: {r.status_said}</p>}
-          {r.page && <p data-testid="education-route-out-read" className={r.recently_checked === false ? 'text-warn' : 'text-ink-muted'}>{r.recently_checked === false ? 'Not recently checked: ' : 'Read: '}{r.status_said}.</p>}
-          {r.not_read && <p className="text-ink-muted">Not read here: {r.not_read}.</p>}
+          <Page r={r} />
+          {(r.beside || []).map(b => (
+            <div key={b.source_row} data-testid="education-route-out-beside" className="space-y-1">
+              <p className="font-bold text-ink">{b.subject}</p>
+              <Page r={b} />
+            </div>
+          ))}
         </div>
       ))}
     </section>

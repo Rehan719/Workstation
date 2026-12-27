@@ -7,8 +7,9 @@ self-assessment against them, as rows. Each row says whether the platform meets 
 does not, how, and the code that makes the statement true, named as module:symbol and resolved when the rows are read:
 a symbol that has been renamed or removed is reported, and its row cannot claim more than "not met".
 
-The five come from the register of sources (lsb-ai-consumer-expectations-2026), which records the publisher's page as
-read through a fetch that summarises it and not re-read by a second reader; the two reports themselves were not read.
+The five come from the register of sources (lsb-ai-consumer-expectations-2026): the publisher's page and its two reports,
+read whole on 2026-12-26 (G174, FU-2106). They are the second report's own conclusion and not something its survey
+measured, and its page 4 lists protection of personal information where its pages 38 and 42 have user safety.
 This is a self-assessment, not a regulator's finding, and the platform is not a regulated provider.
 """
 from __future__ import annotations
@@ -18,8 +19,9 @@ from typing import Any, Dict, List, Optional
 
 SOURCE_ID = "lsb-ai-consumer-expectations-2026"
 SOURCE_BASIS = ("the five expectations as the register of sources records them from the Legal Services Board's page "
-                "(published 10 June 2026), read through a fetch that summarises the page and not re-read by a second "
-                "reader; the two reports themselves were not read")
+                "(published 10 June 2026), and its two reports, all read whole on 26 December 2026. The five are "
+                "the second report's conclusion, not something its survey measured, and the report itself names the "
+                "fifth two ways: protection of personal information, and user safety")
 
 EXPECTATIONS: tuple = (
     {"id": "accuracy", "expectation": "a minimum level of accuracy", "state": "partly",

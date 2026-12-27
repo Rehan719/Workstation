@@ -52548,7 +52548,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 780 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 781 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52660,6 +52660,7 @@
     "apps/workstation-superapp/src/components/MyFeedback.tsx",
     "apps/workstation-superapp/src/components/NativeAgentPanel.test.tsx",
     "apps/workstation-superapp/src/components/NativeAgentPanel.tsx",
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx",
     "apps/workstation-superapp/src/components/NoModelNotice.tsx",
     "apps/workstation-superapp/src/components/NotificationPreferences.test.tsx",
     "apps/workstation-superapp/src/components/NotificationPreferences.tsx",

@@ -635,9 +635,6 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2727 (G15, W2319): the appraisal tools' terms (RoB 2, ROBINS-I, AMSTAR 2) are not read, so no appraisal form
     opens; read each tool's terms and enter its docs/SOURCES.json row (page, date, reader, permits), or allow its
     publisher's host for one session of a round. Default if you say nothing: the forms stay shut and say why.
-  - FU-2737 (G33, W2325): the Scale Navigator's three source rows (SI Brochure, IAU 2012 B2, IAU 2015 B3) are not
-    read; read each page, check the values of docs/instruments/cus/scales.json and enter the rows. Default if you say
-    nothing: every value stays withheld.
   - FU-2738 (G33, W2322): the second providers answer only from a copy you obtain outside the platform and record
     (owner_records science-held-source); read each provider's terms and enter its docs/SOURCES.json row. Default if
     you say nothing: none is admitted, and a held abstract is never stored.
@@ -677,14 +674,19 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
   - FU-2869, FU-3450 (G160): one block of commands at your own terminal stores the commerce release's seven published files
     and AP2's published files, and does FU-3449's command with them (docs/OWNER_SITTINGS.md, "The published schemas, one
     act"; about 5 minutes). Nothing waits for it to run: until then those files read as pending and nothing uses them.
-  - FU-3438, FU-3439, FU-3440 (G152, your reading sitting of 26 Dec 2026): the Tanzil Project was asked on 26 December,
+  - FU-3438 and FU-3439 (G152, your reading sitting of 26 Dec 2026): the Tanzil Project was asked on 26 December,
     as the laptop session reports, whether its Quran text may be used where a platform also charges; send its answer when it
     comes (until then the text stays in the free tools, and a price is refused to typed text found to carry it; the check
     does not see fewer than five words with no sign or credit of the source, a verse this platform holds no copy of, words
     mixed with others, or text in a picture or a recording, so those are for a person to keep out). May Europe PMC's metadata be
-    kept: for the solicitor or the provider (until then it is shown with credit and not kept). And the Companies Act 2006's
-    provisions on forming a company, to be read in your own session before trigger 1. Default if you
-    say nothing: all three stay as they are said here.
+    kept: for the solicitor or the provider (until then it is shown with credit and not kept).
+    Default if you say nothing: both stay as they are said here.
+  - FU-3522 (G174): the IAU's two resolution files carry no licence words and its site does not say whether its licence
+    covers them, so the five scale values that rest on them are withheld, cleared or not. Ask the IAU, and keep its answer.
+    Default if you say nothing: they stay withheld.
+  - FU-3523 (G174): the rest of the Companies Act a new company meets (its name, its yearly statement, its register of who
+    controls it, directors' duties) is not read; read it at a sitting before trigger 1. Default if you say nothing: it
+    stays unread and says so.
   - FU-3115 (G133, 24 Dec 2026): 31 archived files flagged as personal or confidential, by path only, in
     docs/ARCHIVE_CLASSIFICATION.md; say of each whether it stays or goes to your private store
     (`scripts/move_to_private_store.py`). Default if you say nothing: each stays where it is.

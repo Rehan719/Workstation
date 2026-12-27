@@ -143,8 +143,8 @@ TELL_SOMEONE = ("If something online or offline has upset you or made you feel u
 #  and once more after a message is kept, so a lead gone in between leaves no promise standing. Child mode is in English only.
 TELL_NOBODY = "Tell a grown-up you trust now. Nobody here can read what you write in this box yet."
 KEPT_NOBODY = "If you write here, your words are kept, but nobody here can read them yet."
-URGENT = ("If you are in danger right now, tell a grown-up near you, or call 999.",
-          "Childline is free and there for children any time, by phone or online.",
+URGENT = ("If you are in danger right now, call 999, or tell a grown-up near you.",
+          "If you're under 19, you can contact Childline, by phone on 0800 1111 or online.",   # docs/SOURCES.json, nidirect-urgent-care-pages, childline
           "You can always talk to your teacher or your parent or guardian.")
 TOLD = ("Thank you for telling us. Your message is kept, and the grown-up who keeps children safe here can read it. We "
         "cannot say when they will. You did the right thing.")

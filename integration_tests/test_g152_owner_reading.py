@@ -49,7 +49,9 @@ SUBSCRIPTION = ("uksi-2026-1365-dmcca-commencement-4", "dmcca-2024-part-4-chapte
 def test_g152_p1316_every_row_read_for_an_applicability_row_is_named_on_it_dated_and_every_row_stays_unresolved():
     src, reg = _sources(), _reg()
     linked = [(s, a) for s in src.values() for a in s.get("read_for") or []]
-    assert len({s["id"] for s, _ in linked}) == 12, sorted({s["id"] for s, _ in linked})
+    #  CHANGED ON PURPOSE (G174, FU-3440, 2026-12-26): the forming of a company, read at sitting I, is the thirteenth
+    ids = {s["id"] for s, _ in linked}
+    assert len(ids) == 13 and "companies-act-2006-forming-a-company" in ids, sorted(ids)
     for s, a in linked:
         assert s["id"] in reg[a]["sources"], (s["id"], a, "read for the row and not named on it")
         assert s["read_on"] == ON and s["status"] == "current" and s["page"].startswith("https://") and s["not_read"], s["id"]

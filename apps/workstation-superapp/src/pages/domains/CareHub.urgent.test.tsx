@@ -14,6 +14,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AdaptiveUIProvider } from '../../components/AdaptiveUIProvider';
+import { DANGER_LINE, STEPS_NOT_SHOWN } from '../../components/NidirectSteps';
 import { URGENT_MISSING } from '../../components/UrgentRoutes';
 import page from './CareHub.fixture.json';
 import answers from './CareHub.urgent.fixture.json';
@@ -110,6 +111,109 @@ describe('CareHub draws Care\'s urgent routes before every answer (W1816)', () =
       expect(text.textContent?.startsWith('If anyone is in immediate danger, call 999 now.')).toBe(true);
       if (score) expect(before(text, score)).toBe(true);
     }
+  });
+
+  //  G174 (FU-3016) - nidirect's steps: a block for Northern Ireland only, a 999 line first, the text to the character.
+  //  G174 review 1 - 999 and whom to call are open, never behind a press; and no number of its anywhere else on the page
+  it.each(CASES)('%s: Northern Ireland\'s steps are drawn apart, 999 and whom to call open, and nowhere among England\'s', async (_n, kind, got) => {
+    serve();
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: got } as never);
+    mount();
+    await ask(kind);
+    const box = await screen.findByTestId('care-urgent');
+    const want = [...got.urgent.map((u: any) => u.northern_ireland), got.northern_ireland].filter(Boolean);
+    expect(want).toHaveLength(kind === 'safeguarding' ? 3 : 2);
+    const drawn = within(box).getAllByTestId('ni-steps');
+    expect(drawn).toHaveLength(want.length);
+    drawn.forEach((el, i) => {
+      const b = want[i];
+      expect(within(el).getByTestId('ni-heading').textContent).toBe("If you are in Northern Ireland: nidirect's steps, in nidirect's own words");
+      expect(within(el).getByTestId('ni-not-for').textContent).toContain('not for England, Scotland or Wales');
+      const first = within(el).getByTestId('ni-first');
+      expect(first.textContent).toBe(b.first.text);
+      expect(first.textContent).toContain('999');
+      //  nothing a person in danger needs is inside a <details>: the 999 line, whom to call, the page's address
+      const open = within(el).queryByTestId('ni-open') || within(el).getByTestId('ni-text');
+      for (const shown of [first, open, within(el).getByTestId('ni-not-for'), within(el).getByTestId('ni-page'), within(el).getByTestId('ni-licence')]) {
+        expect(shown.closest('details')).toBeNull();
+      }
+      expect(before(first, open)).toBe(true);
+      expect(open.textContent).toMatch([/Phone First service/, /0808 808 8000/, kind === 'safeguarding' && got.concern_about === 'an adult'
+        ? /028 9504 9999/ : /Gateway Services teams/][i]);
+      //  what is folded is named on its own line, and closed; a block whose whole text is open folds nothing
+      const whole = within(el).queryByTestId('ni-whole') as HTMLDetailsElement | null;
+      expect(!!whole).toBe(b.open_text !== b.text);
+      if (whole) {
+        expect(whole.open).toBe(false);
+        expect(whole.querySelector('summary')?.textContent).toBe(b.whole_said);
+      }
+      expect(within(el).getByTestId('ni-first-said').textContent).toBe(`(${b.first.said})`);
+      const text = within(el).getByTestId('ni-text');
+      expect(before(first, text)).toBe(true);
+      //  the copied text whole and in its order: only the marks (stars, a list's dash, brackets, a table's bars) are gone
+      const bare = (s: string) => s.replace(/\s+/g, '');
+      expect(bare(text.textContent || '')).toBe(bare(b.text.split('\n').filter((l: string) => !/^\| --- /.test(l))
+        .map((l: string) => (l.startsWith('|') ? l.split('|').join('') : l.replace(/^- /, '').replace(/^\*\*(.*)\*\*$/, '$1')))
+        .join('\n').replace(/<(https:[^>]+)>/g, '$1')));
+      expect([...text.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(
+        [...b.text.matchAll(/<(https:[^>]+)>/g)].map((m: any) => m[1]));
+      expect(within(el).getByTestId('ni-licence').textContent).toContain('Open Government Licence');
+      expect(within(el).getByTestId('ni-page').textContent).toContain(b.page);
+      expect(within(el).getByTestId('ni-page').textContent).toContain(b.modified);
+    });
+    if (got.concern_about === 'a child or young person') {
+      const child = drawn[2];
+      expect(within(child).getByTestId('ni-first').textContent).toBe(got.danger_first);
+      expect(within(child).getByTestId('ni-first-said').textContent).toContain("this platform's own line, not nidirect's");
+      expect(within(child).getByTestId('ni-text').textContent).not.toContain('999');
+    }
+    //  England's steps are said as England's, right above them, and the rest of the page holds no number of the blocks
+    within(box).getAllByTestId('urgent-steps-for').forEach(p => expect(p.textContent).toMatch(/^For England,/));
+    expect(within(box).getAllByTestId('urgent-steps-for')).toHaveLength(got.urgent.length);
+    drawn.forEach(el => el.remove());
+    expect(document.body.textContent).not.toMatch(/028 9\d|028 [37]\d|0808 808 8000|0800 1111|116 123/);
+  });
+
+  it('a copy that could not be read whole is said in its place, with the 999 line and the page\'s address', async () => {
+    serve();
+    const urgent = answers.handover.urgent.map((u: any) => (u.northern_ireland ? { ...u, northern_ireland: {
+      ...u.northern_ireland, text: null, open_text: null, title: null, modified: null, licence: null, not_shown: 'g174 not shown' } } : u));
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: { ...answers.handover, urgent } } as never);
+    mount();
+    await ask('handover');
+    const el = (await screen.findAllByTestId('ni-steps'))[0];
+    expect(within(el).getByTestId('ni-not-shown').textContent).toBe('g174 not shown');
+    expect(within(el).queryByTestId('ni-text')).toBeNull();
+    expect(within(el).getByTestId('ni-first').textContent).toContain('999');
+    expect(el.querySelector('a')?.getAttribute('href')).toContain('https://www.nidirect.gov.uk/articles/');
+  });
+
+  it('a block that carries nothing still says 999, the page\'s address and that the steps are not shown', async () => {
+    serve();
+    const urgent = answers.handover.urgent.map((u: any) => (u.northern_ireland
+      ? { ...u, northern_ireland: { nation: 'Northern Ireland', heading: u.northern_ireland.heading, page: u.northern_ireland.page } } : u));
+    vi.spyOn(axios, 'post').mockResolvedValue({ data: { ...answers.handover, urgent } } as never);
+    mount();
+    await ask('handover');
+    for (const el of await screen.findAllByTestId('ni-steps')) {
+      expect(within(el).getByTestId('ni-first').textContent).toBe(DANGER_LINE);
+      expect(within(el).getByTestId('ni-not-shown').textContent).toBe(STEPS_NOT_SHOWN);
+      expect(el.querySelector('a')?.getAttribute('href')).toContain('https://www.nidirect.gov.uk/articles/');
+      expect(el.querySelector('details')).toBeNull();
+    }
+  });
+
+  it.each(['handover', 'care-plan', 'risk', 'safeguarding'])('%s: with no answer at all the page still says to call 999', async kind => {
+    serve();
+    vi.spyOn(axios, 'post').mockRejectedValue(new Error('Network Error'));
+    mount();
+    const line = await screen.findByTestId('care-danger-always');
+    expect(line.textContent).toBe(answers.handover.danger_first);
+    await ask(kind);
+    const failed = await screen.findByTestId('tool-error');
+    expect(screen.queryByTestId('care-urgent')).toBeNull();
+    expect(before(screen.getByTestId('care-danger-always'), failed)).toBe(true);
+    expect(screen.getByTestId('care-danger-always').closest('details')).toBeNull();
   });
 
   it('an answer that carries no urgent routes is said with the 999 line in their place, first', async () => {

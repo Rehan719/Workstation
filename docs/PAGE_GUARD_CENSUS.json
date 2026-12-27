@@ -13,15 +13,15 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 0,
-  "pages": 318,
+  "pages": 319,
   "rendered_test_files": 453,
-  "testids_declared": 3037,
-  "testids_exercised": 2495,
-  "testids_not_exercised": 542,
+  "testids_declared": 3054,
+  "testids_exercised": 2511,
+  "testids_not_exercised": 543,
   "testids_acts_not_exercised": 0,
   "testids_says_not_exercised": 188,
   "testids_control_not_exercised": 112,
-  "testids_structure_not_exercised": 242,
+  "testids_structure_not_exercised": 243,
   "testid_templates": 221,
   "testid_templates_exercised": 160
  },
@@ -7590,8 +7590,8 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 4,
-   "testids_exercised": 3
+   "testids": 5,
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/components/EntityChip.tsx": {
    "tests": 0,
@@ -7792,6 +7792,16 @@
    "rendered_tests": 1,
    "testids": 0,
    "testids_exercised": 0
+  },
+  "apps/workstation-superapp/src/components/NidirectSteps.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 11,
+   "testids_exercised": 11
   },
   "apps/workstation-superapp/src/components/NoModelNotice.tsx": {
    "tests": 2,
@@ -8140,8 +8150,8 @@
    "unclassified": 0,
    "driving_a_route": 2,
    "rendered_tests": 1,
-   "testids": 10,
-   "testids_exercised": 10
+   "testids": 11,
+   "testids_exercised": 11
   },
   "apps/workstation-superapp/src/components/VBSSystemsPanel.tsx": {
    "tests": 10,
@@ -9220,8 +9230,8 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 6,
-   "testids_exercised": 5
+   "testids": 7,
+   "testids_exercised": 6
   },
   "apps/workstation-superapp/src/components/science/ScienceLibrary.tsx": {
    "tests": 0,
@@ -9600,8 +9610,8 @@
    "unclassified": 1,
    "driving_a_route": 2,
    "rendered_tests": 4,
-   "testids": 27,
-   "testids_exercised": 21
+   "testids": 29,
+   "testids_exercised": 22
   },
   "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx": {
    "tests": 1,
@@ -9820,8 +9830,8 @@
    "unclassified": 6,
    "driving_a_route": 19,
    "rendered_tests": 3,
-   "testids": 24,
-   "testids_exercised": 24
+   "testids": 25,
+   "testids_exercised": 25
   },
   "apps/workstation-superapp/src/pages/domains/DomainsHub.tsx": {
    "tests": 7,
@@ -28317,6 +28327,15 @@
     "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.test.tsx"
    ]
   },
+  "care-danger-always": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
   "care-danger-first": {
    "pages": [
     "apps/workstation-superapp/src/pages/domains/CareHub.tsx"
@@ -30652,6 +30671,15 @@
    "queried_by": [],
    "carries": "structure"
   },
+  "child-danger": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+   ]
+  },
   "child-feature": {
    "pages": [
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
@@ -30677,6 +30705,14 @@
    "queried_by": [
     "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
    ]
+  },
+  "child-help": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "structure"
   },
   "child-mode": {
    "pages": [
@@ -30757,6 +30793,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/seen/unread.g168.test.tsx"
    ]
   },
@@ -33950,6 +33987,15 @@
    ]
   },
   "education-route-out": {
+   "pages": [
+    "apps/workstation-superapp/src/components/EducationRoutesOut.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/EducationRoutesOut.test.tsx"
+   ]
+  },
+  "education-route-out-beside": {
    "pages": [
     "apps/workstation-superapp/src/components/EducationRoutesOut.tsx"
    ],
@@ -41380,6 +41426,105 @@
     "apps/workstation-superapp/src/pages/synthesis/SynthesisNexus.test.tsx"
    ]
   },
+  "ni-first": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "ni-first-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "ni-heading": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "ni-licence": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "ni-not-for": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "ni-not-shown": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "ni-open": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "ni-page": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "ni-steps": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "ni-text": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "ni-whole": {
+   "pages": [
+    "apps/workstation-superapp/src/components/NidirectSteps.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
   "no-assumptions": {
    "pages": [
     "apps/workstation-superapp/src/pages/synthesis/BusinessModelDashboard.tsx"
@@ -48339,6 +48484,15 @@
     "apps/workstation-superapp/src/pages/domains/ScienceHub.g33.test.tsx"
    ]
   },
+  "scale-notice": {
+   "pages": [
+    "apps/workstation-superapp/src/components/science/ScienceIncrements.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ScienceHub.g33.test.tsx"
+   ]
+  },
   "scale-row": {
    "pages": [
     "apps/workstation-superapp/src/components/science/ScienceIncrements.tsx"
@@ -51251,6 +51405,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
     "apps/workstation-superapp/src/pages/domains/EducationHub.numbers.test.tsx"
    ]
   },
@@ -51929,6 +52084,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
+   ]
+  },
+  "urgent-steps-for": {
+   "pages": [
+    "apps/workstation-superapp/src/components/UrgentRoutes.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
    ]
   },
