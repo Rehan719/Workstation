@@ -570,8 +570,10 @@ def _tickets(user) -> tuple:
 
 def _data_complaints(user) -> tuple:
     """G176 (FU-3489) - a complaint about how a person's data is used waits on an administrator until it is answered. It
-    is named by its reference, never by what it says."""
-    if not _decider(user):
+    is named by its reference, never by what it says. With sign-in off, or to a machine, nothing is named, as the list
+    itself is not shown then (api/data_complaints.py _administrator)."""
+    from agentic_core.auth import child_accounts
+    if not auth_enabled() or not _decider(user) or not child_accounts._a_person(user):
         return [], []
     from agentic_core.support import data_complaints as dc
     try:

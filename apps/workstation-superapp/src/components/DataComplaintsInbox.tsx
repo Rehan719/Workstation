@@ -32,8 +32,9 @@ const One: React.FC<{ c: Complaint; outcomes: Record<string, string>; done: (sai
     if (busy) return;
     setBusy(true); setError('');
     try {
-      await apiJson(`${COMPLAINTS}/${encodeURIComponent(c.reference)}/${what}`, { method: 'POST', body });
-      done(`${c.reference}: ${said}`);
+      const r = await apiJson<{ journal?: string }>(`${COMPLAINTS}/${encodeURIComponent(c.reference)}/${what}`, { method: 'POST', body });
+      //  a removal says whether a restored backup can bring the words back
+      done(`${c.reference}: ${said}${r.journal ? ` Backups: ${r.journal}.` : ''}`);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -130,8 +131,8 @@ export const DataComplaintsInbox: React.FC = () => {
       {listed && (
         <>
           <p data-testid="data-complaints-counts" className="text-xs text-ink-secondary">
-            Waiting: {listed.waiting}. Answered or removed: {listed.finished}. Kept: {listed.kept} of at most {listed.kept_most};
-            at that number the page takes no more until some are removed.
+            Waiting: {listed.waiting}. Answered or removed: {listed.finished}. Kept: {listed.kept}. At most {listed.kept_most} can wait
+            at once; near that number the page takes no more until some are answered or removed.
           </p>
           {listed.complaints.length === 0 && <p className="text-sm text-ink-muted">None here.</p>}
           {listed.complaints.map(c => (

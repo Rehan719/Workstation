@@ -5,13 +5,16 @@ Public, on purpose (docs/PUBLIC_ROUTES.json): a person written about in someone 
     POST /api/v1/support/data-complaints            make one: the reference, and the key once
     POST /api/v1/support/data-complaints/read       what happened to it, by the reference and the key (in the body, so no
                                                     address or access log holds the key)
-An administrator's only (require_admin; with sign-in off, whoever can open this copy, and the page says so):
+An administrator's only, a person at their own session (_administrator); with sign-in off nobody's, as a safeguarding
+concern's words are:
     GET  /api/v1/support/data-complaints            the list
     POST /api/v1/support/data-complaints/{complaint_reference}/look, /answer, /remove
 
-The public routes ask nothing of who is calling and keep nothing of it. They are bounded by the sign-in's own counter of
-tries by address (agentic_core/auth/core.py), and by a count over every address, and by the body's size, read here before
-it is parsed. A refusal never repeats what was typed. No model is called, no message is sent, and no text is served as a
+The public routes keep nothing of who is calling. They are bounded by the sign-in's own counter of tries
+(agentic_core/auth/core.py), by address (an IPv6 one by its /64, overload.caller_of) or, for a caller whose sign-in this
+platform made, by account; by one count over every address and another over every account, so strangers who fill theirs do
+not shut out a person who is signed in; and by the body's size, read here before it is parsed. They take JSON sent as JSON
+only, which another website cannot make a visitor's browser send. A refusal never repeats what was typed. No model is called, no message is sent, and no text is served as a
 page: every answer is JSON, never stored by a cache.
 """
 from __future__ import annotations
@@ -20,9 +23,11 @@ import json
 from typing import Any, Dict
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr
 
+from agentic_core import overload
 from agentic_core.auth import core
 from agentic_core.support import data_complaints as dc
 
@@ -30,15 +35,18 @@ router = APIRouter(prefix="/api/v1/support/data-complaints", tags=["data-complai
 
 BODY_MOST = 64 * 1024                 # WORDS_MOST and CONTACT_MOST at the most bytes JSON spends on a character
 MADE_PER_ADDRESS = 5                  # within core.ATTEMPT_WINDOW_S, as an address's new accounts are
-MADE_BY_EVERYONE = 60                 # the same window, whatever address they come from
+MADE_BY_EVERYONE = 60                 # the same window, over every address; and as many again over every account
 READS_PER_ADDRESS = 20                # as an address's failed sign-ins are; right and wrong alike, before the store is read
 _NO_STORE = {"Cache-Control": "no-store", "Pragma": "no-cache"}
 #  the regulator's page the register of sources holds (docs/SOURCES.json)
 REGULATOR_ROW = "ico-duaa-2025"
 
 WHO_READS = "An administrator of this platform reads it. Nobody is sent a message when it arrives, and no AI reads it."
-WHO_READS_OFF = ("Sign-in is off on this copy of the platform, so anyone who can open this copy can read complaints in the "
-                 "administrator's list. Nobody is sent a message when one arrives, and no AI reads it.")
+WHO_READS_OFF = ("Sign-in is off on this copy of the platform, so the administrators' list of complaints cannot be opened, "
+                 "and nobody can answer you here until sign-in is turned on. What you send is kept until then, in a file "
+                 "on the machine this copy runs on. Nobody is sent a message when one arrives, and no AI reads it.")
+SIGN_IN_OFF = ("Sign-in is off on this platform, so nobody's session is an administrator's: no complaint is shown, answered "
+               "or removed until sign-in is on.")
 WHAT_HAPPENS = (
     "You are shown a reference and a key. They are shown once. Keep both.",
     "Your complaint waits in the administrator's list until an administrator looks into it.",
@@ -87,8 +95,21 @@ def _said(content: Dict[str, Any]) -> JSONResponse:
     return JSONResponse(content=content, headers=_NO_STORE)
 
 
+async def _administrator(admin: dict = Depends(core.require_admin)) -> dict:
+    """The platform's administrator, a person at their own session: never with sign-in off, an issued key or a machine."""
+    from agentic_core.auth import child_accounts
+    if not core.auth_enabled():
+        raise HTTPException(status_code=409, detail=SIGN_IN_OFF, headers=dict(_NO_STORE))
+    if not child_accounts._a_person(admin):
+        raise HTTPException(status_code=403, detail="Admin access required.", headers=dict(_NO_STORE))
+    return admin
+
+
 async def _body(request: Request) -> Dict[str, Any]:
-    """The body, read no further than BODY_MOST: nothing of it is repeated in a refusal."""
+    """The body, read no further than BODY_MOST: nothing of it is repeated in a refusal. Only JSON sent as JSON: a form or
+    plain text is what another website can make a visitor's browser send here without asking."""
+    if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
+        raise HTTPException(status_code=415, detail=NOT_JSON)
     raw = b""
     async for part in request.stream():
         raw += part
@@ -141,19 +162,23 @@ async def make_data_complaint(request: Request):
     body = await _body(request)
     if set(body) - {"words", "contact"}:
         raise HTTPException(status_code=422, detail=NOT_JSON)
-    addr = "datacomplaint:addr:" + core._attempt_address(request)
-    wait = (core._attempt_wait(addr, MADE_PER_ADDRESS)
-            or core._attempt_wait("datacomplaint:everyone", MADE_BY_EVERYONE))
+    who = overload.caller_of(request.scope)        # "account:..." for a sign-in this platform made, else "address:..."
+    lane = who.split(":", 1)[0]
+    addr, everyone = "datacomplaint:made:" + who, "datacomplaint:everyone:" + lane
+    wait = core._attempt_wait(addr, MADE_PER_ADDRESS) or core._attempt_wait(everyone, MADE_BY_EVERYONE)
     if wait:
         raise core._too_many("complaints just now", wait)
     try:
-        made = dc.make(body.get("words"), body.get("contact"))
+        text, reach = dc.typed(body.get("words"), body.get("contact"))      # a slip in what was typed is not counted
     except dc.Refused as exc:
-        if exc.status != 422:                      # a try that reached the store counts, kept or not
-            core._attempt_count(addr)
         raise _refused(exc) from None
+    #  counted before the store is waited for, so tries sent together do not all pass the limit
     core._attempt_count(addr)
-    core._attempt_count("datacomplaint:everyone")
+    core._attempt_count(everyone)
+    try:
+        made = await run_in_threadpool(dc.make, text, reach, lane == "account")
+    except dc.Refused as exc:
+        raise _refused(exc) from None
     return _said({**made, "first": _first(), "keep_these": KEEP_THESE, "what_happens": list(WHAT_HAPPENS[1:]),
                   "no_date": NO_DATE, "regulator": _regulator()})
 
@@ -162,13 +187,13 @@ async def make_data_complaint(request: Request):
 async def read_data_complaint(request: Request):
     """What happened to a complaint, for whoever holds its reference and its key. Wrong and missing answer the same."""
     body = await _body(request)
-    addr = "datacomplaint:read:" + core._attempt_address(request)
+    addr = "datacomplaint:read:" + overload.caller_of(request.scope)
     wait = core._attempt_wait(addr, READS_PER_ADDRESS)
     if wait:
         raise core._too_many("readings of a complaint from this address", wait)
     core._attempt_count(addr)
     try:
-        found = dc.read_by_key(body.get("reference"), body.get("key"))
+        found = await run_in_threadpool(dc.read_by_key, body.get("reference"), body.get("key"))
     except dc.Refused as exc:
         raise _refused(exc) from None
     if found is None:
@@ -182,7 +207,7 @@ def _who(admin: Any) -> tuple:
 
 
 @router.get("")
-def list_data_complaints(show: str = "waiting", offset: int = 0, _admin: dict = Depends(core.require_admin)):
+def list_data_complaints(show: str = "waiting", offset: int = 0, _admin: dict = Depends(_administrator)):
     """The administrator's list: what waits, oldest first, or what is finished, newest first."""
     if show not in ("waiting", "finished"):
         raise HTTPException(status_code=422, detail="Show what is waiting, or what is finished.")
@@ -193,7 +218,7 @@ def list_data_complaints(show: str = "waiting", offset: int = 0, _admin: dict = 
 
 
 @router.post("/{complaint_reference}/look")
-def look_into_data_complaint(complaint_reference: str, req: LookRequest, admin: dict = Depends(core.require_admin)):
+def look_into_data_complaint(complaint_reference: str, req: LookRequest, admin: dict = Depends(_administrator)):
     """An administrator says they are looking into it; their note is the administrators' only."""
     try:
         return _said(dc.look(complaint_reference, req.turn, req.note, *_who(admin)))
@@ -202,7 +227,7 @@ def look_into_data_complaint(complaint_reference: str, req: LookRequest, admin: 
 
 
 @router.post("/{complaint_reference}/answer")
-def answer_data_complaint(complaint_reference: str, req: AnswerRequest, admin: dict = Depends(core.require_admin)):
+def answer_data_complaint(complaint_reference: str, req: AnswerRequest, admin: dict = Depends(_administrator)):
     """The outcome and the answer the person reads with their reference and key."""
     try:
         return _said(dc.answer(complaint_reference, req.turn, req.outcome, req.answer, *_who(admin)))
@@ -211,7 +236,7 @@ def answer_data_complaint(complaint_reference: str, req: AnswerRequest, admin: d
 
 
 @router.post("/{complaint_reference}/remove")
-def remove_data_complaint(complaint_reference: str, req: RemoveRequest, admin: dict = Depends(core.require_admin)):
+def remove_data_complaint(complaint_reference: str, req: RemoveRequest, admin: dict = Depends(_administrator)):
     """Take out what a complaint said, for good. The reference is typed again; the dated steps stay."""
     try:
         return _said(dc.remove(complaint_reference, req.confirm_reference, *_who(admin)))

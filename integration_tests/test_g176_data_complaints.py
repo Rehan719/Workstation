@@ -12,6 +12,13 @@ Guards (test_g176_):
  administrators       every other caller is refused; a step at an old turn is refused; each step has who and when
  what_the_key_opens   no words, contact, note or administrator's name
  removal_and_erasure  typed back, journalled and replayed; an account's erasure takes out what named it, and nothing else
+ sign_in_off          with sign-in off the list is nobody's to read, answer or remove from, and nothing names a complaint
+ a_machine            an issued key and an AI tester's account are no administrator's session here, whoever's role they carry
+ a_flood              strangers' flood, from many addresses, leaves the door open to a person who is signed in; answering
+                      opens room; an IPv6 network is one address; another website cannot send one; an address is dropped
+ in_no_bundle         no person's and no business's bundle holds a complaint, or says that there is one
+ a_full_disk          nothing is kept or changed, and it says so; two at once are both kept
+ erased_administrator the name and id go from the steps and answers, which stay
  waiting              it is counted in the administrators' waiting list, without its words
  fund_words           no page's words speak of investing without virtual, WST, practice or simulated beside them
 """
@@ -61,7 +68,7 @@ def _read(client, m, **kw):
 def test_g176_open_to_anyone_with_an_account_or_without(client, fresh, monkeypatch, tmp_path):
     from agentic_core.api import data_complaints as api
     off = client.get(f"{AT}/about").json()
-    assert off["who_reads"] == api.WHO_READS_OFF and "anyone who can open this copy" in off["who_reads"]
+    assert off["who_reads"] == api.WHO_READS_OFF and "cannot be opened" in off["who_reads"]
     assert _read(client, _make(client)).json()["state"] == "received"
     _mods, N, H, _pw = _w1905_setup(client, monkeypatch, tmp_path)
     assert client.get(f"{AT}/about").json()["who_reads"] == api.WHO_READS
@@ -100,7 +107,8 @@ def test_g176_one_answer_for_wrong_and_missing(client, fresh, monkeypatch):
     tries = [(m["reference"], "x" * 43), (m["reference"], other["key"]), ("DC-ZZZZZ-ZZZZZ-ZZZZZ", m["key"]),
              ("DC-ZZZZZ-ZZZZZ-ZZZZZ", "x" * 43), ("no reference", "no key"), (None, None), (7, ["a"]), ("", ""),
              (m["reference"], fresh._read()[0]["key_sha256"]), ("\ud800", "\ud800")]
-    got = {(r.status_code, r.text) for r in (client.post(f"{AT}/read", content=json.dumps({"reference": a, "key": b}))
+    got = {(r.status_code, r.text) for r in (client.post(f"{AT}/read", content=json.dumps({"reference": a, "key": b}),
+                                                         headers={"Content-Type": "application/json"})
                                              for a, b in tries)}
     assert got == {(404, json.dumps({"detail": fresh.NO_SUCH}, separators=(",", ":")))}, got
     assert _read(client, m).status_code == 200
@@ -110,9 +118,9 @@ def test_g176_one_answer_for_wrong_and_missing(client, fresh, monkeypatch):
     assert _read(client, m).status_code == 429
 
 
-def test_g176_bounds_on_size_and_rate(client, fresh, monkeypatch):
+def test_g176_bounds_on_size_and_rate(client, fresh, monkeypatch, tmp_path):
+    from agentic_core import overload
     from agentic_core.api import data_complaints as api
-    from agentic_core.auth import core
     for body, status in (({"words": "short"}, 422), ({"words": "x" * (fresh.WORDS_MOST + 1)}, 422), ({}, 422), ([], 422),
                          ({"words": WORDS, "contact": "y" * (fresh.CONTACT_MOST + 1)}, 422), ({"words": WORDS, "name": "z"}, 422),
                          ({"words": 12345678901}, 422), ({"words": WORDS + "\x00"}, 422), ({"words": "x" * (api.BODY_MOST + 1)}, 413)):
@@ -126,20 +134,21 @@ def test_g176_bounds_on_size_and_rate(client, fresh, monkeypatch):
     #  from other addresses, everyone's count still stops it
     where = {"n": 0}
 
-    def another(_request):
+    def another(_scope):
         where["n"] += 1
-        return f"made-up-{where['n']}"
-    monkeypatch.setattr(core, "_attempt_address", another)
+        return f"address:made-up-{where['n']}"
+    monkeypatch.setattr(overload, "caller_of", another)
     monkeypatch.setattr(api, "MADE_BY_EVERYONE", api.MADE_PER_ADDRESS + 2)
     assert [client.post(AT, json={"words": WORDS}).status_code for _ in range(3)] == [200, 200, 429]
     #  and at the most that is kept, it says so and keeps nothing; a removal opens room
     monkeypatch.setattr(api, "MADE_BY_EVERYONE", 1000)
     kept = len(fresh._read())
-    monkeypatch.setattr(fresh, "KEPT_MOST", kept)
+    monkeypatch.setattr(fresh, "KEPT_MOST", kept + fresh.KEPT_FOR_ACCOUNTS)
     r = client.post(AT, json={"words": WORDS})
     assert (r.status_code, r.json()["detail"]) == (503, fresh.FULL) and len(fresh._read()) == kept
     ref = fresh._read()[0]["reference"]
-    assert client.post(f"{AT}/{ref}/remove", json={"confirm_reference": ref}).status_code == 200
+    H = _w1905_setup(client, monkeypatch, tmp_path)[2]
+    assert client.post(f"{AT}/{ref}/remove", json={"confirm_reference": ref}, headers=H["adm"]).status_code == 200
     assert client.post(AT, json={"words": WORDS}).status_code == 200
 
 
@@ -151,12 +160,13 @@ def test_g176_nothing_typed_is_repeated_or_logged(client, fresh, monkeypatch, ca
         logged.append((a, k))
         return await real(self, *a, **k)
     monkeypatch.setattr(VSBUEGLogger, "log_event", seen)
+    H = _w1905_setup(client, monkeypatch, tmp_path)[2]
     caplog.set_level(logging.DEBUG)
     m = _make(client)
     _read(client, m)
-    client.post(f"{AT}/{m['reference']}/look", json={"turn": 1, "note": "g176 a made-up note"})
+    client.post(f"{AT}/{m['reference']}/look", json={"turn": 1, "note": "g176 a made-up note"}, headers=H["adm"])
     bad = client.post(AT, json={"words": WORDS + "\x00", "contact": REACH})
-    odd = client.post(f"{AT}/{m['reference']}/answer", json={"turn": "g176 a made-up note", "outcome": "agreed"})
+    odd = client.post(f"{AT}/{m['reference']}/answer", json={"turn": "g176 a made-up note", "outcome": "agreed"}, headers=H["adm"])
     assert "made-up" not in bad.text and odd.status_code == 422
     text = "\n".join(r.getMessage() for r in caplog.records) + repr(logged)
     for typed in ("g176 made-up words", REACH, m["key"], "g176 a made-up note"):
@@ -164,7 +174,7 @@ def test_g176_nothing_typed_is_repeated_or_logged(client, fresh, monkeypatch, ca
     kept = fresh._path().read_text(encoding="utf-8")
     import hashlib
     assert m["key"] not in kept and hashlib.sha256(m["key"].encode()).hexdigest() in kept
-    for r in (client.get(f"{AT}"), _read(client, m)):
+    for r in (client.get(f"{AT}", headers=H["adm"]), _read(client, m)):
         assert r.headers["cache-control"] == "no-store" and r.headers["content-type"].startswith("application/json")
     #  the module calls no evidence graph, no model and no mail: a stranger must not be able to fill or leak into one
     for rel in ("agentic_core/support/data_complaints.py", "agentic_core/api/data_complaints.py"):
@@ -215,13 +225,14 @@ def test_g176_what_the_key_opens_is_the_outcome_only(client, fresh, monkeypatch,
         assert held not in r.text, held
 
 
-def test_g176_removal_and_erasure_take_the_words_out_and_keep_them_out(client, fresh, tmp_path):
+def test_g176_removal_and_erasure_take_the_words_out_and_keep_them_out(client, fresh, monkeypatch, tmp_path):
     from agentic_core.auth import erase_person as EP
+    H = _w1905_setup(client, monkeypatch, tmp_path)[2]
     m = _make(client)
     before = fresh._path().read_bytes()
-    r = client.post(f"{AT}/{m['reference']}/remove", json={"confirm_reference": "yes"})
+    r = client.post(f"{AT}/{m['reference']}/remove", json={"confirm_reference": "yes"}, headers=H["adm"])
     assert r.status_code == 409 and fresh._path().read_bytes() == before
-    r = client.post(f"{AT}/{m['reference']}/remove", json={"confirm_reference": m["reference"]})
+    r = client.post(f"{AT}/{m['reference']}/remove", json={"confirm_reference": m["reference"]}, headers=H["adm"])
     assert r.status_code == 200 and r.json()["journal"].startswith("journalled"), r.text[:300]
     for held in ("g176 made-up words", REACH):
         assert held not in fresh._path().read_text(encoding="utf-8")
@@ -243,16 +254,150 @@ def test_g176_removal_and_erasure_take_the_words_out_and_keep_them_out(client, f
     assert "data_complaints.json" in EP.HOOKS and "data_complaints.json" in EP.SELF_DELETE_HOOKS
 
 
-def test_g176_a_store_that_cannot_be_read_shows_and_changes_nothing(client, fresh):
+def test_g176_a_store_that_cannot_be_read_shows_and_changes_nothing(client, fresh, monkeypatch, tmp_path):
+    H = _w1905_setup(client, monkeypatch, tmp_path)[2]
     fresh._path().write_text("{not json", encoding="utf-8")
-    for r in (client.get(AT), client.post(AT, json={"words": WORDS}), client.post(f"{AT}/read", json={"reference": "a", "key": "b"})):
+    for r in (client.get(AT, headers=H["adm"]), client.post(AT, json={"words": WORDS}), client.post(f"{AT}/read", json={"reference": "a", "key": "b"})):
         assert (r.status_code, r.json()["detail"]) == (503, fresh.UNREAD)
     assert fresh._path().read_text(encoding="utf-8") == "{not json"
 
 
-def test_g176_waiting_counts_it_without_its_words(client, fresh):
+def test_g176_sign_in_off_shows_and_changes_nothing(client, fresh):
+    from agentic_core.api import data_complaints as api
     m = _make(client)
-    r = client.get("/api/v1/waiting")
+    before = fresh._path().read_bytes()
+    for method, tail, body in (("GET", "", None), ("POST", f"/{m['reference']}/look", {"turn": 1}),
+                               ("POST", f"/{m['reference']}/answer", {"turn": 1, "outcome": "agreed", "answer": "a made-up answer"}),
+                               ("POST", f"/{m['reference']}/remove", {"confirm_reference": m["reference"]})):
+        r = client.request(method, AT + tail, json=body)
+        assert (r.status_code, r.json()["detail"]) == (409, api.SIGN_IN_OFF), (tail, r.text[:200])
+    assert fresh._path().read_bytes() == before
+    assert m["reference"] not in client.get("/api/v1/waiting").text
+    assert _read(client, m).status_code == 200                       # the person's own key still opens the outcome
+
+
+def test_g176_a_machine_with_an_administrators_role_reads_none(client, fresh, monkeypatch, tmp_path):
+    _mods, N, H, _pw = _w1905_setup(client, monkeypatch, tmp_path)
+    from agentic_core.auth import core
+    m = _make(client)
+    made = client.post("/api/v1/auth/api-key", json={"name": "g176"}, headers=H["adm"])
+    assert made.status_code in (200, 201), made.text[:200]
+    key = {"Authorization": f"Bearer {made.json()['api_key']}"}
+    users = core._load_users()
+    users[N["ait"]]["role"] = "admin"                                # an AI tester's account, given the role by hand
+    core._save_users(users)
+    for h in (key, H["ait"]):
+        assert client.get(AT, headers=h).status_code == 403
+        assert client.post(f"{AT}/{m['reference']}/look", json={"turn": 1}, headers=h).status_code == 403
+        assert m["reference"] not in client.get("/api/v1/waiting", headers=h).text
+    for who in ("ch", "tst", "rvw", "au"):                           # a child's, a tester's, a reviewer's, a member's account
+        assert client.get(AT, headers=H[who]).status_code == 403, who
+    assert client.get(AT, headers=H["adm"]).status_code == 200
+
+
+def test_g176_a_flood_leaves_a_fair_way_in(client, fresh, monkeypatch, tmp_path):
+    from agentic_core import overload
+    from agentic_core.api import data_complaints as api
+    from agentic_core.auth import core
+    _mods, N, H, _pw = _w1905_setup(client, monkeypatch, tmp_path)
+    #  another website can make a visitor's browser send a form or plain text, never this
+    for kind in ("text/plain", "application/x-www-form-urlencoded", None):
+        r = client.post(AT, content=json.dumps({"words": WORDS}), headers={"Content-Type": kind} if kind else {})
+        assert r.status_code == 415 and not fresh._path().exists(), kind
+    real, seen = overload.caller_of, {"n": 0}
+
+    def strangers(scope):                                            # each stranger from an address of their own
+        who = real(scope)
+        seen["n"] += 1
+        return who if who.startswith("account:") else f"address:made-up-{seen['n']}"
+    monkeypatch.setattr(overload, "caller_of", strangers)
+    monkeypatch.setattr(api, "MADE_BY_EVERYONE", 3)
+    assert [client.post(AT, json={"words": WORDS}).status_code for _ in range(4)] == [200, 200, 200, 429]
+    signed = client.post(AT, json={"words": WORDS}, headers=H["au"])
+    assert signed.status_code == 200 and N["au"] not in fresh._path().read_text(encoding="utf-8")
+    assert client.post(AT, json={"words": WORDS}, headers={"Authorization": "Bearer made.up.token"}).status_code == 429
+    #  the places: strangers' run out first, a signed-in person's stay; answering one opens room and destroys nothing
+    monkeypatch.setattr(api, "MADE_BY_EVERYONE", 1000)
+    monkeypatch.setattr(fresh, "KEPT_MOST", 6)
+    monkeypatch.setattr(fresh, "KEPT_FOR_ACCOUNTS", 2)
+    assert client.post(AT, json={"words": WORDS}).status_code == 503
+    assert client.post(AT, json={"words": WORDS}, headers=H["au"]).status_code == 200
+    for ref in [r["reference"] for r in fresh._read()][:2]:
+        assert client.post(f"{AT}/{ref}/answer", json={"turn": 1, "outcome": "agreed", "answer": "a made-up answer"},
+                           headers=H["adm"]).status_code == 200
+    assert client.post(AT, json={"words": WORDS}).status_code == 200
+    #  one IPv6 network is one caller, a header about another address is not read, and a count that ran out is dropped
+    monkeypatch.setattr(overload, "caller_of", real)
+    assert len({overload.caller_of({"client": (f"2001:db8::{i}", 1), "headers": [(b"x-forwarded-for", b"192.0.2.%d" % i)]})
+                for i in range(1, 6)}) == 1
+    core._ATTEMPTS.clear()
+    monkeypatch.setattr(fresh, "KEPT_MOST", 100)
+    assert client.post(AT, json={"words": WORDS}).status_code == 200
+    assert any("testclient" in k for k in core._ATTEMPTS)
+    for k in list(core._ATTEMPTS):
+        core._ATTEMPTS[k] = [t - core.ATTEMPT_WINDOW_S - 1 for t in core._ATTEMPTS[k]]
+    core._attempt_wait("signin:addr:made-up", 5)                     # whoever is counted next, at any door
+    assert not core._ATTEMPTS
+
+
+def test_g176_a_complaint_is_in_no_bundle(client, fresh, tmp_path):
+    from agentic_core.migration import bundle as B
+    root = tmp_path / "files"
+    root.mkdir()
+    (root / "data_complaints.json").write_text(json.dumps([
+        {"reference": "DC-AAAAA-AAAAA-AAAAA", "words": WORDS, "contact": who, "state": "being looked into", "answers": [],
+         "steps": [{"did": "being looked into", "at": "2026-12-26T00:00:00Z", "by": "g176-admin", "by_account_id": "uid-g176"}]}
+        for who in ("g176-named", "vsb-0123456789", None)]), encoding="utf-8")
+    said = []
+    for uid, name in (("uid-g176", "g176-admin"), ("uid-other", "g176-named")):
+        left = {}
+        parts = B.person_partitions(root, uid, [name], (set(), set()), left, {})
+        assert "made-up" not in json.dumps([list(p) for p in parts.values()])
+        said.append([o for o in left.values() if o["path"] == "complaints about how data is used"])
+    assert B.LEFT_OUT["complaints"][3] == ("data_complaints.json",) and said[0] == said[1] and said[0][0]["count"] == 0           # said to both alike
+    assert not B.person_rules("data_complaints.json") and not B.entity_store("data_complaints.json")
+
+
+def test_g176_a_full_disk_and_two_at_once(client, fresh, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from agentic_core import config
+    _make(client)
+    before, real = fresh._path().read_bytes(), config.atomic_write_json
+
+    def full(*_a, **_k):
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(config, "atomic_write_json", full)
+    r = client.post(AT, json={"words": WORDS})
+    assert (r.status_code, r.json()["detail"]) == (503, fresh.NOT_WRITTEN) and fresh._path().read_bytes() == before
+    monkeypatch.setattr(config, "atomic_write_json", real)
+    with ThreadPoolExecutor(8) as ex:
+        refs = {m["reference"] for m in ex.map(lambda _i: fresh.make(WORDS), range(16))}
+    assert len(refs) == 16 and len(fresh._read()) == 17
+    ref = sorted(refs)[0]
+
+    def step(i):
+        try:
+            return fresh.answer(ref, 1, "agreed", f"a made-up answer {i}", "a", "b")["state"]
+        except fresh.Refused as exc:
+            return exc.status
+    with ThreadPoolExecutor(8) as ex:
+        assert sorted(map(str, ex.map(step, range(8)))) == ["409"] * 7 + ["answered"]
+
+
+def test_g176_an_erased_administrators_name_goes_and_the_steps_stay(client, fresh):
+    m = _make(client, contact=None)
+    fresh.answer(m["reference"], 1, "agreed", "a made-up answer", "g176-admin", "uid-g176")
+    assert fresh.erase_hook("g176-admin", {"user_id": "uid-g176"}) == 1
+    row = fresh._read()[0]
+    assert "g176-admin" not in json.dumps(row) and "uid-g176" not in json.dumps(row)
+    assert [s["did"] for s in row["steps"]] == ["received", "answered"] and row["words"] == WORDS and row["answers"][0]["answer"]
+
+
+def test_g176_waiting_counts_it_without_its_words(client, fresh, monkeypatch, tmp_path):
+    H = _w1905_setup(client, monkeypatch, tmp_path)[2]
+    m = _make(client)
+    assert m["reference"] not in client.get("/api/v1/waiting", headers=H["au"]).text
+    r = client.get("/api/v1/waiting", headers=H["adm"])
     assert r.status_code == 200, r.text[:200]
     assert m["reference"] in r.text and "g176 made-up words" not in r.text and REACH not in r.text
 

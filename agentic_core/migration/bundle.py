@@ -181,6 +181,10 @@ FIXED_SAID = (
 #  a person's own bundle: safety records are read by the people named to keep them, and never said to exist
 SAFETY_SAID = ("safety and administration records are kept by the people named to keep them, whether or not one names a "
                "person: never in a person's own bundle. " + ASK)
+#  G176 review 1 - a stranger's words. A row holds the id of the administrator who took a step, and any name or business id
+#  a stranger typed as the way to be reached; the same is said to everyone, so it tells nobody that there is one
+COMPLAINTS_SAID = ("a complaint is kept without its maker's account, so it is in no bundle, whether or not there is one. "
+                   "Whoever made one reads its outcome with its reference and key. " + ASK)
 CREDENTIALS_SAID = ("they hold secrets or decide who may reach what (a password's hash, a second factor, a sign-in link, a "
                     "grant): never in a bundle. " + ASK)
 CHILDREN_SAID = ("another person's records, a child's, kept for the child's safety: never in a person's own "
@@ -411,6 +415,7 @@ LEFT_OUT = {
         "scholar_pack_decisions.json", "scholar_review.json", "scholar_roster.json", "scholar_roster_retired.json",
         "review_access_uses.json", "review_accounts_log.jsonl", "names_history.json", "erasure_journal.jsonl",
         "record_returns.json", "sole_trader/*")),
+    "complaints": ("complaints about how data is used", COMPLAINTS_SAID, ELSEWHERE_SAID, ("data_complaints.json",)),
     "children": ("a child's account: consents, sittings, recordings and codes", CHILDREN_SAID, ELSEWHERE_SAID,
         ("child_consent.json", "child_facts.json", "child_recordings/*", "child_codes.json")),
     "organisation": ("org: an organisation's own channels, messages, meetings, knowledge and seats", ORGANISATION_SAID, PRIVATE_SAID,

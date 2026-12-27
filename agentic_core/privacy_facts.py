@@ -190,8 +190,8 @@ def _data_complaints(root: pathlib.Path, window: Any) -> str:
         return NOT_IN_TREE
     fields = ", ".join(str(getattr(k, "value", "?")) for k in held.keys)
     return (f"a complaint about how data is used (data_complaints.json) is kept as: {fields}; no network address and no "
-            f"account of the person; the address is counted in process memory for {int(window) // 60} minutes, lost at a "
-            f"restart")
+            f"account of the person; the address (or, signed in, the account's name) is counted in process memory for "
+            f"{int(window) // 60} minutes, then dropped when the next try by anyone is counted; lost at a restart")
 
 
 def _index_pages(root: pathlib.Path) -> List[pathlib.Path]:

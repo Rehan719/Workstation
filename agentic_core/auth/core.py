@@ -1443,11 +1443,21 @@ def _attempt_address(request: Request | None) -> str:
     return str(getattr(getattr(request, "client", None), "host", None) or "unknown")
 
 
+def _attempt_sweep(now: float) -> None:
+    """G176 review 1 - a name or an address is held no longer than its count: every one whose last try is past the window
+    is dropped, whoever is counted next. It was kept until a restart, though the privacy facts said the window."""
+    for k, stamps in list(_ATTEMPTS.items()):
+        if stamps and now - stamps[-1] >= ATTEMPT_WINDOW_S:
+            _ATTEMPTS.pop(k, None)
+
+
 def _attempt_wait(key: str, limit: int) -> int:
     """Seconds until `key` may try again, or 0 when it is under its limit within the window."""
     now = time.monotonic()
+    _attempt_sweep(now)
     stamps = [t for t in _ATTEMPTS.get(key, []) if now - t < ATTEMPT_WINDOW_S]
-    _ATTEMPTS[key] = stamps
+    if stamps:
+        _ATTEMPTS[key] = stamps
     if len(stamps) < limit:
         return 0
     return max(1, int(ATTEMPT_WINDOW_S - (now - stamps[-limit])) + 1)

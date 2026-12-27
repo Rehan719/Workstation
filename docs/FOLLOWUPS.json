@@ -58337,6 +58337,25 @@
       "note": "",
       "slot_source": "P5.20 holds the way to complain; the limit is that page's",
       "tier": 2
+    },
+    {
+      "id": "FU-9545",
+      "title": "An administrator can remove a complaint about themselves, and nobody else has to agree",
+      "why": "Any administrator may remove what a complaint said. The step is kept with their name and the date, and the person who complained sees that it was removed, but the words, notes and answers are gone and no second person is asked, even where the complaint is about that administrator. The same administrator may also answer it. ACCEPT: once the Owner says who answers a complaint about an administrator (FU-9540), a removal or an answer by an administrator the complaint is about waits for a second named person, and a removal says why it was made.",
+      "source": "G176 review 1 (attack and isolation; 2026-12-26)",
+      "found": "2026-12-26",
+      "files": [
+        "agentic_core/support/data_complaints.py",
+        "agentic_core/api/data_complaints.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.20",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P5.20 holds the way to complain; who may close a complaint is that page's",
+      "tier": 2
     }
   ],
   "routes": [

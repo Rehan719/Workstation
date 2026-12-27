@@ -31,9 +31,12 @@ STORE = "data_complaints.json"
 WORDS_LEAST, WORDS_MOST = 10, 3000
 CONTACT_MOST = 200
 NOTE_MOST = 2000
-#  how many complaints are kept with their words. The store is rewritten whole at each step, so a bound that no stranger
-#  can move keeps it readable; a removed one does not count, so removing opens room
+#  how many complaints wait at once. The store is rewritten whole at each step, so a bound that no stranger can move keeps
+#  it readable; one that is answered or removed does not count, so answering opens room and an old answer never has to be
+#  destroyed for it. The last KEPT_FOR_ACCOUNTS places are for people who are signed in: accounts are an administrator's to
+#  make, so strangers who fill the rest do not shut the door on them
 KEPT_MOST = 1000
+KEPT_FOR_ACCOUNTS = 100
 
 RECEIVED, LOOKING, ANSWERED, REMOVED = "received", "being looked into", "answered", "removed"
 STATES = (RECEIVED, LOOKING, ANSWERED, REMOVED)
@@ -62,6 +65,7 @@ class Refused(Exception):
 UNREAD = "The complaints could not be read whole, so nothing was shown or changed."
 FULL = ("This page cannot take another complaint now: the number it can keep has been reached. Nothing you typed was "
         "kept. You can go to the regulator, whose page is named here.")
+NOT_WRITTEN = "This could not be written, so nothing was kept or changed. Try again later."
 NO_SUCH = "No complaint here has that reference and key. Check both, whole, as they were shown to you."
 NONE_BY_THAT = "No complaint has that reference."
 MOVED = "This complaint has moved on since you read it. Read it again; nothing was changed."
@@ -88,12 +92,14 @@ def _change(fn: Callable[[List[Dict[str, Any]]], Any]) -> Any:
     """Read whole, change, write whole, under the store's lock. fn raising leaves the store as it was."""
     from agentic_core.config import atomic_write_json, store_lock
     p = _path()
-    p.parent.mkdir(parents=True, exist_ok=True)
-    with store_lock(p):
-        rows = _read()
-        out = fn(rows)
-        atomic_write_json(p, rows)
-        return out
+    try:
+        with store_lock(p):
+            rows = _read()
+            out = fn(rows)
+            atomic_write_json(p, rows)
+            return out
+    except OSError:                                # a full disk, or the lock not had in time: the old file is whole
+        raise Refused(503, NOT_WRITTEN) from None
 
 
 def _now() -> str:
@@ -130,15 +136,21 @@ def _step(did: str, by: str, by_id: Optional[str] = None) -> Dict[str, Any]:
     return {"did": did, "at": _now(), "by": by, **({"by_account_id": by_id} if by_id else {})}
 
 
-def make(words: Any, contact: Any = None) -> Dict[str, str]:
-    """Keep one complaint. The key is in this answer only: the store holds its SHA-256."""
+def typed(words: Any, contact: Any = None) -> tuple:
+    """The words and the way to reach the person as they are kept, or Refused(422)."""
+    return clean(words, "Your complaint", WORDS_LEAST, WORDS_MOST), clean(contact, "The way to reach you", 0, CONTACT_MOST)
+
+
+def make(words: Any, contact: Any = None, signed_in: bool = False) -> Dict[str, str]:
+    """Keep one complaint. The key is in this answer only: the store holds its SHA-256. `signed_in` chooses the bound and
+    is not kept."""
     from agentic_core.auth import invite
-    text = clean(words, "Your complaint", WORDS_LEAST, WORDS_MOST)
-    reach = clean(contact, "The way to reach you", 0, CONTACT_MOST)
+    text, reach = typed(words, contact)
+    most = KEPT_MOST if signed_in else KEPT_MOST - KEPT_FOR_ACCOUNTS
     key = secrets.token_urlsafe(invite.TOKEN_BYTES)
 
     def add(rows):
-        if sum(1 for r in rows if r.get("state") != REMOVED) >= KEPT_MOST:
+        if sum(1 for r in rows if r.get("state") in (RECEIVED, LOOKING)) >= most:
             raise Refused(503, FULL)
         held = {r.get("reference") for r in rows}
         ref = _new_reference()
@@ -293,7 +305,8 @@ def replay_removal(reference: str, _same: str, _at: str, _part: str) -> int:
 
 def erase_hook(name, acct) -> int:
     """erase_person.HOOKS: every complaint whose way to be reached is this account's name, or holds its email address.
-    The words are not searched: a complaint that names this person may be somebody else's."""
+    The words are not searched: a complaint that names this person may be somebody else's. And an erased administrator's
+    name and id are taken off the steps and answers they recorded, which stay with their dates."""
     from agentic_core import retention
     if not _path().exists():
         return 0
@@ -305,8 +318,14 @@ def erase_hook(name, acct) -> int:
         return bool(c) and (c in held or any(m.search(c) for m in mails))
 
     def run(rows):
-        n = 0
+        n, uid = 0, (acct or {}).get("user_id")
         for r in rows:
+            marks = [m for m in [*(r.get("steps") or []), *(r.get("answers") or [])]
+                     if (uid and m.get("by_account_id") == uid) or (m.get("by_account_id") and m.get("by") == name)]
+            for m in marks:
+                m["by"] = "an erased account"
+                m.pop("by_account_id", None)
+            n += bool(marks)
             if r.get("state") != REMOVED and theirs(r.get("contact")):
                 _take_out(r, "the erasure of an account", None)
                 n += 1

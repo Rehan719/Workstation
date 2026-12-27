@@ -13,12 +13,12 @@ const ONE = { reference: REFERENCE, received_at: '2026-12-26T10:00:00Z', words: 
 const LIST = { complaints: [ONE], waiting: 1, finished: 0, more_not_shown: 0, offset: 0, kept: 1, kept_most: 1000,
   outcomes: { agreed: 'We agree with your complaint.' } };
 
-function serve(list: { status: number; body: unknown } = { status: 200, body: LIST }) {
+function serve(list: { status: number; body: unknown } = { status: 200, body: LIST }, done: object = ONE) {
   const calls: { url: string; body: any }[] = [];
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     const post = (init?.method ?? 'GET') === 'POST';
     if (post) calls.push({ url, body: JSON.parse(String(init!.body)) });
-    const r = post ? { status: 200, body: ONE } : list;
+    const r = post ? { status: 200, body: done } : list;
     return { ok: r.status < 400, status: r.status, statusText: '', json: async () => r.body };
   }));
   return calls;
@@ -54,6 +54,15 @@ describe('the administrators\' side of a data complaint', () => {
     fireEvent.change(screen.getByLabelText(`Type ${REFERENCE} to remove it`), { target: { value: REFERENCE } });
     fireEvent.click(remove);
     await waitFor(() => expect(calls).toEqual([{ url: `${AT}/${REFERENCE}/remove`, body: { confirm_reference: REFERENCE } }]));
+  });
+
+  it('says when a restored backup would bring the words back', async () => {
+    serve(undefined, { ...ONE, journal: 'NOT journalled (OSError): a restore would bring these records back' });
+    render(<DataComplaintsInbox />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove what it said' }));
+    fireEvent.change(screen.getByLabelText(`Type ${REFERENCE} to remove it`), { target: { value: REFERENCE } });
+    fireEvent.click(screen.getByRole('button', { name: 'Remove it' }));
+    await screen.findByText(/Backups: NOT journalled/);
   });
 
   it('says a failed read, and never that there are none', async () => {

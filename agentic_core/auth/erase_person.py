@@ -216,9 +216,10 @@ HOOKS = {
                                    "the account's name", "agentic_core.religious_domain.counts:erase_hook"),
     #  G176 (FU-3489): complaints about how a person's data is used, made by anyone
     "data_complaints.json": ("each data complaint whose way to reach the person is this account's name or holds its email "
-                             "address: its words, that contact, the notes and the answers taken out; its reference and "
+                             "address: its words, that contact, the notes and the answers taken out; an administrator's "
+                             "name and id taken off the steps they recorded; its reference and "
                              "dated steps kept; one that gave no contact names no account and is found only by its "
-                             "reference (G176, FU-3489)", "the account's name or email address, as the contact typed",
+                             "reference (G176, FU-3489)", "the account's name or email address, as the contact typed; its id, on a step",
                              "agentic_core.support.data_complaints:erase_hook"),
     #  merged round G51 (W1914, W1915; P6.7): boards, events and Ask a Scholar by people (held: H64, H65, H14)
     "qep_community.json": ("the person's name replaced by \"an erased account\" on their posts, replies, reactions, "
