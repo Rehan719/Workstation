@@ -180,7 +180,7 @@ export const Wallet: React.FC = () => {
           <p className="text-ink-muted font-bold text-lg mt-2">Capital Fund — practice money shared among the entities (virtual WST).</p>
           <p data-testid="fund-not-offered" className="text-sm text-ink-secondary mt-1">It is not offered to anyone. No real money goes in or comes out, and no return is promised.</p>
         </div>
-        <div className="text-right flex items-center gap-6">
+        <div className="text-right flex flex-wrap items-center gap-6">
            <div>
              <p className="text-xs font-black text-ink-muted uppercase">Available WST</p>
              {loading ? <div className="h-10 w-32 bg-surface-raised animate-pulse rounded" /> :
