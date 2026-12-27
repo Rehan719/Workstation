@@ -3129,8 +3129,9 @@ def journey_summary1825(rec: Dict[str, Any], user: Any) -> Dict[str, Any]:
     if isinstance(ent, dict):
         from agentic_core.economy import revenue as _rv1825
         evs = [e for e in _rv1825._read_rows() if e.get("vsb_id") == vid]
+        gone = _rv1825.answered(evs)             # G193 (FU-3781) - what a reversal answered is not on the books
         for e in evs:
-            if e.get("source") == "marketplace_sale_cost":
+            if e.get("source") == "marketplace_sale_cost" and e.get("id") not in gone:
                 cost_posted += float(e.get("amount_wst") or 0.0)
         for e in evs:
             if e.get("source") != "marketplace_sale":
@@ -3143,16 +3144,18 @@ def journey_summary1825(rec: Dict[str, Any], user: Any) -> Dict[str, Any]:
                 except Exception:               # noqa: BLE001 - a receipt that cannot be read is said
                     receipt = None
             sales.append({"receipt_id": rid or None, "revenue_wst": float(e.get("amount_wst") or 0.0),
-                          "consumed_by_a_cycle": bool(e.get("consumed")),
+                          "consumed_by_a_cycle": bool(e.get("consumed")), "reversed_by": gone.get(e.get("id")),
                           "receipt_read": isinstance(receipt, dict) and bool(receipt),
                           "currency": (receipt or {}).get("currency"),
                           "real_money": (receipt or {}).get("real_money")})
-    revenue_wst = round(sum(s["revenue_wst"] for s in sales), 2)
+    revenue_wst = round(sum(s["revenue_wst"] for s in sales if not s["reversed_by"]), 2)
+    undone = sum(1 for s in sales if s["reversed_by"])
     stages.append(_stage1825(
         "sale", "Its sale", "the revenue events (economy/revenue) and the marketplace's receipts", bool(sales),
         (f"{len(sales)} sale(s) through the marketplace, simulated in virtual WST between accounts on this platform "
          f"(no real money moved and no real buyer paid): {revenue_wst} WST of virtual revenue, each naming its "
-         f"receipt: " + ", ".join(str(s["receipt_id"]) for s in sales) if sales else
+         f"receipt: " + ", ".join(str(s["receipt_id"]) for s in sales)
+         + (f"; {undone} of them reversed since, and not in that figure" if undone else "") if sales else
          ("no sale of this entity's deliverables is recorded" if isinstance(ent, dict)
           else "there is no entity whose sales this account may read")),
         None, {"sales": len(sales), "revenue_wst": revenue_wst, "cost_posted_wst": round(cost_posted, 2), "items": sales},

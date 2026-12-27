@@ -67,4 +67,25 @@ describe('BookReversal', () => {
     expect((await screen.findByTestId('books-unread')).textContent).toContain('A book could not be read whole.');
     expect(screen.queryByTestId('books-empty')).toBeNull();
   });
+
+  it('the question opens in the pressed entry, in view, with the keyboard in it, and gives the keyboard back', async () => {
+    serve({ status: 200, body: BOOKS });
+    const seen: Element[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) { seen.push(this); };
+    render(<BookReversal vsbId="v-made-up" />);
+    const button = await screen.findByTestId('reverse-entry-pay-1');
+    button.focus();
+    fireEvent.click(button);
+    const here = screen.getByTestId('question-here');
+    expect(screen.getByTestId('book-pay-1').contains(here)).toBe(true);
+    expect(here.contains(screen.getByTestId('ask-question'))).toBe(true);
+    expect(document.activeElement).toBe(screen.getByTestId('entry-reversal-reason'));
+    expect(seen).toEqual([here]);
+    //  44 pixels for a finger on a narrow page, 24 on a wide one
+    const keep = screen.getAllByRole('button', { name: /^Keep the/ })[0];
+    for (const b of [button, keep]) for (const c of ['min-h-[44px]', 'sm:min-h-[24px]']) expect(b.className.split(' ')).toContain(c);
+    fireEvent.click(keep);
+    expect(screen.queryByTestId('question-here')).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
 });

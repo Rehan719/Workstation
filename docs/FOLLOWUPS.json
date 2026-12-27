@@ -59219,11 +59219,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3545",
       "note": "",
       "slot_source": "P5.9 is where a wrong posting is corrected by a reversal (clause 3, W1803)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The question opens inside the pressed entry in both panels, is brought into view and takes the keyboard, and gives it back when it closes (QuestionHere.tsx). The buttons are at least 24 pixels high, and 44 on a narrow page. Guards: BookReversal.test.tsx, PostingReversal.test.tsx. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3781",
@@ -59237,11 +59242,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.9",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3545",
       "note": "",
       "slot_source": "P5.9 is where a wrong posting is corrected by a reversal (clause 3, W1803)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "A reversed cost is passed over wherever the books are asked for it (revenue._cost_in: the next sale posts the cost once) and in the journey's figures, where a reversed sale is left out too. Guard: test_g193_last.py. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3782",
@@ -59255,11 +59265,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3545",
       "note": "",
       "slot_source": "the same slot as FU-3640, whose kind it is",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Each children's record is looked through by itself: one proven unreadable stays shut, unchanged and named by its file, and the others are cleaned (one_delete.MANY); a learner's delete of everything meets it the same way. Child mode is never open to a child whose own or guardian's record cannot be read: its page holds help and tell someone only, and its guardian cannot hand over, issue a code or read about it until the file is mended. Guard: integration_tests/test_g193_last.py. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3720",

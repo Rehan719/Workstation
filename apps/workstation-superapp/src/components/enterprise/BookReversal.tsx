@@ -5,6 +5,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { apiJson, errorMessage } from '../../lib/api';
 import { AskPerson } from '../AskPerson';
+import { QuestionHere, ROW_BUTTON } from './QuestionHere';
 
 export interface BookEntry {
   book: string; entry_id: string; at: string | null; amount_wst: number; what: string; reversed_by: string | null; reversible: boolean;
@@ -90,7 +91,31 @@ export const BookReversal: React.FC<{ vsbId: string }> = ({ vsbId }) => {
                 {e.reversible && (
                   <button type="button" data-testid={`reverse-entry-${e.entry_id}`}
                     onClick={() => { setAsking(e); setNote(''); setRefused(''); }}
-                    className="ml-2 text-xs font-semibold text-warn underline">{e.unfinished ? 'Finish the reversal' : 'Correct by reversal'}</button>
+                    className={ROW_BUTTON}>{e.unfinished ? 'Finish the reversal' : 'Correct by reversal'}</button>
+                )}
+                {asking?.book === e.book && asking.entry_id === e.entry_id && (
+                  <QuestionHere>
+                    <label className="block text-xs text-ink-muted">
+                      Why was entry {asking.entry_id} wrong?
+                      <textarea aria-label={`Why was entry ${asking.entry_id} wrong?`} data-testid="entry-reversal-reason" value={reason}
+                        onChange={e => setReason(e.target.value)}
+                        className="block w-full mt-1 text-xs bg-surface border border-subtle rounded-lg p-2 text-ink-secondary" />
+                    </label>
+                    <AskPerson
+                      question={`Reverse entry ${asking.entry_id}?`}
+                      kind="confirmation"
+                      options={[
+                        { id: 'reverse', label: 'Ask for the reversal',
+                          differs: ('files a hold at Change Control for an administrator\'s decision; once it is approved, asking '
+                            + 'again makes one opposite entry in each book that holds a side of this one. Nothing already kept is changed'),
+                          undo: 'a reversal cannot be undone: if the entry was right after all, make it again' },
+                        { id: 'keep', label: 'Keep the entry', differs: 'nothing is filed and nothing is changed',
+                          undo: 'there is nothing to undo', recommended: true },
+                      ]}
+                      typeBack={{ optionId: 'reverse', text: asking.entry_id,
+                        label: `Type the entry's identifier (${asking.entry_id}) to ask for its reversal` }}
+                      onChoose={id => { const e = asking; setAsking(null); if (id === 'reverse' && e) void reverse(e); }} />
+                  </QuestionHere>
                 )}
               </li>
             ))}
@@ -102,30 +127,6 @@ export const BookReversal: React.FC<{ vsbId: string }> = ({ vsbId }) => {
             ))}
           </ul>
         </>
-      )}
-      {asking && (
-        <div className="space-y-2">
-          <label className="block text-xs text-ink-muted">
-            Why was entry {asking.entry_id} wrong?
-            <textarea aria-label={`Why was entry ${asking.entry_id} wrong?`} data-testid="entry-reversal-reason" value={reason}
-              onChange={e => setReason(e.target.value)}
-              className="block w-full mt-1 text-xs bg-surface border border-subtle rounded-lg p-2 text-ink-secondary" />
-          </label>
-          <AskPerson
-            question={`Reverse entry ${asking.entry_id}?`}
-            kind="confirmation"
-            options={[
-              { id: 'reverse', label: 'Ask for the reversal',
-                differs: ('files a hold at Change Control for an administrator\'s decision; once it is approved, asking '
-                  + 'again makes one opposite entry in each book that holds a side of this one. Nothing already kept is changed'),
-                undo: 'a reversal cannot be undone: if the entry was right after all, make it again' },
-              { id: 'keep', label: 'Keep the entry', differs: 'nothing is filed and nothing is changed',
-                undo: 'there is nothing to undo', recommended: true },
-            ]}
-            typeBack={{ optionId: 'reverse', text: asking.entry_id,
-              label: `Type the entry's identifier (${asking.entry_id}) to ask for its reversal` }}
-            onChoose={id => { const e = asking; setAsking(null); if (id === 'reverse' && e) void reverse(e); }} />
-        </div>
       )}
       {note && <p data-testid="entry-reversal-answer" className="text-xs text-ink-secondary">{note}</p>}
       {refused && <p data-testid="entry-reversal-refused" role="alert" className="text-xs font-bold text-warn">{refused}</p>}

@@ -148,10 +148,19 @@ def record_event(vsb_id: str, kind: str, amount_wst: float, source: str, ref: st
 
 def cost_on_the_books(deliverable_key: str) -> Optional[Dict[str, Any]]:
     """W1787 - the cost event already recorded for a deliverable (by its key), pending or consumed, or None."""
-    for ev in _read_rows():
-        if ev.get("kind") == "cost" and ev.get("deliverable_key") == deliverable_key:
-            return dict(ev)
-    return None
+    return _cost_in(_read_rows(), deliverable_key)
+
+
+def answered(rows: List[Dict[str, Any]]) -> Dict[str, str]:
+    """Each event a reversal answered, and that reversal's id."""
+    return {ev["reverses"]: ev["id"] for ev in rows if ev.get("reverses")}
+
+
+def _cost_in(rows: List[Dict[str, Any]], deliverable_key: str) -> Optional[Dict[str, Any]]:
+    """The deliverable's cost that stands. G193 (FU-3781) - one that was reversed is not on the books: the next sale posts it again."""
+    gone = answered(rows)
+    return next((dict(ev) for ev in rows if ev.get("kind") == "cost" and ev.get("deliverable_key") == deliverable_key
+                 and ev.get("id") not in gone), None)
 
 
 def record_sale(vsb_id: str, price_wst: float, receipt_id: str, deliverable_key: str, declared_cost_wst: float,
@@ -175,8 +184,7 @@ def record_sale(vsb_id: str, price_wst: float, receipt_id: str, deliverable_key:
         rows = _read_rows()
         rev = _ev("revenue", price_wst, "marketplace_sale", note or "a sale of the entity's deliverable (virtual WST)")
         rows.append(rev)
-        before = next((dict(ev) for ev in rows if ev.get("kind") == "cost"
-                       and ev.get("deliverable_key") == deliverable_key), None)
+        before = _cost_in(rows, deliverable_key)
         cost = None
         if before is None:
             cost = {**_ev("cost", declared_cost_wst, "marketplace_sale_cost",
@@ -439,7 +447,7 @@ class EventRefused(ValueError):
 def events_of(vsb_id: str) -> List[Dict[str, Any]]:
     """The entity's events, each saying which event answers it, if one does."""
     rows = [e for e in _read_rows() if e.get("vsb_id") == vsb_id]
-    by = {e["reverses"]: e["id"] for e in rows if e.get("reverses")}
+    by = answered(rows)
     return [{**e, "reversed_by": by.get(e["id"])} for e in rows]
 
 

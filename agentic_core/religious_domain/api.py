@@ -1792,9 +1792,19 @@ def replay_self_delete(name: str, user_id: str, at: str, part: str = "") -> int:
             n += len(gone)
     n += _circle.replay_self_delete(who, at, token)
     from agentic_core.api import qep_children as _qc2926
-    n += _qc2926.replay_self_delete(who, at)
+    from agentic_core.auth import one_delete as _od193
+    shut = None
+    try:
+        n += _qc2926.replay_self_delete(who, at)
+    except _qc2926.StoreUnavailable as exc:                    # G193 - one damaged children's record stays shut, by itself
+        shut = _od193.shut_row("child_part", _qc2926._record_path(name), exc, "an adult's own children's record")
+        if shut is None:
+            raise
     n += _m1905.replay_self_delete(key, at)
-    return n + _m1918.palace.replay_self_delete(key, at)
+    n += _m1918.palace.replay_self_delete(key, at)
+    if shut:
+        raise _od193.StaysShut([shut], n)
+    return n
 
 
 def learner_key_for(name: str) -> str:

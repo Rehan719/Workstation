@@ -40,6 +40,16 @@ def replay(lines: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Dict
         by.setdefault(kind, []).append((e, thing))
     out, shut = [], []
     for kind, rows in by.items():
+        for p in MANY[kind]() if kind in MANY else ():       # FU-3782 - each file by itself: one that is shut keeps nobody else's shut
+            try:
+                out += [e for e, _thing in KINDS[kind][1](rows, [p])]
+            except Exception as exc:                 # noqa: BLE001 - raised again unless this one file is shut to all
+                row = shut_row(kind, p, exc)
+                if row is None:
+                    raise
+                shut.append(row)
+        if kind in MANY:
+            continue
         files: Dict[Any, List[Tuple[Dict[str, Any], str]]] = {}
         for r in rows:
             files.setdefault(FILE[kind](r[0]) if kind in FILE else None, []).append(r)
@@ -47,11 +57,24 @@ def replay(lines: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Dict
             try:
                 out += [e for e, _thing in KINDS[kind][1](mine)]
             except Exception as exc:                 # noqa: BLE001 - looked at, and raised again unless the file itself is shut to all
-                why = _shut(kind, p, exc) if p is not None else None
-                if why is None:
+                row = shut_row(kind, p, exc) if p is not None else None
+                if row is None:
                     raise
-                shut.append({"kind": kind, "what": KINDS[kind][0], "file": str(p), "why": why, "seen": seen(p)})
+                shut.append(row)
     return out, shut
+
+
+def shut_row(kind: str, p: Any, exc: Exception, what: str = "") -> Any:
+    """The file P as the list of shut files names it, or None when it is not proven shut to every reader (_shut)."""
+    why = _shut(kind, p, exc)
+    return None if why is None else {"kind": kind, "what": what or KINDS[kind][0], "file": str(p), "why": why, "seen": seen(p)}
+
+
+class StaysShut(Exception):
+    """FU-3782 - a delete of everything took out DONE records and met files that stay shut (their rows)."""
+    def __init__(self, rows: List[Dict[str, Any]], done: int):
+        super().__init__("a file stays shut")
+        self.rows, self.done = rows, done
 
 
 def seen(p) -> Any:
@@ -187,13 +210,19 @@ def _circle(rows):
     return c._change(run)
 
 
-def _child_parts(rows):
+def _child_files():
+    from agentic_core.api import qep_children as q
+    folder = q._record_path("x").parent
+    return sorted(folder.glob("*.json")) if folder.is_dir() else []
+
+
+def _child_parts(rows, files=None):
     """One numbered child's practice, the feedback for them, or the children's circle, of an adult's own record (FU-3640). The file is
     named by a digest, so each is asked for the ids."""
     from agentic_core.api import qep_children as q
     from agentic_core.config import store_lock
-    folder, want, done = q._record_path("x").parent, {t: e for e, t in rows}, []
-    for p in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+    want, done = {t: e for e, t in rows}, []
+    for p in _child_files() if files is None else files:
         with store_lock(p):
             rec = q._load(p)
             ids = rec.get("ids") or {}
@@ -401,8 +430,11 @@ def _upload_rows(_e):
 FILE: Dict[str, Callable] = {
     "kept": _log_file, "reflection": _own_writing, "circle": _of("agentic_core.religious_domain.circle", "_path"),
     "week_entry": _of("agentic_core.api.wellbeing", "_store_path"), "week_share": _of("agentic_core.api.wellbeing", "_store_path"),
+    "palace_place": _of("agentic_core.religious_domain.immersive.palace", "_path"),
     "upload": _upload_rows, "science_source": _own_science, "science_collection": _own_science,
     "design": _of("agentic_core.api.resource_fabric", "_STORE"), "cascade": _of("agentic_core.api.resource_fabric", "_SWARM_STORE")}
+#  FU-3782 - a kind whose things are in many files, one for each person: each is looked through by itself
+MANY: Dict[str, Callable] = {"child_part": _child_files}
 #  its kinds have a reader that takes what the strict one refuses, so only a file that is no JSON at all is shut to it
 TOLERANT = ("design",)
 

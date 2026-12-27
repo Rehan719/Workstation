@@ -27,7 +27,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from agentic_core.auth.core import get_current_user
-from agentic_core.config import atomic_write_json, data_path, read_json_strict, store_lock
+from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict, store_lock
 from agentic_core.religious_domain import api as _qep
 from agentic_core.religious_domain import approval_pack as _ap
 from agentic_core.religious_domain.memorization import practice as _practice
@@ -123,7 +123,22 @@ def _record_path(adult: str):
 
 
 def _load(path) -> dict:
-    return read_json_strict(path, {"children": {}}, expect=dict)
+    """The record whole, or StoreUnavailable. G193 (FU-3782) - a record whose parts are not in their shape is not whole either, so
+    every reader refuses the same file."""
+    rec = read_json_strict(path, {"children": {}}, expect=dict)
+    parts = [rec.get(k) or {} for k in ("children", "feedback", "ids", "circle")]
+    if not all(isinstance(x, dict) for x in parts) or not all(isinstance(v or [], list) for x in parts[:2] for v in x.values()):
+        raise StoreUnavailable(path, "a part of it is not in the shape of its store")
+    return rec
+
+
+def unread(adult: str) -> bool:
+    """G193 (FU-3782) - whether the record kept under this account's name cannot be read whole now (none is no trouble)."""
+    try:
+        _load(_record_path(adult))
+        return False
+    except Exception:                                   # noqa: BLE001 - whatever stopped the read, it was not read
+        return True
 
 
 def _keep(path, rec: dict) -> None:

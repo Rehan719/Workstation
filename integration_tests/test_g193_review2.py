@@ -139,7 +139,7 @@ def test_g193_r2_nothing_is_recalled_while_the_log_is_shut(one, monkeypatch, tmp
 def test_g193_r2_each_kind_names_its_own_file_or_is_taken_out_unread():
     from agentic_core import older_copies as OC
     from agentic_core.store_paths import DATA_DIR
-    assert set(OD.KINDS) - set(OD.FILE) == {"project", "listing"}
+    assert set(OD.KINDS) - set(OD.FILE) == {"project", "listing", "child_part"} and set(OD.MANY) == {"child_part"}
     for k, where in OD.FILE.items():
         p = pathlib.Path(where({"user_id": "gone", "part": f"{k}:gone"})).resolve()
         rel = p.relative_to(pathlib.Path(DATA_DIR).resolve()).as_posix() if pathlib.Path(DATA_DIR).resolve() in p.parents else p.name
