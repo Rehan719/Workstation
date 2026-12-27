@@ -385,6 +385,9 @@ def serve(root: Path, bound: float = 180.0) -> Dict[str, Any]:
     """The sandbox's server in a box of its own: its code read only, its stores, and nothing of the coordinator's."""
     from scripts import tester_sandbox as sb
     root = Path(root).resolve()
+    head = sb.marker(root)
+    if head is None or head.get("torn_down"):               # what was typed wrong is said first, whether or not this machine has a box
+        raise sb.Refused("the root is not a tester sandbox that is still open")
     extra = _python(sys.prefix, sys.base_prefix)
     return sb.serve(root, bound, wrap=box([root / "code", root / "SANDBOX.json", *extra], [root / "box"], root / "code", server=True))
 

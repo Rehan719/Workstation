@@ -295,13 +295,26 @@ def stop_left_over(folder: pathlib.Path) -> None:
     write(folder / "state.json", st)
 
 
+def wait_for(p: subprocess.Popen, seconds: Optional[float] = None) -> int:
+    """p's exit code; subprocess.TimeoutExpired after `seconds`. Asked twice a second, never one long wait: on Windows a wait
+    for a process hears no Ctrl-C until that process ends, so a person's stop would wait for a step of up to four hours."""
+    end = None if seconds is None else time.monotonic() + seconds
+    while True:
+        left = 0.5 if end is None else min(0.5, max(0.0, end - time.monotonic()))
+        try:
+            return p.wait(left)
+        except subprocess.TimeoutExpired:
+            if end is not None and time.monotonic() >= end:
+                raise subprocess.TimeoutExpired(p.args, float(seconds or 0)) from None
+
+
 def in_own_python(folder: pathlib.Path, args: List[str]) -> int:
     """This same program in the folder's own Python. G163 review - Ctrl-C reaches both, and subprocess.run would kill the
     other a quarter of a second later, leaving the runtime and the step it was stopping alive: this one waits for it."""
     p = subprocess.Popen([str(venv_python(folder)), str(pathlib.Path(__file__).resolve()), *args])
     while True:
         try:
-            return p.wait()
+            return wait_for(p)
         except KeyboardInterrupt:
             say("Stopping what was started. This can take half a minute ...")
 
@@ -442,7 +455,7 @@ def step(folder: pathlib.Path, kind: str, slot: str, modality: str, tags: Dict[s
     allowed = float(limit or LIMITS[kind])
     ended = ""
     try:
-        code = p.wait(allowed)
+        code = wait_for(p, allowed)
     except subprocess.TimeoutExpired:
         ended, code = f"it ran past the {minutes(allowed)} it is given and was ended", 1
     finally:
