@@ -134240,7 +134240,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                #  G159, ON PURPOSE: the bundle's entry, a later round's too
                or "(G159; P16.25)" in h
                #  2026-12-26, ON PURPOSE: an entry of the 26th that opens with its merged round is a later round's
-               or re.match(r"- \*\*2026-12-26 \(G\d", h)
+               #  2026-12-27, ON PURPOSE: and so is one of the 27th
+               or re.match(r"- \*\*2026-12-2[67] \(G\d", h)
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
                                                                    re.M)), (
         "an entry above W1740's is not a later round's")
@@ -166547,7 +166548,7 @@ def test_w2000_the_capability_census_holds_only_what_its_sources_hold_and_says_w
         assert e["exists"] is (row["state"] not in ("nothing_built", "excluded")), row["id"]
     #    a planted value is refused by --check, naming the capability; the census as generated passes it
     rc_ok, said_ok = _w2000_census(root, tmp_path / "unused.json", "--check", "--against", str(out))
-    assert rc_ok == 0 and "\nok - " in "\n" + said_ok, said_ok[-400:]
+    assert rc_ok == 0 and "\nok - " in "\n" + said_ok, said_ok[:2000]
     plant = json.loads(text)
     victim = next(e for e in plant["capabilities"] if e["verified"] == "none" and e["kind"] == "resource")
     victim["verified"] = ["test_w2000_a_planted_guard"]
@@ -175004,7 +175005,10 @@ def test_w2403_the_appearance_is_measured_on_every_run_and_nothing_is_kept_unles
                          "CHROME_PATH", "GITHUB_STEP_SUMMARY", "GITHUB_SHA"}, env_names
     for p in (root / "agentic_core").rglob("*.py"):
         t = p.read_text(encoding="utf-8", errors="replace")
-        assert "appearance_smoke" not in t and not any(n in t for n in env_names if n.startswith("APPEARANCE_")), p
+        #  CHANGED ON PURPOSE (2026-12-27, G185, FU-3514): the accessibility page says what this script checks, and reads its words
+        #  as text; it runs nothing and reads no setting of it
+        named = p.name != "accessibility_page.py" or "subprocess" in t or "environ" in t
+        assert not (named and "appearance_smoke" in t) and not any(n in t for n in env_names if n.startswith("APPEARANCE_")), p
     dep = (root / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
     assert dep.count("`scripts/appearance_smoke.mjs`") == 1 and "kept 3 days, and nothing on a green run" in " ".join(
         dep.split())
@@ -184016,7 +184020,9 @@ _D03_STATES = ("Loading", "Refreshing", "Empty", "Unavailable", "Denied", "Simul
 #  D03, 6 Dec 2026): this round touches none of them (W2405 L3)
 #  CHANGED ON PURPOSE (2026-12-14, merged round G50: W1913): components/qep/Worship.tsx's one Arabic node (a dua's
 #  Arabic from its licensed source, none yet): lang="ar" dir="rtl" font-arabic, the same classes as the studio's
-_D03_QEP_DIGEST = "d12261923a7cd3e414095695d0a050a11fd71952176480177f5dc31f390998ba"
+#  CHANGED ON PURPOSE (2026-12-27, G187 review 2): a quote (components/qep/QuotedText.tsx) is drawn with the line height the
+#  other verses have (leading-loose), so its marks can be read; nothing else moved
+_D03_QEP_DIGEST = "2973a732bf8e1a1691f31637c6aacf16c9e4ce055a68b8cdb96980508845a54c"
 
 
 def _d03_tags(text, name):
