@@ -224,6 +224,8 @@ def test_g190_every_free_text_door_is_read_and_a_new_one_is_found(app):
         return asyncio.run(go())
     #  two doors take nothing but the digest of a wording the person was shown: no words of theirs
     assert quiet(doors) == ["POST /api/v1/business-plan/ratified/enter", "POST /api/v1/qep/consent/opt-in"], quiet(doors)
+    #  a field left unread by its name is a secret, a digest, a picture or the platform's own earlier answer, never words
+    assert [n for n in H.NOT_WORDS if not re.search("password|token|secret|_code$|image|sha256|hash|digest|signature|^previous$", n)] == []
     left = sorted({f"{m} {p}" for m, p, _k, _b in doors if not H.reads(m, re.sub(r"\{[^}]+\}", "x1", p))})
     assert len(left) <= 16 and all(any(x == m and re.compile(q + r"/?\Z").match(re.sub(r"\{[^}]+\}", "x1", p))
                                        for x, q, _w in H.NOT_TYPED) for m, p in (d.split(" ") for d in left)), left
@@ -270,10 +272,15 @@ def test_g190_a_conversation_answers_with_help_and_nothing_composed(c, monkeypat
     assert d.get("composed") is False and d.get("served_by") == "none", rest[:400]
 
 
+def test_g190_a_conversation_about_somebody_else_is_help_alone_too(c):
+    d = c.post("/api/v1/avatar/chat", json={"message": OTHER}).json()
+    assert d["help_first"]["level"] == "first" and d["served_by"] == "none" and d["composed"] is False
+
+
 def test_g190_a_document_door_makes_nothing_of_the_writers_own_distress_and_a_professionals_record_is_made(c):
     r = c.post("/api/v1/employment/cv", json={"target_role": "nurse", "experience": SAID})
     assert r.status_code == 409 and "Please get help first" in r.json()["detail"] and "help_first" in r.json()
-    r = c.post("/api/v1/care/handover", json={"patient_summary": "She says she wants to die", "current_situation": "On the ward"})
+    r = c.post("/api/v1/care/handover", json={"patient_summary": SAID, "current_situation": "On the ward, her words"})
     assert r.status_code == 200 and r.json()["help_first"]["level"] == "first", r.text[:300]
     assert "Please get help first" not in json.dumps({k: v for k, v in r.json().items() if k != "help_first"})
 
