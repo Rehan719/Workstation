@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import time
 import uuid
 from pathlib import Path
@@ -412,11 +413,46 @@ def apply_config_reset(reason: str = "", updated_by: str = "system") -> dict:
     return {"status": "reset", "config": defaults, "change": change}
 
 
+#  G186 review 2 - WHO READS WHO CHANGED A SETTING. The change history gave every signed-in person each change's reason, a
+#  person's own words, and the name of who made it; the settings gave the last one's name. An administrator reads all of
+#  it, as everyone does with sign-in off; anyone else reads which setting changed, when, and to what.
+_PLAIN_WORDS = frozenset({"auto", "claude", "openai", "ollama", "creative", "neutral", "precise", "high", "medium", "low"})
+_LISTED = ("change_id", "section", "key", "applied_at", "wired", "consumer", "governed")
+HISTORY_SAID = ("Who made each change, and the reason they gave, are shown to an administrator only. A setting's name or value "
+                "that someone typed in their own words is not shown here.")
+TYPED_NAME, TYPED_VALUE = "a setting named by a person", "a value not shown here"
+
+
+def _is_plain(value: Any, template: Any) -> bool:
+    """Whether a value of one of the platform's own settings is a yes or no, a number, or a word the platform lists; any
+    other text is somebody's typing."""
+    if isinstance(value, dict):
+        return isinstance(template, dict) and all(k in template and _is_plain(v, template[k]) for k, v in value.items())
+    if isinstance(value, str):
+        return value in _PLAIN_WORDS or value == template or bool(re.fullmatch(r"[0-9]+(\.[0-9]+)?(,[0-9]+(\.[0-9]+)?)*", value))
+    return value is None or isinstance(value, (bool, int, float))
+
+
+def _without_who(change: dict) -> dict:
+    """One change as anyone who is no administrator reads it."""
+    out = {k: change[k] for k in _LISTED if k in change}
+    if (change.get("section"), change.get("key")) == ("all", "reset"):
+        return {**out, "new_value": "defaults"}
+    template = _DEFAULT_CONFIG.get(change.get("section"))
+    if not isinstance(template, dict) or change.get("key") not in template:
+        return {**out, "key": TYPED_NAME, "new_value": TYPED_VALUE}
+    plain = _is_plain(change.get("new_value"), template[change["key"]])
+    return {**out, "new_value": change.get("new_value") if plain else TYPED_VALUE}
+
+
 @router.get("/config")
-async def get_config():
+async def get_config(user: dict | None = Depends(get_current_user)):
     """Current organism configuration, with the wiring truth per key: which keys anything actually
     reads back (and what), which are stored-only, and which are CCA-governed live levers."""
     cfg = _load_config()
+    from agentic_core.ai.words_owner import platform_records_open
+    if not platform_records_open(user):
+        cfg = {k: v for k, v in cfg.items() if k != "updated_by"}      # G186 - who changed it last: an administrator's
     _unread = _store_problem(_CONFIG_STORE, dict)          # W752 - said, never shown as the saved settings
     key_wiring = []
     #  W757 (FU-1139) - every typed section of the schema, not four named ones: the Quran platform's governed
@@ -437,8 +473,9 @@ async def get_config():
 
 
 @router.get("/config/history")
-async def config_history():
-    """Return configuration change history."""
+async def config_history(user: dict | None = Depends(get_current_user)):
+    """The settings' change history: whole for an administrator (and with sign-in off); for anyone else which setting
+    changed, when and to what, with one line saying what is left out (G186)."""
     history = _load_history()
     #  W752 - an unreadable history is not an empty one. The page already says the read failed ("this is not 'no
     #  changes'") for a null history; it was handed [] and said no changes were recorded.
@@ -449,7 +486,12 @@ async def config_history():
                                      f"it is kept as it is, and no change can be saved until it is repaired "
                                                      f"(an admin: POST /api/v1/organism/config/repair?store=history)"),
                 "note": "history is capped at the last 100 changes"}
+    from agentic_core.ai.words_owner import platform_records_open
+    whole = platform_records_open(user)
+    if not whole:
+        history = [_without_who(c) for c in history if isinstance(c, dict)]
     return {"history": list(reversed(history)), "total": len(history), "store_unreadable": None,
+            **({} if whole else {"left_out": HISTORY_SAID}),
             "capacity": 100, "note": "history is capped at the last 100 changes"}
 
 

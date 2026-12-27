@@ -24,13 +24,13 @@ const ok = (body: unknown): Reply => ({ status: 200, body });
 const UPDATE = '/api/v1/organism/config/update';
 const HISTORY = '/api/v1/organism/config/history';
 
-function serve() {
+function serve(history: Reply = changed.history_after as Reply) {
   const answers: Record<string, Reply> = {
     '/api/v1/organism/health-summary': ok(captured.health), '/api/v1/organism/lifecycle': ok(captured.life),
     '/api/v1/organism/systems': ok(captured.systems), '/api/v1/organism/nervous/signals?n=25': ok(captured.signals),
     '/api/v1/organism/self-healing/log': ok(captured.heal_log), '/api/v1/organism/genome': ok(captured.genome),
     '/api/v1/organism/config': ok(captured.config),
-    [UPDATE]: changed.update_nested as Reply, [HISTORY]: changed.history_after as Reply,
+    [UPDATE]: changed.update_nested as Reply, [HISTORY]: history,
   };
   const sent: { url: string; body: unknown }[] = [];
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
@@ -103,5 +103,18 @@ describe('OrganismAnatomy, a setting of several values shown and changed readabl
     await waitFor(() => expect(screen.getByText(/domains\.religion: /).textContent).toContain(
       'domains.religion: enabled: true; priority: high → enabled: false; priority: high'));
     expect(document.body.textContent).not.toContain('[object Object]');
+  });
+
+  //  G186 - a person who is no administrator is given no name, reason or value before, and one line that says so
+  it('says a change with no name on it, and that who made it is an administrator\'s to read', async () => {
+    const left = 'Who made each change, and the reason they gave, are shown to an administrator only.';
+    serve(ok({ history: [{ change_id: 'c1', section: 'gateway', key: 'max_tokens', new_value: 4097, wired: true,
+      applied_at: '2026-12-27T09:00:00Z' }], total: 1, capacity: 100, store_unreadable: null, left_out: left, note: 'capped' }));
+    render(<OrganismAnatomy />);
+    await waitFor(() => expect(screen.getAllByTestId('config-nested').length).toBeGreaterThan(0));
+    fireEvent.click(screen.getByRole('button', { name: 'Change history' }));
+    await waitFor(() => expect(screen.getByTestId('config-history-left-out').textContent).toBe(left));
+    expect(screen.getByText(/gateway\.max_tokens: /).textContent).toBe('2026-12-27T09:00:00 · gateway.max_tokens: → 4097');
+    expect(document.body.textContent).not.toMatch(/· by|undefined/);
   });
 });

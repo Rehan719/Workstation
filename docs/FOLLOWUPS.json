@@ -58336,6 +58336,25 @@
       "note": "G166 review 1 (2026-12-26) read the two clauses against the code and both hold: (1) each trial keeps its rows, differences or clock readings, and a figure is computed again from them; (2) a score-like key is refused in a definition, an arm's measures and a kept record. The sentence after them (nothing here sets a switch, listens, or sends anything to anyone) is no longer true to the letter: E6's child listens on 127.0.0.1 with sign-in on in that one process, as FU-3062 asked. The landing says so when it marks the item. G166 review 2 (2026-12-26): the listener cannot be moved to the test driver and FU-3062 stay met: its ACCEPT asks that E6 itself gain the path \"through the loopback listener with sign-in on in the arm's sandbox\", and E6 is run by the lab's own runner at the Owner's command, so what starts the listener is the product's lab. P17.34 therefore STAYS OPEN: its sentence \"nothing here sets a switch, listens\" is not true of that one path. It closes when the Owner says that a loopback listener inside a trial's own sandbox is allowed there, or when that path is taken out and FU-3062 opened again. No landing marks it before.",
       "slot_source": "the item whose last row this round closed",
       "tier": 2
+    },
+    {
+      "id": "FU-9910",
+      "title": "Runs asked for a business are in no download: not in the asker's, and not in the business's",
+      "why": "Found by G186 step 1's first review. A run of the AI organisation's teams (org_cascade_runs.json, proposed_catalogue.json) asked for a business is that business's, whoever asked, and its owner reads it on the business's own page. A person's own download leaves it out and says so (RUNS_SAID in agentic_core/migration/bundle.py), and a business's download does not carry it. Nothing is hidden or lost; it cannot yet be taken away. ACCEPT: a business's own download carries each run and proposed catalogue asked for it, read by the rule its page uses (agentic_core/api/swarm.py), with another person's words left out and said so; a restore puts them back; the sentence in both downloads is made true again; a guard drives a business's owner, a former owner and a stranger.",
+      "source": "G186 step 1, review 1 (P16.21, 2026-12-27)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/migration/bundle.py",
+        "agentic_core/api/swarm.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P16.21",
+      "status": "open",
+      "closed_by": null,
+      "note": "Numbered after FU-9909, which another part of the same round holds.",
+      "tier": 2,
+      "slot_source": "P16.21: its clause (4), what a download carries"
     }
   ],
   "routes": [

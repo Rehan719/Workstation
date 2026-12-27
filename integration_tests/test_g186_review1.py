@@ -110,7 +110,7 @@ def main(to):
     con.executemany("INSERT INTO logs (agent, user_query, ai_response, owner_id, said, timestamp) VALUES (?,?,?,?,?,?)",
                     [(*r, now if r[3] else "2020-01-01T00:00:00Z") for r in rows])
     con.commit()
-    #  bobby's recall: what he typed, which the log knows he typed; and a row whose only words are in carol's record too
+    #  bobby's recall: what bobby typed, which the log knows bobby typed; and a row whose only words are in carol's record too
     held = json.loads((data / "memory.json").read_text(encoding="utf-8"))
     mine = {"owner_id": n, "owner_account_id": d.uid["bobby"], "made_at": now, "agent": "avatar:general"}
     held += [{"text": f"RECALL-8 {TYPED}", "metadata": {**mine, "row_id": "rc-8"}},
@@ -195,7 +195,7 @@ def test_g186_review1_a_file_leaves_out_the_boards_words_however_short_and_no_on
     assert drove["codes"]["bundle bobby"] == 200 and drove["codes"]["craft carol"] == 200
     assert (F["OLD-1"], F["OLD-3"], F["OLD-7"], F["zqadamazq"]) == (False,) * 4
     assert F["OLD-2"], "the row stands: its answer held the platform's words, its prompt did not"
-    #  carol's record holds a question bobby typed: his recall rows stand, and one that cannot be told to be his says so
+    #  carol's record holds a question bobby typed: bobby's recall rows stand, and one that cannot be told to be bobby's says so
     assert F["RECALL-8"] and F["RECALL-9"] and F["left out"] >= 5 and F["said"] == F["left out"]
     assert F["KEPT-4"] and F["KEPT-5"] and F[TYPED]
 

@@ -78505,6 +78505,7 @@
      "check:immune",
      "gateway",
      "module:agentic_core/ai/data_class.py",
+     "module:agentic_core/ai/words_owner.py",
      "module:agentic_core/api/_ai_provenance.py",
      "module:agentic_core/config.py",
      "module:agentic_core/gaas/v5/__init__.py",
@@ -90073,6 +90074,7 @@
     "imports": [
      "agentic_core/ai/data_class.py",
      "agentic_core/ai/gateway.py",
+     "agentic_core/ai/words_owner.py",
      "agentic_core/api/_ai_provenance.py",
      "agentic_core/auth/core.py",
      "agentic_core/config.py",

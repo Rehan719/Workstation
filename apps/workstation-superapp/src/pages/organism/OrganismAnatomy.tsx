@@ -625,10 +625,11 @@ export const OrganismAnatomy: React.FC = () => {
               {history?.history != null && history.history.length === 0 && <p className="text-xs text-ink-muted italic">no changes recorded yet</p>}
               {(history?.history ?? []).map((c: any, i: number) => (
                 <p key={i} className="text-xs font-mono text-ink-muted">
-                  {String(c.applied_at || c.at || '').slice(0, 19)} · {c.section}.{c.key}: {valueText(c.old_value)} → <span className="text-ink">{valueText(c.new_value)}</span>
-                  <span className="text-ink-muted"> · by {c.updated_by}{c.wired === false ? ' · stored-only' : ''}</span>
+                  {String(c.applied_at || c.at || '').slice(0, 19)} · {c.section}.{c.key}: {'old_value' in c ? `${valueText(c.old_value)} ` : ''}→ <span className="text-ink">{valueText(c.new_value)}</span>
+                  <span className="text-ink-muted">{c.updated_by ? ` · by ${c.updated_by}` : ''}{c.wired === false ? ' · stored-only' : ''}</span>
                 </p>
               ))}
+              {history?.left_out && <p data-testid="config-history-left-out" className="text-xs text-ink-muted mt-1">{history.left_out}</p>}
               {history?.note && <p className="text-xs text-ink-muted italic mt-1">{history.note}</p>}
             </div>
           )}
