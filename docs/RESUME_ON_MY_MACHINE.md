@@ -704,10 +704,14 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     person's device and marketing messages, data sent abroad, EU rules for an EU audience, reporting sellers to the
     tax authority, gifts, accessibility). Under your standing ruling all six are now drafted as rows, none confirmed.
     Say if any should go or be split. Default if you say nothing: they stay as drafts, and the row stays open.
-  - FU-9990 (G185, 26 Dec 2026): no trial of the platform by disabled people is recorded. Before the public release, ask
+  - FU-3560 (G185, 26 Dec 2026): no trial of the platform by disabled people is recorded. Before the public release, ask
     three to five people who use the web differently to do three real tasks each, and pay them for their time. A page now
     says what is known to be hard and takes a report from anyone. Default if you say nothing: the page says that no trial
     is recorded, and the row stays open.
+  - FU-3561 (G185, 27 Dec 2026): a signed-in child sees child mode in place of every page, so cannot open the page that
+    takes a report of what is hard to use, nor the one that says what is kept in the browser. Before the children's hold
+    opens, say how a child, or their guardian for them, does both; G176 asks the same of the data complaint page. Default
+    if you say nothing: child mode stays as it is, the children's tools stay held, and the row stays open.
   - FU-3486 (G170, 26 Dec 2026): confirming the drafted fields takes 96 confirmations, one at a time. A quicker way is
     proposed, not built: each different wording shown once with the rows it stands on, and a dated record kept for
     each field. Say yes or no. Default if you say nothing: you confirm one at a time, as now.

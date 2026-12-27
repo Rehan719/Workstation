@@ -12,7 +12,7 @@
   "helper": 1,
   "listing_filtered": 21,
   "own_record": 16,
-  "platform_op": 146
+  "platform_op": 149
  },
  "unclassified": 0,
  "sites": [
@@ -57,7 +57,7 @@
    "function": "list_reports",
    "kind": "admin_route",
    "n": 1,
-   "line": 147,
+   "line": 197,
    "class": "platform_op",
    "why": "the accessibility reports people left, which hold no account and no business record"
   },
@@ -66,7 +66,7 @@
    "function": "mark_answered",
    "kind": "admin_route",
    "n": 1,
-   "line": 158,
+   "line": 208,
    "class": "platform_op",
    "why": "marks one accessibility report answered and removes the way to reply and, with its number typed back, its words; no business record"
   },
@@ -1861,7 +1861,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 1,
-   "line": 1510,
+   "line": 1517,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   },
@@ -1870,7 +1870,7 @@
    "function": "_account",
    "kind": "role_test",
    "n": 2,
-   "line": 1510,
+   "line": 1517,
    "class": "platform_op",
    "why": "the erasure refuses to erase the administrator's account"
   }

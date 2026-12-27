@@ -58190,13 +58190,13 @@
       "owner_gated": false,
       "slot": "P2.40",
       "status": "done",
-      "closed_by": "W3525",
+      "closed_by": "W3529",
       "note": "",
       "slot_source": "P2.40 holds the pages' open truth rows; the privacy register's own item is done",
       "tier": 1,
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G185: one module opens the browser's speech engines (lib/browserSpeech.ts); each control says beside itself, before it is pressed, that the voice or the words may go to the browser's maker, and 'on this device' only on the browser's own plain yes. Closed on the faith, care and law pages, for those subjects and to a child. The record (agentic_core/privacy_facts.py) and the outside-parties draft name it; a page file off the record is a finding. Learned: nothing new was learned",
+      "close_note": "G185: one module opens the browser's speech engines (lib/browserSpeech.ts); each control says beside itself, before it is pressed, that the voice or the words may go to the browser's maker, and 'on this device' only of a reading voice the browser marks as local, never of the microphone. Closed on the faith, care and law pages, for those subjects and to a child. The record (agentic_core/privacy_facts.py) and the outside-parties draft name it; a page file off the record is a finding. Learned: nothing new was learned",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
     },
@@ -58216,7 +58216,7 @@
       "owner_gated": false,
       "slot": "P2.40",
       "status": "done",
-      "closed_by": "W3525",
+      "closed_by": "W3529",
       "note": "",
       "slot_source": "P2.40 holds the pages' open truth rows; the privacy register's own item is done",
       "tier": 2,
@@ -58241,18 +58241,18 @@
       "owner_gated": false,
       "slot": "P5.20",
       "status": "done",
-      "closed_by": "W3525",
+      "closed_by": "W3529",
       "note": "",
       "slot_source": "P5.20 holds the page a person asks for help on (where_help.py)",
       "tier": 2,
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G185: /accessibility, open without an account: what is known to be hard, what was checked, and a form that keeps a report for the Owner with a dated receipt, bounded and sent nowhere. It claims no standard. The trial by disabled people is the Owner's: FU-9990. Learned: nothing new was learned",
+      "close_note": "G185: /accessibility, open without an account: what is known to be hard, what was checked, and a form that keeps a report for the Owner with a dated receipt, bounded for each sender and sent nowhere. It claims no standard. The trial by disabled people is the Owner's: FU-3560. Learned: nothing new was learned",
       "closed_on": "2026-12-26",
       "learned": "nothing new was learned"
     },
     {
-      "id": "FU-9990",
+      "id": "FU-3560",
       "title": "OWNER: arrange a trial of the platform by disabled people, before the public release",
       "why": "A trial of the platform by disabled people has not been held, and none is recorded, so nobody knows what they would find: the checks are a program's, and a rule engine cannot say whether a page makes sense when it is read aloud. G185 built the page that says what is known to be hard and takes a report from anyone (FU-3514); it is no substitute. RECOMMENDED: before the public release, ask three to five people who use the web differently (a screen reader, the keyboard alone, large text or zoom, a learning difficulty) to do three real tasks each, pay them for their time, and keep what they say as follow-up rows. Whom to ask, when and what to pay are the Owner's: no letter is sent by the platform.",
       "source": "G185 (FU-3514; 2026-12-26)",
@@ -58386,6 +58386,25 @@
       "status": "open",
       "closed_by": null,
       "note": ""
+    },
+    {
+      "id": "FU-3561",
+      "title": "A child who is signed in meets child mode on every page, so cannot open the page that takes a report of what is hard to use",
+      "why": "Found by review 2 of G185. components/ChildModeGate.tsx draws child mode in place of the whole app for a child's account, and core.child_may_call refuses its calls outside child mode. The accessibility page (/accessibility) and the page that says what is kept in the browser (/kept-in-your-browser) are open to anyone, but not to a signed-in child, and child mode shows no link to either; the child can tell someone in child mode, which is a safeguarding message and not a report of what is hard to use. No child has an account outside the made-up review ones (the children's tools are held), so nobody meets this today. The same question as the data complaint page's own row (G176), and best answered once for both. ACCEPT: before the children's hold opens, the Owner has said how a child, or their guardian for them, reports what is hard to use and sees what is kept in the browser, and the way chosen is on the child's own screens, in a child's words, with the ways to get help first.",
+      "source": "G185 review 2 (2026-12-27)",
+      "found": "2026-12-27",
+      "files": [
+        "apps/workstation-superapp/src/components/ChildModeGate.tsx",
+        "agentic_core/auth/core.py",
+        "agentic_core/api/accessibility.py"
+      ],
+      "severity": "medium",
+      "owner_gated": true,
+      "slot": "OWNER",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "tier": 2
     }
   ],
   "routes": [
