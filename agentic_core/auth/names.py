@@ -49,9 +49,10 @@ TWIN_REFUSED = ("An account already holds this name written another way (in capi
                 "named after the account, and on Windows the two would share one, so one person would be shown the other's: choose another "
                 "name. Nothing was created.")
 TWIN_HELD = ("Another account's name differs from this one only in capitals, blanks or accents. On a Windows or macOS machine the two "
-             "share the files kept under a name, their practice records among them, so each may be shown the other's. Both are kept: "
-             "remove one of them on the machine (python -m agentic_core.auth.remove_account NAME), and make that person an account "
-             "under another name.")
+             "share the files kept under a name, their practice records among them, so each may be shown the other's. Both are kept. "
+             "One of them can be removed on the machine (python -m agentic_core.auth.remove_account NAME) and that person made an account "
+             "under another name; on Windows or macOS that also removes the files the two share, so let both people download their own "
+             "file first.")
 
 
 def twin(users, name) -> "str | None":
