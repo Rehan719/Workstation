@@ -150,10 +150,10 @@ def main(to):
             seen.update(on=True, files=set())
             places = MD.read(*MD.bundle(d, who, vid))
             seen["on"] = False
-            opened = {f for f in seen["files"] for pat in MOVED if fnmatch.fnmatchcase(f, "*/" + pat)}
+            opened = {pat for f in seen["files"] for pat in MOVED if fnmatch.fnmatchcase(f, "*/" + pat)}     # by name, never a count
             rows = [json.loads(x) for k, v in places.items() if k.startswith(("data.jsonl", "organisation.jsonl")) for x in v.splitlines()]
             got[f"{who} {'business' if vid else 'own'}"] = {
-                "marked": sorted(k for k, v in places.items() if MARK in v and k != "<raw>"), "opened": len(opened),
+                "marked": sorted(k for k, v in places.items() if MARK in v and k != "<raw>"), "opened": sorted(opened),
                 "read": len(seen["files"]), "stores": sorted({r["store"].split("/")[0] for r in rows if r.get("store")}),
                 "others": sorted(k for k, v in places.items() if any(
                     MD.MARK[p] + " a made-up note" in v for p in ("alice", "paren") if p != who)),
