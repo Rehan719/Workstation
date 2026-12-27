@@ -4,7 +4,7 @@
 // moderator decides; nothing here hides or removes anything).
 import React, { useState } from 'react';
 import { apiJson, errorMessage } from '../../lib/api';
-import { DataComplaintLink } from '../DataComplaintLink';   // G176 (FU-9334)
+import { DataComplaintLink } from '../DataComplaintLink';   // G176 (FU-3489)
 
 export type LegalLink = { title: string; href: string; published: boolean; said: string };
 export type Legal = { terms_of_use: LegalLink; privacy_notice: LegalLink; claims_no_legal_duty_met: boolean };

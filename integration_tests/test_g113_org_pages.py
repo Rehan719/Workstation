@@ -28,7 +28,8 @@ from test_g17_org import _done, _got  # noqa: E402
 from test_g110a_roles_run import ON, SEAT, _assign, _design, _open, _w  # noqa: E402
 
 SRC = ROOT / "apps/workstation-superapp/src"
-PAGES = ("components/org/OrganisationTree.tsx", "components/org/RoleDetail.tsx", "components/org/CoverageMatrix.tsx",
+PAGES = ("components/org/OrganisationAtWork.tsx",         # G145 (FU-3255)
+         "components/org/OrganisationTree.tsx", "components/org/RoleDetail.tsx", "components/org/CoverageMatrix.tsx",
          "components/org/RoleActs.tsx", "components/org/OrganisationHierarchy.tsx")
 REASON = "made-up: the note leaves out the month's third figure"
 
@@ -177,10 +178,13 @@ def test_g113_fu3214_a_roles_page_shows_its_duties_runs_outcomes_lessons_and_hol
             r = _role(client, W, who, SEAT)
             assert r.status_code == 404 and r.text.replace(ea, "X") == _role(client, W, who, SEAT, none).text.replace(
                 none, "X"), (who, r.text[:200])
-        #  Workstation's role page: the administrator's; no runs kept, said so; its act needs the HIGH record
+        #  Workstation's role page: the administrator's; its own runs and duties read as an entity's are (CHANGED ON
+        #  PURPOSE, G145, FU-3255: it said none were kept); its acts, the three states beside retire, need the HIGH record
         w = _got(_role(client, W, "adm", "cascade_cfo", "platform"))
-        assert w["runs"] == [] and w["runs_basis"] == hierarchy.PLATFORM_RUNS_SAID
-        assert w["acts"][0]["change_type"] == "platform_roster" and w["acts"][0]["names"] == \
+        assert w["runs"] == [] and "this seat's assignments in this organisation" in w["runs_basis"]
+        assert [d["duty_key"] for d in w["duties"]["rows"]] == ["cascade_cfo#0"]
+        assert [x["act"] for x in w["acts"]] == ["pooled", "latent", "retire"]
+        assert w["acts"][0]["change_type"] == "platform_roster" and w["acts"][-1]["names"] == \
             "platform_roster:cascade_cfo:retire"
         assert _role(client, W, "ann", "cascade_cfo", "platform").status_code == 404
     finally:
@@ -235,7 +239,7 @@ def test_g113_fu3216_the_page_only_starts_the_act_and_only_a_persons_record_acti
         state = lambda: next(n["state"] for n in _nodes(_got(_tree(client, W, "ann"))) if n["seat_id"] == seat)  # noqa: E731
         assert state() == "latent"
         url = f"/api/v1/org/{ea}/design/roles/{seat}"
-        body = {"to": "active", "reason": "made-up: typed back on the page", "cca_id": cid}
+        body = {"typed": seat, "to": "active", "reason": "made-up: typed back on the page", "cca_id": cid}
         r = client.post(url, headers=H["ann"], json=body)
         assert r.status_code == 409 and ("not approved by a person" in r.text or "not by a person" in r.text), r.text
         #  an approval no person made activates nothing; a machine applying a person's record is refused
@@ -260,7 +264,18 @@ def test_g113_fu3216_the_page_only_starts_the_act_and_only_a_persons_record_acti
         assert writes == {"POST"}
         acts = src["components/org/RoleActs.tsx"]
         assert "'/api/v1/cca/submit'" in acts and "/design/roles/" in acts
-        posts = re.findall(r"apiJson[^(]*\(\s*([^,]+),\s*\{\s*method:\s*'POST'", "".join(src.values()))
+        #  CHANGED ON PURPOSE (G145, FU-3255): the organisation-at-work page writes only to the organisation's own acts
+        #  (one caller, `${base}${path}`, its paths listed here), the request and the two applying routes
+        work = src.pop("components/org/OrganisationAtWork.tsx")
+        assert set(re.findall(r"void act\(['`](/[a-z-]+(?:/[a-z-]+)?)", work)) == {
+            "/duties/standing-order", "/duties/file", "/assignments", "/duties/ivva-finding"}
+        assert set(re.findall(r"`/assignments/\$\{a\.assignment_id\}/([a-z]+)`", work)) == {"run", "check"}
+        rx = r"apiJson[^(]*\(\s*([^,]+),\s*\{\s*method:\s*'POST'"
+        for x in re.findall(rx, work):
+            assert x == "`${base}${path}`" or "cca/submit" in x or "design/roles" in x or "/platform/roster/" in x, x
+        assert "const ready = typed === p.seat_id && !busy" in work and "disabled={busy || typed !== scope ||" in work
+        assert not any(w in work for w in ("/implement", "/review", "/approve", "/ivva/"))
+        posts = re.findall(rx, "".join(src.values()))
         #  CHANGED ON PURPOSE (G136c, FU-3217 (a)): the third is Workstation's roster record applied by the Owner
         assert len(posts) == 3 and all("cca/submit" in x or "design/roles" in x or "/platform/roster/" in x
                                        for x in posts), posts

@@ -898,7 +898,7 @@ async def delete_listing(listing_id: str, user: dict | None = Depends(get_curren
     return {"deleted": listing_id, "retired_to_draft": None}
 
 
-async def _refund_or_record(ledger, user_id: str, amount: float, why: str) -> str:
+async def _refund_or_record(ledger, user_id: str, amount: float, why: str, closes: str | None = None) -> str:
     """W505 (FU-017) — give back a charge whose sale was never recorded, or record the debt loudly.
 
     Returns a sentence for the caller. A refund that fails is NOT swallowed: the buyer is out of pocket
@@ -907,9 +907,10 @@ async def _refund_or_record(ledger, user_id: str, amount: float, why: str) -> st
     while money has moved."""
     if not ledger or amount <= 0:
         return ""
+    #  G156 (FU-3453): `closes` names the open sale the charge was for, so the refund and the sale's end are one write
     user_id = getattr(ledger, "payer_key", None) or user_id      # review 2 of W2707 - the wallet it was taken from
     try:
-        await ledger.credit_tokens(user_id, amount, f"refund: {why}")
+        await ledger.credit_tokens(user_id, amount, f"refund: {why}", **({"closes": closes} if closes else {}))
         return (f" Your {amount} WST was refunded because the sale could not be recorded.")
     except Exception as refund_err:
         try:
@@ -917,13 +918,20 @@ async def _refund_or_record(ledger, user_id: str, amount: float, why: str) -> st
             _ueg_log({"type": "marketplace.charge_not_refunded", "user_id": user_id,
                       "amount_wst": amount, "because": why[:200],
                       "refund_error": f"{type(refund_err).__name__}: {str(refund_err)[:160]}",
-                      "note": "the buyer was charged, the sale was NOT recorded, and the refund also "
-                              "failed - this debt is owed and must be reconciled by hand",
+                      "note": ("the buyer was charged, the sale was NOT recorded, and the refund also "
+                               "failed - this debt is owed and must be reconciled by hand" if not closes else
+                               #  G156: the wallet store still names the sale, so a refund by hand would be a second one
+                               "the buyer was charged and neither the sale nor the refund was written - the sale "
+                               f"{closes} stays open in the wallet store, and the next start or purchase finishes it "
+                               "or gives the charge back, once: not by hand"),
                       "disclaimer": "Virtual/simulated WST — no real funds moved."})
         except Exception:
             pass
         logger.error("marketplace: %s WST charged to %s was NOT refunded after %s (refund failed: %s)",
                      amount, user_id, why[:120], str(refund_err)[:160])
+        if closes:
+            return (f" Your {amount} WST was charged and could NOT be refunded just now; the sale {closes} is kept open "
+                    f"and is finished, or your WST given back, once, at the next start or purchase.")
         return (f" Your {amount} WST was charged and could NOT be refunded automatically; the debt is "
                 f"recorded for reconciliation. Quote this listing and your user id.")
 
@@ -997,6 +1005,7 @@ async def purchase(listing_id: str, req: PurchaseRequest, user: dict | None, *,
     # 11-sale balance with only ONE charge persisted, plus torn listing/receipt state.
     from agentic_core.config import data_path as _dp, store_lock
     with store_lock(_dp("token_ledger_snapshot.json")):
+        await recover_sales()             # G156: a sale an earlier process left half made is settled before this one
         # W348 — the listing is RELOADED inside the lock: each racer otherwise increments its own
         # stale pre-lock copy's sales_count and the last writer wins (audit: 4 recorded of 11).
         listing = _load(listing_id)
@@ -1024,6 +1033,22 @@ async def purchase(listing_id: str, req: PurchaseRequest, user: dict | None, *,
         if expect_total_wst is not None and round(total_cost, 2) != expect_total_wst:      # W3325 (the facade only)
             raise HTTPException(status_code=409, detail=EXPECT_DIFFERS.format(now=round(total_cost, 2),
                                                                               approved=expect_total_wst))
+        #  G156 (FU-3453) - THE RECEIPT IS MADE BEFORE THE DEBIT AND TRAVELS WITH IT: the debit's own write names the
+        #  whole sale, so a process killed anywhere after it leaves what recover_sales() needs to finish it
+        receipt = {
+            "receipt_id": uuid.uuid4().hex[:16],
+            "listing_id": listing_id,
+            "listing_name": listing.name,
+            "user_id": req.user_id,
+            "quantity": req.quantity,
+            "total_cost_wst": total_cost,
+            "purchased_at": time.time(),
+            "status": "confirmed",
+            **({"reference": reference} if reference else {}),
+        }
+        if _sale1787 is not None:
+            receipt.update(currency="WST (virtual)", virtual=True, real_money=False,
+                           price_wst=_sale1787["price_wst"], price_read=_sale1787["price_read"])
         # W505 (FU-017) — what was actually charged, so a later failure can give it back exactly once.
         # A free listing never enters a refund path at all.
         _charged = 0.0
@@ -1036,7 +1061,10 @@ async def purchase(listing_id: str, req: PurchaseRequest, user: dict | None, *,
                 from agentic_core.commercial.token_ledger import key_for as _key2707
                 ledger.payer_key = _key2707(req.user_id, _buyer1751, ledger.ledgers)
                 ledger.initialize_user(ledger.payer_key, UserTier.FREE)
-                success = ledger.consume_tokens(ledger.payer_key, total_cost, f"Purchase: {listing.name}")
+                success = ledger.consume_tokens(ledger.payer_key, total_cost, f"Purchase: {listing.name}",
+                                                sale={"receipt": receipt, "vsb_id": getattr(listing, "vsb_id", "") or "",
+                                                      "from_entity": _sale1787 is not None,
+                                                      "sales_before": listing.sales_count})
                 if not success:
                     raise HTTPException(
                         status_code=402,
@@ -1053,64 +1081,55 @@ async def purchase(listing_id: str, req: PurchaseRequest, user: dict | None, *,
                 raise HTTPException(status_code=500, detail=f"Ledger error: {exc}")
 
         # Record sale (still inside the lock — the listing write is part of the money sequence)
+        _rid = receipt["receipt_id"]
         listing.sales_count += req.quantity
         # W505 (FU-017) — the charge is already made; a save that fails must not leave it standing.
         try:
             _save(listing)
         except Exception as _save_err:
             _note = await _refund_or_record(_ledger, req.user_id, _charged,
-                                            f"the listing {listing_id} could not be saved")
+                                            f"the listing {listing_id} could not be saved", closes=_rid)
             raise HTTPException(status_code=503, detail=(
                 f"The sale could not be recorded ({type(_save_err).__name__}).{_note}")) from None
 
-        receipt = {
-            "receipt_id": uuid.uuid4().hex[:16],
-            "listing_id": listing_id,
-            "listing_name": listing.name,
-            "user_id": req.user_id,
-            "quantity": req.quantity,
-            "total_cost_wst": total_cost,
-            "purchased_at": time.time(),
-            "status": "confirmed",
-            **({"reference": reference} if reference else {}),
-        }
+        # W505 (FU-017) — the last step that can strand a charge. The listing already records the sale here,
+        # so the refund message says both facts rather than implying nothing happened.
+        #  G156: written under the purchase's one lock for every sale (a listing's own sale wrote it after the lock was
+        #  let go, where another process's recovery could have met the sale half made)
+        _rdir = data_path("marketplace/receipts")
+        try:
+            _rdir.mkdir(parents=True, exist_ok=True)
+            atomic_write_json(_rdir / f"{_rid}.json", receipt)
+        except Exception as _rcpt_err:
+            _note = await _refund_or_record(_ledger, req.user_id, _charged,
+                                            f"the receipt for listing {listing_id} could not be written", closes=_rid)
+            raise HTTPException(status_code=503, detail=(
+                f"Your purchase was charged and the sale recorded, but no receipt could be written "
+                f"({type(_rcpt_err).__name__}).{_note}")) from None
+        #  W1787 (P5.2; OWNER RULING 2026-11-22) - still under the purchase's one lock, after the debit: the receipt is
+        #  written, then the sale is recorded in the seller's books, naming the receipt; an entity's sale's receipt then
+        #  names both events
+        receipt.update(_recognise(listing, _sale1787, receipt))
         if _sale1787 is not None:
-            #  W1787 (P5.2; OWNER RULING 2026-11-22) - still under the purchase's one lock, after the debit: the receipt
-            #  is written, then the sale is recorded as the seller's revenue event and, once per deliverable, its
-            #  declared cost as a cost event, both naming the receipt; the receipt then names both
-            _rdir = data_path("marketplace/receipts")
-            receipt.update(currency="WST (virtual)", virtual=True, real_money=False,
-                           price_wst=_sale1787["price_wst"], price_read=_sale1787["price_read"])
             try:
-                _rdir.mkdir(parents=True, exist_ok=True)
-                atomic_write_json(_rdir / f"{receipt['receipt_id']}.json", receipt)
-            except Exception as _rcpt_err:
-                _note = await _refund_or_record(_ledger, req.user_id, _charged,
-                                                f"the receipt for listing {listing_id} could not be written")
-                raise HTTPException(status_code=503, detail=(
-                    f"Your purchase was charged and the sale recorded, but no receipt could be written "
-                    f"({type(_rcpt_err).__name__}).{_note}")) from None
-            receipt.update(_record_sale_1787(listing, _sale1787, receipt, req.quantity))
-            try:
-                atomic_write_json(_rdir / f"{receipt['receipt_id']}.json", receipt)
+                atomic_write_json(_rdir / f"{_rid}.json", receipt)
             except Exception as _again:                 # the receipt stands; the answer names the events
                 logger.error("marketplace: receipt %s could not be rewritten with its events (%s)",
-                             receipt["receipt_id"], type(_again).__name__)
-            return receipt
-    # Persist receipt
-    receipts_dir = data_path("marketplace/receipts")
-    # W505 (FU-017) — the last step that can strand a charge. The listing already records the sale here,
-    # so the refund message says both facts rather than implying nothing happened.
-    try:
-        receipts_dir.mkdir(parents=True, exist_ok=True)
-        atomic_write_json(receipts_dir / f"{receipt['receipt_id']}.json", receipt)
-    except Exception as _rcpt_err:
-        _note = await _refund_or_record(_ledger, req.user_id, _charged,
-                                        f"the receipt for listing {listing_id} could not be written")
-        raise HTTPException(status_code=503, detail=(
-            f"Your purchase was charged and the sale recorded, but no receipt could be written "
-            f"({type(_rcpt_err).__name__}).{_note}")) from None
+                             _rid, type(_again).__name__)
+        if _ledger is not None:
+            try:
+                _ledger.close_sale(_rid)
+            except Exception as _open_still:            # the next recovery finds the receipt and closes it, moving nothing
+                logger.error("marketplace: sale %s could not be closed (%s)", _rid, type(_open_still).__name__)
+    return receipt
 
+
+def _recognise(listing: "Listing", sale: dict | None, receipt: dict) -> dict:
+    """What the sale adds to the seller's books, as the receipt's own keys. Never raises."""
+    total_cost = receipt["total_cost_wst"]
+    if sale is not None:
+        return _record_sale_1787(listing, sale, receipt, receipt["quantity"])
+    said: dict = {}
     # W293 (§12×§5) — a sale of a VSB-attributed listing is RECOGNISED as that VSB's revenue: the
     # (W1787: a listing made from an entity's deliverable never reaches here; its sale is recorded under the lock)
     # same WST the buyer's TokenLedger deducted feeds the seller's next autonomous economy cycle
@@ -1121,14 +1140,14 @@ async def purchase(listing_id: str, req: PurchaseRequest, user: dict | None, *,
             from agentic_core.economy.revenue import record_event
             record_event(listing.vsb_id, "revenue", total_cost, "marketplace_sale",
                          ref=receipt["receipt_id"],
-                         note=f"sale of '{listing.name}' ×{req.quantity} (virtual WST)")
-            receipt["revenue_recognised_for"] = listing.vsb_id
+                         note=f"sale of '{listing.name}' ×{receipt['quantity']} (virtual WST)")
+            said["revenue_recognised_for"] = listing.vsb_id
         except Exception as exc:
             # §12 (W348) — recognition failure is LOUD, never silent: the purchase stands (the
             # buyer was charged) but the receipt and the UEG both carry the honest miss so the
             # seller's books can be reconciled — the audit found this branch swallowing 170
             # recognition failures invisibly.
-            receipt["revenue_recognition_failed"] = str(exc)[:160]
+            said["revenue_recognition_failed"] = str(exc)[:160]
             try:
                 from agentic_core.gaas.v5 import UEGLogger
                 UEGLogger().log({"type": "marketplace.recognition_failed",
@@ -1137,8 +1156,81 @@ async def purchase(listing_id: str, req: PurchaseRequest, user: dict | None, *,
                                  "error": str(exc)[:160]})
             except Exception:
                 pass
+    return said
 
-    return receipt
+
+#  G156 (FU-3453) - A PURCHASE CUT OFF BY THE PROCESS'S END IS FINISHED OR GIVEN BACK, ONCE. An exception was refunded or
+#  recorded (W505); a killed process was not, and its buyer stayed charged with no receipt. The debit now names its sale
+#  in the ledger's own write (TokenLedger.open_sales). recover_sales() runs at the server's start and, under the
+#  purchase's one lock, before every purchase. For each open sale:
+#    - its receipt is on disk: nothing is owed the buyer; the seller's books are brought level and the sale closed;
+#    - its listing can still be read: the listing's count and the receipt are written as the purchase would have, from
+#      the sale the debit named (its own id, price and time; nothing is read again or charged again), then closed;
+#    - its listing cannot be read: the charge is given back, and that credit and the sale's end are one write.
+#  Each step can be cut off and run again: the count is set to a figure, never added to; the receipt has one name; the
+#  books are asked for the receipt first. Virtual WST only. A sale that cannot be settled now stays open and is said.
+def _on_the_books(receipt_id: str) -> dict | None:
+    """The sale as the seller's books already hold it, in the receipt's own keys, or None when they do not."""
+    from agentic_core.economy import revenue
+    kept = {e["kind"]: {"id": e["id"], "amount_wst": e["amount_wst"], "source": e["source"], "ref": e["ref"]}
+            for e in revenue._read_rows()
+            if e.get("ref") == receipt_id and e.get("source") in ("marketplace_sale", "marketplace_sale_cost")}
+    return {"revenue_event": kept["revenue"], "cost_event": kept.get("cost")} if "revenue" in kept else None
+
+
+def _settle(ledger, rid: str, sale: dict) -> str:
+    receipt = dict(sale["receipt"])
+    path = data_path("marketplace/receipts") / f"{rid}.json"
+    try:
+        listing = _load(receipt["listing_id"])
+    except (HTTPException, ValueError):                  # gone, or not a listing any more (pydantic's error is a ValueError)
+        listing = None
+    if not path.exists():
+        if listing is None:
+            ledger.credit_now(sale["payer_key"], sale["amount_wst"],
+                              f"refund: the listing {receipt['listing_id']} of a purchase cut off is gone", closes=rid)
+            return "refunded"
+        if listing.sales_count < sale["sales_before"] + receipt["quantity"]:
+            listing.sales_count = sale["sales_before"] + receipt["quantity"]
+            _save(listing)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        atomic_write_json(path, receipt)
+        done = "completed"
+    else:
+        done = "closed"
+    if listing is not None and sale.get("vsb_id"):
+        listing.vsb_id = sale["vsb_id"]                  # the seller at the sale; this copy is never saved
+        told = _on_the_books(rid)
+        told = ({"revenue_recognised_for": sale["vsb_id"], **told} if told else
+                _recognise(listing, ({"price_wst": receipt["price_wst"], "price_read": receipt["price_read"]}
+                                     if sale.get("from_entity") else None), receipt))
+        if sale.get("from_entity") and "revenue_event" not in (_read_doc(path) or {}):
+            atomic_write_json(path, {**receipt, **told})
+    ledger.close_sale(rid)
+    return done
+
+
+async def recover_sales() -> dict:
+    """settle_sales, for a caller that awaits it."""
+    return settle_sales()
+
+
+def settle_sales() -> dict:
+    """Settle every open sale (above). Never raises: {"completed", "closed", "refunded", "open"}, counts only."""
+    said = {"completed": 0, "closed": 0, "refunded": 0, "open": 0}
+    from agentic_core.config import store_lock
+    try:
+        with store_lock(data_path("token_ledger_snapshot.json")):
+            from agentic_core.commercial.token_ledger import TokenLedger
+            for rid, sale in list(TokenLedger().open_sales.items()):
+                try:                                     # each on a fresh read: a failed one changes no other's figures
+                    said[_settle(TokenLedger(), rid, sale)] += 1
+                except Exception as exc:                 # noqa: BLE001 - said; it stays open for the next time
+                    said["open"] += 1
+                    logger.error("marketplace: the open sale %s was not settled (%s)", rid, type(exc).__name__)
+    except Exception as exc:                             # noqa: BLE001 - an unreadable wallet store refuses the purchase itself
+        logger.error("marketplace: open sales could not be read (%s)", type(exc).__name__)
+    return said
 
 
 def _record_sale_1787(listing: "Listing", sale: dict, receipt: dict, quantity: int) -> dict:

@@ -214,11 +214,11 @@ HOOKS = {
     "qep_count_permissions.json": ("the person's permission to be counted, and a teacher's consent to their "
                                    "circle in an institution's counts, taken out: in no count from then (G48, W1910)",
                                    "the account's name", "agentic_core.religious_domain.counts:erase_hook"),
-    #  G176 (FU-9334): complaints about how a person's data is used, made by anyone
+    #  G176 (FU-3489): complaints about how a person's data is used, made by anyone
     "data_complaints.json": ("each data complaint whose way to reach the person is this account's name or holds its email "
                              "address: its words, that contact, the notes and the answers taken out; its reference and "
                              "dated steps kept; one that gave no contact names no account and is found only by its "
-                             "reference (G176, FU-9334)", "the account's name or email address, as the contact typed",
+                             "reference (G176, FU-3489)", "the account's name or email address, as the contact typed",
                              "agentic_core.support.data_complaints:erase_hook"),
     #  merged round G51 (W1914, W1915; P6.7): boards, events and Ask a Scholar by people (held: H64, H65, H14)
     "qep_community.json": ("the person's name replaced by \"an erased account\" on their posts, replies, reactions, "
@@ -291,7 +291,8 @@ HOOKS = {
 SUBJECT_HOOKS = {
     "migrations/staging": ("a mandate's staging zones (quarantine, raw, normalised, validated, imported) and its "
                            "staging index: the subject's records a tombstone in every zone, every upload that held one "
-                           "erased whole, the names as stated and the object names replaced (W3106, merged round G16)",
+                           "erased whole, the names as stated and the object names replaced (W3106, merged round G16); "
+                           "and what a step of the mandate's plan was given of theirs, or said of it (G159)",
                            "the mandate's id and the subject's source references",
                            "agentic_core.migration.staging:erase_hook"),
     "migrations/crosswalk": ("a mandate's identity crosswalk: each current entry of the subject's source ids superseded "
@@ -371,7 +372,7 @@ SELF_DELETE_HOOKS = {
                     "was at or before the delete, taken out again; nothing kept since is touched",
                     "the account's name and id (the learner's key, and whose the name is now)",
                     "agentic_core.religious_domain.api:replay_self_delete"),
-    #  G176 (FU-9334) - a data complaint's words, removed by an administrator when the person asks. The person may have no
+    #  G176 (FU-3489) - a data complaint's words, removed by an administrator when the person asks. The person may have no
     #  account, so the line's name and id are the complaint's own reference
     "data_complaints.json": ("what one data complaint said (POST /api/v1/support/data-complaints/{complaint_reference}/"
                              "remove): its words, contact, notes and answers taken out again", "the complaint's reference",

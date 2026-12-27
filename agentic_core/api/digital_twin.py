@@ -37,6 +37,7 @@ from agentic_core.auth.core import get_current_user, request_owner_id, user_can_
 from agentic_core.ai.gateway import gateway
 from agentic_core.organism.biobus import biobus
 from agentic_core.api._ai_provenance import (reply_evidence as _reply_evidence)   # W727
+from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 
 router = APIRouter(prefix="/api/v1/twin", tags=["digital-twin"])
 
@@ -316,11 +317,12 @@ async def run_simulation(req: SimulateRequest, user: dict | None = Depends(get_c
         "## Phase 1: Early Dynamics (first third of time horizon)\n"
         "## Phase 2: Mid-Point State (middle third)\n"
         "## Phase 3: End State (final third)\n"
-        "## Key Metrics Over Time (table: Metric | Start | Mid | End | Trend)\n"
+        "## Key Metrics Over Time (table: Metric | which way it moves and why; a value only where a parameter above gives it)\n"
         "## Emergent Behaviours Observed\n"
         "## Failure Modes Triggered (if any)\n"
         "## Sensitivity Analysis (which parameters had most impact)\n"
         "## Conclusions and Recommendations\n"
+        + NO_FIGURES
     )
 
     biobus.fire_signal("cognitive", "twin.simulate", f"twin {req.model_id}", 0.7)      # F03 (W1972) - the id only

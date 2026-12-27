@@ -28,7 +28,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from test_mvp_spine import client  # noqa: E402,F401
 
 OSA = "uk-osa-user-to-user"
-EU_ROWS = ("eu-ai-act", "eu-cyber-resilience")
+#  CHANGED ON PURPOSE (G178, FU-3485): the EU data protection and online platforms row is a third
+EU_ROWS = ("eu-ai-act", "eu-cyber-resilience", "eu-dp-and-online-platforms")
 
 
 @pytest.fixture
@@ -44,7 +45,7 @@ def _manifest(H, monkeypatch, *, jurisdictions=("UK",), configurations=None, rea
            "holds": ["core"], "audience": audience, "jurisdictions": list(jurisdictions), "integrations": [],
            "data_classes": [], "documents": []}
     st = {"readable": readable, "current": cur if current else None, "this_build": this_build, "allows": [],
-          "named": [], "suspended": {}}
+          "named": [], "suspended": {}, "data_refusals": []}       # G182: a short data list opens no exit (test_g182_)
     monkeypatch.setattr(H, "manifest_state", lambda: st)
     return cur
 

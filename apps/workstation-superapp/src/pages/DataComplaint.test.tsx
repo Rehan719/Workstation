@@ -1,4 +1,4 @@
-// G176 (FU-9334) - the page anyone may complain on about how their data is used, rendered against its routes' answers
+// G176 (FU-3489) - the page anyone may complain on about how their data is used, rendered against its routes' answers
 // (written here in their shape; integration_tests/test_g176_data_complaints.py drives the routes themselves).
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';

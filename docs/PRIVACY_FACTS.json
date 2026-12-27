@@ -39,7 +39,7 @@
    "what": "what the platform's own stores keep of an address",
    "horizon_membrane": "method, path, status and time; no address",
    "failed_sign_ins": "counted by name and address in process memory for 15 minutes, lost at a restart; never written",
-   "data_complaints": "a complaint about how data is used (data_complaints.json) is kept as: reference, key_sha256, received_at, words, contact, state, steps, answers; no network address and no account of the person; the address is counted in process memory for 15 minutes, lost at a restart",
+   "data_complaints": "a complaint about how data is used (data_complaints.json) is kept as: reference, key_sha256, received_at, words, contact, state, steps, answers; no network address and no account of the person; the address (or, signed in, the account's name) is counted in process memory for 15 minutes, then dropped when the next try by anyone is counted; lost at a restart",
    "read_from": [
     "agentic_core/app_mvp.py (_horizon_observe)",
     "agentic_core/auth/core.py (_ATTEMPTS, ATTEMPT_WINDOW_S)",
@@ -49,7 +49,7 @@
   },
   "loaded_from_another_party": {
    "what": "a script, stylesheet or font a page loads from another host",
-   "files_examined": 372,
+   "files_examined": 380,
    "pages_that_load_from_another_host": [],
    "stale_demonstration_page_present": false,
    "fonts": "no stylesheet of the page code loads a font from another host",
@@ -107,7 +107,12 @@
     "register_rows_whose_hosts_it_fetches": [
      "alquran-cloud-terms"
     ],
-    "receives": "the server's request; no person's address or words"
+    "receives": "the server's request; no person's address or words",
+    "setting": "QURAN_TEXT_FETCH",
+    "setting_by_default": "off: only the exact word true, set on the machine, turns it on",
+    "asked_when": "a page or a tool shows a text this machine does not keep yet and the setting is on",
+    "sends": "a chapter or verse number and an edition's name",
+    "asked_again": "never once kept; a text not given, not for 60 minutes"
    },
    {
     "file": "agentic_core/religious_domain/quran_foundation.py",

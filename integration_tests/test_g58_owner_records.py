@@ -733,7 +733,7 @@ def test_g58_fu2859_a_made_up_adults_delete_everything_stays_deleted_after_a_sna
     jr.write_text("\n".join(x for x in jr.read_text().splitlines()[:-1]) + "\n")
     assert EP.replay(via="g58")["stopped"] is None and EP.held() is None
     #  CHANGED ON PURPOSE at G81 (FU-2926): the learner's own Qur'an delete is a row too
-    #  CHANGED ON PURPOSE at G176 (FU-9334): what a data complaint said, removed when the person asks
+    #  CHANGED ON PURPOSE at G176 (FU-3489): what a data complaint said, removed when the person asks
     assert set(EP.SELF_DELETE_HOOKS) == {"reflection_private", "kept", "user_workspace", "qep_learner",
                                          "data_complaints.json"}
 

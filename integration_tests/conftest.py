@@ -414,6 +414,7 @@ if "commit.gpgsign" not in [os.environ.get(f"GIT_CONFIG_KEY_{_i}") for _i in ran
 SUITE_DEAD_PROXY = "http://127.0.0.1:47"           # a port nothing serves and no test names
 CHILD_GUARD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_child_socket_guard")   # G80 (FU-3006)
 CHILD_RECORD = {"path": None}        # the file a test's Python child writes each refused attempt to (G80, FU-3006)
+SESSION_PROXIES = set()              # the proxies refused in this session, for a guard to read (G171)
 SUITE_REFUSED_SOCKETS = []           # (test id, address) of each refused socket attempt, for a guard to read
 _SOCKET_TEST = {"id": "(outside any test)"}
 _PROXY_KEYS = ("HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY", "https_proxy", "http_proxy", "all_proxy")
@@ -447,6 +448,29 @@ def _proxy_addresses(env):
     return out
 
 
+def hold_proxy_ports(proxies):
+    """G171 - a socket bound, never listening, to each proxy port of this machine that nothing else holds; the caller
+    keeps them. The run's own network (_net_seal) does not show it the environment's proxy, so the port was free here:
+    a server a test started on "any free port" was once given that number, and the guard then refused the test's own
+    server as the proxy. A port that is taken or may not be bound cannot be given to a test either."""
+    import socket as _so
+    held = []
+    for host, port in sorted(proxies, key=str):
+        if host != "this machine" or not port:
+            continue
+        for family, at in ((_so.AF_INET, "127.0.0.1"), (_so.AF_INET6, "::1")):
+            try:
+                s = _so.socket(family, _so.SOCK_STREAM)
+            except OSError:
+                continue
+            try:
+                s.bind((at, port))
+                held.append(s)
+            except OSError:
+                s.close()
+    return held
+
+
 def socket_address_is_this_machine(family, address, proxies=()):
     """True when a connect to `address` stays on this machine and is not a proxy's address."""
     import ipaddress
@@ -473,6 +497,9 @@ def _no_test_opens_a_socket_to_another_machine():
     import ipaddress
     import socket as _so
     proxies = _proxy_addresses(os.environ) | _proxy_addresses({"HTTPS_PROXY": SUITE_DEAD_PROXY})
+    SESSION_PROXIES.update(proxies)
+    #  G171: held until the session ends; on a machine whose run is not sealed, the proxy itself holds its port
+    held_ports = hold_proxy_ports(proxies) if _net_seal.state()["sealed"] else []
     mp = pytest.MonkeyPatch()
     for k in _PROXY_KEYS:
         mp.setenv(k, SUITE_DEAD_PROXY)
@@ -641,6 +668,8 @@ def _no_test_opens_a_socket_to_another_machine():
         yield
     finally:
         mp.undo()
+        for held in held_ports:
+            held.close()
         _started["on"] = False
         CHILD_RECORD["path"] = None
         import shutil as _sh

@@ -219,6 +219,7 @@ export const NAV: NavEntry[] = [
     FINDER + 'telemetry of recorded requests; its archive is the administrator\'s'),
   //  Administration (an administrator's pages: lib/roles.ts ADMIN_PAGES)
   page('accounts',       '/accounts',     'Accounts',           'admin', Users, { roles: 'admin' }),        // W1672
+  page('safeguarding',   '/safeguarding', 'Safeguarding',       'admin', ShieldAlert, { roles: 'admin' }),  // G162 (FU-3475)
   page('feedback-inbox', '/feedback-inbox','Feedback inbox',    'admin', Inbox, { roles: 'admin' }),        // W1674
   detail('organism',     '/organism',     'Organism',           'admin', Activity,
     FINDER + 'the administrator\'s health page; its own words: "ATP here is a SIMULATION"', { roles: 'admin', reachedFrom: ['/'] }),
@@ -251,7 +252,7 @@ export const NAV: NavEntry[] = [
     { kind: 'sign-in' }),
   detail('set-password', '/set-password', 'Set a password',     'settings', KeyRound, "reached from an invitation's link",
     { kind: 'sign-in' }),
-  //  G176 (FU-9334) - open to anyone, with an account or without
+  //  G176 (FU-3489) - open to anyone, with an account or without
   detail('data-complaint', '/data-complaint', 'Complain about how your data is used', 'settings', ShieldAlert,
     'reached from Settings, Support and the sign-in page', { reachedFrom: ['/settings', '/support', '/login'] }),
   //  G58 (FU-2862) - where an outside provider sends the browser back (held: H10, its switch off)

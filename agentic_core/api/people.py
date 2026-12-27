@@ -272,7 +272,13 @@ def _write(path, data: Dict[str, Any]) -> None:
 #  stay apart) - is applied only with its Change Control record: a platform_roster change (HIGH), approved by a person
 #  and ratified by the Board on the Owner's direction, that names exactly this change. Without it nothing is written.
 PLATFORM = {"scope": "workstation", "platform": True}
-ROSTER_OPS = ("retire", "restore", "hold_with")
+#  G145 (FU-3217 (d), FU-3256; P18.6, P18.7) - and the three states an entity's design has, as moves of Workstation's
+#  own seats (active, pooled with the seat that holds it, latent), and a role's terms (its duty's cadence, its mandate's
+#  wording: agentic_core/org/role_terms.py). Each on the same ratified record; IVVA's seats and the Board's take none.
+ROSTER_STATES = {"active": "A", "pooled": "P", "latent": "L"}
+ROSTER_TERMS = ("cadence", "mandate")
+ROSTER_OPS = ("retire", "restore", "hold_with") + tuple(ROSTER_STATES) + ROSTER_TERMS
+ROSTER_FIXED_TIERS = ("board", "ivva", "ivva_seat")
 ROSTER_CHANGE_TYPE = "platform_roster"
 ROSTER_RECORD_NEEDED = ("A change to Workstation's own roster is applied only with its Change Control record: a "
                         "platform_roster change (HIGH), approved by a person and ratified by the Board on the Owner's "
@@ -306,9 +312,15 @@ def _resolve_holder(raw: Dict[str, str], seat_id: str) -> str:
 
 def _raw_holders() -> Dict[str, str]:
     holder: Dict[str, str] = {}
+    pooled: set = set()
     for c in _roster_changes():
-        if c.get("op") == "hold_with" and c.get("holder"):
-            holder[str(c.get("seat_id") or "")] = str(c["holder"])
+        sid = str(c.get("seat_id") or "")
+        if c.get("op") in ("hold_with", "pooled") and c.get("holder"):
+            holder[sid] = str(c["holder"])
+            (pooled.add if c["op"] == "pooled" else pooled.discard)(sid)
+        elif c.get("op") in ("active", "latent") and sid in pooled:
+            holder.pop(sid, None)                       # it leaves the pool that held it
+            pooled.discard(sid)
     return holder
 
 
@@ -317,17 +329,20 @@ def platform_roster_seats() -> List[Dict[str, Any]]:
     (seat_id, title, mandate, source, default kind, holder, state, executes)."""
     from agentic_core.org import design as _design_once      # the one catalogue (read once in a duties run)
     retired: set = set()
+    moved: Dict[str, str] = {}
     for c in _roster_changes():
         sid = str(c.get("seat_id") or "")
         if c.get("op") == "retire":
             retired.add(sid)
         elif c.get("op") == "restore":
             retired.discard(sid)
+        elif c.get("op") in ROSTER_STATES:
+            moved[sid] = ROSTER_STATES[c["op"]]
     holder = _raw_holders()
     return [{"seat_id": s["seat_id"], "title": s["title"], "mandate": s["remit"], "source": "catalogue",
              "default": "platform_resource", "tier": s["tier"], "reporting_line": s["reporting_line"],
              "holder": _resolve_holder(holder, s["seat_id"]),
-             "state": "retired" if s["seat_id"] in retired else s["default_state"],
+             "state": "retired" if s["seat_id"] in retired else moved.get(s["seat_id"], s["default_state"]),
              "executes": s["executes"]["how"]} for s in _design_once.catalogue_now()]
 
 
@@ -360,24 +375,62 @@ def _ratified_record(cca_id: str, seat_id: str, op: str) -> Dict[str, Any]:
     return c
 
 
+def _roster_move_refusal(seat_id: str, op: str, holder: Optional[str], seats: List[Dict[str, Any]]) -> None:
+    """G145 - a move of a seat's state, or of its terms, that the roster never makes, whatever the record says."""
+    seat = next(s for s in seats if s["seat_id"] == seat_id)
+    now = {s["seat_id"]: s["state"] for s in platform_roster_seats()}
+    if seat["tier"] in ROSTER_FIXED_TIERS:
+        raise RosterRefused("The Board's seats and IVVA's are not moved here. Nothing was written.")
+    if now[seat_id] == "retired":
+        raise RosterRefused(f"{seat_id} is retired: restore it first. Nothing was written.")
+    if op in ROSTER_TERMS:
+        return
+    if now[seat_id] == ROSTER_STATES[op]:
+        raise RosterRefused(f"{seat_id} is {op} already. Nothing was written.")
+    if op == "active":
+        from agentic_core.org import role_run as _rr145
+        if not _rr145.executable(seat) or not _has_standing_duty(seat):
+            raise RosterRefused("This role has nothing executable, or no standing duty, in the catalogue, so it is not "
+                                "made active: it stays latent or pooled. Nothing was written.")
+    if op == "pooled" and (holder == seat_id or now.get(holder) not in ("A", "P")
+                           or next(s for s in seats if s["seat_id"] == holder)["tier"] in ROSTER_FIXED_TIERS):
+        raise RosterRefused("A pooled role is held with another active or pooled AI seat, never the Board's or IVVA's. "
+                            "Nothing was written.")
+
+
+def _has_standing_duty(seat: Dict[str, Any]) -> bool:
+    from agentic_core.org import role_duties
+    return bool(role_duties.recurring(seat))
+
+
 def change_platform_roster(seat_id: str, op: str, cca_id: str, holder: Optional[str] = None,
-                           by: str = "the Owner") -> Dict[str, Any]:
-    """Apply one change to Workstation's own roster, with its ratified Change Control record; refused otherwise."""
+                           by: str = "the Owner", value: Optional[str] = None,
+                           duty_key: Optional[str] = None) -> Dict[str, Any]:
+    """Apply one change to Workstation's own roster, with its ratified Change Control record; refused otherwise.
+    G145: `holder` - the seat a pooled one is held with; `value` (and a cadence's `duty_key`) - a role's new terms."""
     from agentic_core.api import swarm as _swarm
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
     seats = _swarm.catalogue()
     ids = {s["seat_id"] for s in seats}
     if op not in ROSTER_OPS:
         raise RosterRefused(f"'{str(op)[:20]}' is not a roster change ({', '.join(ROSTER_OPS)}). Nothing was written.")
-    if seat_id not in ids or (op == "hold_with" and holder not in ids):
+    if seat_id not in ids or (op in ("hold_with", "pooled") and holder not in ids):
         raise RosterRefused("The seat named is not a seat of the catalogue. Nothing was written.")
-    _ratified_record(cca_id, seat_id, op)
+    if op in ROSTER_STATES or op in ROSTER_TERMS:
+        _roster_move_refusal(seat_id, op, holder, seats)
+    named = f"cadence:{value}" if op == "cadence" else op
+    record = _ratified_record(cca_id, seat_id, named)
+    if op in ROSTER_TERMS:
+        from agentic_core.org import role_terms as _rt145
+        why = _rt145.problem(_rt145.PLATFORM, seat_id, op, value, duty_key, record)
+        if why:
+            raise RosterRefused(why)
     path = _platform_roster_path()
     with store_lock(path):
         changes = [c for c in read_json_strict(path, list, expect=list) if isinstance(c, dict)]
         if any(c.get("cca_id") == cca_id for c in changes):
             raise RosterRefused(f"Record {cca_id} was already applied to the roster. Nothing was written.")
-        if op == "hold_with":
+        if op in ("hold_with", "pooled"):
             #  G107 review - the whole chain: every seat whoever finally holds it, with this change made (a seat already
             #  holding others brings them along), so a pair kept apart is never joined through a third seat
             raw = _raw_holders()
@@ -388,8 +441,12 @@ def change_platform_roster(seat_id: str, op: str, cca_id: str, holder: Optional[
             apart = _swarm.holders_apart(now, seats)
             if apart:
                 raise RosterRefused(f"{apart[0]}. Nothing was written.")
-        rec = {"seat_id": seat_id, "op": op, "holder": holder if op == "hold_with" else None, "cca_id": cca_id,
-               "by": by, "at": _now()}
+        rec = {"seat_id": seat_id, "op": op, "holder": holder if op in ("hold_with", "pooled") else None,
+               "cca_id": cca_id, "by": by, "at": _now()}
+        if op in ROSTER_TERMS:
+            rec["value"] = " ".join(str(value).split())
+            if op == "cadence":
+                rec["duty_key"] = duty_key
         atomic_write_json(path, changes + [rec])
     return rec
 

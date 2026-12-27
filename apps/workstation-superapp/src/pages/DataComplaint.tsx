@@ -1,4 +1,4 @@
-// G176 (FU-9334) - A COMPLAINT ABOUT HOW A PERSON'S DATA IS USED: open to anyone, with an account or without, signed in
+// G176 (FU-3489) - A COMPLAINT ABOUT HOW A PERSON'S DATA IS USED: open to anyone, with an account or without, signed in
 // or not. The page says first where to go if someone is in danger, then takes the complaint, shows its reference and its
 // key once, and reads back what happened to it. What it promises is the server's own words (GET
 // /api/v1/support/data-complaints/about), so the page and the route cannot say different things. Nothing typed here is

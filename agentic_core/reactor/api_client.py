@@ -52,7 +52,8 @@ class LiveAPIClient:
         """Mapping logic for real-world free APIs (Article 273)."""
         mappings = {
             "science": "http://export.arxiv.org/api/query",
-            "religion": "https://api.alquran.cloud/v1/ayah", # Standard API for QEP
+            #  no "religion" (second review of G156): the Qur'an's text is asked for through one door only, behind the
+            #  Owner's setting (religious_domain/api.py publisher_text)
             "law": "https://www.courtlistener.com/api/rest/v3/search/",
             "employment": "https://api.adzuna.com/v1/api/jobs/gb/search/1",
             "education": "https://canvas.instructure.com/api/v1/courses" # v0.5 LMS Integration
@@ -64,7 +65,7 @@ class LiveAPIClient:
         # party's name on it. religion returned {"hadith": {"text": "Authentic Hadith retrieved via
         # Sunnah.com API", "grade": "Sahih"}} — an authenticity certification, in the traditional
         # grading vocabulary, for a hadith that does not exist, credited to a service this class
-        # never contacts (its religion mapping points at alquran.cloud). science returned
+        # never contacts (its religion mapping pointed at alquran.cloud). science returned
         # "arXiv:2505.{random}", law a CourtListener case with a random docket id, employment an
         # "80k-120k" band sourced to Adzuna, education a Common Core standard id. Each came back in
         # the live response's own shape with no marker, so the caller could not tell it from a real

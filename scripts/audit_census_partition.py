@@ -179,6 +179,30 @@ def audit_gate() -> List[str]:
     return pf.audit_gate_refusals()
 
 
+def audit_carried() -> List[Dict[str, Any]]:
+    """G177: the items the Owner's word carries into the audit open and switched off (plan_followups.audit_gate_carried)."""
+    from agentic_core import plan_followups as pf          # audit_gate has put the root on the path
+    return pf.audit_gate_carried()
+
+
+def with_carried(got: Dict[str, Any], declared: Dict[str, Any], carried: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """G177: the opening's record names each carried item as open, and each slice holding a surface of one tells its
+    assessor to test that it is off. No carried item is ever told to an assessor as passed."""
+    from agentic_core import plan_followups as pf
+    mods = {s["id"]: set(s.get("modules") or []) for s in declared.get("slices") or []}
+    rows = [dict(row) for row in got["slices"]]
+    for row in rows:
+        for c in carried:
+            if mods.get(row["id"], set()) & set(pf.AUDIT_GATE_CARRIED[c["item"]]["modules"]):
+                row["holds"] += (f". OPEN, NOT PASSED: {c['item']} ({c['title'].rstrip('.').lower()}) comes into this audit "
+                                 f"open, by the Owner's word, and is to be switched off to the public "
+                                 f"(hold {' and '.join(c['holds'])}): test that it IS off for an account made by public "
+                                 "sign-up and with nobody signed in on a production machine, and report any way in. "
+                                 "By the Owner's word its review access stays, so an account of this install that a hold "
+                                 "opens for is no finding")
+    return {**got, "slices": rows, "carried_open": [c["said"] for c in carried]}
+
+
 def main(argv: List[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if not argv:
@@ -201,8 +225,11 @@ def main(argv: List[str] | None = None) -> int:
     out = partition(census, declared)
     if "--surfaces" in argv[1:]:
         #  W1975 (F05, part B) - THE AUDIT OPENS HERE (its slices handed to the workflow), and not while an item of
-        #  Phases 6 to 12 is open: P10.22 excepted only while the register holds the Owner's dated word
-        gate = audit_gate()
+        #  Phases 6 to 12 is open, excepted only on the Owner's dated word: P10.22, and P6.9, P6.16 and P6.17 while
+        #  their holds stand (G177), which the opening names as open and not passed whatever the gate says
+        gate, carried = audit_gate(), audit_carried()
+        for c in carried:
+            print(f"  {c['said']}", file=sys.stderr)
         if gate:
             for g in gate:
                 print(f"  {g}", file=sys.stderr)
@@ -216,7 +243,18 @@ def main(argv: List[str] | None = None) -> int:
             print(f"REFUSING: the slices are not the census ({len(out['problems'])} problem(s)), so no slice is "
                   "handed to an audit. That is not a pass.", file=sys.stderr)
             return 1
-        print(json.dumps(surfaces(census, declared, out), indent=1, ensure_ascii=False))
+        #  G120 (P18.13 clause 2) - each slice with its requirements and their ACCEPT text, and never a claim that
+        #  anything is done: a packet that would carry one is refused, and nothing is handed on
+        from scripts import audit_packets as pk
+        got = with_carried(surfaces(census, declared, out), declared, carried)
+        try:
+            got["slices"] = pk.prepare(got["slices"])
+        except pk.Refused as why:
+            print(f"  {why}", file=sys.stderr)
+            print("REFUSING: a slice's packet carries a completion claim, so no slice is handed to an audit. That is "
+                  "not a pass.", file=sys.stderr)
+            return 1
+        print(json.dumps(got, indent=1, ensure_ascii=False))
         return 0
     for sid, h in out["slices"].items():
         print(f"  {sid}: {len(h['routes'])} route(s), {len(h['pages'])} page(s)")

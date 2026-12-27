@@ -42,7 +42,9 @@ def test_w1728_capture(client, monkeypatch, tmp_path):
                 raise RuntimeError("w1813 a verse the stand-in source does not serve")
 
         def json(self):
-            return {"data": {"text": "tok1 tok2 tok3 tok4"}}
+            s, a = self.url.split("/")[-2].split(":")
+            return {"data": {"text": "tok1 tok2 tok3 tok4", "surah": {"number": int(s)}, "numberInSurah": int(a),
+                             "edition": {"identifier": self.url.rsplit("/", 1)[1]}}}
 
     class _Client:
         def __init__(self, *a, **k):
@@ -56,6 +58,7 @@ def test_w1728_capture(client, monkeypatch, tmp_path):
 
         async def get(self, url, *a, **k):
             return _Resp(url)
+    _Client.stream = __import__("fixtures.publisher_stand_in", fromlist=["stream"]).stream   # review 2 of G156
     monkeypatch.setattr(qep, "httpx", types.SimpleNamespace(AsyncClient=_Client))
     monkeypatch.setattr(qep, "_QURAN_CACHE", tmp_path / "quran_cache")
     (tmp_path / "quran_cache").mkdir()

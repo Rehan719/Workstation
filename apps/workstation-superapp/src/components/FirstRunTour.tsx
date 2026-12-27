@@ -38,7 +38,7 @@ const narrowNow = (): boolean => {
   try { return typeof window.matchMedia === 'function' && window.matchMedia(NARROW_TOUR).matches; } catch { return false; }
 };
 
-//  G176 (FU-9334) - a stranger who comes to complain about their data, and is shown a key once, meets no welcome card over
+//  G176 (FU-3489) - a stranger who comes to complain about their data, and is shown a key once, meets no welcome card over
 //  it. The tour is not marked seen: another page still starts it.
 export const noTourHere = (): boolean => window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/data-complaint';
 

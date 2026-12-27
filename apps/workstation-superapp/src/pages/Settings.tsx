@@ -6,7 +6,7 @@ import { interfaceLanguages, useT } from '../lib/i18n';
 import { getPrefs, setPrefs, clearPrefs, LANGUAGES, type UserPrefs } from '../lib/userPrefs';
 import { coverageFor, applyDocumentDirection } from '../lib/i18n';
 import { clearWorkspaceEverywhere, HISTORY_WORDS } from '../lib/outputHistory';
-import { DataComplaintLink } from '../components/DataComplaintLink';   // G176 (FU-9334)
+import { DataComplaintLink } from '../components/DataComplaintLink';   // G176 (FU-3489)
 import { AskPerson } from '../components/AskPerson';   // W1797 (G14): the two acts that cannot be undone ask first
 import { signInNow, stillSignedIn } from '../lib/outputHistory';   // W1700 - the sign-in this page was loaded for
 import { SignInChanged } from '../components/SignInChanged';   // W1700 - said when another tab's sign-in stops an act

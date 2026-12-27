@@ -1,4 +1,4 @@
-// G176 (FU-9334) - the one link to the page that takes a complaint about how a person's data is used, drawn wherever
+// G176 (FU-3489) - the one link to the page that takes a complaint about how a person's data is used, drawn wherever
 // their data or a privacy notice is spoken of: Settings, the support page, the sign-in page (a person with no account is
 // sent there) and beside the community's privacy notice. Each page writes the address itself, so the page registry's guard sees who links it. Not a router link: it is drawn
 // outside a router too.

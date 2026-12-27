@@ -351,7 +351,10 @@ def test_g132_review2_the_register_claims_no_erasure_of_an_entitys_assets_that_n
     assert len(rows) == 1
     erases = [p for p in (ROOT / "agentic_core").rglob("*.py")
               if re.search(r"@router\.delete\(\s*[\"'][^\"']*(vsb|entit)", p.read_text(encoding="utf-8"))
-              or "entity_assets" in p.read_text(encoding="utf-8") and p.name != "assets.py"]
+              #  CHANGED ON PURPOSE (G172, 2026-12-26): G149's waiting census names the store in a table and opens none
+              #  (test_g149_the_waiting_census_opens_no_store_), so it erases nothing; a delete route in it is still read
+              or "entity_assets" in p.read_text(encoding="utf-8") and p.name != "assets.py"
+              and p.relative_to(ROOT).as_posix() != "agentic_core/api/_waiting_census.py"]
     assert not erases, erases
     assert "erased with the entity" not in rows[0]["kept"], rows[0]["kept"]
     assert "not built" in rows[0]["kept"]

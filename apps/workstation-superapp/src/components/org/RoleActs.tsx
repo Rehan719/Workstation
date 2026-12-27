@@ -3,8 +3,8 @@
 //   1. file the request: POST /api/v1/cca/submit, the change the role's page names (an entity: vsb_evolution naming
 //      organisation_design:{seat}:{to}; Workstation: platform_roster naming platform_roster:{seat}:{op}). Nothing is
 //      active after it: a person decides the record in Change Control.
-//   2. (an entity) apply an approved record: POST /api/v1/org/{vsb_id}/design/roles/{seat_id} with the record's id, the
-//      owner's own act, which the server refuses for a machine and for an approval no person made.
+//   2. (an entity) apply an approved record: POST /api/v1/org/{vsb_id}/design/roles/{seat_id} with the record's id and the
+//      seat's id typed back (read by the server too, G145), the owner's own act, which the server refuses for a machine and for an approval no person made.
 //   2. (Workstation, G136c; FU-3217 (a)) apply a ratified record: POST /api/v1/org/platform/roster/{seat_id} with the
 //      change, the record's id and the seat's id typed back - the Owner's own act at their own session, which the
 //      server refuses for a machine, a service identity and an issued key, and which applies a record once.
@@ -12,7 +12,7 @@
 import React, { useState } from 'react';
 import { apiJson, errorMessage } from '../../lib/api';
 
-export interface RoleAct { act: string; change_type: string; tier: string; names: string; needs: string; applied_by: string }
+export interface RoleAct { act: string; change_type: string; tier: string; names: string; needs: string; applied_by: string; held_with?: boolean }
 
 const field = 'w-full p-2 rounded-xl border border-subtle bg-surface text-xs text-ink focus-visible:ring-2 focus-visible:ring-focus';
 const go = 'px-3 py-1 rounded-xl text-xs font-semibold bg-accent text-accent-ink disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-focus';
@@ -24,6 +24,7 @@ export const RoleActs: React.FC<{ scope: string; seatId: string; title: string; 
   const [reason, setReason] = useState('');
   const [typed, setTyped] = useState('');
   const [record, setRecord] = useState('');
+  const [holder, setHolder] = useState('');
   const [said, setSaid] = useState('');
   const [refused, setRefused] = useState('');
   const [busy, setBusy] = useState(false);
@@ -54,11 +55,11 @@ export const RoleActs: React.FC<{ scope: string; seatId: string; title: string; 
     try {
       if (platform) {
         const r = await apiJson<{ said: string }>(`/api/v1/org/platform/roster/${encodeURIComponent(seatId)}`, { method: 'POST', body: {
-          op: act.act, cca_id: record.trim(), typed } });
+          op: act.act, cca_id: record.trim(), typed, ...(act.held_with ? { holder: holder.trim() } : {}) } });
         setSaid(r.said);
       } else {
         await apiJson(`/api/v1/org/${encodeURIComponent(scope)}/design/roles/${encodeURIComponent(seatId)}`, { method: 'POST', body: {
-          to: act.act, reason: reason.trim(), cca_id: record.trim() } });
+          to: act.act, reason: reason.trim(), cca_id: record.trim(), typed } });
         setSaid(`Applied with record ${record.trim()}: the role is ${act.act}.`);
       }
       onApplied();
@@ -76,7 +77,7 @@ export const RoleActs: React.FC<{ scope: string; seatId: string; title: string; 
               onClick={() => reset(a.act)}
               className={`px-3 py-1 rounded-xl text-xs font-semibold border border-subtle focus-visible:ring-2 focus-visible:ring-focus ${
                 chosen === a.act ? 'bg-accent text-accent-ink' : 'text-ink-secondary hover:bg-surface-raised'}`}>
-              {platform ? a.act : `make it ${a.act}`}
+              {platform && (a.act === 'retire' || a.act === 'restore') ? a.act : `make it ${a.act}`}
             </button>
           ))}
         </div>
@@ -100,7 +101,12 @@ export const RoleActs: React.FC<{ scope: string; seatId: string; title: string; 
               </label>
               <input id="role-act-record" data-testid="role-act-record" value={record} onChange={e => setRecord(e.target.value)}
                 autoComplete="off" className={field} />
-              <button type="button" data-testid="role-act-apply" disabled={!ready || !record.trim()} onClick={() => { void apply(); }}
+              {act.held_with && (<>
+                <label htmlFor="role-act-holder" className="block text-xs text-ink-secondary">The id of the seat it is pooled with</label>
+                <input id="role-act-holder" data-testid="role-act-holder" value={holder} onChange={e => setHolder(e.target.value)}
+                  autoComplete="off" className={field} />
+              </>)}
+              <button type="button" data-testid="role-act-apply" disabled={!ready || !record.trim() || (!!act.held_with && !holder.trim())} onClick={() => { void apply(); }}
                 className={go}>Apply the approved record</button>
           </div>
         </form>

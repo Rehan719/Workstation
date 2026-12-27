@@ -283,7 +283,7 @@ PARAM_OF = {"asset_aid": "aid", "contract_cid": "cid", "kept_rowid": "rowid", "g
             "agui_run_id": "run_id"}
 KINDS.update({
     "username": (PLATFORM, _ADMIN + "the users store is read (POST /api/v1/auth/users/{username}/revoke, W1672)"),
-    #  G176 (FU-9334) - the person who complained reads theirs by a reference and a key in the body, never by an address
+    #  G176 (FU-3489) - the person who complained reads theirs by a reference and a key in the body, never by an address
     "complaint_reference": (PLATFORM, "a complaint anyone made about how their data is used: " + _ADMIN + "the store is read "
                                       "(api/data_complaints.py)"),
     "scholar_id": (PLATFORM, "the scholar roster is the platform's own record, read by every account at "
@@ -443,6 +443,11 @@ for _m, _p in (("GET", "/api/v1/child-mode/guardian/{child}/view"), ("POST", "/a
                ("POST", "/api/v1/child-mode/guardian/{child}/code"),
                ("POST", "/api/v1/child-mode/guardian/{child}/hand-over")):
     ROUTE_CLASS[(_m, _p)] = (DRIVEN, _F04_DRIVEN["guardian_child"], "guardian_child")
+#  G155 review 1 (FU-3471) - a safeguarding concern: the lead's own acts on the platform's safeguarding queue
+for _a in ("open", "dealt-with", "reopen"):          # G162 (FU-3475): and reading one, which is recorded
+    ROUTE_CLASS[("POST", f"/api/v1/child-mode/safeguarding/{{concern_id}}/{_a}")] = (PLATFORM, "the safeguarding lead's alone, at their own session: every other account, an "
+                                           "administrator's or a key among them, is refused 403 before any concern is looked "
+                                           "up, so none learns whether an id is held (test_fu3471_)")
 for _m, _p in (("GET", "/api/v1/assets/{aid}"), ("POST", "/api/v1/assets/{aid}/evidence"),
                ("POST", "/api/v1/assets/{aid}/use")):
     ROUTE_CLASS[(_m, _p)] = (DRIVEN, _F04_DRIVEN["asset_aid"], "asset_aid")

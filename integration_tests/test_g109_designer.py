@@ -214,7 +214,7 @@ def test_g109_fu3144_an_entity_made_before_reads_unchanged(client, store):
         assert design.current(old) is None and design.serving_agent_keys(old) is None
         g = client.get(f"/api/v1/org/{vid}/design").json()
         assert g["designed"] is False
-        r = client.post(f"/api/v1/org/{vid}/design/roles/cascade_cfo", json={"to": "latent", "reason": "w109"})
+        r = client.post(f"/api/v1/org/{vid}/design/roles/cascade_cfo", json={"typed": "cascade_cfo", "to": "latent", "reason": "w109"})
         assert r.status_code == 409 and not store.exists()
         assert vsb._load_vsb(vid) == old                     # the record itself is untouched
     finally:
@@ -298,25 +298,25 @@ def test_g109_fu3147_a_role_is_activated_only_by_the_owners_act_with_its_record(
                      (_cca(vid, "cascade_chro", status="submitted"), "not approved by a person"),
                      (_cca(vid, "cascade_chro", entity="vsb-someone-else"), "not this entity's"),
                      (_cca(vid, "cascade_cdao"), "does not name this change")):
-        r = client.post(url, json={"to": "active", "reason": "w109 a person joins", "cca_id": cid})
+        r = client.post(url, json={"typed": "cascade_chro", "to": "active", "reason": "w109 a person joins", "cca_id": cid})
         assert r.status_code == 409 and why in r.json()["detail"], (cid, r.text[:300])
         assert not store.exists()                                           # nothing written
-    assert client.post(url, json={"to": "active", "reason": " "}).status_code == 422
+    assert client.post(url, json={"typed": "cascade_chro", "to": "active", "reason": " "}).status_code == 422
     ok = _cca(vid, "cascade_chro")
-    r = client.post(url, json={"to": "active", "reason": "w109 a person joins", "cca_id": ok})
+    r = client.post(url, json={"typed": "cascade_chro", "to": "active", "reason": "w109 a person joins", "cca_id": ok})
     assert r.status_code == 200, r.text[:300]
     now = design.current(_load(vid))
     assert _states(now)["cascade_chro"] == "active" and now["history"][-1]["cca_id"] == ok
-    assert client.post(url, json={"to": "pooled", "reason": "w109 not yet"}).status_code == 200
-    assert client.post(url, json={"to": "active", "reason": "again", "cca_id": ok}).status_code == 409  # applied once
-    assert client.post(url, json={"to": "latent", "reason": "w109 paused"}).status_code == 200
+    assert client.post(url, json={"typed": "cascade_chro", "to": "pooled", "reason": "w109 not yet"}).status_code == 200
+    assert client.post(url, json={"typed": "cascade_chro", "to": "active", "reason": "again", "cca_id": ok}).status_code == 409  # applied once
+    assert client.post(url, json={"typed": "cascade_chro", "to": "latent", "reason": "w109 paused"}).status_code == 200
     now = design.current(_load(vid))
     #  FU-3148: the role is kept, with every act in its history; nothing is removed
     assert _states(now)["cascade_chro"] == "latent" and now["roles"][0]
     assert [h["to"] for h in now["history"]] == ["active", "pooled", "latent"]
     assert {r["seat_id"] for r in now["roles"]} == {r["seat_id"] for r in _load(vid)["organisation_design"]["roles"]}
-    assert client.post(f"/api/v1/org/{vid}/design/roles/chief", json={"to": "latent", "reason": "x"}).status_code == 409
-    assert client.post(f"/api/v1/org/{vid}/design/roles/no_such", json={"to": "latent", "reason": "x"}).status_code == 404
+    assert client.post(f"/api/v1/org/{vid}/design/roles/chief", json={"typed": "chief", "to": "latent", "reason": "x"}).status_code == 409
+    assert client.post(f"/api/v1/org/{vid}/design/roles/no_such", json={"typed": "no_such", "to": "latent", "reason": "x"}).status_code == 404
     #  pooled again: never in a pool with a role kept apart from it
     holders = {sid: pid for pid, sids in now["pools"].items() for sid in sids}
     from agentic_core.api import swarm
@@ -354,7 +354,7 @@ def test_g109_fu3147_a_machine_is_refused_403_and_another_persons_entity_is_404(
         H[k] = {"Authorization": f"Bearer {t.json()['access_token']}"}
     vid = _establish(client, BAKERY, headers=H["own"])
     url = f"/api/v1/org/{vid}/design/roles/cascade_chro"
-    body = {"to": "pooled", "reason": "w109"}
+    body = {"typed": "cascade_chro", "to": "pooled", "reason": "w109"}
     r = client.post(url, json=body, headers=H["other"])
     assert r.status_code == 404 and client.get(f"/api/v1/org/{vid}/design", headers=H["other"]).status_code == 404
     assert client.post(f"/api/v1/org/{vid}/design/reread", json={"change": "x"}, headers=H["other"]).status_code == 404
@@ -396,7 +396,7 @@ def test_g109r1_a_machine_approved_record_never_activates_a_role(client, store):
     url = f"/api/v1/org/{vid}/design/roles/cascade_chro"
     for src in ("model_decision_marker", "health_threshold_rule", "low_tier_auto_approval", None):
         cid = _cca(vid, "cascade_chro", source=src)          # None: an unrecorded decision
-        r = client.post(url, json={"to": "active", "reason": "w109r1 a machine approved it", "cca_id": cid})
+        r = client.post(url, json={"typed": "cascade_chro", "to": "active", "reason": "w109r1 a machine approved it", "cca_id": cid})
         assert r.status_code == 409 and "not by a person" in r.json()["detail"], (src, r.text[:300])
         assert not store.exists()                                           # nothing written
 
@@ -415,7 +415,7 @@ def test_g113_review_fu3218_an_unknown_decision_source_is_never_a_persons_approv
         assert cca.machine_approval(rec) and cca.awaiting_board_ratification(rec), src
         for tier in ("LOW", "HIGH"):
             assert cca.awaiting_board_ratification({**rec, "impact_tier": tier}), (src, tier)
-        r = client.post(url, json={"to": "active", "reason": "fu3218 an unknown source", "cca_id": cid})
+        r = client.post(url, json={"typed": "cascade_chro", "to": "active", "reason": "fu3218 an unknown source", "cca_id": cid})
         assert r.status_code == 409 and "not by a person" in r.json()["detail"], (src, r.text[:300])
         imp = {**rec, "status": "implemented"}
         assert cca.machine_approval(imp), src
@@ -426,7 +426,7 @@ def test_g113_review_fu3218_an_unknown_decision_source_is_never_a_persons_approv
     for src in (_IA.SOURCE, _IA.SIGNED_IN_SOURCE, _A.REPRESENTATIVE_SOURCE):
         rec = cca._load_change(_cca(vid, "cascade_chro", source=src))
         assert not cca.machine_approval(rec) and not cca.awaiting_board_ratification(rec), src
-    r = client.post(url, json={"to": "active", "reason": "fu3218 a person", "cca_id": _cca(vid, "cascade_chro")})
+    r = client.post(url, json={"typed": "cascade_chro", "to": "active", "reason": "fu3218 a person", "cca_id": _cca(vid, "cascade_chro")})
     assert r.status_code == 200, r.text[:300]
 
 
@@ -449,7 +449,7 @@ def test_g109r1_an_issued_key_is_refused_403_even_the_owners(client, store, monk
     core._save_users(users)
     K = {"Authorization": f"Bearer {raw}"}
     assert client.get(f"/api/v1/org/{vid}/design", headers=K).status_code == 200      # it may read
-    body = {"to": "pooled", "reason": "w109r1 a job"}
+    body = {"typed": "cascade_chro", "to": "pooled", "reason": "w109r1 a job"}
     r = client.post(f"/api/v1/org/{vid}/design/roles/cascade_chro", json=body, headers=K)
     assert r.status_code == 403 and "never changes an organisation's design" in r.json()["detail"], r.text[:300]
     assert client.post(f"/api/v1/org/{vid}/design/reread", json={"change": "x"}, headers=K).status_code == 403

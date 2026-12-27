@@ -99,8 +99,8 @@ def test_g108a_fu3162_the_cbdo_its_centre_and_the_boards_oversight_are_in_the_on
     t = _load(tv)
     assert bd.cbdo(tv, t)["state"] == "latent"
     url = f"/api/v1/org/{tv}/design/roles/cascade_cbdo"
-    assert client.post(url, json={"to": "active", "reason": "w108a the owner's act"}).status_code == 409
-    ok = client.post(url, json={"to": "active", "reason": "w108a the owner's act", "cca_id": _cca(tv, "cascade_cbdo")})
+    assert client.post(url, json={"typed": "cascade_cbdo", "to": "active", "reason": "w108a the owner's act"}).status_code == 409
+    ok = client.post(url, json={"typed": "cascade_cbdo", "to": "active", "reason": "w108a the owner's act", "cca_id": _cca(tv, "cascade_cbdo")})
     assert ok.status_code == 200, ok.text[:300]
     assert bd.cbdo(tv, _load(tv))["state"] == "active"
     #  Genesis drafted the path for the concept: seventeen steps, drafts labelled, read from the record, and no

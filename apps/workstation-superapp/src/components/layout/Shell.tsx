@@ -19,6 +19,7 @@ import { ClearConversationButton } from '../avatar/ClearConversationButton';   /
 import { ConversationView } from '../conversation/ConversationView';   // W2404 (P11.8) - the Output column's conversation
 import { Dialog } from '../ui/Dialog';   // W2405 (P11.9) - the phone's menu drawer and Output sheet trap and return focus
 import { ReviewBand } from '../ReviewBand';                                 // W1950 - a review account's band
+import { SafeguardingLeadNotice } from '../SafeguardingLeadNotice';         // G162 (FU-3475) - no safeguarding lead is known
 import { PreviewBanner } from '../PreviewBanner';                           // W3400 - the Owner's local preview's banner
 import { useAvatarSession } from '../../hooks/useAvatarSession';
 import { heightClass, footerStep, FOOTER_MIN_HEIGHT_PX, FOOTER_MAX_HEIGHT_PX } from '../../lib/progressWidth';
@@ -272,6 +273,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
           <div className="mx-auto max-w-full min-w-0" data-trusted-shell={trustedShell}>
             <PreviewBanner />
             <ReviewBand />
+            <SafeguardingLeadNotice identity={identity} />
             {children(activeTab)}
           </div>
         </main>
@@ -333,6 +335,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
               <div className="mx-auto max-w-full min-w-0" data-trusted-shell={trustedShell}>
                 <PreviewBanner />
                 <ReviewBand />
+                <SafeguardingLeadNotice identity={identity} />
                 {children(activeTab)}
               </div>
             </main>

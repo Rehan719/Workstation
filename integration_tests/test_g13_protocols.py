@@ -210,7 +210,9 @@ def test_w3301_a_schema_is_handed_out_only_when_vendored_with_its_sha256_and_eve
     #  schema generated from it stay pending (FU-2867); its first file, a2a.json, is the Owner's vendored bundle
     #  CHANGED ON PURPOSE (W3485, landing the Owner's sitting H act 4, 25 Dec 2026): the Owner vendored MCP 2026-07-28
     #  and A2A's a2a.proto (with the schema generated from it), so nothing is pending (it was {"MCP", "A2A"})
-    assert pend == set() and V.verify() == [], (pend, V.verify())
+    #  CHANGED ON PURPOSE (merged round G160; FU-2869, FU-3450): two releases are declared file by file, so each file not
+    #  vendored as declared is pending by name until the Owner's one act (test_g160_ holds which); nothing else is
+    assert pend <= {"ACP_COMMERCE", "AP2"} and V.verify() == [], (pend, V.verify())
     first = {ns for ns, p in V.pending() if p == (V.rows()[ns]["schema_files"] or [{}])[0].get("path")}
     assert first == set()
     for ns in sorted(six):
@@ -221,8 +223,9 @@ def test_w3301_a_schema_is_handed_out_only_when_vendored_with_its_sha256_and_eve
         got, row = V.schema(ns), V.rows()[ns]["schema_files"][0]
         assert got.is_file() and V.sha256_lf(got.read_bytes()) == row["sha256"], ns
         assert re.fullmatch(r"[0-9a-f]{40}", row["commit"]) and row["source_path"] and row["read_on"], row
-    with pytest.raises(V.Refused, match="no schema file"):
-        V.schema("AP2")
+    if "AP2" in pend:                                    # CHANGED ON PURPOSE (G160): declared, pending
+        with pytest.raises(V.Refused, match="pending"):
+            V.schema("AP2")
     # the legacy records are hashed in place, CRLF read as LF
     for ns in ("WORKSTATION_LEGACY_A2A_V3", "WORKSTATION_LEGACY_ACP_V3"):
         assert V.schema(ns).is_file()
@@ -830,7 +833,7 @@ def test_w3302_static_the_writers_are_the_terminals_alone_nothing_connects_out_a
 
 
 # ═══ the charter (W3301): Phase 17 in the plan ═══════════════════════════════════════════════════════════════════════
-def test_g13_charter_phase_17_is_written_and_measured_and_p14_14_stays_open():
+def test_g13_charter_phase_17_is_written_and_measured_and_p14_14_is_done_on_its_record():
     from agentic_core import plan_followups as fu
     fable = (ROOT / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     assert "PHASE P17 — AGENT PROTOCOLS" in fable
@@ -840,14 +843,16 @@ def test_g13_charter_phase_17_is_written_and_measured_and_p14_14_stays_open():
     assert p17 == want, p17
     #  CHANGED ON PURPOSE (W3498, 2026-12-26): P17.2 is marked: nothing its register names is pending, each clause held
     assert items["P17.1"]["done"] and items["P17.3"]["done"] and items["P17.2"]["done"]
-    assert not items["P14.14"]["done"]
+    #  CHANGED ON PURPOSE (G164, the Owner's ruling of 2026-12-26): P14.14 is done on its record that the
+    #  revision is not published; the move itself (FU-2982) is built after launch and rides P14.10
+    assert items["P14.14"]["done"] and not items["P14.10"]["done"]
     reg = json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))
     open_slots = {r["slot"] for r in reg["items"] if r.get("status") == "open"}
     for s in want:
         if not items[s]["done"]:
             assert s in open_slots, f"{s} rides no open row"
-    # MCP-F01's row: open, not the Owner's, on P14.14
-    f01 = [r for r in reg["items"] if r.get("slot") == "P14.14" and "MCP-F01" in r.get("title", "")
+    # MCP-F01's row: open, not the Owner's, on P14.10 (after launch)
+    f01 = [r for r in reg["items"] if r.get("slot") == "P14.10" and "MCP-F01" in r.get("title", "")
            and r.get("status") == "open"]
     assert f01 and all(r["owner_gated"] is False for r in f01)
     # the Owner's sitting (1) row for the schemas and the SDK environments, and its line in the checklist.

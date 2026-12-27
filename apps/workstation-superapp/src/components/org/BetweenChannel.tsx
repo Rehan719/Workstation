@@ -4,15 +4,20 @@
 // words: drawn as text inside a fence that says what it is, never as a link, a control or an instruction. Colours are
 // the design tokens' names only.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { apiJson, errorMessage } from '../../lib/api';
+import { ApiError, apiJson, errorMessage } from '../../lib/api';
 
 export interface BetweenRow {
   message_id: string; seq: number; from_entity: string; to_entity: string; at: string; author_label: string;
   yours: boolean; material: { untrusted: string; fence: string } | null; removed: string | null;
 }
-interface BetweenAnswer { vsb_id: string; other: string; messages: BetweenRow[]; more: boolean; fence: string }
+interface Repaired { at: string; by: string; messages: number; last: number }
+interface BetweenAnswer {
+  vsb_id: string; other: string; messages: BetweenRow[]; more: boolean; fence: string; repaired?: Repaired | null;
+}
 
 const PAGE = 200;
+//  the server could not read part of the record: the answer the repair is offered on
+const torn = (e: unknown) => e instanceof ApiError && e.status === 503;
 
 function keyOf(): string {
   return `b-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
@@ -29,6 +34,11 @@ export const BetweenChannel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
   //  FU-3068 - the author's own message, asked first: its number typed back before anything is sent
   const [removing, setRemoving] = useState<{ id: string; typed: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  //  G164 (the Owner's ruling of 26 Dec 2026) - a channel whose record cannot be read is repaired by a person who has
+  //  written in it: asked, what it would take said by the server, and done only with the last number they type back
+  const [lost, setLost] = useState(false);
+  const [repaired, setRepaired] = useState<Repaired | null>(null);
+  const [repair, setRepair] = useState({ asked: false, typed: '', busy: false, said: '' });
   //  a message sent again after a lost answer keeps its key, so it is stored once; new words take a new key
   const key = useRef<{ words: string; key: string } | null>(null);
   const now = useRef('');
@@ -37,12 +47,14 @@ export const BetweenChannel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
 
   useEffect(() => { setOther(''); setTyped(''); setDraft(''); key.current = null; }, [vsbId]);
 
+  //  G164 review 2 - it can be read and not written in (part of its record is torn): the repair is offered then too
+  const failed = (e: unknown) => { setSaid(errorMessage(e)); if (torn(e)) setLost(true); };
   const load = useCallback((since: number) => {
     const asked = `${vsbId} ${other}`;
     apiJson<BetweenAnswer>(`${path}?since_seq=${since}&limit=${PAGE}`)
       .then(r => {
         if (now.current !== asked) return;
-        setFence(r.fence);
+        setFence(r.fence); setLost(false); setRepaired(r.repaired || null);
         setRows(prev => {
           const have = new Set((since ? prev || [] : []).map(m => m.message_id));
           return [...(since ? prev || [] : []), ...r.messages.filter(m => !have.has(m.message_id))];
@@ -50,10 +62,30 @@ export const BetweenChannel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
         const last = r.messages.reduce((n, m) => Math.max(n, m.seq), since);
         if (r.more && last > since) load(last);
       })
-      .catch(e => { if (now.current === asked) { setRows(null); setSaid(errorMessage(e)); } });
+      .catch(e => {
+        if (now.current !== asked) return;
+        setRows(null); setSaid(errorMessage(e)); setLost(torn(e));
+      });
   }, [other, path, vsbId]);
 
-  useEffect(() => { setRows(null); setSaid(''); setRemoving(null); if (other) load(0); }, [other, load]);
+  useEffect(() => {
+    setRows(null); setSaid(''); setRemoving(null); setLost(false); setRepaired(null);
+    setRepair({ asked: false, typed: '', busy: false, said: '' });
+    if (other) load(0);
+  }, [other, load]);
+
+  const askRepair = (last: number | null) => {
+    if (repair.busy) return;
+    const asked = now.current;
+    setRepair(r => ({ ...r, asked: true, busy: true, said: '' }));
+    apiJson<{ took: { messages: number; last: number } }>(`${path}/repair`, { method: 'POST', body: { confirm_last: last } })
+      .then(() => {
+        if (now.current !== asked) return;
+        setSaid(''); setRepair({ asked: false, typed: '', busy: false, said: '' });
+        load(0);
+      })
+      .catch(e => { if (now.current === asked) setRepair(r => ({ ...r, busy: false, said: errorMessage(e) })); });
+  };
 
   const remove = (m: BetweenRow) => {
     if (busy) return;
@@ -66,7 +98,7 @@ export const BetweenChannel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
         setSaid(''); setRemoving(null);
         setRows(prev => (prev || []).map(x => x.message_id === m.message_id ? r.message : x));
       })
-      .catch(e => { if (now.current === asked) setSaid(errorMessage(e)); })
+      .catch(e => { if (now.current === asked) failed(e); })
       .finally(() => setBusy(false));
   };
 
@@ -83,7 +115,7 @@ export const BetweenChannel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
         setDraft(''); setSaid(r.said || '');
         setRows(prev => (prev || []).some(m => m.message_id === r.message.message_id) ? prev : [...(prev || []), r.message]);
       })
-      .catch(e => { if (now.current === asked) setSaid(errorMessage(e)); })
+      .catch(e => { if (now.current === asked) failed(e); })
       .finally(() => setSending(false));
   };
 
@@ -100,6 +132,29 @@ export const BetweenChannel: React.FC<{ vsbId: string }> = ({ vsbId }) => {
         <button type="submit" data-testid="between-open" className="text-xs text-highlight">Open</button>
       </form>
       {said && <p data-testid="between-said" role="alert" className="text-xs font-bold text-warn">{said}</p>}
+      {lost && (
+        <div data-testid="between-lost" className="space-y-2">
+          <button type="button" data-testid="between-repair" className="text-xs text-highlight" disabled={repair.busy}
+            onClick={() => askRepair(null)}>Ask what a repair would take</button>
+          {repair.said && <p data-testid="between-repair-said" role="alert" className="text-xs text-warn">{repair.said}</p>}
+          {repair.asked && (
+            <p className="space-x-2">
+              <label className="text-xs text-ink-secondary">The last number, typed back
+                <input data-testid="between-repair-last" inputMode="numeric"
+                  className="ml-2 w-16 rounded bg-surface text-ink-secondary px-1" value={repair.typed}
+                  onChange={e => setRepair(r => ({ ...r, typed: e.target.value.trim() }))} /></label>
+              <button type="button" data-testid="between-repair-do" className="text-xs text-warn"
+                disabled={repair.busy || !/^\d+$/.test(repair.typed)}
+                onClick={() => askRepair(Number(repair.typed))}>Repair the channel</button>
+            </p>
+          )}
+        </div>
+      )}
+      {repaired && (
+        <p data-testid="between-repaired" className="text-xs text-ink-muted">This channel&apos;s record was repaired
+          on {repaired.at} by {repaired.by}: the {repaired.messages} message(s) present were kept, numbered up
+          to {repaired.last}.</p>
+      )}
       {rows && (
         <>
           <p data-testid="between-fence" className="text-xs text-ink-muted">{fence}</p>

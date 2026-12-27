@@ -56,3 +56,36 @@ MODEL_AGENTS = ("model: an outside model (the audit's agents made the record, ou
 def model_line_for_record(record_kind: object) -> str:
     """The honest line for an evidence record taken in: an outside model for what the audit's agents made, else none."""
     return MODEL_AGENTS if record_kind in AGENT_MADE else MODEL_NONE
+
+
+#  G145 (P18.6; FU-3175 (b)) - THE READER OF IVVA'S EVIDENCE BY WHAT IT IS ABOUT (agentic_core/org/learning.py independent):
+#  a sealed record may name the one commission whose outcome it measured; IVVA's ingest keeps that id with the record's
+#  class, commit and digest (agentic_core/ivva/worker.py ingest). Read only, from IVVA's own runs; nothing here grades,
+#  writes or decides, and an entity's own IVVA (never independent of it) is not read.
+SUBJECT = {"commission": re.compile(r"cm-[0-9a-f]{12}")}
+
+
+_INDEX: dict = {"stamp": None, "rows": []}
+
+
+def records_for(kind: str, ref: str) -> list:
+    """[{id, class, sha256, commit}] of the sealed records IVVA took back that name this subject; [] when none."""
+    if kind not in SUBJECT or not SUBJECT[kind].fullmatch(str(ref or "")):
+        return []
+    from agentic_core.ivva import agency
+    p = agency.store_path()
+    try:
+        st = p.stat()
+    except FileNotFoundError:
+        return []
+    stamp = (str(p), st.st_mtime_ns, st.st_size)
+    if _INDEX["stamp"] != stamp:                        # read once for as long as the runs' store is unchanged
+        rows = []
+        for r in agency.runs():
+            got = r.get("ingested") if isinstance(r.get("ingested"), dict) else None
+            if r.get("kind") == "ingest" and r.get("state") == "ingested" and not r.get("scope") and got \
+                    and got.get("class") in CLASSES:
+                rows.append((dict(got), {"id": r.get("id"), "class": got["class"], "sha256": got.get("digest"),
+                                         "commit": got.get("commit")}))
+        _INDEX.update(stamp=stamp, rows=rows)
+    return [dict(e) for got, e in _INDEX["rows"] if got.get(kind) == ref]

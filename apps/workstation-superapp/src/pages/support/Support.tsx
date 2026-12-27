@@ -5,7 +5,7 @@ import { LifeBuoy, CheckCircle2, XCircle, AlertTriangle, FileText } from 'lucide
 import { provenanceBadge, axiosDetail } from '../../lib/api';
 import { SupportClaims } from '../../components/SupportClaims';   // W942 (P5.3)
 import { WhereHelpIs } from '../../components/WhereHelpIs';       // W953 (P5.20 clause 6)
-import { DataComplaintLink } from '../../components/DataComplaintLink';   // G176 (FU-9334)
+import { DataComplaintLink } from '../../components/DataComplaintLink';   // G176 (FU-3489)
 import { RichText } from '../../components/RichText';   // W1255 - the answer is rendered, never raw markdown
 import { apiJson, errorMessage } from '../../lib/api';   // G18 (W2113) - the knowledge search reads through fetch
 
@@ -499,7 +499,7 @@ export const Support: React.FC = () => {
       </section>
       {/* W942 (P5.3) - claims that an output is wrong: OPEN until a person answers them */}
       <SupportClaims />
-      {/* G176 (FU-9334) - a complaint about how a person's data is used has a page of its own, open to anyone */}
+      {/* G176 (FU-3489) - a complaint about how a person's data is used has a page of its own, open to anyone */}
       <section className="border border-subtle rounded-2xl p-6 bg-surface/40 space-y-2">
         <h2 className="text-xl font-black uppercase tracking-wider text-ink-secondary">Your data</h2>
         <p className="text-sm"><DataComplaintLink to="/data-complaint" /></p>

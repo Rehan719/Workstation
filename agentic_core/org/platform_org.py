@@ -24,11 +24,11 @@ loop proposed a change of its roles. Here it runs the entities' machinery, on it
     ITS LESSONS are kept in its own knowledge store (org/platform/knowledge.json) by learning.on_check, and read and
         cited by the seat's next run (role_run.lessons_material), as an entity's are.
     ITS LOOP (G112): the AI CEO's scheduled observation (observations.scheduled, its switch the Owner's and off) reads
-        its seats' outcomes and PROPOSES a roster change (findings/propose: a seat whose work was mostly sent back is
-        proposed retired - the roster's way to stop a role, kept and restorable). A proposal is kept in the design store
+        its seats' outcomes and PROPOSES a roster change (findings/propose) by the same rules as an entity's (G145:
+        mostly sent back, latent; pooled and always accepted, active; a cadence; a mandate). A proposal is kept in the design store
         under "platform" and applies nothing: it is applied only by the Owner's act (apply) with a platform_roster
         Change Control record (HIGH) approved by a person and ratified by the Board on the Owner's direction, through
-        people.change_platform_roster (G113: no route applies it).
+        people.change_platform_roster (POST /api/v1/org/platform/roster/{seat_id}, typed back).
     ITS IVVA stays the separate independent identity ("platform" ivva_service): nothing here runs as it.
 
 Nothing here connects outward, decides, pays, sends or publishes; no person's name, address or model id is written.
@@ -45,9 +45,7 @@ OWNER_LABEL = "Workstation's owner (an administrator, a person)"
 STATE_OF = {"A": "active", "L": "latent", "P": "pooled", "retired": "retired"}
 ROSTER_BASIS = "Workstation's roster now (the catalogue's defaults with its recorded roster changes, G107/G113)"
 BY = "the AI CEO (role observations of Workstation's own seats: counts of work, never a person)"
-RETIRE_WHY = ("in the last {days} days {bad} of its {n} checked drafts were sent back or failed: a person reviews its "
-              "mandate (proposed retired from Workstation's roster: kept, restorable)")
-NEEDS = {"change_type": "platform_roster", "names": "platform_roster:{seat_id}:retire",
+NEEDS = {"change_type": "platform_roster", "names": "platform_roster:{seat_id}:{to}",
          "decided_by": ("a person (Change Control, HIGH), ratified by the Board on the Owner's direction; then the Owner "
                         "applies it")}
 NOT_OPEN = "No open proposal of Workstation's roster has that id. Nothing was written."
@@ -83,12 +81,32 @@ def scope_record(vid: str) -> Optional[Dict[str, Any]]:
     return _vsb._load_vsb(vid)
 
 
+def pools() -> Dict[str, List[str]]:
+    """G145 (FU-3256) - Workstation's pooled seats by what holds them, as an entity's design pools its own: those a
+    recorded change holds with another seat, and the rest in the pools the designer's one rule makes (design._pool:
+    never two roles whose duties stay apart)."""
+    from agentic_core.api import people
+    from agentic_core.org import design
+    out: Dict[str, List[str]] = {}
+    rest = []
+    for s in people.platform_roster_seats():
+        if s.get("state") != "P":
+            continue
+        if s.get("holder") and s["holder"] != s["seat_id"]:
+            out.setdefault(s["holder"], []).append(s["seat_id"])
+        else:
+            rest.append({"seat_id": s["seat_id"], "state": design.POOLED})
+    return {**out, **design._pool(rest, design.catalogue_now())}
+
+
 def role_state(seat_id: str) -> Dict[str, Any]:
     from agentic_core.api import people
     s = next((x for x in people.platform_roster_seats() if x.get("seat_id") == seat_id), None)
     if s is None:
         return {"state": None, "basis": "not a seat of Workstation's roster"}
-    return {"state": STATE_OF.get(s.get("state")), "held_by": None, "pool": [], "basis": ROSTER_BASIS}
+    held, pool = (next(((h, m) for h, m in pools().items() if seat_id in m), (None, []))
+                  if s.get("state") == "P" else (None, []))
+    return {"state": STATE_OF.get(s.get("state")), "held_by": held, "pool": list(pool), "basis": ROSTER_BASIS}
 
 
 class Here:
@@ -165,6 +183,8 @@ def opener_refusal(opener: str) -> Optional[str]:
         return "the account that opened the work is not a person's"
     if core.auth_enabled() and core.access_revoked(acct):
         return "the access of the person who opened the work was revoked"
+    if core.auth_enabled() and core.is_suspended(acct):     # review 1 of G164
+        return "the account of the person who opened the work is suspended"
     return None
 
 
@@ -175,29 +195,19 @@ def proposals() -> List[Dict[str, Any]]:
 
 
 def findings(window_days: Optional[int] = None, today: Optional[str] = None) -> List[Dict[str, Any]]:
-    """The roster changes Workstation's own seats' outcomes call for (proposals; nothing applied)."""
+    """The roster changes Workstation's own seats' outcomes call for (proposals; nothing applied): G145 (FU-3256) - the
+    same rules an entity's loop has (learning.changes_for), so a pooled seat with a clean record is proposed active and
+    one mostly sent back latent."""
     from agentic_core.api import people
     from agentic_core.org import learning
-    days = window_days or learning.WINDOW_DAYS
     states = {s["seat_id"]: STATE_OF.get(s.get("state")) for s in people.platform_roster_seats()}
-    found = []
-    for seat, n in sorted(learning.by_seat(PLATFORM, days, today).items()):
-        decided = n["accepted"] + n["returned"] + n["failed"]
-        bad = n["returned"] + n["failed"]
-        if decided < learning.MIN_DECIDED or states.get(seat) not in ("active", "pooled") or bad * 2 <= decided:
-            continue
-        found.append({"seat_id": seat, "propose": "retire", "source": "role_observation", "by": BY,
-                      "why": RETIRE_WHY.format(days=days, bad=bad, n=decided),
-                      "evidence": {"window_days": days, "accepted": n["accepted"], "returned": n["returned"],
-                                   "failed": n["failed"],
-                                   "not_independently_verified": n["not_independently_verified"]}})
-    return found
+    return learning.changes_for(PLATFORM, states, window_days or learning.WINDOW_DAYS, today, BY)
 
 
 def propose(change: str = "the AI CEO's scheduled observation") -> List[Dict[str, Any]]:
     """File the findings as proposals of Workstation's roster (the design store, under "platform"); applies nothing."""
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
-    from agentic_core.org import design
+    from agentic_core.org import design, role_terms
     found = findings()
     if not found:
         return []
@@ -211,30 +221,35 @@ def propose(change: str = "the AI CEO's scheduled observation") -> List[Dict[str
             if (p["seat_id"], p["propose"]) in open_:
                 continue
             n = len(mine.get("proposals") or []) + len(filed)
+            pid = "pr-" + hashlib.sha256(f"{PLATFORM}|{p['seat_id']}|{_now()}|{n}".encode()).hexdigest()[:12]
             filed.append({**p, "state": "proposed", "on": " ".join(str(change).split())[:160], "at": _now(),
                           "applies": "nothing: the Owner decides, with a person's Change Control record",
-                          "proposal_id": "pr-" + hashlib.sha256(f"{PLATFORM}|{p['seat_id']}|{_now()}|{n}".encode()
-                                                                ).hexdigest()[:12],
-                          "needs": {**NEEDS, "names": NEEDS["names"].format(seat_id=p["seat_id"])}})
+                          "proposal_id": pid,
+                          "needs": {**NEEDS, "names": NEEDS["names"].format(seat_id=p["seat_id"], to=p["propose"])}})
+            filed[-1]["commission_id"] = role_terms.commission_for(PLATFORM, filed[-1])     # G145 (FU-3175 (c))
         if filed:
             mine.setdefault("proposals", []).extend(filed)
             atomic_write_json(path, doc)
     return filed
 
 
-def apply(proposal_id: str, cca_id: str, user: Any) -> Dict[str, Any]:
-    """The Owner's act (an administrator, a person; in process, as G113's roster change): the proposal applied through
-    people.change_platform_roster with its ratified Change Control record, and kept as applied."""
+def apply(proposal_id: str, cca_id: str, user: Any, value: Optional[str] = None,
+          seat_id: Optional[str] = None) -> Dict[str, Any]:
+    """The Owner's act (an administrator, a person at their own session): the proposal applied through
+    people.change_platform_roster with its ratified Change Control record, and kept as applied. G145: `value` - the
+    wording a person wrote for a mandate; `seat_id` - the seat the page typed back, which must be the proposal's."""
     from agentic_core.api import people
+    from agentic_core.auth import testers
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
-    from agentic_core.org import design
-    if person_refusal(user):
+    from agentic_core.org import design, role_terms
+    if person_refusal(user) or not testers.counts_as_decision(user):
         raise Refused(403, MACHINE)
     p = next((x for x in proposals() if x.get("proposal_id") == proposal_id and x.get("state") == "proposed"), None)
-    if p is None:
+    if p is None or (seat_id is not None and p.get("seat_id") != seat_id):
         raise Refused(409, NOT_OPEN)
+    op, _, to = str(p["propose"]).partition(":")
     try:
-        rec = people.change_platform_roster(p["seat_id"], p["propose"], cca_id,
+        rec = people.change_platform_roster(p["seat_id"], op, cca_id, value=to or value, duty_key=p.get("duty_key"),
                                             by="the Owner (an administrator, a person), on the AI CEO's proposal")
     except people.RosterRefused as e:
         raise Refused(409, str(e))
@@ -248,4 +263,5 @@ def apply(proposal_id: str, cca_id: str, user: Any) -> Dict[str, Any]:
             {"seat_id": p["seat_id"], "to": p["propose"], "proposal_id": proposal_id, "cca_id": cca_id, "at": _now(),
              "by": "the Owner, a person"})
         atomic_write_json(path, doc)
+    role_terms.settle(p, user, True)
     return rec

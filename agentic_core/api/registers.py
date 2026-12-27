@@ -63,6 +63,9 @@ NOT_IN_THE_IMAGE = {
                                    "ivva_acceptance check is said not run"),
     "scripts/evidence_index.py": ("IVVA's worker runs only on a development machine; without it _script says this "
                                   "installation does not hold it, and an ingest is refused with no class kept"),
+    #  G120 (P18.13) - IVVA's landing command asks it whether a passing calibration is still current
+    "scripts/audit_calibration.py": ("IVVA's landing command runs only on a development machine; without it _script says "
+                                     "this installation does not hold it, and no re-calibration is asked for"),
     #  G127 (FU-3226) - IVVA's capacity check loads the capped-run instrument; the check runs only by the Owner's
     #  command on a development machine (agentic_core/ivva/worker.py), never on the release image or by a route
     "scripts/release_caps_measure.py": ("IVVA's capacity check runs only on a development machine, never the release "

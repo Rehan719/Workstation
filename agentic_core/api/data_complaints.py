@@ -1,4 +1,4 @@
-"""THE DOOR FOR A DATA COMPLAINT (G176, FU-9334): anyone may complain about how their data is used.
+"""THE DOOR FOR A DATA COMPLAINT (G176, FU-3489): anyone may complain about how their data is used.
 
 Public, on purpose (docs/PUBLIC_ROUTES.json): a person written about in someone else's account has no account of their own.
     GET  /api/v1/support/data-complaints/about      what the page says before anything is typed

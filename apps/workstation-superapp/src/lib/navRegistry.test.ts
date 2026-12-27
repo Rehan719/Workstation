@@ -82,7 +82,7 @@ describe('what each account is shown (W2407)', () => {
       ['money', ['marketplace', 'pricing', 'sole-trader']],
       ['science-tools', ['science', 'resource-fabric']],
       ['settings', ['settings', 'governance-hub']],
-      ['admin', ['accounts', 'feedback-inbox']],
+      ['admin', ['accounts', 'safeguarding', 'feedback-inbox']],   // G162
     ]);
     //  an administrator with sign-in on: the pricing page held (H36), the sole-trader pack not in the sidebar
     expect(sidebarSections(ADMIN).find(s => s.group.id === 'money')!.entries.map(e => e.id)).toEqual(['marketplace']);
@@ -137,7 +137,8 @@ describe('what each account is shown (W2407)', () => {
       for (const e of sections.flatMap(s => s.entries)) expect([e.id, opensFor(who, e)]).toEqual([e.id, true]);
       for (const e of held) expect([e.id, opensFor(who, e)]).toEqual([e.id, false]);
       const listed = [...sections.flatMap(s => s.entries), ...held].map(e => e.id);
-      expect(listed.filter(id => ADMIN_PAGES.includes(id)).length).toBe(who === ADMIN || who === OFF ? ADMIN_PAGES.length : 0);
+      expect(listed.filter(id => ADMIN_PAGES.includes(id)).length).toBe(who === OFF ? ADMIN_PAGES.length
+        : who === ADMIN ? ADMIN_PAGES.length - 1 : 0);   // G162: the safeguarding page is not every administrator's
       expect(listed.some(id => ['login', 'set-password', 'not-found', 'qep-religion', 'dashboard-address'].includes(id))).toBe(false);
     }
     expect(paletteFor(USER).held.map(e => e.id)).toContain('my-week');
@@ -172,10 +173,10 @@ describe('what each account is shown (W2407)', () => {
       + `${JSON.stringify(PART_ONE)} -> ${JSON.stringify(after)}; sections: `
       + `${[SIGNED_OUT, OFF, REVIEW, ADMIN].map(w => sidebarSections(w).length).join('/')}`);
     for (const k of Object.keys(BEFORE) as (keyof typeof BEFORE)[]) expect([k, after[k] < PART_ONE[k], PART_ONE[k] < BEFORE[k]]).toEqual([k, true, true]);
-    //  W2407 first-impression pass - the page audit's counts, pages alone: 18 for a review account, 21 with sign-in
-    //  off, 19 for an administrator with sign-in on, 17 for any other account and signed out
+    //  W2407 first-impression pass - the page audit's counts, pages alone: 18 for a review account, 22 with sign-in
+    //  off (G162: the safeguarding page), 19 for an administrator with sign-in on, 17 for any other account and signed out
     expect({ review: pages(REVIEW), off: pages(OFF), admin: pages(ADMIN), user: pages(USER), signedOut: pages(SIGNED_OUT) })
-      .toEqual({ review: 18, off: 21, admin: 19, user: 17, signedOut: 17 });
-    expect(after).toEqual({ signedOut: 24, off: 29, review: 25, admin: 27 });
+      .toEqual({ review: 18, off: 22, admin: 19, user: 17, signedOut: 17 });
+    expect(after).toEqual({ signedOut: 24, off: 30, review: 25, admin: 27 });
   });
 });

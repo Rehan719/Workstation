@@ -1,4 +1,4 @@
-// G176 (FU-9334) - the administrators' side, rendered against its routes' answers.
+// G176 (FU-3489) - the administrators' side, rendered against its routes' answers.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

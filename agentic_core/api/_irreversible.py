@@ -44,6 +44,11 @@ IRREVERSIBLE_ACTS = {
         "param": "confirm_seq", "typed": "the message's own number", "page": "components/org/BetweenChannel.tsx",
         "asks": "its own type-back: disabled={busy || removing.typed !== String(m.seq)}",
         "sends": "body: { confirm_seq: m.seq }", "by": "G144 (FU-3068)", "on": "2026-12-26"},
+    "POST /api/v1/org/{vsb_id}/between/{other}/repair": {
+        "param": "confirm_last", "typed": "the last message number the repair takes",
+        "page": "components/org/BetweenChannel.tsx",
+        "asks": "its own type-back: disabled={repair.busy || !/^\\d+$/.test(repair.typed)}",
+        "sends": "askRepair(Number(repair.typed))", "by": "G164 (FU-3068)", "on": "2026-12-26"},
     "POST /api/v1/org/{vsb_id}/channels/{channel_id}/repair": {
         "param": "confirm_last", "typed": "the last message number the repair takes", "page": "pages/Messages.tsx",
         "asks": "its own type-back: disabled={repair.busy || !/^\\d+$/.test(repair.typed)}",

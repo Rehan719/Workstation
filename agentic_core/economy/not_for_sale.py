@@ -17,6 +17,7 @@ from __future__ import annotations
 import functools
 import html
 import json
+import os
 import pathlib
 import re
 import unicodedata
@@ -57,9 +58,31 @@ FIELDS = ("domain", "type", "title", "brief")
 SOURCE_TEXT_ROW = "tanzil-text-licence"
 SOURCE_TEXT_WORDS = 5                  # so many words of one verse in a row, read against the text this platform fetched
 SOURCE_TEXT_LETTERS = 20               # review 1: or so many of its letters in a row, however they are spaced or joined
+#  G165 (FU-3441) - the register's faith words written in Arabic letters, as code points (dictionary words, no line of any
+#  text). A word that is also an everyday one is read only where its own words make it the faith's: hadith ("modern", "talk")
+#  beside prophetic, noble, sound or sacred; tafsir not before dreams; and the Qur'an written without its madda ("a joining")
+#  only with the article. When unsure it is kept from a price, as the Latin words are
+_ARABIC_TERMS = tuple((name, re.compile(rx)) for name, rx in (
+    ("Qur'an", "\u0642\u0631(?:\u0622|\u0621\u0627)\u0646|(?:\u0627\u0644|\u0644\u0644)\u0642\u0631\u0627\u0646"),
+    ("recitation", "\u062a\u0644\u0627\u0648(?:\u0629|\u0647|\u062a)\\b"),
+    ("mushaf", "\u0645\u0635(?:\u062d\u0641|\u0627\u062d\u0641)\\b"),
+    ("tafsir", "\u062a\u0641\u0633\u064a\u0631(?!\\s+(?:\u0627\u0644)?(?:\u0627\u062d\u0644\u0627\u0645|\u062d\u0644\u0645|\u0645\u0646\u0627\u0645))"),
+    ("hadith", "\u062d(?:\u062f\u064a\u062b|\u0627\u062f\u064a\u062b)\\s+(?:\u0627\u0644)?(?:\u0646\u0628\u0648|\u0634\u0631\u064a\u0641|\u0635\u062d\u064a\u062d|\u0642\u062f\u0633)")))
+_LETTER = {0x671: 0x627, 0x623: 0x627, 0x625: 0x627, 0x649: 0x64A, 0x6CC: 0x64A, 0x6A9: 0x643,
+           0x6BE: 0x647, 0x6C1: 0x647, 0x6D5: 0x647}
+
+
+def arabic_faith_term(text: Any) -> Optional[str]:
+    """The faith content's word this text holds in Arabic letters, by its English name, or None. Marks, joiners, stretched
+    letters and the Persian and Urdu forms are read as the plain letter."""
+    t = "".join(c for c in unicodedata.normalize("NFKC", html.unescape(str(text or "")))
+                if unicodedata.category(c) not in ("Mn", "Me", "Cf") and c != "\u0640").translate(_LETTER)
+    return next((name for name, rx in _ARABIC_TERMS if rx.search(t)), None)
+
+
 #  review 1 - said where a person reads it (the register, the marketplace page, docs/RESUME_ON_MY_MACHINE.md)
 NOT_SEEN = ("The check reads typed text only. It does not see fewer than five words of a verse with no sign or credit of the "
-            "source, a verse this platform never fetched, words of a verse mixed with other words, or the text inside a "
+            "source, a verse this platform holds no copy of, words of a verse mixed with other words, or the text inside a "
             "picture or a recording: keeping those out of what is priced is the seller's own duty.")
 #  the letters and signs below are written as code point numbers: a class of letters is no phrase, and the repository's scan
 #  for Arabic runs (scripts/quran_content_scan.py) reads escapes set side by side as one
@@ -104,19 +127,51 @@ def _runs(seq: Any, n: int) -> Iterator[Any]:
     return (seq[i:i + n] for i in range(len(seq) - n + 1))
 
 
-def _fetched_verses() -> Tuple[Tuple[str, ...], ...]:
-    """The verses this platform has fetched and may have shown, any Arabic edition, each as its bare words."""
+@functools.lru_cache(maxsize=1)
+def _whole_text(pins: Tuple[Tuple[str, str], ...]) -> Tuple[Tuple[str, ...], ...]:
+    from agentic_core.ai import quran_arabic_gate as _gate
+    return tuple(tuple(_bare(v)) for v in (_gate.dataset() or {}).values())
+
+
+def _pinned_verses() -> Tuple[Tuple[Tuple[str, ...], ...], bool]:
+    """G165 (FU-3441) - every verse of the one pinned, permitted text file where the tree holds it (the Arabic gate's own
+    reader, which refuses any other bytes); none while no file is pinned, and NOT_SEEN then says what is not seen. With them,
+    whether a pinned file could not be read."""
+    from agentic_core.ai import quran_arabic_gate as _gate
+    try:
+        pins = tuple(sorted(_gate.tracked_pins().items()))       # a pin is its file's digest, so one pin is one text
+        if not pins:
+            return (), False
+        whole = _whole_text(pins)
+        if not whole:
+            _whole_text.cache_clear()                            # asked again next time, never remembered as empty
+        return whole, not whole
+    except (OSError, ValueError, AttributeError):
+        return (), True
+
+
+def _fetched_verses() -> Tuple[Tuple[Tuple[str, ...], ...], bool]:
+    """The verses this platform has fetched and may have shown, any Arabic edition, each as its bare words; with them,
+    whether a copy it keeps could not be read (G183: such a copy was passed over, and a held bill was payable again)."""
     from agentic_core.religious_domain import api as _rd            # its one cache of the source (read, never written)
     folder = _rd._QURAN_CACHE
-    files = sorted(p for p in folder.glob("*.json") if re.match(r"(?:surah|ayah(?:_full)?)_[0-9_]+quran-", p.name)) \
-        if folder.is_dir() else []
-    return _verses_of(str(folder), tuple((p.name, p.stat().st_mtime_ns) for p in files))
+    try:
+        names = sorted(n for n in os.listdir(folder) if re.match(r"(?:surah|ayah(?:_full)?)_[0-9_]+quran-.*\.json$", n))
+        out, unread = _verses_of(str(folder), tuple((n, (folder / n).stat().st_mtime_ns) for n in names))
+    except FileNotFoundError:
+        return (), folder.is_dir()                               # nothing fetched yet; or a copy went while it was read
+    except OSError:
+        return (), True
+    if unread:
+        _verses_of.cache_clear()
+    return out, unread
 
 
 @functools.lru_cache(maxsize=1)
-def _verses_of(folder: str, files: Tuple[Tuple[str, int], ...]) -> Tuple[Tuple[str, ...], ...]:
-    """The bare words of the files named, read again when a file is added or changed."""
+def _verses_of(folder: str, files: Tuple[Tuple[str, int], ...]) -> Tuple[Tuple[Tuple[str, ...], ...], bool]:
+    """The bare words of the files named, read again when a file is added or changed; and whether one could not be read."""
     out: List[Tuple[str, ...]] = []
+    unread = False
 
     def walk(x: Any) -> None:
         if isinstance(x, dict):
@@ -132,15 +187,19 @@ def _verses_of(folder: str, files: Tuple[Tuple[str, int], ...]) -> Tuple[Tuple[s
         try:
             walk(json.loads((pathlib.Path(folder) / name).read_text(encoding="utf-8")))
         except (OSError, ValueError):
-            continue
-    return tuple(out)
+            unread = True
+    return tuple(out), unread
+
+
+UNREAD_COPY = "a copy of the source this platform compares with could not be read"
 
 
 def source_text_in(*texts: Any) -> Optional[str]:
     """What shows that a text carries the Qur'an's sourced text, or None: its credit, notice, address or reference form; a
     sign written only in a mushaf; or SOURCE_TEXT_WORDS words, or SOURCE_TEXT_LETTERS letters, in a row of a verse this
     platform fetched (review 1: letters joined, split or written as HTML entities are read as the page would show them). It
-    reads writing, not meaning: what it does not see is NOT_SEEN."""
+    reads writing, not meaning: what it does not see is NOT_SEEN. G183: when a copy to compare with cannot be read, words
+    long enough to be compared answer UNREAD_COPY: not known is never clear."""
     text = html.unescape("\n".join(str(t) for t in texts if t))
     low = text.lower()
     hit = next((m for m in _SOURCE_MARKERS if m in low), None)
@@ -152,10 +211,13 @@ def source_text_in(*texts: Any) -> Optional[str]:
     by_word = set(_runs(tuple(words), SOURCE_TEXT_WORDS))
     by_letter = set(_runs("".join(words), SOURCE_TEXT_LETTERS))
     if by_word or by_letter:
-        for v in _fetched_verses():
+        (pinned, lost), (fetched, torn) = _pinned_verses(), _fetched_verses()
+        for v in pinned + fetched:
             if (by_word and any(r in by_word for r in _runs(v, SOURCE_TEXT_WORDS))
                     or by_letter and any(r in by_letter for r in _runs("".join(v), SOURCE_TEXT_LETTERS))):
-                return "it holds words of a verse this platform fetched"
+                return "it holds words of a verse this platform has read from its source"
+        if lost or torn:
+            return UNREAD_COPY
     return None
 
 
@@ -164,9 +226,33 @@ def source_text_refusal(*texts: Any) -> Optional[str]:
     why = source_text_in(*texts)
     if why is None:
         return None
+    if why == UNREAD_COPY:
+        return (f"whether this carries the Qur'an's sourced text is not known ({why}), so it is not priced, sold, delivered or "
+                "paid until that copy is read again or taken away")
     return (f"this carries the Qur'an's sourced text ({why}), which is not for sale, and whether the Tanzil Project's text "
             f"may be used commercially is {commercial_use()} (docs/SOURCES.json, {SOURCE_TEXT_ROW}). The Qur'an tools "
             "stay free")
+
+
+def words_of(record: Any) -> str:
+    """Every text a record holds, however deep and under whatever name (a line, a title, a note, an attachment's name), in
+    the order it holds them. An old record has fields no rule of today's knows (second review of G165)."""
+    if isinstance(record, dict):
+        return "\n".join(w for w in (words_of(v) for v in record.values()) if w)
+    if isinstance(record, (list, tuple)):
+        return "\n".join(w for w in (words_of(v) for v in record) if w)
+    return record if isinstance(record, str) else ""
+
+
+def held(*texts: Any) -> Optional[Dict[str, Any]]:
+    """G165 (FU-3441) - THE ONE ANSWER FOR A RECORD MADE BEFORE THE RULE: an approved invoice or an accepted contract that
+    carries the sourced text is named to whoever holds it, with why, wherever it is read, and is not paid or delivered while
+    it does. The record itself is never changed or deleted here. A record is given whole (words_of)."""
+    why = source_text_refusal(*(words_of(t) for t in texts))
+    if why is None:
+        return None
+    until = "until then" if UNREAD_COPY in why else "from now on"
+    return {"held": True, "said": f"Held: {why}. The record is kept as it was made, and {until} it is neither paid nor delivered on this platform."}
 
 
 def sale_refusal(name: Any, *texts: Any) -> Optional[str]:
@@ -196,6 +282,9 @@ def named_exclusion(deliverable: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             for term in ex["terms"]:
                 if term in low:
                     return {**ex, "named_by": {"field": field, "term": term}}
+            named = arabic_faith_term(values[field]) if ex["id"] == "faith_content" else None
+            if named:                                                    # G165 (FU-3441)
+                return {**ex, "named_by": {"field": field, "term": f"{named}, in Arabic letters"}}
     #  G152 - what it HOLDS, not only what it is called: a deliverable whose text carries the sourced text
     why = source_text_in(*[deliverable.get(k) for k in ("title", "content")], values["brief"])
     if why:
@@ -208,6 +297,6 @@ def register() -> Dict[str, Any]:
             "read_by": list(FIELDS),
             "basis": ("Not for sale, and not offered as a paid tier (the Owner's ruling of 2026-09-27, P5.5). A deliverable "
                       "names an exclusion when its domain is one the exclusion names, or its type, title or brief names "
-                      "one of its terms, or when what it holds is the Qur'an's sourced text; the pricing surface refuses to "
+                      "one of its terms (the faith content's read in Arabic letters too), or when what it holds is the Qur'an's sourced text; the pricing surface refuses to "
                       "price it, with the ruling in the reason."),
             "not_seen": NOT_SEEN}

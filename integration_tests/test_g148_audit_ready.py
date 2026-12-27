@@ -230,6 +230,8 @@ def test_g148_p12_10_the_first_runs_install_step_times_are_recorded_and_what_is_
     fus = _fus()
     assert fus["FU-3017"]["status"] == "done"
     #  clause (1) is not whole while the input's own list is not here, and a row on the item says so
+    #  CHANGED ON PURPOSE (G164, the Owner's ruling of 2026-12-26): no further list is asked for
+    assert "the Owner's ruling of 26 December 2026" in " ".join(acc.split()) and fus["FU-3432"]["status"] == "done"
     if "the input's list is not in the tree" in acc:
         assert [r for r in fus.values() if r["slot"] == "P12.10" and r["status"] == "open"
                 and "the input named" in r["title"]]

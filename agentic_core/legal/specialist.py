@@ -744,7 +744,7 @@ RESERVED_DOOR_SAID = {
     "change_control": ("A change's impact assessment and review (POST /api/v1/cca/{cca_id}/impact and /review) read "
                        "the change's title and description, and a review the reviewer's notes, each on its own and together, with the screen the Law draft form and the clerk use, before anything is composed or stored; another person's "
                        "change is answered first as one that does not exist."),
-    "fund": ("The fund report and the valuation (POST /api/v1/fund/report and /api/v1/marketplace/value) read the "
+    "fund": ("The fund report and the pricing guide (POST /api/v1/fund/report and /api/v1/marketplace/value) read the "
              "period and focus, and the title, description, domain and market context, each on its own and together, with the screen the Law draft form and the clerk use, before anything is composed or stored."),
     "entrepreneur": ("The entrepreneur's plan (POST /api/v310/entrepreneur/generate-plan and /stream) reads the "
                      "creation, the target market, the description and the domain, each on its own and together, with the screen the Law draft form and the clerk use, before anything is composed or stored, before a stream starts."),

@@ -52,6 +52,36 @@ RECORDS = {
         ("no route lets the identity decide", ["test_g111_fu3123_fu3124_", "test_g111_fu3128_"], "G131's R7, R8"),
         ("every approving writer refuses the ivva identity", ["test_g111_fu3128_"], "G131's R8; G111's C, H")],
         "unbuilt": []},
+    #  G145 (2026-12-26) - P18.4, P18.6 and P18.7, read here too; P18.4's clause 1 as the Owner reworded it (G164)
+    "P18.4": {"rounds": "G110a, G110b, G135, G145", "clauses": [
+        ("off runs nothing; on, with the owner's standing order as well, every active role delivered, never accepted",
+         ["test_g110b_fu3167_fu3169_", "test_g145_fu3154_the_owners_standing_order_",
+          "test_g164_p184_"], "G145's B1, B2, B3, B25; G164's B1, B2"),
+        ("an active role with nothing executable is refused", ["test_g110a_fu3152_", "test_g145_fu3154_an_outside_"],
+         "G110a's B6; G145's B8"),
+        ("past the seat's budget or permission is refused", ["test_g110a_fu3149_fu3150_", "test_g145_fu3154_a_run_past_"],
+         "G110a's B2, B5; G145's B6"),
+        ("an outside model is refused", ["test_g145_fu3154_an_outside_"], "G145's B7"),
+        ("another entity's job gets 404", ["test_g110a_fu3149_fu3150_", "test_g145_fu3154_an_outside_"],
+         "G145's B26; G110a's B4"),
+        ("the owning role closing an IVVA finding is refused",
+         ["test_g145_fu3154_an_ivva_finding_", "test_g145_fu3154_a_findings_row_"], "G145's B10-B13")],
+        "unbuilt": []},
+    "P18.6": {"rounds": "G112, G135, G145", "clauses": [
+        ("a proposal or a re-read never applies itself", ["test_g112_fu3173_", "test_g145_fu3175_a_cadence_"],
+         "G112's B1, B2, B3; G145's B16, B17"),
+        ("a lesson is read by the next run and cited", ["test_g112_fu3174_"], "G112's B8"),
+        ("the observation names no person", ["test_g112_fu3171_"], "G112's B10"),
+        ("no IVVA evidence reads not independently verified", ["test_g112_fu3170_", "test_g145_fu3175_an_outcome_"],
+         "G112's B4, B5; G145's B14, B15")],
+        "unbuilt": []},
+    "P18.7": {"rounds": "G113, G136c, G145", "clauses": [
+        ("rendered tests wait for text", ["test_w1014_"], "G145's B27"),
+        ("another entity's tree gets 404", ["test_g113_fu3213_"], "G113's B3, B4"),
+        ("a machine's act is refused", ["test_g113_fu3216_", "test_g136c_fu3217a_", "test_g145_fu3217_"],
+         "G112's B2; G145's B22, B28"),
+        ("no act on the page reaches IVVA", ["test_g113_fu3214_", "test_g145_fu3255_"], "G113's B7; G145's B21, B29")],
+        "unbuilt": []},
     "P18.8": {"rounds": "G114, G135", "clauses": [
         ("one scenario guard, isolation every way", ["test_g114_fu3249_"], "G114's B3, B7, B8; G135's B8"),
         ("every summary figure from the stores", ["test_g114_fu3249_"], "G114's B6; G135's B6"),
@@ -83,13 +113,13 @@ RECORDS = {
         ("the cadence runs nothing while off", ["test_g119b_fu3206_"], "G119b's blinds note"),
         ("a session request is never IVVA's", ["test_g119b_fu3207_", "test_g119a_review2_"], "G119b's B3")],
         "unbuilt": []},
-    "P18.13": {"rounds": "G120", "clauses": [
-        ("a record rooted in a worktree is refused", [], None),
-        ("\"done by\" planted in a requirement is refused", [], None),
-        ("E5 without a burn mark is refused", [], None),
-        ("an edited prompt makes the next counted run refuse", [], None),
-        ("a case citing no record is red", [], None)],
-        "unbuilt": ["G120 is not built"]},
+    "P18.13": {"rounds": "G120, G120b, G120c", "clauses": [
+        ("a record rooted in a worktree is refused", ["test_g120_c1_"], "G120's B1-B4"),
+        ("\"done by\" planted in a requirement is refused", ["test_g120_c2_"], "G120's B5-B7"),
+        ("E5 without a burn mark is refused", ["test_g120_c3_"], "G120's B8-B10"),
+        ("an edited prompt makes the next counted run refuse", ["test_g120_c4_"], "G120's B11-B14"),
+        ("a case citing no record is red", ["test_g120_c5_"], "G120's B15-B17")],
+        "unbuilt": []},
     "P18.14": {"rounds": "G121, G123, G136a, G146", "clauses": [
         ("a disagreeing hand edit of touches is red", ["test_g121_c4_"], "G121's blinds note"),
         ("removing H64 from the Online Safety row is red", ["test_g121_c2_the_online_safety_row_"],
@@ -173,11 +203,11 @@ RIDERS = [
      ["FU-3143", "FU-3232"], ["test_g109_fu3143_", "test_g130_fu3232_", "test_g130_review2_two_entities_"],
      "G109's B5, G130's B1, G131's R1", []),
     ("4167", "G110", "an IVVA finding as an assignment to its owning role, which cannot close it",
-     [], [], None, ["FU-3154"]),
+     ["FU-3154"], ["test_g145_fu3154_an_ivva_finding_"], "G145's B10, B11, B12, B13", []),
     ("4177", "G111", "the ivva service identity per scope, read-only, refused by every approving writer",
      ["FU-3128"], ["test_g111_fu3128_"], "G111's C", []),
     ("4187", "G112", "outcomes by IVVA evidence class, 'not independently verified' said, proposals citing IVVA",
-     ["FU-3170"], ["test_g112_fu3170_"], "G112's B4, B5", ["FU-3175"]),
+     ["FU-3170", "FU-3175"], ["test_g112_fu3170_", "test_g145_fu3175_an_outcome_"], "G112's B4, B5; G145's B14, B15", []),
     ("4195", "G113", "the agency beside the Board in the tree, with its runs, findings and readiness reports",
      ["FU-3213"], ["test_g113_fu3213_", "test_g136c_fu3217b_"], "G113's B2; G136c's 5, 6", []),
 ]
@@ -191,7 +221,7 @@ WORK = {
     "FU-3091": ("AI", 0), "FU-3092": ("AI", 0), "FU-3093": ("AI", 0), "FU-3094": ("AI", 0), "FU-3095": ("AI", 0),
     "FU-3096": ("AI", 0),
     "FU-3154": ("AI", 2.0), "FU-3254": ("AI", 1.5), "FU-3129": ("AI", 0.5), "FU-3175": ("AI", 2.0),
-    "FU-3217": ("AI", 1.5),
+    "FU-3217": ("AI", 1.5), "FU-3466": ("AI", 0.5),          # FU-3466: G120b (P5.22)
     "FU-3253": ("AI", 2.0), "FU-3183": ("AI", 0.75), "FU-3210": ("AI", 0),
     "FU-3211": ("AI", 1.0), "FU-3107": ("the Owner", 0), "FU-3108": ("AI", 0.5), "FU-3109": ("AI", 0.75),
     "FU-3132": ("AI", 0.75), "FU-3133": ("AI", 0.75), "FU-3134": ("AI", 1.0), "FU-3135": ("AI", 0.5),
@@ -370,9 +400,8 @@ def render_worklist(f: dict) -> str:
         title = str(r["title"]).replace("|", "/")
         L.append(f"| {n} | {r['id']} | {slot} | {who} | {_days(size)} | {title} |")
     L += ["", "## 2. The open Phase 18 items, clause by clause", "",
-          "A clause is held when a guard the suite holds drives it and a blind is on record. Items P18.4, P18.6 and P18.7 "
-          "are read in their own records (G114's pass, with G135's and G136c's changes); P18.5, P18.8 and "
-          "P18.10-P18.21 here and in P18.19's record (G131).", ""]
+          "A clause is held when a guard the suite holds drives it and a blind is on record. Items P18.4 to P18.8 and "
+          "P18.10 to P18.21 are read here (G131, with G145's reading of P18.4, P18.6, P18.7 and P18.8).", ""]
     for it in open_items:
         rows = ", ".join(f["open_on"].get(it["slot"]) or []) or "none"
         L.append(f"### {it['slot']} {it['title'].strip().rstrip('.').capitalize()}")
@@ -429,7 +458,8 @@ def render_briefing(f: dict) -> str:
          "that hold it, is in docs/assurance/REASSESSMENT_WORKLIST.md, the list the audit starts from.", "",
          f"Who acts on the {len(open4)} open wave-4 rows: " + ", ".join(f"{w} {who[w]}" for w in OWNERS) + ".", "",
          "The final audit waits while any Phase 18 item is open (P5.22's gate reads them). The evidence item (P18.13) "
-         "is not built, so the audit's own evidence riders are not ready either.", "",
+         "is built and marked, with its stated limits; the launcher's key, a person's sign-in and the first real session "
+         "wait on FU-3466.", "",
          "## Your own pending acts from wave 4", "",
          "Each is yours alone; nothing waits on a round, and no round does it for you.", ""]
     L += [f"- {r['id']}: {r['title']}" for r in owners] or ["- None."]

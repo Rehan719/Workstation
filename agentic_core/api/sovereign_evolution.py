@@ -53,7 +53,7 @@ _SELF_FUNCTIONS = {
 _CSUITE = {
     "CTO": "Chief Technology Officer — architecture, performance, resilience, AI/ML",
     "COO": "Chief Operating Officer — process, operational efficiency, scaling, hygiene",
-    "CFO": "Chief Financial Officer — cost, unit economics, resource allocation",
+    "CFO": "Chief Financial Officer — recorded costs, resource allocation; no money forecast",
     "CLO": "Chief Legal Officer — compliance, governance, risk mitigation",
 }
 

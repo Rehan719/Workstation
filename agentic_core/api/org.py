@@ -159,6 +159,11 @@ from pydantic import BaseModel as _BM109, ConfigDict as _CD109, Field as _F109  
 class DesignActIn(_BM109):
     model_config = _CD109(extra="forbid")
     to: str = _F109(..., max_length=12)
+    #  G145 (FU-3217 (c)) - the seat's id typed back, read by the server too, not the page alone
+    typed: str = _F109(..., max_length=64)
+    #  G145 (FU-3175 (d)) - to "cadence" (with the duty's key) or "mandate": the role's new terms
+    value: str | None = _F109(None, max_length=300)
+    duty_key: str | None = _F109(None, max_length=80)
     reason: str = _F109(..., min_length=1, max_length=300)
     cca_id: str | None = _F109(None, max_length=40)
     #  G112 (FU-3173) - the filed proposal the owner applies: it needs its approved Change Control record, any state
@@ -221,8 +226,15 @@ async def organisation_design_act(vsb_id: str, seat_id: str, body: DesignActIn,
     from agentic_core.config import StoreUnavailable
     from agentic_core.org import design
     vsb, u = _design_owner109(vsb_id, user)
+    sid = str(seat_id)[:64]
+    if body.typed != sid:
+        raise HTTPException(status_code=422, detail=ROSTER_TYPED_REFUSED)
     try:
-        rec = design.act(vsb, str(seat_id)[:64], body.to, body.reason, u, body.cca_id, body.proposal_id)
+        if body.to in ("cadence", "mandate"):
+            rec = design.change_terms(vsb, sid, body.to, body.value, body.reason, u, body.cca_id, body.duty_key,
+                                      body.proposal_id)
+        else:
+            rec = design.act(vsb, sid, body.to, body.reason, u, body.cca_id, body.proposal_id)
     except design.Refused as e:
         raise HTTPException(status_code=e.status, detail=e.detail)
     except StoreUnavailable as e:
@@ -855,9 +867,67 @@ def _owner_here(vsb_id: str, user, platform: bool = False):
 def duties_read(vsb_id: str, user: dict | None = Depends(get_current_user)):
     """G110b - the entity's owner reads each active role's recurring duties now (due, filed, waiting or not active)
     and the Owner's switch. Reads only."""
-    from agentic_core.org import role_duties
+    from agentic_core.org import assignments, design, ivva_findings, learning, platform_org, role_duties, standing_order
     vid, u, me, here = _owner_here(vsb_id, user, platform=True)
-    return {"vsb_id": vid, "duties": _g17(role_duties.due, here.vsb or {}, here), "switch": role_duties.switch_said()}
+    rows = _g17(assignments.read_all, vid)
+    kinds = assignments.seat_kinds(vid, here)
+    props = (platform_org.proposals() if vid == platform_org.PLATFORM else
+             (design.current(here.vsb or {}) or {}).get("proposals") or [])
+    #  G145 (FU-3255) - what the organisation-at-work page shows beside the duties: the standing order, the roles' work
+    #  counted, the open role proposals with the record each needs, and IVVA's findings with the role that owns each
+    return {"vsb_id": vid, "duties": _g17(role_duties.due, here.vsb or {}, here, rows, kinds=kinds),
+            "switch": role_duties.switch_said(), "standing_order": standing_order.shown(vid),
+            "scorecard": _g17(learning.scorecard, vid), "ivva_findings": _g17(ivva_findings.shown, vid, rows, kinds),
+            "proposals": [{k: p.get(k) for k in ("proposal_id", "seat_id", "propose", "duty_key", "why", "evidence", "at",
+                                                 "needs", "commission_id")} for p in props
+                          if p.get("state") == "proposed"]}
+
+
+#  ══ G145 (P18.4 clauses 1 and 6) - THE OWNER'S STANDING ORDER, AND AN IVVA FINDING GIVEN TO THE ROLE THAT OWNS IT ════════
+#  Each is the organisation's owner's own act (an administrator's for Workstation's own), a person at their own session: a
+#  machine, an issued key, a service identity or an AI tester's account is refused, another person as for an id that
+#  names nothing. The order lets the beat open the standing duties it covers, and accepts nothing; the finding's
+#  assignment is work for a role and writes nothing of IVVA's, starts no run and closes no finding.
+class StandingOrderIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    given: bool
+    typed: str = _F2207(..., max_length=120)
+    days: int = _F2207(31, ge=1, le=92)
+
+
+@router.post("/{vsb_id}/duties/standing-order")
+def duties_standing_order(vsb_id: str, body: StandingOrderIn, user: dict | None = Depends(get_current_user)):
+    """G145 - the organisation's owner gives (typed back, dated) or withdraws the standing order for its duties."""
+    from agentic_core.config import StoreUnavailable
+    from agentic_core.org import standing_order
+    vid, u, me, here = _owner_here(vsb_id, user, platform=True)
+    try:
+        if body.typed != vid:
+            raise standing_order.Refused(422, standing_order.TYPED)
+        if body.given:
+            standing_order.give(vid, me, here, u, body.typed, body.days)
+        else:
+            standing_order.withdraw(vid, me, here, u)
+    except standing_order.Refused as e:
+        raise HTTPException(status_code=e.status, detail=e.detail)
+    except StoreUnavailable as e:                       # G164: an older copy put back, or a record not read whole
+        raise HTTPException(status_code=503, detail=f"{e}. No standing order stands.")
+    return {"vsb_id": vid, "standing_order": standing_order.shown(vid)}
+
+
+class FindingAssignIn(_BM2207):
+    model_config = _CD2207(extra="forbid")
+    key: str = _F2207(..., pattern=r"^[0-9a-f]{16}$")
+
+
+@router.post("/{vsb_id}/duties/ivva-finding")
+def ivva_finding_assign(vsb_id: str, body: FindingAssignIn, user: dict | None = Depends(get_current_user)):
+    """G145 - the organisation's owner gives one standing IVVA finding to the role that owns it, as an assignment. IVVA's
+    records are read only: the finding stands until IVVA's own later run no longer finds it."""
+    from agentic_core.org import ivva_findings
+    vid, u, me, here = _owner_here(vsb_id, user, platform=True)
+    a = _g17(ivva_findings.file, vid, body.key, me, here, u)
+    return {"assignment": _a_shown(a, vid, me, here), "opened": False, "closes_it": "only IVVA's later run of the check"}
 
 
 class DutyFileIn(_BM2207):
@@ -1433,7 +1503,7 @@ def inheritance(vsb_id: str, user: dict | None = Depends(get_current_user)):
     """The entity's records in every P9 store and N07's scope, as counts; what it inherits (code) and never inherits."""
     from agentic_core.org import genesis_hook
     vid, u, me, here = _owner_gate(vsb_id, user)
-    return genesis_hook.census(vid)
+    return genesis_hook.census(vid, me, here)
 
 
 #  ══ G113 (P18.7; FU-3213..FU-3216) - THE HIERARCHY SEEN: THE TREE, EACH ROLE'S PAGE, THE COVERAGE VIEW (READ ONLY) ═══
@@ -1538,12 +1608,22 @@ from pydantic import BaseModel as _BM136c, ConfigDict as _CD136c, Field as _F136
 ROSTER_TYPED_REFUSED = "Type the seat's id back to confirm: what was typed is not it. Nothing was written."
 
 
+def _roster_refusals():
+    from agentic_core.api import people
+    from agentic_core.org import platform_org
+    return people.RosterRefused, platform_org.Refused
+
+
 class RosterApplyIn(_BM136c):
     model_config = _CD136c(extra="forbid")
-    op: _Lit111["retire", "restore", "hold_with"]
+    #  G145 (FU-3217 (d), FU-3256, FU-3175 (d)) - and the three states, a cadence and a mandate's wording
+    op: _Lit111["retire", "restore", "hold_with", "active", "pooled", "latent", "cadence", "mandate"]
     cca_id: str = _F136c(..., min_length=1, max_length=40)
     holder: str | None = _F136c(None, max_length=64)
     typed: str = _F136c(..., max_length=64)
+    value: str | None = _F136c(None, max_length=300)
+    duty_key: str | None = _F136c(None, max_length=80)
+    proposal_id: str | None = _F136c(None, max_length=20)     # G145 (FU-3255) - the loop's proposal the Owner applies
 
 
 @router.post("/platform/roster/{seat_id}")
@@ -1567,14 +1647,23 @@ async def apply_platform_roster(seat_id: str, body: RosterApplyIn, user: dict | 
     if body.typed != sid:
         raise HTTPException(status_code=422, detail=ROSTER_TYPED_REFUSED)
     try:
-        rec = people.change_platform_roster(sid, body.op, body.cca_id, body.holder,
-                                            by="the Owner, a person at their own session")
-    except people.RosterRefused as e:
+        if body.proposal_id is not None:
+            from agentic_core.org import platform_org
+            op = next((str(p.get("propose")).partition(":")[0] for p in platform_org.proposals()
+                       if p.get("proposal_id") == body.proposal_id), None)
+            if op != body.op:
+                raise platform_org.Refused(409, platform_org.NOT_OPEN)
+            rec = platform_org.apply(body.proposal_id, body.cca_id, u, value=body.value, seat_id=sid)
+        else:
+            rec = people.change_platform_roster(sid, body.op, body.cca_id, body.holder, value=body.value,
+                                                duty_key=body.duty_key,
+                                                by="the Owner, a person at their own session")
+    except _roster_refusals() as e:
         raise HTTPException(status_code=409, detail=str(e))
     except StoreUnavailable as e:
         raise HTTPException(status_code=503, detail=f"{e}. Nothing was written.")
     return {"applied": rec, "said": (f"Applied with record {rec['cca_id']}: {sid} {body.op}"
-                                     f"{' ' + str(body.holder) if body.op == 'hold_with' else ''}. The roster reads "
+                                     f"{' ' + str(body.holder) if body.op in ('hold_with', 'pooled') else ''}. The roster reads "
                                      "this change from now on; the record applies once.")}
 
 

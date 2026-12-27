@@ -11,7 +11,7 @@ importing the same two modules, never by a path of its own.
 Stop the backend first. A store written during the copy is copied as it was at that moment, and two stores that
 change together can be caught between their writes.
 
-backup writes one archive holding every file under the data root and a manifest of each file's size and SHA-256,
+backup writes one archive holding every file under the data root (but a child's kept recordings, LEFT_OUT) and a manifest of each file's size and SHA-256,
 computed from the bytes written into the archive. It refuses, and writes nothing, when:
 - the destination is inside the repository: the archive holds the stores, personal data among them, and data/ is
   never committed;
@@ -19,6 +19,13 @@ computed from the bytes written into the archive. It refuses, and writes nothing
 - the data root holds no file: a backup of nothing is not a backup;
 - a store is configured outside the data root (a second data root, WORKSTATION_UEG_PATH or PROJECTS_DIR): the
   archive would leave it out, so it is named instead.
+
+THE FILES' TIMES ARE KEPT (G159). Several pages order what they list by each file's own time (Change Control's requests,
+the AP2 page's among them, projects, listings), so the manifest holds each file's time of last change in nanoseconds,
+and restore sets it once the file's bytes are checked. An archive made before this keeps the zip's own time, to two
+seconds; restore sets that and says so. ON WINDOWS nothing more is needed on NTFS, which keeps a time to 100
+nanoseconds; a folder on FAT or exFAT keeps two seconds or ten milliseconds, so two files changed closer together than
+that may be listed either way round: restore onto NTFS. A time a disk refuses is said, and the bytes are still whole.
 
 verify checks every file in an archive against its manifest: missing, extra and changed files are each named.
 
@@ -37,8 +44,15 @@ format) into an empty folder, by a person with authority under its mandate, into
 erasure journal replayed and the round trip checked (agentic_core/migration/restore.py). A bundle this installation did
 not sign is refused here: it is imported only as a source under a mandate, through the screens and quarantine.
 
-Nothing here schedules a backup, copies one off the machine, or deletes one. Exit codes: 0 done; 1 a check failed;
-2 refused: no archive written by backup, nothing written by restore."""
+    python scripts/backup_stores.py find-recordings [<folder> ...]
+
+find-recordings only looks (G167): it says which copies in the data root, or in the folders named, still hold a child's
+kept recording from before backups and snapshots left them out: a snapshot, a bundle, a backup archive (an archive inside
+one too), or a loose copy. It names each copy and how many recordings it holds, never a child or a recording. It opens
+nothing of a recording, changes nothing and deletes nothing. A copy it cannot read is said, and is never "none found".
+
+Nothing here schedules a backup, copies one off the machine, or deletes one. Exit codes: 0 done; 1 a check failed, or
+find-recordings found one or could not read a copy; 2 refused: no archive written by backup, nothing written by restore."""
 import argparse
 import hashlib
 import json
@@ -46,6 +60,7 @@ import os
 import sys
 import time
 import zipfile
+import zlib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -131,6 +146,95 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+#  G167 review 2 - never in an archive, and said when left out: a child's kept recordings (child_accounts.RECORDINGS_DIR)
+#  stay on this machine in the child's own folder, and the guardian's switch erases them at once; an archive could not
+LEFT_OUT = "child_recordings"
+
+
+ARCHIVES = (".zip", ".partial")                       # what backup and the bundles write, finished or not
+MOST_NESTED = 3                                       # an old archive holds snapshots and bundles; none goes deeper
+
+
+def _parts(name: str):
+    return str(name).replace("\\", "/").split("/")
+
+
+def _in_archive(f, depth: int = 0):
+    """(how many kept recordings an archive's list of members names, archives inside it included; what of it could not
+    be read). Only names are read; an archive inside is opened for its own list."""
+    found, unread = 0, 0
+    try:
+        with zipfile.ZipFile(f) as z:
+            for i in z.infolist():
+                if i.is_dir():
+                    continue
+                if LEFT_OUT in _parts(i.filename)[:-1]:
+                    found += 1
+                elif i.filename.lower().endswith(ARCHIVES):
+                    if depth + 1 >= MOST_NESTED:
+                        unread += 1
+                        continue
+                    try:
+                        with z.open(i) as inner:
+                            n, u = _in_archive(inner, depth + 1)
+                    except (zipfile.BadZipFile, OSError, RuntimeError, NotImplementedError, ValueError, zlib.error):
+                        n, u = 0, 1
+                    found, unread = found + n, unread + u
+    except (zipfile.BadZipFile, OSError, RuntimeError, NotImplementedError, ValueError, zlib.error):
+        unread += 1
+    return found, unread
+
+
+def find_recordings(folders) -> int:
+    """G167 - a dry run: which copies still hold a child's kept recording. Nothing is written, changed or deleted."""
+    folders = [Path(p).resolve() for p in folders] or [_roots()[0]]
+    missing = [str(p) for p in folders if not p.is_dir()]
+    if missing:
+        _say("REFUSED: not a folder: " + "; ".join(missing) + ". Nothing was looked at.")
+        return 2
+    held, unread, looked = 0, 0, 0
+    for root in folders:
+        loose, live, here = {}, 0, [0, 0]
+        _say(f"looking in {root}")
+
+        def cannot(exc):
+            here[1] += 1
+            _say(f"COULD NOT READ a folder: {getattr(exc, 'filename', '')}")
+        for at, dirs, files in os.walk(root, onerror=cannot):
+            dirs.sort()
+            rel = Path(at).relative_to(root).parts
+            if LEFT_OUT in rel:
+                k = rel.index(LEFT_OUT)
+                if k == 0:
+                    live += len(files)                    # the data root's own folder: the recordings themselves
+                elif files:
+                    loose["/".join(rel[:k])] = loose.get("/".join(rel[:k]), 0) + len(files)
+                continue
+            for name in sorted(files):
+                if not name.lower().endswith(ARCHIVES):
+                    continue
+                looked += 1
+                n, u = _in_archive(Path(at) / name)
+                said = "/".join(rel + (name,))
+                if n:
+                    here[0] += n
+                    _say(f"HOLDS {n} kept recording(s) of children: archive {said}")
+                if u:
+                    here[1] += u
+                    _say(f"COULD NOT READ all of the archive {said}: whether it holds one is not known")
+        for where, n in sorted(loose.items()):
+            here[0] += n
+            _say(f"HOLDS {n} kept recording(s) of children: copy {where}")
+        snaps = root / "ops_snapshots"
+        looked += sum(1 for p in snaps.iterdir() if p.is_dir()) if snaps.is_dir() else 0
+        if live:
+            _say(f"not a copy: {live} recording(s) in this folder's own {LEFT_OUT}/, where a guardian's switch erases them")
+        held, unread = held + here[0], unread + here[1]
+    _say(f"looked at {looked} snapshot(s), bundle(s) and archive(s); copies hold {held} kept recording(s) of children; "
+         f"{unread} could not be read. Nothing was changed or deleted.")
+    return 1 if held or unread else 0
+
+
 def backup(to: Path) -> int:
     root, other = _roots()
     to = to.resolve()
@@ -148,7 +252,8 @@ def backup(to: Path) -> int:
              "out: " + "; ".join(f"{label} at {path}" for label, path in outside)
              + f". Point them inside {root} (one data root, W893), or back them up on their own. No archive was written.")
         return 2
-    files = sorted(p for p in root.rglob("*") if p.is_file()) if root.is_dir() else []
+    held = sorted(p for p in root.rglob("*") if p.is_file()) if root.is_dir() else []
+    files = [p for p in held if LEFT_OUT not in p.relative_to(root).parts]
     if not files:
         _say(f"REFUSED: examined nothing - the data root {root} holds no file, so there is nothing to back up. A "
              f"backup of nothing is not a backup. No archive was written.")
@@ -174,16 +279,20 @@ def backup(to: Path) -> int:
                     h.update(chunk)
                     dst.write(chunk)
                     size += len(chunk)
-            entries.append({"path": rel, "bytes": size, "sha256": h.hexdigest()})
+            entries.append({"path": rel, "bytes": size, "sha256": h.hexdigest(), "mtime_ns": p.stat().st_mtime_ns})
         manifest = {"tool": "scripts/backup_stores.py", "made_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                     "data_root": str(root), "file_count": len(entries),
                     "total_bytes": sum(e["bytes"] for e in entries), "files": entries,
-                    "note": ("every file under the data root, as read during the copy; stop the backend first. "
+                    "left_out": {"folder": LEFT_OUT, "files": len(held) - len(files)},
+                    "note": ("every file under the data root but children's kept recordings, as read during the copy; stop the backend first. "
                              "Restore with: python scripts/backup_stores.py restore <this archive> --into <empty folder>")}
         z.writestr(MANIFEST, json.dumps(manifest, indent=1, ensure_ascii=False))
     os.replace(partial, out)
     _say(f"backed up {len(entries)} files ({manifest['total_bytes']} bytes) from {root} into {out}. Verify it with: "
          f"python scripts/backup_stores.py verify \"{out}\"")
+    if len(held) != len(files):
+        _say(f"left out: {len(held) - len(files)} kept recording(s) of children ({LEFT_OUT}/), which stay on this "
+             f"machine only so that a guardian's switch erases them everywhere.")
     return 0
 
 
@@ -238,6 +347,22 @@ def verify(archive: Path) -> int:
     return 0
 
 
+def _set_times(rows, zipped: dict, into: Path):
+    """Each restored file given the time it had (its row's mtime_ns; an older archive's own zip time). Returns how many
+    rows held no time, and the files whose time could not be set."""
+    old, refused = 0, []
+    for e in rows:
+        t = e.get("mtime_ns")
+        try:
+            if isinstance(t, bool) or not isinstance(t, int):
+                old += 1
+                t = int(time.mktime((*zipped[PREFIX + e["path"]], 0, 0, -1))) * 10 ** 9
+            os.utime(into.joinpath(*e["path"].split("/")), ns=(t, t))
+        except (OSError, OverflowError, ValueError):
+            refused.append(e["path"])
+    return old, refused
+
+
 def restore(archive: Path, into: Path) -> int:
     into = into.resolve()
     if into.exists() and (not into.is_dir() or any(into.iterdir())):
@@ -246,6 +371,7 @@ def restore(archive: Path, into: Path) -> int:
         return 2
     try:
         with zipfile.ZipFile(archive) as z:
+            zipped = {i.filename: i.date_time for i in z.infolist()}
             manifest, faults = _check(z)
             if faults:
                 for f in faults:
@@ -271,6 +397,12 @@ def restore(archive: Path, into: Path) -> int:
         _say(f"FAILED: restored, and does not match the manifest: {w}")
     if wrong:
         return 1
+    old, refused = _set_times(manifest["files"], zipped, into)
+    if old:
+        _say(f"this archive was made before backups kept each file's time: {old} file(s) were given the zip's own, to two "
+             f"seconds, so two changed closer together than that may be listed either way round.")
+    for r in refused:
+        _say(f"NOT SET: the time of {r}: a page that orders by it may list it out of its order. Its bytes are whole.")
     _say(f"restored {manifest['file_count']} files ({manifest['total_bytes']} bytes) into {into}, each checked against "
          f"the manifest. To use them, stop the backend, set DATA_DIR to {into}, and start it again.")
     return 0
@@ -295,11 +427,15 @@ def main(argv=None) -> int:
     rb.add_argument("--into", required=True, type=Path, help="an empty or new folder outside the data root")
     rb.add_argument("--as", dest="person", required=True, help="the account name of the person restoring")
     rb.add_argument("--entity", default=None, help="the business the bundle is restored into (its vsb- id)")
+    fr = sub.add_parser("find-recordings", help="say which copies still hold a child's kept recording; changes nothing")
+    fr.add_argument("folder", nargs="*", type=Path, help="a data folder or a folder of backups (the data root if none)")
     a = ap.parse_args(argv)
     if a.cmd == "backup":
         return backup(a.to)
     if a.cmd == "verify":
         return verify(a.archive)
+    if a.cmd == "find-recordings":
+        return find_recordings(a.folder)
     if a.cmd == "restore-bundle":
         return restore_bundle(a.bundle, a.into, a.person, a.entity)
     return restore(a.archive, a.into)
@@ -323,6 +459,8 @@ def restore_bundle(bundle: Path, into: Path, person: str, entity) -> int:
         return 2
     _say(f"restored {out['rows']} rows of bundle {out['bundle']} into {out['restored_into']}; round trip: "
          f"{out['round_trip']}; {out['said']}.")
+    for line in out["lacks"] + out["left_out"]:
+        _say(f"NOT IN IT: {line}.")
     return 0 if out["round_trip"] == "equal on canonical forms" else 1
 
 

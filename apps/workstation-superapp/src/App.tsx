@@ -95,6 +95,7 @@ import { KnowledgeHub } from './pages/coe/KnowledgeHub';
 import { Contribute } from './pages/Contribute';
 import { Accounts } from './pages/Accounts';      // W1672 - an administrator's page: the accounts, and revoking access
 import { AdminConsole } from './pages/qep/AdminConsole';   // W1900 - the Quran platform's admin console (P6.2 clause 1)
+import { Safeguarding } from './pages/Safeguarding';   // G162 (FU-3475) - the safeguarding lead's page
 import { FeedbackInbox } from './pages/FeedbackInbox';   // W1674 - an administrator's page: the feedback inbox and triage
 import { SoleTrader } from './pages/SoleTrader';   // W1692 - the Owner's own sole-trader pack (P5.9), an administrator's page
 import { Notifications } from './pages/Notifications';   // W2205 - the notification centre (P9.5), held
@@ -126,7 +127,7 @@ import { TajwidCompanion } from './pages/children/TajwidCompanion';
 import { CircleTotal } from './pages/children/CircleTotal';
 import { Login } from './pages/Login';
 import { SetPassword } from './pages/SetPassword';   // W1671 - the page an invitation's link opens
-import { DataComplaint } from './pages/DataComplaint';   // G176 (FU-9334) - anyone's complaint about how their data is used
+import { DataComplaint } from './pages/DataComplaint';   // G176 (FU-3489) - anyone's complaint about how their data is used
 import { OutsideSignInCallback } from './pages/OutsideSignInCallback';   // G58 (FU-2862) - outside sign-in's return (H10)
 import { TrustedPayment } from './pages/payments/TrustedPayment';   // merged round G36 (W3329) - the trusted payment surface (never A2UI)
 import { installAuth, sendSignedOutToLogin } from './lib/auth';
@@ -272,6 +273,7 @@ function App() {
           <Route path="/admin"      element={<Navigate to="/" replace />} />
           <Route path="/accounts"   element={<Accounts />} />
           <Route path="/admin-console" element={<AdminConsole />} />
+          <Route path="/safeguarding" element={<Safeguarding />} />
           <Route path="/feedback-inbox" element={<FeedbackInbox />} />
           <Route path="/sole-trader" element={<SoleTrader />} />
           <Route path="/messages" element={<Messages />} />

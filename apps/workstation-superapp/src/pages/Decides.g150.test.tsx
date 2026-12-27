@@ -83,6 +83,17 @@ describe('what a person deciding, or about to rely on something, sees (captured)
     expect(within(card).queryByRole('button', { name: /Implement/ })).toBeNull();
   });
 
+  it('G164 review 2: a change the customer\'s representative said yes to is never said to be a review\'s', async () => {
+    const queue = JSON.parse(JSON.stringify(c.cca.queue));
+    queue.body.changes.find((x: any) => x.cca_id === c.cca.waits).decision_source = 'mandate_representative';
+    serve({ '/api/v1/cca': queue, ...records });
+    render(<ChangeControlAgency />);
+    fireEvent.click((await screen.findByText(row(c.cca.waits).title)).closest('div.cursor-pointer') as HTMLElement);
+    const a = await screen.findAllByTestId('cca-awaiting-ratification', {}, { timeout: 4000 });
+    expect(a[0].textContent).toContain('the customer\u2019s representative said yes; both must agree');
+    expect(a[0].textContent).not.toContain('approved by review');
+  });
+
   it('a delivery stage says which of its outcomes occurred, in the run\'s own words', async () => {
     const f = transformation as any;
     const ok = (body: unknown) => ({ status: 200, body });

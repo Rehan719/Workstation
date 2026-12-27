@@ -254,9 +254,13 @@ def test_fu2993_the_smoke_the_appearance_checks_and_the_journey_answer_the_text_
        first, before anything goes to the backend; and it says how many it answered;
     L3 neither the smoke nor the appearance checks routes a text request to the backend itself."""
     smoke, look, journey = (_read(SCRIPTS / n) for n in CHECKS)
-    for code in (smoke, look):
+    #  CHANGED ON PURPOSE (G172, 2026-12-26): every context that goes to an address, by the one reading test_wout_l5_ uses
+    #  (G171), not the first context alone: G144's planted page comes first, is given its HTML and asks no server
+    from test_wout_no_outbound import contexts_not_stood_in
+    for code, least in ((smoke, 1), (look, 3)):
         assert "await standInQuranText(ctx)" in code
-        assert code.index("standInQuranText(ctx)") < code.index("await ctx.newPage()")
+        opened, bare = contexts_not_stood_in(code)
+        assert opened >= least and bare == [], bare
     assert "const { capturedAnswers, answerFor } = await import('./qep_text_stood_in.mjs');" in journey
     handler = journey[journey.index("await page.route('**/api/**'"):]
     handler = handler[:handler.index("});")]

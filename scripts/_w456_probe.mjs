@@ -39,7 +39,7 @@ const rtl = await p.evaluate(() => { const e = document.querySelector('[data-tes
 const pre = await p.evaluate(() => document.querySelector('pre')?.innerText || '');
 console.log('  rtl block:', JSON.stringify(rtl), '| extra:', extra.slice(0, 160).replace(/\n/g, ' | '));
 check('reference + range note reach the screen: Surah 2:1-10, covers 2:1-10 not the requested end 20', /Surah 2:1-10/i.test(extra) && /covers 2:1-10/i.test(extra));   // innerText carries the CSS uppercase
-check('the sourced Arabic renders right-to-left (or the honest source-unreachable line)', (rtl && rtl.arabic && rtl.lang === 'ar') || /source is unreachable/i.test(extra));
+check('the sourced Arabic renders right-to-left (or the honest source-unreachable line)', (rtl && rtl.arabic && rtl.lang === 'ar') || /was not read from its source/i.test(extra));
 check('the Arabic source line names alquran.cloud or says unavailable — never AI-generated', /alquran\.cloud|unavailable/i.test(extra) && /never AI-generated/i.test(extra));
 check('the floor note: no translation or transliteration offered on the floor; study with a qualified teacher', /no translation or transliteration is offered/i.test(extra) && /qualified teacher/i.test(extra));
 check('withheld on the floor: Transliteration · Translation', /Withheld on the floor: Transliteration · Translation/i.test(extra));

@@ -205,7 +205,140 @@ Act 1 comes before act 2: the held-out replay case is sealed under the holdout c
 | 3 | The loop's first whole exercise, on the development worker | FU-2621 | After a replay run is on record: `python scripts/organism_exercise.py choose` (names the row and why); `python scripts/organism_exercise.py show <exercise id>` reads an exercise's record. The Owner decides its Change Control record (a HIGH code change); the second exercise (the reviewer's attack list) is a CRITICAL change the Owner decides | The exercise's record with every transition and its evidence; the Owner's dated decision on its Change Control record; the package is landed by the chain, not by the sitting; the second exercise's before and after measure, whichever way it moved | 30 min (estimate) |
 | 4 | Whether CUS is cleared at Gate 4 | FU-2660 | Read `docs/instruments/CUS.json` and `docs/instruments/CUS_CLAIMS.json` whole. To clear it: `python scripts/instrument_record.py file CUS` (the HIGH filing; its approval clears nothing), then at the Owner's own terminal `python -m agentic_core.owner_records instrument-clearance release --instrument CUS --change <the change id>` with the two attestations. Or say it stays not cleared | The Owner's dated clearance record bound to the design record's digest and that filing; or the Owner's dated word that it stays not cleared. Default if nothing is said: not cleared | 20 min (estimate) |
 | 5 | Three acts on the release machine: the daily local snapshot, the erasure journal's mirror, and the heartbeat-stop drill | FU-2541 | The switch `auto_ops_snapshot` (job kind `ops.snapshot`) on or left off; `ERASURE_JOURNAL_MIRROR` set on the release machine to a path off the data disk (or left unset, knowing a disk restore may lose the journal's newest lines); the heartbeat-stop drill of `docs/OPS_LIVE_DRILLS.md` section 2 (POST `/api/v1/heartbeat/stop`, read GET `/api/v1/ops/ready` every minute until stale, POST `/api/v1/heartbeat/start`, read until healthy) | The Owner's dated word on the switch and the mirror; the drill's measured minutes to stale and back to healthy, with the date, written into `docs/OPS_LIVE_DRILLS.md` | 25 min (estimate) |
-| 6 | Vendor the three protocol schemas the register's new forms take (merged round G85; the Owner's ruling of 23 Dec 2026, decision sheet A4, for MCP) | FU-2768, FU-2866, FU-2867, FU-2869 | Copy each file out of its project's own repository at the pinned commit into a folder outside the clone, read its sha256 there, then at your own terminal in the clone's venv. MCP: `python scripts/protocol_register.py vendor MCP <folder>/schema.json --sha256 ef70b61f99b6d2e5e3b46863822eab08dff6a45bedc7a08914e0e5b133f40203 --commit 5f5440bb26a62e2cf3440b92da5a667efa03b267 --source-path schema/2026-07-28/schema.json` (the file is schema/2026-07-28/schema.json at tag 2026-07-28 of modelcontextprotocol/modelcontextprotocol; the command stores it with its example values that carry model-name shapes removed and refuses if any shape is left), then `python scripts/protocol_register.py check --upstream <folder>/schema.json`. A2A: `python scripts/protocol_register.py vendor A2A <folder>/a2a.proto --index 1 --sha256 HEX --commit COMMIT --source-path PATH` (the release's a2a.proto at tag v1.0.1; the command writes a2a_from_proto.json, generated from it. a2a.json is the published bundle you vendored at sitting G and stays the record: G93's landing, W3425; FU-2867 checks the generated schema against it). ACP_COMMERCE: the checkout bundle was vendored at sitting G as schema.json; the release's six other files (cart, delegate_authentication, delegate_payment, discount, extension, feed) are still to vendor, each with `python scripts/protocol_register.py vendor ACP_COMMERCE FILE --add NAME --sha256 HEX --commit COMMIT --source-path PATH` from the bundle's commit, once a round declares the seven-file release on the row again (FU-2869; the row names the one file until then). Then `python scripts/protocol_register.py check`. Delete the folder outside the clone afterwards (the published MCP file is never committed) | The stored files under `agentic_core/interop/schemas/` (mcp, a2a, acp_commerce) and `docs/PROTOCOL_REGISTER.json` (for MCP both the published file's sha256 and the stored file's, and the pointers of what was removed); commit those. Until then each of the three stays pending and everything that needs it refuses | 20 min (estimate) |
+| 6 | Vendor the three protocol schemas the register's new forms take (merged round G85; the Owner's ruling of 23 Dec 2026, decision sheet A4, for MCP) | FU-2768, FU-2866, FU-2867, FU-2869 | Copy each file out of its project's own repository at the pinned commit into a folder outside the clone, read its sha256 there, then at your own terminal in the clone's venv. MCP: `python scripts/protocol_register.py vendor MCP <folder>/schema.json --sha256 ef70b61f99b6d2e5e3b46863822eab08dff6a45bedc7a08914e0e5b133f40203 --commit 5f5440bb26a62e2cf3440b92da5a667efa03b267 --source-path schema/2026-07-28/schema.json` (the file is schema/2026-07-28/schema.json at tag 2026-07-28 of modelcontextprotocol/modelcontextprotocol; the command stores it with its example values that carry model-name shapes removed and refuses if any shape is left), then `python scripts/protocol_register.py check --upstream <folder>/schema.json`. A2A: `python scripts/protocol_register.py vendor A2A <folder>/a2a.proto --index 1 --sha256 HEX --commit COMMIT --source-path PATH` (the release's a2a.proto at tag v1.0.1; the command writes a2a_from_proto.json, generated from it. a2a.json is the published bundle you vendored at sitting G and stays the record: G93's landing, W3425; FU-2867 checks the generated schema against it). ACP_COMMERCE: the checkout bundle was vendored at sitting G as schema.json; the release's six other files (cart, delegate_authentication, delegate_payment, discount, extension, feed) are still to vendor: since merged round G160 by the one block below (The published schemas, one act), which replaces this step; one by one, each with `python scripts/protocol_register.py vendor ACP_COMMERCE FILE --add NAME --sha256 HEX --commit COMMIT --source-path PATH` from the bundle's commit, once a round declares the seven-file release on the row again (FU-2869; the row names the one file until then). Then `python scripts/protocol_register.py check`. Delete the folder outside the clone afterwards (the published MCP file is never committed) | The stored files under `agentic_core/interop/schemas/` (mcp, a2a, acp_commerce) and `docs/PROTOCOL_REGISTER.json` (for MCP both the published file's sha256 and the stored file's, and the pointers of what was removed); commit those. Until then each of the three stays pending and everything that needs it refuses | 20 min (estimate) |
+
+### The published schemas, one act (merged round G160; FU-2869, FU-3449, FU-3450; about 5 minutes)
+
+What it does: it stores the published files two protocols' records already declare, by path, commit and sha256: Agentic
+Commerce's seven (their examples of a made-up person, with names, addresses and card numbers, removed) and
+AP2's six with the seven small types they refer to. Any other byte is refused, and a refusal stores nothing of that release.
+It does FU-3449's own command too, so that one need not be typed. It switches nothing on, and sends nothing but its one commit to your own branch. Until you run it those files read as pending and nothing uses them.
+
+In a plain PowerShell window, not inside an AI session (the command refuses there), in the clone, with its venv active and
+the branch up to date. If activating the venv is refused because running scripts is disabled, type
+`Set-ExecutionPolicy -Scope Process RemoteSigned` first: it lasts for that window alone. The block itself is pasted, not a
+script file, so no policy stops it. Paste it whole.
+It needs your own branch, with nothing uncommitted and its copy on GitHub the same. It stops at the first step that fails, says
+why in one sentence beginning "stopped:", and puts back what it had changed, so it can be run again.
+
+```powershell
+& {
+  $ErrorActionPreference = "Stop"
+  $t = Join-Path $env:TEMP ("schemas-" + [guid]::NewGuid().ToString("N"))
+  $mine = "docs/PROTOCOL_REGISTER.json", "agentic_core/interop/schemas"
+  $start = $null
+  function ok($why) { if ($LASTEXITCODE -ne 0) { throw $why } }
+  function get-at($name, $repo, $commit) {
+    $d = Join-Path $t $name
+    git init -q $d; ok "git could not make a folder for the download."
+    git -C $d fetch -q --depth 1 "https://github.com/$repo" $commit; ok "the download from github.com/$repo failed."
+    git -C $d checkout -q --detach FETCH_HEAD; ok "the download from github.com/$repo could not be opened."
+  }
+  try {
+    if (-not (Test-Path "docs/PROTOCOL_REGISTER.json")) { throw "this is not the clone's own folder. Go to it first (cd)." }
+    python -c "import agentic_core.interop.versions"; ok "the clone's venv is not active in this window."
+    $branch = git rev-parse --abbrev-ref HEAD; ok "git could not read the branch."
+    if ($branch -in "main", "main-l1fsqo", "int-base", "HEAD") { throw "the branch here is $branch, not your own. Switch to your own branch first." }
+    $edited = git status --porcelain --untracked-files=no; ok "git could not read what has changed."
+    $added = git status --porcelain -- $mine; ok "git could not read what has changed."
+    if ($edited -or $added) { throw "there are changes here that are not committed. Commit them or put them back first." }
+    git fetch -q; ok "GitHub could not be reached."
+    $start = git rev-parse HEAD; ok "git could not read the last commit."
+    $there = git rev-parse "@{u}"; ok "this branch has no copy on GitHub yet. Push it first (git push -u origin $branch)."
+    if ($start -ne $there) { throw "this branch and its copy on GitHub differ. Run git pull, then git push, first." }
+    get-at "acp" "agentic-commerce-protocol/agentic-commerce-protocol" "17adf494cf8b4bcb41967a0386188b8103316d2f"
+    get-at "ap2" "google-agentic-commerce/AP2" "b4587ac1d055888a73b4b21750973cffba961793"
+    python scripts/protocol_register.py vendor-release ACP_COMMERCE (Join-Path $t "acp"); ok "the commerce files were refused."
+    python scripts/protocol_register.py vendor-release AP2 (Join-Path $t "ap2"); ok "the AP2 files were refused."
+    $up = "agentic_checkout", "cart", "delegate_authentication", "delegate_payment", "discount" | ForEach-Object { "--upstream"; Join-Path $t "acp/spec/2026-04-17/json-schema/schema.$_.json" }
+    python scripts/protocol_register.py check @up; ok "the register's own check failed."
+    $changed = git status --porcelain -- $mine; ok "git could not read what has changed."
+    if ($changed) {
+      git add -- $mine; ok "git could not add the files."
+      git commit -q -m "Owner: the commerce release and the AP2 schemas vendored" -- $mine; ok "git could not commit the files."
+      git push -q; ok "GitHub refused the push."
+      Write-Host "done: the files are committed and pushed to $branch."
+    } else { Write-Host "done: the files were already here, so there was nothing to commit." }
+  } catch {
+    $why = $_.Exception.Message; $bad = 0; $end = "Nothing was changed."
+    if ($start) {
+      git reset -q --soft $start; $bad += $LASTEXITCODE
+      git restore -q --source $start --staged --worktree -- $mine; $bad += $LASTEXITCODE
+      git clean -fdq -- "agentic_core/interop/schemas"; $bad += $LASTEXITCODE
+      if ($bad -ne 0) { $end = "Putting it back failed too: show this window to the cloud session before anything else." }
+    }
+    Write-Host "stopped: $why $end"
+  } finally { if (Test-Path $t) { Remove-Item -Recurse -Force $t } }
+}
+```
+
+What you should see: five lines "removed ... example value(s)", twenty lines "vendored ...", then "ok - the compatibility
+register is whole ... 0 pending", then "done: the files are committed and
+pushed". Tell the cloud session it is done. What the landing does next: it closes the three
+rows, reads the delegated payment token against its own file, and writes the census, the licence pack and the guides again. Tried by the building session as far as it may: the commands'
+own code on a copy, with the real published files, and the refusal here; the PowerShell itself was not run
+there. A guard runs it on Windows, in Windows PowerShell 5.1 and in PowerShell 7, on a made-up repository with made-up downloads
+(test_g160_on_windows_); it first runs in the Windows run after this lands, so wait for that run to be green before you paste it.
+
+## The Qur'an text file (P6.18, FU-2164; written by G167 on 26 December 2026; about 15 minutes, any day)
+
+You chose this file on 4 December: Tanzil's Uthmani text, version 1.1 (`quran-uthmani.txt`, 1,396,684 bytes, 6,236 verse
+lines and the publisher's notice, by that day's record). Your laptop session found it on 26 December, one copy, its
+SHA-256 the recorded one. The command takes that exact file and no other, and only copies it: the original stays where it
+is. Never type, paste or correct any of the text, and never open the file and save it: that can change it. If a step does
+not go as written, stop there and tell the cloud session what you saw; nothing is lost by stopping.
+
+1. In PowerShell, in the clone, with its venv active: `git status --short` must print nothing (if it prints a line, stop).
+   `git fetch origin`
+   `git switch -c quran-text-file origin/int-base`
+   `Test-Path scripts\pin_quran_text.py` must say `True`. If it says `False`, the command has not landed yet: stop.
+2. The file is in a folder of its own. Type this line as it is, double quotes included (PowerShell puts your own home
+   folder in place of `$HOME`); the steps below use the short name it makes, so stay in this window:
+   `$q = "$HOME\.workstation\datasets\quran-text\tanzil-uthmani-v1.1\quran-uthmani.txt"`
+   `Test-Path $q` must say `True`. If it says `False`, stop; only if the file is really gone, see "If the file is gone".
+3. Beside it is a note of where the file came from. Read it yourself, and tell the cloud session in your own words the
+   date, the web address and which boxes were ticked for the download, or that the note does not say. A round writes that
+   into docs/SOURCES.json and FU-2164. Leave out folder paths and names. Nothing is guessed here, and steps 4 to 7 do not
+   wait for it.
+4. `python scripts\pin_quran_text.py --check "$q"`
+   It must say `this is the file the Owner chose, whole; nothing was written`.
+   If it says `refused`, it lists the size, the number of verses, the line ends and whether the notice is there, and never a
+   verse. Send those lines to the cloud session and stop. Never edit the file to make it pass.
+5. Put it in:
+   `python scripts\pin_quran_text.py "$q"`
+   It must say `written unchanged to docs/quran/tanzil-uthmani-v1.1.txt and pinned`. If it says `refused`, stop.
+   `git add docs/quran/tanzil-uthmani-v1.1.txt docs/SOURCES.json scripts/quran_content_scan.py`
+   `git commit -m "The Qur'an text file the Owner chose on 4 December, pinned (FU-2164)"`
+6. Check that git really holds the file: `git ls-files docs/quran` must print `docs/quran/tanzil-uthmani-v1.1.txt`. If it
+   prints nothing, stop. Then check that git kept the same bytes. These two must print the same line of letters and digits:
+   `git hash-object --no-filters "$q"`
+   `git rev-parse HEAD:docs/quran/tanzil-uthmani-v1.1.txt`
+   If they differ, do not push: stop.
+7. `git push -u origin quran-text-file`, then tell the cloud session it is pushed. Do not merge it: its checks will be red,
+   because seven tests (named on FU-2164) still expect no file. A round changes them, writes the guard that quotes the real file
+   through a page's route, and lands it.
+
+If the file is gone (the exception only): NOT CHECKED, the cloud session cannot open tanzil.net, so the names of the choices
+here are from general knowledge of the page. In a browser open `https://tanzil.net/download/`. Quran text type: Uthmani.
+Output file format: Text (with aya numbers), the one that writes each verse as surah number, bar, verse number, bar, text.
+If either choice is not there under that name, or the page shows another version than 1.1, stop: do not pick the nearest
+one. Boxes for pause marks and other signs: as your note says; if it does not say, as the page first shows them. Download,
+set `$q` to the new file's path in double quotes, and go to step 4. A new download can be refused with nothing wrong in it
+(the publisher may have changed its notice, or a box was ticked differently), and the command cannot tell that from a
+changed verse. Then only your dated line can make the new one your file; a round enters its digest and says what differs,
+in counts.
+
+What the command checks: the file is byte for byte the one you recorded on 4 December (its SHA-256), so not one letter,
+mark or line end differs; it holds 6,236 verses, each once; the publisher's notice is present. It then copies the same
+bytes, enters the digest in two places, and reads the file back. If any of that fails, nothing is left written. It never
+prints or records the folder the file came from.
+
+What stays held afterwards: H23 (the study companion) and H34 (the AI quoting the Qur'an) both stay on, so no
+visitor sees anything new. The command cannot say that the edition is the right one: a scholar still confirms it (FU-2164),
+and approves the explanation sources, before any release. The text is used only as Tanzil allows: exact copies, credit to
+the Tanzil Project with a link, its notice kept. Its licence page does not mention commercial use, its FAQ says "for
+non-commercial purposes", and your question to Tanzil is not answered yet, so nothing that is sold may use the text until
+it is.
 
 ## What the ruling of 12 December decided without a sitting
 

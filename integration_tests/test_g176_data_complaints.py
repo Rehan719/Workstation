@@ -1,4 +1,4 @@
-"""G176 - A COMPLAINT ABOUT HOW A PERSON'S DATA IS USED (FU-9334), and the fund said in plain words (FU-9333).
+"""G176 - A COMPLAINT ABOUT HOW A PERSON'S DATA IS USED (FU-3489), and the fund said in plain words (FU-3488).
 
 The routes are driven, the store and the accounts on the test's own files, sign-in on in this process only (monkeypatch),
 every person, word and address made up. Nothing connects outward, and no entity is deleted.
@@ -257,7 +257,7 @@ def test_g176_waiting_counts_it_without_its_words(client, fresh):
     assert m["reference"] in r.text and "g176 made-up words" not in r.text and REACH not in r.text
 
 
-# ── FU-9333 ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+# ── FU-3488 ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 #  lines that speak of investing with neither word beside them, each with why it invites nobody. An exact list
 LEFT = {
     ("pages/enterprise/EconomyOperations.tsx", "the investment candidates"): "names the list in a failed read's sentence, under a "

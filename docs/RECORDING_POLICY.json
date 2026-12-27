@@ -1,0 +1,9 @@
+{
+ "about": "G158 (P6.8 clause 3; FU-2895; hold H15): the recording policy's dated record, read by agentic_core/religious_domain/teaching_transcript.py. NOTHING IS APPROVED: every field below is null, so every transcription is answered 'held: no recording policy is approved'. The Owner enters it: approved_on (the day the policy was approved), policy (the policy's own file under docs/) with policy_sha256 (the SHA-256 of that file as approved: a changed policy closes this again), engine (the one speech engine ruled on, by the name the module knows it by) and engine_ruled_on. Whole and current, it lets that engine, on this machine only, transcribe the MADE-UP recordings of a teaching session for the Owner's review accounts only. It opens nothing else: no real recording is taken or imported, capture and a live session's transcription stay held for every account, and hold H15 is unchanged.",
+ "version": 1,
+ "approved_on": null,
+ "policy": null,
+ "policy_sha256": null,
+ "engine": null,
+ "engine_ruled_on": null
+}

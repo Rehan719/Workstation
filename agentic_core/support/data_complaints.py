@@ -1,4 +1,4 @@
-"""COMPLAINTS ABOUT HOW A PERSON'S DATA IS USED (G176, FU-9334): the one store, and what may be done with it.
+"""COMPLAINTS ABOUT HOW A PERSON'S DATA IS USED (G176, FU-3489): the one store, and what may be done with it.
 
 Anyone may make one, with an account or without. What is kept of a complaint: the words typed, a way to reach the person
 only if they gave one, when it came, and each step taken with who took it and when. Never kept with it: the account of a
