@@ -213,7 +213,7 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
     the file that closes it has to stay, "from": the live folder or "", "stale": bool, "recordings": children's recordings left
     in the live folder, "erased": how many erased accounts are on record (None: not told), "holding": {a file put aside: how
     many of them it still names}, "books": [[path, how many], ...], "two_days": [book, ...],
-    "lacked": [...]}.
+    "lacked": [...], "more": those of them whose live copy also holds a decision the archive does not}.
     G193 (FU-3553): a live copy of a store that is only added to which lacks a decision the archive holds is an older copy, though its
     file bears a later day, or was cut: it is not taken, and "lacked" names it. The rest of the live folder is judged by its own times,
     and not called older for it.
@@ -224,7 +224,7 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
     stamp = BS.FROM_BACKUP + ("".join(c for c in str(manifest.get("made_at") or "") if c.isalnum())[:20] or "unknown-time")
     root, proven = _live_folder(root, manifest, into)
     out = {"live": [], "aside": [], "alone": [], "reopened": [], "child": False, "marker": False,
-           "from": str(root) if root else "", "stale": False, "recordings": 0, "erased": None, "holding": {}, "books": [], "two_days": [], "lacked": []}
+           "from": str(root) if root else "", "stale": False, "recordings": 0, "erased": None, "holding": {}, "books": [], "two_days": [], "lacked": [], "more": []}
     unsure = False
 
     def held(rel):
@@ -261,6 +261,8 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
         out["stale"] = out["stale"] or (mine and old)
         if there and mine and not old and _lacks(rel, p, live):
             out["lacked"].append(rel)
+            if _lacks(rel, live, p):                            # review 2: a later no may stand there alone
+                out["more"].append(rel)
             old = unsure = True                                 # this store alone
         child = rel in OC.CHILD_STORES
         opened = there and mine and _reopened(rel, p, live)
@@ -291,7 +293,8 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
         elif mine and ((OC.row(rel) or ("", ""))[1] == OC.CLOSED or proven and not there and _deleted(rel, root)):
             aside(rel, p)
         elif mine:
-            out["alone"].append(rel)
+            if rel not in out["lacked"]:                        # that one was held against the live copy, and has its own words
+                out["alone"].append(rel)
             unsure = unsure or child
         if loses != 0 and rel not in out["live"]:           # the archive's book stands, not the live one
             out["books"].append([rel, loses])

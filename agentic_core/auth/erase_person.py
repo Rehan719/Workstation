@@ -384,7 +384,7 @@ SELF_DELETE_HOOKS = {
                   "rest), taken out again", "the thing's kind and its own id", "agentic_core.auth.one_delete:replay"),
 }
 SELF_DELETED_SAID = ("journalled: a restore of a snapshot taken before this delete deletes these records again before "
-                     "anything is served")
+                     "any of them is served")
 
 
 def journal_self_deleted(store: str, name: str, user_id, scope: str = "") -> str:
@@ -427,12 +427,14 @@ def _replay_self_deletes(lines, via: str, out: dict) -> None:
         return
     from agentic_core.auth import one_delete
     try:
-        again = one_delete.replay(ones)
+        again, shut = one_delete.replay(ones)
         for e in again:
             _append({"event": "replayed", "of": e.get("id"), "user_id": e["user_id"], "via": str(via)[:40]})
     except Exception as exc:                     # noqa: BLE001 - stopped, held
         out["stopped"] = f"a self-service delete could not be replayed ({type(exc).__name__})"
         return
+    if shut:
+        out["shut"] = shut
     if again:
         out["replayed"] += len(again)
         out["self_deletes_replayed"] = out.get("self_deletes_replayed", 0) + len(again)
@@ -553,6 +555,69 @@ def _release() -> None:
         os.unlink(hold_path())
     except FileNotFoundError:
         pass
+
+
+#  review 2 of G193 - A STORE THAT STAYS SHUT: the replay could not look for a deleted thing in one file, and nobody can read that
+#  file either. The rest is served. The marker (a dot file, as the hold) names it; when the file changes, the next request waits for
+#  another replay (app_mvp), so a mended file shows nobody what was deleted.
+SHUT_NAME = ".one_delete_shut"
+SHUT_SAID = ("{file} stays shut: {why}, and something a person deleted may still be in it. It holds {what}. Nobody can read it, "
+             "nothing in it was changed, and everything else is served. Put back or mend the file in the data folder: what was deleted "
+             "is taken out again before anyone reads it")
+
+
+def shut_path():
+    return journal_paths()[0].with_name(SHUT_NAME)
+
+
+def _mark_shut(rows) -> None:
+    import os
+    from agentic_core.config import atomic_write_json
+    if rows:
+        atomic_write_json(shut_path(), rows)
+    elif os.path.lexists(shut_path()):
+        os.unlink(shut_path())
+
+
+def shut_stores():
+    """The files that stay shut ([] for none), or None when the marker does not read."""
+    import json
+    import os
+    p = shut_path()
+    if not os.path.lexists(p):
+        return []
+    try:
+        rows = json.loads(p.read_text(encoding="utf-8"))
+        return rows if all(isinstance(r["file"], str) for r in rows) else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def shut_said(rows) -> str:
+    """One sentence for each file, however many kinds of thing it holds."""
+    import pathlib
+    by = {}
+    for r in rows:
+        by.setdefault(r["file"], []).append(r)
+    return " ".join(SHUT_SAID.format(file=pathlib.Path(f).name, why=rs[0]["why"], what="; ".join(r["what"] for r in rs)) + "."
+                    for f, rs in by.items())
+
+
+def shut_moved() -> bool:
+    """Whether a shut file is not the one the replay met any more: it has to be looked through before anything is served."""
+    from agentic_core.auth import one_delete
+    rows = shut_stores()
+    return rows is None or any(one_delete.seen(r["file"]) != r.get("seen") for r in rows)
+
+
+_SHUT_LOCK = __import__("threading").Lock()
+
+
+def look_again() -> None:
+    """The replay again, once however many requests wait for it."""
+    with _SHUT_LOCK:
+        if shut_moved():
+            replay(via="a shut store changed")
 
 
 def register_subject_hook(key: str, what: str, by: str, target: str) -> None:
@@ -805,11 +870,14 @@ def replay(via: str = "restore", full: bool = False) -> dict:
             hold(str(out["stopped"]) if not isinstance(out["stopped"], dict) else
                  f"the erasure stopped at {out['stopped'].get('store')}")
         else:
+            _mark_shut(out.get("shut") or [])
             _release()
     except OSError as exc:
         out["hold"] = f"the hold could not be {'made' if out.get('stopped') else 'taken away'} ({type(exc).__name__})"
     out["held"] = held()
     out["said"] = (REPLAY_SAID.format(n=out.get("replayed", 0)) if not out.get("stopped") else out["held"])
+    if out.get("shut") and not out["held"]:
+        out["said"] += ". " + shut_said(out["shut"])
     return out
 
 

@@ -239,6 +239,9 @@ class _ErasureHold2114:
         if scope.get("type") in ("http", "websocket") and scope.get("path") not in self.LIVENESS:
             try:
                 from agentic_core.auth import erase_person as _ep_hold
+                if _ep_hold.shut_moved():        # review 2 of G193: a store that was shut has changed, so it is looked through first
+                    from starlette.concurrency import run_in_threadpool as _pool193
+                    await _pool193(_ep_hold.look_again)
                 why = _ep_hold.held()
             except Exception:         # noqa: BLE001 - the hold cannot be asked: held (fail closed)
                 why = "held: whether the erasure journal's replay finished could not be read"
@@ -1393,7 +1396,7 @@ async def _startup():
         if _said2114.get("held"):     # review 2 of G06: the replay did not finish whole; nothing is served
             logger.error("erasure journal: %s", _said2114["held"])
         else:
-            logger.info("erasure journal: %s", _said2114.get("said"))
+            (logger.error if _said2114.get("shut") else logger.info)("erasure journal: %s", _said2114.get("said"))
     except Exception as exc:          # noqa: BLE001 - said, never raised; review 2 of G06: held, never served
         logger.warning("erasure journal: not replayed (%s)", type(exc).__name__)
         try:

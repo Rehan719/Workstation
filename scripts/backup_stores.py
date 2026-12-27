@@ -451,7 +451,11 @@ def _say_older(o: dict, into: Path) -> None:
     if o.get("lacked"):
         _say("THE LIVE FOLDER LACKS DECISIONS THE ARCHIVE HOLDS: " + ", ".join(sorted(o["lacked"])) + ". No act takes one out of these, so "
              f"the live copy is an older one, or was cut, though its file looks newer. It was not taken: {o['from']} may be an older copy "
-             "in other stores too. Read each before anyone is let in.")
+             "in other stores too. The archive's stands, so what was ended in it since the backup may stand open again: read each "
+             "before anyone is let in.")
+    if o.get("more"):
+        _say("THE LIVE COPY ALSO HOLDS DECISIONS THE ARCHIVE DOES NOT: " + ", ".join(sorted(o["more"])) + ". They were made since the "
+             f"backup and are NOT in {into}. Read them in {o['from']} and enter each again, a no first, before anyone is let in.")
     if o["alone"]:
         _say(f"OLDER, AND NOT CHECKED: {len(o['alone'])} store(s) could not be held against a live copy: "
              + _some(o["alone"]) + ". What a person ended since "

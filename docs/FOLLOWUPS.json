@@ -59015,6 +59015,42 @@
       "note": "",
       "slot_source": "the same slot as FU-3552, whose remainder it is",
       "tier": 2
+    },
+    {
+      "id": "FU-3730",
+      "title": "One store that cannot be read, with an erased person's records perhaps in it, still holds the whole platform",
+      "why": "When a restore brings an erased account back, the replay erases it from every store. If one of those stores cannot be read, the erasure stops part way and nothing is served, help and sign-in included, until the Owner mends the file. Since review 2 of G193 a delete of one thing keeps only its own file shut. An erasure could do the same only if it went on past the unreadable store and named it, and if every reader of that store were proven to refuse it.",
+      "source": "G193 review 2",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/auth/erase_person.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the same slot as FU-3552, whose review found it",
+      "tier": 2
+    },
+    {
+      "id": "FU-3731",
+      "title": "A designs file that cannot be read is shown as an empty list",
+      "why": "_load_compositions answers an unreadable resource_compositions.json as no designs, so a person sees their designs gone and not that the file is damaged. The writers refuse, so nothing is lost. The page should say that the list cannot be read.",
+      "source": "G193 review 2",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/api/resource_fabric.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the same slot as FU-3552, whose review found it",
+      "tier": 2
     }
   ],
   "routes": [
