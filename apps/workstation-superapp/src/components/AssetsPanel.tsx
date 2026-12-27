@@ -20,7 +20,7 @@ const USES: [string, string][] = [
   ['elsewhere', 'somewhere else'],
 ];
 const field = 'w-full p-2 rounded-lg bg-overlay border border-subtle text-xs text-ink-secondary';
-const button = 'px-3 py-1.5 rounded-lg bg-surface-raised text-xs font-semibold text-accent disabled:opacity-40';
+const button = 'px-3 py-1.5 rounded-lg bg-surface-raised text-xs font-semibold text-accent disabled:cursor-not-allowed disabled:text-ink-muted';
 
 //  one fact, as the route answered it: each piece of evidence with who attached it, when, when it lapses and its
 //  state, or the route's own "not evidenced"

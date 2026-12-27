@@ -308,3 +308,17 @@ def test_fu3514_a_short_window_scrolls_as_one_page_and_the_entitys_composer_wrap
     assert ".scrollIntoView" not in talk and "listRef.current?.scrollTo?.(" in talk
     row = _text(f"{SRC}/pages/enterprise/VSBCockpit.tsx").split('data-testid="cockpit-composer" ')[1]
     assert row.startswith('className="flex flex-wrap ') and "min-w-[12rem]" in row[:900]
+
+
+def test_law_pages_buttons_are_read_while_they_wait_and_its_three_forms_wrap():
+    """The join of G185 (2026-12-27): on /law, a button that waits for something was drawn at 40% of its colour, under the
+    appearance check's contrast floor, and two of the three form buttons were cut off on a phone. A waiting button takes a
+    colour of the theme, and the row wraps."""
+    src = ROOT / "apps/workstation-superapp/src"
+    names = ["StatutePanel", "TimeLimitPanel", "AgreementsPanel", "AssetsPanel", "WaitingPanel", "ChecklistsPanel", "LawKeptPanel",
+             "MatterAssemblyPanel", "law/EquipmentPanel", "law/GuidancePanel", "law/JudgmentPanel", "law/PremisesPanel"]
+    pages = [src / f"components/{n}.tsx" for n in names] + [src / "pages/domains/LawHub.tsx"]
+    assert [p.name for p in pages if "disabled:opacity" in p.read_text(encoding="utf-8")] == []
+    hub = pages[-1].read_text(encoding="utf-8")
+    row = hub[hub.rindex("<div className=", 0, hub.index("setActiveTab('compliance')}")):]
+    assert row.startswith('<div className="flex flex-wrap ')

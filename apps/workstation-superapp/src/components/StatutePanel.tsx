@@ -66,7 +66,7 @@ const StatutePanel: React.FC = () => {
         <label className="text-xs text-ink-muted">Number<br /><input aria-label="Number" value={number} onChange={e => setNumber(e.target.value)} className={`${field} w-20`} /></label>
         <label className="text-xs text-ink-muted">Section<br /><input aria-label="Section" value={section} onChange={e => setSection(e.target.value)} className={`${field} w-20`} /></label>
         <button type="button" onClick={read} disabled={busy === 'read' || !year || !number || !section}
-          className="px-3 py-1.5 rounded-lg bg-surface-raised text-accent text-xs font-black uppercase disabled:opacity-40">
+          className="px-3 py-1.5 rounded-lg bg-surface-raised text-accent text-xs font-black uppercase disabled:cursor-not-allowed disabled:text-ink-muted">
           {busy === 'read' ? 'Fetching…' : 'Read it'}
         </button>
       </div>
