@@ -79,10 +79,30 @@ def _say(text: str) -> None:
 
 def _roots():
     """The data root as the stores resolve it: agentic_core.config.data_path and agentic_core/store_paths.py."""
+    if _LIVE:
+        return _LIVE[0]
     sys.path.insert(0, str(REPO))
     from agentic_core.config import data_path
     from agentic_core.store_paths import DATA_DIR
     return Path(data_path()).resolve(), Path(DATA_DIR).resolve()
+
+
+_LIVE: list = []                                      # the roots, once _apart has turned the platform elsewhere
+
+
+def _apart(made: str) -> None:
+    """Review 1 of G188 - a restore asks the platform's own rules, and loading the platform opens the stores of its data
+    folder and makes the ones it lacks (the log of prompts, a sign-in key). A live folder is damaged when a restore is wanted: a
+    log that is no database stopped it. So this command, once it knows the live folder, loads the platform on an empty folder
+    of its own, and the live one is only read."""
+    import dataclasses
+    import importlib
+    _LIVE.append(_roots())
+    from agentic_core import config, store_paths
+    os.environ.update(DATA_DIR=made, WORKSTATION_DATA_DIR=made, WORKSTATION_UEG_PATH=str(Path(made) / "ueg.json"),
+                      PROJECTS_DIR=str(Path(made) / "projects"), LISTINGS_DIR=str(Path(made) / "listings"))
+    config.settings = dataclasses.replace(config.settings, data_dir=made)
+    importlib.reload(store_paths)                       # its paths are worked out as it loads
 
 
 def _inside(child: Path, parent: Path) -> bool:
@@ -529,7 +549,8 @@ def _older(manifest: dict, written: dict, into: Path):
             out["live"].append(rel)
             if not _both(p, live):
                 out["alone"].append(rel)
-        elif there and (SN.ended_since(p, live) and not (old and SN.ended_since(live, p))
+        #  a users store's keys are names, and an account named "closed" is not a closed one
+        elif there and (rel != "users.json" and SN.ended_since(p, live) and not (old and SN.ended_since(live, p))
                         or mine and not old and _whole(live, rel)):
             aside(rel, p)
             bring(rel)
@@ -568,7 +589,7 @@ def _say_older(o: dict, into: Path) -> None:
     if o["aside"]:
         _say(f"PUT ASIDE: {len(o['aside'])} older copies, kept under names nothing reads: " + _some(o["aside"]) + ". The archive "
              "holds them too. No erasure reaches them, so one that may hold a person erased since is yours to delete.")
-    if o["stale"]:
+    if o.get("stale"):
         _say(f"THE LIVE FOLDER {o['from']} IS OLDER than the archive in some stores: it was put back from an older copy, or the "
              "clock was set back. What was ended after the backup cannot be told from it.")
     if o["alone"]:
@@ -651,10 +672,6 @@ def restore(archive: Path, into: Path) -> int:
              f"file's name, from {FROM_BACKUP} on. (3) Otherwise give it again: python -m agentic_core.owner_records KIND "
              f"release, with DATA_DIR set to {into} in that window. Then read it: the same command with show. On Windows, no "
              "other account may have the right to change that folder, or the records in it are not read.")
-        _say(f"PUT ASIDE: {len(aside)} file(s) of the Owner's own records: " + ", ".join(sorted(aside.values())) + ". This "
-             "copy is older than a withdrawal the Owner may have made since, so nothing reads it, and what those records "
-             "opened stays shut. The Owner gives each again (python -m agentic_core.owner_records), or, if nothing was "
-             "withdrawn since the backup, takes the added end off the file's name while the backend is stopped.")
     _say_older(older, into)
     return 0
 
@@ -689,7 +706,10 @@ def main(argv=None) -> int:
         return find_recordings(a.folder)
     if a.cmd == "restore-bundle":
         return restore_bundle(a.bundle, a.into, a.person, a.entity)
-    return restore(a.archive, a.into)
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="ws-restore-", ignore_cleanup_errors=True) as made:
+        _apart(made)
+        return restore(a.archive, a.into)
 
 
 def restore_bundle(bundle: Path, into: Path, person: str, entity) -> int:

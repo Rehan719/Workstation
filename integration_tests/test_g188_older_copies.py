@@ -379,3 +379,19 @@ def test_g188_r1_no_name_a_disk_reads_as_the_store_passes_a_snapshot_or_a_bundle
     _put(root, "now.json", [{"id": "a", "state": "withdrawn"}])
     with pytest.raises(S.Refused, match="nothing was changed"):
         S._nothing_ended("now.json::$DATA", was)
+
+
+def test_g188_r1_a_restore_works_beside_a_damaged_live_folder_and_writes_nothing_in_it(root, tmp_path):
+    """Loading the platform opens the data folder's log and makes a sign-in key it does not find: a damaged log stopped the
+    restore, and a key just made took the place of the archive's."""
+    _world(root, later=False)
+    _put(root, "jwt_secret.key", "made up, the archive's")
+    archive = _archived(root, tmp_path)
+    (root / "jwt_secret.key").unlink()
+    (root / "interactions.db").write_bytes(bytes(range(256)) * 16)
+    held = {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    into = tmp_path / "back"
+    got = _cli("restore", archive, "--into", into, d=root)
+    assert got.returncode == 0, got.stdout + got.stderr
+    assert (into / "jwt_secret.key").read_text(encoding="utf-8") == "made up, the archive's", got.stdout
+    assert {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()} == held
