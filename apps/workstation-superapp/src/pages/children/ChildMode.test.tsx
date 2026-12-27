@@ -397,7 +397,7 @@ describe('the ways to get help on the sign-in check', () => {
 
 describe('W1958 the guardian\'s page', () => {
   it('shows the consent record and each feature\'s notice, switches it, and shows the headings with no claim', async () => {
-    const page = { no_ranking: 'No ranking.', privacy: 'High privacy.',
+    const page = { no_ranking: 'No ranking.', from_a_child: 'made-up: what a child writes', privacy: 'High privacy.',
       headings: [{ n: 1, heading: 'Best interests of the child', built: 'Child mode only.', test: 'test_w1958_' }],
       children: [{ child: 'w1958-child', display_name: 'Made-up Child One', age_band: '8-10', who: 'w1958-adult',
         when: '2026-11-29T09:00:00Z', how_verified: 'the Owner\'s command', what_for: ['Recitation scoring (AI-generated)'],
@@ -413,6 +413,7 @@ describe('W1958 the guardian\'s page', () => {
     expect(screen.getByTestId('guardian-feature-ai').textContent).toContain('AI-generated');
     expect(screen.getByTestId('guardian-feature-coming').textContent).toContain('W1951-W1953');
     expect(screen.getByTestId('childrens-code-headings').textContent).not.toMatch(/complian/i);
+    expect(screen.getByTestId('guardian-from-a-child').textContent).toBe('made-up: what a child writes');   // the Owner, 27 December 2026 (FU-3740)
     fireEvent.click(screen.getAllByTestId('guardian-switch')[0]);
     fireEvent.click(screen.getAllByTestId('guardian-switch')[1]);
     await waitFor(() => expect(calls.filter(c => c.method === 'POST').length).toBe(2));

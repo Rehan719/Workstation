@@ -148,6 +148,13 @@ def _today(row: Any, now: datetime) -> bool:
 
 @router.post("/accessibility-reports", status_code=201)
 def leave_a_report(body: Report, request: Request) -> Dict[str, Any]:
+    row = keep_one(body, request)
+    return {"receipt": row["id"], "kept_at": row["left_at"], "said": KEPT_SAID,
+            "reply_said": REPLY_SAID if row["reply_to"] else NO_REPLY_SAID}
+
+
+def keep_one(body: Report, request: Request, from_a_child: bool = False) -> Dict[str, Any]:
+    """One report read, counted and kept, for this door and for child mode's (api/child_mode.py, G194): the same bounds."""
     words, page, reply_to = _clean(body.words), _clean(body.page), _clean(body.reply_to)
     if body.about not in (BARRIER, FORMAT):
         raise HTTPException(status_code=422, detail="Say whether it is a barrier or a request for another format. Nothing "
@@ -172,7 +179,8 @@ def leave_a_report(body: Report, request: Request) -> Dict[str, Any]:
             raise HTTPException(status_code=503, detail="So many reports are waiting to be read that no more can be kept. "
                                                         "Nothing was kept. We are sorry. " + OTHER_WAY)
         row = {"id": "AR-" + uuid.uuid4().hex[:12].upper(), "about": body.about, "words": words, "page": page,
-               "reply_to": reply_to, "left_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "state": WAITING}
+               "reply_to": reply_to, "left_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "state": WAITING,
+               **({"from_a_child": True} if from_a_child else {})}
         kept.append(row)
         return row
     with _lock:
@@ -184,8 +192,21 @@ def leave_a_report(body: Report, request: Request) -> Dict[str, Any]:
         row = _change(keep)
         for who in {hour, day}:
             _from.setdefault(who, []).append(time.monotonic())
-    return {"receipt": row["id"], "kept_at": row["left_at"], "said": KEPT_SAID,
-            "reply_said": REPLY_SAID if reply_to else NO_REPLY_SAID}
+    return row
+
+
+#  G194 (FU-3561) - what a child wrote follows a child's rules: the safeguarding lead alone reads and answers it
+FOR_THE_LEAD = ("A child wrote this, so only the safeguarding lead reads and answers it. While no lead is known, nobody can: "
+                "the Safeguarding page says how to name one.")
+
+
+def _lead(user: Any) -> bool:
+    from agentic_core.auth import child_accounts
+    return child_accounts.may_read_queue(user)
+
+
+def _seen(row: Dict[str, Any], lead: bool) -> Dict[str, Any]:
+    return {**row, "words": "", "page": "", "for_the_lead": FOR_THE_LEAD} if row.get("from_a_child") and not lead else row
 
 
 def kept_reports() -> List[Dict[str, Any]]:
@@ -202,7 +223,8 @@ def list_reports(user: dict | None = Depends(require_admin)) -> Dict[str, Any]:
     except StoreUnavailable:
         raise HTTPException(status_code=503, detail="The accessibility reports could not be read, so none is shown. This "
                                                     "does not mean there are none.") from None
-    return {"reports": sorted(rows, key=lambda r: str(r.get("left_at")), reverse=True),
+    lead = _lead(user)
+    return {"reports": sorted([_seen(r, lead) for r in rows], key=lambda r: str(r.get("left_at")), reverse=True),
             "waiting": sum(1 for r in rows if r.get("state") != ANSWERED), "words_said": "Anyone may have written these."}
 
 
@@ -219,6 +241,8 @@ def mark_answered(report_id: str, body: Optional[Answered] = None, user: dict | 
         row = next((r for r in kept if isinstance(r, dict) and r.get("id") == report_id), None)
         if row is None:
             raise HTTPException(status_code=404, detail="No report has that number.")
+        if row.get("from_a_child") and not _lead(user):
+            raise HTTPException(status_code=403, detail=FOR_THE_LEAD + " Nothing was changed.")
         now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         if row.get("state") != ANSWERED:
             row.update(state=ANSWERED, answered_at=now, reply_to="")

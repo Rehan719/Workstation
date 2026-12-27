@@ -277,7 +277,9 @@ def test_fu3514_the_trial_by_disabled_people_stays_the_owners():
 def test_fu3514_every_page_the_shell_draws_ends_with_the_two_open_pages_and_the_form_never_goes_dead_or_cuts_words():
     shell = _text(f"{SRC}/components/layout/Shell.tsx")
     #  the phone's shell and the wide one each end the page column with it, whoever is signed in
-    assert len(re.findall(r"\{children\(activeTab\)\}\n\s*<PageFoot />\n", shell)) == shell.count("{children(activeTab)}") == 2
+    #  (G194, FU-3582: the page is mounted once and stands in either tree at KeptPlace)
+    assert len(re.findall(r"<KeptPlace kept=\{page\} />\n\s*<PageFoot />\n", shell)) == shell.count("<KeptPlace ") == 2
+    assert shell.count("{children(activeTab)}") == 1
     foot = _text(f"{SRC}/components/layout/PageFoot.tsx")
     assert 'href="/accessibility"' in foot and 'href="/kept-in-your-browser"' in foot
     page = _text(f"{SRC}/pages/Accessibility.tsx")

@@ -39,7 +39,7 @@
    "what": "what the platform's own stores keep of an address",
    "horizon_membrane": "method, path, status and time; no address",
    "failed_sign_ins": "counted by name and address in process memory for 15 minutes, lost at a restart; never written",
-   "data_complaints": "a complaint about how data is used (data_complaints.json) is kept as: reference, key_sha256, received_at, words, contact, state, steps, answers; no network address and no account of the person; the address (or, signed in, the account's name) is counted in process memory for 15 minutes, then dropped when the next try by anyone is counted; lost at a restart",
+   "data_complaints": "a complaint about how data is used (data_complaints.json) is kept as: reference, key_sha256, received_at, words, contact, state, steps, answers, from_a_child; no network address and no account of the person; the address (or, signed in, the account's name) is counted in process memory for 15 minutes, then dropped when the next try by anyone is counted; lost at a restart",
    "read_from": [
     "agentic_core/app_mvp.py (_horizon_observe)",
     "agentic_core/auth/core.py (_ATTEMPTS, ATTEMPT_WINDOW_S)",
