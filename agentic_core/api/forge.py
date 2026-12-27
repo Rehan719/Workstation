@@ -434,6 +434,9 @@ async def forge_rerun(run_id: str, user: dict | None = Depends(get_current_user)
     """
     for r in _reachable(user):                                 # F04 (W1974) - another's run is no run
         if r["run_id"] == run_id:
+            from agentic_core.ai import words_owner as _wo186      # G186 review 1 - whose words the run holds
+            _wo186.reads_anothers(user, lambda: _oi2707.is_mine(user, r, "owner_id", _STORE), f"the run {run_id}",
+                                  r.get("objective"), r.get("name"))
             # the config as RUN, recovered from the stage outputs rather than from the type list
             #  W805 (FU-823) - BY POSITION: keyed by type, two stages of one type took the last one's configuration
             _outs805 = [o for o in (r.get("stage_outputs") or []) if isinstance(o, dict)]

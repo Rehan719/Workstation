@@ -631,7 +631,31 @@ def _not_anothers(rows: List[Dict[str, Any]], user: dict | None) -> List[Dict[st
     outcomes from this; the rankings and the summary counted every entity's rows for whoever asked."""
     from agentic_core.api.vsb import names_anothers_entity
     theirs = {v for v in {r.get("vsb_id") for r in rows} if v and names_anothers_entity(v, user)}
-    return [r for r in rows if r.get("vsb_id") not in theirs] if theirs else rows
+    rows = [r for r in rows if r.get("vsb_id") not in theirs] if theirs else rows
+    from agentic_core.auth.core import auth_enabled, user_can_access
+    if not auth_enabled() or user_can_access(user if isinstance(user, dict) else None, None):
+        return rows
+    said = {x: _shown_as(x) for x in {str(r.get("resource") or "") for r in rows}}
+    return [r if said[str(r.get("resource") or "")] == str(r.get("resource") or "") else
+            {**r, "resource": said[str(r.get("resource") or "")]} for r in rows]
+
+
+def _shown_as(resource: str) -> str:
+    """G186 (FU-3517), review 1 - a resource as every signed-in person is shown it. Some resources are recorded under words
+    a person typed (a Centre of Excellence they asked for, a type of document, the name of a composition or a swarm, an
+    avatar's context), and the rankings and the outcomes listed them to everyone. A name of the platform's own is shown;
+    a typed one is said to be one, its words left to an administrator."""
+    from agentic_core.api.deliverables import _TYPES
+    from agentic_core.api.swarm import _AGENTS
+    from agentic_core.avatars.api import DOMAIN_PROMPTS
+    roles = {k.lower() for k in _AGENTS}
+    for start, known in (("agent:cascade_coe_", roles), ("agent:swarm_", roles),
+                         ("deliverable:", set(_TYPES)), ("agent:deliverable:", set(_TYPES)),
+                         ("stream:deliverable:", set(_TYPES)), ("composition:", set()), ("swarm:", set()),
+                         ("agent:avatar:", set(DOMAIN_PROMPTS)), ("stream:avatar:", set(DOMAIN_PROMPTS))):
+        if resource.startswith(start) and resource[len(start):] not in known and resource[len(start):].lower() not in known:
+            return start + "(named by a person)"
+    return resource
 
 
 @router.get("/outcomes")
@@ -641,10 +665,7 @@ async def outcomes(resource: Optional[str] = None, vsb_id: Optional[str] = None,
     rows = _load()
     #  W1075 - an outcome recorded against another person's entity is not listed: every entity's were listed to
     #  whoever asked, and to whoever named the entity's id. Each entity named is read once.
-    from agentic_core.api.vsb import names_anothers_entity
-    _theirs = {v for v in {r.get("vsb_id") for r in rows} if v and names_anothers_entity(v, user)}
-    if _theirs:
-        rows = [r for r in rows if r.get("vsb_id") not in _theirs]
+    rows = _not_anothers(rows, user)
     if kind:
         rows = [r for r in rows if r.get("kind") == kind]
     else:
