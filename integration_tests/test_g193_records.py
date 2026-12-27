@@ -184,6 +184,7 @@ def test_g193_a_project_a_design_a_cascade_an_upload_and_a_listing_stay_deleted(
           lambda i: i in (tmp_path / "ingestion_registry.json").read_text(encoding="utf-8")
           and any(i in p.name for p in (tmp_path / "uploads").iterdir()), a, b)
     assert [r["file_id"] for r in I.registry] == [b]
+    assert not any(a in p.name for p in (tmp_path / "uploads").iterdir()), "the file's bytes came back"
     #  a design and a cascade, each a row of one file
     for kind, lock, read, write in (("design", "_compositions_lock", "_compositions_for_write", "_save_compositions"),
                                     ("cascade", "_swarm_lock", "_swarms_or_503", "_save_swarms")):
