@@ -13,23 +13,42 @@ from integration_tests.test_g155_audit_gaps import _asked
 from test_mvp_spine import client  # noqa: E402,F401 - the suite's own client
 
 
+def run_and_named(app):
+    """(server, its thread, the port) of an app run here on port 0: the port is the one the server itself names once it listens
+    (test_w1133o_'s rule: no guard hands on a port it looked up)."""
+    import logging
+    import uvicorn
+    named, on = [], threading.Event()
+
+    class Line(logging.Handler):
+        def emit(self, record):
+            if str(record.msg).startswith("Uvicorn running on"):
+                named.append(record.args[2])
+                on.set()
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=0, log_config=None, log_level="info", access_log=False,
+                                           forwarded_allow_ips="*", lifespan="off"))
+    log, line = logging.getLogger("uvicorn.error"), Line()
+    log.addHandler(line)
+    try:
+        t = threading.Thread(target=server.run, daemon=True)
+        t.start()
+        assert on.wait(60), "the server never named its port"
+    finally:
+        log.removeHandler(line)
+    return server, t, named[0]
+
+
 @pytest.fixture
 def blocking():
     """The address of a made-up platform behind the product's own queue: each request but /health holds the loop 50 ms."""
-    import uvicorn
 
     async def app(scope, receive, send):
         if scope["path"] != "/health":
             time.sleep(0.05)
         await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"application/json")]})
         await send({"type": "http.response.body", "body": b"{}"})
-    server = uvicorn.Server(uvicorn.Config(OV.Overload(app), host="127.0.0.1", port=0, log_level="error",
-                                           forwarded_allow_ips="*", lifespan="off"))
-    t = threading.Thread(target=server.run, daemon=True)
-    t.start()
-    while not server.started:
-        time.sleep(0.02)
-    yield server.servers[0].sockets[0].getsockname()[1]
+    server, t, port = run_and_named(OV.Overload(app))
+    yield port
     server.should_exit = True
     t.join(timeout=10)
 

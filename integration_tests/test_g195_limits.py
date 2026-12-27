@@ -18,8 +18,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 @pytest.fixture
 def served():
     """serve(slow, **limits) -> the address of a made-up platform behind the product's own queue, at the loopback literal."""
-    import uvicorn
     from agentic_core.overload import Overload
+    from integration_tests.test_g195_bound import run_and_named
     up = []
 
     def serve(read_s=0.5, change_s=0.05, break_on=None, **limits):
@@ -38,14 +38,9 @@ def served():
                 status = 500
             await send({"type": "http.response.start", "status": status, "headers": [(b"content-type", b"application/json")]})
             await send({"type": "http.response.body", "body": json.dumps(body).encode()})
-        server = uvicorn.Server(uvicorn.Config(Overload(app, **limits), host="127.0.0.1", port=0, log_level="error",
-                                               forwarded_allow_ips="*", lifespan="off"))
-        t = threading.Thread(target=server.run, daemon=True)
-        t.start()
-        while not server.started:
-            time.sleep(0.02)
+        server, t, port = run_and_named(Overload(app, **limits))
         up.append((server, t))
-        return "http://127.0.0.1:%d" % server.servers[0].sockets[0].getsockname()[1]
+        return "http://127.0.0.1:%d" % port
     yield serve
     for server, t in up:
         server.should_exit = True
