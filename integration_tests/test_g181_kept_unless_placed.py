@@ -256,6 +256,12 @@ def test_g181r1_the_finished_prompt_is_read_by_the_rules_named_screens_too(outsi
     #  the platform's own fixed line that names such a thing is still read past
     from agentic_core.ai.quran_arabic_gate import INSTRUCTION
     assert dc.preflight("made-up", "person_entered", sends="A price list.\n\n" + INSTRUCTION)["send"] is True
+    ours = "## Clinical / Practical Application (direct applications if findings are positive)"
+    assert ours in pt._own_named() and not any("atient" in x for x in pt._own_named())
+    assert dc.preflight("made-up", "person_entered", sends="A price list.\n" + ours)["send"] is True
+    assert dc.preflight("made-up", "person_entered", sends="A clinical price list.\n" + ours)["send"] is False
+    #  a caller's own reading does not pass over it: only the finished prompt, which the platform composed, does
+    assert dc.domain_class("person_entered", None, ours)["data_class"] is None
 
 
 async def _last(gateway, prompt):
@@ -270,7 +276,7 @@ def test_g181r1_a_number_somebody_can_be_reached_by_and_a_disguised_word_stay():
                     ("%63%61%6e%63%65%72 came back", "written as codes")):
         assert said in (pt.not_placed([t]) or ""), (t, pt.not_placed([t]))
     for t in ("Options a b c d for the panel", "Invoice 1200450 due on 12 March 2026", "Price 1,000,000 to 2,000,000",
-              "A page address with %20 in it", "Order w1242 leaves at 10am"):
+              "A page address with %20 in it", "Order w1242 leaves at 10am", "timetables for our y11s"):
         assert pt.not_placed([t]) is None, (t, pt.not_placed([t]))
 
 

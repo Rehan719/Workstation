@@ -70,6 +70,13 @@ describe('DomainTool, the answer rendered as formatted text', () => {
     expect(screen.queryByTestId('tool-result-json')).toBeNull();
   });
 
+  it('G181: a request kept on the platform says so, with why, and one with nothing to say adds no line', async () => {
+    const why = 'kept on the platform: what it sends speaks of a person (she)';
+    serve({ hypotheses: 'Made up.', ai_provenance: { served_by: 'native', is_external: false, kept_on_platform: why } });
+    ask('G181 made up: a question');
+    await waitFor(() => expect(screen.getByTestId('domain-kept-on-platform').textContent).toBe(`Not sent to an outside AI model — ${why}.`));
+  });
+
   it('shows an answer that held no text field as the server\'s JSON, as typed', async () => {
     const answer = { something_else: '## W1255 made up: not a heading', count: 2, ai_provenance: { served_by: 'native', is_external: false } };
     serve(answer);

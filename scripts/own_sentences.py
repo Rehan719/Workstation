@@ -51,6 +51,29 @@ def _literals():
                     yield n.value
 
 
+def gathered_named():
+    """The fixed lines, as long as gathered()'s, that name care, a child, religion or a case of one's own: the finished
+    prompt's named reading (data_class._named_in_the_rest181) reads past them, or no prompt carrying one could leave."""
+    from agentic_core.ai import data_class as dc
+    from agentic_core.religious_domain.subject_screen import screen_religious_content
+    out, seen = set(), set()
+    for text in _literals():
+        for line in (ln.strip() for ln in re.split(r"\n+", text)):
+            if line in seen:
+                continue
+            seen.add(line)
+            if (len(line) < 10 if line.startswith("## ") else len(line) < 30 or len(re.findall(r"[A-Za-z]+", line)) < 5):
+                continue
+            if re.search(r"\\|\(\?|\.py\b|\bFU-\d|\bW\d{3}|[{}<>|]|(?i:qwen|llama|claude|\bgpt)", line):
+                continue
+            if re.search(r"(?i)\bpatients?\b", line):         # a label that stands before a person's care notes is never read past
+                continue
+            if (dc.children_stage_named(line) or dc.care_health_named(line) or dc.own_case_named(line)
+                    or screen_religious_content(line)["flagged"]):
+                out.add(line)
+    return sorted(out)
+
+
 def gathered():
     from agentic_core.ai import data_class as dc, placed_text as pt
     from agentic_core.religious_domain.subject_screen import screen_religious_content
@@ -73,14 +96,16 @@ def gathered():
 
 def main(argv):
     if argv == ["write"]:
-        rows = gathered()
-        OUT.write_text(json.dumps({"about": __doc__.split("\n\n")[-1].replace("\n", " "), "sentences": rows}, indent=1, ensure_ascii=False)
+        rows, named = gathered(), gathered_named()
+        OUT.write_text(json.dumps({"about": __doc__.split("\n\n")[-1].replace("\n", " "), "named": named, "sentences": rows}, indent=1, ensure_ascii=False)
                        + "\n", encoding="utf-8", newline="\n")
-        print(len(rows), "lines written")
+        print(len(rows), "lines written,", len(named), "that name a kept subject")
         return 0
     if argv == ["check"]:
-        have = set(gathered())            # each line whole: a piece of one ("her") is somewhere in any code
-        gone = [s for s in json.loads(OUT.read_text(encoding="utf-8"))["sentences"] if s not in have]
+        kept = json.loads(OUT.read_text(encoding="utf-8"))
+        gone = []
+        for key, have in (("sentences", set(gathered())), ("named", set(gathered_named()))):
+            gone += [s for s in kept[key] if s not in have]     # each line whole: a piece ("her") is somewhere in any code
         print("\n".join(["no longer in the code (run: python scripts/own_sentences.py write): " + s for s in gone]) or "every line is in the code")
         return 1 if gone else 0
     print(__doc__)

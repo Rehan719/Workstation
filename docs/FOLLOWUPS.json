@@ -58279,25 +58279,6 @@
       "note": "",
       "slot_source": "the item FU-2943 rides",
       "tier": 2
-    },
-    {
-      "id": "FU-9754",
-      "title": "Most pages do not say why a request was not sent to an outside model, though the server's answer says it",
-      "why": "The server sends one sentence (kept_on_platform) with each answer when the external switch let it ask an outside model and the text stayed. Until G181's review 1 no page showed it. The domain tools' form and the avatar's conversation show it now; the entity's own chat, support, the swarm and the other pages that show an AI answer do not. With the switch off nothing is asked, so nothing is missing today. ACCEPT: every page that shows an AI answer shows that sentence where the answer is, in light and dark, before the external switch is turned on.",
-      "source": "G181 review 1",
-      "found": "2026-12-27",
-      "files": [
-        "agentic_core/api/_ai_provenance.py",
-        "apps/workstation-superapp/src/pages/enterprise/VSBCockpit.tsx"
-      ],
-      "severity": "medium",
-      "owner_gated": false,
-      "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
-      "note": "",
-      "slot_source": "the item FU-2943 rides",
-      "tier": 2
     }
   ],
   "routes": [

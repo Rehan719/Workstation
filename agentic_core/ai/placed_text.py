@@ -40,6 +40,7 @@ from typing import Any, Dict, List, Optional
 VOCABULARY_FILE = pathlib.Path(__file__).resolve().parent / "kept_vocabulary.json"
 OWN_FILE = pathlib.Path(__file__).resolve().parent / "own_sentences.json"
 OWN: Any = None                                         # read once, at first use
+OWN_NAMED: Any = None                                   # the platform's own lines that name care, a child or religion
 PLAN_LINES: Any = ()
 UNREAD = "a text the list of care and health words could not be read for"
 
@@ -63,7 +64,7 @@ _SPELLED = re.compile(r"(?<![^\W_])[a-z](?:[ .\-_*/]{1,3}[a-z]){3,}(?![^\W_])")
 #  letters written as codes: an HTML entity's number, or three or more percent-coded letters in a row
 _CODED = re.compile(r"&#(?:x[0-9a-f]{2,6}|\d{2,7});|(?:%[4-7][0-9a-f]){3}|(?:\\(?:u00|x)[4-7][0-9a-f]){3}", re.I)
 #  a figure in a letter's place inside a word (h1v, s0n, k1ll); w1242, 10am and b2b are plain references
-_FIGURE_LETTER = re.compile(r"[a-z]+[013457]+[a-z]+")
+_FIGURE_LETTER = re.compile(r"[a-z]+[013457]+(?!s$)[a-z]+")        # y11s is a plural
 #  a cut-off word is where a clip ended: a prompt holds a few, and a text full of them is no clip
 CUT_OFF_MOST = 20
 #  a line of ours is a whole line, or a heading: a shorter one could stand in a person's text, and an empty one would split it
@@ -81,13 +82,28 @@ def _vocabulary() -> Dict[str, Any]:
     return {"terms": terms, "platform": platform, "doubtful": doubtful, "longest": max(len(t.split()) for t in terms)}
 
 
+def _long_enough(lines: Any) -> None:
+    if any(len(x.strip()) < (OWN_HEADING_SHORTEST if x.startswith("## ") else OWN_SHORTEST) for x in lines):
+        raise ValueError("a line of the platform's own is too short to be read past")           # the text is kept
+
+
+def _own_named() -> Any:
+    """The platform's fixed prompt lines that themselves name care, a child or religion ("## Clinical / Practical
+    Application ..."): read past by rest_of alone, never by not_placed, so such a line in a person's text is no way out."""
+    global OWN_NAMED
+    if OWN_NAMED is None:
+        lines = json.loads(OWN_FILE.read_text(encoding="utf-8"))["named"]
+        _long_enough(lines)
+        OWN_NAMED = tuple(sorted(lines, key=len, reverse=True))
+    return OWN_NAMED
+
+
 def _own() -> Any:
     global OWN
     if OWN is None:
         from agentic_core.ai.quran_arabic_gate import INSTRUCTION       # the platform's own rule, added to prompts
         lines = {INSTRUCTION, *json.loads(OWN_FILE.read_text(encoding="utf-8"))["sentences"]}
-        if any(len(x.strip()) < (OWN_HEADING_SHORTEST if x.startswith("## ") else OWN_SHORTEST) for x in lines):
-            raise ValueError("a line of the platform's own is too short to be read past")       # the text is kept
+        _long_enough(lines)
         #  as recall relabels an earlier prompt's opening (gateway._augment)
         lines |= {re.sub(r"\b(?:You are|As)\s+(?:the|a|an)\b", "[recalled role]", x) for x in lines}
         OWN = tuple(sorted(lines, key=len, reverse=True))
@@ -115,7 +131,10 @@ def _without_ours(text: str) -> str:
 
 def rest_of(text: Any) -> str:
     """The text with the platform's own fixed lines read past, for the named screens (data_class._named_in_the_rest181)."""
-    return _without_ours(str(text if text is not None else ""))
+    said = str(text if text is not None else "")
+    for line in _own_named():
+        said = said.replace(line, " . ")
+    return _without_ours(said)
 
 
 def _form(text: Any) -> str:
