@@ -1151,10 +1151,27 @@ care words too, whether the switch is on or off, so they refuse some texts they 
 and 100 ordinary made-up texts before opening the rule, its lists or the builder's texts, and drove them through the general
 query, its stream and the avatar with a stand-in for the outside client: 8 of 100 private texts would have left (73 of 100 past
 the word lists alone), and 50 of 100 ordinary ones were kept in. What left was short and plain ("positive test", "fired today",
-a late period, a drink-driving arrest). It is a small sample by an AI session, not by people. The Owner has still to be shown it.
+a late period, a drink-driving arrest). It is a small sample by an AI session, not by people.
+
+**Measured again on the rule with the tick box, on a new sample (FU-3620, 2026-12-27).** Another AI session, which had built and reviewed
+none of it, wrote 80 private and 80 ordinary made-up texts as people in the UK might type them, and sealed them before it opened the
+rule, its lists or any earlier sample. Each went through the general query's own code with the switch off, no key set and nothing sent, and
+the check that both places ask before an outside client is built was asked about the finished prompt.
+- **Private: 2 of 80 would have been let past** (2.5%; 56 of 80 past the word lists alone): one gave a bank sort code and account number,
+  one said that one of a firm's drivers had failed a drugs test. Both are short, use ordinary words and hold no word for the writer.
+- **Ordinary: 53 of 80 were held** (66%), such as "How do I bleed a radiator" (for "I"), "What does APR mean" and "how does jury service work"
+  (for a word not on the list), and "Explain the five pillars of Islam" (religion stays by rule). What is held is answered on the platform.
+
+The tick box stands behind the rule: a text the rule lets past still goes nowhere unless the person ticked that request, so a miss is
+not by itself a leak. Nor is the tick a second reading: a person who ticks such a text sends it. Limits: one author wrote and labelled
+all the texts, an AI session and not people, so its habits are in them; 80 of each is few (by chance alone, 2 of 80 fits a true rate from
+about 1% to 9%); one way in was driven, not the stream or the avatar; with no saved profile. The rule was not changed for it. The sample is
+kept out of the repository and is spent: a later change to the rule needs a new one. Its sha256:
+`3aa39bae39d39858c2eff455add357412867b69620aa6fdd71f6b0e50d6669ec`.
+Both measurements are put to the Owner, who decides; no answer is recorded here.
 
 **What must be closed first (G181 review 2, 2026-12-27).** Two rows of the register: FU-3620 (the figures above, put to the
-Owner) and FU-3624 (each page that shows an AI answer says why a request stayed on the platform). The
+Owner; closed 2026-12-27) and FU-3624 (each page that shows an AI answer says why a request stayed on the platform). The
 pre-flight for the role that answers people (`python scripts/organism_preflight.py --role runtime_small`) is red while either is
 open. It is a check for whoever turns the model on: the running platform does not read it, so it stops nothing by itself.
 

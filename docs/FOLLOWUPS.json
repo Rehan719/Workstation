@@ -59023,11 +59023,16 @@
       "severity": "high",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3546",
       "note": "G181 review 1 (2026-12-27): measured by a session other than the builder, on 100 private and 100 ordinary made-up texts written before the rule was opened, through the general query, its stream and the avatar: 8 of 100 private texts would have left (73 of 100 past the lists alone), 50 of 100 ordinary ones were kept in. Written in P4.3 and docs/DEPLOYMENT.md. Open until the figures are put to the Owner. The sample is an AI session's, not people's, and is spent: a later change to the rule needs a new one.",
       "slot_source": "the item FU-2943 rides",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Measured 27 December 2026 at a9f7d009f by a session that neither built nor reviewed the rule, on 80 private and 80 ordinary made-up texts sealed before the rule was opened (sha256 3aa39bae39d39858c2eff455add357412867b69620aa6fdd71f6b0e50d6669ec; kept out of the repository), through the general query with the switch off and nothing sent: 2 of 80 private texts would have been let past (a bank sort code and account number; a firm's driver who failed a drugs test) and 53 of 80 ordinary ones were held. The tick stands behind the rule, so a miss is not by itself a leak. Limits: one author, an AI session; one way in; no saved profile. The figures, with review 1's 8 of 100 and 50 of 100, are put to the Owner in P4.3 and docs/DEPLOYMENT.md and with this round's report; no answer of the Owner is recorded here, and the switch stays off. The rule was not changed. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3621",
