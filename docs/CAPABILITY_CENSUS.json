@@ -77105,6 +77105,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/ai/persons_mark.py",
+     "module:agentic_core/auth/owner_ids.py",
      "route_group:agentic_core/auth/core.py"
     ],
     "guards": [
@@ -84033,7 +84034,8 @@
     "is": "route_group:agentic_core/api/send_outside.py",
     "imports": [
      "agentic_core/ai/persons_mark.py",
-     "agentic_core/auth/core.py"
+     "agentic_core/auth/core.py",
+     "agentic_core/auth/owner_ids.py"
     ],
     "stores": []
    },
