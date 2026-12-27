@@ -53,6 +53,8 @@ ROWS: Dict[str, Tuple[str, str]] = {
     "qep_translations.json": ("a reviewer taken off the roster, and a proposal declined", KEPT),
     "outside_signin.json": ("a link to an outside sign-in the person took away", KEPT),
     "qep_launch_nonces.json": ("a launch message already used", KEPT),
+    "data_complaints.json": ("what a complaint said, removed when its person asked, and an answer put right", KEPT),
+    "accessibility_reports.json": ("a report's words, removed when its person asked", KEPT),
     "record_returns.json": ("an offered record the person declined", KEPT),
     "care/holds.json": ("a care reviewer's decision on a held score", KEPT),
     "care/reviewers.json": ("a care reviewer taken off the list", KEPT),
@@ -77,7 +79,8 @@ JOINED = ("erasure_journal.jsonl", "safeguarding_queue.jsonl")
 LOST_NOT_ENDED = ("child_consent.json", "child_facts.json", *JOINED)
 #  a store of the platform's own, which no person's or business's bundle carries and none may bring
 PLATFORM_ALONE = ("scholar_*.json", "child_*.json", "ops_approvals.json", "organism_suspension.json", "lab/STOP",
-                  "outside_signin.json", "care/reviewers.json", "teacher_vetting.json")
+                  "outside_signin.json", "care/reviewers.json", "teacher_vetting.json", "data_complaints.json",
+                  "accessibility_reports.json")
 #  looked at: the words are there, and the comparison with the live store, or another guard, answers for it
 LOOKED_AT: Dict[str, str] = {
     "agent_registry": "a retired agent keeps its row with retired_at, which the comparison with the live store reads",

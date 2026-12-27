@@ -68,6 +68,7 @@ describe('Wallet, rendered against the fund routes\' own answers', () => {
     expect(card('Fund Health')).toBe(s.fund_health);
     expect(card('Allocations')).toBe(String(s.allocation_count));
     expect(card('Total Pool')).toBe(`${s.total_capital.toLocaleString()} WST`);
+    expect(screen.getByTestId('fund-not-offered').textContent).toBe('It is not offered to anyone. No real money goes in or comes out, and no return is promised.');
     expect(screen.queryByTestId('wallet-status-unread')).toBeNull();
   });
 

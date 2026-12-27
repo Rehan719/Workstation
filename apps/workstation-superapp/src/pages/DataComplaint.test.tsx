@@ -70,7 +70,7 @@ describe('a complaint about how a person\'s data is used', () => {
     await screen.findByText(ABOUT.who_reads);
     say('A complaint that is refused');
     fireEvent.click(screen.getByRole('button', { name: 'Send the complaint' }));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Try again later.'));   // no status number for a person
+    await waitFor(() => expect(screen.getByTestId('data-complaint-error').textContent).toBe('Try again later.'));   // no status number for a person
     expect(screen.getByDisplayValue('A complaint that is refused')).toBeTruthy();
   });
 
@@ -88,6 +88,17 @@ describe('a complaint about how a person\'s data is used', () => {
     expect(document.querySelector('img')).toBeNull();
     expect(calls.filter(c => c.url !== `${AT}/about`)).toEqual([{ method: 'POST', url: `${AT}/read`, body: { reference: REFERENCE, key: KEY } }]);
     expect((screen.getByLabelText('Key') as HTMLInputElement).value).toBe('');
+  });
+
+  it('says, beside the button, that a reference and key were not found', async () => {
+    const detail = 'No complaint here has that reference and key.';
+    serve({ [`GET ${AT}/about`]: { status: 200, body: ABOUT }, [`POST ${AT}/read`]: { status: 404, body: { detail } } });
+    show();
+    fireEvent.change(screen.getByLabelText('Reference'), { target: { value: REFERENCE } });
+    fireEvent.change(screen.getByLabelText('Key'), { target: { value: 'wrong' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Read it' }));
+    await waitFor(() => expect(screen.getByTestId('data-complaint-read-error').textContent).toBe(detail));
+    expect(screen.queryByTestId('data-complaint-read')).toBeNull();
   });
 
   it('says what to do about a lost key, and lets a person write again only when they say they kept both', async () => {
@@ -120,7 +131,7 @@ describe('a complaint about how a person\'s data is used', () => {
   it('says to call 999 when the page could not be read', async () => {
     serve({});
     show();
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('call 999 now'));
+    await waitFor(() => expect(screen.getByTestId('data-complaint-about-error').textContent).toContain('call 999 now'));
   });
 
   it('is never sent away to sign in, however its address is written', async () => {

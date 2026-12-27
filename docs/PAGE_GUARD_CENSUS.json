@@ -14,14 +14,14 @@
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 0,
   "pages": 326,
-  "rendered_test_files": 459,
+  "rendered_test_files": 460,
   "testids_declared": 3104,
-  "testids_exercised": 2535,
-  "testids_not_exercised": 569,
-  "testids_acts_not_exercised": 9,
+  "testids_exercised": 2545,
+  "testids_not_exercised": 559,
+  "testids_acts_not_exercised": 0,
   "testids_says_not_exercised": 196,
   "testids_control_not_exercised": 113,
-  "testids_structure_not_exercised": 251,
+  "testids_structure_not_exercised": 250,
   "testid_templates": 221,
   "testid_templates_exercised": 160
  },
@@ -7561,7 +7561,7 @@
    "driving_a_route": 0,
    "rendered_tests": 1,
    "testids": 7,
-   "testids_exercised": 3
+   "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/DecisionCard.tsx": {
    "tests": 0,
@@ -8631,7 +8631,7 @@
    "driving_a_route": 6,
    "rendered_tests": 4,
    "testids": 7,
-   "testids_exercised": 4
+   "testids_exercised": 5
   },
   "apps/workstation-superapp/src/components/layout/Sidebar.tsx": {
    "tests": 8,
@@ -9441,7 +9441,7 @@
    "driving_a_route": 0,
    "rendered_tests": 1,
    "testids": 16,
-   "testids_exercised": 4
+   "testids_exercised": 8
   },
   "apps/workstation-superapp/src/pages/Deliverables.tsx": {
    "tests": 19,
@@ -9481,7 +9481,7 @@
    "driving_a_route": 0,
    "rendered_tests": 1,
    "testids": 4,
-   "testids_exercised": 3
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/pages/LivingOrganisationHub.tsx": {
    "tests": 2,
@@ -9589,9 +9589,9 @@
    "source": 3,
    "unclassified": 0,
    "driving_a_route": 16,
-   "rendered_tests": 5,
+   "rendered_tests": 6,
    "testids": 7,
-   "testids_exercised": 5
+   "testids_exercised": 6
   },
   "apps/workstation-superapp/src/pages/SoleTrader.tsx": {
    "tests": 3,
@@ -10011,7 +10011,7 @@
    "driving_a_route": 9,
    "rendered_tests": 2,
    "testids": 9,
-   "testids_exercised": 8
+   "testids_exercised": 9
   },
   "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.tsx": {
    "tests": 21,
@@ -10331,7 +10331,7 @@
    "driving_a_route": 7,
    "rendered_tests": 2,
    "testids": 23,
-   "testids_exercised": 21
+   "testids_exercised": 22
   },
   "apps/workstation-superapp/src/pages/projects/ProjectsHub.tsx": {
    "tests": 16,
@@ -10623,6 +10623,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.records.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/ChangeControlAgency.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.fee.test.tsx",
@@ -10677,6 +10678,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/pages/TornStores.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.held.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.pillars.test.tsx",
@@ -14560,6 +14562,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/seen/scans.g168.test.tsx"
    ]
   },
@@ -14868,6 +14871,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/BoardOfDirectors.test.tsx",
@@ -15405,6 +15409,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/seen/scans.g168.test.tsx"
    ],
    "held_by_render": [
@@ -15900,6 +15905,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
@@ -16485,6 +16491,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/seen/pressed.g168.test.tsx",
     "apps/workstation-superapp/src/seen/scans.g168.test.tsx",
     "apps/workstation-superapp/src/seen/unread.g168.test.tsx"
@@ -17164,6 +17171,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/seen/scans.g168.test.tsx"
    ]
   },
@@ -17500,6 +17508,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/pages/SoleTrader.test.tsx",
     "apps/workstation-superapp/src/pages/SoleTraderDue.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.held.test.tsx",
@@ -19033,6 +19042,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.held.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.pillars.test.tsx",
     "apps/workstation-superapp/src/pages/TransformationDashboard.plan.test.tsx",
@@ -19269,6 +19279,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/pages/TornStores.test.tsx",
     "apps/workstation-superapp/src/pages/create/CreatorStudio.test.tsx",
     "apps/workstation-superapp/src/pages/enterprise/Downloads.test.tsx",
@@ -19501,6 +19512,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
@@ -19813,6 +19825,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/seen/scans.g168.test.tsx"
    ],
    "held_by_render": [
@@ -20397,6 +20410,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/pages/TornStores.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.actions.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.configured.test.tsx",
@@ -20691,6 +20705,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
@@ -20941,6 +20956,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/seen/scans.g168.test.tsx"
    ],
    "held_by_render": [
@@ -21961,6 +21977,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/seen/scans.g168.test.tsx"
    ],
    "held_by_render": [
@@ -22234,6 +22251,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.cited.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.disclosures.test.tsx",
@@ -23451,6 +23469,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
     "apps/workstation-superapp/src/pages/synthesis/GenesisJourney.adult.test.tsx",
@@ -25390,6 +25409,7 @@
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.staletab.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.test.tsx",
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx",
     "apps/workstation-superapp/src/seen/pressed.g168.test.tsx",
     "apps/workstation-superapp/src/seen/scans.g168.test.tsx",
     "apps/workstation-superapp/src/seen/unread.g168.test.tsx"
@@ -33216,9 +33236,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/DataComplaint.tsx"
    ],
-   "exercised": false,
-   "queried_by": [],
-   "carries": "acts"
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/DataComplaint.test.tsx"
+   ]
   },
   "data-complaint-answer": {
    "pages": [
@@ -33232,9 +33253,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/DataComplaint.tsx"
    ],
-   "exercised": false,
-   "queried_by": [],
-   "carries": "acts"
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/DataComplaint.test.tsx"
+   ]
   },
   "data-complaint-first": {
    "pages": [
@@ -33265,9 +33287,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/DataComplaintsInbox.tsx"
    ],
-   "exercised": false,
-   "queried_by": [],
-   "carries": "acts"
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.test.tsx"
+   ]
   },
   "data-complaint-item-words": {
    "pages": [
@@ -33332,17 +33355,19 @@
    "pages": [
     "apps/workstation-superapp/src/pages/DataComplaint.tsx"
    ],
-   "exercised": false,
-   "queried_by": [],
-   "carries": "structure"
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/DataComplaint.test.tsx"
+   ]
   },
   "data-complaint-read-error": {
    "pages": [
     "apps/workstation-superapp/src/pages/DataComplaint.tsx"
    ],
-   "exercised": false,
-   "queried_by": [],
-   "carries": "acts"
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/DataComplaint.test.tsx"
+   ]
   },
   "data-complaint-reference": {
    "pages": [
@@ -33390,9 +33415,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/DataComplaintsInbox.tsx"
    ],
-   "exercised": false,
-   "queried_by": [],
-   "carries": "acts"
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.test.tsx"
+   ]
   },
   "data-complaints-first": {
    "pages": [
@@ -36068,9 +36094,11 @@
     "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.tsx",
     "apps/workstation-superapp/src/pages/profile/Wallet.tsx"
    ],
-   "exercised": false,
-   "queried_by": [],
-   "carries": "acts"
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/enterprise/CapitalDashboard.test.tsx",
+    "apps/workstation-superapp/src/pages/profile/Wallet.test.tsx"
+   ]
   },
   "fund-set-aside": {
    "pages": [
@@ -38982,9 +39010,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/KeptHere.tsx"
    ],
-   "exercised": false,
-   "queried_by": [],
-   "carries": "acts"
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/KeptHere.test.tsx"
+   ]
   },
   "kept-question": {
    "pages": [
@@ -41997,9 +42026,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/layout/Shell.tsx"
    ],
-   "exercised": false,
-   "queried_by": [],
-   "carries": "acts"
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx"
+   ]
   },
   "no-link": {
    "pages": [
@@ -50383,9 +50413,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/Settings.tsx"
    ],
-   "exercised": false,
-   "queried_by": [],
-   "carries": "acts"
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Settings.voice.g185.test.tsx"
+   ]
   },
   "share-alike-credit": {
    "pages": [

@@ -13,12 +13,12 @@ const ONE = { reference: REFERENCE, received_at: '2026-12-26T10:00:00Z', words: 
 const LIST = { complaints: [ONE], waiting: 1, finished: 0, more_not_shown: 0, offset: 0, kept: 1, kept_most: 1000,
   outcomes: { agreed: 'We agree with your complaint.' }, first: ['If anyone is in immediate danger, call 999 now.', 'Whose it is.'] };
 
-function serve(list: { status: number; body: unknown } = { status: 200, body: LIST }, done: object = ONE) {
+function serve(list: { status: number; body: unknown } = { status: 200, body: LIST }, done: object = ONE, status = 200) {
   const calls: { url: string; body: any }[] = [];
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     const post = (init?.method ?? 'GET') === 'POST';
     if (post) calls.push({ url, body: JSON.parse(String(init!.body)) });
-    const r = post ? { status: 200, body: done } : list;
+    const r = post ? { status, body: done } : list;
     return { ok: r.status < 400, status: r.status, statusText: '', json: async () => r.body };
   }));
   return calls;
@@ -60,6 +60,16 @@ describe('the administrators\' side of a data complaint', () => {
     await waitFor(() => expect(calls).toEqual([{ url: `${AT}/${REFERENCE}/remove`, body: { confirm_reference: REFERENCE } }]));
   });
 
+  it('says on the complaint itself that a step was refused, and keeps the answer that was typed', async () => {
+    serve(undefined, { detail: 'someone else acted on it first: read it again' }, 409);
+    render(<DataComplaintsInbox />);
+    fireEvent.change(await screen.findByLabelText('Outcome'), { target: { value: 'agreed' } });
+    fireEvent.change(screen.getByLabelText(/^Answer/), { target: { value: 'We removed it.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Record the answer' }));
+    await waitFor(() => expect(screen.getByTestId('data-complaint-item-error').textContent).toContain('someone else acted on it first'));
+    expect(screen.getByDisplayValue('We removed it.')).toBeTruthy();
+  });
+
   it('says when a restored backup would bring the words back', async () => {
     serve(undefined, { ...ONE, journal: 'NOT journalled (OSError): a restore would bring these records back' });
     render(<DataComplaintsInbox />);
@@ -72,7 +82,7 @@ describe('the administrators\' side of a data complaint', () => {
   it('says a failed read, and never that there are none', async () => {
     serve({ status: 503, body: { detail: 'the store could not be read' } });
     render(<DataComplaintsInbox />);
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('the store could not be read'));
+    await waitFor(() => expect(screen.getByTestId('data-complaints-failed').textContent).toBe('The complaints could not be read: Failed (HTTP 503): the store could not be read'));
     expect(screen.queryByText('None here.')).toBeNull();
   });
 });

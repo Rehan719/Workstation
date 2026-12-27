@@ -31,6 +31,7 @@ describe('what this browser keeps (G185, FU-3513)', () => {
     for (const i of KEPT_HERE) { expect(screen.getByText(i.name)).toBeInTheDocument(); expect(screen.getByText(i.what)).toBeInTheDocument(); }
     const tour = document.querySelector('[data-kept="ws_tour_seen_v1"]')!;
     await waitFor(() => expect(tour.textContent).toContain('Here now'));
+    expect(screen.getAllByTestId('kept-now').filter(e => e.textContent === 'Here now')).toHaveLength(1);
     expect(document.querySelector('[data-kept="ws_draft_*"]')!.textContent).toContain('Not here now');
     expect(asked).not.toHaveBeenCalled();
   });

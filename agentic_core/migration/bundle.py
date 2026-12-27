@@ -185,6 +185,8 @@ SAFETY_SAID = ("safety and administration records are kept by the people named t
 #  a stranger typed as the way to be reached; the same is said to everyone, so it tells nobody that there is one
 COMPLAINTS_SAID = ("a complaint is kept without its maker's account, so it is in no bundle, whether or not there is one. "
                    "Whoever made one reads its outcome with its reference and key. " + ASK)
+BARRIERS_SAID = ("a report of something hard to use is kept without its sender's account, so it is in no bundle, whether or not "
+                 "there is one. Its sender was shown its number. " + ASK)
 CREDENTIALS_SAID = ("they hold secrets or decide who may reach what (a password's hash, a second factor, a sign-in link, a "
                     "grant): never in a bundle. " + ASK)
 CHILDREN_SAID = ("another person's records, a child's, kept for the child's safety: never in a person's own "
@@ -416,6 +418,7 @@ LEFT_OUT = {
         "review_access_uses.json", "review_accounts_log.jsonl", "names_history.json", "erasure_journal.jsonl",
         "record_returns.json", "sole_trader/*")),
     "complaints": ("complaints about how data is used", COMPLAINTS_SAID, ELSEWHERE_SAID, ("data_complaints.json",)),
+    "barriers": ("reports of what is hard to use", BARRIERS_SAID, ELSEWHERE_SAID, ("accessibility_reports.json",)),
     "children": ("a child's account: consents, sittings, recordings and codes", CHILDREN_SAID, ELSEWHERE_SAID,
         ("child_consent.json", "child_facts.json", "child_recordings/*", "child_codes.json")),
     "organisation": ("org: an organisation's own channels, messages, meetings, knowledge and seats", ORGANISATION_SAID, PRIVATE_SAID,
