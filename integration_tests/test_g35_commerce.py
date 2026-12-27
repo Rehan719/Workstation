@@ -410,7 +410,9 @@ def test_w3325_a_price_moved_after_the_approval_charges_nothing_and_marketplace_
     r = asyncio.run(M.purchase("l-one", M.PurchaseRequest(user_id="someone-else", quantity=1), None))
     assert r["total_cost_wst"] == 3.0 and set(r) == {"receipt_id", "listing_id", "listing_name", "user_id", "quantity",
                                                      "total_cost_wst", "purchased_at", "status",
-                                                     "revenue_recognised_for"}
+                                                     "revenue_recognised_for",
+                                                     #  G193 (FU-3554), on purpose: whose sale, and which wallet paid
+                                                     "wallet_id", "seller_vsb"}
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════

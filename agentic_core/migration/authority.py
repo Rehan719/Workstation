@@ -120,7 +120,7 @@ def register(mandate_id: str, object_type: str, system_of_record: str = "source"
     if system_of_record == "workstation":
         raise Refused("an object type enters the register held by the source (or federated); Workstation holds "
                       "authority only after a function's transfer under a person's migration.cutover", 403)
-    with _lock(mandate_id):
+    with M.acting(mandate_id, Refused, lambda: _person(mandate_id, by), by), _lock(mandate_id):                      # G193 (FU-3580)
         doc = _read(mandate_id)
         if ot in doc["objects"]:
             raise Refused("this object type is in the register already; authority moves only by a transfer", 409)
@@ -174,7 +174,7 @@ def plan_function(mandate_id: str, function: str, object_types: List[str], *, by
     if not isinstance(object_types, list) or not object_types:
         raise Refused("a function names the object types it holds authority for")
     ots = sorted({_name(o, "an object type") for o in object_types})
-    with _lock(mandate_id):
+    with M.acting(mandate_id, Refused, lambda: _person(mandate_id, by), by), _lock(mandate_id):
         doc = _read(mandate_id)
         if fn in doc["functions"]:
             raise Refused("this function is planned already", 409)
@@ -304,7 +304,8 @@ def advance(mandate_id: str, function: str, to: str, *, by: Any, approval_id: Op
         snap = _snapshot_before(mandate_id, function, "forward")
         extra = {"snapshot": snap}
     from agentic_core.migration import execute as X
-    with X.held(mandate_id), _lock(mandate_id):         # review 1 of G180 - no agreement ends between its last check and this
+    with X.held(mandate_id), M.acting(mandate_id, Refused, lambda: _person(mandate_id, by), by), \
+            _lock(mandate_id):                          # review 1 of G180 - no agreement ends between its last check and this
         doc = _read(mandate_id)
         f = doc["functions"][function]
         if f["state"] != STATES[i]:

@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { asClause } from '../lib/api';
 import { plainWhy } from '../lib/whyStayed';   // FU-3774 - the reason with no word of the person's
 import { dropBox, holdBox, outcomeOf, providerName, toWhom, useSendState, type Box } from '../lib/sendOutside';
 
@@ -35,7 +36,7 @@ export const TICK_NOT_USED = 'Nothing you typed in that request left the platfor
 export const wentSaid = (to: string[]): string =>
   `That request was sent outside the platform, to ${to.map(providerName).join(' and ')}, because you ticked it.`;
 export const stayedSaid = (why: string | null): string =>
-  `Nothing of that request left the platform, though you ticked it${why ? `: ${plainWhy(why)}` : ''}.`;
+  `Nothing of that request left the platform, though you ticked it${why ? `: ${asClause(plainWhy(why))}` : ''}.`;
 export const NOT_KNOWN = 'You ticked that request. Whether it was sent could not be read, so take it that it may have been.';
 
 export const SendOutside: React.FC<{

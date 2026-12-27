@@ -378,6 +378,29 @@ def consent_refusal(child_id) -> str | None:
         return CONSENT_UNREAD
 
 
+#  G193 (FU-3782) - A CHILD WHOSE RECORD CANNOT BE READ: one damaged file closes child mode to that child alone. What the record holds
+#  is not known, so nothing of the child is shown or acted on; telling someone, the ways to get help and what a child
+#  may say about the platform (G194) still answer, for this child too. The guardian's consent, its switches and its withdrawal stand in another store and stay in the guardian's hands.
+RECORD_SHUT_CHILD = ("Your page cannot be opened just now. You did nothing wrong. Ask your grown-up to help. You can still tell someone. "
+                     "If you are in danger right now, call 999.")
+RECORD_SHUT = ("A record kept for {n} cannot be read, so child mode is not opened for this child and nothing of theirs is shown or "
+               "changed. Ask the administrator of this platform to mend the children's records. To get help, call 999 if somebody is in "
+               "danger; every other way to get help on this platform still answers.")
+
+
+def record_unread(acct) -> bool:
+    """Whether the practice record of this child, or of its guardian (who notes the child's practice there), cannot be read whole."""
+    from agentic_core.api import qep_children as _qc
+    c = acct.get("child") if isinstance(acct.get("child"), dict) else {}
+    return any(_qc.unread(n) for n in (acct.get("username"), c.get("guardian")) if isinstance(n, str) and n)
+
+
+def _record_read_or_refused(acct) -> None:
+    if record_unread(acct):
+        c = acct.get("child") if isinstance(acct.get("child"), dict) else {}
+        raise NotChildMode(RECORD_SHUT.format(n=c.get("display_name") or "this child"))
+
+
 def withdrawn(child_id) -> bool:
     """Whether this child's consent does not stand: the guardian withdrew it, or it cannot be known (consent_refusal)."""
     return consent_refusal(child_id) is not None
@@ -723,6 +746,11 @@ def home(acct: dict) -> dict:
     from agentic_core import holds
     from agentic_core.religious_domain import approval_pack as ap, moderation
     c = acct["child"]
+    if record_unread(acct):                    # G193 - help, tell someone and G194's ways, and nothing else
+        return {"display_name": c["display_name"], "age_band": c["age_band"], "band": holds.BAND, "hello": RECORD_SHUT_CHILD,
+                "tools": [], "learning": [], "ways": _ways_said(),
+                "tell_someone": {**tell_someone_said(), "saw_here": moderation.child_reads_first(acct)},
+                "no_ranking": NO_RANKING, "privacy": PRIVACY, "theme": child_theme(acct)}
     return {"display_name": c["display_name"], "age_band": c["age_band"], "band": holds.BAND,
             "hello": f"Hello, {c['display_name']}! What would you like to do?",
             "tools": [{"id": t["id"], "path": TOOL_PAGES[t["id"]][0], "name": TOOL_PAGES[t["id"]][1]}
@@ -1289,6 +1317,7 @@ def _own_child(user, child_name: str) -> dict:
     acct = _guardians_child(user, child_name)
     if withdrawn(acct["user_id"]):
         raise NotChildMode("Consent for this child was withdrawn; nothing can be done for it.")
+    _record_read_or_refused(acct)
     return acct
 
 
@@ -1379,6 +1408,7 @@ def child_of_account(acct: dict) -> dict:
         raise NotChildMode("This child account has no verified guardian's consent, so it cannot be signed in.")
     if not holds.is_open("H24", acct):
         raise NotChildMode("Child accounts are held from the public (H24).")
+    _record_read_or_refused(acct)
     return acct
 
 
@@ -1566,6 +1596,10 @@ def digest(user) -> dict:
     out = []
     for acct in children_of(user):
         if withdrawn(acct["user_id"]):
+            continue
+        if record_unread(acct):                         # G193 - said for this child; the others are shown
+            out.append({"child": acct["username"], "display_name": acct["child"]["display_name"],
+                        "lines": [RECORD_SHUT.format(n=acct["child"]["display_name"])]})
             continue
         v = view(user, acct["username"])
         out.append({"child": v["child"], "display_name": v["display_name"], "lines": v["digest"]})

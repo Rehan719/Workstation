@@ -203,6 +203,14 @@
   },
   {
    "file": "agentic_core/api/economy.py",
+   "function": "reverse_book_entry",
+   "key": "state",
+   "literal": "reversed",
+   "occurrences": 1,
+   "reason": "said after the book's own reversal returned its new entry's id, made against the approved Change Control record named beside it; a reversal cut off between two books raises before this line"
+  },
+  {
+   "file": "agentic_core/api/economy.py",
    "function": "reverse_posting",
    "key": "state",
    "literal": "reversed",

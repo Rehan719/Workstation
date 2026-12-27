@@ -40,6 +40,16 @@ def replay(lines: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Dict
         by.setdefault(kind, []).append((e, thing))
     out, shut = [], []
     for kind, rows in by.items():
+        for p in MANY[kind]() if kind in MANY else ():       # FU-3782 - each file by itself: one that is shut keeps nobody else's shut
+            try:
+                out += [e for e, _thing in KINDS[kind][1](rows, [p])]
+            except Exception as exc:                 # noqa: BLE001 - raised again unless this one file is shut to all
+                row = shut_row(kind, p, exc)
+                if row is None:
+                    raise
+                shut.append(row)
+        if kind in MANY:
+            continue
         files: Dict[Any, List[Tuple[Dict[str, Any], str]]] = {}
         for r in rows:
             files.setdefault(FILE[kind](r[0]) if kind in FILE else None, []).append(r)
@@ -47,11 +57,24 @@ def replay(lines: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Dict
             try:
                 out += [e for e, _thing in KINDS[kind][1](mine)]
             except Exception as exc:                 # noqa: BLE001 - looked at, and raised again unless the file itself is shut to all
-                why = _shut(kind, p, exc) if p is not None else None
-                if why is None:
+                row = shut_row(kind, p, exc) if p is not None else None
+                if row is None:
                     raise
-                shut.append({"kind": kind, "what": KINDS[kind][0], "file": str(p), "why": why, "seen": seen(p)})
+                shut.append(row)
     return out, shut
+
+
+def shut_row(kind: str, p: Any, exc: Exception, what: str = "") -> Any:
+    """The file P as the list of shut files names it, or None when it is not proven shut to every reader (_shut)."""
+    why = _shut(kind, p, exc)
+    return None if why is None else {"kind": kind, "what": what or KINDS[kind][0], "file": str(p), "why": why, "seen": seen(p)}
+
+
+class StaysShut(Exception):
+    """FU-3782 - a delete of everything took out DONE records and met files that stay shut (their rows)."""
+    def __init__(self, rows: List[Dict[str, Any]], done: int):
+        super().__init__("a file stays shut")
+        self.rows, self.done = rows, done
 
 
 def seen(p) -> Any:
@@ -163,9 +186,10 @@ def _reflection(rows):
 
 
 def _circle(rows):
-    """A learner's own note, a note pinned for them, a share they ended (a recording's bytes with it) and a result they took back."""
+    """A learner's own note, a note pinned for them, a share they ended (a recording's bytes with it), a result they took back,
+    and a challenge they stopped."""
     from agentic_core.religious_domain import circle as c
-    parts = ("notes", "word_notes", "shares", "spot_checks")
+    parts = ("notes", "word_notes", "shares", "spot_checks", "challenges")
 
     def held(d):
         return {str(x.get("id")): x for part in parts for x in d.get(part) or [] if isinstance(x, dict)}
@@ -184,6 +208,54 @@ def _circle(rows):
                 d[part] = [x for x in d[part] if not (isinstance(x, dict) and x.get("id") in ids)]
         return gone
     return c._change(run)
+
+
+def _child_files():
+    from agentic_core.api import qep_children as q
+    folder = q._record_path("x").parent
+    return sorted(folder.glob("*.json")) if folder.is_dir() else []
+
+
+def _child_parts(rows, files=None):
+    """One numbered child's practice, the feedback for them, or the children's circle, of an adult's own record (FU-3640). The file is
+    named by a digest, so each is asked for the ids."""
+    from agentic_core.api import qep_children as q
+    from agentic_core.config import store_lock
+    want, done = {t: e for e, t in rows}, []
+    for p in _child_files() if files is None else files:
+        with store_lock(p):
+            rec = q._load(p)
+            ids = rec.get("ids") or {}
+            here = {k: t for k, t in ids.items() if t in want}
+            for k in here:
+                part, _, slot = k.partition(":")
+                (rec.get(part) or {}).pop(slot, None)
+                ids.pop(k)
+            gone = list(here.values())
+            if (rec.get("circle") or {}).get("id") in want:
+                gone.append(rec.pop("circle")["id"])
+            if gone:
+                q._keep(p, rec)
+        done += [(want[t], t) for t in gone]
+    return done
+
+
+def _palace_places(rows):
+    from agentic_core.config import store_lock
+    from agentic_core.religious_domain.immersive import palace
+    want, done = {t: e for e, t in rows}, []
+    if not palace._path().exists():
+        return done
+    with store_lock(palace._path()):
+        d = palace._load()
+        for rec in d["palaces"].values():
+            places = rec.get("placements") or {}
+            for k in [k for k, x in places.items() if isinstance(x, dict) and x.get("id") in want]:
+                t = places.pop(k)["id"]
+                done.append((want[t], t))
+        if done:
+            palace._save(d)
+    return done
 
 
 def _week_entries(rows):
@@ -308,7 +380,9 @@ def _listed(lock: str, read: str, write: str):
 KINDS: Dict[str, Tuple[str, Callable]] = {
     "kept": ("one kept question with its answer, and the recall entries made from it", _kept),
     "reflection": ("one entry of an adult's private writing, Fitrah words or deeds", _reflection),
-    "circle": ("one pinned note, share or kept result of a learner's", _circle),
+    "circle": ("one pinned note, share, kept result or challenge of a learner's", _circle),
+    "child_part": ("one numbered child's practice or feedback, or the children's circle, of an adult's own record", _child_parts),
+    "palace_place": ("one place of a person's memory palace", _palace_places),
     "week_entry": ("one entry of a person's own week", _week_entries),
     "week_share": ("the share of one entry of a person's own week", _week_shares),
     "project": ("one project", _files(_project)),
@@ -356,13 +430,15 @@ def _upload_rows(_e):
 FILE: Dict[str, Callable] = {
     "kept": _log_file, "reflection": _own_writing, "circle": _of("agentic_core.religious_domain.circle", "_path"),
     "week_entry": _of("agentic_core.api.wellbeing", "_store_path"), "week_share": _of("agentic_core.api.wellbeing", "_store_path"),
+    "palace_place": _of("agentic_core.religious_domain.immersive.palace", "_path"),
     "upload": _upload_rows, "science_source": _own_science, "science_collection": _own_science,
     "design": _of("agentic_core.api.resource_fabric", "_STORE"), "cascade": _of("agentic_core.api.resource_fabric", "_SWARM_STORE")}
+#  FU-3782 - a kind whose things are in many files, one for each person: each is looked through by itself
+MANY: Dict[str, Callable] = {"child_part": _child_files}
 #  its kinds have a reader that takes what the strict one refuses, so only a file that is no JSON at all is shut to it
 TOLERANT = ("design",)
 
 #  every DELETE route: "one:<kind>" journalled here, "all: ..." a delete of everything with its own row of the journal, or why none
-_NO_ID = "it has no id of its own to name: a restored copy brings it back, and its person takes it away again (FU-3640)"
 ANSWERS: Dict[str, str] = {
     "/api/v1/kept/{page}/{rowid}": "one:kept",
     "/api/v1/law/kept/{rowid}": "one:kept",
@@ -395,9 +471,10 @@ ANSWERS: Dict[str, str] = {
                                      "(agentic_core/older_copies.py)",
     "/api/v1/qep/circle/events/{event_id}/entry": "no snapshot puts the circle's store back, and a backup's restore takes the live one "
                                                   "(agentic_core/older_copies.py)",
-    "/api/v1/qep/challenge": _NO_ID,
-    "/api/v1/qep/children/challenge/{child}": _NO_ID,
-    "/api/v1/qep/children/circle": _NO_ID,
-    "/api/v1/qep/children/companion/{child}/feedback": _NO_ID,
-    "/api/v1/qep/immersive/palace/{palace_id}/loci/{locus_id}": _NO_ID,
+    #  FU-3640 - each has an id since G193; one kept before that has none (a challenge and a children's circle always had)
+    "/api/v1/qep/challenge": "one:circle",
+    "/api/v1/qep/children/challenge/{child}": "one:child_part",
+    "/api/v1/qep/children/circle": "one:child_part",
+    "/api/v1/qep/children/companion/{child}/feedback": "one:child_part",
+    "/api/v1/qep/immersive/palace/{palace_id}/loci/{locus_id}": "one:palace_place",
 }

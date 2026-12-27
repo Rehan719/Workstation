@@ -1062,6 +1062,8 @@ async def purchase(listing_id: str, req: PurchaseRequest, user: dict | None, *,
                 from agentic_core.commercial.token_ledger import key_for as _key2707
                 ledger.payer_key = _key2707(req.user_id, _buyer1751, ledger.ledgers)
                 ledger.initialize_user(ledger.payer_key, UserTier.FREE)
+                #  G193 (FU-3554) - which wallet was charged and whose books hold the sale, so that it can be reversed whole
+                receipt.update(wallet_id=ledger.wallet_id(ledger.payer_key), seller_vsb=getattr(listing, "vsb_id", "") or "")
                 success = ledger.consume_tokens(ledger.payer_key, total_cost, f"Purchase: {listing.name}",
                                                 sale={"receipt": receipt, "vsb_id": getattr(listing, "vsb_id", "") or "",
                                                       "from_entity": _sale1787 is not None,

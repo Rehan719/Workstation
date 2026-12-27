@@ -227,13 +227,13 @@ export const ChildMode: React.FC = () => {
       {view === 'home' && (
         <div data-testid="child-mode-home" className="space-y-4 mt-3">
           <h1 className="text-2xl font-black text-ink">{home.hello}</h1>
-          <h2 className="text-lg font-bold text-ink-secondary">Things to do with a grown-up</h2>
+          {home.tools.length > 0 && <h2 className="text-lg font-bold text-ink-secondary">Things to do with a grown-up</h2>}
           <div className="space-y-2">
             {home.tools.map(t => (
               <button key={t.id} type="button" data-testid="child-mode-tool" onClick={() => setView(t.id)} className={big}>{t.name}</button>
             ))}
           </div>
-          <h2 className="text-lg font-bold text-ink-secondary">Learning</h2>
+          {home.learning.length > 0 && <h2 className="text-lg font-bold text-ink-secondary">Learning</h2>}
           <div className="space-y-2">
             {home.learning.map(f => (
               <button key={f.id} type="button" data-testid="child-mode-feature" onClick={() => setView(f.id)} className={big}>

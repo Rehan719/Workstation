@@ -96,9 +96,10 @@ def map_person(mandate_id: str, ws_id: Any, account_id: Any, *, by: Any, vsb_id:
             None) is None:
         raise Refused(NO_RECORD, 409)
     #  recorded first: a store that then cannot be written leaves the act on record, and the act again adds nothing twice
-    line = _log(mandate_id, {"at": AS._now(), "by": _who(t), "act": "map_person", "vsb_id": vid, "ws_id": ws_id,
-                             "accounts": [acct]})
-    opened = {k: _store(k, vid, {"person_ws": ws_id, "accounts": [acct]}) for k in READABLE}
+    with M.acting(mandate_id, Refused, lambda: (AS._target(mandate_id, by, vid), _member(vid, account_id)), by):   # G193 (FU-3580)
+        line = _log(mandate_id, {"at": AS._now(), "by": _who(t), "act": "map_person", "vsb_id": vid, "ws_id": ws_id,
+                                 "accounts": [acct]})
+        opened = {k: _store(k, vid, {"person_ws": ws_id, "accounts": [acct]}) for k in READABLE}
     return {"act": line, "opened": opened}
 
 

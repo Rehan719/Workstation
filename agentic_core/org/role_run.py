@@ -726,7 +726,10 @@ def run_job(job: Dict[str, Any]) -> str:
     c = cm.read_all()["commissions"].get(job.get("commission_id")) or {}
     art = c.get("entity_artefact") or {}
     from agentic_core.org import standing_order as _so180
-    with A._lock(vid), _so180.held(vid):                # review 1 of G180 - neither the order nor its giver ends before the write
+    from agentic_core.api import people as _pp193
+    from agentic_core.config import store_lock as _sl193
+    #  G193 (FU-3580) - and the seats' own lock: the seat is an AI seat still while its output is written
+    with A._lock(vid), _so180.held(vid), _sl193(_pp193._seats_path()):                # review 1 of G180 - neither the order nor its giver ends before the write
         rows = A.read_all(vid)
         a = next((x for x in rows if x.get("assignment_id") == aid), None)
         if a is None or a.get("state") != "open":

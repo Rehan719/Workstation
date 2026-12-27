@@ -279,6 +279,7 @@ def test_g193_no_cache_tells_a_file_by_what_its_path_says(monkeypatch, tmp_path)
     """The scan is red on the old way, green on the tree; and a file edited in place, its size and time put back, is seen when a path
     answers as Windows does (the time it was made)."""
     import os
+    import time
     from agentic_core.config import file_identity
     assert _by_a_path("def f(p):\n    st = p.stat()\n    return st.st_size, st.st_ctime_ns\n")
     assert _by_a_path("def f(p):\n    st = os.stat(p)\n    return st.st_ctime_ns\n")
@@ -292,10 +293,14 @@ def test_g193_no_cache_tells_a_file_by_what_its_path_says(monkeypatch, tmp_path)
 
     def never(*a, **k):
         raise AssertionError("the path was asked")
+    time.sleep(0.05)              # a later tick of the clock the file system keeps: Windows may give two writes in one tick one time
     p.write_bytes(b"two")
     os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))
-    monkeypatch.setattr(os, "stat", never)
-    assert file_identity(p) != was
+    #  round the one call only: pytest asks os.stat itself when a test fails, and a raiser left in place killed its worker on Windows
+    with monkeypatch.context() as m:
+        m.setattr(os, "stat", never)
+        now = file_identity(p)
+    assert now != was
     with pytest.raises(OSError):
         file_identity(tmp_path / "none")
 

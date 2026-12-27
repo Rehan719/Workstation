@@ -426,7 +426,10 @@ def change_platform_roster(seat_id: str, op: str, cca_id: str, holder: Optional[
         if why:
             raise RosterRefused(why)
     path = _platform_roster_path()
-    with store_lock(path):
+    from agentic_core.api import change_control as _cca193
+    #  G193 (FU-3580) - the ratified record is read again under its own lock (org/platform_org.py apply writes through here)
+    with store_lock(path), _cca193._change_mutation(str(cca_id)):
+        _ratified_record(cca_id, seat_id, named)
         changes = [c for c in read_json_strict(path, list, expect=list) if isinstance(c, dict)]
         if any(c.get("cca_id") == cca_id for c in changes):
             raise RosterRefused(f"Record {cca_id} was already applied to the roster. Nothing was written.")

@@ -203,7 +203,7 @@ def propose(mandate_id: str, doc: Any, *, by: Any) -> Dict[str, Any]:
     M.refuse_if_exited(M.entity_of(got["rec"]))
     body = _checked(doc, got["rec"])
     d = digest(body)
-    with _lock(mandate_id):
+    with M.acting(mandate_id, Refused, lambda: _person(mandate_id, by), by), _lock(mandate_id):
         bp = _read(mandate_id)
         if bp["versions"] and bp["versions"][-1]["digest"] == d:
             return view_doc(bp)
@@ -221,7 +221,7 @@ def approve(mandate_id: str, digest_typed: Any, *, by: Any) -> Dict[str, Any]:
     """A person's approval of exactly the current digest (typed back); any other digest is refused (409)."""
     got = _person(mandate_id, by)
     M.refuse_if_exited(M.entity_of(got["rec"]))
-    with _lock(mandate_id):
+    with M.acting(mandate_id, Refused, lambda: _person(mandate_id, by), by), _lock(mandate_id):
         bp = _read(mandate_id)
         if not bp["versions"]:
             raise Refused("there is no blueprint to approve", 409)

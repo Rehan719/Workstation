@@ -66555,7 +66555,9 @@ def test_w710_entities_the_swarm_and_genesis_state_the_level_and_a_derived_refre
                 kinds["none"] += 1
             elif "_reply_evidence" in spreads:
                 kinds["reply"] += 1
-    assert silent["agentic_core/api/swarm.py"] == [] and silent["agentic_core/api/genesis.py"] == [], silent
+    #  W3542 (2026-12-27), ON PURPOSE: _entity_notes reads an entity's earlier runs back, with what served each then; it answers
+    #  nobody, and native_ai.NOT_AN_ANSWER declares it. Any other silent block of the swarm is still red
+    assert silent["agentic_core/api/swarm.py"] == [["action", "run_id", "served_by"]] and silent["agentic_core/api/genesis.py"] == [], silent
     #  the two left silent are the two views of a cadence refresh, and nothing else
     left = silent["agentic_core/api/vsb.py"]
     assert len(left) == 2 and all("refresh_id" in k and "refresh_trigger" in k for k in left), left
@@ -66563,7 +66565,8 @@ def test_w710_entities_the_swarm_and_genesis_state_the_level_and_a_derived_refre
     inv = client.get("/api/v1/native-ai/evidence-levels/routers").json()
     assert inv["files"]["agentic_core/api/vsb.py"]["blocks_naming_a_model"] - inv["files"]["agentic_core/api/vsb.py"]["stating_a_level"] == 2
     for rel in ("agentic_core/api/swarm.py", "agentic_core/api/genesis.py"):
-        assert inv["files"][rel]["stating_a_level"] == inv["files"][rel]["blocks_naming_a_model"], (rel, inv["files"][rel])
+        apart = 1 if rel.endswith("swarm.py") else 0                # W3542: the declared note above
+        assert inv["files"][rel]["stating_a_level"] == inv["files"][rel]["blocks_naming_a_model"] - apart, (rel, inv["files"][rel])
     #  DRIVEN: a journey's answer carries the level on the provenance of each stage that was served
     j = client.post("/api/v1/genesis/journey", json={"problem": "w710 a village bakery cooperative selling bread", "domain": "enterprise"})
     assert j.status_code == 200, j.text[:300]
@@ -82168,7 +82171,8 @@ def test_w944_p521_a_childs_challenge_is_against_their_own_past_only_and_opens_o
     #  CHANGED ON PURPOSE (batch 3 review, merged round G81 W3444, FU-2926): the record also says when it began
     #  (began_at, a UTC time and nothing else), so the adult's own delete replayed after a restore never takes a record
     #  begun after that delete. No other key is kept, and nothing of a child is in it but portions and days.
-    assert set(rec) == {"children", "began_at"} and set(rec["children"]) == {"1"}, sorted(rec)
+    #  CHANGED ON PURPOSE (G193, FU-3640): "ids", a random id for each child's part, so that a delete of it survives a restore
+    assert set(rec) == {"children", "began_at", "ids"} and set(rec["children"]) == {"1"}, sorted(rec)
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", rec["began_at"]), rec["began_at"]
     assert all(set(e) == {"surah", "from_ayah", "to_ayah", "on"} for e in rec["children"]["1"])
     assert adult not in str(path), path
@@ -85861,8 +85865,12 @@ def test_w998_fu399_organism_anatomy_names_every_failed_read_and_never_shows_an_
     assert "import { OrganismAnatomy } from './OrganismAnatomy';" in t and "<OrganismAnatomy />" in t
     read = set(re.findall(r"ByTestId\('([^']+)'\)", t))
     assert {"read-failure", "anatomy-heal-log-unread", "anatomy-signals-unread", "anatomy-genomes-unread"} <= read, sorted(read)
+    #  G181 (2026-12-27), ON PURPOSE: the tick box's own id is the page's testId with "-box", made in the one component
+    box = (src / "components/SendOutside.tsx").read_text(encoding="utf-8")
+    assert "data-testid={`${testId}-box`}" in box
     for tid in read:
-        assert f'data-testid="{tid}"' in page or f'data-testid="{tid}"' in shared, tid
+        assert (f'data-testid="{tid}"' in page or f'data-testid="{tid}"' in shared
+                or tid.endswith("-box") and f'testId="{tid[:-4]}"' in page), tid
     code = _code_only(page)
     #  every read through apiJson, each failure said by what it was reading
     assert "loadErrs" not in code and "slice(0, 3)" not in code and "→ HTTP ${r.status}" not in code
@@ -95916,7 +95924,7 @@ def test_w1143_no_document_a_round_wrote_gives_the_owner_a_pronoun_the_owner_has
     word = re.compile(r"\b(?:he|his|him|himself)\b", re.I)
     left = ("_archive/", "docs/fidelity_runs/", "venv/", ".claude/", "docs/VISION_FIDELITY_LEDGER", "knowledge/",
             "docs/knowledge/", "inputs/", "integration_tests/test_mvp_spine.py",
-            #  G190 (2026-12-27), ON PURPOSE: like this spine, sentences the distress reading is tested on, and no more
+            #  G190, 2026-12-27, ON PURPOSE: like this spine, sentences the distress reading is tested on, and no more
             "integration_tests/g190_words.py",
             "docs/CARE_REVIEW_CALIBRATION_RESULTS.json")   # W1184: the reviewer model's own words, kept as written
     allowed = {
@@ -105296,6 +105304,9 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                 ("POST", P + "/pay-runs/{run_id}/release"): ("test_w1801", "test_w1207"),
                 #  CHANGED ON PURPOSE by M28's base fix (W1803; 2026-11-29): a posting's reversal, driven in B2b
                 ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse"): ("test_w1803", "test_w1207"),
+                #  CHANGED ON PURPOSE (G193, FU-3554): the other books' reversal, driven in B2b (the positive control is
+                #  test_g193_money.py)
+                ("POST", "/api/v1/economy/{vsb_id}/books/{book}/{entry_id}/reverse"): ("test_w1207",),
                 #  CHANGED ON PURPOSE (W1767, merged round M31, round 1767, 2026-11-30): the compose route, held (its
                 #  hold opens for review accounts: test_w1767 is its positive control)
                 ("POST", V + "/body/{section}/compose"): ("test_w1767", "test_w1207"),
@@ -105567,6 +105578,8 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                  ("POST", P + "/pay-runs/{run_id}/release"): ({"run_id": "run-000000000000"}, None),
                  ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse"): (
                      {"posting_id": "w1207-no-posting"}, {"reason": "w1207 a made-up reason"}),
+                 ("POST", "/api/v1/economy/{vsb_id}/books/{book}/{entry_id}/reverse"): (       # G193 (FU-3554)
+                     {"book": "event", "entry_id": "w1207-no-event"}, {"reason": "w1207 a made-up reason"}),
                  ("POST", V + "/body/{section}/compose"): ({"section": "design"}, None),   # W1767 (M31)
                  #  CHANGED ON PURPOSE (2026-12-05, integration of R02/W2202): W2202's state and leave routes
                  ("PUT", P + "/seats/{seat_id}/fill/state"): (
@@ -119904,7 +119917,8 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     #  open mandate (POST /api/v1/interop/ap2/surface/requests) is refused to a reviewer, held by the money census
     #  CHANGED ON PURPOSE (2026-12-26, G44a: FU-2969) 60 -> 61: the flow over a person's own signed mandate
     #  (POST /api/v1/interop/ap2/surface/flows) is refused to a reviewer, held by the money census
-    assert len(floor) == 61 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
+    #  CHANGED ON PURPOSE (2026-12-27, G193: FU-3554) 61 -> 62: a reversal in the other books moves virtual money too
+    assert len(floor) == 62 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
     assert ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse") in floor
     assert {("POST", "/api/v1/economy/invoices"), ("POST", "/api/v1/economy/invoices/{invoice_id}/approve"),
             ("POST", "/api/v1/economy/invoices/{invoice_id}/settle")} <= set(floor)
@@ -136392,7 +136406,7 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
             kept = json.loads((droot / wrote[0]).read_text(encoding="utf-8"))
             #  CHANGED ON PURPOSE (batch 3 review, round G81 W3444, FU-2926): a record says when it was begun (the
             #  replay of a delete reads it), a bare UTC time; nothing else is added
-            assert set(kept) == {"children", "began_at"} and re.fullmatch(
+            assert set(kept) == {"children", "began_at", "ids"} and re.fullmatch(      # G193 (FU-3640), on purpose: "ids"
                 r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", kept["began_at"]) and [sorted(e) for e in kept["children"]["3"]] == [
                 ["from_ayah", "on", "surah", "to_ayah"]] * 2, kept
             assert N["adult"] not in wrote[0] and N["adult"] not in json.dumps(kept)
@@ -159434,7 +159448,8 @@ def test_w1814_the_tajwid_companion_is_held_its_rules_are_approved_texts_and_not
     assert len(files) == 1 and N["adult"] not in files[0].name
     kept = json.loads(files[0].read_text(encoding="utf-8"))
     #  CHANGED ON PURPOSE (round G81, FU-2926): a record says when it was begun (the replay of a delete reads it)
-    assert set(kept) == {"children", "feedback", "began_at"} and list(kept["feedback"]) == ["1"] and \
+    #  and (G193, FU-3640) a random id for each child's part, so that a delete of it survives a restore
+    assert set(kept) == {"children", "feedback", "began_at", "ids"} and list(kept["feedback"]) == ["1"] and \
         [sorted(f) for f in kept["feedback"]["1"]] == [["on", "rule", "text"]], kept
     assert N["adult"] not in json.dumps(kept)
     #     review 1 of M36: the adult's export carries the children's record whole, another's carries none of it, and
@@ -195727,8 +195742,9 @@ def test_w2114_a_snapshot_is_verified_by_a_restore_and_an_erased_person_stays_er
     assert not set(named) - set(S.NO_CREDENTIAL), "L1: a credential was copied"
     for p in named:
         w2114 = json.loads((S.folder() / t["snapshot"] / "files" / p).read_text(encoding="utf-8"))
-        assert set(w2114) <= {"ledgers", "last_tx_hash", "open_sales"} and not {k for r in w2114["ledgers"].values() for k in r} - {
-            "balance", "tier", "total_consumed", "last_refill", "created_at", "public_key"}, "L1: the wallets' store holds more than it did"
+        #  CHANGED ON PURPOSE (G193, FU-3554): a wallet's own random id, and the sales reversed, by receipt: no secret
+        assert set(w2114) <= {"ledgers", "last_tx_hash", "open_sales", "reversed_sales"} and not {k for r in w2114["ledgers"].values() for k in r} - {
+            "balance", "tier", "total_consumed", "last_refill", "created_at", "public_key", "wallet_id"}, "L1: the wallets' store holds more than it did"
     snapdir = S.folder() / t["snapshot"]
     #  PR 479 (Windows CI): the folder 0700 and the copy 0600 where the mode bits say who may read (POSIX); on Windows
     #  os.chmod sets only the read-only bit, so there the folder is a folder and the copy a plain file the keeper can

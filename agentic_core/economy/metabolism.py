@@ -480,10 +480,13 @@ class EconomicMetabolism:
         if splits and abs(_rem1124) >= 0.005 and abs(sum(self.waterfall.values()) - 1.0) <= 0.001:
             _big1124 = max(splits, key=lambda s: float(self.waterfall.get(s) or 0.0))
             splits[_big1124] = round(splits[_big1124] + _rem1124, 2)
+        _owner_posting = None                    # G193 (FU-3554) - the posting the Owner's share is the other side of
         for stage, amount in splits.items():
             if amount > 0:
                 self.ledger.record(stage, amount, memo=f"circulation → {_CYCLE_ROLE.get(stage, stage)}",
                                    source="cycle_distribution")
+                if stage == "owner":
+                    _owner_posting = getattr(self.ledger, "last_posting_id", None)
 
         # 4b. §7 — the Owner's share accrues to the Owner-Payments ledger (virtual WST; real rails gated).
         # W465 (FU-016) — a failed accrual used to vanish (`except: pass`) while the ledger above already showed
@@ -507,7 +510,7 @@ class EconomicMetabolism:
                 #  it back from the ENTRY just written, so its own answer says what was recorded, not a second
                 #  opinion formed here
                 _acct658 = _accrue_owner(self.vsb_id, splits["owner"], self.owner_named,
-                                         memo="cycle owner share (§4 waterfall)")
+                                         memo="cycle owner share (§4 waterfall)", posting_id=_owner_posting)
                 owner_accrual["accrued"] = True
                 _last658 = ((_acct658 or {}).get("entries") or [{}])[-1] if isinstance(_acct658, dict) else {}
                 if _last658.get("simulated"):
@@ -519,7 +522,8 @@ class EconomicMetabolism:
                 try:
                     from .owner_payments import record_missed as _park_owner
                     _parked = _park_owner(self.vsb_id, splits["owner"], self.owner_named,
-                                          "cycle owner share (§4 waterfall)", owner_accrual["error"])
+                                          "cycle owner share (§4 waterfall)", owner_accrual["error"],
+                                          posting_id=_owner_posting)
                     if isinstance(_parked, dict) and _parked.get("parked") is False:
                         owner_accrual["recoverable"] = False
                         owner_accrual["not_recoverable_because"] = _parked.get("why")

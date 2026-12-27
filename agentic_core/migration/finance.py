@@ -450,7 +450,7 @@ def import_records(mandate_id: str, *, chart: Any, by: Any, mode: str = DEFAULT_
                              "read_on": _date(federated.get("read_on"), "read_on")},
                "journals": [], "historical": [], "fx_rates": fx, "copied": False, "review": NOT_REVIEWED,
                "said": NOT_MONEY}
-        return _keep(mandate_id, rec)
+        return _keep(mandate_id, rec, by)
     chart_m = check_chart(chart)
     if cut_off is not None:
         cut_off = _date(cut_off, "cut_off")
@@ -493,18 +493,18 @@ def import_records(mandate_id: str, *, chart: Any, by: Any, mode: str = DEFAULT_
         cut = cut_off or max([j["date"] for j in before + checked] or ["9999-12-31"])
         check_trial_balance(trial_balance(before + checked, cut), "the progressive import's trial balance")
         if prior:
-            return _extend(mandate_id, continues, checked, fx, who, cut)
+            return _extend(mandate_id, continues, checked, fx, who, cut, by)
         rec = {"journals": checked, "historical": [], "cut_off": cut, "batches": 1}
     rec.update({"import_id": "fin-" + uuid.uuid4().hex[:16], "mode": mode, "made_at": _now(), "by": who,
                 "chart": chart_m, "fx_rates": fx, "currencies": sorted({ln["currency"] for j in rec["journals"]
                                                                         for ln in j["lines"]}),
                 "trial_balance": trial_balance(rec["journals"], rec.get("cut_off")), "converted": False,
                 "conversion": NO_CONVERSION, "review": NOT_REVIEWED, "said": NOT_MONEY, "erased": []})
-    return _keep(mandate_id, rec)
+    return _keep(mandate_id, rec, by)
 
 
-def _keep(mandate_id: str, rec: Dict[str, Any]) -> Dict[str, Any]:
-    with _lock(mandate_id):
+def _keep(mandate_id: str, rec: Dict[str, Any], by: Any) -> Dict[str, Any]:
+    with M.acting(mandate_id, Refused, lambda: representative(mandate_id, by), by), _lock(mandate_id):       # G193 (FU-3580)
         doc = _read(mandate_id)
         if len(doc["imports"]) >= IMPORTS_MOST:
             raise Refused(f"a mandate keeps at most {IMPORTS_MOST} finance imports", 409)
@@ -514,8 +514,8 @@ def _keep(mandate_id: str, rec: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _extend(mandate_id: str, import_id: str, batch: List[Dict[str, Any]], fx: List[Dict[str, Any]], who: Dict[str, Any],
-            cut: str) -> Dict[str, Any]:
-    with _lock(mandate_id):
+            cut: str, by: Any) -> Dict[str, Any]:
+    with M.acting(mandate_id, Refused, lambda: representative(mandate_id, by), by), _lock(mandate_id):
         doc = _read(mandate_id)
         rec = doc["imports"][import_id]
         held = {j["source_ref"] for j in rec["journals"]}

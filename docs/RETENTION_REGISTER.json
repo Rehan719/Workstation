@@ -2005,6 +2005,8 @@
     "agentic_core/api/genesis.py:journey_summary1825",
     "agentic_core/api/marketplace.py:purchase",
     "agentic_core/api/marketplace.py:_settle",
+    "agentic_core/economy/book_reversals.py:_receipts",
+    "agentic_core/economy/book_reversals.py:_receipt",
     "agentic_core/interop/commerce/checkout.py:_recover"
    ],
    "lives": [
@@ -3375,6 +3377,7 @@
    "writer": [
     "agentic_core/api/marketplace.py:settle_sales",
     "agentic_core/commercial/token_ledger.py:__init__",
+    "agentic_core/economy/book_reversals.py:act",
     "agentic_core/interop/commerce/refunds.py:_wst"
    ],
    "lives": [
@@ -3382,7 +3385,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
-   "holds": "per account name (with a digest of the account's id where a name was used before): a balance of virtual credits, what was consumed, the tier, two dates and a public key; and each sale not yet closed, with who paid",
+   "holds": "per account name (with a digest of the account's id where a name was used before): a balance of virtual credits, what was consumed, the tier, two dates, a public key and a random id of the wallet's own; each sale not yet closed, with who paid; and each sale reversed, by its receipt, with the amount and the approval",
    "kept": "an erasure leaves it, and the account's name in it: a record of virtual money whose sales other people's receipts answer. Whether it is erased, and when, is not decided: the Owner's",
    "period": {
     "decided": false,

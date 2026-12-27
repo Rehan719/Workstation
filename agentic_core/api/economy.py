@@ -2893,7 +2893,7 @@ async def reverse_posting(vsb_id: str, posting_id: str, req: ReverseRequest,
     _require_economy_access(vsb_id, user)
     from agentic_core.api import change_control as _cca
     from agentic_core.auth.core import auth_enabled, request_owner_id
-    from agentic_core.economy import governance as _gov
+    from agentic_core.economy import governance as _gov, owner_payments as _op
     from agentic_core.economy.ledger import ReversalRefused, VirtualLedger
     u = user if isinstance(user, dict) else None
     led = VirtualLedger(vsb_id)
@@ -2913,7 +2913,12 @@ async def reverse_posting(vsb_id: str, posting_id: str, req: ReverseRequest,
             raise HTTPException(status_code=503, detail=f"{e}. Nothing was posted.") from None
         pid = target["posting_id"]
         source = _gov.POSTING_REVERSAL_SOURCE_PREFIX + pid
-        held, consumed = _gov._materiality_gate(vsb_id, float(target["amount"]), source=source, counterparty=pid)
+        try:
+            begun = _op.taken_back_under(vsb_id, pid)
+        except Exception:                                # noqa: BLE001 - not read: asked as a new one, and the act below refuses
+            begun = ""
+        held, consumed = (None, {"cca_id": begun}) if begun else _gov._materiality_gate(
+            vsb_id, float(target["amount"]), source=source, counterparty=pid)
         if held is not None:
             cca_id = held.get("cca_id")
             asked = {"posting_id": pid, "reason": why, "requested_by": who,
@@ -2940,23 +2945,117 @@ async def reverse_posting(vsb_id: str, posting_id: str, req: ReverseRequest,
         recorded = (_cca._load_change(consumed["cca_id"]) or {}).get("posting_reversal_request") or {}
 
         def _give_back(reason: str) -> str:
+            if begun or taken:                           # the share is back already: the approval is spent, and it covers the rest
+                return f"the approval {consumed['cca_id']} still covers what is missing"
             r = _gov._restore_consumed_approval(consumed, vsb_id=vsb_id, reason=reason)
             return (f"the approval {consumed['cca_id']} was given back" if r == "restored" else
                     f"the approval {consumed['cca_id']} was not given back ({r})")
+        share, taken = None, ""
         try:
+            #  G193 (FU-3554) - the Owner's share that posting made is taken back with it, first: a stop between the two is finished by
+            #  asking for either reversal again, under the approval it had
+            share = _op.accrual_of(vsb_id, pid)
+            if share and not share["reversed_by"]:
+                _op.reverse_entry(vsb_id, share["id"], "accrual", consumed["cca_id"])
+                _gov._mark_action_ran(consumed, vsb_id, "a reversal begun")
+                taken = (f" The Owner's share {share['id']} was taken back already: ask again, and only what is missing is made.")
             contra = led.reverse(pid, recorded.get("reason") or why, recorded.get("requested_by") or who)
-        except ReversalRefused as e:
+        except (ReversalRefused, _op.EntryRefused) as e:
             raise HTTPException(status_code=e.status, detail=f"{e} ({_give_back('the reversal was refused')})") from None
-        except (LedgerUnavailable, LedgerWriteRefused, ValueError, OSError) as e:
+        except (LedgerUnavailable, LedgerWriteRefused, _op.OwnerPaymentsUnavailable, ValueError, OSError) as e:
             raise HTTPException(status_code=503, detail=(
                 f"The ledger could not be written ({type(e).__name__}): nothing was posted; "
-                + _give_back("the ledger refused") + ".")) from None
-        _gov._mark_action_ran(consumed, vsb_id, "posting reversed")
+                + _give_back("the ledger refused") + "." + taken)) from None
+        if not begun:
+            _gov._mark_action_ran(consumed, vsb_id, "posting reversed")
+        #  review 1 of G193 - the Owner's part of a cycle whose share cannot be found by this posting: said, never passed over
+        apart = ""
+        if share is None and target["debit"] == "distribution_owner":
+            try:
+                waits = _op.waits_for(vsb_id, pid)
+            except Exception:                            # noqa: BLE001 - not known is said as not found
+                waits = False
+            apart = (" The Owner's share of it is not accrued yet, and is answered when it is." if waits else
+                     " No share in the Owner's account names this posting (it is older than the ids, or no longer listed), so the "
+                     "Owner's account was not changed: look there too.")
     return {"state": "reversed", "posting_id": pid, "posted": True, "reversal": contra, "cca_id": consumed["cca_id"],
             "released_by": who, "trial_balance": led.trial_balance(), "pots_said": REVERSAL_POTS_SAID,
             "virtual_only": True,
             "note": (f"Reversed against Change Control record {consumed['cca_id']}: one contra posting, "
-                     f"{contra['posting_id']}, names {pid}, its reason and who asked. {pid} is unchanged.")}
+                     f"{contra['posting_id']}, names {pid}, its reason and who asked. {pid} is unchanged." + apart)}
+
+
+#  G193 (FU-3554) - THE OTHER BOOKS: a payout, the Owner's share, a recognised event, a venture's return, a sale.
+#  agentic_core/economy/book_reversals.py holds each book's rule and the written reason where none is needed
+@router.get("/{vsb_id}/books/entries")
+async def other_books(vsb_id: str, user: dict | None = Depends(get_current_user)):
+    """The entries of the entity's other books, which of them are reversed and which can be, and what has no id of its own."""
+    _require_economy_access(vsb_id, user)
+    from agentic_core.economy import book_reversals as _br
+    try:
+        return _br.listed(vsb_id)
+    except _br.Refused as e:
+        raise HTTPException(status_code=e.status, detail=str(e)) from None
+    except (StoreUnavailable, LedgerUnavailable, RuntimeError, OSError) as e:
+        raise HTTPException(status_code=503, detail=f"A book could not be read whole ({type(e).__name__}), so none is shown.") from None
+
+
+@router.post("/{vsb_id}/books/{book}/{entry_id}/reverse")
+async def reverse_book_entry(vsb_id: str, book: str, entry_id: str, req: ReverseRequest,
+                             user: dict | None = Depends(get_current_user)):
+    """G193 (FU-3554) - ask for the reversal of one entry of another book: held at Change Control until an administrator decides; asked
+    again after approval, one opposite entry is made in each book that holds a side of it. Nothing already kept is changed."""
+    _require_economy_access(vsb_id, user)
+    from agentic_core.auth.core import auth_enabled, request_owner_id
+    from agentic_core.economy import book_reversals as _br, governance as _gov
+    from agentic_core.economy.ledger import ReversalRefused, VirtualLedger
+    from agentic_core.economy.owner_payments import EntryRefused
+    from agentic_core.economy.revenue import EventRefused
+    from agentic_core.economy.ventures import ReturnRefused
+    refusals = (_br.Refused, EntryRefused, EventRefused, ReturnRefused, ReversalRefused)
+    who = (request_owner_id(user if isinstance(user, dict) else None, None) if auth_enabled() else None) or REVERSAL_ASKER_UNNAMED
+    led, key, consumed = VirtualLedger(vsb_id), f"{book}:{entry_id}", None
+    try:
+        why = led.reversal_reason(req.reason)
+        with led.reversal_lock():
+            amount, begun = _br.find(vsb_id, book, entry_id)
+            if not begun:
+                held, consumed = _gov._materiality_gate(vsb_id, float(amount), source=_gov.POSTING_REVERSAL_SOURCE_PREFIX + key,
+                                                        counterparty=key)
+                if held is not None:
+                    rejected = held.get("status") == "rejected_by_change_control"
+                    return {"state": "rejected" if rejected else "held", "entry": key, "posted": False, "cca_id": held.get("cca_id"),
+                            "hold": held, "virtual_only": True,
+                            "note": ("Change Control rejected this reversal: nothing was changed, and it never will be." if rejected else
+                                     f"Held at Change Control ({held.get('cca_id')}) for an administrator's explicit decision, whatever "
+                                     f"its amount. Nothing was changed; once approved, ask for the reversal again.")}
+                if not consumed or not consumed.get("cca_id"):
+                    raise HTTPException(status_code=503, detail="No hold and no approval came back, so nothing was changed.")
+            made = _br.act(vsb_id, book, entry_id, why, who, begun or consumed["cca_id"])
+    except (*refusals, StoreUnavailable, LedgerUnavailable, LedgerWriteRefused, LookupError, RuntimeError, ValueError, OSError) as e:
+        #  an approval is given back only when no book was changed: a reversal begun is finished by asking again
+        said = ""
+        if consumed:
+            try:
+                begun = _br.find(vsb_id, book, entry_id)[1]
+            except refusals as now:                      # review 2 - refused for what moved meanwhile: nothing was begun
+                begun = "unknown" if "already reversed" in str(now) else ""
+            except Exception:                            # noqa: BLE001 - not known: the approval is not given back
+                begun = "unknown"
+            if begun:
+                _gov._mark_action_ran(consumed, vsb_id, "a reversal begun")
+                said = " It was begun and is not finished: ask for it again once the books can be written, and nothing is made twice."
+            else:
+                _gov._restore_consumed_approval(consumed, vsb_id=vsb_id, reason="the reversal was not made")
+                said = " Nothing was changed, and the approval was given back."
+        if isinstance(e, refusals):
+            raise HTTPException(status_code=e.status, detail=str(e) + said) from None
+        raise HTTPException(status_code=503, detail=f"A book could not be read or written ({type(e).__name__}).{said}") from None
+    if consumed:
+        _gov._mark_action_ran(consumed, vsb_id, "entry reversed")
+    return {"state": "reversed", "entry": key, "posted": True, "reversal": made, "virtual_only": True,
+            "cca_id": begun or consumed["cca_id"],
+            "note": f"Reversed: one new entry, {made}, answers {key}. {key} is unchanged."}
 
 
 #  W1803 (P5.9 clause 1) - THE FINANCIAL PROFILE: each field declared by the Owner and not verified, with its date, or

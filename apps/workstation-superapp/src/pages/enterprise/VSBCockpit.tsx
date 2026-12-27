@@ -28,6 +28,7 @@ import { EntityAssetsPanel } from '../../components/enterprise/EntityAssetsPanel
 import { ServiceIdentityPanel } from '../../components/enterprise/ServiceIdentityPanel';   // G136c (FU-3129) - the owner's make act
 import { EntityIvvaCard } from '../../components/enterprise/EntityIvvaCard';   // G147 (FU-3240) - its own IVVA's card
 import { PayRunsPanel } from '../../components/enterprise/PayRunsPanel';   // W1801 (P5.8 clause 2)
+import { BookReversal } from '../../components/enterprise/BookReversal';               // G193 (FU-3554)
 import { PostingReversal } from '../../components/enterprise/PostingReversal';         // W1803 (P5.9 clause 3)
 import { EntityProfilePanel } from '../../components/enterprise/EntityProfilePanel';   // W1803 (P5.9 clause 1)
 import { InvoicesPanel } from '../../components/enterprise/InvoicesPanel';             // W1804 (P5.9 clause 2)
@@ -1677,6 +1678,7 @@ export const VSBCockpit: React.FC = () => {
                   : <p className="text-ink-muted text-xs">No ledger yet — run an economic cycle to seed it.</p>}
                 {ledger?.disclaimer && <p className="text-xs text-ink-muted italic mt-3">{ledger.disclaimer}</p>}
                 {selected && <PostingReversal vsbId={selected} />}{/* W1803 (P5.9 clause 3) */}
+                {selected && <BookReversal vsbId={selected} />}{/* G193 (FU-3554) */}
               </Card>
 
               {cycleHold && (
