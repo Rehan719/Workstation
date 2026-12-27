@@ -20,7 +20,7 @@ function Words({ help, first }: { help: Help; first?: React.Ref<HTMLDivElement> 
       {help.routes.map(r => (
         <div key={r.id} className="space-y-1">
           <ul className="list-disc ml-5 space-y-1">
-            {r.places.filter(p => p.number || p.link).map(p => (
+            {r.places.filter(p => (p.number || p.link) && p.name !== p.number).map(p => (
               <li key={`${p.nation}|${p.name}`} data-testid="help-first-place">
                 {p.link ? <a href={p.link} target="_blank" rel="noreferrer" className="underline text-info">{urgentPlaceSaid(p)}</a>
                   : urgentPlaceSaid(p)}
@@ -44,6 +44,8 @@ export function HelpFirst() {
   const words = useRef<HTMLDivElement>(null);
   useEffect(() => onHelp(() => setNow(helpNow())), []);
   const plain = !!now && now.help.level === 'first' && !now.typing;
+  //  a browser opens a dialog with its first control focused, and Dialog keeps that; here focus goes to the words
+  useEffect(() => { if (plain) words.current?.focus(); }, [plain, now]);
   //  the region is on the page before it says anything: a screen reader says what is put into it, not a region that arrives
   const said = <p role="status" className="sr-only" data-testid="help-first-said">
     {now && !plain ? [`${now.help.heading}.`, ...now.help.first].join(' ') : ''}</p>;
@@ -51,9 +53,10 @@ export function HelpFirst() {
   const { help } = now;
   if (plain) {
     return (
-      <Dialog open onClose={closeHelp} title={help.heading} initialFocusRef={words} data-testid="help-first"
+      <Dialog open onClose={closeHelp} title={help.heading} hideTitle initialFocusRef={words} data-testid="help-first"
         panelClassName="w-full max-w-2xl max-h-[85vh] !mt-4 rounded-xl border border-danger bg-surface">
         <div className="overflow-y-auto p-4 sm:p-6 space-y-4">
+          <p aria-hidden="true" className="text-lg font-bold text-danger">{help.heading}</p>
           <Words help={help} first={words} />
           <button type="button" data-testid="help-first-close" onClick={closeHelp} className={button}>Close and go back to the page</button>
         </div>

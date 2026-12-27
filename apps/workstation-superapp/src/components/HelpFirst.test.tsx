@@ -34,6 +34,19 @@ describe('G190 help first', () => {
     expect(document.activeElement).toBe(screen.getByText('before'));
   });
 
+  it('takes focus from the control a browser focuses as a dialog opens, and says no number twice', () => {
+    const show = vi.fn(function (this: HTMLDialogElement) { this.setAttribute('open', ''); this.querySelector('button')?.focus(); });
+    Object.defineProperty(HTMLDialogElement.prototype, 'showModal', { configurable: true, value: show });
+    try {
+      render(<HelpFirst />);
+      const place = { nation: 'UK-wide', name: '999', number: '999', link: null, own_site: 'x' };
+      act(() => noteHelp({ help_first: { ...HELP, routes: [{ ...HELP.routes[0], places: [place] }] } }));
+      expect(show).toHaveBeenCalled();
+      expect(document.activeElement).toBe(screen.getByTestId('help-first-words'));
+      expect(screen.queryByTestId('help-first-place')).toBeNull();
+    } finally { delete (HTMLDialogElement.prototype as { showModal?: unknown }).showModal; }
+  });
+
   it('words that may mean something else, and a search being typed, take no focus and are announced', () => {
     render(<><input aria-label="search" /><HelpFirst /></>);
     screen.getByLabelText('search').focus();
