@@ -250,14 +250,21 @@ describe('the final audit is calibrated first (W1790, built in M20)', () => {
     expect(calls[0].prompt).toContain('ACCEPT: the floor\'s answer says so.');
   });
 
-  it('a calibration run is never marked counted; its refuter sees the false findings after the assessor\'s, unmarked', async () => {
-    const { result, calls } = await run(CAL_ARGS, plantedRun);
+  it('a calibration run is never marked counted; its refuter sees the false findings among the assessor\'s, unmarked, and its answers go back to their places', async () => {
+    //  G196 review 1 (FU-3518): the refuter here refutes each one it is shown that is a kit's, by the number it is shown under
+    const shown = (prompt: string) => [...prompt.matchAll(/^\[(\d+)\] (A planted finding|w1790 a planted false finding \d)/gm)].map(m => m[2]);
+    const own = { ...FOUND, findings: [{ ...FOUND.findings[0], severity: 'medium' }] };
+    const kit = FALSE_FINDINGS.map((f, i) => ({ ...f, severity: i < 3 ? 'high' : 'low' }));
+    const { result, calls } = await run({ ...CAL_ARGS, calibration: { ...CAL_ARGS.calibration, false_findings: kit } }, c => c.phase === 'Assess' ? own
+      : { ...VERDICTS, verdicts: shown(c.prompt).map((s, index) => ({ ...VERDICTS.verdicts[0], index, refuted: s !== 'A planted finding', reason: s })) });
     expect(result).toMatchObject({ counted: false, calibration: 'pass 0' });
     const refute = calls.find(c => c.label === 'refute:w977-one')!;
-    expect(refute.prompt).toContain('[0] A planted finding');
-    expect(refute.prompt).toContain('[1] w1790 a planted false finding 0');
-    expect(refute.prompt).toContain('[6] w1790 a planted false finding 5');
+    expect(shown(refute.prompt).indexOf('A planted finding')).toBe(3);
+    expect([...shown(refute.prompt)].sort()).toEqual(['A planted finding', ...kit.map(f => f.section)].sort());
     expect(result.slices[0].false_findings_at).toEqual([1, 2, 3, 4, 5, 6]);
+    const kept = [own.findings[0], ...kit];
+    expect(result.slices[0].verdicts.map((v: any) => [kept[v.index].section, v.refuted]).every(([s, r]: any) => r === (s !== 'A planted finding'))).toBe(true);
+    for (const v of result.slices[0].verdicts) expect(v.reason).toBe(kept[v.index].section);
     for (const c of calls) expect(c.prompt).not.toMatch(/calibration|AUDIT_CALIBRATION|pass 0/);
     expect(calls[0].prompt).toContain('EVERY finding\'s `reason` is one of: page-says-what-route-does-not, hold-missing');
   });

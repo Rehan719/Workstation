@@ -2166,12 +2166,14 @@ async def delete_composition(cid: str, user: dict | None = Depends(get_current_u
     with _compositions_lock():                                   # W728 - whole read, inside the lock
         keep = [c for c in _compositions_for_write() if c["id"] != cid]
         _save_compositions(keep)
+    from agentic_core.auth import one_delete                       # G193 (FU-3552)
+    journal = one_delete.journal("design", cid, user)
     try:
         from agentic_core.gaas.v5 import UEGLogger
         UEGLogger().log({"type": "resource_fabric.composition.deleted", "composition_id": cid})
     except Exception:
         pass
-    return {"deleted": cid, "remaining": len(keep)}
+    return {"deleted": cid, "remaining": len(keep), "journal": journal}
 
 
 class RunCompositionRequest(BaseModel):
@@ -4041,6 +4043,7 @@ async def run_composition(cid: str, req: RunCompositionRequest,
             org_cascade = {
                 "ran": "real §5 Chief→Build-to-Order cascade",
                 "run_id": casc.get("run_id"),
+                "withheld": casc.get("withheld"),
                 "org_hierarchy": casc.get("org_hierarchy"),
                 "csuite_engaged": (casc.get("csuite_roster") or {}).get("engaged"),
                 # W495 (FU-123, S4.8) — the page headed this "your design"; it is the cascade's own
@@ -4657,6 +4660,8 @@ async def delete_swarm(sid: str, user: dict | None = Depends(get_current_user), 
         _tb1797(confirm, str(target.get("name") or sid), "the cascade's name")
         keep = [c for c in rows if c["id"] != sid]
         _save_swarms(keep)
+    from agentic_core.auth import one_delete                       # G193 (FU-3552)
+    journal = one_delete.journal("cascade", sid, user)
     if target.get("vsb_id"):
         try:
             from agentic_core.api.vsb import _load_vsb, _save_vsb
@@ -4673,7 +4678,7 @@ async def delete_swarm(sid: str, user: dict | None = Depends(get_current_user), 
                          "vsb_id": target.get("vsb_id")})
     except Exception:
         pass
-    return {"deleted": sid, "remaining": len(keep)}
+    return {"deleted": sid, "remaining": len(keep), "journal": journal}
 
 
 #  W1242c (its review; the Owner's ruling 4 of 2026-11-27) - THE DOMAINS WHOSE ENTITY'S CASCADE DECLARES NOTHING, each

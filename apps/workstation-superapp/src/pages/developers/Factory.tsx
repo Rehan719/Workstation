@@ -1,3 +1,4 @@
+import { SendOutside } from '../../components/SendOutside';   // FU-3771 - the person's own tick, for this one request
 import React, { useState, useRef, useCallback } from 'react';
 import { WORKSPACE_DOMAINS } from '../../lib/taxonomy';
 import { provenanceLine } from '../../lib/api';
@@ -230,6 +231,7 @@ export const Factory: React.FC = () => {
                 </div>
               </div>
 
+              <SendOutside doors={['/api/v1/factory/produce']} key={selectedLine.id} />
               <RunKept className="shrink-0" />
 
               <div className="flex-1 bg-overlay rounded-2xl border border-subtle overflow-y-auto p-5 min-h-[300px]">

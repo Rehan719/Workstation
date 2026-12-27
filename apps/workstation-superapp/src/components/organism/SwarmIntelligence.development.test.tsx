@@ -61,5 +61,16 @@ describe('SwarmIntelligence: a development action given is said as given, its ef
     expect(heading.textContent).not.toContain('develops the one below');
     expect(heading.getAttribute('title')).toBe(b.development_applied_basis);
     expect(sent).toEqual([c.ask]);
+    expect(screen.queryByTestId('cascade-withheld')).toBeNull();
+  });
+
+  it('says what a cascade ran without, when the server says so', async () => {
+    serve();
+    const said = 'Made up: none of the platform\'s own plan was used here.';
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ ...c.cascade.body, withheld: said }) })));
+    render(<SwarmIntelligence />);
+    fireEvent.change(screen.getByPlaceholderText('Describe the mission for the agent swarm...'), { target: { value: c.mission } });
+    fireEvent.click(screen.getByRole('button', { name: 'Cascade' }));
+    await waitFor(() => expect(screen.getByTestId('cascade-withheld').textContent).toBe(said));
   });
 });

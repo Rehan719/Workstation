@@ -6,6 +6,7 @@ import { apiJson, bodyDetail, errorMessage } from '../lib/api';
 import { refusalOf } from '../lib/agui';   // W1025 - the surah list's refusal by its reason
 import { whoami } from '../lib/auth';
 import { HifzPractice } from './HifzPractice';
+import { HeldStill, isHeld, PinnedTextNote, saidOf } from './qep/PinnedTextNote';
 import { AskPerson } from './AskPerson';   // W968 (P5.14 clause 6)
 import { ReferencePlayer } from './qep/ReferencePlayer';   // W1774 (M24) - the one player, here and on the hidden-verse card
 import { HearYourself } from './HearYourself';   // W1775 (M29) - hear yourself, on this device only (hold H27)
@@ -18,6 +19,7 @@ import { readScoringHold, SCORING_HELD, type ScoringHold } from '../lib/recitati
 import { forgetOwnRecord } from '../lib/offlinePack';   // W1776 (M29) - a deleted record leaves no offline copy
 import { forgetOpenAnswer, keptForThisSignIn, queueOwnProgress, replayOwnProgressWhenOnline, type QueueAnswer } from '../lib/offlinePack';   // G58 (FU-2879), G81 (FU-2126) - the offline queue
 import { ArabicLabel, passageWords } from './qep/ArabicLabel';   // W1826 (M40) - the Arabic kept from a synthesised voice
+import { VerseText, VerseWords } from './qep/VerseText';
 import { CirclePanel } from './qep/CirclePanel';   // W1777, W1778 (M33) - the teaching circle (hold H28)
 import { QuotedText } from './qep/QuotedText';   // W1956 (P6.18) - an AI's quote drawn from the licensed dataset's bytes
 import { CircleTeaching } from './qep/CircleTeaching';   // W1828 (M44) - the note pinned to a word, the attestation (held)
@@ -37,6 +39,8 @@ import { AskAScholar } from './qep/AskAScholar';   // G51 (W1915; P6.7 cl 3) - A
 import { TranslatorWork } from './qep/TranslatorWork';   // G70 (FU-2894; P6.5 cl 4-5) - the translator's page (held, H60)
 import { Worship } from './qep/Worship';   // G50 (W1913, P6.6 cl 5-6) - prayer times on the device, the deeds log, duas and ayat, guidance (held)
 import { markListening } from '../lib/listening';   // W1918 review 2 - the articulation view closes while the learner records
+import { FontCredit, ScreenFontNote } from './qep/ScreenFontNote';   // G184
+import { useVerseFont } from './qep/verseFont';
 const hearBusy = (busy: boolean) => markListening('studio-hear-yourself', busy);   // W1918 review 2 - one stable callback
 
 // W439 — the REAL Quran Education Platform surface (Owner directive: QEP lives in the Religion
@@ -47,13 +51,14 @@ const hearBusy = (busy: boolean) => markListening('studio-hear-yourself', busy);
 // translation that REFUSES when only the deterministic floor is available, and gamification from
 // a persisted award store (the old surface claimed "recorded" while persisting nothing).
 
-interface Surah { number: number; name_arabic: string; name_transliteration: string; name_english: string; ayah_count: number; revelation_type: string }
+interface Surah { number: number; name_arabic: string | null; name_transliteration: string | null; name_english: string | null; ayah_count: number; revelation_type: string }
 interface Ayah { number_in_surah: number; text_arabic: string }
 // W671 (ledger v16 R1.5) — what the surah and ayah routes have always returned beside the text and this
 // component dropped. Every value is the server's; an absent riwayah is said, never filled in.
 interface CorpusProvenance {
   source?: string; edition?: string; script?: string | null; riwayah?: string | null;
   licence?: string; provenance_basis?: string; basmala?: string | null; basmala_note?: string | null; basmala_basis?: string | null;
+  edition_note?: string; names_basis?: string; source_link?: string | null;      // G184
   credit?: string; juz?: number | null; page?: number | null; juz_page_basis?: string;
 }
 interface HifzProgress { total_ayaat_in_schedule: number; total_ayaat_memorised: number; due_today: number; due_refs: string[]; total_sessions: number; identity_verified?: boolean; identity_basis?: string }
@@ -79,6 +84,7 @@ const noKeptAnswer = (): null => null;
 const keptAnswerLapses = (): undefined => undefined;
 
 export const QEPStudio: React.FC = () => {
+  useVerseFont();   // G191: the verses' font is asked for as the page opens
   const [suwar, setSuwar] = useState<Surah[] | null>(null);
   const [surahNo, setSurahNo] = useState(1);
   const [ayaat, setAyaat] = useState<Ayah[] | null>(null);
@@ -139,12 +145,13 @@ export const QEPStudio: React.FC = () => {
       .catch(() => setTrStatus(null));   // unknown availability is shown as unknown, never assumed
   };
   //  W1025 - why the list was not read: it said "source unreachable" for a refusal too
+  const [arabicFrom, setArabicFrom] = useState<{ arabic_from?: string; arabic_held?: string; names_basis?: string }>({});      // G184
   const [suwarFailed, setSuwarFailed] = useState<string | false>(false);
   const loadSuwar = () => {
     setSuwarFailed(false);
     fetch('/api/v1/qep/suwar')
       .then(async r => (r.ok ? r.json() : Promise.reject(new Error(await refusalOf(r)))))
-      .then(d => setSuwar(d.suwar || []))
+      .then(d => { setSuwar(d.suwar || []); setArabicFrom({ arabic_from: d.arabic_from, arabic_held: d.arabic_held, names_basis: d.names_basis }); })
       .catch(e => setSuwarFailed(errorMessage(e)));   // refuter catch: a failed load showed 'loading…' forever
   };
   useEffect(() => {
@@ -217,13 +224,14 @@ export const QEPStudio: React.FC = () => {
     } catch (e) { setRecordMsg(errorMessage(e)); }
   };
 
+  const [readerHeld, setReaderHeld] = useState(false);
   const loadSurah = async (n: number) => {
-    setBusy('surah'); setReaderErr(''); setAyaat(null); setSurahMeta(null);
+    setBusy('surah'); setReaderHeld(false); setReaderErr(''); setAyaat(null); setSurahMeta(null);
     try {
       const d = await apiJson(`/api/v1/qep/surah/${n}`);
       setAyaat(d.ayaat || []);
       setSurahMeta(d); setReadSurah(n);
-    } catch (e) { setReaderErr(`Surah ${n} was not read: ${errorMessage(e)}`); }
+    } catch (e) { setReaderHeld(isHeld(e)); setReaderErr(isHeld(e) ? e.detail : `Surah ${n} was not read: ${errorMessage(e)}`); }
     setBusy('');
   };
 
@@ -277,7 +285,9 @@ export const QEPStudio: React.FC = () => {
   //  for this text, word for word)
   const [litWord, setLitWord] = useState<number | null>(null);
   const shownWords = reviewAyah ? reviewAyah.text_arabic.trim().split(/\s+/) : [];
+  const [reviewHeld, setReviewHeld] = useState(false);      // G184 review 2
   const openReview = async (ref: string) => {
+    setReviewHeld(false);
     reviewing.current = ref;
     setReviewRef(ref); setReviewAyah(null); setReviewResult(null); setRecall(null); setRecallText(''); setMeaning(null);
     setLitWord(null); setReviewErr('');
@@ -286,7 +296,7 @@ export const QEPStudio: React.FC = () => {
     try {
       const d = await apiJson(`/api/v1/qep/ayah/${s}/${a}`);
       if (reviewing.current === ref) setReviewAyah(d);
-    } catch (e) { if (reviewing.current === ref) setReviewErr(`The verse ${ref} could not be read: ${errorMessage(e)}`); }
+    } catch (e) { if (reviewing.current === ref) setReviewHeld(isHeld(e)); if (reviewing.current === ref) setReviewErr(isHeld(e) ? e.detail : `The verse ${ref} could not be read: ${errorMessage(e)}`); }
   };
   const submitReview = async (quality: number) => {
     if (!reviewRef) return;
@@ -372,6 +382,17 @@ export const QEPStudio: React.FC = () => {
     setBusy('');
   };
 
+  //  one drawing of the 0-5 answer, under a verse that is shown and under the sentence where it is not (G184 review 2)
+  const recallQuality = (
+    <>
+      <div className="flex gap-1.5 mb-2">
+        {[0, 1, 2, 3, 4, 5].map(q => (
+          <button key={q} type="button" onClick={() => submitReview(q)} disabled={busy === 'review'}
+            className={`w-8 h-8 rounded-lg text-xs font-black border transition-colors ${q >= 3 ? 'border-ok/30 text-ok hover:bg-ok/10' : 'border-warn/30 text-warn hover:bg-warn/10'}`}>{q}</button>
+        ))}
+      </div>
+    </>
+  );
   const selSurah = (suwar ?? []).find(s => s.number === surahNo);
 
   return (
@@ -458,12 +479,18 @@ export const QEPStudio: React.FC = () => {
         {/* ── Qur'an reader + scheduling ── */}
         <Card className="p-5">
           <h3 className="text-xs font-semibold text-ink-muted mb-1 flex items-center gap-2"><BookOpen size={14} /> Qur'an — authentic text</h3>
-          <p className="text-xs text-ink-muted mb-3">Arabic text from alquran.cloud (constitutional source) — never AI-generated. Unreachable source reports 503 honestly.</p>
+          <p className="text-xs text-ink-muted mb-3">{arabicFrom.arabic_held
+            ? <span data-testid="reader-arabic-held">{arabicFrom.arabic_held}</span>
+            : arabicFrom.arabic_from
+            ? <span data-testid="reader-arabic-from">Arabic text: {arabicFrom.arabic_from}, never AI-generated. {arabicFrom.names_basis}</span>
+            : suwar === null       /* G184 review 2 - no source is named before an answer names it */
+            ? (suwarFailed ? 'The list of surahs was not read, so the source of the Arabic text is not said here.' : 'Reading where the Arabic text is from…')
+            : 'Arabic text from alquran.cloud (constitutional source) — never AI-generated. Unreachable source reports 503 honestly.'}</p>
           <div className="flex items-center gap-2 mb-3 flex-wrap">
             {/* W1774 (M24) - every control the adult journey drives has an accessible name (scripts/qep_journey.mjs) */}
             <select aria-label="Surah to read" value={surahNo} onChange={e => setSurahNo(Number(e.target.value))}
               className="text-xs bg-overlay border border-subtle rounded-lg p-2 text-ink-secondary max-w-56">
-              {(suwar ?? []).map(s => <option key={s.number} value={s.number}>{s.number}. {s.name_transliteration} ({s.ayah_count} ayaat)</option>)}
+              {(suwar ?? []).map(s => <option key={s.number} value={s.number}>{s.name_transliteration ? `${s.number}. ${s.name_transliteration}` : `Surah ${s.number}`} ({s.ayah_count} ayaat)</option>)}
               {suwar === null && !suwarFailed && <option>loading surahs…</option>}
               {suwarFailed && <option>surah list not read — {suwarFailed}</option>}
             </select>
@@ -482,13 +509,13 @@ export const QEPStudio: React.FC = () => {
                 {surahMeta?.basmala && (<>
                   <ArabicLabel passage={passageWords(String(readSurah))} what="The Basmala above" />
                   <p data-testid="reader-basmala" title={surahMeta.basmala_note || undefined} aria-hidden="true" lang="ar"
-                     className="text-base text-slate-400 leading-loose font-arabic mb-2" dir="rtl">{surahMeta.basmala}</p>
+                     className="text-base text-slate-400 leading-verse font-arabic verse-text mb-2" dir="rtl"><VerseText text={surahMeta.basmala} /></p>
                 </>)}
                 {ayaat.map(a => (
                   <React.Fragment key={a.number_in_surah}>
                     <ArabicLabel passage={passageWords(`${readSurah}:${a.number_in_surah}`)} />
-                    <p aria-hidden="true" lang="ar" className="text-lg text-white leading-loose font-arabic mb-2" dir="rtl">
-                      {a.text_arabic} <span className="text-xs text-accent">({a.number_in_surah})</span>
+                    <p aria-hidden="true" lang="ar" className="text-lg text-white leading-verse font-arabic verse-text mb-2" dir="rtl">
+                      <VerseText text={a.text_arabic} /> <span className="text-xs text-accent">({a.number_in_surah})</span>
                     </p>
                   </React.Fragment>
                 ))}
@@ -506,6 +533,8 @@ export const QEPStudio: React.FC = () => {
               {surahMeta?.licence && <p data-testid="reader-licence" className="text-xs text-ink-muted mb-3">Licence: {surahMeta.licence}</p>}
               {/* W1725 (FU-1921) - the credit the register rows give, in the answer's words */}
               {surahMeta?.credit && <p data-testid="reader-credit" className="text-xs text-ink-muted mb-3">{surahMeta.credit}</p>}
+              <PinnedTextNote answer={surahMeta} />{/* G184 */}
+              <ScreenFontNote />
             </>
           )}
           <div className="flex items-center gap-2 flex-wrap">
@@ -522,6 +551,7 @@ export const QEPStudio: React.FC = () => {
             </Button>
           </div>
           {readerErr && <p role="alert" data-testid="qep-reader-error" className="text-danger text-xs font-bold mt-2">{readerErr}</p>}
+          {readerHeld && <HeldStill />}{/* G184 review 2 */}
         </Card>
 
         {/* ── Hifz reviews — real SM-2 ── */}
@@ -600,11 +630,12 @@ export const QEPStudio: React.FC = () => {
               {/* W1826 (M40) - the verse hidden from assistive technology; its label names the passage, and the word the
                   recitation lights by its place in the verse (the reference, never a transliteration) */}
               <ArabicLabel passage={passageWords(reviewRef) + (litWord !== null ? `, word ${litWord + 1} of ${shownWords.length}, lit as the recitation plays,` : '')} />
-              <p aria-hidden="true" lang="ar" className="text-xl text-white leading-loose font-arabic mb-2" dir="rtl">
+              <p aria-hidden="true" lang="ar" className="text-xl text-white leading-verse font-arabic verse-text mb-2" dir="rtl">
                 {litWord !== null
-                  ? shownWords.map((w, i) => <span key={i} data-testid={litWord === i ? 'listen-word-lit' : undefined} className={litWord === i ? 'text-accent' : undefined}>{w}{' '}</span>)
-                  : reviewAyah.text_arabic}
+                  ? <VerseWords words={shownWords} draw={(w, i) => <span data-testid={litWord === i ? 'listen-word-lit' : undefined} className={litWord === i ? 'text-accent' : undefined}>{w}{' '}</span>} />
+                  : <VerseText text={reviewAyah.text_arabic} />}
               </p>
+              <ScreenFontNote />
               <p data-testid="review-provenance" className="text-xs text-ink-muted mb-2" title={reviewAyah.provenance_basis || undefined}>
                 {reviewAyah.source ?? 'source not stated'} · edition {reviewAyah.edition ?? 'not stated'} · {reviewAyah.riwayah ? `riwayah ${reviewAyah.riwayah}` : 'riwayah not declared'}
               </p>
@@ -642,12 +673,7 @@ export const QEPStudio: React.FC = () => {
                 </div>
               )}
               <p className="text-xs text-ink-muted mb-2">{reviewRef} · recall quality (0 = blackout, 5 = perfect):</p>
-              <div className="flex gap-1.5 mb-2">
-                {[0, 1, 2, 3, 4, 5].map(q => (
-                  <button key={q} type="button" onClick={() => submitReview(q)} disabled={busy === 'review'}
-                    className={`w-8 h-8 rounded-lg text-xs font-black border transition-colors ${q >= 3 ? 'border-ok/30 text-ok hover:bg-ok/10' : 'border-warn/30 text-warn hover:bg-warn/10'}`}>{q}</button>
-                ))}
-              </div>
+              {recallQuality}
               {reviewResult && (
                 <>
                 {/* P3.9 — the SM-2 state a learner is entitled to see: the interval AND the e-factor it
@@ -672,7 +698,7 @@ export const QEPStudio: React.FC = () => {
               )}
               <div className="pt-2 border-t border-subtle">
                 <p className="text-xs font-black uppercase text-ink-muted mb-1">written recall check — TEXT only</p>
-                <textarea aria-label="Your written recall of the verse being reviewed" value={recallText} onChange={e => setRecallText(e.target.value)} rows={2} dir="rtl"
+                <textarea aria-label="Your written recall of the verse being reviewed" value={recallText} onChange={e => setRecallText(e.target.value)} rows={2} dir="rtl" lang="ar"
                   className="w-full text-base font-arabic bg-slate-900 border border-slate-800 rounded-lg p-2 text-white mb-1.5"
                   placeholder="اكتب الآية من الذاكرة…" />
                 <Button onClick={checkRecall} disabled={busy === 'recall' || !recallText.trim()} className="bg-surface text-accent text-xs">
@@ -693,6 +719,15 @@ export const QEPStudio: React.FC = () => {
                 {/* W1723 (FU-1960) - decision 10: the figures are shown for this check and not stored, in the answer's words */}
                 {recall && recallSaid?.stored_basis && <p data-testid="recall-not-stored" className="text-xs text-ink-muted mt-1">{recallSaid.stored_basis}</p>}
               </div>
+            </div>
+          )}
+          {/* G184 review 2 - a due verse whose text is not shown to this learner is still theirs to review, from their own copy */}
+          {reviewRef && reviewHeld && (
+            <div data-testid="review-held" className="p-3 rounded-xl bg-overlay border border-subtle mb-2">
+              <HeldStill />
+              <p className="text-xs text-ink-muted mb-2">{reviewRef} · recall quality (0 = blackout, 5 = perfect):</p>
+              {recallQuality}
+              {reviewResult && <p className="text-xs text-ok">next review in {reviewResult.new_interval_days} day(s) ({reviewResult.next_review_date})</p>}
             </div>
           )}
         </Card>
@@ -733,8 +768,9 @@ export const QEPStudio: React.FC = () => {
               {lesson.lesson_plan != null && (lesson.example_passages ?? []).filter(p => p.byte_checked && p.text_arabic).map(p => (
                 <div key={p.passage_id} data-testid="qep-lesson-passage" className="mt-1.5">
                   <ArabicLabel passage={passageWords(p.ref)} />
-                  <p aria-hidden="true" dir="rtl" lang="ar" className="text-base text-white leading-loose font-arabic">{p.text_arabic}</p>
+                  <p aria-hidden="true" dir="rtl" lang="ar" className="text-base text-white leading-verse font-arabic verse-text"><VerseText text={p.text_arabic} /></p>
                   <p className="text-xs text-ink-muted">{p.ref} · {p.credit}</p>
+                  <ScreenFontNote />
                 </div>
               ))}
               {lesson.examples_basis && <p data-testid="qep-lesson-examples" className="text-xs text-ink-muted mt-1.5">{lesson.examples_basis}</p>}
@@ -781,6 +817,7 @@ export const QEPStudio: React.FC = () => {
       {uid && <HifzPractice uid={uid} keepsFacts={signedIn && !!consent?.opted_in} />}
       {uid && <MemorisationExtras uid={uid} />}
 
+      <FontCredit />
       <p className="text-xs text-ink-muted flex items-center gap-2">
         <Trophy size={11} className="text-ink-muted" />
         Recitation itself is never scored here — no phonetic model is provisioned, and a fabricated judgement about

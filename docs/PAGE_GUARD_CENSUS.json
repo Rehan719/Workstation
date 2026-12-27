@@ -13,14 +13,14 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 0,
-  "pages": 326,
-  "rendered_test_files": 460,
-  "testids_declared": 3104,
-  "testids_exercised": 2545,
-  "testids_not_exercised": 559,
+  "pages": 334,
+  "rendered_test_files": 469,
+  "testids_declared": 3138,
+  "testids_exercised": 2573,
+  "testids_not_exercised": 565,
   "testids_acts_not_exercised": 0,
-  "testids_says_not_exercised": 196,
-  "testids_control_not_exercised": 113,
+  "testids_says_not_exercised": 201,
+  "testids_control_not_exercised": 114,
   "testids_structure_not_exercised": 250,
   "testid_templates": 221,
   "testid_templates_exercised": 160
@@ -7713,15 +7713,35 @@
    "testids": 13,
    "testids_exercised": 12
   },
+  "apps/workstation-superapp/src/components/HelpFirst.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 12,
+   "testids_exercised": 7
+  },
+  "apps/workstation-superapp/src/components/HelpLine.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 5,
+   "testids_exercised": 5
+  },
   "apps/workstation-superapp/src/components/HifzPractice.tsx": {
    "tests": 14,
    "seen": 9,
    "source": 1,
    "unclassified": 4,
    "driving_a_route": 12,
-   "rendered_tests": 4,
+   "rendered_tests": 5,
    "testids": 33,
-   "testids_exercised": 24
+   "testids_exercised": 25
   },
   "apps/workstation-superapp/src/components/InstrumentCellPanel.tsx": {
    "tests": 7,
@@ -7919,9 +7939,9 @@
    "source": 11,
    "unclassified": 8,
    "driving_a_route": 33,
-   "rendered_tests": 7,
-   "testids": 45,
-   "testids_exercised": 35
+   "rendered_tests": 8,
+   "testids": 48,
+   "testids_exercised": 38
   },
   "apps/workstation-superapp/src/components/QepBooks.tsx": {
    "tests": 0,
@@ -8073,6 +8093,16 @@
    "testids": 16,
    "testids_exercised": 14
   },
+  "apps/workstation-superapp/src/components/SendOutside.tsx": {
+   "tests": 1,
+   "seen": 1,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 1,
+   "rendered_tests": 1,
+   "testids": 0,
+   "testids_exercised": 0
+  },
   "apps/workstation-superapp/src/components/ServingNow.tsx": {
    "tests": 3,
    "seen": 1,
@@ -8179,7 +8209,7 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 2,
-   "rendered_tests": 1,
+   "rendered_tests": 2,
    "testids": 11,
    "testids_exercised": 11
   },
@@ -8222,6 +8252,16 @@
    "rendered_tests": 1,
    "testids": 12,
    "testids_exercised": 11
+  },
+  "apps/workstation-superapp/src/components/WhyStayed.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 2,
+   "testids_exercised": 2
   },
   "apps/workstation-superapp/src/components/a2ui/A2UISurface.tsx": {
    "tests": 0,
@@ -8840,8 +8880,8 @@
    "unclassified": 2,
    "driving_a_route": 14,
    "rendered_tests": 5,
-   "testids": 26,
-   "testids_exercised": 25
+   "testids": 27,
+   "testids_exercised": 26
   },
   "apps/workstation-superapp/src/components/qep/AIAnswersForReview.tsx": {
    "tests": 0,
@@ -9063,6 +9103,16 @@
    "testids": 6,
    "testids_exercised": 5
   },
+  "apps/workstation-superapp/src/components/qep/PinnedTextNote.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 2,
+   "testids_exercised": 2
+  },
   "apps/workstation-superapp/src/components/qep/PlanFile.tsx": {
    "tests": 1,
    "seen": 0,
@@ -9099,7 +9149,7 @@
    "source": 1,
    "unclassified": 0,
    "driving_a_route": 1,
-   "rendered_tests": 1,
+   "rendered_tests": 3,
    "testids": 7,
    "testids_exercised": 6
   },
@@ -9149,9 +9199,19 @@
    "source": 1,
    "unclassified": 1,
    "driving_a_route": 8,
-   "rendered_tests": 4,
+   "rendered_tests": 5,
    "testids": 23,
    "testids_exercised": 21
+  },
+  "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 6,
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/components/qep/SpotChecks.tsx": {
    "tests": 0,
@@ -9400,8 +9460,8 @@
    "unclassified": 4,
    "driving_a_route": 7,
    "rendered_tests": 5,
-   "testids": 6,
-   "testids_exercised": 6
+   "testids": 7,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/pages/CognitionIntegration.tsx": {
    "tests": 10,
@@ -9719,7 +9779,7 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 2,
-   "rendered_tests": 2,
+   "rendered_tests": 4,
    "testids": 5,
    "testids_exercised": 5
   },
@@ -9769,7 +9829,7 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 2,
-   "rendered_tests": 2,
+   "rendered_tests": 3,
    "testids": 5,
    "testids_exercised": 5
   },
@@ -9949,7 +10009,7 @@
    "source": 0,
    "unclassified": 7,
    "driving_a_route": 16,
-   "rendered_tests": 6,
+   "rendered_tests": 7,
    "testids": 9,
    "testids_exercised": 9
   },
@@ -9960,8 +10020,8 @@
    "unclassified": 4,
    "driving_a_route": 14,
    "rendered_tests": 8,
-   "testids": 15,
-   "testids_exercised": 11
+   "testids": 16,
+   "testids_exercised": 12
   },
   "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx": {
    "tests": 6,
@@ -10370,8 +10430,8 @@
    "unclassified": 2,
    "driving_a_route": 6,
    "rendered_tests": 4,
-   "testids": 23,
-   "testids_exercised": 19
+   "testids": 24,
+   "testids_exercised": 20
   },
   "apps/workstation-superapp/src/pages/synthesis/AuthorshipEngine.tsx": {
    "tests": 4,
@@ -10859,6 +10919,7 @@
    "kind": "seen",
    "rendered_tests": [
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
@@ -11096,6 +11157,7 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
@@ -11204,6 +11266,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx"
    ]
   },
@@ -11398,6 +11461,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -11745,6 +11809,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
@@ -12078,6 +12143,7 @@
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
@@ -12157,6 +12223,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -12965,6 +13032,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/TornStores.test.tsx",
@@ -13114,7 +13182,8 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
-    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx"
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx"
    ],
    "held_by_render": [
     "ChildrenApprovalPack: says a roster not yet read apart from a roster with nobody on it"
@@ -13146,7 +13215,8 @@
     "apps/workstation-superapp/src/components/HifzPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
-    "apps/workstation-superapp/src/components/HifzPractice.test.tsx"
+    "apps/workstation-superapp/src/components/HifzPractice.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx"
    ],
    "held_by_render": [
     "HifzPractice: says a verse it could not fetch in the hidden verse card",
@@ -13185,6 +13255,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -13253,6 +13324,7 @@
    "drives_route": false,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
@@ -13549,6 +13621,7 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx",
     "apps/workstation-superapp/src/components/StatutePanel.provision.test.tsx",
     "apps/workstation-superapp/src/components/StatutePanel.test.tsx",
     "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx",
@@ -13591,6 +13664,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
    ],
    "held_by_render": [
@@ -14962,6 +15036,7 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
@@ -15137,6 +15212,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx"
    ],
    "held_by_render": [
@@ -15161,6 +15237,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx"
    ],
    "held_by_render": [
@@ -15187,6 +15264,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx"
    ]
   },
@@ -15200,7 +15278,8 @@
     "apps/workstation-superapp/src/components/HifzPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
-    "apps/workstation-superapp/src/components/HifzPractice.test.tsx"
+    "apps/workstation-superapp/src/components/HifzPractice.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx"
    ],
    "held_by_render": [
     "HifzPractice: sends a written recall of the verse being practised and shows the answer's own sentences",
@@ -15373,6 +15452,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -15795,6 +15875,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx"
    ],
    "held_by_render": [
@@ -15811,7 +15892,8 @@
     "apps/workstation-superapp/src/components/HifzPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.listen.test.tsx",
     "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
-    "apps/workstation-superapp/src/components/HifzPractice.test.tsx"
+    "apps/workstation-superapp/src/components/HifzPractice.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx"
    ]
   },
   "test_w1774_listening_is_offered_beside_practice_with_its_reciter_and_riwayah_and_the_adult_journey_is_driven": {
@@ -15833,6 +15915,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -15865,6 +15948,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/PracticeTake.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -15900,6 +15984,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
@@ -15946,6 +16031,7 @@
     "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/CirclePicker.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/seen/learning.g168.test.tsx"
@@ -16144,6 +16230,7 @@
     "apps/workstation-superapp/src/components/live/LiveParts.test.tsx",
     "apps/workstation-superapp/src/components/org/LiveMeeting.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
@@ -16369,9 +16456,11 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx",
     "apps/workstation-superapp/src/components/qep/Reflection.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
     "apps/workstation-superapp/src/components/qep/Worship.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
@@ -16451,10 +16540,12 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx"
    ]
@@ -16474,6 +16565,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/Competitions.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx"
@@ -16533,6 +16625,7 @@
     "apps/workstation-superapp/src/components/QuranCompanion.pointed.test.tsx",
     "apps/workstation-superapp/src/components/QuranCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx"
    ]
@@ -16569,6 +16662,7 @@
     "apps/workstation-superapp/src/components/qep/LessonPlayer.test.tsx",
     "apps/workstation-superapp/src/components/qep/LessonQuiz.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/seen/pressed.g168.test.tsx",
@@ -16598,6 +16692,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/RecitationScoring.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/seen/scans.g168.test.tsx"
@@ -16617,7 +16712,9 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/QuotedText.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx"
    ]
   },
@@ -16635,6 +16732,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx"
@@ -16654,6 +16752,7 @@
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
     "apps/workstation-superapp/src/components/immersive/MemoryPalace.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Scene.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
@@ -16790,7 +16889,8 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
-    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx"
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx"
    ],
    "held_by_render": [
     "ScholarReviewPanel: draws the lesson as stored, the screen with its flag, source and the rule not read, and no decision of its own"
@@ -16886,6 +16986,8 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.arabic.test.tsx",
@@ -17424,6 +17526,7 @@
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/ui/Dialog.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
@@ -17494,6 +17597,7 @@
     "apps/workstation-superapp/src/components/qep/LearningGoalSetting.test.tsx",
     "apps/workstation-superapp/src/components/qep/LessonAuthoring.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
@@ -17661,6 +17765,7 @@
     "apps/workstation-superapp/src/components/QuranCompanion.test.tsx",
     "apps/workstation-superapp/src/components/qep/LearningGoalSetting.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/QEPDelivered.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -17721,6 +17826,7 @@
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.figure.test.tsx",
     "apps/workstation-superapp/src/components/avatar/AvatarWidget.voice.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
@@ -17792,6 +17898,7 @@
    "drives_route": false,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
@@ -20241,6 +20348,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
@@ -20659,6 +20767,7 @@
    "drives_route": false,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
@@ -20744,6 +20853,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx"
    ],
    "held_by_render": [
@@ -20977,6 +21087,7 @@
    "rendered_tests": [
     "apps/workstation-superapp/src/components/ArchiveSearchPanel.test.tsx",
     "apps/workstation-superapp/src/components/QepDonorStatement.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
@@ -21023,6 +21134,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
     "apps/workstation-superapp/src/pages/CognitionIntegration.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
@@ -21117,6 +21229,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -21310,6 +21423,7 @@
     "apps/workstation-superapp/src/components/VBSSystemsPanel.test.tsx",
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
     "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
@@ -21439,6 +21553,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.disclosures.test.tsx"
@@ -21467,6 +21582,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
@@ -21654,6 +21770,7 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/BTOCatalog.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -21802,6 +21919,7 @@
     "apps/workstation-superapp/src/components/avatar/ConversationPanel.test.tsx",
     "apps/workstation-superapp/src/components/conversation/ConversationView.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx"
@@ -21907,6 +22025,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -22239,10 +22358,12 @@
     "apps/workstation-superapp/src/components/PageSignInShell.hub.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
@@ -22364,6 +22485,7 @@
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx",
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -22518,6 +22640,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx"
    ]
   },
@@ -22539,6 +22662,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx"
    ]
   },
@@ -22605,6 +22729,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx"
    ],
    "held_by_render": [
@@ -22643,6 +22768,7 @@
    "drives_route": false,
    "kind": "unclassified",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
@@ -22819,6 +22945,7 @@
    "drives_route": false,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
     "apps/workstation-superapp/src/pages/Settings.learner.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.arabic.test.tsx",
@@ -22858,6 +22985,7 @@
     "apps/workstation-superapp/src/components/QepDonorStatement.test.tsx",
     "apps/workstation-superapp/src/components/immersive/Articulation.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.listen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ReferencePlayer.loop.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx",
@@ -22996,7 +23124,8 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
-    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx"
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx"
    ]
   },
   "test_w742_the_metabolism_tells_the_truth": {
@@ -23505,7 +23634,8 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
-    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx"
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx"
    ],
    "held_by_render": [
     "ScholarReviewPanel: draws the lesson as stored, the screen with its flag, source and the rule not read, and no decision of its own"
@@ -24218,6 +24348,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx"
    ],
    "held_by_render": [
@@ -25114,6 +25245,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx"
    ]
   },
@@ -25239,6 +25371,7 @@
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/create/CreatorStudio.test.tsx",
@@ -25776,11 +25909,13 @@
   "test_w998_fu399_organism_anatomy_names_every_failed_read_and_never_shows_an_unread_log_as_empty": {
    "pages": [
     "apps/workstation-superapp/src/components/ReadFailures.tsx",
+    "apps/workstation-superapp/src/components/SendOutside.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx"
    ],
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/SendOutside.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.lab.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.nested.test.tsx",
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.test.tsx",
@@ -29013,6 +29148,15 @@
     "apps/workstation-superapp/src/seen/scans.g168.test.tsx"
    ]
   },
+  "cascade-withheld": {
+   "pages": [
+    "apps/workstation-superapp/src/components/organism/SwarmIntelligence.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx"
+   ]
+  },
   "cascades-truncated": {
    "pages": [
     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
@@ -30491,6 +30635,15 @@
     "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx"
    ]
   },
+  "ceo-withheld": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/CEOChat.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx"
+   ]
+  },
   "chain-verified-figure": {
    "pages": [
     "apps/workstation-superapp/src/pages/governance/GovernanceHub.tsx"
@@ -31345,6 +31498,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/Decides.g150.test.tsx"
    ]
   },
@@ -31354,6 +31508,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/domains/QEPReligionHub.cited.test.tsx"
    ]
   },
@@ -34368,6 +34523,40 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/enterprise/VSBEconomy.test.tsx"
+   ]
+  },
+  "edition-act-note": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx"
+   ]
+  },
+  "edition-choices": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "says"
+  },
+  "edition-file": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "structure"
+  },
+  "edition-file-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx"
    ]
   },
   "education-form-not-read": {
@@ -37587,6 +37776,163 @@
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx"
    ]
   },
+  "held-still": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PinnedTextNote.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx"
+   ]
+  },
+  "help-first": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
+  },
+  "help-first-awaiting": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
+  },
+  "help-first-beside": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
+  },
+  "help-first-beside-close": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "control"
+  },
+  "help-first-close": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
+  },
+  "help-first-ni": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "says"
+  },
+  "help-first-place": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
+  },
+  "help-first-route": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "says"
+  },
+  "help-first-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
+  },
+  "help-first-statement": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "says"
+  },
+  "help-first-step": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "says"
+  },
+  "help-first-words": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
+  },
+  "help-line": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpLine.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx"
+   ]
+  },
+  "help-line-999": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpLine.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx"
+   ]
+  },
+  "help-line-close": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpLine.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx"
+   ]
+  },
+  "help-line-open": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpLine.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx"
+   ]
+  },
+  "help-line-ways": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpLine.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx"
+   ]
+  },
   "hifz-delete": {
    "pages": [
     "apps/workstation-superapp/src/components/QEPStudio.tsx"
@@ -37651,7 +37997,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx"
+    "apps/workstation-superapp/src/components/HifzPractice.recall.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx"
    ]
   },
   "hifz-hidden-error": {
@@ -37886,9 +38233,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/HifzPractice.tsx"
    ],
-   "exercised": false,
-   "queried_by": [],
-   "carries": "structure"
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx"
+   ]
   },
   "hifz-similar-basis": {
    "pages": [
@@ -40736,6 +41084,8 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/children/MemorisationPractice.test.tsx"
    ]
@@ -43640,6 +43990,15 @@
     "apps/workstation-superapp/src/pages/TransformationDashboard.pillars.test.tsx"
    ]
   },
+  "pinned-text-note": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/PinnedTextNote.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx"
+   ]
+  },
   "plan-action-error": {
    "pages": [
     "apps/workstation-superapp/src/pages/enterprise/BusinessPlan.tsx"
@@ -46426,6 +46785,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/QuotedText.test.tsx"
    ]
   },
@@ -46454,6 +46814,7 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/QuotedText.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
     "apps/workstation-superapp/src/components/qep/StudyCompanion.test.tsx"
    ]
   },
@@ -47280,6 +47641,24 @@
     "apps/workstation-superapp/src/pages/enterprise/VSBSpawnStudio.test.tsx"
    ]
   },
+  "reader-arabic-from": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx"
+   ]
+  },
+  "reader-arabic-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx"
+   ]
+  },
   "reader-basmala": {
    "pages": [
     "apps/workstation-superapp/src/components/QEPStudio.tsx"
@@ -47304,7 +47683,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx"
+    "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx",
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx"
    ]
   },
   "reader-licence": {
@@ -48241,6 +48621,15 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/QEPStudio.arabic.test.tsx",
     "apps/workstation-superapp/src/components/QEPStudio.sources.test.tsx"
+   ]
+  },
+  "review-held": {
+   "pages": [
+    "apps/workstation-superapp/src/components/QEPStudio.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx"
    ]
   },
   "review-juz-page": {
@@ -49306,7 +49695,8 @@
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
-    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx"
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx"
    ]
   },
   "scholar-item-flag": {
@@ -50031,6 +50421,16 @@
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx"
    ]
   },
+  "screen-font-note": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
+    "apps/workstation-superapp/src/components/qep/verseFont.test.tsx"
+   ]
+  },
   "screen-heading": {
    "pages": [
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.tsx"
@@ -50478,6 +50878,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/pages/children/TeachingAids.arabic.test.tsx",
     "apps/workstation-superapp/src/pages/children/TeachingAids.test.tsx"
    ]
@@ -51475,6 +51876,15 @@
     "apps/workstation-superapp/src/pages/support/Support.test.tsx"
    ]
   },
+  "support-help-answer": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/support/Support.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/support/Support.richtext.test.tsx"
+   ]
+  },
   "support-knowledge": {
    "pages": [
     "apps/workstation-superapp/src/pages/support/Support.tsx"
@@ -51730,6 +52140,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/synthesis/SynthesisStudio.test.tsx"
+   ]
+  },
+  "tafsir-arabic-held": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx"
    ]
   },
   "tafsir-extra": {
@@ -52539,6 +52958,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx",
     "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
    ]
@@ -52644,6 +53064,15 @@
    "exercised": false,
    "queried_by": [],
    "carries": "says"
+  },
+  "verse-font-credit": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/verseFont.test.tsx"
+   ]
   },
   "vitals-mesh": {
    "pages": [
@@ -53127,6 +53556,24 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/live/LiveParts.test.tsx"
+   ]
+  },
+  "why-stayed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/WhyStayed.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/WhyStayed.test.tsx"
+   ]
+  },
+  "why-stayed-close": {
+   "pages": [
+    "apps/workstation-superapp/src/components/WhyStayed.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/WhyStayed.test.tsx"
    ]
   },
   "wiring-census": {

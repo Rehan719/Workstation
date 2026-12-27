@@ -3,9 +3,11 @@ import { HoldMark } from './HoldMark';   // G81 - this section names its hold
 import { ApiError, apiJson, errorMessage } from '../lib/api';
 import { AvatarFace } from './avatar/AvatarFace';
 import { ArabicLabel, passageWords } from './qep/ArabicLabel';
+import { VerseText } from './qep/VerseText';
 import { useListening } from '../lib/listening';
 import { STOPPED_AWAY, commandsFor, engineCheck, mayListen, parseCommand, type Command, type EngineCheck } from '../lib/onDeviceSpeech';
 import { getPrefs } from '../lib/userPrefs';
+import { ScreenFontNote } from './qep/ScreenFontNote';   // G184
 
 //  W1911 (P6.6 clauses 1-2) - THE COMPANION ON THE QURAN PAGES, mounted once in the Quran studio. The platform's avatar
 //  in ONE FIXED CALM APPEARANCE (CALM: constants, never from anything typed, said or inferred, X6), which POINTS: the
@@ -224,12 +226,13 @@ export const QuranCompanion: React.FC<{ signedIn: boolean; onOpenSurah?: (n: num
           {found.ruling ? <Ruling r={found.ruling} /> : <p className="text-xs text-ink-secondary">{found.said}</p>}
           {!found.ruling && found.so_far && <p data-testid="quran-companion-found-so-far" className="text-xs text-ink-secondary">{found.so_far}</p>}
           <p className="text-xs text-ink-muted">{`${found.shown} shown of ${found.matched} matched; ${found.covers}`}</p>
+          {found.passages.some(p => p.text_arabic !== undefined) && <ScreenFontNote />}
           {found.passages.map(p => (
             <figure key={p.passage_id} data-testid="quran-companion-hit" className="text-xs border-t border-subtle pt-1">
               {p.text_arabic !== undefined && (
                 <>
                   <ArabicLabel passage={passageWords(`${p.surah_number}:${p.ayah_number}`)} />
-                  <blockquote lang="ar" dir="rtl" className="text-slate-100">{p.text_arabic}</blockquote>
+                  <blockquote aria-hidden="true" lang="ar" dir="rtl" className="leading-verse font-arabic verse-text text-slate-100"><VerseText text={p.text_arabic} /></blockquote>
                 </>
               )}
               {p.translation_text !== undefined && <blockquote className="text-ink-secondary">{p.translation_text}</blockquote>}

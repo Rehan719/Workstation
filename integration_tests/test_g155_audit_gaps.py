@@ -635,8 +635,12 @@ def test_fu3436_a_change_past_those_at_once_waits_its_turn_then_is_told_and_a_st
         #  an open stream is a person reading, not work in the queue
         app2, gate2 = _held_app([], b"text/event-stream")
         layer2 = OV.Overload(app2, in_hand=2, writes=1)
-        opened = [asyncio.create_task(_asked(layer2, "POST", "/api/v1/stream", who="1")) for _ in range(3)]
-        await asyncio.sleep(0.02)
+        #  CHANGED ON PURPOSE by G195 (2026-12-27, FU-3436): one after another. Three at the same instant are three in hand
+        #  now, past this limit of 2; before, each had begun its answer before the next was counted
+        opened = []
+        for _ in range(3):
+            opened.append(asyncio.create_task(_asked(layer2, "POST", "/api/v1/stream", who="1")))
+            await asyncio.sleep(0.02)
         assert (layer2.in_hand, layer2.writing) == (0, 0)
         gate2.set()
         assert {a[0] for a in await asyncio.gather(*opened)} == {200}

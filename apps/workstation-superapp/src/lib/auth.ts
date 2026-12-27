@@ -17,6 +17,9 @@ import { newerForSameAccount } from './sameSignIn';   // W1700 - a token another
 import { installPageSignIn, refusesAct, PAGE_SIGN_IN_CHANGED_ACT } from './pageSignIn';
 import { thisTabChangedSignIn } from './pageSignIn';   // G185 (review 2)
 
+import { HELP_KEY, noteHeader, noteHelp, noteResponse } from './helpFirst';   // G190 (FU-3610) - help first, from every answer
+import { FROM_HEADER, SEND_HEADER, outsideOn, takeTick } from './sendOutside';   // FU-3771 - the person's own tick
+import { heard, pageNow } from './whyStayed';   // FU-3774 - why an answer was not sent outside
 import { BUSY_TRIES, busyBody, saysBusy, waitItsTurn } from './busy';   // G155 review 2 - a busy answer is tried again
 
 const KEY = 'workstation_token';
@@ -233,6 +236,15 @@ function ended401(sentWith: string | null | undefined, url: string): void {
   goToSignIn(!!sentWith);
 }
 
+/** FU-3774 - a fetch's answer read beside the page's own reading, for why it was not sent outside. A streamed one is read by
+ *  lib/agui.ts frame by frame, never here: a second reader would keep a stopped stream running. */
+function hearing(res: Response, url: string, method: string, from: string): Response {
+  if (outsideOn() && res.ok && url.startsWith('/api') && (res.headers.get('content-type') ?? '').includes('json')) {
+    void bodyOrNull(res.clone()).then(d => heard(d, method, from));
+  }
+  return res;
+}
+
 let installed = false;
 
 /** Install the token onto every /api call (fetch + axios). Idempotent; call once at app boot. */
@@ -254,7 +266,7 @@ export function installAuth(): void {
   // Center with every read failing (HTTP 401) instead of the sign-in page. Sign-in calls (/auth/ in the url) never
   // fire it, on either path. Auth-off mode never answers 401, so it never redirects.
   // W1253 - and first, one silent refresh (retryToken); only a 401 it could not cure goes to sign in (ended401).
-  type Sent = { _w1253SentWith?: string | null; _w1253Again?: boolean; _g155Busy?: number };
+  type Sent = { _w1253SentWith?: string | null; _w1253Again?: boolean; _g155Busy?: number; _g181Asked?: boolean; _w3544From?: string };
   axios.interceptors.request.use(cfg => {
     if (refusesAct(cfg.method, cfg.url ?? '')) {   // W1750 - not sent: the page's sign-in changed in another tab
       const data = { detail: PAGE_SIGN_IN_CHANGED_ACT };
@@ -266,6 +278,17 @@ export function installAuth(): void {
       cfg.headers = cfg.headers ?? {};
       (cfg.headers as Record<string, string>)['Authorization'] = `Bearer ${t}`;
     }
+    //  FU-3771 - the person's own tick, when the form that sends this has one (lib/sendOutside.ts). Asked once for each
+    //  call: one sent again keeps the mark it has, and never takes another
+    const c = cfg as typeof cfg & Sent;
+    if (!c._g181Asked && (cfg.url ?? '').startsWith('/api')) {
+      c._g181Asked = true;
+      const h = (cfg.headers = cfg.headers ?? {}) as unknown as Record<string, string>;
+      const mark = takeTick(cfg.method, cfg.url ?? '', h[FROM_HEADER]);
+      delete h[FROM_HEADER];
+      if (mark) h[SEND_HEADER] = mark;
+    }
+    c._w3544From ??= pageNow();                      // FU-3774 - the page its answer is for
     (cfg as typeof cfg & Sent)._w1253SentWith = t;   // W1253 - the sign-in this call carries
     return cfg;
   });
@@ -288,11 +311,22 @@ export function installAuth(): void {
     cfg._g155Busy = tried + 1;
     return axios.request(cfg);
   };
+  //  G190 (FU-3610) - help first: an answer that carries it is drawn by the one component, and the page is handed the rest
+  const helpOf = (r: AxiosResponse | undefined) => {
+    noteHeader(r?.headers?.['x-help-first'], String(r?.config?.method ?? 'get').toUpperCase() === 'GET');
+    if (!r?.data || typeof r.data !== 'object' || !(HELP_KEY in r.data)) return;
+    noteHelp(r.data, String(r.config?.method ?? 'get').toUpperCase() === 'GET');
+    delete r.data[HELP_KEY];
+  };
   axios.interceptors.response.use(
     async r => {
       const url = String(r?.config?.url ?? '');
       const turn = await patiently(r, r?.config as InternalAxiosRequestConfig & Sent);
       if (turn) return turn;
+      helpOf(r);
+      if (r?.status < 300 && url.startsWith('/api')) {    // FU-3774 - why it was not sent outside, when it says so
+        heard(r.data, r.config?.method, (r.config as InternalAxiosRequestConfig & Sent)._w3544From ?? '');
+      }
       if (r?.status !== 401 || !url.startsWith('/api')) return r;
       const cfg = r.config as InternalAxiosRequestConfig & Sent;
       const second = await again(cfg, url);
@@ -304,6 +338,7 @@ export function installAuth(): void {
       const url = String(err?.config?.url ?? '');
       const turn = await patiently(err?.response, err?.config);
       if (turn) return turn;
+      helpOf(err?.response);
       if (err?.response?.status === 401 && url.startsWith('/api')) {
         const cfg = err.config as InternalAxiosRequestConfig & Sent;
         const second = await again(cfg, url);
@@ -325,7 +360,7 @@ export function installAuth(): void {
     }
     for (let tried = 0; ; tried += 1) {
       const spare = asRequest && tried < BUSY_TRIES ? (input as Request).clone() : input;
-      const res = await rawFetch(input, init);
+      const res = noteResponse(await rawFetch(input, init), init?.method ?? (asRequest ? (input as Request).method : 'GET'), url);
       const busy = tried < BUSY_TRIES ? await busyBody(res) : null;
       if (!busy || !await waitItsTurn(busy, init?.signal ?? (asRequest ? (input as Request).signal : null))) return res;
       if (refusesAct(init?.method ?? (asRequest ? (input as Request).method : 'GET'), url)) return res;
@@ -347,8 +382,15 @@ export function installAuth(): void {
       init = init ?? {};
       init.headers = { ...(init.headers as Record<string, string> ?? {}), Authorization: `Bearer ${t}` };
     }
+    //  FU-3771 - the person's own tick, taken once here; the sends below that try again carry the same mark
+    if (url.startsWith('/api')) {
+      const { [FROM_HEADER]: from, ...rest } = (init?.headers ?? {}) as Record<string, string>;
+      const mark = takeTick(method, url, from);
+      if (mark || from) init = { ...init, headers: { ...rest, ...(mark ? { [SEND_HEADER]: mark } : {}) } };
+    }
+    const from = pageNow();
     const res = await origFetch(input, init);
-    if (res.status !== 401 || !url.startsWith('/api')) return res;
+    if (res.status !== 401 || !url.startsWith('/api')) return hearing(res, url, method, from);
     const fresh = await retryToken(t, url);
     if (!fresh) {
       ended401(t, url);
@@ -358,7 +400,7 @@ export function installAuth(): void {
       ...init, headers: { ...(init?.headers as Record<string, string> ?? {}), Authorization: `Bearer ${fresh}` },
     });
     if (second.status === 401) ended401(fresh, url);
-    return second;
+    return hearing(second, url, method, from);
   };
 }
 

@@ -5,7 +5,7 @@
 // route answered for made-up messages (ConversationPanel.fixture.json, captured by w1146_capture.py): a reply from the
 // structured floor, the same asked for in Arabic, with an image attached, with a saved profile, and with that profile's
 // file cut short. Each line is read in the route's own words.
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axios from 'axios';
 import React from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import captured from './ConversationPanel.fixture.json';
 import { ConversationPanel } from './ConversationPanel';
 import { useAvatarSession } from '../../hooks/useAvatarSession';
+import { setSendState } from '../../lib/sendOutside';
 import { clearPrefs, setPrefs } from '../../lib/userPrefs';
 
 type Answer = { status: number; body: any; request?: any };
@@ -95,6 +96,19 @@ describe('ConversationPanel, what each reply could not do, rendered against the 
     expect(sent).toEqual([c.request]);
   });
 
+  it('G181: a message kept on the platform says so, with why, and one with nothing to say adds no line', async () => {
+    const c = cases.floor.reply;
+    const why = 'kept on the platform: what it sends speaks of a person (she)';
+    serve({ ...c, body: { ...c.body, kept_on_platform: why } });
+    mount();
+    await say('A made-up message');
+    await screen.findByTestId('suggested-areas-basis');
+    expect(screen.queryByTestId('avatar-kept-on-platform')).toBeNull();          // FU-3774: the outside switch is off
+    act(() => setSendState({ on: true }));
+    expect(screen.getByTestId('avatar-kept-on-platform').textContent).toBe('Not sent to an outside AI model: it speaks of a person.');
+    act(() => setSendState(null));
+  });
+
   it('an image no model could read is said with the route\'s measured reason, and the image went with the message', async () => {
     const c = cases.image.reply;
     const sent = serve(c);
@@ -147,6 +161,19 @@ describe('ConversationPanel, what each reply could not do, rendered against the 
     await waitFor(() => expect(said('profile-unreadable')).toBe(`profile: NOT applied — ${c.body.profile_basis}.`));
     expect(c.body.profile_state).toBe('unreadable');
     expect(screen.queryByTestId('profile-not-usable')).toBeNull();
+  });
+
+  //  OWNER RULING 2026-12-27 - the box is there only when a send is possible: on a domain's page the server keeps every
+  //  message to the companion in, so none is drawn; on another page it is
+  it('offers no tick on a domain page, where every message is kept, and offers one elsewhere', () => {
+    serve(cases.floor.reply);
+    setSendState({ possible: true, to: 'anthropic', doors: ['POST /api/v1/avatar/chat'] });
+    for (const [at, there] of [['/education', false], ['/law', false], ['/employment', true]] as const) {
+      const { unmount } = render(<MemoryRouter initialEntries={[at]}><Footer /></MemoryRouter>);
+      expect(screen.queryByTestId('send-outside-avatar-box') !== null).toBe(there);
+      unmount();
+    }
+    setSendState(null);
   });
 
   it('G168 a reply the saved profile shaped says so', async () => {

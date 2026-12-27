@@ -9,6 +9,29 @@
 @tailwind components;
 @tailwind utilities;
 
+/* G191 (W3535, FU-3541) - THE FONT FOR THE QUR'AN'S TEXT, and for nothing else: Scheherazade New 4.500, regular, the maker's
+   own file, whole and unchanged, its licence beside it. From our own server only (the page's policy allows no other). Until it
+   has loaded a verse is not drawn in another font for up to three seconds (block); after that, or if it fails, the Arabic font
+   list draws it and the page's line says what a device may leave out (ScreenFontNote). The version is in the family's name, so
+   no other copy on a device answers to it. */
+@font-face {
+  font-family: "Scheherazade New 4.500";
+  src: url("./assets/fonts/ScheherazadeNew-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+/* The settings, measured over the whole text. The wider space keeps a pause sign off the word before it. cv78 is the font's own
+   switch for the sukun: as the font comes, the sukun and the sign of a silent letter have one outline; 2 opens the sukun to the
+   left (1 opens it down). Which form is right is the scholar's to say (FU-3621). No made-up bold or slant. */
+.verse-text {
+  font-family: "Scheherazade New 4.500", theme("fontFamily.arabic");
+  font-weight: 400;
+  font-feature-settings: "cv78" 2;
+  font-synthesis: none;
+  word-spacing: 0.3em;
+}
+
 @layer base {
   /* Review of G144 (P11.6, P11.14) - a field is never wider than the box it is in, and gives way beside its button: the page
      column cuts off what is wider than it (overflow-x-hidden), so a field at its own width pushed its button out of reach */
@@ -130,10 +153,28 @@
   transition: opacity 800ms, transform 800ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* G191 review 1 (FU-3620) - A PHONE AT LARGE TEXT LOSES NO LETTER OF A VERSE. Margins grow with the reader's text: at 200% on a phone
+   of 375 the reader's line was 131 pixels, and a long word (183 in 4:75) ran out to the left, where a page that reads from
+   left to right cannot be scrolled, so its last letters were cut off and nothing said so. The margins give way first; a word that
+   is still wider than its line can be scrolled to, in the verse itself. No word is broken. (16em is 512 pixels at 200%.) */
+@media (max-width: 16em) {
+  .ws-short-scrolls > main,
+  *:has(> .verse-text) {
+    padding-inline: 0.25rem;
+  }
+  .verse-text {
+    display: block;
+    overflow-x: auto;
+    padding-block: 0.5em;
+  }
+}
+
 /* G185 (review 2; FU-3514) - A SHORT WINDOW SCROLLS AS ONE PAGE. On a narrow screen the header, the menu row and the composer
    stay put and only the page between them scrolls. In a window that is short as well (a laptop's page enlarged to 200% or
-   400%, a phone on its side) they left a strip for the page: 32 pixels of 256 at 400%. There the whole of it scrolls. */
-@media (max-height: 560px) {
+   400%, a phone on its side) they left a strip for the page: 32 pixels of 256 at 400%. There the whole of it scrolls.
+   G191 (W3535): and where the reader's own text size makes it short: at 200% text on a phone of 375 by 667 the page had 64
+   of 667 pixels. An em here is that text size, so 667 pixels are 42 lines at 100% and 21 at 200%. */
+@media (max-height: 560px), (max-height: 30em) {
   .ws-short-scrolls {
     height: auto;
     min-height: 100vh;

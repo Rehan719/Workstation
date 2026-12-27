@@ -297,6 +297,22 @@ def _store_path():
     return data_path(PACK_STORE)
 
 
+def arabic_from(tool: Dict[str, Any]) -> str:
+    """Where a tool's Arabic comes from NOW (G184): its entry as written, or, while the Owner's file of the text is pinned,
+    that file. The pack then reads differently, so an approval given before the file was pinned does not cover it."""
+    from agentic_core.religious_domain import pinned_text as _pinned
+    said = str(tool["arabic_from"])
+    if "alquran.cloud" not in said or not _pinned.pinned():
+        return said
+    return (f"{_pinned.SOURCE}, edition {_pinned.EDITION}, each verse as the file has it, with the edition and its credit "
+            f"named beside it. Nothing is generated or asked for, and a verse that cannot be read is not shown. "
+            "It is shown only once a scholar has confirmed this file as the edition, but for the preview the holds register allows")
+
+
+def tools_now() -> List[Dict[str, Any]]:
+    return [{**t, "arabic_from": arabic_from(t)} for t in CHILDREN_TOOLS]
+
+
 def _learner_items() -> List[Dict[str, Any]]:
     from agentic_core.api.scholar_review import _load, _review_path
     recs = _load(_review_path())
@@ -324,7 +340,8 @@ def _decisions() -> List[Dict[str, Any]]:
 def assemble() -> Dict[str, Any]:
     """The whole pack, with what its current state is and why."""
     items = _learner_items()
-    h = pack_hash(RULES, CHILDREN_TOOLS, items)
+    tools = tools_now()
+    h = pack_hash(RULES, tools, items)
     ds = _decisions()
     on_this = [d for d in ds if d.get("pack_hash") == h]
     latest = on_this[-1] if on_this else None
@@ -340,7 +357,7 @@ def assemble() -> Dict[str, Any]:
     else:
         state, basis = "awaiting_review", "no scholar has decided on this pack"
     return {"pack_hash": h, "state": state, "basis": basis, "decision": latest,
-            "sections": {"rules": RULES, "tools": CHILDREN_TOOLS, "learner_content": items},
+            "sections": {"rules": RULES, "tools": tools, "learner_content": items},
             "counts": {"rules": len(RULES), "tools": len(CHILDREN_TOOLS), "learner_content": len(items)},
             "whole": ("one decision covers everything in this pack; a change to any part re-opens review")}
 

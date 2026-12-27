@@ -103,6 +103,14 @@ class UnifiedConstitutionalInterceptorV16Omega:
                                  "reason": reason, **stamp})
         return self.ueg.log_policy_halt(self.node_id, action_type, reason)
 
+    @staticmethod
+    def _kept_of(screened: Dict[str, Any], stamp: Optional[Dict[str, Any]]) -> tuple:
+        """(the gates' names, the stamp) as the ledger may hold them. G190 review 2 (FU-3610): a stop for words of distress
+        is counted as a stop, with no gate's name and no person: the ledger is never erased, and it would say who."""
+        if "clinical_care" in screened["escalated_by"]:
+            return ["withheld"], None
+        return list(screened["escalated_by"]), stamp
+
     async def intercept(self, context: Dict[str, Any], action: Callable, *,
                         stamp: Optional[Dict[str, Any]] = None) -> InterceptionResult:
         """W1705 - `stamp`: what the calling route recorded of who asked for this interception (the signed-in account
@@ -127,8 +135,9 @@ class UnifiedConstitutionalInterceptorV16Omega:
         _g_in = _guardrails.screen_all(context.get("text") or context.get("prompt")
                                        or context.get("query") or action_type)
         if _g_in["escalate"]:
+            _names, _who = self._kept_of(_g_in, stamp)
             logged = self._ueg(lambda: self._halt(
-                action_type, f"horizon guardrail: {', '.join(_g_in['escalated_by'])}", stamp))
+                "generic" if _names == ["withheld"] else action_type, f"horizon guardrail: {', '.join(_names)}", _who))
             self.circuit_breaker.record_event(success=False, is_violation=False, severe=False,
                                               escalation=True)
             return InterceptionResult(
@@ -181,9 +190,10 @@ class UnifiedConstitutionalInterceptorV16Omega:
         #     is the half that matters most. An escalation here withholds the emission.
         _g_out = _guardrails.screen_all(output if isinstance(output, str) else str(output))
         if _g_out["escalate"]:
+            _names, _who = self._kept_of(_g_out, _st)
             logged = self._ueg(lambda: self.ueg.log_constitutional_event({
                 "type": "horizon_guardrail_withheld", "node": self.node_id, "action": action_type,
-                "gates": _g_out["escalated_by"], **_st}))
+                "gates": _names, **(_who or {})}))
             self.circuit_breaker.record_event(success=False, is_violation=False, severe=False,
                                               escalation=True)
             return InterceptionResult(

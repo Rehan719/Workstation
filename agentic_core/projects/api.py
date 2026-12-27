@@ -562,6 +562,8 @@ async def delete_project(project_id: str, confirm_title: str | None = None,
             "Not deleted: deleting a project cannot be undone, so it needs the project's title typed back exactly "
             "(confirm_title), and it was not."))
     _path(project_id).unlink()
+    from agentic_core.auth import one_delete                       # G193 (FU-3552)
+    one_delete.journal("project", project_id, user)
     #  W678 - a proposal still pending for this project is told so, with the time. Nothing else about it changes:
     #  approving it already refuses (the project is gone), and now the record says why.
     for _p in _all_proposals():
@@ -648,10 +650,14 @@ async def run_project(project_id: str,
             _save(project)
             completed = True
             biobus.record_operation("project_run", "projects.run", success=True, payload=f"{project.title}")
+            why_stayed = (fin.get("data_class") or {}).get("kept_on_platform")
             yield (
                 f'data: {{"done": true, "output_id": "{output.output_id}", '
                 f'"download_url": "{output.download_url}", '
                 f'"served_by": {json.dumps(fin.get("served_by"))}, "is_external": {json.dumps(bool(fin.get("is_external")))}, '
+                #  FU-3774 - the reply's own reason, when it stayed (and nothing when it did not): the frame said what
+                #  served it and not why
+                + (f'"kept_on_platform": {json.dumps(why_stayed)}, ' if why_stayed else "") +
                 f'"profile_applied": {json.dumps(bool(fin.get("profile_applied")))}, '
                 f'"model_tokens": {json.dumps(fin.get("model_tokens"))}, '        # W776 (FU-1105)
                 f'"model_tokens_basis": {json.dumps(fin.get("model_tokens_basis"))}, '

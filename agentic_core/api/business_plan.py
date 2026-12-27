@@ -347,6 +347,11 @@ def caller_may_reach(user: dict | None, scope: str) -> bool:
         return True
     from agentic_core.auth import owner_ids as _oi3104     # W3104 - a customer entity's plan: its owner, not every admin
     if _oi3104.admin_reach(user, str(scope or ""), "record"):
+        #  OWNER RULING 2026-12-27 - another person's entity's plan: may() says so to the asker's tick, which ends
+        from agentic_core.org.membership import entity_record as _ent181
+        _ent = None if str(scope or "") == "workstation" else _ent181(str(scope or ""))
+        if _ent is not None:
+            _oi3104.may(user, _ent)
         return True
     if str(scope or "") == "workstation":
         return False
@@ -357,6 +362,27 @@ def caller_may_reach(user: dict | None, scope: str) -> bool:
     except Exception:                       # noqa: BLE001 - an entity that cannot be read is not shown to be theirs
         return False
     return bool(entity) and _oi2703.may(user, entity)
+
+
+#  THE COORDINATOR'S DECISION OF 27 DECEMBER 2026, on the Owner's ruling of that day: the Owner's directives, instructions
+#  and decisions and the platform's own plan (scope "workstation") reach the Owner and administrators only, on the
+#  platform's own model too. Said in one sentence wherever an answer was made without them.
+PLATFORM_KEPT = ("The platform's own plan and the Owner's directives, instructions and decisions are for the Owner and "
+                 "administrators, so none of that was used here.")
+
+
+def platform_kept_from(user: dict | None, scope: str) -> str | None:
+    """PLATFORM_KEPT when `scope` is no entity's (the platform's own, or a name no entity has) and this caller may not reach
+    it, else None. An entity's scope is its own route's to refuse. With sign-in on, nobody is not an administrator."""
+    if not _auth_enabled():
+        return None
+    if isinstance(user, dict) and caller_may_reach(user, scope):
+        return None
+    if str(scope or "workstation") != "workstation":
+        from agentic_core.org.membership import entity_record
+        if entity_record(str(scope)) is not None:
+            return None
+    return PLATFORM_KEPT
 
 
 def _plan_owner1900(scope) -> str | None:

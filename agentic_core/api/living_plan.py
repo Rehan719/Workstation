@@ -167,7 +167,14 @@ async def get_state(user: dict | None = Depends(get_current_user)):
     try:
         from agentic_core.api.board import _BOARD, _load as _board_load
         state["board_directors"] = len(_BOARD)
-        state["board_directives"] = len(_board_load())
+        #  the coordinator's decision of 2026-12-27 - the platform's own directives are the administrators': a person's
+        #  count is of the entities they may read
+        from agentic_core.api.business_plan import platform_kept_from
+        _rows181 = _board_load()
+        if platform_kept_from(_u1077, "workstation"):
+            _mine181 = {v.get("vsb_id") for v in vsbs}
+            _rows181 = [r for r in _rows181 if r.get("business_plan_scope") in _mine181]
+        state["board_directives"] = len(_rows181)
     except Exception:
         pass
     try:
@@ -251,11 +258,11 @@ def _plan_digest(fu) -> str:
 def _plan_stamp(fu) -> Tuple[Any, ...]:
     """What the files are on disk (inode, size, times). Never the key: only compared before and after one computation,
     so a file written and put back while it ran is seen although its digest is the same."""
+    from agentic_core.config import file_identity          # G193 (FU-3570): through a descriptor
     out: List[Any] = []
     for path in _plan_files(fu):
         try:
-            st = path.stat()
-            out.append((st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns))
+            out.append(file_identity(path))
         except OSError:
             out.append(None)
     return tuple(out)
@@ -267,11 +274,11 @@ def _tree_seen(files: Tuple[str, ...], fu) -> Tuple[bool, ...]:
 
 def _tree_stamp(files: Tuple[str, ...], fu) -> Tuple[Any, ...]:
     """What each named file is on disk, compared as _plan_stamp is: one that left and came back is seen too."""
+    from agentic_core.config import file_identity
     out: List[Any] = []
     for f in files:
         try:
-            st = (Path(fu.ROOT) / f).stat()
-            out.append((st.st_mode, st.st_ino, st.st_ctime_ns))
+            out.append(file_identity(Path(fu.ROOT) / f))
         except (OSError, ValueError):
             out.append(None)
     return tuple(out)

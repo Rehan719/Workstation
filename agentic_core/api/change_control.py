@@ -661,8 +661,8 @@ def protected_register():
     """([(glob, compiled)], [setting names]) read whole from docs/PROTECTED_PATHS.json, or None when it cannot be."""
     path = Path(__file__).resolve().parents[2] / PROTECTED_FILE
     try:
-        st = path.stat()
-        key = (str(path), st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+        from agentic_core.config import file_identity      # G193 (FU-3570): through a descriptor
+        key = (str(path), *file_identity(path))
         if _PROTECTED_CACHE.get("key") == key:
             return _PROTECTED_CACHE["reading"]
         d = json.loads(path.read_text(encoding="utf-8"))

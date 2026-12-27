@@ -161,6 +161,8 @@ async def orchestrate(req: OrchestrateRequest, user: dict | None = Depends(get_c
     #  own routes decide who reaches a scope (business_plan.caller_may_reach), and this is held to the same rule.
     from agentic_core.api.business_plan import _reach_or_404
     _reach_or_404(user, req.scope)
+    from agentic_core import help_first as _hf3610     # G190 review 2 - before a run is made: it kept the help as its output
+    _hf3610.refuse(("the objective", req.objective))
     _t0 = time.perf_counter()
     signals = 0
     cascade: List[Dict[str, Any]] = []

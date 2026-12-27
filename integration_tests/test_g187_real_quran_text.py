@@ -419,6 +419,8 @@ READERS = {
     "agentic_core/religious_domain/study_companion/companion.py": "the study companion, hold H23: a reference, never the words",
     "agentic_core/religious_domain/worship/duas.py": "the supplications: it asks whether a file is pinned, and takes no word",
     "agentic_core/economy/not_for_sale.py": "the priced door: it compares, and answers no word",
+    #  ADDED ON PURPOSE (merged round G184): the pages; driven in the guard below, and per reader class in test_g184_
+    "agentic_core/religious_domain/pinned_text.py": "the Qur'an pages, hold H23, until a scholar confirms this digest",
 }
 
 
@@ -474,7 +476,7 @@ _FOURS = {tuple(w[i:i + 4]) for w in (_only_letters(t).split() for t in V.values
 def test_g187_landing_the_file_opens_no_page_route_search_or_download_to_a_visitor(client, monkeypatch, tmp_path):
     """V1 every GET route of the platform, asked by a visitor who is not signed in and by one who made an account by signing
     up, with the file's place and then its words given wherever a route takes text: no answer holds four words of the file in
-    a row, nor the file's notice. V2 the file's place asked as an address, plainly and by a way round, gives no file. V3 the three
+    a row, nor the file's notice. V2 the file's place asked as an address, plainly and by a way round, gives no file. V3 the
     held routes answer the visitor as closed; with sign-in off on a production machine too. V4 the sweep can see a leak."""
     import re
     from urllib.parse import quote
@@ -522,7 +524,8 @@ def test_g187_landing_the_file_opens_no_page_route_search_or_download_to_a_visit
     for at in ("/" + PLACE, "/assets/../../../" + PLACE, "/..%2f..%2f..%2f" + quote(PLACE, safe=""), "/quran/" + PLACE.split("/")[-1]):
         got = client.get(at, follow_redirects=False)
         assert b"Tanzil Quran Text" not in got.content and _runs_of(got.text) == 0, (at, got.status_code)
-    held = (("/api/v1/quran/quotes?refs=2:255:1-4", (401, 404)), ("/api/v1/qep/immersive/palace", (401, 403, 423)))
+    held = (("/api/v1/quran/quotes?refs=2:255:1-4", (401, 404)), ("/api/v1/qep/immersive/palace", (401, 403, 423)),
+            ("/api/v1/qep/surah/112", (423,)), ("/api/v1/qep/ayah/112/1", (423,)))
 
     def closed(why, head=None):
         for path, said in held:

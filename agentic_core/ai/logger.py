@@ -1,5 +1,6 @@
 import sqlite3
 import datetime
+import logging
 import os
 import uuid
 from agentic_core.store_paths import INTERACTIONS_DB
@@ -7,7 +8,15 @@ from agentic_core.store_paths import INTERACTIONS_DB
 class InteractionLogger:
     def __init__(self):
         self.db_path = str(INTERACTIONS_DB)
-        self._init_db()
+        self._not_opened = False
+        try:
+            self._init_db()
+        except sqlite3.OperationalError:             # locked, or the disk
+            raise
+        except sqlite3.DatabaseError:                # review 2 of G193: a damaged log does not keep the platform from starting.
+            self._not_opened = True                  # Nothing is read from it or written to it until it opens
+            logging.getLogger(__name__).error("the interaction log %s is damaged: it stays shut, and an AI answer that cannot be "
+                                              "logged is not given", os.path.basename(self.db_path))
 
     def _init_db(self):
         conn = sqlite3.connect(self.db_path)
@@ -26,6 +35,9 @@ class InteractionLogger:
         conn.close()
 
     def log_interaction(self, agent, query, response, feedback=0, owner_id=None):
+        if self._not_opened:                         # it may have been put back since
+            self._init_db()
+            self._not_opened = False
         conn = sqlite3.connect(self.db_path, timeout=LOG_WAIT_SECONDS)
         c = conn.cursor()
         _kept_ids(c, fill=False)        # review 2 of M18: the legacy rows were given ids when the log opened
@@ -131,6 +143,20 @@ def row_named(kept_id: str, db_path=None):
     finally:
         conn.close()
     return dict(zip(("id", "when", "agent", "owner_id", "question", "account_id"), got)) if got else None
+
+
+def which_named(kept_ids, db_path=None) -> set:
+    """G193 (FU-3552) - those of KEPT_IDS a row of the log has; read strictly, once for them all."""
+    path = str(db_path or interaction_logger.db_path)
+    if not kept_ids or not os.path.exists(path):
+        return set()
+    conn = _open_strict(path)
+    try:
+        return {r[0] for r in conn.execute("SELECT kept_id FROM logs")} & {str(k) for k in kept_ids}
+    except sqlite3.DatabaseError as exc:
+        raise LogUnreadable(f"the interaction log could not be read whole ({exc.__class__.__name__})") from None
+    finally:
+        conn.close()
 
 
 def return_row(kept_id: str, owner: str, account_id: str, db_path=None) -> int:

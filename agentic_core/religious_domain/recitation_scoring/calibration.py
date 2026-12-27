@@ -393,10 +393,11 @@ def _none(why: str) -> dict:
 
 
 def _mtime(p: pathlib.Path):
+    from agentic_core.config import file_identity
     try:
-        st = p.stat()
-        #  review 2: the file's identity and change time too (a file swapped in with the same size and time is seen)
-        return st.st_mtime_ns, st.st_size, st.st_ino, st.st_dev, st.st_ctime_ns
+        #  review 2: the file's identity and change time too (a file swapped in with the same size and time is seen);
+        #  G193: through a descriptor
+        return file_identity(p)
     except OSError:
         return None
 

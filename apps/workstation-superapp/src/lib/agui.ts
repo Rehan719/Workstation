@@ -25,7 +25,9 @@
 // so a feed that drops is said (onError), never resumed. It is fetch, not EventSource, so the sign-in's own fetch
 // wrapper (lib/auth.ts) carries the bearer, which EventSource never could.
 import { axiosDetail, bodyOrNull, errorMessage } from './api';
+import { noteComment } from './helpFirst';   // G190 (FU-3610)
 import { silenceIsRight } from '../components/ReadFailures';
+import { heard, pageNow } from './whyStayed';   // FU-3774 - why a streamed answer was not sent outside
 
 /** W1009 - the sentence for a refused streamed run: the server's status and reason, a field check (which answers a
  *  list) by its field. Every page that reads a streamed run says a refusal in it. */
@@ -172,7 +174,7 @@ async function readEvents(res: Response, dispatch: Dispatch, signal?: AbortSigna
       id = null; data = [];
       return;
     }
-    if (ln.startsWith(':')) return;                    // a comment: the server's keep-alive
+    if (ln.startsWith(':')) { noteComment(ln); return; }   // a comment: the server's keep-alive, or help first (G190)
     const c = ln.indexOf(':');
     const field = c < 0 ? ln : ln.slice(0, c);
     let value = c < 0 ? '' : ln.slice(c + 1);
@@ -220,13 +222,16 @@ function answersAgui(res: Response): boolean {
 export async function aguiPost<E>(
   url: string,
   body: object,
-  onFrame: (ev: E) => void,
+  toPage: (ev: E) => void,
   onDone: () => void,
   onError: (e: string) => void,
   opts: AguiOptions = {},
 ): Promise<void> {
   const { signal } = opts;
   if (signal?.aborted) return;                          // stopped before it was asked for: nothing is sent
+  const from = pageNow();
+  let said = false;
+  const onFrame = (ev: E): void => { said = heard(ev, 'POST', from, said) || said; toPage(ev); };
   const problem = opts.onProblem ?? onError;
   const retries = opts.retries ?? 5;
   const base = opts.backoffMs ?? 250;

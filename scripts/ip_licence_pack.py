@@ -387,6 +387,9 @@ def third_party(census: Dict[str, Any]) -> Dict[str, Any]:
         "admissions": [{k: a[k] for k in ("ecosystem", "package", "licence", "licence_class", "scope", "decided_by", "on")}
                        for a in lic["admissions"]],
         "tracked_font_files": len(lic["fonts"]["files"]),
+        #  G191 (W3535) - each by its digest, its licence and the licence's own file, as the census's rows hold them
+        "font_files": [{k: r[k] for k in ("file", "name", "version", "sha256", "licence_declared", "licence_files")}
+                       for r in lic["fonts"].get("rows") or []],
         "separate_programs": [{"id": c["id"], "licence": c["licence_declared"], "class": c["licence_class"]}
                               for c in caps if c.get("kind") != "library" and "licence_declared" in c],
         "separate_programs_basis": ("programs the platform may talk to, as the census records them, none in the "
@@ -636,6 +639,10 @@ def render(d: Dict[str, Any]) -> str:
           f"pin files): {t['outside_product_basis']}. By class: "
           + (", ".join(f"{k.replace('_', ' ')} {n}" for k, n in sorted(_out.items())) or "none")
           + f". Each is listed in `{OUT_JSON}`.", ""]
+    if t["font_files"]:
+        o += _md_table(["Font", "Version", "File", "Licence", "Its licence's file"],
+                       [[f["name"], f["version"], f["file"].rsplit("/", 1)[1], f["licence_declared"],
+                         ", ".join(x.rsplit("/", 1)[1] for x in f["licence_files"]) or "none"] for f in t["font_files"]])
     o += [f"Font files tracked: {t['tracked_font_files']}. Not covered: {t['not_covered']}.", "",
           "## 4. Vendored schemas and their source licences", "", f"Carried from {v['source']}; {v['basis']}.", ""]
     o += _md_table(["Protocol", "Version", "File", "Licence", "Source repository", "Source commit", "Read on"],

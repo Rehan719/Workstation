@@ -1,3 +1,4 @@
+import { SendOutside } from '../../components/SendOutside';   // FU-3771 - the person's own tick, for this one request
 import React, { useEffect, useRef, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { Cpu, Network, Loader2, CheckCircle2, Circle, ShieldCheck, Server, Globe, Plus, Trash2, Play, Save, Activity } from 'lucide-react';
@@ -1014,6 +1015,7 @@ export const NativeAI: React.FC = () => {
             <textarea value={cPrompt} onChange={e => setCPrompt(e.target.value)} rows={2}
               className="w-full text-xs bg-overlay border border-subtle rounded-xl p-3 text-ink-secondary mb-3"
               placeholder="Prompt for the native AI…" />
+            <div className="mb-3 empty:hidden"><SendOutside doors={['/api/v1/native-ai/complete', '/api/v1/native-ai/ensemble']} /></div>
             <div className="flex items-center gap-3 flex-wrap mb-3">
               <div className="flex gap-1 p-1 rounded-xl bg-surface border border-subtle flex-wrap">
                 {(modelTiers.length ? modelTiers : [{ id: 'auto', label: 'Auto', kind: 'policy' }, { id: 'native', label: 'Native floor', kind: 'native' }]).map(t => (
@@ -1303,6 +1305,7 @@ export const NativeAI: React.FC = () => {
             <textarea value={context} onChange={e => setContext(e.target.value)} rows={2}
               className="w-full text-xs bg-overlay border border-subtle rounded-xl p-3 text-ink-secondary mb-3"
               placeholder="Context / objective for the swarm…" />
+            <div className="mb-3 empty:hidden"><SendOutside doors={['/api/v1/native-ai/swarm']} testId="send-outside-swarm" /></div>
             <Button onClick={runSwarm} disabled={running} className="flex items-center gap-2 bg-accent text-accent-ink text-xs">
               {running ? <Loader2 size={13} className="animate-spin" /> : <Network size={13} />} Run quick swarm
             </Button>
@@ -1321,6 +1324,7 @@ export const NativeAI: React.FC = () => {
             <textarea value={goal} onChange={e => setGoal(e.target.value)} rows={2}
               className="w-full text-xs bg-overlay border border-subtle rounded-xl p-3 text-ink-secondary mb-3"
               placeholder="Goal for the swarm to plan + execute as a workflow tree…" />
+            <div className="mb-3 empty:hidden"><SendOutside doors={['/api/v1/native-ai/tree']} testId="send-outside-tree" /></div>
             <Button onClick={runTree} disabled={treeRunning || !goal.trim()} className="flex items-center gap-2 bg-highlight text-accent-ink text-xs">
               {treeRunning ? <Loader2 size={13} className="animate-spin" /> : <Network size={13} />} Plan + run workflow tree
             </Button>

@@ -79,6 +79,16 @@ ASK_COMMAND = "python -m agentic_core.auth.review_accounts"
 #  only added to, so two copies are joined and neither loses a line; and a live store that is gone was lost, never ended
 JOINED = ("erasure_journal.jsonl", "safeguarding_queue.jsonl")
 LOST_NOT_ENDED = ("child_consent.json", "child_facts.json", *JOINED)
+#  G193 (FU-3553) - the stores of ROWS in which every decision is a line added and none is ever taken out: where each keeps them. A
+#  live copy that lacks one the archive holds is an older copy, or was cut, whatever day its file bears
+ADDED_TO: Dict[str, Any] = {
+    "scholar_pack_decisions.json": lambda d: d,
+    "people/platform_roster.json": lambda d: d,
+    "qep_consent/*": lambda d: d["entries"],
+    "qep_moderation.json": lambda d: [{"id": x["id"]} for part in ("decisions", "appeals") for x in d.get(part) or []],
+    "scholar_review.json": lambda d: [{"key": k, "state": h.get("state"), "at": h.get("reviewed_at")} for k, r in d.items()
+                                      if isinstance(r, dict) for h in [*(r.get("history") or []), r] if h.get("reviewed_at")],
+}
 #  FU-9906 - the books of money: a copy may go back over a later entry only when a person was told how many it loses
 BOOKS = ("sole_trader_pack/*", "economy/*", "economy_*", "economy_funding/*", "economy_obligations/*", "qep_trust/*",
          "capital_fund.json", "revenue_events.json", "people/pay_runs.json", "token_ledger_snapshot.json")
@@ -135,6 +145,23 @@ def said(rel: Any) -> Optional[str]:
 
 def platform_alone(rel: Any) -> bool:
     return any(_match(norm(rel), p) for p in PLATFORM_ALONE)
+
+
+def lacks(rel: Any, was: Any, now: Any) -> bool:
+    """Whether NOW, a live copy of a store that is only added to, lacks a decision WAS holds. One that is empty, or whose shape is not
+    the store's, lacks them all (review 1: it was taken for the newer copy, and the archive's decisions put aside); one that is not
+    there or does not read (None) says nothing."""
+    rows = next((f for k, f in ADDED_TO.items() if _match(norm(rel), k)), None)
+    if rows is None or not was or now is None:
+        return False
+
+    def held(d):
+        try:
+            h = rows(d)
+            return {json.dumps(r, sort_keys=True, default=str) for r in h} if isinstance(h, list) else set()
+        except (AttributeError, KeyError, TypeError):
+            return set()
+    return not held(was) <= held(now)
 
 
 def is_book(rel: Any) -> bool:

@@ -10,7 +10,9 @@ ruling of 23 Dec 2026, decision sheet A2 and A3, "all as recommended": as act 8 
     python scripts/heavy_ci.py docling         # Docling in its own worker environment (WS_WORKER_ENVS)
     python scripts/heavy_ci.py openlineage     # the lineage library in its own worker environment
     python scripts/heavy_ci.py duckdb          # DuckDB in its own worker environment
-    python scripts/heavy_ci.py caps            # G151 (FU-1861): the release image under 1 GiB and 0.25 of one CPU
+    python scripts/heavy_ci.py caps            # G151 (FU-1861): the release image under 1 GiB and 0.25 of one CPU;
+                                               # G195 (FU-3436): and where it says it is busy
+    python scripts/heavy_ci.py caps-together   # G195 (FU-3473): the same image, heavy requests worked together
     python scripts/heavy_ci.py agents          # G157 (FU-2950): the pinned coding agents, each in the box, our own stub
 
 Run only by .github/workflows/heavy_tools_live.yml, on a runner, once the service is up or the environment installed
@@ -52,7 +54,7 @@ sys.path.insert(0, str(ROOT))
 HOST = "127.0.0.1"
 SERVICES = ("tika", "cdc", "pm4py")
 WORKERS = ("docling", "openlineage", "duckdb")
-COMMANDS = SERVICES + WORKERS + ("cdc-setup", "cdc-topic", "caps", "agents")
+COMMANDS = SERVICES + WORKERS + ("cdc-setup", "cdc-topic", "caps", "caps-together", "agents")
 #  G151: the tools whose library the sandbox block refuses (ctypes), run in CI in their own environments (the ruling)
 OUTSIDE_THE_BLOCK = ("docling", "duckdb")
 OWN_CHILD = ROOT / ".github/heavy/own_env_child.py"
@@ -613,32 +615,137 @@ CAPS_MACHINE = ("a GitHub-hosted runner started by hand (heavy_tools_live.yml), 
                 "caps are the release's, the processor is the runner's")
 
 
-def caps(run: Run) -> int:
-    """The release image, started by the job with its caps, measured by the repository's own instrument
-    (scripts/release_caps_measure.py: read routes only). The caps are read from the container's own control group; a run
-    not held to them is refused. The record is said whole, as one line of JSON (it holds no address and no path)."""
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import release_caps_measure as RCM
+def _caps_group(cid: str) -> Tuple[str, str]:
+    """The container's memory group and its processor group (one, on the runner)."""
+    group = f"/sys/fs/cgroup/system.slice/docker-{cid}.scope"
+    return group, group
+
+
+def _caps_started(run: Run, RCM: Any) -> Tuple[str, str, Dict[str, Any], int]:
+    """The container the job started: its groups, what they hold it to, and the seconds until /health answered."""
     cid = subprocess.run(["docker", "inspect", "--format", "{{.Id}}", CAPS_CONTAINER], capture_output=True, text=True,
                          timeout=60).stdout.strip()
     if not re.fullmatch(r"[0-9a-f]{64}", cid):
         raise Stop("the release image's container is not running")
-    group = f"/sys/fs/cgroup/system.slice/docker-{cid}.scope"
-    held = RCM.cgroup_caps(group, group)
+    mem, cpu = _caps_group(cid)
+    held = RCM.cgroup_caps(mem, cpu)
     if any(held.get(k) != v for k, v in CAPS.items()):
         raise Stop(f"the container is not held to the release machine's caps ({ {k: held.get(k) for k in CAPS} })")
     boot = run.wait(8000, "/health", 900)
     run.say(f"held to {held['memory_limit_mib']} MiB, no swap, {held['cpu_share']} of one CPU; /health after {boot} s")
+    return mem, cpu, held, boot
+
+
+def _caps_after() -> Dict[str, bool]:
+    """Whether the container still runs, and whether it was ended for memory: the daemon's own word."""
+    alive, oom = (subprocess.run(["docker", "inspect", "--format", "{{.State.Running}} {{.State.OOMKilled}}", CAPS_CONTAINER],
+                                 capture_output=True, text=True, timeout=60).stdout.split() + ["", ""])[:2]
+    return {"running": alive == "true", "ended_for_memory": oom == "true"}
+
+
+#  said in each load record, and in short beside each figure: the job lifts it for its own containers, the product never does
+PACE = ("the gateway's pace is lifted for this measurement (GATEWAY_RPM=6000 in the job's own docker line), so the work is "
+        "measured. As shipped the gateway lets 20 calls a minute through, about one composed journey's, whether or not a model "
+        "is asked: a person who composes while another does can wait over a minute for that alone (FU-3661)")
+
+
+def _load_said(run: Run, RCM: Any, what: str, rec: Dict[str, Any]) -> List[str]:
+    """One load record said: a line a step, what keeps it from being whole, and the record itself."""
+    def lines(name: str, x: Any) -> None:
+        for y in x if isinstance(x, list) else ():
+            lines(name, y)
+        if isinstance(x, dict) and "at_once" in x:
+            no = x.get("refused") or {}
+            run.say(f"{name}, {x['at_once']} at once: statuses {x['statuses']}, slowest answer {x['answered_slowest_s']} s, "
+                    f"told busy {no.get('count', 0)} (slowest {no.get('slowest_s')} s, try again after {no.get('retry_after')}), "
+                    f"/health {x['health_meanwhile']['answered']} of {x['health_meanwhile']['asked']} (slowest "
+                    f"{x['health_meanwhile']['slowest_s']} s), memory at most {x['memory_peak_mib']} MiB [gateway's pace lifted]")
+        elif isinstance(x, dict):
+            if "refused_from" in x:
+                run.say(f"{name}: told busy from {x['refused_from']} at once; asked again after: {x['asked_again_after']}")
+            for y in x.values():
+                lines(name, y)
+    for name, part in rec["parts"].items():
+        lines(name, part)
+    after = rec["container_after"]
+    bad = RCM.load_problems(rec["parts"]) + ([] if after["running"] and not after["ended_for_memory"] else [
+        f"the container after it: {after}"])
+    for b in bad:
+        run.say(f"NOT WHOLE - {b}")
+    run.say(PACE)
+    run.say(f"{what} record " + json.dumps(rec, separators=(",", ":"), sort_keys=True))
+    return bad
+
+
+#  the first container's part leaves its word here, so the second is still measured and the job is red at its end
+def _not_whole() -> pathlib.Path:
+    return pathlib.Path(os.environ["RUNNER_TEMP"]) / "heavy" / "caps.not_whole"
+
+
+def _load_record(run: Run, RCM: Any, mem: str, cpu: str, held: Dict[str, Any], boot: int, parts: Dict[str, Any],
+                 of_what: str, pace: Any) -> Dict[str, Any]:
+    now = RCM.cgroup_caps(mem, cpu)
+    return {"measured_on": time.strftime("%Y-%m-%d", time.gmtime()), "machine": CAPS_MACHINE, "of_what": of_what,
+            "commit": str(os.environ.get("GITHUB_SHA") or "")[:12], "health_answered_after_s": boot,
+            "caps": now if now.get("memory_limit_mib") is not None else dict(
+                held, read_when="before the run: the group ended with the container"),
+            "container_after": _caps_after(), "gateway_pacing": pace, "gateway_pace": PACE, "parts": parts}
+
+
+def caps_together(run: Run) -> int:
+    """G195 (FU-3473) - a second container of the same image, the shares of those not signed in lifted
+    (.github/heavy/caps_server.py), so that heavy requests of several kinds, and changes past the shipped limit, are worked
+    at once. Red when this part, or the first container's, was not measured whole; what is slow or refused is a finding."""
+    RCM = _instrument()
+    mem, cpu, held, boot = _caps_started(run, RCM)
+    paced = RCM.pacing_between(RCM._http_pacing(f"http://{HOST}:8000"))
+    parts = RCM.worked_together(RCM.asker(f"http://{HOST}:8000"), RCM._cgroup_stats(mem), run.say)
+    rec = _load_record(run, RCM, mem, cpu, held, boot, parts, "the release image with the shares lifted "
+                       "(.github/heavy/caps_server.py) and the gateway's pace too, so the limits themselves are met", paced())
+    bad = _load_said(run, RCM, "together", rec)
+    if _not_whole().exists():
+        bad.append("the first container")
+        run.say("the first container was not measured whole: its lines say what")
+    return 1 if bad else 0
+
+
+def _instrument() -> Any:
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import release_caps_measure as RCM
+    return RCM
+
+
+def caps(run: Run) -> int:
+    """The release image, started by the job with its caps, measured by the repository's own instrument
+    (scripts/release_caps_measure.py: the read routes, then where it says it is busy, G195). The caps are read from the
+    container's own control group; a run not held to them is refused. Each record is said whole, as one line of JSON (it
+    holds no address and no path). What was not measured whole is said and makes the job red at its second part, so that
+    one break never costs the other half of the run."""
+    RCM = _instrument()
+    mem, cpu, held, boot = _caps_started(run, RCM)
+    bad = caps_reads(run, RCM, mem, cpu, held, boot)
+    paced = RCM.pacing_between(RCM._http_pacing(f"http://{HOST}:8000"))
+    parts = RCM.busy_as_shipped(RCM.asker(f"http://{HOST}:8000"), RCM._cgroup_stats(mem), run.say)
+    bad += _load_said(run, RCM, "busy", _load_record(run, RCM, mem, cpu, held, boot, parts,
+                                                     "the release image, built from the Dockerfile in the same job, with "
+                                                     "the gateway's pace lifted (GATEWAY_RPM)", paced()))
+    if bad:
+        _not_whole().parent.mkdir(parents=True, exist_ok=True)
+        _not_whole().write_text("\n".join(bad), encoding="utf-8", newline="\n")
+    return 0
+
+
+def caps_reads(run: Run, RCM: Any, mem: str, cpu: str, held: Dict[str, Any], boot: int) -> List[str]:
+    """The read routes, by the instrument's own run; [] when every one answered."""
     out = pathlib.Path(os.environ["DATA_DIR"]) / "caps.json"
-    if RCM.main(["--base-url", f"http://{HOST}:8000", "--cgroup", group, "--cpu-cgroup", group, "--timeout", "120",
+    if RCM.main(["--base-url", f"http://{HOST}:8000", "--cgroup", mem, "--cpu-cgroup", cpu, "--timeout", "120",
                  "--callers-most", "1024", "--out", str(out)]) != 0:
-        raise Stop("the instrument examined nothing")
+        run.say("NOT WHOLE - the instrument examined nothing")
+        return ["the read routes"]
     rec = json.loads(out.read_text(encoding="utf-8"))
     #  a container ended at its memory limit takes its control group with it: what the kernel held was read before, and
     #  whether it was ended for memory is the daemon's own word
-    alive, oom = (subprocess.run(["docker", "inspect", "--format", "{{.State.Running}} {{.State.OOMKilled}}", CAPS_CONTAINER],
-                                 capture_output=True, text=True, timeout=60).stdout.split() + ["", ""])[:2]
-    rec["container_after"] = {"running": alive == "true", "ended_for_memory": oom == "true"}
+    rec["container_after"] = _caps_after()
     if rec["caps"].get("memory_limit_mib") is None:
         rec["caps"] = dict(held, read_when="before the run: the group ended with the container")
     rec.update(machine=CAPS_MACHINE, commit=str(os.environ.get("GITHUB_SHA") or "")[:12], health_answered_after_s=boot,
@@ -652,10 +759,11 @@ def caps(run: Run) -> int:
                 f"answered {sum(1 for x in c['statuses'] if x == 200)}")
         c["statuses"] = {str(s): c["statuses"].count(s) for s in sorted(set(c["statuses"]), key=str)}    # counts, kept small
     run.say(f"memory at most {rec['memory_peak_mib']} MiB while asked; the container after it: running "
-            f"{'yes' if alive == 'true' else 'no'}, ended for memory {'yes' if oom == 'true' else 'no'}")
+            f"{'yes' if rec['container_after']['running'] else 'no'}, ended for memory "
+            f"{'yes' if rec['container_after']['ended_for_memory'] else 'no'}")
     run.say("record " + json.dumps(rec, separators=(",", ":"), sort_keys=True))
     #  green means measured whole: every route answered. Where it refuses is a finding, said above, never a pass or a fail
-    return 0 if not rec["not_measured"] else 1
+    return [f"{r['route']} did not answer" for r in rec["not_measured"]]
 
 
 # ── the coding agents at their pinned releases (G157; FU-2950) ────────────────────────────────────────────────────
@@ -695,7 +803,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             code = duckdb(run, data_root)
         else:
             code = {"tika": tika, "cdc": cdc, "pm4py": pm4py, "docling": docling,
-                    "openlineage": openlineage, "caps": caps, "agents": agents}[argv[0]](run)
+                    "openlineage": openlineage, "caps": caps, "caps-together": caps_together,
+                    "agents": agents}[argv[0]](run)
     except Stop as e:
         run.say(f"STOPPED - {e}")
         code = 2

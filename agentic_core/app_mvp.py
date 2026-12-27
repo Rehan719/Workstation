@@ -95,7 +95,8 @@ async def _unhandled_failure_is_recorded(request, exc):
     #  the response FIRST: whatever happens below, the caller gets this
     _response = JSONResponse(
         status_code=500,
-        content={"detail": f"{_method} {_route} failed with {_cls}. The failure is recorded; the cause "
+        content={**({"help_first": exc.help_first} if getattr(exc, "help_first", None) else {}),    # G190 review 2
+                 "detail": f"{_method} {_route} failed with {_cls}. The failure is recorded; the cause "
                            f"is not established.",
                  "failure_class": _cls, "route": _route, "cause_established": False}  # W583 — no `recorded_at` here. The ledger row carries created_at and /operations/failures
     #  exposes it per row; a third copy in the error body reached no reader and two fields holding one
@@ -239,6 +240,9 @@ class _ErasureHold2114:
         if scope.get("type") in ("http", "websocket") and scope.get("path") not in self.LIVENESS:
             try:
                 from agentic_core.auth import erase_person as _ep_hold
+                if _ep_hold.shut_moved():        # review 2 of G193: a store that was shut has changed, so it is looked through first
+                    from starlette.concurrency import run_in_threadpool as _pool193
+                    await _pool193(_ep_hold.look_again)
                 why = _ep_hold.held()
             except Exception:         # noqa: BLE001 - the hold cannot be asked: held (fail closed)
                 why = "held: whether the erasure journal's replay finished could not be read"
@@ -252,6 +256,19 @@ class _ErasureHold2114:
 
 
 app.add_middleware(_ErasureHold2114)
+
+
+#  G181 (FU-3771) - THE PERSON'S OWN TICK, PER REQUEST (OWNER RULING 2026-12-27): opens each request's own record of whether
+#  it carries the tick that lets words a person typed go to an outside model, and closes it with the answer. It refuses no
+#  request. Inside the queue below, so a request the platform was too busy to start has not used its tick
+#  (agentic_core/ai/persons_mark.py).
+from agentic_core.ai.persons_mark import PersonsMark as _PersonsMark181  # noqa: E402
+app.add_middleware(_PersonsMark181)
+#  G190 (FU-3610) - HELP FIRST: the words of every request are read for distress or danger before its route runs, and the
+#  platform's reviewed help is put first in the answer (one place: agentic_core/help_first.py). Inside the bounded queue, so
+#  no body is read past its limits; outside every route, so no door can be mounted without it. It keeps nothing.
+from agentic_core.help_first import HelpFirst as _HelpFirst3610  # noqa: E402
+app.add_middleware(_HelpFirst3610)
 
 
 #  G155 (FU-3436) - THE BOUNDED QUEUE: past its limits (one place, with their basis: agentic_core/overload.py) a caller is
@@ -702,6 +719,7 @@ app.include_router(data_complaints_api.router)
 #  legal help is, and how to complain about an answer. Links and the platform's own words only
 from agentic_core.api import where_help as where_help_api
 app.include_router(where_help_api.router, dependencies=[_Depends(_get_current_user)])
+app.include_router(where_help_api.open_router)   # G190 review 1 - the ways to get help, for a person not signed in too
 from agentic_core.api import board as board_api
 #  W2005 (P7.6) - a loop principal is refused the Board by the rule's name (it never ratifies), before the admin check
 app.include_router(board_api.router, dependencies=[_Depends(cca_api.loop_principal_refused),
@@ -794,6 +812,9 @@ app.include_router(minimisation_api.router, dependencies=[_Depends(_get_current_
 # W550 (P2.11) — HORIZON, the membrane that compresses a request before anything acts on it. Its bar
 # asks that each compression state and each decision state be REACHABLE, and a state reachable only by
 # calling an internal function is a state no user ever meets.
+from agentic_core.api import send_outside as send_outside_api       # OWNER RULING 2026-12-27 (FU-3771)
+app.include_router(send_outside_api.router, dependencies=[_Depends(_get_current_user)])
+
 from agentic_core.api import horizon as horizon_api
 app.include_router(horizon_api.router, dependencies=[_Depends(_get_current_user)])
 
@@ -1393,7 +1414,7 @@ async def _startup():
         if _said2114.get("held"):     # review 2 of G06: the replay did not finish whole; nothing is served
             logger.error("erasure journal: %s", _said2114["held"])
         else:
-            logger.info("erasure journal: %s", _said2114.get("said"))
+            (logger.error if _said2114.get("shut") else logger.info)("erasure journal: %s", _said2114.get("said"))
     except Exception as exc:          # noqa: BLE001 - said, never raised; review 2 of G06: held, never served
         logger.warning("erasure journal: not replayed (%s)", type(exc).__name__)
         try:

@@ -123,9 +123,9 @@ def test_g187r1_the_two_pages_draw_the_sentence_with_every_piece_of_the_text():
     quoted, palace = ((APP / x).read_text(encoding="utf-8") for x in ("qep/QuotedText.tsx", "immersive/MemoryPalace.tsx"))
     assert Q.NOT_CONFIRMED == SAID and f"export const NOT_CONFIRMED = '{SAID}';" in quoted
     flat = " ".join(quoted.split())
-    assert "{q.arabic}</span> <span data-testid=\"qep-quote-not-confirmed\"" in flat and "answer?.not_confirmed || NOT_CONFIRMED" in flat
+    assert "<VerseText text={q.arabic} /></span> <span data-testid=\"qep-quote-not-confirmed\"" in flat and "answer?.not_confirmed || NOT_CONFIRMED" in flat
     flat = " ".join(palace.split())
-    assert "{v.text_arabic}</p> <p data-testid=\"memory-palace-not-confirmed\"" in flat and "v.not_confirmed || NOT_CONFIRMED" in flat
+    assert "<VerseText text={v.text_arabic} /></p> <p data-testid=\"memory-palace-not-confirmed\"" in flat and "v.not_confirmed || NOT_CONFIRMED" in flat
     assert quoted.count("{q.arabic}") == 1 and palace.count("{v.text_arabic}") == 1
 
 

@@ -1,3 +1,4 @@
+import { SendOutside } from '../../components/SendOutside';   // FU-3771 - the person's own tick, for this one request
 import React, { useState } from 'react';
 import { WORKSPACE_DOMAINS } from '../../lib/taxonomy';
 import { Card, Badge } from '@workstation/ui';
@@ -177,6 +178,7 @@ export const Incubator: React.FC = () => {
                 )}
               </div>
 
+              <SendOutside doors={['/api/v1/incubator/evolve']} key={selectedT.id} />
               {selectedT.status === 'running' && (
                 <div className="flex-1 flex flex-col items-center justify-center gap-4 opacity-70">
                   <Loader2 size={36} className="text-accent animate-spin" />

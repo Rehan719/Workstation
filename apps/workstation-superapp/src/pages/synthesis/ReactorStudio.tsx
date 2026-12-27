@@ -1,3 +1,4 @@
+import { SendOutside } from '../../components/SendOutside';   // FU-3771 - the person's own tick, for this one request
 import React, { useState } from 'react';
 import { axiosDetail, bodyOrNull, complianceChip, errorMessage, provenanceMapBadge, qmsChip } from '../../lib/api';
 import { Card, Button } from '@workstation/ui';
@@ -182,6 +183,7 @@ export const ReactorStudio: React.FC = () => {
           <textarea value={seriesText} onChange={e => setSeriesText(e.target.value)} rows={5}
             className="w-full text-xs font-mono bg-overlay border border-subtle rounded-xl p-3 text-ink-secondary" />
         </div>
+        <SendOutside doors={['/api/v1/reactor/studio']} />
         <div className="flex items-center gap-3">
           <Button onClick={render} disabled={running} className="flex items-center gap-2 bg-highlight text-accent-ink">
             {running ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />} Render analytics

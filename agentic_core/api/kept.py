@@ -60,7 +60,8 @@ NOT_FOUND = "No kept question of yours on {label} has that id, so nothing was de
 QUESTION_BASIS = ("Each question is kept as the whole prompt the tool sent (its instructions with your words and "
                   "anything you pasted), and each answer as it was given.")
 RELIGION_NOTE = ("A learner's Quran practice is not listed here: it is kept under the religious-data opt-in, and is "
-                 "seen and withdrawn there.")
+                 "seen and withdrawn there. A verse is not repeated here, and an answer is shown here only where a named "
+                 "scholar has approved that exact text: what a model composed and the form withheld is withheld here too.")
 
 
 def not_touched() -> str:
@@ -208,8 +209,13 @@ def listed(page: str, user: Optional[dict]) -> Dict[str, Any]:
     if len(mine) != len(rows):                       # recall entries made from the caller's own rows only
         entries = [e for e in entries if any(_made_from(e, r["question"]) for r in mine)]
     rows = mine
+    count = {r["id"]: sum(1 for e in entries if _made_from(e, r["question"])) for r in rows}
+    if page == "religion":                           # G184 review 1 - the form's own withholding holds here too
+        from agentic_core.api.religion import kept_for_reading
+        rows = [{**r, **dict(zip(("question", "answer"), kept_for_reading(r["agent"], r["question"], r["answer"])))}
+                for r in rows]
     out = [{**r, "form": p["tools"].get(r["agent"], r["agent"]),
-            "recall_entries": sum(1 for e in entries if _made_from(e, r["question"]))} for r in rows]
+            "recall_entries": count[r["id"]]} for r in rows]
     return {**base, "signed_in": True, "rows": out, "count": len(out), "question_basis": QUESTION_BASIS,
             "recall_entries_total": len(entries),
             "said": (f"{len(out)} of your questions on {p['label']} are kept, with {len(entries)} recall entries made "
@@ -231,6 +237,7 @@ def deleted(page: str, user: Optional[dict], rowid: Optional[str], confirm: Opti
     tools = tuple(p["tools"])
     every, _entries = _read(owner, tools)
     rows = _theirs(every, owner, user)               # W3102 review 1 - by the account id, never the bare name
+    journal = None
     if rowid is not None:
         row = next((r for r in rows if r["id"] == str(rowid)), None)
         if row is None:            # another person's row and an id that names none: the same answer
@@ -238,6 +245,8 @@ def deleted(page: str, user: Optional[dict], rowid: Optional[str], confirm: Opti
         typed_back(confirm, QUESTION_WORDS, f"'{QUESTION_WORDS}'")
         n_mem = _mem.forget(owner, tools, prompt=row["question"], keep_if=lambda e: not _entry_mine(e, user))
         n_log = _log.delete_rows(owner, tools, rowid=row["id"])
+        from agentic_core.auth import one_delete                  # G193 (FU-3552) - by the row's id, no word of it
+        journal = one_delete.journal("kept", row["id"], user)
         said = (f"That question and its answer were deleted from the interaction log, with {n_mem} recall entries "
                 f"made from it.")
     elif len(rows) == len(every):
@@ -249,7 +258,6 @@ def deleted(page: str, user: Optional[dict], rowid: Optional[str], confirm: Opti
         n_mem = sum(_mem.forget(owner, tools, prompt=r["question"], keep_if=lambda e: not _entry_mine(e, user))
                     for r in rows)
         n_log = sum(_log.delete_rows(owner, tools, rowid=r["id"]) for r in rows)
-    journal = None
     if rowid is None:
         said = (f"{n_log} of your questions on {p['label']} and their answers were deleted from the interaction log, "
                 f"with {n_mem} recall entries made from them.")

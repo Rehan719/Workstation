@@ -80,6 +80,7 @@ KINDS = {
     "ticket_id": (DRIVEN, "a person's support ticket"),
     "treaty_id": (DRIVEN, "a treaty draft a person made (kept in process memory: retention.PROCESS_MEMORY)"),
     "session_id": (DRIVEN, "a person's avatar session"),
+    "mark": (DRIVEN, "the tick a person gave on one request (kept in process memory: retention.PROCESS_MEMORY)"),
     #  W1777, W1778 (merged round M33) - the teaching circle (hold H28): test_w1719_'s recipes make each as a learner
     "assignment_id": (DRIVEN, "a learner's assignment in the teaching circle (W1777)"),
     "share_id": (DRIVEN, "a learner's share with their circle's educator, a shared recording among them (W1778)"),

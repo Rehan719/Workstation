@@ -36,7 +36,6 @@ from __future__ import annotations
 
 import datetime
 import json
-import os
 import pathlib
 import re
 import threading
@@ -89,8 +88,8 @@ class Malformed(ValueError):
 
 
 def _key(path: pathlib.Path) -> tuple:
-    st = os.stat(path)
-    return (str(path), st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+    from agentic_core.config import file_identity          # G193 (FU-3570): through a descriptor
+    return (str(path), *file_identity(path))
 
 
 def _known_classes() -> Dict[str, str]:

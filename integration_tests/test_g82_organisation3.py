@@ -75,6 +75,8 @@ globalThis.STUBS = { useCallback: f => f, useEffect: () => {}, useRef, useState:
   heardArabic: t => /[\u0600-\u06ff]/.test(t), VOICE_ROUTE: '/api/v1/describe/voice',
   //  G185: whether replies are read aloud beside this page, and the browser's voice, are no part of what is driven here
   useClosedBesideThePage: () => false, browserReads: () => false, READ_NOT_HERE: '', readAloud: () => {}, stopReading: () => {},
+  //  G181: which box's tick a message may carry; no box is drawn here
+  fromBox: () => undefined,
   blobToWav: async b => new Blob(['WAV of ' + await b.text()], { type: 'audio/wav' }) };
 const mod = await import(pathToFileURL(out).href);
 const hook = () => { at = 0; return mod.useAvatarSession(false); };

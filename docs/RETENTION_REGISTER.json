@@ -4833,7 +4833,7 @@
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
    "kept": "kept by rule (W2114, P8.13 clause 3; the Owner's ruling MQ10 of 4 Dec 2026: erasures are replayed after any restore before serving): each completed erasure's key (the account's name and id) and its per-store counts, so that a restore of a snapshot or of the disk, which brings the person's records back, erases them again before anything is served; the names' history keeps the same name for the same reason (W1711). It holds none of the person's records",
-   "holds": "one JSON line per completed erasure (the erased account's name and account id, the per-store counts, when, by what) and one per replay (which line it replayed, the account id, when, through what); mirrored to ERASURE_JOURNAL_MIRROR when the Owner's server setting names a path off the data disk (FU-2541)"
+   "holds": "one JSON line per completed erasure (the erased account's name and account id, the per-store counts, when, by what), one per delete a person made themselves (which store or which kind of thing, its id and the account; no word of it; FU-3552) and one per replay (which line it replayed, the account id, when, through what); mirrored to ERASURE_JOURNAL_MIRROR when the Owner's server setting names a path off the data disk (FU-2541)"
   },
   {
    "store": "computed:agentic_core/ops/snapshots.py:folder",

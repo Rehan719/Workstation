@@ -53,6 +53,9 @@ SETTINGS = (SWITCH, KEY_VAR, "WS_PROVIDER_ORDER")
 _KEY_SHAPE = re.compile("^" + re.escape("sk-" + "ant-") + r"[A-Za-z0-9_\-]{32,256}$")
 #  each role's use class in docs/PERMITTED_USE.json: the first live run is replay cases only (P7.15 clause 3)
 USE_FOR_ROLE = {"development_principal": "replay_calibration", "runtime_small": "runtime_answer_for_a_person"}
+#  G181 (FU-3771) - the register's rows to close before the role that answers people is used: the screen's figures put to the
+#  Owner, and each page that shows an AI answer saying why a request stayed. The development role sends no person's words
+CLOSED_FIRST = {"runtime_small": ("FU-3770", "FU-3774"), "development_principal": ()}
 TERMS_MAX_AGE_DAYS_FROM = "docs/SOURCES.json review_days"
 #  what only the provider's Console shows: printed, never checked (no API reads them, S/api_claims_verified.md 4a)
 CONSOLE_ONLY = (
@@ -197,6 +200,21 @@ def _registers(role: str, today: datetime.date) -> List[Dict[str, Any]]:
     return out
 
 
+def _rows(role: str) -> List[Dict[str, Any]]:
+    """Each row of CLOSED_FIRST for the role, met only when the register says it is done. One it does not hold is unmet."""
+    if not CLOSED_FIRST[role]:
+        return []
+    items = json.loads((ROOT / "docs" / "FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
+    rows = {r.get("id"): r for r in items}
+    out = []
+    for i in CLOSED_FIRST[role]:
+        r = rows.get(i) or {}
+        done = r.get("status") == "done"
+        out.append(_check(f"rows.{i}", done, f"{i} is closed" if done else
+                          f"{i} is still {r.get('status') or 'missing from the register'}: {r.get('title') or 'no title'}"))
+    return out
+
+
 #  G43 review 1: the use the stop is proved on (a development use, the loop's), and the child that proves it
 PROOF_USE = "development_review"
 _PROOF_CHILD = ("import sys\nsys.path.insert(0, sys.argv[1])\nfrom scripts import organism_preflight as p\n"
@@ -265,7 +283,7 @@ def run(role: str = "development_principal", now: Optional[datetime.datetime] = 
     checks: List[Dict[str, Any]] = []
     parts: List[Callable[[], List[Dict[str, Any]]]] = [
         lambda: _settings(role), lambda: _record(role, now), _ledger, lambda: _registers(role, now.date()),
-        lambda: _stop(role)]
+        lambda: _rows(role), lambda: _stop(role)]
     for part in parts:
         try:
             checks += part()

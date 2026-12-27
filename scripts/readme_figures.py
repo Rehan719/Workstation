@@ -89,7 +89,7 @@ def route_files() -> list[str]:
         if "node_modules" in base:
             continue
         for f in files:
-            if not f.endswith((".tsx", ".ts")):
+            if not f.endswith((".tsx", ".ts")) or ".test." in f:      # a test that names the markup defines no route
                 continue
             p = os.path.join(base, f)
             if re.search(r"<Route\b", io.open(p, encoding="utf-8", errors="replace").read()):

@@ -25,10 +25,10 @@ const shownOf = (text: string) => {
 };
 
 //  the page reads through axios; the help and claims panels read through fetch
-function serve() {
+function serve(asked: unknown = captured.ask) {
   const page: Record<string, Reply> = {
     'GET /api/v1/support/sla': ok(captured.sla), 'GET /api/v1/support/satisfaction': ok(captured.satisfaction),
-    'POST /api/v1/support/ask': ok(captured.ask),
+    'POST /api/v1/support/ask': ok(asked),
   };
   const answer = (key: string) => {
     const r = page[key];
@@ -68,5 +68,20 @@ describe('Support, the answer rendered as formatted text', () => {
     expect(box.textContent).not.toContain('##');
     expect(box.querySelector('pre')).toBeNull();
     for (const el of box.querySelectorAll('p, li, h3, h4, h5, h6')) expect(el.textContent?.startsWith('- ')).toBe(false);
+  });
+
+  it('draws where help is when no ticket was opened, and does not fall to the error screen', async () => {
+    //  the server's own shape for words of distress (agentic_core/api/support.py, reserved_help_answer): ticket_id and ledger null
+    serve({ ticket_id: null, answered: false, answer: 'Please get help first.\n\nMade-up line of help.', resolved: null, ledger: null,
+      escalated: false, next_step: 'see where help is, in the answer above', refused: true, rule: 'help_first',
+      provenance: { served_by: 'none', is_external: false, composed: false } });
+    render(<Support />);
+    fireEvent.change(screen.getByPlaceholderText('What is going wrong?'), { target: { value: 'made up' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
+    const box = await screen.findByTestId('support-help-answer');
+    expect(box.textContent).toContain('Made-up line of help.');
+    expect(box.textContent).toContain('No ticket was opened');
+    expect(screen.queryByText('This resolved it')).toBeNull();
+    expect(screen.queryByText(/ms measured/)).toBeNull();
   });
 });

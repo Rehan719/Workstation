@@ -15,3 +15,6 @@ apps/workstation-superapp/index.html text eol=lf
 *.glb binary
 # G158 (P6.18, FU-2164) - the licensed Qur'an text is kept as its exact bytes: git never changes a line ending in it
 docs/quran/*.txt -text
+# G191 (W3535, FU-3541) - the font for the Qur'an's text and its licence are kept as their maker's exact bytes
+*.woff2 binary
+apps/workstation-superapp/src/assets/fonts/*.txt -text

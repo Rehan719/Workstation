@@ -134,7 +134,9 @@ import { OutsideSignInCallback } from './pages/OutsideSignInCallback';   // G58 
 import { TrustedPayment } from './pages/payments/TrustedPayment';   // merged round G36 (W3329) - the trusted payment surface (never A2UI)
 import { installAuth, sendSignedOutToLogin } from './lib/auth';
 import { WorkspaceSync } from './components/layout/WorkspaceSync';   // W1687 - the server workspace, once per sign-in
+import { SendOutsideSync } from './components/layout/SendOutsideSync';   // FU-3771 - what the one tick box reads
 import { PageSignInShell } from './components/PageSignInShell';   // W1750 - a page left open across another tab's sign-in
+import { HelpFirst } from './components/HelpFirst';   // G190 (FU-3610) - the platform's reviewed help, before any answer
 import { ChildModeGate } from './components/ChildModeGate';   // W1958 - a child's account sees child mode, not the app
 import { applyDocumentDirection } from './lib/i18n';
 
@@ -172,6 +174,9 @@ function App() {
 
   return (
     //  W1958 (P6.19) - a made-up child's review account is drawn child mode in place of everything below
+    //  G190 (FU-3610) - help first, over every page and a child's: one component, mounted once
+    <>
+    <HelpFirst />
     <ChildModeGate>
     <ThemeProvider>
     <AdaptiveUIProvider>
@@ -179,6 +184,7 @@ function App() {
     {/* W793 (FU-984 R5[6]) - PlayfulEffectsManager is archived: it fetched XP from a stub router nothing else used */}
     <FirstRunTour steps={steps} />
     <WorkspaceSync />
+    <SendOutsideSync />
     <Shell>
       {() => (
         //  W1750 (FU-2031) - around the routed pages, not a route: after another tab's sign-in as someone else, or out,
@@ -325,6 +331,7 @@ function App() {
     </AdaptiveUIProvider>
     </ThemeProvider>
     </ChildModeGate>
+    </>
   );
 }
 

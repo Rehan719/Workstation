@@ -15,6 +15,8 @@ COPY apps/workstation-superapp ./apps/workstation-superapp
 COPY docs/DESIGN_TOKENS.json ./docs/DESIGN_TOKENS.json
 # G28 (W2212) - the 3D viewer reads its one list of models at build time (components/immersive/ModelViewer.tsx)
 COPY docs/MODELS.json ./docs/MODELS.json
+# W3544 - the build type-checks the page tests too, and components/WhyStayed.test.tsx reads the list of outside doors
+COPY agentic_core/ai/outside_doors.json ./agentic_core/ai/outside_doors.json
 RUN npm ci --no-audit --no-fund && npm run build --workspace=apps/workstation-superapp
 
 FROM python:3.12-slim

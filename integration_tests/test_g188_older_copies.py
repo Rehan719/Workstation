@@ -44,7 +44,7 @@ def _put(d, rel, doc):
 
 
 def _decide(d, *decisions):
-    h = ap.pack_hash(ap.RULES, ap.CHILDREN_TOOLS, ap._learner_items())
+    h = ap.pack_hash(ap.RULES, ap.tools_now(), ap._learner_items())      # G184: the pack as it reads now
     _put(d, ap.PACK_STORE, [{"pack_hash": h, "decision": x, "scholar_id": "made-up", "notes": "", "section_notes": {}, "at": t,
                              "entered_by": "made-up", "attestation": "made up"} for x, t in decisions])
 

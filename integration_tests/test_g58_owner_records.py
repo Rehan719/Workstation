@@ -735,7 +735,9 @@ def test_g58_fu2859_a_made_up_adults_delete_everything_stays_deleted_after_a_sna
     #  CHANGED ON PURPOSE at G81 (FU-2926): the learner's own Qur'an delete is a row too
     #  CHANGED ON PURPOSE at G176 (FU-3489): what a data complaint said, removed when the person asks
     assert set(EP.SELF_DELETE_HOOKS) == {"reflection_private", "kept", "user_workspace", "qep_learner",
-                                         "data_complaints.json"}
+                                         "data_complaints.json",
+                                         #  CHANGED ON PURPOSE at G193 (FU-3552): a delete of one thing is a line too
+                                         "one_thing"}
 
 
 # ── FU-2871: the MCP stdio server's record of its calls ───────────────────────────────────────────────────────────

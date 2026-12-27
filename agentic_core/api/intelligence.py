@@ -572,6 +572,13 @@ async def _run_intelligence_stream(
               {"engine": engine_name, **_run_summary_data(len(stages), provs)})
 
 
+def _help_first3610(*pairs) -> None:
+    """G190 review 2 (FU-3610) - a run of many stages stops here: every stage said the help over again, some for half a
+    minute. The refusal is the help itself, before anything runs (agentic_core/help_first.py)."""
+    from agentic_core import help_first
+    help_first.refuse(*pairs)
+
+
 class IntelligenceRequest(BaseModel):
     challenge: str
     domain: str = "enterprise"
@@ -594,6 +601,7 @@ async def mjm_assess(req: MJMRequest):
     cognitive engines: witnessed observation → deep assessment → verified action. Exposed standalone +
     reusable: judges a problem over context you supply, or (default) over its own cognitive prime — so it can
     be composed/rerun like the other §7 engines, not only reached inside /solve."""
+    _help_first3610(("the problem", req.problem), ("the context", req.cognitive_context))
     if not req.problem.strip():
         raise HTTPException(status_code=400, detail="Provide a problem to judge.")
     ctx = req.cognitive_context.strip()
@@ -634,6 +642,7 @@ async def business_development_process(req: IntelligenceRequest, request: Reques
     Business Development Process Intelligence Engine.
     Full structured BD analysis via agent cascade, streamed as SSE.
     """
+    _help_first3610(("the challenge", req.challenge), ("the focus", req.focus))
     return agui_respond(request, _run_intelligence_stream(req.challenge, req.domain, _BDP_STAGES, _BDP_PROMPTS, "BDP",
                                                           rigor=req.rigor, focus=req.focus),
                         route="/api/v1/intelligence/bdp", user=user)
@@ -645,6 +654,7 @@ async def scientific_process_intelligence(req: IntelligenceRequest, request: Req
     Scientific Process Intelligence Engine.
     Full structured research pipeline, streamed as SSE.
     """
+    _help_first3610(("the challenge", req.challenge), ("the focus", req.focus))
     return agui_respond(request, _run_intelligence_stream(req.challenge, req.domain, _SPI_STAGES, _SPI_PROMPTS, "SPI",
                                                           rigor=req.rigor, focus=req.focus),
                         route="/api/v1/intelligence/spi", user=user)
@@ -656,6 +666,7 @@ async def solve_with_cognitive_stack(req: SolveRequest):
     Full cognitive stack synthesis. Now returns AI-powered Cognitive cascade + MJM +
     final synthesis — all three layers user-visible with structured sections.
     """
+    _help_first3610(("the problem", req.problem), ("the context", req.context))
     cognitive_analysis, _p_cog = await _ai_cognitive_prime_meta(req.problem, req.domain, req.engines)
     mjm_assessment, _p_mjm = await _ai_mjm_lifecycle_meta(req.problem, req.domain,
                                                           _usable(cognitive_analysis, _p_cog))
@@ -991,6 +1002,7 @@ async def synthesis_nexus(req: NexusRequest, request: Request = None, user: dict
     engine token chooses the engine; otherwise (the structured floor, no token, an ambiguous reply) BDP runs as a
     stated default, never announced as a selection.
     """
+    _help_first3610(("the challenge", req.challenge))
     return agui_respond(request, _run_nexus_stream(req), route="/api/v1/intelligence/nexus", user=user)
 
 
@@ -1487,4 +1499,5 @@ async def design_dev_intelligence_engine(req: DesignDevRequest, request: Request
     security → implementation blueprint → test strategy → devops → technical review.
     Streamed as SSE.
     """
+    _help_first3610(("the system", req.system))
     return agui_respond(request, _run_design_dev_stream(req), route="/api/v1/intelligence/design-dev", user=user)

@@ -1,3 +1,4 @@
+import { fromBox } from '../lib/sendOutside';   // FU-3771 - which box's tick this request may carry
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { describeReadFailure, silenceIsRight } from '../components/ReadFailures';   // W931
 import { useLocation } from 'react-router-dom';
@@ -38,6 +39,7 @@ export interface AvatarMessage {
   imageRefusal?: string | null;   // W1146 (FU-1293) - the measured reason no text came from the image (P3.5 clause 2)
   languageRequested?: string | null;
   languageHonoured?: string | null;
+  keptOnPlatform?: string | null; // G181 review 1 - why the message was not sent to an outside AI model, in the server's words
   languageNote?: string | null;    // W1146 (FU-1293) - the floor's own note on a language it could not answer in
   profileApplied?: boolean;   // W505 (P2.3)
   profileState?: string | null;   // W616 (FU-397) — 'unreadable' is said, never shown as "no profile"
@@ -360,7 +362,7 @@ export function useAvatarSession(asks: boolean = true) {
         image_base64: imageBase64,
         vsb_id: groundedIn,
         language: prefLanguageName(),
-      });
+      }, { headers: fromBox('avatar-panel') });
       //  W1076 - an answer for a conversation cleared while it was on its way is dropped, and a session it opened
       //  is closed: it was said in the new conversation under no question, and the next message continued it
       if (asked !== conversation.current) {
@@ -387,6 +389,7 @@ export function useAvatarSession(asks: boolean = true) {
         imageRefusal: typeof resp.data.image_refusal === 'string' ? resp.data.image_refusal : null,
         languageRequested: prefLanguageName() || null,
         languageHonoured: resp.data.language ?? null,
+        keptOnPlatform: typeof resp.data.kept_on_platform === 'string' ? resp.data.kept_on_platform : null,
         languageNote: typeof resp.data.language_note === 'string' ? resp.data.language_note : null,
         // W505 (P2.3) — whether the user's profile shaped this answer. Produced by the gateway since W428
         // and shown by nothing until now.

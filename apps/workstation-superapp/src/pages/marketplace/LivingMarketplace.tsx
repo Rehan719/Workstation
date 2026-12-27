@@ -1,3 +1,4 @@
+import { SendOutside } from '../../components/SendOutside';   // FU-3771 - the person's own tick, for this one request
 import React, { useState, useEffect, useMemo } from 'react';
 import { HoldMark } from '../../components/HoldMark';   // G81 - this section names its hold
 import axios from 'axios';
@@ -656,6 +657,7 @@ const ListingDrawer: React.FC<{ id: string; onClose: () => void }> = ({ id, onCl
               )}
             </div>
             <div className="pt-2 border-t border-subtle">
+              <div className="mb-2 empty:hidden"><SendOutside doors={['/api/v1/marketplace/value']} /></div>
               <button type="button" onClick={getValuation} disabled={busy === 'val'}
                 className="px-3 py-2 bg-surface border border-subtle text-ink-secondary font-semibold rounded-xl text-xs disabled:opacity-40">
                 {busy === 'val' ? 'Writing…' : 'Help me set a price'}

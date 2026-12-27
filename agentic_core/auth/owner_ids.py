@@ -252,6 +252,14 @@ def maker_of(user: Any) -> Optional[str]:
     return account_id_of(user)
 
 
+def _anothers(own: Any) -> None:
+    """OWNER RULING 2026-12-27 (ai/persons_mark.py) - an administrator is let into a record: unless it is their own (OWN,
+    asked only while a tick is on this request), somebody else's words come in with it, and the asker's tick ends."""
+    from agentic_core.ai import persons_mark
+    if persons_mark.carried() and not own():
+        persons_mark.others_words()
+
+
 def may_record(user: Any, maker: Any) -> bool:
     """user_can_access's rule, read by the account id a record names as its maker: with sign-in off, or no person on
     the call, True; an administrator, True; anyone else only for a record whose maker is their account's id. A record
@@ -261,6 +269,7 @@ def may_record(user: Any, maker: Any) -> bool:
     if not isinstance(user, dict):
         return False
     if admin_reach(user, None, "record"):            # W3104 - the one helper (no entity is named here)
+        _anothers(lambda: bool(maker) and maker == account_id_of(user))
         return True
     mine = account_id_of(user)
     return isinstance(maker, str) and bool(maker) and maker == mine
@@ -398,6 +407,7 @@ def may(user: Any, entity: Any) -> bool:
     if not isinstance(user, dict):
         return False
     if admin_reach(user, entity, "entity"):          # W3104 - a customer entity is refused a non-owner administrator
+        _anothers(lambda: is_owner(user, entity))
         return True
     b = bound(entity)
     return bool(b) and b == account_id_of(user)
@@ -677,6 +687,8 @@ def may_reach(user: Any, rec: Any, field: str = "owner_id", path: Any = None) ->
     if not isinstance(user, dict):
         return False
     if admin_reach(user, rec, "record"):             # W3104 - a customer entity's record is refused a non-owner admin
+        if rec is not None:                          # no record holds nobody's words
+            _anothers(lambda: _caller_owns(user, rec, field, path))
         return True
     return _caller_owns(user, rec, field, path)
 

@@ -1,3 +1,4 @@
+import { SendOutside } from '../../components/SendOutside';   // FU-3771 - the person's own tick, for this one request
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Card, Button } from '@workstation/ui';
@@ -246,6 +247,7 @@ export const BusinessPlan: React.FC = () => {
                 placeholder="Describe the enterprise and what you want from this plan"
                 className="w-full bg-surface border border-subtle rounded-xl p-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:border-accent-2/50 resize-none" />
             </div>
+            <div className="mb-4 empty:hidden"><SendOutside doors={['/api/v1/business-plan/generate']} /></div>
             {plan.mission && <Field label="Mission" value={plan.mission} edited={plan.owner_edits?.mission} />}
             {plan.strategy && <Field label="Strategy" value={plan.strategy} edited={plan.owner_edits?.strategy} />}
             {/* P3.30 (ledger v16 R3.9) — a Strategy the cadence derived from the plan's own counts read as a strategy

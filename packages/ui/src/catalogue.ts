@@ -29,7 +29,8 @@ export interface A2UIRules {
   actions: Record<string, { label: string; operation: string; page: string; kind: string; trusted_kind?: string }>;
   trusted_kinds: string[];
   trusted_pages: string[];
-  approval_vocabulary: { latin: string[]; other: string[]; confusables?: Record<string, string> };
+  approval_vocabulary: { latin: string[]; other: string[]; confusables?: Record<string, string>;
+    digits: Record<string, string>; separators: string };
   generation: { band: string; label: string };
   fallback: { said: string };
 }
@@ -142,12 +143,51 @@ const LATIN = new RegExp('(?<![a-z0-9_])(?:' + [...RULES.approval_vocabulary.lat
   .map(escapeRx).join('|') + ')(?![a-z0-9_])');
 const OTHER = RULES.approval_vocabulary.other.map(folded);
 
+const { digits: DIGITS, separators: SEPARATORS } = RULES.approval_vocabulary;
+const DIGITED = new RegExp('[a-z' + Object.keys(DIGITS).map(escapeRx).join('') + ']+', 'g');
+const APART = [...RULES.approval_vocabulary.latin.filter(w => w.length > 2 && /^[a-z]+$/.test(w)),
+  ...OTHER.filter(w => Array.from(w).length > 1)];
+
+/** digits and marks read as the letters they stand for, in words that hold a letter too: once with 1 as i, once as l
+ *  (G195, FU-3600) - trusted.py's _undigited */
+function undigited(s: string): string[] {
+  return [0, 1].map(i => s.replace(DIGITED, m => (/[a-z]/.test(m) ? Array.from(m, ch => {
+    const r = Object.prototype.hasOwnProperty.call(DIGITS, ch) ? DIGITS[ch] : ch;
+    return r[Math.min(i, r.length - 1)];
+  }).join('') : m)));
+}
+
+/** every run of single characters set apart by one to three separators, as the word it shows - trusted.py's _spelled_apart */
+function spelledApart(s: string): string[] {
+  const out: string[] = [];
+  let run = '';
+  let word: string[] = [];
+  let gap = 0;
+  for (const ch of `${s}    `) {
+    if (SEPARATORS.includes(ch)) {
+      gap += 1;
+      if (gap === 1 && word.length) {
+        if (word.length === 1) run += word[0];
+        else { out.push(run); run = ''; }
+        word = [];
+      }
+      if (gap === 4) { out.push(run); run = ''; }
+    } else { gap = 0; word.push(ch); }
+  }
+  return out.filter(r => Array.from(r).length > 1);
+}
+
 export function approvalWord(text: unknown): string | null {
   if (typeof text !== 'string') return null;
   const s = folded(text);
-  const m = LATIN.exec(s);
-  if (m) return m[0];
+  for (const one of [s, ...undigited(s)]) {
+    const m = LATIN.exec(one);
+    if (m) return m[0];
+  }
   for (const w of OTHER) if (w && s.includes(w)) return w;
+  for (const run of spelledApart(s)) {
+    for (const one of [run, ...undigited(run)]) for (const w of APART) if (one.includes(w)) return w;
+  }
   return null;
 }
 
