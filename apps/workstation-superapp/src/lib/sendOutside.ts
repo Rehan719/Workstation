@@ -16,7 +16,8 @@ export const FROM_HEADER = 'X-Workstation-Send-From';
 export const fromBox = (name: string): Record<string, string> => ({ [FROM_HEADER]: name });
 
 //  mayGoTo: every company the request could reach. With two in the Owner's order the next is tried when the first fails
-export interface SendState { possible: boolean; to: string | null; mayGoTo?: string[]; doors: string[] }
+//  on: the Owner's outside switch, as the server reads it; possible is false with it on too (a saved profile that stays)
+export interface SendState { on?: boolean; possible: boolean; to: string | null; mayGoTo?: string[]; doors: string[] }
 const NOTHING: SendState = { possible: false, to: null, doors: [] };
 
 let state: SendState = NOTHING;
@@ -31,12 +32,16 @@ export async function readSendState(): Promise<void> {
     const d = r.ok ? await r.json() : null;
     said(d?.possible === true && typeof d.to === 'string' && Array.isArray(d.doors)
       ? { possible: true, to: d.to, doors: d.doors.filter((x: unknown) => typeof x === 'string'),
-        mayGoTo: Array.isArray(d.may_go_to) ? d.may_go_to.filter((x: unknown) => typeof x === 'string') : [d.to] } : NOTHING);
+        mayGoTo: Array.isArray(d.may_go_to) ? d.may_go_to.filter((x: unknown) => typeof x === 'string') : [d.to], on: d.on === true }
+      : d?.on === true ? { ...NOTHING, on: true } : NOTHING);
   } catch { said(NOTHING); }
 }
 
 /** For a test, and for the shell when who is signed in changes. */
 export const setSendState = (s: Partial<SendState> | null): void => said(s ? { ...NOTHING, ...s } : NOTHING);
+
+export const outsideOn = (): boolean => state.on === true;
+export const whenSendStateChanges = (cb: () => void): void => { readers.add(cb); };
 
 export const useSendState = (): SendState =>
   useSyncExternalStore(cb => { readers.add(cb); return () => { readers.delete(cb); }; }, () => state, () => NOTHING);

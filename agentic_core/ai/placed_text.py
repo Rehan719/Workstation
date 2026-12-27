@@ -19,7 +19,8 @@ bakery", "we sell garden furniture"); a customer's, a firm's or most towns' name
 text is served by the platform's own model or its floor; nothing is refused.
 Review 1 (2026-12-27) added what no list can read and what identifies by a number: a word spelled out letter by letter, with
 a figure in a letter's place or in codes, and the shapes of the platform's privacy screen (contribute.personal_shapes).
-Not caught: letters given as plain numbers, an account number with no known shape. Its blind measurement: 8 of 100 private
+W3544 added bank details (bank_named) and one person among those the writer works with (theirs_named), the two kinds the
+second blind measurement let past (FU-9751). Not caught: letters given as plain numbers, an account number with no word for it. Its blind measurement: 8 of 100 private
 texts past the rule, 50 of 100 ordinary ones kept in (docs/DEPLOYMENT.md).
 WHAT IT CANNOT CATCH: a sad thing said wholly in ordinary words that names nobody and stands on no list ("the lump came
 back", "caught using at work again"). The names of 16 large UK cities, and a name that is also a
@@ -180,6 +181,97 @@ def vocabulary_named(texts: Any) -> str:
     return ""
 
 
+#  FU-9751's measurement (2026-12-27) let two kinds past the rule, and both are read here since (W3544). They are this
+#  platform's own rule for a text an outside model would be sent; the platform's privacy screen (contribute) is not changed.
+#  1. BANK DETAILS, in the usual ways of writing them. A sort code's shape is also a date's, so a bare one is read as a sort
+#  code only where it can be no date, or stands with an account number or with the words for either.
+BANK_KEPT = "holds bank details or a payment card number, which stay on the platform even when a request is ticked"
+_NUM = r"(?:zero|oh|nought|one|two|three|four|five|six|seven|eight|nine|double|triple)"
+_ACCOUNT_WORD = r"(?:\baccounts?|\bacct?s?|\ba/c)\b\.?"
+_FILL = r"(?:[\s:=#.,()'\"*-]|\b(?:no|nos|num|number|numbers|is|are|was|details?|the|and|its?|of|for|with|ending|ends|in|to|my|our|your|their)\b){0,12}"
+_NO_DATE = r"(?!(?:19|20)\d\d[ -](?:19|20)\d\d(?!\d)|\d{1,4}-\d{1,2}-\d{1,4}(?![\d-]))"
+_DIGITS = _NO_DATE + r"\d(?:[ -]?\d){5,16}(?![\d%]|[,.]\d)"
+_BANK = [re.compile(x) for x in (
+    #  the words, then the number: figures, or a run of them said in words
+    rf"{_ACCOUNT_WORD}{_FILL}(?<![\d£$€]){_DIGITS}(?!\s*(?:pounds|gbp|euros?|dollars|usd|people|users|customers|k\b|m\b))",
+    rf"(?:\bsort[ -]?codes?|\bs/c)\b{_FILL}\d\d[ .-]?\d\d[ .-]?\d\d(?!\d)",
+    rf"(?:\bsort[ -]?codes?|\b(?:account|acct?|card)\.? (?:number|no\.?))\b{_FILL}{_NUM}(?:[\s,-]+{_NUM}){{3,}}\b",
+    rf"{_ACCOUNT_WORD}{_FILL}\b(?:ending|ends)\b{_FILL}\d{{3,4}}\b|\bcards?\b{_FILL}\b(?:ending|ends)\b{_FILL}\d{{4}}\b",
+    #  the number, then the words
+    rf"(?<![\d£$€.,]){_DIGITS}\W{{0,3}}(?:(?:is|was|as|for|my|our|the|their|h(?:is|er)|a|bank|business)\s+){{0,4}}(?:bank |business |current |savings )?{_ACCOUNT_WORD}(?! manage)",
+    r"\b\d\d[ .-]?\d\d[ .-]?\d\d\W{0,3}(?:(?:is|was|as|my|our|the|their|h(?:is|er)|bank)\s+){0,3}sort[ -]?code",
+    #  a sort code and an account number side by side, with no word for either
+    r"(?<![\d-])\d\d-\d\d-\d\d\W{1,4}\d{4} ?\d{4}(?!\d)", r"(?<!\d)\d{4} ?\d{4}\W{1,4}\d\d-\d\d-\d\d(?![\d-])",
+    r"(?<!\d)\d\d \d\d \d\d[ ,;/|]{1,4}\d{8}(?!\d)", r"(?<!\d)\d{6}[ ,;/|]{1,4}\d{8}(?!\d)",
+)]
+_SORT_SHAPE = re.compile(r"(?<![\d-])(\d\d)-(\d\d)-(\d\d)(?![\d-])")
+_CARD_SHAPE = re.compile(r"(?<!\d)(?=(\d{13,19}|\d{4}([ .-]+)\d{4}\2\d{4}\2\d{4}(?:\2\d{3})?|\d{4}[ .-]+\d{6}[ .-]+\d{4,5})(?!\d))")
+_CARD_BEGINS = re.compile(r"4|5[0-8]|2[2-7]|3[0-9]|6")
+#  each country's IBAN is one length (the published IBAN registry), so its end is known without a mark
+_IBAN_LONG = {c: int(n) for n, cs in (
+    ("15", "NO"), ("16", "BE"), ("18", "DK FI FO GL NL SD"), ("19", "MK SI"), ("20", "AT BA EE KZ LT LU XK"),
+    ("21", "CH HR LI LV"), ("22", "BG BH CR DE GB GE IE ME RS VA"), ("23", "AE GI IL IQ OM SO TL"),
+    ("24", "AD CZ ES MD PK RO SA SE SK TN VG"), ("25", "LY PT ST"), ("26", "IS TR"), ("27", "FR GR IT MC MR SM BI DJ"),
+    ("28", "AL AZ BY CY DO GT HU LB NI PL SV"), ("29", "BR EG PS QA UA"), ("30", "JO KW MU YE"), ("31", "MT SC"), ("32", "LC"),
+    ("33", "RU")) for c in cs.split()}
+_IBAN_HEAD = re.compile(r"(?<![^\W_])([a-z]{2})[ -]?\d\d")
+
+
+def _is_iban(s: str) -> bool:
+    return int("".join(str(int(c, 36)) for c in s[4:] + s[:4])) % 97 == 1
+
+
+def bank_named(text: Any) -> bool:
+    """Whether the text holds a sort code, an account number by its words, an IBAN or a payment card number."""
+    from agentic_core.api.v200.contribute import _luhn
+    f = unicodedata.normalize("NFKC", str(text if text is not None else "")).lower()
+    f = re.sub(r"[ \t\r\f\v]+", " ", re.sub(r"[\u2010-\u2015\u2212]", "-", re.sub(r"[\u200b-\u200f\u2060\ufeff\u00ad]", "", f)))
+    if any(rx.search(f) for rx in _BANK):
+        return True
+    for m in _SORT_SHAPE.finditer(f):
+        a, b, c = (int(x) for x in m.groups())
+        if not (1 <= b <= 12 and (1 <= a <= 31 or 1 <= c <= 31) or 1 <= a <= 12 and 1 <= b <= 31):       # no date in any order
+            return True
+    for m in _CARD_SHAPE.finditer(f):
+        d = re.sub(r"\D", "", m.group(1))
+        if _CARD_BEGINS.match(d) and len(set(d)) > 1 and _luhn(d):
+            return True
+    for m in _IBAN_HEAD.finditer(f):
+        want = _IBAN_LONG.get(m.group(1).upper())
+        s = re.sub(r"[ -]", "", f[m.start():m.start() + 80])[:want] if want else ""
+        if want and len(s) == want and s.isascii() and s.isalnum() and _is_iban(s):
+            return True
+    return False
+
+
+#  2. ONE PERSON AMONG THOSE THE WRITER WORKS WITH OR FOR, with a matter of health, conduct, drugs or discipline near it.
+#  Neither half keeps a text by itself: "one of our drivers is on the early round" and "a drugs policy for a depot" go.
+THEIRS_KEPT = "speaks of one of the people somebody works with, with a matter of health, conduct, drugs or discipline"
+_PEOPLE = (r"(?:staff|crew|team|people|personnel|workforce|drivers|pupils|patients|tenants|clients|customers|employees|workers|students|learners|teachers"
+           r"|tutors|nurses|carers|doctors|residents|members|volunteers|managers|supervisors|apprentices|trainees|interns|engineers|technicians|cleaners"
+           r"|guards|players|contractors|assistants|directors|chefs|cooks|waiters|operators|receptionists|agents|builders|fitters|mechanics|installers"
+           r"|electricians|plumbers|pickers|packers|officers|participants|guests|passengers|partners|labourers|cashiers|couriers|riders|pilots|coaches"
+           r"|athletes|lecturers|administrators|accountants|lodgers|neighbours|youngsters|teenagers|children|kids|colleagues)")
+_ONE_OF = re.compile(
+    rf"\b(?:(?:one|another|two|three|a couple|a few) (?:of|from among) (?:our|my|their|your|h(?:is|er)|its|the|these|those) (?:[a-z'-]+ ){{0,3}}?{_PEOPLE}"
+    rf"|(?:a|one|another) (?:[a-z-]+ )?member of (?:our|my|their|your) (?:[a-z-]+ ){{0,2}}?(?:staff|crew|team|personnel)"
+    rf"|(?:an?|one|another) (?:[a-z-]+ ){{1,2}}of (?:ours|mine|theirs))\b")
+_MATTER = re.compile(
+    r"\b(?:drugs?|drunk|drinking|drink-driving|alcohol|cannabis|cocaine|over the limit|breathaly[sz]\w*|tested positive|positive test|failed (?:a|the|h(?:is|er)|their) [a-z ]{0,20}test"
+    r"|sick|sickness|ill|illness|unwell|health|signed off|off work|absen(?:t|ce|ces)|stress(?:ed)?|anxi\w+|depress\w+|injur\w+|hospital\w*|surgery|medic(?:al|ation|ine)\w*"
+    r"|diagnos\w+|pregnan\w+|disab\w+|seizures?|collapsed|fainted|died|dying|treatment|therapy|counselling|self-harm\w*"
+    r"|st(?:ole|eals?|ealing|olen)|theft|thefts|fraud|fight(?:ing)?|fought|punched|hit|assault\w*|harass\w*|bull(?:y|ied|ying)|abus\w+|violen\w+|threat\w*|swore|swearing|shouted"
+    r"|racist|sexist|misconduct|conduct|behaviour|disciplin\w*|dismiss\w*|sack(?:ed|ing)?|fired|suspen(?:d|ded|sion)|(?:written|final|verbal|formal|first) warning"
+    r"|grievance|alleg\w+|accus\w+|caught|arrest\w*|convict\w+|prison|police|criminal|lied|lying|rude|cheat\w*|expel\w*|exclu(?:ded|sion)|truan\w+"
+    r"|turned up late|late again|lateness|asleep)\b")
+_NEAR = 220
+
+
+def theirs_named(text: Any) -> bool:
+    f = re.sub(r"\s+", " ", _form(text))
+    return any(_MATTER.search(f[max(0, m.start() - _NEAR):m.start()] + " . " + f[m.end():m.end() + _NEAR]) for m in _ONE_OF.finditer(f))
+
+
 def _cut_off(word: str, text: str, platform: Any) -> bool:
     """Whether an unknown word is only an ordinary one cut short where the platform clips a long text into a prompt
     ("Solution Architectu"): the start of a word of ours, at the end of a line (or before "(domain ...)", as the floor writes it) of a text of 400 characters or more.
@@ -210,6 +302,8 @@ def not_placed(texts: Any) -> Optional[str]:
         platform, doubtful = _vocabulary()["platform"], _vocabulary()["doubtful"]
         from agentic_core.api.v200.contribute import personal_shapes
         for whole in _parts(texts):
+            if bank_named(whole):                       # W3544 - before the privacy screen, so the reason names it
+                return BANK_KEPT
             if personal_shapes(whole):                  # the platform's one privacy screen: a phone, card or account shape
                 return "holds a contact, card or reference number that can be somebody's"
             if _CODED.search(whole):
@@ -219,6 +313,8 @@ def not_placed(texts: Any) -> Optional[str]:
             m = _PERSON.search(f)
             if m:
                 return f"speaks of a person ({m.group(0)})"
+            if theirs_named(p):
+                return THEIRS_KEPT
             if _A_CHILD.search(f) or any(x in doubtful for w in re.findall(r"[^\W\d_]+", f) for x in _stems(w)):
                 return "holds a word that can be about an illness or a child"
             if any(c.isalpha() and ord(c) > 0x24F for c in f):

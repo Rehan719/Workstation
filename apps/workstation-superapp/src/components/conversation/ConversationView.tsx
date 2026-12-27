@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Compass, Loader2 } from 'lucide-react';
 import { provenanceBadge } from '../../lib/api';
+import { WhyStayed } from '../WhyStayed';   // FU-9755
 import type { UseAvatarSessionReturn } from '../../hooks/useAvatarSession';
 import { renderRichText } from '../RichText';   // W1238 - the one renderer, shared with the AI CEO chat
 
@@ -122,11 +123,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
                   read your profile. Set up the owned model and ask again.
                 </p>
               )}
-              {m.role === 'assistant' && m.keptOnPlatform && (
-                <p data-testid="avatar-kept-on-platform" className="text-xs text-ink-muted px-1">
-                  Not sent to an outside AI model — {m.keptOnPlatform}.
-                </p>
-              )}
+              {m.role === 'assistant' && <WhyStayed reply={{ kept_on_platform: m.keptOnPlatform }} testid="avatar-kept-on-platform" />}
               {m.role === 'assistant' && m.languageRequested && !m.languageHonoured && (
                 <p data-testid="language-not-honoured" className="text-xs font-bold text-warn px-1">
                   {/* W1146 (FU-1293) - the floor's own note, which says what to do about it, when it sent one */}

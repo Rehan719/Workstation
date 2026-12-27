@@ -59033,11 +59033,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3544",
       "note": "G181 review 1 (2026-12-27): the domain tools' form and the avatar's conversation show the sentence now; the entity's own chat, support, the swarm and the other pages that show an AI answer do not yet. G181's second commit (FU-9752, 27 December 2026): on a page with the tick box, a ticked request that stayed says why beside the box, and an unticked one says it was not ticked. Still to do: a page with no box, and a request made while no send is possible because the saved profile is kept. G181 review 2 (27 December 2026): this must be done before the outside model is turned on. Nothing in the running platform holds that: The Owner's pre-flight (scripts/organism_preflight.py --role runtime_small) is red while this row or FU-9751 is open, and docs/DEPLOYMENT.md asks for it before the machine's setting is made.",
       "slot_source": "the item FU-2943 rides",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The app's shell says, under every page, why an answer was not sent outside, read from the replies themselves (lib/whyStayed.ts, components/WhyStayed.tsx), only while the switch is on, in a fixed plain sentence that holds no word of the person's. components/WhyStayed.test.tsx walks every page that shows what served a request. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     }
   ],
   "routes": [

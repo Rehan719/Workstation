@@ -1143,6 +1143,13 @@ query, its stream and the avatar with a stand-in for the outside client: 8 of 10
 the word lists alone), and 50 of 100 ordinary ones were kept in. What left was short and plain ("positive test", "fired today",
 a late period, a drink-driving arrest). It is a small sample by an AI session, not by people. The Owner has still to be shown it.
 
+**Two kinds mended after the second blind measurement (W3544, 2026-12-27).** What it found past the rule was a bank sort code
+and account number, and a firm's driver with a failed drugs test. The rule now keeps, ticked or not, bank details (a UK sort code, an account
+number by its words, an IBAN, a payment card number whose check digit is right) and "one of our drivers" and the like with a matter of
+health, conduct, drugs or discipline near it. No better rate is claimed: the sample is spent, and a new one is needed to measure
+again. Not caught: a sort code written with hyphens that could also be a date and stands with no account number and no word for
+either; a bare account number with no word for it. Each page now also says why an answer stayed (FU-9755), while the switch is on.
+
 **What must be closed first (G181 review 2, 2026-12-27).** Two rows of the register: FU-9751 (the figures above, put to the
 Owner) and FU-9755 (each page that shows an AI answer says why a request stayed on the platform). The
 pre-flight for the role that answers people (`python scripts/organism_preflight.py --role runtime_small`) is red while either is
