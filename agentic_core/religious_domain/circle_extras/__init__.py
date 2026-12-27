@@ -28,6 +28,7 @@ from typing import Any, Dict, Iterable, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
+from agentic_core.auth import one_delete as _one_delete
 from agentic_core.auth.core import get_current_user
 from agentic_core.religious_domain import circle as _ci
 from agentic_core.religious_domain import roles as _roles
@@ -108,7 +109,8 @@ async def qep_circle_word_note_delete(word_note_id: str, user: dict | None = Dep
     """W1828 - the learner takes a note pinned for them out of their view. G58 (FU-2703): NOTE_WORDS typed back, asked
     once the note is known to be the caller's."""
     who = _circle_who(user if isinstance(user, dict) else None)
-    return {**_do(_pinned.delete_word_note, who, word_note_id, confirm), "basis": "the note is deleted from your view"}
+    return {**_do(_pinned.delete_word_note, who, word_note_id, confirm),
+            "journal": _one_delete.journal("circle", word_note_id, who), "basis": "the note is deleted from your view"}
 
 
 @router.post("/circle/attestations", dependencies=_ASKS)
@@ -339,7 +341,8 @@ async def qep_circle_remove_result(kept_id: str, user: dict | None = Depends(get
     learner takes their own back even where scoring is closed to them."""
     from agentic_core.religious_domain.circle_extras import spot_checks as _sc
     who = _circle_who(user if isinstance(user, dict) else None)
-    return {**_do(_sc.remove, who, kept_id), "basis": "removed, with anything your teacher wrote on it"}
+    return {**_do(_sc.remove, who, kept_id), "journal": _one_delete.journal("circle", kept_id, who),
+            "basis": "removed, with anything your teacher wrote on it"}
 
 
 @router.post("/circle/kept-results/{kept_id}/spot-check", dependencies=_ASKS)

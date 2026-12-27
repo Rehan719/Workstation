@@ -132,6 +132,9 @@ class VectorMemory:
         q = self._tokens(query)
         if not q:
             return []
+        from agentic_core.auth import erase_person as _ep193
+        if any(r.get("kind") == "kept" for r in (_ep193.shut_stores() or [])):
+            return []       # review 2 of G193: a deleted question cannot be named while the log is shut, and may be here still
         # §17.5 (W496, FU-258) — the platform namespace stays recallable for the organism's own
         # notes, but a row the GATEWAY wrote there without an account id is a user's prompt and answer
         # in a shared space: those are excluded by their own marker, legacy rows included, so a fix

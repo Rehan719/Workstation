@@ -819,6 +819,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     for prostration): may each be counted with the word beside it, and never as a word? (3) Is this edition, Tanzil's
     Uthmani text, version 1.1, the right one to show people? Default if you say nothing: such a quote stays withheld and
     says why, and no visitor is shown the text from the file.
+  - FU-3074 (built by G149; G193, 27 Dec 2026): if someone with access to the platform's disk puts back an old copy of
+    the records of ended permissions while the platform is stopped, it can notice only when a second record is kept on
+    another disk. On the machine you will use, name a folder on another disk in INTEROP_WITNESS_DIR (or tell us which).
+    Default if you say nothing: this is noticed only while the platform is running, and it says so.
   - FU-3541 (G187 review 2, 27 Dec 2026): the platform carries no font for the Qur'an's text and uses the device's own.
     On one machine a verse was drawn without its last letter, though the text behind it is right. Which font may the
     platform carry, and will a scholar look at verses drawn with it? Recommended: a font made for this text whose

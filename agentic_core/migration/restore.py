@@ -607,10 +607,14 @@ def _refuse_ended_person(b: Dict[str, Any], parts: Dict[str, List[Any]]) -> None
     row gone from a store that is there, was deleted. A shared store that is not there at all says nothing."""
     from agentic_core.auth import erase_person as EP
     me = b["scope"]["person"]
-    known = b.get("self_deletes_before")
+    known, carried = b.get("self_deletes_before"), None
     for e in EP.read_journal(strict=True):
         if e.get("event") == "self_deleted" and e.get("user_id") == me and (
                 str(e.get("id")) not in known if isinstance(known, list) else str(e.get("at")) >= str(b.get("made_at"))):
+            if e.get("store") == "one_thing":       # G193 (FU-3552) - one thing deleted: only a bundle that carries it
+                carried = carried or json.dumps(parts, default=str)
+                if str(e.get("part")).split(":")[1] not in carried:
+                    continue
             raise Refused(ENDED_SAID.format(why="you deleted records of your own"), 409)
     root = pathlib.Path(M.root()).parent
     names, _others = B._accounts(me)

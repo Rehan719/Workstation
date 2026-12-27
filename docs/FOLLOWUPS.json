@@ -51967,8 +51967,8 @@
         "agentic_core/interop/revocations.py"
       ],
       "severity": "medium",
-      "owner_gated": false,
-      "slot": "P17.39",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
       "note": "G149 (2026-12-26): BUILT, LEFT OPEN. agentic_core/interop/witness.py witnesses both records' length and last hash: in the running process's memory always (any store can take it with one call, witness.whole or witness.chained; both files put back, cut or taken away are refused while the platform runs, and stops stand), and in a folder on another disk when the operator names one (INTEROP_WITNESS_DIR, protected, unset), read whenever the record is, so a rollback made while the platform was stopped is refused too. Closes when the machine that will be used has that folder on another disk (witness.state() says whether it is); with none, a rollback made while stopped is not seen, and it says so. Guards test_g149_safety.py test_fu3074_.",
@@ -58647,11 +58647,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P5.1",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3538",
       "note": "",
       "slot_source": "P5.1 holds what only the Windows build shows",
-      "tier": 3
+      "tier": 3,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "config.file_identity: each of the caches takes its key from one open descriptor, before it reads. Guard test_g193_records.py, over the whole of agentic_core. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3590",
@@ -58865,11 +58870,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3538",
       "note": "",
       "slot_source": "P4.2 is the retention register, what is kept of each store and what brings a copy of it back",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "agentic_core/auth/one_delete.py: each single delete a person makes of a thing with an id is one line of the erasure journal (kind, id, account; no word of it), replayed after a restore and refused in a bundle that carries it; every DELETE route has an answer. Five things with no id of their own are FU-3640. Guards test_g193_records.py. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3553",
@@ -58884,11 +58894,16 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P4.2",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3538",
       "note": "",
       "slot_source": "P4.2 is the retention register, what is kept of each store and what brings a copy of it back",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "scripts/backup_older.py and older_copies.lacks: a live folder that lacks decisions its last archive holds is treated as the older one for that store, whatever its file times say, and the backup says which. Guards test_g193_records.py. Learned: nothing new was learned",
+      "closed_on": "2026-12-27",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3554",
@@ -59136,6 +59151,97 @@
       "closed_by": null,
       "note": "",
       "slot_source": "the item FU-2943 rides",
+      "tier": 2
+    },
+    {
+      "id": "FU-3640",
+      "title": "Five single deletes name a thing with no id of its own, so a restored copy brings the thing back",
+      "why": "G193 (FU-3552) journals each single delete by the thing's own id and takes the thing out again after a restore. Five have none: a learner's challenge, a child's challenge, a child's circle, the companion's feedback and one place in a memory palace. Each is kept one for each person or place, so a line naming it would also take out one made since. agentic_core/auth/one_delete.py ANSWERS says so for each. ACCEPT: each of the five is given an id when it is made, or a time the journal's line compares, and a restored copy of it is taken out again, with a guard; or the item says why not.",
+      "source": "G193 (W3538), building FU-3552",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/auth/one_delete.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the same slot as FU-3552, whose remainder it is",
+      "tier": 2
+    },
+    {
+      "id": "FU-3720",
+      "title": "One store copied back without the list that names what it holds brings a deleted thing back unsaid",
+      "why": "G193's replay finds a deleted kept question by its row of the interaction log, an upload by its row of the registry and a shared recording by its row of the circle's store. Where only memory.json, the uploads folder or the recordings folder is copied back by hand, the row is not there and the recall entry or the bytes stay. ACCEPT: the replay takes out the bytes whose name bears a deleted id, and a recall entry can be told by an id of its own, with a guard; or the item says why not.",
+      "source": "G193 (W3538), review 1",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/auth/one_delete.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the same slot as FU-3552, whose remainder it is",
+      "tier": 2
+    },
+    {
+      "id": "FU-3721",
+      "title": "A stop between a single delete and its journal line leaves the delete unjournalled",
+      "why": "Each route deletes the thing and then writes the line (agentic_core/auth/one_delete.py journal), as each delete of everything does. A stop between the two leaves a delete no restore replays, and nothing says so. ACCEPT: the intention is written before the thing goes, and a replay of one whose thing still stands does not take out what its person kept, with a guard; or the item says why not.",
+      "source": "G193 (W3538), review 1",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/auth/one_delete.py",
+        "agentic_core/auth/erase_person.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the same slot as FU-3552, whose remainder it is",
+      "tier": 2
+    },
+    {
+      "id": "FU-3730",
+      "title": "One store that cannot be read, with an erased person's records perhaps in it, still holds the whole platform",
+      "why": "When a restore brings an erased account back, the replay erases it from every store. If one of those stores cannot be read, the erasure stops part way and nothing is served, help and sign-in included, until the Owner mends the file. Since review 2 of G193 a delete of one thing keeps only its own file shut. An erasure could do the same only if it went on past the unreadable store and named it, and if every reader of that store were proven to refuse it.",
+      "source": "G193 review 2",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/auth/erase_person.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the same slot as FU-3552, whose review found it",
+      "tier": 2
+    },
+    {
+      "id": "FU-3731",
+      "title": "A designs file that cannot be read is shown as an empty list",
+      "why": "_load_compositions answers an unreadable resource_compositions.json as no designs, so a person sees their designs gone and not that the file is damaged. The writers refuse, so nothing is lost. The page should say that the list cannot be read.",
+      "source": "G193 review 2",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/api/resource_fabric.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the same slot as FU-3552, whose review found it",
       "tier": 2
     }
   ],

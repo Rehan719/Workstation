@@ -84,6 +84,13 @@ async def reflection_write(request: Request, user: dict | None = Depends(get_cur
     return {"kept": e, "said": "Kept, private to you.", "private": _w.PRIVATE}
 
 
+def _unwritten(own, who, entry_id: str) -> dict:
+    """G193 (FU-3552) - one entry deleted: a line of the journal, so no restore brings it back."""
+    from agentic_core.auth import one_delete
+    return {"deleted": entry_id, "said": "Deleted.",
+            "journal": one_delete.journal("reflection", entry_id, who, own["account_id"])}
+
+
 @router.delete("/reflection/writing/{entry_id}", dependencies=_ASKS)
 async def reflection_unwrite(entry_id: str, user: dict | None = Depends(get_current_user),
                              confirm: Optional[str] = None):
@@ -91,7 +98,7 @@ async def reflection_unwrite(entry_id: str, user: dict | None = Depends(get_curr
     who = _r.learner(_u(user), _r.PROMPTS_HOLD)
     own = _w.owner(who)
     _w.remove(own["account_id"], who, "writing", entry_id, confirm)
-    return {"deleted": entry_id, "said": "Deleted."}
+    return _unwritten(own, who, entry_id)
 
 
 # ── the Fitrah reflection aid (H13) ─────────────────────────────────────────────────────────────────────────────────
@@ -122,7 +129,7 @@ async def reflection_fitrah_unwrite(entry_id: str, user: dict | None = Depends(g
     who = _r.learner(_u(user), _r.FITRAH_HOLD)
     own = _w.owner(who)
     _w.remove(own["account_id"], who, "fitrah", entry_id, confirm)            # G58 (FU-2703)
-    return {"deleted": entry_id, "said": "Deleted."}
+    return _unwritten(own, who, entry_id)
 
 
 # ── the adult's own records: export and delete everything (no hold: their own data) ────────────────────────────────
@@ -188,7 +195,7 @@ async def worship_deed_unwrite(entry_id: str, user: dict | None = Depends(get_cu
     who = _r.learner(_u(user), _r.WORSHIP_HOLD)
     own = _w.owner(who)
     _w.remove(own["account_id"], who, "deeds", entry_id, confirm)             # G58 (FU-2703)
-    return {"deleted": entry_id, "said": "Deleted."}
+    return _unwritten(own, who, entry_id)
 
 
 # ── duas and ayat by topic (H53), guidance by topic (H54) ───────────────────────────────────────────────────────────

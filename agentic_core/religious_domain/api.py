@@ -2314,11 +2314,17 @@ async def qep_circle_share(body: CircleShareIn, user: dict | None = Depends(get_
             "basis": "shared with your circle's educator only, until you stop sharing it"}
 
 
+def _one_gone(thing: str, who) -> str:
+    """G193 (FU-3552) - a note deleted or a share ended is a line of the journal, so no restore brings it back."""
+    from agentic_core.auth import one_delete
+    return one_delete.journal("circle", thing, who)
+
+
 @router.delete("/circle/shares/{share_id}", dependencies=_ASKS)
 async def qep_circle_stop(share_id: str, user: dict | None = Depends(get_current_user)):
     """W1778 - Stop sharing: out of the educator's view at once (a recording's bytes deleted with it)."""
     who = _circle_who(user if isinstance(user, dict) else None)
-    return {**_circle_do(_circle.stop_sharing, who, share_id),
+    return {**_circle_do(_circle.stop_sharing, who, share_id), "journal": _one_gone(share_id, who),
             "basis": "no longer shared: your educator no longer sees it, and a recording's bytes were deleted"}
 
 
@@ -2375,7 +2381,7 @@ async def qep_note(note_id: str, user: dict | None = Depends(get_current_user)):
 async def qep_note_delete(note_id: str, user: dict | None = Depends(get_current_user), confirm: Optional[str] = None):
     """W1778 - delete one of the learner's own notes. G58 (FU-2703): NOTE_WORDS typed back, once it is theirs."""
     who = _circle_who(user if isinstance(user, dict) else None)
-    return {**_circle_do(_circle.delete_note, who, note_id, confirm), "basis": "deleted at your request"}
+    return {**_circle_do(_circle.delete_note, who, note_id, confirm), "journal": _one_gone(note_id, who), "basis": "deleted at your request"}
 
 
 #  W1908 (P6.4) - the memorisation extras (religious_domain/memorisation_extras): one mount line

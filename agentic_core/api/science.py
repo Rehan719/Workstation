@@ -1394,6 +1394,12 @@ async def science_library_collection(collection_id: str, req: LibraryCollection,
                                                      name=req.name, add=req.add, remove=req.remove), "collection")
 
 
+def _g193_gone(kind: str, thing: str, owner, user, said: dict) -> dict:
+    """G193 (FU-3552) - one source or collection deleted is a line of the journal, so no restore brings it back."""
+    from agentic_core.auth import one_delete
+    return {**said, "journal": one_delete.journal(kind, thing, user if owner else None, owner)}
+
+
 @router.delete("/library/collections/{collection_id}")
 async def science_library_collection_delete(collection_id: str, vsb_id: _Opt15[str] = None,
                                             confirm: _Opt15[str] = None,
@@ -1404,9 +1410,9 @@ async def science_library_collection_delete(collection_id: str, vsb_id: _Opt15[s
     owner = _g15_owner(user)
     from agentic_core.api._irreversible import typed_back as _tb25
     from agentic_core.science import evidence as _ev25, library as _lb25
-    return _g15_call(lambda: _lb25.delete_collection(
+    return _g193_gone("science_collection", collection_id, owner, user, _g15_call(lambda: _lb25.delete_collection(
         owner, vsb_id if vsb_id else _ev25.ANY, collection_id,
-        ask=lambda name: _tb25(confirm, name, "the collection's name")), "collection")
+        ask=lambda name: _tb25(confirm, name, "the collection's name")), "collection"))
 
 
 @router.post("/library/import")
@@ -1483,9 +1489,9 @@ async def science_library_source_delete(source_id: str, vsb_id: _Opt15[str] = No
     owner = _g15_owner(user)
     from agentic_core.api._irreversible import typed_back as _tb25
     from agentic_core.science import evidence as _ev25, library as _lb25
-    return _g15_call(lambda: _lb25.delete_source(
+    return _g193_gone("science_source", source_id, owner, user, _g15_call(lambda: _lb25.delete_source(
         owner, vsb_id if vsb_id else _ev25.ANY, source_id,
-        ask=lambda name: _tb25(confirm, name, "the source's name")), "source")
+        ask=lambda name: _tb25(confirm, name, "the source's name")), "source"))
 
 
 @router.post("/library/delete-everything")

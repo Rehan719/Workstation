@@ -632,6 +632,16 @@ under a lockstep test, so the API dropped with it in the same commit.
 ---
 
 ## 8. Changelog (dated, append-only)
+- **2026-12-27 (G193, W3538, the half on restores; P4.2; FU-3552)** — A restore brought back single things a person had
+  deleted. Each single delete is now journalled by the thing's own id, and taken out again after a restore, before the next
+  request is answered. A store that nobody can read stays shut, unchanged, and is said to be: it held the whole platform
+  before, help and sign-in included. What a restored copy lacks of later decisions is named. Open: FU-3640 (five deletes
+  have no id), FU-3720, FU-3721, FU-3730 (an erasure of a whole account that meets such a store still holds everything),
+  FU-3731.
+- **2026-12-27 (landing; the support page)** — After a sentence of distress the support page fell to its error screen: the
+  answer opens no ticket, and the page read a ticket's record in it. Found by driving the served build. It now shows where
+  help is, and says that no ticket was opened. 97 pages were then driven with such a sentence, and none broke. A guard
+  holds that the help comes before the tick that would let words leave.
 - **2026-12-27 (G181, W3542; P4.2)** — The platform's own words and acts had a second door that anybody signed in could take:
   the notes a cascade leaves for the next, the run history, the proposed offerings, the directives' titles and acting on
   the alignment. Each now follows the rule of the first: the Owner's and administrators' only, an entity's own from its own

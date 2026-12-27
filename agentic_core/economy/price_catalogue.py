@@ -639,21 +639,22 @@ def _allowance_faults(vid: Any, v: Dict[str, Any], mp: Any) -> List[str]:
 
 
 _lock = threading.Lock()
-_cache: Dict[Tuple[str, int, int, bool, int, int], Any] = {}
+_cache: Dict[Tuple[str, bool, tuple], Any] = {}
 
 
 def load(path: Optional[Path] = None) -> Dict[str, Any]:
     """The catalogue, validated and expanded; raises CatalogueRefused with every reason when it fails. Read again
     whenever the file changes (its path, size and modification time), and never written."""
     p = Path(path or PATH)
+    from agentic_core.config import file_identity
     try:
-        st = p.stat()
+        is_now = file_identity(p)                # G193 (FU-3570): through a descriptor, so Windows sees an edit too
     except OSError as e:
         raise CatalogueRefused([f"the file could not be read ({type(e).__name__})"]) from None
     pinned = _is_tracked(p)                      # W1782: the pins are part of what was checked, so part of the key
     #  review 2 of M30: the file's inode and change time are in the key too: a file replaced with one of the same size
     #  and modification time (a copy that keeps times, a rename over it) served the figures read before
-    key = (str(p), st.st_mtime_ns, st.st_size, pinned, st.st_ino, st.st_ctime_ns)
+    key = (str(p), pinned, is_now)
     with _lock:
         hit = _cache.get(key)
     if hit is None:

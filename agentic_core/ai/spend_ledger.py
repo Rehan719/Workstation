@@ -200,11 +200,11 @@ def _row_faults(r: Any) -> List[str]:
 def prices() -> Dict[str, Any]:
     """The table, read whole and strictly, cached on the file's path, inode, size, mtime and ctime. A version that is
     not pinned, or whose digest is not its pin, refuses the whole table."""
+    from agentic_core.config import file_identity
     try:
-        st = os.stat(PRICES)
+        key = (str(PRICES), *file_identity(PRICES))        # G193 (FU-3570): through a descriptor
     except OSError as exc:
         return {"ok": False, "why": f"the price table could not be read ({exc.__class__.__name__})"}
-    key = (str(PRICES), st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
     with _CACHE_LOCK:
         if key in _PRICE_CACHE:
             return _PRICE_CACHE[key]

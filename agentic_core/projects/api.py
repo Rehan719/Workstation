@@ -562,6 +562,8 @@ async def delete_project(project_id: str, confirm_title: str | None = None,
             "Not deleted: deleting a project cannot be undone, so it needs the project's title typed back exactly "
             "(confirm_title), and it was not."))
     _path(project_id).unlink()
+    from agentic_core.auth import one_delete                       # G193 (FU-3552)
+    one_delete.journal("project", project_id, user)
     #  W678 - a proposal still pending for this project is told so, with the time. Nothing else about it changes:
     #  approving it already refuses (the project is gone), and now the record says why.
     for _p in _all_proposals():
