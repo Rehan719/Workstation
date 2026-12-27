@@ -13,10 +13,10 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 0,
-  "pages": 333,
-  "rendered_test_files": 467,
-  "testids_declared": 3137,
-  "testids_exercised": 2571,
+  "pages": 334,
+  "rendered_test_files": 469,
+  "testids_declared": 3138,
+  "testids_exercised": 2572,
   "testids_not_exercised": 566,
   "testids_acts_not_exercised": 1,
   "testids_says_not_exercised": 201,
@@ -9200,8 +9200,8 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 5,
-   "testids_exercised": 3
+   "testids": 6,
+   "testids_exercised": 4
   },
   "apps/workstation-superapp/src/components/qep/SpotChecks.tsx": {
    "tests": 0,
@@ -50414,7 +50414,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx"
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx",
+    "apps/workstation-superapp/src/components/qep/verseFont.test.tsx"
    ]
   },
   "screen-heading": {
@@ -53050,6 +53051,15 @@
    "exercised": false,
    "queried_by": [],
    "carries": "says"
+  },
+  "verse-font-credit": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/verseFont.test.tsx"
+   ]
   },
   "vitals-mesh": {
    "pages": [
