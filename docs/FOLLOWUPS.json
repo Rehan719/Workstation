@@ -58963,7 +58963,7 @@
       "slot": "OWNER",
       "status": "open",
       "closed_by": null,
-      "note": "G194 (W3539, 27 Dec 2026): built under the Owner's standing ruling by the coordinator's decision, with FU-3594: the three pages are on the child's own screens, in a child's words, the ways to get help first, and only the safeguarding lead reads what a child writes there. Left: the Owner says whether that is how they want it, before the children's hold opens. Review 1 of G194 (27 Dec 2026): a complaint the child marks as about the lead is kept from the lead, and any other administrator reads and answers it; the Owner says whether that is right.",
+      "note": "G194 (W3539, 27 Dec 2026): built under the Owner's standing ruling by the coordinator's decision, with FU-3594: the three pages are on the child's own screens, in a child's words, the ways to get help first, and only the safeguarding lead reads what a child writes there. Left: the Owner says whether that is how they want it, before the children's hold opens. The Owner ruled on 27 December 2026. Asked \"When a child's worry or complaint is about the safeguarding lead, may another administrator read it instead?\", the Owner answered \"No, lead only\". That part is settled: the child is told so before writing, and whom to tell instead (FU-3740).",
       "tier": 2
     },
     {
@@ -58980,9 +58980,10 @@
       "severity": "high",
       "owner_gated": true,
       "slot": "OWNER",
-      "status": "open",
-      "closed_by": null,
-      "tier": 2
+      "status": "done",
+      "closed_by": "W3539",
+      "tier": 2,
+      "note": "The Owner ruled on 27 December 2026. Asked \"When a child's worry or complaint is about the safeguarding lead, may another administrator read it instead?\", the Owner answered \"No, lead only\". So nobody else is named, and what this row asked for beyond that is not built. Built instead: before writing, beside each of the three boxes the lead reads, the child is told that nobody else here reads it, not to write there about the lead, and to tell another grown-up they trust, Childline on 0800 1111, or 999 in danger; the grown-ups' pages say the same (test_g194r1_)."
     }
   ],
   "routes": [

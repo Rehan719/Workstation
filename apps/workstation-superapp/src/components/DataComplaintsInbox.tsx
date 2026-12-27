@@ -12,7 +12,7 @@ type Complaint = {
   reference: string; received_at: string; words: string | null; contact: string | null; state: string; turn: number;
   steps: { did: string; at: string; by: string; note?: string; why?: string }[];
   answers: { at: string; by: string; outcome: string; answer: string }[];
-  from_a_child?: boolean; about_the_lead?: boolean; for_the_lead?: string;      // G194 (FU-3594)
+  from_a_child?: boolean; for_the_lead?: string;      // G194 (FU-3594)
 };
 type Listed = {
   complaints: Complaint[]; waiting: number; finished: number; more_not_shown: number; offset: number; kept: number;
@@ -47,7 +47,6 @@ const One: React.FC<{ c: Complaint; outcomes: Record<string, string>; done: (sai
     <article data-testid="data-complaint-item" aria-label={`Complaint ${c.reference}`} className="border-t border-subtle pt-4 space-y-3 min-w-0">
       <h3 className="text-sm font-black text-ink break-words">{c.reference}: {c.state}</h3>
       {c.for_the_lead ? <p data-testid="data-complaint-for-the-lead" className="text-sm text-ink">{c.for_the_lead}</p>
-        : c.about_the_lead ? <p data-testid="data-complaint-about-the-lead" className="text-sm font-bold text-ink">A child wrote this and says that it is about the safeguarding lead. The lead is not shown it here: do not pass it to them. Read it first for danger. Write your answer in short, plain words: the child reads it.</p>
         : c.from_a_child && <p data-testid="data-complaint-from-a-child" className="text-sm font-bold text-ink">A child wrote this. Only you, the safeguarding lead, can read it. Read it first for danger. Write your answer in short, plain words: the child reads it.</p>}
       {c.words !== null && <p data-testid="data-complaint-item-words" dir="auto" className="text-sm text-ink whitespace-pre-wrap break-words">{c.words}</p>}
       {c.contact && <p className="text-sm text-ink-secondary break-words">To reach them: <bdi>{c.contact}</bdi></p>}

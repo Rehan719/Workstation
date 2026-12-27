@@ -175,11 +175,8 @@ async def child_complains(request: Request, user: dict | None = Depends(get_curr
         made = await dca.keep_one(request, from_a_child=True)
     except HTTPException as exc:
         raise _in_a_childs_words(exc) from None
-    about = made["about_the_lead"]                      # the lead is not told of one that is about the lead
-    if not about:
-        await _put_before_the_lead(made["reference"], ca.WHERE_COMPLAINT)
-    readable = await _off(ca.another_reads if about else ca.can_be_read)
-    return dca._said({"number": made["reference"], "key": made["key"], **cw.kept(readable, key=True, another=about)})
+    await _put_before_the_lead(made["reference"], ca.WHERE_COMPLAINT)
+    return dca._said({"number": made["reference"], "key": made["key"], **cw.kept(ca.can_be_read(), key=True)})
 
 
 async def _put_before_the_lead(number: str, where: str) -> None:

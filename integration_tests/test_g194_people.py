@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import pathlib
 import sys
 from datetime import datetime, timedelta, timezone
@@ -159,7 +160,7 @@ def test_fu3594_a_childs_refusal_is_in_a_childs_words_and_nobody_else_uses_the_d
 def test_fu3594_the_words_are_short_plain_and_promise_nothing():
     from agentic_core.auth import child_ways as cw
     import re
-    words = json.dumps([cw.said(True), cw.said(False), cw.said(True, True), cw.kept(True, True, True), cw._DECIDED, cw.kept(True, True), cw.kept(False, False), cw._REFUSED, cw._STANDS, cw.NOT_KEPT])
+    words = json.dumps([cw.said(True), cw.said(False), cw._DECIDED, cw.kept(True, True), cw.kept(False, False), cw._REFUSED, cw._STANDS, cw.NOT_KEPT])
     assert not re.search(r"\b(?:data|complaint|accessibility|administrator|browser storage|regulator|submit|privacy|safeguarding)\b", words, re.I)
     for text in (v for v in vars(cw).values() if isinstance(v, str) and v != cw.__doc__ and v[:1].isupper()):
         assert max(len(s.split()) for s in re.split(r"[.!?]", text)) <= 24, text
@@ -167,44 +168,40 @@ def test_fu3594_the_words_are_short_plain_and_promise_nothing():
 
 
 # ── review 1 of G194 ────────────────────────────────────────────────────────────────────────────────────────────────
-def test_g194r1_a_complaint_about_the_lead_never_lands_with_the_lead_and_does_not_wait_unseen(kid):
-    """The lead is shown nothing of it, not that it is there; another administrator is told, reads it and answers; the child
-    is told who before writing, and is told when there is nobody."""
-    from agentic_core.auth import child_accounts as ca, child_ways as cw, core
+def test_g194r1_the_child_is_told_before_writing_that_only_the_lead_reads_it_and_whom_to_tell_of_the_lead(kid, monkeypatch):
+    """The Owner, 27 December 2026: "No, lead only" (FU-3740). Beside each box the lead reads, a lead known or not; the
+    grown-ups' pages say the same; and nothing takes a mark that would send one to anybody else."""
+    from agentic_core.auth import child_accounts as ca, child_ways as cw
     c, H = kid["client"], kid["H"]
-    way = lambda: c.get(f"{KID}/home", headers=H["one"]).json()["ways"]["my_information"]                # noqa: E731
-    waits = lambda who: json.dumps(c.get("/api/v1/waiting", headers=H[who]).json())                      # noqa: E731
-    assert way()["about_reader_who"] == cw.ABOUT_READER_WHO
-    got = _post(kid, "one", f"{KID}/my-information", {"words": SAID, "about_the_reader": True}).json()
-    n, act = got["number"], f"{DC}/{got['number']}"
-    assert got["said"] == cw.KEPT_ANOTHER
-    for show in ("waiting", "finished"):
-        seen = c.get(f"{DC}?show={show}", headers=H["lead"])
-        assert n not in seen.text and SAID not in seen.text and seen.json()["waiting"] == seen.json()["kept"] == 0
-    assert n not in waits("lead") and ca.read_queue() == ([], 0) and n in waits("adm")
-    outcome = next(iter(c.get(DC, headers=H["adm"]).json()["outcomes"]))
-    for url, body in ((f"{act}/look", {"turn": 1, "note": ""}), (f"{act}/answer", {"turn": 1, "outcome": outcome, "answer": "made-up answer"}),
-                      (f"{act}/remove", {"confirm_reference": n, "why": "made-up: no reason"})):
-        assert _post(kid, "lead", url, body).status_code == 404, url
-    row = c.get(DC, headers=H["adm"]).json()["complaints"][0]
-    assert row["words"] == SAID and row["about_the_lead"] is True and "for_the_lead" not in row
-    assert _post(kid, "adm", f"{act}/answer", {"turn": 1, "outcome": outcome, "answer": "made-up answer"}).status_code == 200
-    #  the child reads it in a child's words, never the adult's sentence
-    read = _post(kid, "one", f"{KID}/my-information/answer", {"reference": n, "key": got["key"]}).json()
-    assert read["answers"] == [f"{cw._DECIDED[outcome]} made-up answer"]
+    for owner in ("g155-lead", ""):
+        monkeypatch.setenv("WORKSTATION_OWNER_ID", owner)
+        home = c.get(f"{KID}/home", headers=H["one"]).json()
+        boxes = (home["ways"]["my_information"], home["ways"]["hard_to_use"], home["tell_someone"])
+        assert [b["about_reader"] for b in boxes] == [ca.ABOUT_THE_READER] * 3
+    monkeypatch.setenv("WORKSTATION_OWNER_ID", "g155-lead")
+    said = ca.ABOUT_THE_READER
+    assert [w in said for w in ("do not write it in this box", "grown-up you trust", "Childline on 0800 1111", "call 999", "anything else")] == [True] * 5
+    assert "Nobody else here" in cw.READ_BY and "Only the grown-up who keeps children safe here can read it" in ca.TELL_SOMEONE
+    #  what the platform has not read of Childline (FU-3520) is not said, to a child or a grown-up
+    assert not re.search(r"free|any time|24|hours", said + ca.FROM_A_CHILD)
+    assert max(len(s.split()) for s in re.split(r"[.?]", said)) <= 16
+    assert "only the safeguarding lead reads it, and nobody else here" in ca.FROM_A_CHILD and "0800 1111" in ca.FROM_A_CHILD
+    assert c.get(f"{DC}/about").json()["first"]["from_a_child"] == ca.FROM_A_CHILD
+    monkeypatch.setattr(ca, "children_of", lambda u: [])
+    assert ca.guardian_page({})["from_a_child"] == ca.FROM_A_CHILD
+    #  a mark that it is about the lead is refused and nothing is kept
+    assert _post(kid, "one", f"{KID}/my-information", {"words": SAID, "about_the_reader": True}).status_code == 422
+    assert c.get(DC, headers=H["lead"]).json()["kept"] == 0
+
+
+def test_g194r1_a_child_reads_a_childs_sentence_for_what_was_decided(kid):
+    from agentic_core.auth import child_ways as cw
     from agentic_core.support import data_complaints as dc
     assert set(cw._DECIDED) == set(dc.OUTCOMES)
-    #  the tick is the child's alone: the open door does not take it
-    assert _post(kid, "two", DC, {"words": SAID, "about_the_reader": True}).status_code == 422
-    #  no other administrator who is a person (an AI's account is none): the child is told so, before and after
-    users = core._load_users()
-    users["g155-adm"]["role"] = "user"
-    for name, a in users.items():
-        if name not in ("g155-lead", "g155-ai") and a.get("role") == "admin":
-            a["role"] = "user"
-    core._save_users(users)
-    assert way()["about_reader_who"] == cw.ABOUT_READER_NOBODY and "Childline" in cw.ABOUT_READER_NOBODY
-    assert _post(kid, "one", f"{KID}/my-information", {"words": SAID, "about_the_reader": True}).json()["said"] == cw.KEPT_NOBODY
+    got = _post(kid, "one", f"{KID}/my-information", {"words": SAID}).json()
+    assert _post(kid, "lead", f"{DC}/{got['number']}/answer", {"turn": 1, "outcome": "not_agreed", "answer": "made-up answer"}).status_code == 200
+    read = _post(kid, "one", f"{KID}/my-information/answer", {"reference": got["number"], "key": got["key"]}).json()
+    assert read["answers"] == [f"{cw._DECIDED['not_agreed']} made-up answer"]
 
 
 def test_g194r1_what_a_child_writes_is_put_before_the_lead_the_concerns_way_at_once(kid, monkeypatch):

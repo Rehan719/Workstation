@@ -10,7 +10,7 @@ import { ApiError, apiJson, errorMessage } from '../lib/api';
 
 const COMPLAINTS = '/api/v1/support/data-complaints';
 
-type First = { said: string; routes: UrgentRoute[]; a_child: string; a_child_elsewhere: string; if_you_are_a_child: string };
+type First = { said: string; routes: UrgentRoute[]; a_child: string; a_child_elsewhere: string; if_you_are_a_child: string; from_a_child?: string };
 type Regulator = { said: string; page: string | null; name: string | null; read_on: string | null };
 type About = {
   first: First; who_reads: string; what_happens: string[]; no_date: string; kept: string; contact_said: string;
@@ -39,6 +39,7 @@ const FirstLines: React.FC<{ first: First }> = ({ first }) => (
     <p data-testid="data-complaint-if-a-child" className="text-sm text-ink break-words">{first.if_you_are_a_child}</p>
     <p className="text-sm text-ink break-words">{first.a_child}</p>
     <p className={small}>{first.a_child_elsewhere}</p>
+    {first.from_a_child && <p data-testid="data-complaint-from-child-mode" className="text-sm text-ink break-words">{first.from_a_child}</p>}
     <details>
       <summary className="text-sm text-ink underline cursor-pointer">Who to call, and where</summary>
       <div className="pt-2 break-words"><UrgentRoutes routes={first.routes} /></div>

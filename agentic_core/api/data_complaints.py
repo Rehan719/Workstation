@@ -156,7 +156,8 @@ def _first() -> Dict[str, Any]:
             "routes": [by_id[i] for i in wanted],
             "a_child": "If you are worried about a child: in England, " + care.childrens_route() + ".",
             "a_child_elsewhere": care.ni_at_risk("child at risk"),
-            "if_you_are_a_child": "Are you a child? " + " ".join(child_accounts.URGENT)}
+            "if_you_are_a_child": "Are you a child? " + " ".join(child_accounts.URGENT),
+            "from_a_child": child_accounts.FROM_A_CHILD}
 
 
 def _regulator() -> Dict[str, Any]:
@@ -186,11 +187,10 @@ async def make_data_complaint(request: Request):
                   "no_date": NO_DATE, "regulator": _regulator()})
 
 
-async def keep_one(request: Request, from_a_child: bool = False) -> Dict[str, Any]:
+async def keep_one(request: Request, from_a_child: bool = False) -> Dict[str, str]:
     """One complaint read, counted and kept, for this door and for child mode's (api/child_mode.py, G194): the same bounds."""
     body = await _body(request)
-    about = body.pop("about_the_reader", False) if from_a_child else False      # the child's own tick, from child mode only
-    if set(body) - {"words", "contact"} or not isinstance(about, bool):
+    if set(body) - {"words", "contact"}:
         raise HTTPException(status_code=422, detail=NOT_JSON)
     who = overload.caller_of(request.scope)        # "account:..." for a sign-in this platform made, else "address:..."
     lane = who.split(":", 1)[0]
@@ -207,8 +207,7 @@ async def keep_one(request: Request, from_a_child: bool = False) -> Dict[str, An
     core._attempt_count(addr)
     core._attempt_count(everyone)
     try:
-        made = await run_in_threadpool(dc.make, text, reach, lane == "account", from_a_child, about)
-        return {**made, "about_the_lead": about} if from_a_child else made
+        return await run_in_threadpool(dc.make, text, reach, lane == "account", from_a_child)
     except dc.Refused as exc:
         if exc.status == 503 and exc.why == dc.FULL:
             _turned_away("full")

@@ -6,34 +6,31 @@ the child's own screens now (pages/children/ChildWays.tsx), each under the ways 
 screen; the coordinator's decision of 27 December 2026 under the Owner's standing ruling.
 
 WHO READS IT. The safeguarding lead and nobody else: a child may write here what they would tell nobody. While no lead is known
-nobody can read it, and the child is told that first. It is an open question for the Owner whether that is right (FU-3561).
+nobody can read it, and the child is told that first.
 Nothing here is sent to anyone, no model reads it, and which child wrote it is not kept. English only, as child mode is.
 
-Review 1 of G194: (1) A COMPLAINT ABOUT THE LEAD does not land with the lead. A child ticks that it is about the grown-up who
-reads these: the lead is not shown it, and any other administrator reads and answers it, as they do an adult's. Where there is
-none, the child is told so before writing. (2) WHAT A CHILD WRITES HERE MAY BE A CONCERN OF HARM, so each one also puts a line
-in the safeguarding queue at once (child_accounts.a_child_wrote): the lead is told on every page that one waits. (3) A child
+A COMPLAINT ABOUT THE LEAD. The Owner's ruling of 27 December 2026, asked whether another administrator may read it instead:
+"No, lead only". So nobody else reads one, and the child is told before writing, beside each box, not to write it here and whom
+to tell (child_accounts.ABOUT_THE_READER).
+
+Review 1 of G194: (1) WHAT A CHILD WRITES HERE MAY BE A CONCERN OF HARM, so each one also puts a line
+in the safeguarding queue at once (child_accounts.a_child_wrote): the lead is told on every page that one waits. (2) A child
 who is being hurt has a button beside Send that takes the same words the concern's way, with who sent them.
 """
 from __future__ import annotations
 
+from agentic_core.auth.child_accounts import ABOUT_THE_READER
+
 READ_BY = "The grown-up who keeps children safe here reads it. Nobody else here does. We cannot say when they will."
 READ_BY_NOBODY = "Tell a grown-up you trust. If you write here, your words are kept, but nobody here can read them yet."
 GROWN_UP = "A grown-up you trust can also do this for you, from their own page."
-ABOUT_READER = "This is about the grown-up who keeps children safe here."
-ABOUT_READER_WHO = ("Then that grown-up is not shown it here. Another grown-up who works here can read it. We cannot say when they "
-                    "will. If you feel unsafe, do not wait for us. Tell a grown-up you trust now.")
-ABOUT_READER_NOBODY = ("Then that grown-up is not shown it here, and nobody else can read it yet. Do not wait for us. Tell another "
-                       "grown-up you trust now, or contact Childline.")
-UNSAFE = "Is somebody hurting you, or do you feel unsafe? Press this button instead. It says that it is from you."
+UNSAFE = "Is somebody hurting you, or do you feel unsafe? Press this button instead. It goes to the same place and says that it is from you."
 UNSAFE_BUTTON = "Tell someone about this"
 NOT_FOR_DANGER = "If something has upset you or made you feel unsafe, use the button Tell someone. You can find it at the end of this page."
 NO_NAMES = ("You do not need to write your name, where you live or your school. If you press Send, the grown-up who "
             "reads it is not told who you are.")
 KEPT_LEAD = "Thank you for telling us. We have kept what you wrote. The grown-up who keeps children safe here can read it."
 KEPT_NOBODY = "We have kept what you wrote, but nobody here can read it yet. Please tell a grown-up you trust too."
-KEPT_ANOTHER = ("Thank you for telling us. We have kept what you wrote. Another grown-up who works here can read it. The "
-                "grown-up it is about is not shown it here.")
 KEEP_BOTH = ("Write down this number and this secret code. You need both to read the answer. Keep them safe: anybody who has "
              "both can read the answer too. You can ask a grown-up you trust to help you. We cannot show the code again.")
 KEEP_NUMBER = "This is the number of what you wrote. Nobody writes back to you here. You can show the number to a grown-up you trust."
@@ -67,19 +64,16 @@ def decided(sentence: str) -> str:
     return next((_DECIDED[k] for k, v in OUTCOMES.items() if v == sentence and k in _DECIDED), "")
 
 
-def said(can_be_read: bool, another_reads: bool = False) -> dict:
+def said(can_be_read: bool) -> dict:
     """The words of the three screens, as they stand now."""
     who = READ_BY if can_be_read else READ_BY_NOBODY
     both = {"who": who, "not_for_danger": NOT_FOR_DANGER, "no_names": NO_NAMES, "grown_up": GROWN_UP,
-            "unsafe": UNSAFE, "unsafe_button": UNSAFE_BUTTON}
-    #  offered only while a lead is known: with none, every administrator is told that it waits and nobody reads it
-    about = {"about_reader": ABOUT_READER, "about_reader_who": ABOUT_READER_WHO if another_reads else ABOUT_READER_NOBODY} \
-        if can_be_read else {}
+            "about_reader": ABOUT_THE_READER, "unsafe": UNSAFE, "unsafe_button": UNSAFE_BUTTON}
     return {
         "my_information": {
             "name": "Tell us if we used something about you in a wrong way",
             "about": "This is for things we know about you: what you wrote here, or what somebody wrote about you.",
-            "ask": "What happened? What would you like us to put right?", **both, **about},
+            "ask": "What happened? What would you like us to put right?", **both},
         "hard_to_use": {
             "name": "Tell us if something is hard to use",
             "about": "Is something hard to see, hear, read or press? Do you need it in another way? Tell us.",
@@ -93,9 +87,8 @@ def said(can_be_read: bool, another_reads: bool = False) -> dict:
     }
 
 
-def kept(can_be_read: bool, key: bool, another: bool = False) -> dict:
-    """`another`: it is about the lead, so whether it can be read is asked of the other administrators."""
-    return {"said": (KEPT_ANOTHER if another else KEPT_LEAD) if can_be_read else KEPT_NOBODY, "keep": KEEP_BOTH if key else KEEP_NUMBER}
+def kept(can_be_read: bool, key: bool) -> dict:
+    return {"said": KEPT_LEAD if can_be_read else KEPT_NOBODY, "keep": KEEP_BOTH if key else KEEP_NUMBER}
 
 
 def stands(state: str) -> str:
