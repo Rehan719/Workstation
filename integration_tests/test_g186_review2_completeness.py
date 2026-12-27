@@ -1,0 +1,184 @@
+"""merged round G186, review 2 (FU-3516, P16.21 clause 4) - WHAT WAS MISSING FROM A PERSON'S OWN FILE: the words and places
+an erasure took that no rule read, each planted in the shape its own writer keeps; the files and rows left out without a
+word; and what the file said that was not so. Every person is made up."""
+from __future__ import annotations
+
+import json
+import pathlib
+import sqlite3
+import sys
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from integration_tests.bundle_erasure_table import wrong  # noqa: E402
+from integration_tests.test_g159_bundle import _held, _person, _put, _whole, biz  # noqa: E402,F401
+
+
+def _planted(me, other):
+    """{store: a document as its writer keeps it}: each word of ME's starts MINE, each of OTHER's THEIRS."""
+    a, b, label = me["user_id"], other["user_id"], "account:" + me["user_id"]
+    return {
+        "commissions.json": {"commissions": {"c1": {
+            "id": "c1", "scope": "vsb-1", "kind": "bd", "opened_by": b, "principals": {"proposer": b}, "need": {"what": "THEIRS need"},
+            "bd": {"history": [
+                {"from": None, "to": "signal", "principal_id": a, "at": "2026-12-01", "evidence": "MINE bd evidence", "parties": [{"name": "MINE bd party"}]},
+                {"from": "signal", "to": "qualified", "principal_id": b, "at": "2026-12-02", "evidence": "THEIRS evidence", "parties": []}],
+                "records": [{"id": "r-1", "kind": "benchmark", "principal_id": a, "name": "MINE bd name", "text": "MINE bd text",
+                             "source": "MINE bd source", "competitor": "MINE bd competitor", "measure": "MINE bd measure"}]}}}},
+        "qep_community.json": {"posts": [], "reactions": [], "shares": [], "rsvps": [], "events": [
+            {"id": "ce-1", "title": "MINE event", "address": "MINE event address", "note": "MINE event note", "starts_at": "2026-12-30",
+             "organiser": me["username"], "organiser_id": a}],
+            "questions": [{"id": "sq-1", "text": "MINE question", "passages": ["2:255"], "asker": me["username"], "asker_id": a, "on": "2026-12-01"}],
+            "answers": [{"id": "sa-1", "key": "k", "text": "MINE scholar answer", "scholar_account": me["username"], "scholar_account_id": a},
+                        {"id": "sa-2", "key": "k", "text": "THEIRS answer", "scholar_account": other["username"], "scholar_account_id": b}]},
+        "qep_translations.json": {"translators": [], "reviewers": [], "proposals": [
+            {"id": "tp-1", "locale": "fr", "key": "k", "text": "THEIRS proposal", "by": other["username"], "by_id": b, "status": "returned",
+             "reviewed_by": me["username"], "reviewed_by_id": a, "reviewed_on": "2026-12-03", "note": "MINE review note"}]},
+        "interop/commerce/records.json": {
+            "sessions": {"s1": {"id": "s1", "buyer": "account:" + b, "prepared_by": label, "currency": "MINE prepared currency"}}, "orders": {},
+            "disputes": {"d1": {"id": "d1", "buyer": label, "reason": "MINE reason", "state": "under_review", "history": [
+                {"to": "opened", "by": "the buyer", "at": "2026-12-01", "note": "MINE dispute note"},
+                {"to": "under_review", "by": "the merchant's owner", "at": "2026-12-02", "note": "THEIRS dispute note"}]}},
+            "synthetic_balances": {"buyers": {label: 4242424, "account:" + b: 5151515}}},
+        "org/vsb-1/assignments.json": {"assignments": [
+            {"id": "as-1", "filed_by": a, "created_at": "MINE filed at", "checks": [{"met": True, "note": "MINE check note", "by": a, "at": "2026-12-01"},
+                                                                 {"met": False, "note": "THEIRS check note", "by": b}],
+             "failures": [{"error": "MINE failure", "by": a, "at": "2026-12-01"}]}]},
+        "org/vsb-1/mentoring.json": {"pairs": [{"mentor": a, "learner": b, "expertise": "MINE expertise", "state": "active"}]},
+        "org/vsb-1/messages/ch-1/repairs.json": {"repairs": [{"by": a, "by_label": "MINE label", "at": "MINE repaired at"}]},
+        "economy_obligations/vsb-1.json": {"api": "obligations/1", "entries": [], "withdrawals": [
+            {"entry_id": "ob-1", "reason": "MINE withdrawal", "asked_by": a, "at": "2026-12-01"}]},
+        "qep_authored_lessons/L-1.json": {"id": "L-1", "author": me["username"], "author_id": a, "versions": [], "quiz": {"versions": [
+            {"version": 1, "questions": [{"prompt": "MINE quiz question", "choices": ["MINE choice", "x"], "answer": 0}]}]}},
+        "wellbeing/entries.json": [{"id": "w1", "owner": other["username"], "owner_id": b, "week": "MINE shared week", "text": "THEIRS entry",
+                                    "shared_with": me["username"], "shared_with_id": a}],
+    }
+
+
+def _words(v):
+    if isinstance(v, (dict, list)):
+        for x in v.values() if isinstance(v, dict) else v:
+            yield from _words(x)
+    elif isinstance(v, str) and v.startswith("MINE"):
+        yield v
+
+
+def test_g186_review2_each_word_and_place_an_erasure_takes_from_a_shared_store_is_in_the_file(biz):  # noqa: F811
+    me, other = biz["rep"], biz["who"]["b"]
+    docs = _planted(me, other)
+    for rel, doc in docs.items():
+        _put(biz["data"], rel, doc)
+    whole = _whole(_person(biz)[0])
+    assert [(rel, w) for rel, d in docs.items() for w in _words(d) if w not in whole and w != "MINE label"] == []
+    assert "4242424" in whole and "5151515" not in whole and "THEIRS" not in whole
+    theirs = _whole(_person(biz, by=other, name="o.zip")[0])
+    assert "MINE" not in theirs.replace("MINE review note", "").replace("MINE shared week", "").replace("MINE prepared currency", "")
+
+
+def test_g186_review2_what_a_business_wrote_when_it_bought_work_is_not_in_the_providers_own_file(biz):  # noqa: F811
+    """Found once the drive delivered a contract: the buyer's brief is in every prompt of the delivery, asked as the provider."""
+    me, other, data = biz["rep"], biz["who"]["b"], biz["data"]
+    _put(data, "vsb_entities/vsb-00000000bb.json", {"vsb_id": "vsb-00000000bb", "name": "Buyers Ltd", "owner_id": other["username"],
+                                                   "owner_account_id": other["user_id"], "challenge": "their own made-up problem"})
+    for brief in ("THEIRS: sixty made-up lunches on Fridays", "THEIRS: short"):
+        _put(data, "vsb_contracts.json", [{"id": "ctr-1", "client_vsb": "vsb-00000000bb", "provider_vsb": biz["vid"], "brief": brief}])
+        (data / "interactions.db").unlink(missing_ok=True)
+        con = sqlite3.connect(str(data / "interactions.db"))
+        con.execute("CREATE TABLE logs (id INTEGER PRIMARY KEY, timestamp TEXT, user_query TEXT, ai_response TEXT, owner_id TEXT)")
+        con.executemany("INSERT INTO logs (user_query, ai_response, owner_id) VALUES (?,?,?)", [
+            (f"Deliver for Buyers Ltd: {brief}", "MINE: an answer", me["user_id"]), ("MINE: another prompt", "y", me["user_id"])])
+        con.commit()
+        con.close()
+        whole = _whole(_person(biz)[0])
+        assert "MINE: an answer" in whole and "MINE: another prompt" in whole and "THEIRS" not in whole
+
+
+@pytest.mark.parametrize("name", ["secretary", "tokenham", "jwthomas"])
+def test_g186_review2_a_persons_records_are_not_taken_for_a_credential_by_the_persons_name(biz, name):  # noqa: F811
+    from agentic_core.ops import snapshots as S
+    folders = ("user_workspace", "hifz_progress", "qep_gamification", "qep_plan_imports", "qep_lesson_completions")
+    for folder in folders:
+        _put(biz["data"], f"{folder}/{name}.json", {"owner": name})
+    _put(biz["data"], "uploads/token.json", {"k": 1})
+    kept = {str(c[0] if isinstance(c, tuple) else c).replace("\\", "/") for c in S._candidates()[0]}
+    for folder in folders:
+        assert any(k.endswith(f"{folder}/{name}.json") for k in kept), folder
+    assert not any(k.endswith("uploads/token.json") for k in kept), "a file named like a credential elsewhere is still left out"
+
+
+def test_g186_review2_a_store_too_large_or_not_read_whole_never_drops_a_persons_rows_unsaid(biz, monkeypatch):  # noqa: F811
+    from agentic_core.migration import bundle as B
+    me, data = biz["rep"], biz["data"]
+    _put(data, "feedback.json", [{"id": "f1", "owner": me["username"], "owner_id": me["user_id"], "text": "MINE feedback " + "x" * 90_000}])
+    con = sqlite3.connect(str(data / "interactions.db"))
+    con.execute("CREATE TABLE IF NOT EXISTS logs (id INTEGER PRIMARY KEY, timestamp TEXT, user_query TEXT, ai_response TEXT, owner_id TEXT)")
+    con.executemany("INSERT INTO logs (user_query, ai_response, owner_id) VALUES (?,?,?)",
+                    [("x", "y", biz["who"]["b"]["user_id"])] * 6 + [("MINE late prompt", "z", me["user_id"])])
+    con.commit()
+    con.close()
+    monkeypatch.setattr(B, "SQLITE_ROWS_MAX", 3)
+    monkeypatch.setattr(B, "FILE_READ_MAX", 60_000)
+    whole = _whole(_person(biz)[0])
+    assert "MINE late prompt" in whole and "MINE feedback" in whole
+    (data / "feedback.json").write_text("{not json", encoding="utf-8")
+    with pytest.raises(B.Refused) as e:
+        _person(biz)
+    assert e.value.status == 503
+
+
+def test_g186_review2_a_file_left_out_is_named_and_the_words_about_it_are_true(biz, monkeypatch):  # noqa: F811
+    from agentic_core.migration import bundle as B
+    me, data = biz["rep"], biz["data"]
+    _put(data, "ingestion_registry.json", [{"file_id": "f1", "filename": "MINE-letter.txt", "stored_name": "f1_MINE-letter.txt",
+                                            "owner": me["username"], "owner_id": me["user_id"]}])
+    (data / "uploads").mkdir(exist_ok=True)
+    (data / "uploads" / "f1_MINE-letter.txt").write_bytes(b"x" * 64)
+    rows = [r for r in _held(_person(biz)[0])["own_parts"] if r["kept_in"] == "uploads/*"]
+    assert len(rows) == 1 and rows[0]["record"]["base64"]
+    monkeypatch.setattr(B, "FILES_MOST", 10)
+    z, man = _person(biz)
+    row, = [r["record"] for r in _held(z)["own_parts"] if r["kept_in"] == "uploads/*"]
+    assert row["name"] == "MINE-letter.txt" and "base64" not in row and row["not_in_this_file"] == B.FILE_TOO_LARGE_SAID
+    assert B.FILE_TOO_LARGE_SAID in [o["why"] for o in man["omitted"]]
+    #  no route gives an upload's bytes back, so neither sentence may say that a page does
+    assert not any("on its own page" in w for w in (B.FILE_TOO_LARGE_SAID, B.FILE_SECRET_SAID))
+
+
+def test_g186_review2_the_account_and_what_was_typed_in_an_open_room_are_in_the_file(biz):  # noqa: F811
+    from agentic_core.auth import core
+    from agentic_core.live import captions, rooms, whiteboard
+    me, other = biz["rep"], biz["who"]["b"]
+    with core._users_mutation():
+        users = core._load_users()
+        users[me["username"]].update(display_name="MINE display name", invited_at="2026-12-01T00:00:00Z", api_keys=[{"key_id": "KEY-ID"}])
+        core._save_users(users)
+    key = ("teaching", "g186-r2")
+    try:
+        for who, w in ((me, "MINE"), (other, "THEIRS")):
+            rooms.join(key, who["user_id"])
+            captions.say(key, who["user_id"], "chat", f"{w} line")
+            whiteboard.draw(key, who["user_id"], {"kind": "text", "text": f"{w} drawing", "at": [0.5, 0.5]})
+            whiteboard.share_material(key, who["user_id"], {"title": f"{w} material"})
+        whole = _whole(_person(biz)[0])
+        assert all(w in whole for w in ("MINE display name", "MINE line", "MINE drawing", "MINE material"))
+        assert "THEIRS" not in whole and "KEY-ID" not in whole
+        rooms.forget(me["user_id"])
+        assert captions.typed_by(me["user_id"]) == [] and whiteboard.drawn_by(me["user_id"]) == []
+    finally:
+        rooms.close(key)
+
+
+def test_g186_review2_the_file_says_that_keys_and_the_password_are_left_out(biz):  # noqa: F811
+    said = " ".join(o["path"] for o in _person(biz)[1]["omitted"])
+    assert "your password" in said and "the keys that let a program sign in as you" in said
+
+
+def test_g186_review2_a_store_registered_with_the_real_table_and_not_carried_is_red(monkeypatch):
+    from agentic_core import retention as R
+    from agentic_core.auth import erase_person as EP
+    monkeypatch.setitem(R.ERASERS, "g186r2_new.json", lambda *a: 0)
+    monkeypatch.setitem(EP.HOOKS, "g186r2_new_hook", lambda *a: 0)
+    assert [w.split(":")[0] for w in wrong()] == ["g186r2_new.json", "g186r2_new_hook"]

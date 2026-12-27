@@ -20,7 +20,8 @@ HANDED_OVER = (
     (r"interactions\.db", r"logs/(user_query|ai_response)"), (r"memory\.json", r"\[\]/text"),
     (r"support_tickets\.json", r"\[\]/answer/text"))
 NOT_THEIRS = (                                          # (store, field) as regular expressions: why it is not in the file
-    (r"users\.json", r".*(password|refresh_chains|made_through|review_|api_keys|account_kind).*", "security: what signs in"),
+    (r"users\.json", r"[^/]*/(password_\w+|hashed_password|refresh_chains/.*|api_keys/.*)", "security: what signs in"),
+    (r"users\.json", r"[^/]*/(made_through/.*|review_\w+)", "administration: by which door the account was made"),
     (r"(second_factor|outside_signin|child_codes)\.json|mcp/.*", r".*", "security"),
     (r"(teacher_vetting|qep_moderation)\.json", r".*", "safety"),
     (r"(admin_actions\.jsonl|record_returns\.json|qep_teachers\.json|qep_lesson_authors\.json|care/reviewers\.json|"
@@ -32,7 +33,8 @@ NOT_THEIRS = (                                          # (store, field) as regu
     (r"child_facts\.json", r".*", "the child's: the guardian's page's own view is in the guardian's file"),
     (r"qep_circle\.json", r".*(learner|learner_id|account|account_id|with|with_id|educator|educator_id)", "another person"),
     (r"qep_circle\.json", r"shares/.*", "a learner's words to their teacher: the learner's own file"),
-    (r"qep_circle\.json", r".*(/circle|/id)", "an id of a row carried by its words"),
+    (r"qep_circle\.json", r".*(/circle|/id|/share|/assignment)", "an id of a row carried by its words"),
+    (r"wellbeing/entries\.json", r"entries/\[\]/shared_with(_id)?", "another person's account; the file says so"),
     (r"qep_circle\.json|qep_translations\.json", r".*/named_by", "the command that named them"),
     (r"science/gmp_records\.json|qep_authored_lessons/.*|qep_lesson_completions/.*", r".*(body_hash|text_hash)",
      "a digest of words the file holds beside it; no field named like a credential is exported"),

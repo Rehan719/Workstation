@@ -58358,6 +58358,28 @@
       "note": "",
       "slot_source": "P4.2: whose words are kept, beside FU-3517; after the audit",
       "tier": 2
+    },
+    {
+      "id": "FU-9909",
+      "title": "Stores that keep a person's words and that neither the erasure nor the person's own file reaches",
+      "why": "Found by G186's second review of step 3, by listing every path the product code joins to its data root and asking which of the retention register, the erasure and the bundle names it. P16.21's clause (4) measures the file against what the erasure reaches, so none of these is in it. (1) swarm_runs.json: a signed-in person's delegated task, its answer and owner_id; the file calls it the platform's record of what was done. (2) synthesis_outputs/*: the whole text of each output of a person's project; the project goes with the erasure, the text stays, and no list of whose it is is left. (3) proposals/*.json: a project's title. (4) journey_artefacts/*.json: the bill of materials read out of a Genesis journey, which itself goes. The realms a person made were the same and are mended by G188 (FU-9906). ACCEPT: each is erased with its owner's records and carried in their file, or named in the register as kept, with why; and a guard goes red for a store the code writes with an owner that no erasure, no reason and no bundle rule names.",
+      "source": "G186 step 3, review 2 (2026-12-27)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/api/swarm.py",
+        "agentic_core/projects/api.py",
+        "agentic_core/api/develop_artefact.py",
+        "agentic_core/retention.py",
+        "agentic_core/migration/bundle.py"
+      ],
+      "severity": "high",
+      "owner_gated": false,
+      "slot": "P4.2",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "P4.2: the erasure's own item; placeholder id, renumbered at the landing",
+      "tier": 1
     }
   ],
   "routes": [

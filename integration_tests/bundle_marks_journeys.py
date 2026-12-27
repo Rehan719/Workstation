@@ -28,6 +28,7 @@ class Journeys:
         tmpl = next((t for t, x in self.routes if x.fullmatch(url)), url)
         if method != "GET":
             d.status[(who, method, tmpl)] = 200
+            d.done.add((method, tmpl))
         d.learn(who, tmpl, js)                                      # its ids are what the routes called after name
         return js if isinstance(js, dict) else {"items": js}
 
@@ -44,7 +45,7 @@ class Journeys:
 
     def all(self):
         for f in (self.faith, self.teaching, self.lessons, self.care, self.agreements, self.organisation, self.money, self.operations,
-                  self.science, self.commerce, self.child):
+                  self.science, self.commerce, self.child, self.words):
             try:
                 f()
             except Exception as exc:                                # noqa: BLE001 - one journey never stops the next
@@ -304,6 +305,135 @@ class Journeys:
         go("sign", "alice", "POST", f"/api/v1/entity-specialists/{self.ea}/{sid}/sign", {
             "deliverable_id": self.v.get("deliverable-alice"), "reviewed": self.w("alice", "reviewed"), "date": "2026-12-20",
             "lapses_on": "2027-11-01"})
+
+    # ── G186 review 2 (FU-9908): the routes that keep a person's words and answered nobody ──
+    def words(self):
+        """Each names what its journey made just before, so it is taken by hand; a refusal is said, as every step's is."""
+        go, w, n, seat = self.go, self.w, self.d.names, self.d.seat
+
+        def the(js, *keys):
+            """The first value of one of these fields, wherever the answer holds it."""
+            stack = [js]
+            while stack:
+                v = stack.pop(0)
+                if isinstance(v, dict):
+                    got = next((v[k] for k in keys if isinstance(v.get(k), (str, int)) and v[k]), None)
+                    if got is not None:
+                        return got
+                    stack.extend(v.values())
+                elif isinstance(v, list):
+                    stack.extend(v)
+            return "none"
+        #  a board everybody reads
+        c, b = "/api/v1/qep/community", "/api/v1/qep/community/boards/topic.general"
+        p = the(go("post", "alice", "POST", f"{b}/posts", {"title": w("alice", "post title"), "text": w("alice", "post words")}), "id")
+        go("reply", "bobby", "POST", f"{c}/posts/{p}/replies", {"text": w("bobby", "reply words")})
+        go("react", "carol", "POST", f"{c}/posts/{p}/reactions", {"reaction": "thanks"}, 409)
+        go("post-share", "bobby", "POST", f"{c}/posts/{p}/share", {"to": n["carol"]})
+        e = the(go("board-event", "bobby", "POST", f"{b}/events", {
+            "title": w("bobby", "event title"), "starts_at": "2027-01-22T10:00Z", "minutes": 60, "mode": "online",
+            "note": w("bobby", "event note")}), "id")
+        go("board-rsvp", "alice", "POST", f"{c}/events/{e}/rsvp", {"going": True})
+        #  what a teacher writes on one learner's own work
+        q = "/api/v1/qep"
+        mine = go("circle-read", "alice", "GET", f"{q}/circle")
+        a = (mine.get("assignments") or [{}])[0].get("id")
+        go("word-note", "bobby", "POST", f"{q}/circle/word-notes", {"assignment": a, "word": 1, "note": w("bobby", "word note")})
+        s = the(go("share", "alice", "POST", f"{q}/circle/shares", {"what": "note", "assignment": a, "note": w("alice", "once more")}), "id")
+        go("feedback", "bobby", "POST", f"{q}/circle/shares/{s}/feedback", {"text": w("bobby", "feedback")})
+        go("where-to-read", "alice", "POST", f"{q}/quran-companion", {"question": "Where can I read about gratitude?"})
+        r = go("second-lesson", "carol", "POST", f"{q}/authoring/lessons", {
+            "track": "marks-track", "objective": w("carol", "second objective"), "passages": ["1:1"],
+            "tradition": w("carol", "tradition"), "body": w("carol", "second body")})
+        lid = (r.get("lesson") or {}).get("id") or "none"
+        go("lesson-edit", "carol", "PUT", f"{q}/authoring/lessons/{lid}", {
+            "track": "marks-track", "objective": w("carol", "edited objective"), "passages": ["1:1"],
+            "tradition": w("carol", "tradition"), "body": w("carol", "edited body")})
+        go("quiz", "carol", "POST", f"{q}/quiz-authoring/{lid}", {"questions": [
+            {"prompt": w("carol", "quiz question"), "choices": ["one", "two"], "answer": 0}]})
+        #  an agreement from its text to its end, and the things it is about
+        g = "/api/v1/agreements"
+        ids = [the(go("party", "alice", "POST", f"{g}/parties", {"kind": "person", "name": w("alice", x), "read_from": "a made-up letter",
+                                                               "read_on": "2026-11-29"}), "id") for x in ("lender", "borrower")]
+        r = go("agreement", "alice", "POST", g, {"parties": [{"party_id": ids[0], "role": "supplier"}, {"party_id": ids[1], "role": "customer"}],
+                                               "title": w("alice", "second agreement"), "text": w("alice", "first text"),
+                                               "concerns_entity": self.ea})
+        aid = the(r, "id")
+        go("agreement-text", "alice", "PUT", f"{g}/{aid}/text", {"text": w("alice", "changed text"), "from_hash": the(
+            go("agreement-read", "alice", "GET", f"{g}/{aid}"), "hash")})
+        go("agreement-obligation", "alice", "POST", f"{g}/{aid}/obligations", {
+            "owed_by": ids[0], "owed_to": ids[1], "what": w("alice", "what is owed"), "clause": w("alice", "clause")})
+        go("agreement-signed", "alice", "POST", f"{g}/{aid}/executed", {
+            "hash": the(go("agreement-read", "alice", "GET", f"{g}/{aid}"), "hash"), "signed_on": "2026-12-01", "evidence": w("alice", "signature seen"),
+            "formalities_met": [w("alice", "formality")]})
+        go("agreement-in-force", "alice", "POST", f"{g}/{aid}/in-force", {"from_date": "2026-12-02", "basis": w("alice", "in force")})
+        x = the(go("asset", "alice", "POST", "/api/v1/assets", {"kind": "robot", "what": w("alice", "second robot"), "concerns_entity": self.ea, "agreement_id": aid,
+                                                                "owned_by": ids[0], "possessed_by": ids[1]}), "id")
+        go("asset-evidence", "alice", "POST", f"/api/v1/assets/{x}/evidence", {
+            "fact": "insurance", "evidence": w("alice", "policy"), "lapses_on": "2027-06-01"})
+        go("agreement-ended", "alice", "POST", f"{g}/{aid}/ended", {"on": "2026-12-20", "how": w("alice", "how it ended")})
+        own = f"/api/v1/assets/entities/{self.ea}"
+        x = the(go("entity-asset", "alice", "POST", own, {"what": "a bread oven", "kind": "equipment", "held": "owned",
+                                                         "names_no_person": True}), "asset_id")
+        go("entity-asset-record", "alice", "POST", f"{own}/{x}/records", {"kind": "maintenance", "on": "2026-12-01", "note": "the oven was serviced",
+                                                                       "names_no_person": True})
+        #  the books
+        m = "/api/v1/economy"
+        x = the(go("funding", "alice", "POST", f"{m}/{self.ea}/funding", {
+            "need": w("alice", "working capital"), "bears_interest": "no", "amount": {"currency": "GBP", "minor": 500000},
+            "source": {"name": w("alice", "grant scheme"), "address": "the scheme's made-up page", "read_on": "2026-12-01"}}), "funding_id", "id")
+        go("funding-certificate", "alice", "POST", f"{m}/{self.ea}/funding/{x}/certificate", {
+            "issued_by": w("alice", "board"), "reference": w("alice", "reference"), "dated": "2026-12-02"})
+        x = the(go("contract", "alice", "POST", f"{m}/contracts", {"client_vsb": self.ea, "provider_vsb": self.eb, "price_wst": 1,
+                                                                  "brief": w("alice", "second contract")}), "contract_id", "id")
+        go("contract-accept", "bobby", "POST", f"{m}/contracts/{x}/accept")
+        go("contract-deliver", "bobby", "POST", f"{m}/contracts/{x}/deliver")
+        #  the organisation's people at work: an assignment delivered and one that failed, a meeting's action, a mentor, a step
+        o = f"/api/v1/org/{self.ea}"
+        fields = {"objective": w("alice", "objective"), "expected_output": w("alice", "expected"), "acceptance_criterion": w("alice", "criterion"),
+                  "review_seat": seat["carol"], "owner_word": w("alice", "owner's word")}
+        x = [the(go("assignment", "alice", "POST", f"{o}/assignments", {**fields, "responsible_seat": seat["bobby"]}), "assignment_id")
+             for _ in range(2)]
+        go("assignment-output", "bobby", "POST", f"{o}/assignments/{x[0]}/output", {"text": w("bobby", "output")})
+        go("assignment-check", "carol", "POST", f"{o}/assignments/{x[0]}/check", {"met": False, "note": w("carol", "check note")})
+        go("assignment-failed", "bobby", "POST", f"{o}/assignments/{x[1]}/failed", {"error": w("bobby", "what failed")})
+        mt = the(go("meeting", "alice", "POST", f"{o}/meetings", {"title": w("alice", "second meeting"), "starts_at": "2027-01-23T10:00Z",
+                                                                 "invitees": [seat["bobby"], seat["carol"]], "note_taker": seat["carol"]}), "meeting_id")
+        it = the(go("agenda", "alice", "POST", f"{o}/meetings/{mt}/agenda", {"title": w("alice", "owned item"), "owner_seat": seat["bobby"]}), "item_id")
+        go("meeting-action", "alice", "POST", f"{o}/meetings/{mt}/agenda/{it}/actions", fields)
+        x = the(go("mentor", "bobby", "POST", f"{o}/mentoring/offers", {"expertise": w("bobby", "expertise")}, 409), "offer_id")
+        pr = the(go("mentee", "carol", "POST", f"{o}/mentoring/pairs", {"offer_id": x}), "pair_id")
+        go("mentor-accepts", "bobby", "POST", f"{o}/mentoring/pairs/{pr}/acts", {"act": "accept"})
+        go("mentee-writes", "carol", "POST", f"{o}/mentoring/pairs/{pr}/acts", {"act": "write", "kind": "plan", "text": w("carol", "my plan"),
+                                                                               "shared": True})
+        go("mentor-writes", "bobby", "POST", f"{o}/mentoring/pairs/{pr}/acts", {"act": "feedback", "words": w("bobby", "mentor's words")})
+        x = the({"p": go("pathways", "carol", "GET", f"{o}/pathways")}, "pathway_id")
+        go("pathway-step", "carol", "POST", f"{o}/pathways/{x}/acts", {"act": "done", "step": 0})
+        ch = f"{o}/channels/{self.d.chan['private']}/messages"
+        self.d.n = getattr(self.d, "n", 0) + 1
+        x = go("message", "alice", "POST", ch, {"body": w("alice", "taken back"), "idempotency_key": f"back-{self.d.n}", "needs_ack": True})
+        go("message-ack", "bobby", "POST", f"{ch}/{the(x, 'message_id')}/ack")
+        go("message-remove", "alice", "POST", f"{ch}/{the(x, 'message_id')}/remove", {"confirm_seq": the(x, "seq")})
+        #  the science desk answers nobody until a qualified reviewer configures its hazard screen: said here, never driven round
+        #  a customer's rating, a shared entry, a design edited, a project moved on
+        k = the(go("customers", "alice", "GET", f"/api/v1/vsb/{self.ea}/customers"), "customer_id")
+        x = the(go("customer-request", "alice", "POST", f"/api/v1/vsb/{self.ea}/customers/{k}/requests", {"what": w("alice", "request")}), "request_id")
+        for to in ("in_progress", "answered"):
+            go("customer-request-move", "alice", "POST", f"/api/v1/vsb/{self.ea}/customers/requests/{x}/move", {"to": to, "note": w("alice", to)})
+        go("customer-rating", "alice", "POST", f"/api/v1/vsb/{self.ea}/customers/requests/{x}/rating", {
+            "score": 4, "given_on": "2026-12-01", "how_given": "in writing", "customer_words": w("alice", "customer's words")})
+        x = the(go("entry", "alice", "POST", "/api/v1/wellbeing/entries", {"week": "2026-W48", "text": w("alice", "entry")}), "id")
+        go("entry-share", "alice", "POST", f"/api/v1/wellbeing/entries/{x}/share", {"account_id": n["carol"]})
+        x = the(go("composition", "alice", "POST", "/api/v1/resources/compose", {"name": w("alice", "design"), "resource_ids": ["digital_twin"],
+                                                                                "usage_area": "synthesis"}), "id")
+        go("composition-edit", "alice", "PUT", f"/api/v1/resources/compositions/{x}", {"name": w("alice", "design renamed")})
+        stage = {"stages": [{"role": "analyst", "instruction": w("alice", "instruction"), "model": "native"}]}
+        x = the(go("swarm", "alice", "POST", "/api/v1/resources/swarm/define", {"name": w("alice", "swarm"), **stage}), "id")
+        go("swarm-edit", "alice", "PUT", f"/api/v1/resources/swarm/{x}", {"context": w("alice", "edited context")})
+        x = the(go("project", "alice", "POST", "/api/v1/projects", {"title": w("alice", "project"), "description": w("alice", "project words")}, ), "id")
+        go("project-edit", "alice", "PATCH", f"/api/v1/projects/{x}", {"description": w("alice", "project words again")})
+        go("project-run", "alice", "POST", f"/api/v1/projects/{x}/run")
+        go("project-advance", "alice", "POST", f"/api/v1/projects/{x}/propose-advance")
 
     def child(self):
         go, k = self.go, self.d.names["kiddo"]

@@ -56,8 +56,8 @@ is opened. Every store the retention register names has such a rule or a recorde
 one that has neither: it is left out, and the guard is red until a person decides. A person's right to their records is
 never cut silently: the manifest says, in the same fixed words to everyone, every kind of record left out, why, and how to
 ask for it (person_said), and PERSON_PARTS carries what they wrote or did in a record that is
-not theirs (own_parts). The clause's own words, that a person's bundle reaches everything erasure reaches, are NOT met: the
-erasure also reaches safety, sign-in and children's records and rows with no rule, which are said and not carried (FU-3516). The business's bundle has the
+not theirs (own_parts). What the erasure takes is carried; the one exception is THE_EXCEPTION, the safety, security and
+administration records the Owner let it leave out, each kind said (G186, FU-3516). The business's bundle has the
 same census: a store is the business's (ENTITY_STORES, MADE_BY, its partitions), a person's own, or left out with a reason.
 
 WHO. A person only (never a model, a loop principal, the biobus or an MCP client): an entity's bundle by its owner (by
@@ -330,7 +330,7 @@ PERSON_STORES = (
     ("qep_explanation_requests/*.json", None, ("owner_id",),
         ("requests",)),
     ("qep_authored_lessons/*.json", None, ("author_id", "author"),
-        ("id", "created_at", "versions", "explanations")),
+        ("id", "created_at", "versions", "explanations", "quiz")),
     ("immersive/palaces.json", "palaces", ("owner_id",),
         ("palace_id", "made_at", "placements")),
     ("reflection_private/*.json", None, ("account_id",),
@@ -362,14 +362,15 @@ PERSON_STORES = (
 )
 #  fields of those stores left out on purpose, each said in every person's bundle
 PERSON_FIELDS_OUT = (
-    ("care/holds.json: a score still held, and a declined one", "a safety record: a score is shown to nobody until a clinical "
+    ("a wellbeing check: a score still held, and a declined one", "a safety record: a score is shown to nobody until a clinical "
      "reviewer releases it, so nobody acts on one that is wrong. A released score is carried. " + ASK),
-    ("ask_scholar_ai_answers.json: the answer composed", "a safety record: no answer is shown before a scholar approves "
+    ("a question to a scholar: the answer composed", "a safety record: no answer is shown before a scholar approves "
      "its words; the page shows an approved one. " + ASK),
-    ("user_satisfaction.json: a rating not given signed in", "anyone could have typed your name on it. " + ASK),
-    ("wellbeing/entries.json: who an entry is shared with", "another person's account. " + ASK),
-    ("qep_circle.json: the educator, the circle's other learners and what they wrote", "other people's records. " + ASK),
-    ("vsb_entities: a business record's figures and settings", "the words its founder typed are here; the rest is in the "
+    ("a rating of our support not given signed in", "anyone could have typed your name on it. " + ASK),
+    ("your wellbeing entries: who one is shared with", "another person's account. " + ASK),
+    ("a meeting: the minutes an AI drafted from everybody's notes", "other people's words are in them; your notes are here. " + ASK),
+    ("a learning circle: the educator, the other learners and what they wrote", "other people's records. " + ASK),
+    ("your business's record: its figures and settings", "the words its founder typed are here; the rest is in the "
      "business's own bundle, which its owner asks for. " + ASK))
 #  G159 review 3 (P16.21 clause 4) - A PERSON'S OWN PART OF A RECORD THAT IS NOT THEIRS. The platform, a business or a group
 #  keeps the record; what this person wrote or did in it is theirs. One row: (the store, the fields that say who acted, as
@@ -394,9 +395,10 @@ PERSON_PARTS = (
                                             "history.on", "history.reason_kind")),
     ("org/*/channels.json", ("created_by", "members[]", "posters[]"), DID),
     ("org/*/messages/*/seg/*.json", ("author", "sent_by"), ("body", "at", "author_label", "idempotency_key", "versions.body",
-                                                            "versions.at")),
+                                                            "versions.at", "links.kind")),
     ("org/*/messages/*/seg/*.json", ("account_id", "by"), DID),
     ("org/*/messages/*/head.json", ("marks{}",), ()),
+    ("org/*/messages/*/repairs.json", ("by",), DID),
     ("org_between/*/seg/*.json", ("author", "sent_by"), ("at", "author_label", "idempotency_key", "parts.text")),
     ("org/*/meetings.json", ("organiser",), ("title", "kind", "starts_at", "state")),
     ("org/*/meetings.json", ("invitees[]", "note_taker"), ("kind", "starts_at", "state")),
@@ -405,21 +407,24 @@ PERSON_PARTS = (
     ("org/*/meeting_records.json", ("participant",), ("label", "text", *DID)),
     ("org/*/meeting_records.json", ("consents{}",), ("kind",)),
     ("org/*/knowledge.json", ("author", "by"), ("title", "body", "at", "created_at", "state", "version")),
+    ("org/*/knowledge.json", ("withdrawn_by",), ("withdrawn_at", "state")),
     ("org/*/knowledge.json", ("asked_by",), ("question", "at", "sentences.text", "sentences.label")),
     ("org/*/ai_roles.json", ("asked_by",), ("task", "text", "asked_at", "envelope.purpose", "envelope.expiry",
                                             "envelope.classification", "envelope.audience", *DID)),
     ("org/*/ai_roles.json", ("added_by", "removed_by"), ("role_key", "added_at", "removed_at")),
     ("org/*/assignments.json", ("created_by", "by"), ("objective", "words", "expected_output", "acceptance_criterion", "uncertainty",
-                                                      "said", "criterion", "checks.criterion", "text", "reason", *DID)),
+                                                      "said", "criterion", "checks.criterion", "text", "reason", "note", "error", *DID)),
+    ("org/*/assignments.json", ("filed_by", "opened_by", "asked_by"), DID),
     ("org/*/mentoring.json", ("by",), ("expertise", "words", *DID)),
     ("org/*/mentoring.json", ("mentee",), ("mentee_at", "state", "items.kind", "items.text", "items.at")),
-    ("org/*/mentoring.json", ("mentor",), ("mentor_at", "state", "feedback.words", "feedback.text", "feedback.at")),
+    ("org/*/mentoring.json", ("mentor",), ("mentor_at", "state", "expertise", "feedback.words", "feedback.text", "feedback.at")),
     ("org/*/challenges.json", ("by", "created_by"), ("title", "words", "team", "milestone", *DID)),
     ("org/*/challenges.json", ("judges[]",), DID),
     ("org/*/pathways.json", ("created_by",), ("title", "created_at")),
     ("org/*/pathways.json", ("progress{}",), ()),
     ("org/*/standing_order.json", ("by",), ("until", "withdrawn_at", *DID)),
-    ("commissions.json", ("opened_by", "principal_id"), ("title", "need.what", "need.evidence", "outcome.criteria", *DID)),
+    ("commissions.json", ("opened_by", "principals.proposer"), ("title", "need.what", "need.evidence", "outcome.criteria", *DID)),
+    ("commissions.json", ("principal_id",), ("evidence", "parties.name", "name", "text", "source", "competitor", "measure", *DID)),
     ("qep_circle.json", ("educator_id", "educator", "organiser_id", "organiser"),
      ("text", "title", "note", "passage", "word", "attested", "attested_on", "recorded_on", "posted_on", "pinned_on", "written_on",
       "assigned_on", "made_on", "opened_on", "wording", "criteria.name", "criteria.most")),
@@ -427,15 +432,20 @@ PERSON_PARTS = (
     ("qep_circle.json", ("judge_id", "judge"), ("criterion", "mark", "entered_on")),
     ("qep_institutions.json", ("administrator_id", "administrator"), ("name", "made_on")),
     ("qep_institutions.json", ("account_id", "account"), ("role", "added_on", "joined_on", "on")),
-    ("qep_community.json", ("author_id", "account_id", "by_id"), ("title", "text", *DID)),
+    ("qep_community.json", ("author_id", "account_id", "by_id", "to_id"), ("title", "text", "passages", *DID)),
+    ("qep_community.json", ("organiser_id",), ("title", "address", "note", "starts_at", "minutes", "mode", "on", "cancelled_on")),
+    ("qep_community.json", ("asker_id", "scholar_account_id"), ("text", "passages", "may_publish", "v", "on")),
     ("qep_count_permissions.json", ("account_id",), ("on", "circle_id")),
     ("qep_translations.json", ("by_id", "account_id"), ("locale", "key", "text", "on", "status")),
+    ("qep_translations.json", ("reviewed_by_id",), ("locale", "key", "note", "reviewed_on", "status")),
     ("qep_teaching_sessions.json", ("teacher_id",), ("title", "kind", "starts_at", "minutes", "state", "scheduled_at")),
     ("qep_teaching_sessions.json", ("account_id",), ("added_on", "joined_at", *DID)),
     ("qep_teaching_records.json", ("participant",), ("kind", "label", "text")),
     ("qep_trust/ledger.json", ("given_by", "proposed_by", "decided_by"), ("at", "purpose", "amount_wst", "channel")),
     ("qep_trust/interest.json", ("account_id",), ("words", "expressed_at", "invited_at", "invited_on", "invite_id", "invited_by", "tier")),
-    ("interop/commerce/records.json", ("buyer", "person"), ("mode", "currency", "reason", "updated_at", "line_items.base_amount",
+    ("interop/commerce/records.json", ("buyers{}",), ()),
+    ("interop/commerce/records.json", ("buyer", "person", "prepared_by"), ("mode", "currency", "reason", "history.to", "history.by",
+                                                            "history.at", "history.note", "updated_at", "line_items.base_amount",
                                                             "line_items.total", "totals.type", "totals.amount", *DID)),
     ("science/gmp_*.json", ("signed_by_account",), ("signed_at", "meaning")),
     ("science/gmp_*.json", ("owner_account_id",), ("record_id", "kind", "body", "state", "submitted_at",
@@ -445,6 +455,8 @@ PERSON_PARTS = (
     ("customers/*.json", ("recorded_by", "by"), DID),
     ("economy_funding/*.json", ("by", "recorded_by"), DID),
     ("economy_obligations/*.json", ("by", "entered_by", "withdrawn_by"), DID),
+    ("economy_obligations/*.json", ("asked_by",), ("reason", "at")),
+    ("wellbeing/entries.json", ("shared_with_id",), ("week",)),
     ("agent_registry/*.json", ("retired_by",), ("role", "retired_at")),
     ("ingestion/adapter.json", ("by",), ("adapter", *DID)),
     ("ivva/runs.json", ("started_by.account",), ("kind", "started_at", "ended_at", "state", "started_by.kind")),
@@ -460,31 +472,40 @@ PERSON_PARTS = (
     ("ops_entity_actions.json", ("by", "for", "offered_by", "accepted_by", "applied_by"), DID))
 #  stores a snapshot does not copy: the person's part is read from the live store as the bundle begins (live_parts)
 NOT_IN_A_SNAPSHOT = ("people/seats.json",)
+#  of the account itself: what the person is known by. How they sign in is THE_EXCEPTION's first row
+THE_MERCHANT = "the merchant's owner"                    # who disputes.py says moved a dispute, when its buyer did not
+ACCOUNT_CARRIED = ("username", "role", "email", "display_name", "invited_at", "status", "tester_role", "account_kind")
 COMPOSED = ("org/*/knowledge.json", "org/*/ai_roles.json", "org/*/assignments.json")
 #  G186 (FU-3516) - what own_parts reads by its own code (live_parts, circle_words, plan_words, file_parts, run_parts), each
 #  named as its rows name it, with the store it is of
 A_CHILDS_CONSENT, A_CHILDS_DAYS = "a child's consent record", "a child's days, limits and theme"      # its guardian's alone
+IN_A_ROOM = "a live room open now"                      # kept in this process while the room is open, and in no store
 PERSON_READ = {"uploads/*": "files", "qep_circle_recordings/*": "files", "agui/*": "runs", A_CHILDS_CONSENT: "guardian", A_CHILDS_DAYS: "guardian",
-               "treaty drafts": "live", "users.json": "live", "commissions.json: bd_plans": "plan",
+               "treaty drafts": "live", "users.json": "live", IN_A_ROOM: "live", "commissions.json: bd_plans": "plan",
                "qep_circle.json: what a circle's teacher set": "circle"}
 #  G186 (FU-3516; the Owner's ruling of 2026-12-26: a person's download may leave out safety, security and administration
 #  records, as long as it names each kind and says why) - THE ONE EXCEPTION, each kind by what it holds. Which row of the
 #  erasure's own table is of which kind, and which of these rules carries every other, is held by
 #  integration_tests/bundle_erasure_table.py: a row in neither is red, and so is a rule named there that is gone here
 THE_EXCEPTION = (                                       # (kind, what it holds, why it is left out)
+    ("security", "your password, the keys that let a program sign in as you, where you are signed in now, and a key that signs a payment",
+     "a copy could open your account or act in your name"),
     ("administration", "whether you are named as a clinical reviewer, a scholar, a teacher or a lesson author, by whom and why",
      "they decide who may release a score, teach or approve a teaching, and hold another person's words about you"),
-    ("administration", "an administrator's acts on your account, and an offer to give you back a record that names nobody",
-     "they let an administrator's acts be checked; the offer itself is on your page"),
+    ("administration", "an administrator's acts on your account, by which door it was made, and an offer to give you back a record that names nobody",
+     "they let those acts be checked; the offer itself is on your page"),
     ("safety", "a teacher's vetting and which child they may reach; reports of harm, and what a moderator decided",
      "they keep children, and whoever reported or was reported, safe"),
-    ("security", "your second factor, your links to another sign-in, which tools may read for you, a business's service identity",
+    ("security", "your second factor (the code asked after your password), your links to another sign-in, which tools may read for you, "
+     "and who made the sign-in a business's own programs use",
      "a copy could open an account or let something read your records"),
 )
 FILES_MOST = 400 * 1024 * 1024                          # of all a person's files in one bundle, before base64
-FILE_TOO_LARGE_SAID = "your files are more than one bundle carries: each is on its own page, as it was sent. " + ASK
-FILE_SECRET_SAID = ("your file holds words shaped like a password, a token or a key, which never travel in a bundle: it is on its "
-                    "own page, as it was sent. " + ASK)
+#  G186 review 2: both said the file "is on its own page, as it was sent"; no page and no route gives an upload's bytes back
+FILE_TOO_LARGE_SAID = ("your files are more than one bundle carries: this one is named in own_parts and not in it. It stays here, and "
+                       "no page gives it back yet. " + ASK)
+FILE_SECRET_SAID = ("your file holds words shaped like a password, a token or a key, which never travel in a bundle: it is named in "
+                    "own_parts and not in it. It stays here, and no page gives it back yet. " + ASK)
 #  every register store with no rule, by kind: (the kind as a person's bundle says it, why, why a business's bundle does
 #  not hold it, the stores). A store is named, never matched: one added tomorrow is in none, and the census goes red
 LEFT_OUT = {
@@ -779,9 +800,21 @@ def _load(root: pathlib.Path, rel: str) -> Any:
         return None
 
 
-def _lines(root: pathlib.Path, rel: str) -> List[Any]:
+def _whole(root: pathlib.Path, rel: str) -> Any:
+    """A store everybody's records share, read for one person's bundle: None when it is not there, never because it is
+    large (G186 review 2: past FILE_READ_MAX every person's rows were left out, unsaid); one not read whole refuses."""
     p = root.joinpath(*rel.split("/"))
-    if not p.is_file() or p.is_symlink() or p.stat().st_size > FILE_READ_MAX:
+    if not p.is_file() or p.is_symlink():
+        return None
+    try:
+        return json.loads(p.read_bytes().decode("utf-8"))
+    except (OSError, ValueError):
+        raise Refused("a store that holds records of yours could not be read whole; no bundle is made", 503) from None
+
+
+def _lines(root: pathlib.Path, rel: str, whole: bool = False) -> List[Any]:
+    p = root.joinpath(*rel.split("/"))
+    if not p.is_file() or p.is_symlink() or not whole and p.stat().st_size > FILE_READ_MAX:
         return []
     out = []
     for ln in p.read_bytes().decode("utf-8", errors="replace").split("\n"):
@@ -890,7 +923,9 @@ def _rows_holding(root: pathlib.Path, rel: str, needles: set) -> Iterator[Dict[s
 _IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}\Z")
 
 
-def _sqlite_rows(p: pathlib.Path, rel: str, needles: set, named: bool) -> Iterator[Dict[str, Any]]:
+def _sqlite_rows(p: pathlib.Path, rel: str, needles: set, named: bool, whole: bool = False) -> Iterator[Dict[str, Any]]:
+    """WHOLE (a person's bundle; G186 review 2): every row is read, however many others' rows stand before theirs, and a
+    store that cannot be read refuses the bundle: neither ends the list unsaid."""
     try:
         con = sqlite3.connect(f"file:{p.as_posix()}?mode=ro", uri=True)
     except sqlite3.Error:
@@ -905,13 +940,15 @@ def _sqlite_rows(p: pathlib.Path, rel: str, needles: set, named: bool) -> Iterat
             cols = [c[0] for c in cur.description][1:]
             for row in cur:
                 n += 1
-                if n > SQLITE_ROWS_MAX:
+                if n > SQLITE_ROWS_MAX and not whole:
                     return
                 rec = {c: (v if not isinstance(v, bytes) else None) for c, v in zip(cols, row[1:])}
                 if named or any(isinstance(v, str) and v in needles for v in rec.values()):
                     mine += 1
                     yield {"store": rel, "key": f"sqlite:{t}:{mine}", "record": rec}
     except sqlite3.Error:
+        if whole:
+            raise Refused("a store that holds records of yours could not be read whole; no bundle is made", 503) from None
         return
     finally:
         con.close()
@@ -1371,7 +1408,7 @@ def _keys_of(account_id: str, names: List[str]) -> Dict[str, Optional[str]]:
         out.update({n: n, learner_key_for(n): n, sha(n, 32): n})
         own = n + owner_ids.acct_key(account_id)
         out.update({own: None, learner_key_for(own): None})
-    out.update({account_id: None, "k-" + sha(account_id, 40): None})
+    out.update({account_id: None, "k-" + sha(account_id, 40): None, f"account:{account_id}": None})
     return out
 
 
@@ -1430,13 +1467,13 @@ def person_rows(root: pathlib.Path, rel: str, account_id: str, keys: Dict[str, O
             return out
         if rel.endswith((".db", ".sqlite")):
             n: Dict[str, int] = {}
-            for row in _sqlite_rows(p, rel, set(), True):   # its place among the rows carried, never among everybody's
+            for row in _sqlite_rows(p, rel, set(), True, whole=True):   # its place among the rows carried, never among everybody's
                 if mine(row["record"]):
                     t = row["key"].split(":")[1]
                     n[t] = n.get(t, 0) + 1
                     yield {"store": rel, "key": f"sqlite:{t}:{n[t]}", "record": own(row["record"])}
             continue
-        doc = _load(root, rel)
+        doc = _whole(root, rel)
         if one:
             if isinstance(doc, dict) and mine(doc):
                 yield {"store": rel, "key": None, "record": own(doc)}
@@ -1459,7 +1496,7 @@ def person_parts(root: pathlib.Path, rel: str, account_id: str, keys: Dict[str, 
     """This person's own part of one store that is not theirs (PERSON_PARTS): from each row they acted in, the plain
     values its rule names. The store is said by its kind alone: a path holds a business's, a channel's or a mandate's id."""
     rules = [r for r in PERSON_PARTS if fnmatch.fnmatchcase(rel, r[0]) and rel.count("/") == r[0].count("/")]
-    doc = _load(root, rel) if rules else None
+    doc = _whole(root, rel) if rules else None
     if isinstance(doc, dict) and any("*" in r[0] for r in person_rules(rel)) and whose(
             doc.get("owner_id"), doc, None, account_id, keys):
         return                                              # their own file: carried whole by its own rule
@@ -1500,6 +1537,7 @@ def person_parts(root: pathlib.Path, rel: str, account_id: str, keys: Dict[str, 
                     out.update({f: v[f]} if plain(v.get(f)) else {})
                     continue
                 rows = v.get(part) if isinstance(v.get(part), list) else [v.get(part)]
+                rows = [x for x in rows if not (isinstance(x, dict) and x.get("by") == THE_MERCHANT)]      # another's move and note
                 got = [x[k] for x in rows if isinstance(x, dict) and plain(x.get(k))]
                 out.update({f: got} if got else {})
             yield {"kept_in": pat, "as": [f.rpartition(".")[2] for f in did], "record": out}
@@ -1508,7 +1546,7 @@ def person_parts(root: pathlib.Path, rel: str, account_id: str, keys: Dict[str, 
 def circle_words(root: pathlib.Path, account_id: str, keys: Dict[str, Optional[str]]) -> Iterator[Dict[str, Any]]:
     """What a circle's teacher set for its learners: such a row names the circle alone, and the circle its teacher. The
     learner's name, and what the learner wrote, stay in the learner's own file."""
-    d = _load(root, "qep_circle.json")
+    d = _whole(root, "qep_circle.json")
     d = d if isinstance(d, dict) else {}
     mine = {c.get("id") for c in d.get("circles") or [] if isinstance(c, dict) and whose(
         c.get("educator_id") or c.get("educator"), c, None, account_id, keys)}
@@ -1522,7 +1560,7 @@ def circle_words(root: pathlib.Path, account_id: str, keys: Dict[str, Optional[s
 def plan_words(root: pathlib.Path, keys: Dict[str, Optional[str]]) -> Iterator[Dict[str, Any]]:
     """The figures a person typed into their own planning document, in any business's: kept under their account's key and
     shown to them alone (org/bd_measures.py plan_of), so a business's next owner takes none of them."""
-    d = _load(root, "commissions.json")
+    d = _whole(root, "commissions.json")
     for _vid, plans in sorted(((d if isinstance(d, dict) else {}).get("bd_plans") or {}).items()):
         for k, v in sorted(plans.items()) if isinstance(plans, dict) else ():
             for row in v.get("figures") or [] if keys.get(k, "") is None and isinstance(v, dict) else ():
@@ -1534,7 +1572,7 @@ def run_parts(root: pathlib.Path, account_id: str, anothers: Any) -> Iterator[Di
     from agentic_core.interop.agui import log
     d = root / "agui" / str(log.account_folder(account_id))
     for p in sorted(d.glob("run-*.jsonl")) if d.is_dir() else ():
-        rows = _lines(root, p.relative_to(root).as_posix())
+        rows = _lines(root, p.relative_to(root).as_posix(), whole=True)
         said = "".join(str((r.get("event") or {}).get("delta") or "") for r in rows if isinstance(r, dict))
         for r in rows if anothers(said) else ():            # an answer comes in pieces: it is judged whole
             if isinstance(r, dict) and isinstance(r.get("event"), dict) and "delta" in r["event"]:
@@ -1555,16 +1593,22 @@ def file_parts(root: pathlib.Path, account_id: str, keys: Dict[str, Optional[str
         held += [("qep_circle_recordings/*", s.get("kind"), f"qep_circle_recordings/{s.get('id')}.bin")
                  for s in r["record"] if r["key"] == "shares" and s.get("what") == "recording"]
     left, shapes = FILES_MOST, _shapes()
+    held = list(dict.fromkeys(held))                        # a row may name one file in both ways
+
+    def not_here(why: str) -> Dict[str, Any]:               # named, so that the person knows which one to ask for
+        omit(omissions, f"{kind}: a file of yours", why)
+        return {"kept_in": kind, "as": ["the person who sent it"], "record": {
+            "name": None if secret_in(name, (), shapes) else name, "bytes": p.stat().st_size, "not_in_this_file": why}}
     for kind, name, rel in held:
         p = root.joinpath(*rel.split("/"))
         if rel.count("/") != 1 or "\\" in rel or "\x00" in rel or ".." in rel or not p.is_file() or p.is_symlink():
             continue
         if p.stat().st_size > min(left, FILE_READ_MAX):
-            omit(omissions, f"{kind}: a file of yours", FILE_TOO_LARGE_SAID)
+            yield not_here(FILE_TOO_LARGE_SAID)
             continue
         raw = p.read_bytes()
         if secret_in(raw.decode("utf-8", "replace"), [install_key()], shapes):
-            omit(omissions, f"{kind}: a file of yours", FILE_SECRET_SAID)
+            yield not_here(FILE_SECRET_SAID)
             continue
         left -= len(raw)
         yield {"kept_in": kind, "as": ["the person who sent it"], "record": {
@@ -1588,6 +1632,7 @@ def live_parts(account_id: str) -> List[Dict[str, Any]]:
     the consent standing, hold H17). A child's records reach nobody else, and nothing the page does not show."""
     from agentic_core.api.v250 import treaties
     from agentic_core.auth import child_accounts as CA, core, owner_ids
+    from agentic_core.live import captions, whiteboard
     out: List[Dict[str, Any]] = []
     names = _accounts(account_id)[0]
     keys = _keys_of(account_id, names)
@@ -1595,13 +1640,15 @@ def live_parts(account_id: str) -> List[Dict[str, Any]]:
         if whose(d.get("owner_id"), d, None, account_id, keys):
             out.append({"kept_in": "treaty drafts", "as": ["owner_id"], "record": {
                 k: v for k, v in d.items() if k not in ("owner_id", *owner_ids.KEYS)}})
+    for said in captions.typed_by(account_id) + whiteboard.drawn_by(account_id):       # an erasure takes them (live/rooms.py forget)
+        out.append({"kept_in": IN_A_ROOM, "as": ["the person who typed or drew it"], "record": said})
     me = next((a for a in [core._get_user_strict(n) for n in names] if a), None)
     root = pathlib.Path(M.root()).parent
     for rel in NOT_IN_A_SNAPSHOT:
         out.extend(owner_ids._walk(lambda: list(person_parts(root, rel, account_id, keys))))
     if me:                                                  # the account itself, without what signs in to it
         out.append({"kept_in": "users.json", "as": ["you"], "record": {k: me[k] for k in (
-            "username", "role", "created_at") if me.get(k)}})
+            *ACCOUNT_CARRIED, "created_at") if me.get(k)}})
     try:
         for kid in CA.children_of(me):
             out.append({"kept_in": A_CHILDS_CONSENT, "as": ["the child's guardian"], "record": CA.record_of(kid)})
@@ -1642,7 +1689,7 @@ ASKS_SAID = ("a prompt composed about a business that is not yours, or from anot
 #  G186 - the fields of a PERSON_PARTS row, and of a Board directive, that hold what its writer wrote; a prompt is known to
 #  carry them by their first WORDS_LONG characters (a shorter text is never told apart from a common phrase)
 WORDS = ("title", "description", "rationale", "rollback_plan", "body", "words", "objective", "expertise", "text", "label",
-         "what", "evidence", "reason", "instruction", "task", "question", "said", "expected_output", "acceptance_criterion")
+         "what", "evidence", "reason", "instruction", "task", "question", "said", "expected_output", "acceptance_criterion", "note", "error", "address")
 WORDS_LONG = 24
 DIRECTIVES = "## Board directives"                      # the heading the AI CEO's prompt sets them under (v138/ceo.py)
 #  G186 (FU-3517): the gateway reads the owner itself, so a signed-in person's prompt is under their name; what an earlier
@@ -1656,6 +1703,7 @@ def _anothers_words(root: pathlib.Path, account_id: str, keys: Dict[str, Optiona
     short problem together with its name; an id they typed themselves is not its words), or what another person wrote in a
     record the platform composes prompts from (a PERSON_PARTS store, a Board directive)."""
     theirs, own, begun, mine = [], set(), set(), set()
+    named: Dict[str, str] = {}                              # each business that is not theirs, and its name
 
     def flat(v: Any) -> str:
         return " ".join(str(v).split())
@@ -1669,13 +1717,14 @@ def _anothers_words(root: pathlib.Path, account_id: str, keys: Dict[str, Optiona
                 if rec.get("owner_account_id") == account_id:
                     own.add(said)
                 else:
+                    named[f[len("vsb_entities/"):-len(".json")]] = str(rec.get("name") or "").strip()
                     theirs.append((said, str(rec.get("name") or "").strip()))
         by = {x for r in PERSON_PARTS if fnmatch.fnmatchcase(f, r[0]) and f.count("/") == r[0].count("/") for x in r[1]}
         if f == "board_directives.json":
             by = {"owner"}
         if not by:
             continue
-        stack = [_load(root, f)]
+        stack = [_whole(root, f)]
         while stack:
             v = stack.pop()
             if isinstance(v, (dict, list)):
@@ -1691,6 +1740,13 @@ def _anothers_words(root: pathlib.Path, account_id: str, keys: Dict[str, Optiona
             (mine if who & set(keys) else begun).update(words)
             if f == "board_directives.json" and not who & set(keys):
                 begun.add(DIRECTIVES)                   # cut short in the prompt: the heading says they are in it
+    #  G186 review 2: work another business bought: its brief is the buyer's words, and is in every prompt of the delivery
+    deals = _whole(root, "vsb_contracts.json")
+    for c in deals if isinstance(deals, list) else ():
+        said = str(c.get("brief") or "").strip() if isinstance(c, dict) and c.get("client_vsb") in named else ""
+        if said:
+            theirs.append((said, named[c["client_vsb"]]))
+            begun.update({flat(said)[:WORDS_LONG]} if len(flat(said)) >= WORDS_LONG else ())
     begun -= mine
 
     def carries(text: Any) -> bool:
@@ -1831,7 +1887,7 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
             yield from part([row]) if row["kept_in"] in NOT_IN_A_SNAPSHOT else [row]
 
     def security():
-        for ln in _lines(root, "access_grant_log.jsonl"):
+        for ln in _lines(root, "access_grant_log.jsonl", whole=True):
             if isinstance(ln, dict) and ln.get("grantee") == account_id:
                 yield {"access": {k: ln.get(k) for k in ("at", "grant", "basis", "entity", "grantee", "kind", "op",
                                                          "outcome")}}
@@ -2133,7 +2189,9 @@ def _manifest(work, prog, scope, meta, omissions, before, C, SN) -> Dict[str, An
                        for _, o in sorted(omissions.items())] +
                       [{"path": "the stores A08 never copies", "why": "credentials, keys, the Owner's own records "
                         "and every customer's upload as received are never in a snapshot (agentic_core/ops/"
-                        "snapshots.py), so never in a bundle", "count": 0}],
+                        "snapshots.py), so never in a bundle"
+                        + ("; the files you sent yourself are read beside it, and are in own_parts" if "person" in scope else ""),
+                        "count": 0}],
            "chains": [], "verification": None, "restorations": [],
            "provenance": C.provenance(who.get("account_id") or "the one person of this install",
                                       "agentic_core/migration/bundle.py"),

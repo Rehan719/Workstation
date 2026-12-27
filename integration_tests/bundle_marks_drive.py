@@ -66,6 +66,7 @@ class Drive:
     def __init__(self, client, app):
         self.c, self.app, self.doc = client, app, app.openapi()
         self.H, self.ids, self.pool, self.status, self.biz = {}, {}, {}, {}, {}
+        self.done = set()                                           # a route once answered stays answered, whatever its next call gets
         self.ends = {r.path: r.endpoint for r in app.routes if hasattr(r, "endpoint")}
 
     # ── a body from the route's own schema ──
@@ -231,6 +232,7 @@ class Drive:
                 break
         self.status[(who, method, tmpl)] = st if isinstance(st, int) and st < 400 else f"{st} {json.dumps(js, default=str)[:220]}"
         if isinstance(st, int) and st < 300:
+            self.done.add((method, tmpl))
             self.learn(who, tmpl, js)
 
     def mend(self, body, js, who):
@@ -484,6 +486,8 @@ def theirs_too(d, place, whose, vid, owner, me=None):
     named; who read a business's records (its own view of the log); what a teacher set for a learner; a guardian's child."""
     if vid and place.endswith(f"org/{vid}/knowledge.json"):
         whose = [w for w in whose if w.split(":")[0] not in ("carol", "david")]
+    if vid and place.endswith(f"org/{vid}/assignments.json"):           # its owner reads every one (org/assignments.py _readers)
+        whose = [w for w in whose if w.split(":")[0] not in ("bobby", "carol", "david")]
     if vid and place.endswith("channels.json"):
         whose = [w for w in whose if not w.endswith(":id")]
     both = ("economy_invoices.json", "vsb_contracts.json") if vid else ()
@@ -593,7 +597,7 @@ def main(to, only=None):
     again = Journeys(d, data).all()
     out["journeys"] = {k: v for k, v in said.items() if k in again}
     took("written")
-    ok = {(m, p) for (_w, m, p), st in d.status.items() if st in (200, 201, 202)}
+    ok = {(m, p) for (_w, m, p), st in d.status.items() if st in (200, 201, 202)} | {x for x in d.done if x[0] != "DELETE"}
     out.update(routes=d.ops, answered=len(ok), long=getattr(d, "long", []), stores=len(held(data)),
                unanswered=sorted({f"{m} {p}" for (_w, m, p) in d.status} - {f"{m} {p}" for m, p in ok}))
     out["reasons"] = {}
