@@ -112,6 +112,23 @@ def _identity(st) -> tuple:
     return (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
 
 
+def _identity_now(path: pathlib.Path) -> Optional[tuple]:
+    """The identity of the file at path, through a descriptor opened as _hash_regular opens it, so the two can be compared.
+    G189: never os.stat(path). On Windows that gives the time a file was MADE as st_ctime, and os.fstat the time it was
+    CHANGED: the two agreed only for a file made and written at one instant, so a real model was hashed at every call."""
+    flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+    try:
+        fd = os.open(path, flags)
+    except (OSError, ValueError):
+        return None
+    try:
+        return _identity(os.fstat(fd))
+    except OSError:
+        return None
+    finally:
+        os.close(fd)
+
+
 def _hash_regular(path: pathlib.Path, cap: Optional[int] = None) -> Optional[Tuple[str, tuple]]:
     """Review 2: (SHA-256, the file's identity) of a REGULAR file no larger than cap, hashed through the one
     descriptor whose identity is taken (open without following a last link and without waiting on a pipe, then fstat):
@@ -285,10 +302,7 @@ def _held_files(entry: dict) -> Optional[list]:
     #  one can set back), taken from the descriptor that was hashed; a file swapped, touched back or replaced through a
     #  link after the check is hashed again. The runtime (the next round) must load from bytes it has itself checked
     #  against these digests, never by reopening a path after this check (the window between check and load).
-    try:
-        key = tuple((p.as_posix(), d, _identity(os.stat(p, follow_symlinks=False))) for p, d in files)
-    except (OSError, NotImplementedError):
-        return None
+    key = tuple((p.as_posix(), d, _identity_now(p)) for p, d in files)
     if _verified["key"] == key:
         return listed
     seen = []

@@ -529,7 +529,7 @@ def input_digest(given: Any, cwd: Any = None) -> str:
 # ── the ledger, the hook and the start ──────────────────────────────────────────────────────────────────────────────
 def _write(ctx: Dict[str, Any], line: Dict[str, Any]) -> None:
     """One line appended whole (a single write to a file opened for appending: the auditors run side by side)."""
-    fd = os.open(ctx["ledger"], os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+    fd = os.open(ctx["ledger"], os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o644)
     try:
         os.write(fd, (json.dumps(line, sort_keys=True) + "\n").encode("utf-8"))
     finally:
