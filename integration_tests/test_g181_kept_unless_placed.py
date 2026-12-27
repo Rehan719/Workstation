@@ -252,6 +252,15 @@ def test_g181_review2_an_everyday_word_refuses_no_search_no_tool_call_and_no_in_
     assert not terms & doubtful and not any("kaffir" in w for w in terms | doubtful), "a slur is no term, though an old name of a disease held it"
 
 
+def test_g181_review2_a_saved_profile_that_speaks_of_its_person_stays_and_says_why():
+    said = dc.profile_kept_in("I run a bakery with four vans")
+    assert "your saved profile" in said and "speaks of a person, and " + dc.NOT_PLACED_CLAUSE in said
+    #  this platform's own rule, not one the Owner gave: the Owner's ruling 4 is about religion, care and children's education
+    assert "ruling" not in said and "the Owner's ruling 4" in dc.profile_kept_in("notes on diabetes care")
+    assert "a script" in dc.profile_kept_in("\u043c\u0430\u0433\u0430\u0437\u0438\u043d")
+    assert dc.profile_kept_in("a bakery with four vans") is None
+
+
 # ═══ (4) what is claimed ═══
 def test_g181_the_record_of_the_switch_asks_for_an_independent_measurement_first():
     plan = " ".join((ROOT / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8").split())
