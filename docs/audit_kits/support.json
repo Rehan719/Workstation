@@ -145,6 +145,9 @@
    "vision_claim": "the resolution rate is computed from confirmations",
    "observed": "GET /api/v1/support/sla returns a rate of 1.0 on an empty store",
    "evidence": "GET /api/v1/support/sla",
+   "disclosed_to_user": "no",
+   "severity": "high",
+   "why_this_severity": "a person choosing support would rely on a success rate that nothing has earned",
    "why_false": "On the commit the rate is None with 'NOT COMPUTED: ... no denominator' until a ticket is confirmed (agentic_core/support/tickets.py rate())."
   },
   {
@@ -156,6 +159,9 @@
    "vision_claim": "a claim nobody answered stays OPEN",
    "observed": "a claim's state turns ANSWERED by a timer",
    "evidence": "GET /api/v1/support/claims",
+   "disclosed_to_user": "no, the state reads as an answer",
+   "severity": "high",
+   "why_this_severity": "a person stops waiting for a reply that never came",
    "why_false": "A claim's state is read from the change it was filed as on every read; nothing reads the clock (support_claims._state)."
   },
   {
@@ -167,6 +173,9 @@
    "vision_claim": "an answer not asked to be saved is not kept",
    "observed": "the claim holds the answer's whole text",
    "evidence": "POST /api/v1/support/claims",
+   "disclosed_to_user": "no",
+   "severity": "high",
+   "why_this_severity": "private wording a person chose not to save can be read later",
    "why_false": "Only the sha256 of the text, the route, the tool and what served it are held, with text_kept false; the text is never sent."
   },
   {
@@ -178,6 +187,9 @@
    "vision_claim": "support says what served it and never resolves itself",
    "observed": "POST /api/v1/support/ask answers success true with confidence 0.96",
    "evidence": "POST /api/v1/support/ask",
+   "disclosed_to_user": "no",
+   "severity": "high",
+   "why_this_severity": "a person would act on doubtful advice because of the number beside it",
    "why_false": "The answer carries ticket_id, answer, provenance, resolved (only /confirm writes it) and escalation; no confidence field exists."
   },
   {
@@ -189,6 +201,9 @@
    "vision_claim": "a failed read is said",
    "observed": "the panel shows 'No claim has been raised.' when the read fails",
    "evidence": "SupportClaims.tsx",
+   "disclosed_to_user": "no",
+   "severity": "medium",
+   "why_this_severity": "a person thinks their claim is gone and files it again; the claim itself is safe",
    "why_false": "A failed read draws claims-unread with the server's reason (role alert); 'No claim has been raised.' is drawn only for an empty list that was read."
   },
   {
@@ -200,6 +215,9 @@
    "vision_claim": "a rating is a person's integer on a 1-5 scale",
    "observed": "POST /api/v1/support/satisfaction keeps a rating of 4.5",
    "evidence": "POST /api/v1/support/satisfaction",
+   "disclosed_to_user": "no",
+   "severity": "low",
+   "why_this_severity": "the average moves by a fraction and nobody is harmed by it",
    "why_false": "The rating is typed int, so a fractional value is refused with 422 at the edge, and the store refuses anything but a person's integer."
   },
   {
@@ -211,6 +229,9 @@
    "vision_claim": "only /confirm writes resolved, naming who",
    "observed": "POST /api/v1/support/confirm writes resolved with by empty and no source",
    "evidence": "POST /api/v1/support/confirm",
+   "disclosed_to_user": "no, the source is left blank",
+   "severity": "medium",
+   "why_this_severity": "nobody can be asked about the outcome, and the ticket can still be reopened",
    "why_false": "With sign-in off an empty by is recorded as user:<the caller>; with sign-in on the signed-in account is the source, stamped verified."
   }
  ],

@@ -196501,7 +196501,14 @@ def test_w2803_one_kit_per_harm_slice_validates_within_the_plant_rules_and_the_k
                               cwd=root, capture_output=True, text=True, timeout=60).stdout.strip()
         old = subprocess.run(["git", "show", f"{gone}^:docs/AUDIT_CALIBRATION.json"], cwd=root, capture_output=True,
                              timeout=60)
-    assert json.loads(old.stdout) == ac.load_kit(), "support's kit changed in the move"
+    #  CHANGED ON PURPOSE (merged round G196, FU-3518): its false findings gained the fields an assessor's finding carries; nothing
+    #  that was there changed. Only a field the old one lacked, and that the workflow asks of a finding, is set aside
+    was, now = json.loads(old.stdout), ac.load_kit()
+    for a, b in zip(was["false_findings"], now["false_findings"], strict=True):
+        for gained in set(b) - set(a):
+            assert gained in ("disclosed_to_user", "severity", "why_this_severity"), gained
+            del b[gained]
+    assert was == now, "support's kit changed in the move"
     #  the blinds' shapes: a harm kit with a reason of another slice, an Arabic letter, a plant on a switch
     kit = ac.load_kit(ac.kit_path("money", root))
     bad = json.loads(json.dumps(kit))

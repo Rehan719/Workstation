@@ -1285,7 +1285,7 @@
     "test_w676_",
     "test_w1737_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P5.11",
@@ -5339,7 +5339,8 @@
    "guards": [
     "test_w1790_",
     "test_w2800_",
-    "test_w2803_"
+    "test_w2803_",
+    "test_g196_"
    ],
    "guards_missing": []
   },
