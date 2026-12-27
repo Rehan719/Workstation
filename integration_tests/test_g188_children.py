@@ -381,7 +381,11 @@ def test_g188r2_a_restore_that_did_not_finish_leaves_child_mode_shut(world, monk
                 with pytest.raises(KeyboardInterrupt):
                     BS.restore(early, into)
             else:
-                assert BS.restore(early, into) == 1 and "DO NOT USE THIS FOLDER" in w.log and "Child mode is shut" in w.log
+                assert BS.restore(early, into) == 1 and "DO NOT USE" in w.log and "Child mode is shut" in w.log
+        assert not (into / "users.json").exists(), "nobody has an account where a server looks"
+        #  and with the files moved up by somebody who does not heed the words
+        for p in (into / "unfinished").iterdir():
+            os.replace(p, into / p.name)
         assert (into / "users.json").is_file() and (into / CA.CONSENT_NAME).is_file()
         w.serve(into, start=True)
         assert not _shut(w, *KIDS), name
@@ -394,7 +398,9 @@ def test_g188r2_a_restore_that_did_not_finish_leaves_child_mode_shut(world, monk
     into = w.tmp / "half"
     monkeypatch.setattr(BS, "_older", lambda manifest, written, folder: real_older(
         manifest, {**written, "users.json": folder / "not-there" / "users.json"}, folder))
-    assert BS.restore(early, into) == 1 and "DO NOT USE THIS FOLDER" in w.log, w.log
+    assert BS.restore(early, into) == 1 and "DO NOT USE" in w.log, w.log
+    for p in (into / "unfinished").iterdir():
+        os.replace(p, into / p.name)
     w.serve(into, start=True)
     assert not _shut(w, *KIDS)
     CA._closing_files()[0].unlink()                     # the blind: a guardian whose access was ended is back in the accounts

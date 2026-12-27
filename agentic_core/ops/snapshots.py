@@ -266,6 +266,16 @@ def _customer_upload(rel: str) -> bool:
             and parts[3] in ("files", "spill"))
 
 
+def _owners():
+    """The names of the Owner's stores (W3528). One that cannot be told stops a snapshot and a restore, and says so."""
+    try:
+        return owner_stores.names()
+    except Exception as exc:                            # noqa: BLE001 - whatever stopped it, nothing goes on without the list
+        raise Refused(503, "refused: where the Owner's own records are kept could not be told whole (agentic_core/"
+                           f"owner_stores.py: {type(exc).__name__}), so an older copy of one could be taken or put back; "
+                           "nothing was written") from exc
+
+
 def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[str, str]]]:
     """(the files to copy with their path under the root and register entries, the files omitted with why)."""
     from agentic_core import retention
@@ -273,7 +283,7 @@ def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[
     root = _root()
     chains = {str(p.resolve()) for _, p in _chains() if p.is_file()}
     take, omitted = [], []
-    owners = owner_stores.names()                       # raises when one cannot be told: no snapshot is made without it
+    owners = _owners()
     for dirpath, dirs, files in os.walk(root):
         rel_dir = pathlib.Path(dirpath).relative_to(root)
         for d in [d for d in dirs if d in NEVER_COPIED]:
@@ -288,7 +298,7 @@ def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[
             if name in NEVER_COPIED:
                 omitted.append({"path": rel, "why": NEVER_COPIED[name]})
                 continue
-            if owner_stores.is_one(name, owners):
+            if owner_stores.is_one(rel, owners):
                 omitted.append({"path": rel, "why": OWNER_RECORDS_SAID})
                 continue
             if str(p.resolve()) in chains or str(p.resolve()).endswith(".anchor") and \
@@ -558,13 +568,29 @@ def _target(rel: str) -> str:
 
 def _restorable(rel: str) -> None:
     """W2114 review 1 - the erasure journal, the names' history and the stores of credentials are never restored; W3528 -
-    nor are the Owner's records, though an older snapshot holds them."""
-    if owner_stores.is_one(rel):
+    nor are the Owner's records, though an older snapshot holds them. Review 1 of G188 - the name is asked as the disk will
+    hold it: "NAME/." of a changed manifest, a stream, or a link or a Windows short name (which resolve() spells out) to a
+    live store is that store."""
+    owners = _owners()
+    root = _root().resolve()
+    try:
+        live = root.joinpath(*rel.replace("\\", "/").split("/")).resolve()
+    except (OSError, ValueError, RuntimeError):         # a NUL, a link to itself
+        raise Refused(409, "refused: that is not a store's name; nothing was changed") from None
+    asked = [owner_stores.as_on_disk(rel)] + ([live.relative_to(root).as_posix()] if root in live.parents else [])
+    for name in dict.fromkeys(asked):
+        _refuse_never(name, owners)
+
+
+_NEVER_AS_NAMED = {k.casefold(): why for k, why in {**NEVER_RESTORED, **NEVER_RESTORED_COUNTS}.items()}
+
+
+def _refuse_never(rel: str, owners) -> None:
+    if owner_stores.is_one(rel, owners):
         raise Refused(409, f"refused: {OWNER_RECORDS_SAID}; nothing was changed")
-    if rel in NEVER_RESTORED:
-        raise Refused(409, f"refused: {NEVER_RESTORED[rel]}; nothing was changed")
-    if rel in NEVER_RESTORED_COUNTS:
-        raise Refused(409, f"refused: {NEVER_RESTORED_COUNTS[rel]}; nothing was changed")
+    rel = rel.casefold()
+    if rel in _NEVER_AS_NAMED:
+        raise Refused(409, f"refused: {_NEVER_AS_NAMED[rel]}; nothing was changed")
     if rel.split("/", 1)[0] == "migrations":
         raise Refused(409, f"refused: {NEVER_RESTORED_MIGRATIONS}; nothing was changed")
     if rel.split("/", 1)[0] in ("org", "notifications"):
@@ -586,7 +612,7 @@ def _nothing_ended(rel: str, copy: pathlib.Path) -> None:
     """FU-3551 - a store on no list, held against the live one by the rule a bundle's restore has: a copy that holds in force
     what a person ended, withdrew, refused or decided since is refused. A live store that is not there or cannot be read whole
     is what a restore is for: then nothing can tell, and the person who approves decides (file_restore says so)."""
-    why = ended_since(copy, _root() / rel)
+    why = ended_since(copy, _root() / owner_stores.as_on_disk(rel))
     if why:
         raise Refused(409, f"refused: {why} after this snapshot was taken, and restoring the store would undo that; nothing was "
                            "changed")

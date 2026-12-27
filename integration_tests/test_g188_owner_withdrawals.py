@@ -154,7 +154,7 @@ def test_g188_a_snapshot_leaves_every_owners_record_out_by_name_and_no_restore_o
     assert _opened() == (True, True), "the drive would not have seen a withdrawal undone"
 
 
-def test_g188_no_snapshot_or_restore_goes_on_when_the_list_cannot_be_told(root, monkeypatch, tmp_path):
+def test_g188_no_snapshot_or_restore_goes_on_when_the_list_cannot_be_told(root, monkeypatch, tmp_path, capsys):
     _give(root)
     old = _old_snapshot(monkeypatch)
     import backup_stores as BS
@@ -165,10 +165,14 @@ def test_g188_no_snapshot_or_restore_goes_on_when_the_list_cannot_be_told(root, 
         raise ModuleNotFoundError("a reader that is not there")
     monkeypatch.setitem(OS.PATHS, "made-up", cannot)
     before = sorted(p.name for p in S.folder().iterdir())
-    for way in (lambda: S.take(by="g188"), lambda: S._restorable(GONE[0]), lambda: S._restorable("ops_incidents.json"),
-                lambda: BS.restore(archive, tmp_path / "back")):
-        with pytest.raises(ModuleNotFoundError):
+    for way in (lambda: S.take(by="g188"), lambda: S._restorable(GONE[0]), lambda: S._restorable("ops_incidents.json")):
+        with pytest.raises(S.Refused, match="could not be told whole.*ModuleNotFoundError.*nothing was written"):
             way()
+    assert S.run_due().startswith("not taken") or "could not be told" in S.run_due()
+    from agentic_core.migration import restore as R
+    with pytest.raises(R.Refused, match="could not be told"):
+        R._safe_rel("ops_incidents.json")
+    assert BS.restore(archive, tmp_path / "back") == 2 and "could not be told" in capsys.readouterr().out
     assert sorted(p.name for p in S.folder().iterdir()) == before and old in before
     assert not (tmp_path / "back").exists() or not list((tmp_path / "back").iterdir())
 
@@ -245,3 +249,148 @@ def test_g188_the_release_image_and_the_repository_hold_no_owners_record(root):
     #  the older mover of stores (scripts/relocate_data_store.py) copies a list of names, and none is the Owner's
     mover = importlib.import_module("relocate_data_store")
     assert [f for f in (*mover.FILES, *mover.DIRS) if OS.is_one(f)] == []
+
+
+#  review 1 - a name as written is not the name a disk holds: each of these comes to the store itself, on Windows or everywhere
+AS_THE_DISK = ("{n}/.", "{n}/./", "./{n}/.", "{n}/x/..", "{n}/x/.. ", "{n}::$DATA", "{n}:x", "{n} ::$DATA", "{N}/.", "{n}/ ",
+               "{n}. .", "x/{n}/.", "C:{n}")
+
+
+def _ways(n):
+    return [w.format(n=n, N=n.upper()) for w in AS_THE_DISK]
+
+
+def test_g188_r1_a_name_is_asked_as_the_disk_will_hold_it(root, tmp_path):
+    from agentic_core.migration import restore as R
+    for k in OS.PATHS:
+        n = OS.path_of(k).name
+        for way in (*_ways(n), n + "/x"):
+            assert OS.is_one(way), way
+            with pytest.raises(R.Refused, match="refused"):
+                R._write_rows(tmp_path / "fresh", [{"store": way, "key": "item", "record": {}}])
+    assert not (tmp_path / "fresh").exists()
+    for other in ("a/b.json", "x:y", "", ".", "..", n + "/..", n + "/../users.json", n[:-5] + "/x", "owner_/x"):
+        assert not OS.is_one(other), other
+    with pytest.raises(R.Refused):
+        R._safe_rel("users.json/.")
+    assert R._safe_rel("vsb_entities/vsb-1.json") == "vsb_entities/vsb-1.json"
+
+
+def test_g188_r1_a_changed_manifest_or_a_link_to_the_store_undoes_nothing(root, monkeypatch):
+    """The snapshot's own list is a file on the disk: a path in it changed to one that comes to the store is refused."""
+    _give(root)
+    old = _old_snapshot(monkeypatch)
+    _withdraw()
+    n, live = GONE[0], {g: (root / g).read_bytes() for g in GONE}
+    sha = hashlib.sha256((S.folder() / old / "files" / n).read_bytes()).hexdigest()
+    from agentic_core.auth import erase_person
+    monkeypatch.setattr(erase_person, "restore_begun", lambda *a, **k: "made-up")
+    monkeypatch.setattr(erase_person, "replay", lambda **k: {"replayed": 0})
+    for way in _ways(n):
+        m = S.manifest(old)
+        m["files"] = [{**r, "path": way} if OS.is_one(r["path"]) and r["sha256"] == sha else r for r in m["files"]]
+        with pytest.raises(S.Refused, match="undo a later withdrawal"):
+            S._restore_args(m, way)
+        try:
+            S._do_restore(old, way, sha, "made-up")
+        except (S.Refused, RuntimeError):               # not the copy approved, or refused by its name
+            pass
+        assert {g: (root / g).read_bytes() for g in GONE} == live, way
+    for never in ("mcp/grants.json/.", "MCP/grants.json", "jobs/jobs.jsonl::$DATA", "./org/x.json", "users.json."):
+        with pytest.raises(S.Refused, match="nothing was changed"):
+            S._restorable(never)
+    with pytest.raises(S.Refused, match="not a store's name"):
+        S._restorable("a\0b")
+    S._restorable("ops_incidents.json")
+    if os.name == "posix":                              # as a Windows short name does, a link's name hides the store
+        (root / "SHORT~1.JSO").symlink_to(root / n)
+        with pytest.raises(S.Refused, match="undo a later withdrawal"):
+            S._restorable("SHORT~1.JSO")
+    assert _opened() == (False, False)
+
+
+def _archive(at, members):
+    """A backup archive made by hand: {path: bytes}, its list true to it."""
+    import zipfile
+    rows = [{"path": p, "bytes": len(b), "sha256": hashlib.sha256(b).hexdigest(), "mtime_ns": 10 ** 18} for p, b in members.items()]
+    with zipfile.ZipFile(at, "w") as z:
+        for p, b in members.items():
+            z.writestr("data/" + p, b)
+        z.writestr("MANIFEST.json", json.dumps({"made_at": "2026-12-26T00:00:00Z", "data_root": "made up", "files": rows,
+                                                "file_count": len(rows), "total_bytes": sum(len(b) for b in members.values())}))
+    return at
+
+
+def test_g188_r1_an_archive_whose_names_hide_a_store_puts_each_aside(root, tmp_path, monkeypatch, capsys):
+    import backup_stores as BS
+    _give(root)
+    n, was = GONE[0], (root / GONE[0]).read_bytes()
+    ways = [w for w in _ways(n) if ".." not in w and not w.startswith("C:")] + [n.upper(), n + ".", n + " ", f".{n}.a1.tmp", n + "/x"]
+    for i, way in enumerate(ways):
+        into = tmp_path / f"back{i}"
+        at = _archive(tmp_path / f"{i}.zip", {way: was, "plain.json": b"[1]"})
+        if way.endswith("/"):                           # a member that is a folder: the archive is refused whole
+            assert BS.restore(at, into) == 1 and "a member that is a folder" in capsys.readouterr().out and not into.exists(), way
+            continue
+        assert BS.restore(at, into) == 0, way
+        said = capsys.readouterr().out
+        assert "PUT ASIDE: 1 file(s)" in said and "(instrument-clearance)" in said, (way, said)
+        assert (into / "plain.json").read_bytes() == b"[1]"
+        on = [p.relative_to(into).as_posix() for p in into.rglob("*")]
+        assert not [p for p in on if OS.is_one(p) and ".from-backup-" not in p], (way, on)
+        assert not [p for p in on if ":" in p], (way, on)
+        _use(monkeypatch, into)
+        assert not I.cleared("CUS"), way
+    #  a second archive over the first, and a path that steps up: refused, nothing written
+    first = sorted(p.name for p in into.iterdir())
+    assert BS.restore(tmp_path / "0.zip", into) == 2 and sorted(p.name for p in into.iterdir()) == first
+    assert BS.restore(_archive(tmp_path / "up.zip", {f"x/../{n}": was}), tmp_path / "up") == 1 and not (tmp_path / "up").exists()
+    #  one that names a drive, or starts at the top, is the Owner's all the same: put aside inside the folder
+    for i, way in enumerate((f"C:{n}", "/" + n)):
+        into = tmp_path / f"top{i}"
+        assert BS.restore(_archive(tmp_path / f"top{i}.zip", {way: was}), into) == 0, way
+        assert [p.name.split(".from-backup-") for p in into.iterdir()] == [[n, "20261226T000000Z"]], way
+    capsys.readouterr()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="the mode of a new file is POSIX's; Windows asks the folder's access list")
+def test_g188_r1_what_the_owner_is_told_after_a_restore_works_where_new_files_are_shared_with_a_group(root, tmp_path, monkeypatch, capsys):
+    """Many Linux accounts make a file their group may write (umask 002), and a store another may write is not read: so a
+    record put aside is left as the Owner's command leaves it, and the end taken off its name is enough."""
+    import backup_stores as BS
+    _give(root)
+    old = os.umask(0o002)
+    try:
+        files = {g: (root / g).read_bytes() for g in GONE}
+        files["science/held/openalex/works.json"] = WORK
+        into = tmp_path / "back"
+        assert BS.restore(_archive(tmp_path / "a.zip", files), into) == 0
+        said = capsys.readouterr().out
+        for word in ("(instrument-clearance)", "(science-held-source)", f"DATA_DIR set to {into}", "stopped", ".from-backup-",
+                     "it is the newest", "On Windows"):
+            assert word in said, (word, said)
+        for p in list(into.iterdir()):
+            if ".from-backup-" in p.name:
+                assert p.stat().st_mode & 0o777 == 0o600, oct(p.stat().st_mode)
+                os.replace(p, into / p.name.split(".from-backup-")[0])
+        _use(monkeypatch, into)
+        assert _opened() == (True, True)
+    finally:
+        os.umask(old)
+
+
+def test_g188_r1_a_clock_set_back_or_two_records_at_one_moment_leave_the_withdrawal_deciding(root, monkeypatch):
+    """The order written decides, never the time a record carries."""
+    _give(root)
+    then = {g: json.loads((root / g).read_text(encoding="utf-8"))[-1]["at"] for g in GONE}
+    import time as T
+    real = T.strftime
+    for at in (None, "2020-01-01T00:00:00Z"):
+        with monkeypatch.context() as m:
+            m.setattr(OR.time, "strftime", lambda f, *a, _at=at: (_at or then[GONE[0]]) if f == "%Y-%m-%dT%H:%M:%SZ" else real(f, *a))
+            _withdraw()
+        for g in GONE:
+            rows = json.loads((root / g).read_text(encoding="utf-8"))
+            assert rows[-1]["action"] == "withdraw" and rows[-1]["at"] <= then[g]
+            (root / g).write_text(json.dumps(rows[:-1]), encoding="utf-8")
+        assert _opened() == (True, True)

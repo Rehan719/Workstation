@@ -574,7 +574,11 @@ snapshot stands again, except what is kept off the disk (the erasure journal's m
 revocations and standing orders). So before the start run
 `python -m agentic_core.auth.review_accounts close-child-mode`, which closes child mode to every child; ask each guardian, and
 record each answer as `ask-guardians` of the same command shows (each answer opens or ends one child's account and no other);
-then end again what was ended since. The restore drill and the heartbeat-stop drill for the release
+then end again what was ended since. `scripts/backup_stores.py restore` leaves older copies beside the restored stores, under
+names that hold `.from-backup-`. They may hold people erased since, no erasure reaches them, and nothing deletes them by itself.
+Read what the restore printed: it gives each file's exact name and, where the live folder's erasure journal reads whole, how
+many erased accounts each still names (never who). Open each, take only what is still needed, then delete the file; the archive
+holds the same people, so delete it too once it is not needed. The restore drill and the heartbeat-stop drill for the release
 machine, with their one-page runbook, are in docs/OPS_LIVE_DRILLS.md (FU-1288, FU-2541).
 
 **Step 10. The uptime check and its alert, from outside the machine (FU-1095)** [uptime]
