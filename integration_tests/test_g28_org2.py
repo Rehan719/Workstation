@@ -491,8 +491,9 @@ def test_w2212_the_3d_viewer_loads_only_local_listed_licensed_models_bounded_and
     assert "simulated, not training certification" in viewer and "isSessionSupported" in viewer
     assert "MODELS.json" in viewer and "max_bytes" in guard and "sources_row" in guard
     rows = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
-    for fu in ("FU-1079", "FU-2061", "FU-2062"):
-        assert rows[fu]["status"] == "open" and "G28" in rows[fu]["note"], fu
+    #  CHANGED ON PURPOSE (G174, 2026-12-26, the Owner's sitting I): both pages were read later and both rows closed
+    for fu, st in (("FU-1079", "open"), ("FU-2061", "done"), ("FU-2062", "done")):
+        assert rows[fu]["status"] == st and "G28" in rows[fu]["note"], fu
 
 
 # ── W2216 (R10; P9.14) - inheritance, and the W2810 line ─────────────────────────────────────────────────────────────

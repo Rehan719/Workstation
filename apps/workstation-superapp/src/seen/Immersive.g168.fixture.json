@@ -1,0 +1,124 @@
+{
+ "held": {
+  "immersive": {
+   "status": 200,
+   "body": {
+    "hold": "H16",
+    "open": false,
+    "said": "Immersive learning (the articulation view of each letter and your memory palace) is built and held from the public until the Owner records its educational benefit; it is on for the Owner's review accounts only, and never for a child's account.",
+    "scenes": [],
+    "teaches_only": "This view teaches where a letter is said. It never listens, records or scores, and says nothing about how you say a letter.",
+    "palace_said": "a memory aid, not a hifz certification",
+    "settings_open": false,
+    "settings_said": "The historical settings and the virtual mosque are drawn through the same scene module, each narrative shown only as a scholar approved it, each paragraph with its source.",
+    "opens_when": "the Owner records an educational benefit; each letter's text and figure also need a scholar on the roster to approve them",
+    "basis": "the holds register's row H16, decided for the account signed in by the server",
+    "content_role": "platform"
+   }
+  },
+  "articulation": {
+   "status": 423,
+   "body": {
+    "detail": "Immersive learning (the articulation view of each letter and your memory palace) is built and held from the public until the Owner records its educational benefit; it is on for the Owner's review accounts only, and never for a child's account."
+   }
+  },
+  "extras": {
+   "status": 200,
+   "body": {
+    "hold": "H29",
+    "open": false,
+    "said": "The map of your reviews, looping and segments of a reference recitation, and your plan's export and import are built and held from the public until the Owner releases them; they are on for the Owner's review accounts only, and never for a child's account.",
+    "map_said": "A count of your reviews, not a hifz certification: it counts the reviews you recorded yourself and says nothing about how well you know any verse.",
+    "opens_when": "the Owner's dated release; for loop and segment also the publisher's register row permitting a fetched recitation to be played again; for method tips a read method source and a scholar's approval of each",
+    "basis": "the holds register's row H29, decided for the account signed in by the server; method tips are under hold H09",
+    "content_role": "platform"
+   }
+  }
+ },
+ "open": {
+  "immersive": {
+   "status": 200,
+   "body": {
+    "hold": "H16",
+    "open": true,
+    "said": "Delivered for review: a scholar reviews this before it is released to the public.",
+    "scenes": [
+     "articulation",
+     "memory_palace"
+    ],
+    "teaches_only": "This view teaches where a letter is said. It never listens, records or scores, and says nothing about how you say a letter.",
+    "palace_said": "a memory aid, not a hifz certification",
+    "settings_open": true,
+    "settings_said": "The historical settings and the virtual mosque are drawn through the same scene module, each narrative shown only as a scholar approved it, each paragraph with its source.",
+    "opens_when": "the Owner records an educational benefit; each letter's text and figure also need a scholar on the roster to approve them",
+    "basis": "the holds register's row H16, decided for the account signed in by the server",
+    "content_role": "platform"
+   }
+  },
+  "articulation": {
+   "status": 200,
+   "body": {
+    "hold": "H16",
+    "letters": [
+     {
+      "letter_id": "alif",
+      "code_point": 1575,
+      "name": "alif",
+      "version": 1,
+      "teaching": null,
+      "withheld": "This letter's teaching text and figure are not shown: a scholar on the roster has not approved them in this form.",
+      "withheld_because": "This is not shown because no scholar has reviewed it. A named scholar must approve religious content composed here before a learner sees it (\u00a711 and A.12.3, for teaching content) and before it is shown to a person using a research tool or asking for a rewrite (Owner ruling 2026-10-11), and no scholar is on the roster yet. A disclaimer is not a review, so nothing is shown in its place."
+     },
+     {
+      "letter_id": "ba",
+      "code_point": 1576,
+      "name": "ba",
+      "version": 1,
+      "teaching": null,
+      "withheld": "This letter's teaching text and figure are not shown: a scholar on the roster has not approved them in this form.",
+      "withheld_because": "This is not shown because no scholar has reviewed it. A named scholar must approve religious content composed here before a learner sees it (\u00a711 and A.12.3, for teaching content) and before it is shown to a person using a research tool or asking for a rewrite (Owner ruling 2026-10-11), and no scholar is on the roster yet. A disclaimer is not a review, so nothing is shown in its place."
+     }
+    ],
+    "said": "This view teaches where a letter is said. It never listens, records or scores, and says nothing about how you say a letter.",
+    "figure": {
+     "placeholder": true,
+     "said": "placeholder figure: a licensed or authored model is the Owner's to supply",
+     "row": "articulation-placeholder-figure"
+    },
+    "review_view": true,
+    "basis": "each letter's text and figure are shown only in the exact form a scholar on the roster approved (the review gate's key articulation:<letter id>:v<version>); the glyph is built from its code point; nothing here listens, records or scores",
+    "drafts_band": "draft, not approved by a scholar",
+    "content_role": "platform",
+    "content_roles": {
+     "teaching": "scholar_approved"
+    }
+   }
+  },
+  "extras": {
+   "status": 200,
+   "body": {
+    "hold": "H29",
+    "open": true,
+    "said": "Delivered for review: a scholar reviews this before it is released to the public.",
+    "map_said": "A count of your reviews, not a hifz certification: it counts the reviews you recorded yourself and says nothing about how well you know any verse.",
+    "opens_when": "the Owner's dated release; for loop and segment also the publisher's register row permitting a fetched recitation to be played again; for method tips a read method source and a scholar's approval of each",
+    "basis": "the holds register's row H29, decided for the account signed in by the server; method tips are under hold H09",
+    "loop": {
+     "row": "quran-foundation-developer-terms",
+     "stored": false,
+     "stored_basis": "the recitation is played from the publisher's address for this page only; no copy is written to a store, a cache, browser storage or a database",
+     "most_loops": 10,
+     "most_verses": 10,
+     "human_recitation_only": true,
+     "permitted": false,
+     "said": "Segments and loops are held: looping is not permitted by this source's terms. The publisher's register row says nothing that permits playing a fetched recitation again by itself, so the verse plays once for each press of play.",
+     "basis": "none of the register row quran-foundation-developer-terms's permits speaks of playing a fetched recitation again"
+    },
+    "plan_most_bytes": 16384,
+    "plan_said": "this plan was imported by you from a file; whoever wrote the file, this platform keeps it as yours and says no one else set it",
+    "content_role": "platform"
+   }
+  }
+ },
+ "letters_listed": 28
+}

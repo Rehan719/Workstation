@@ -329,10 +329,17 @@ try {
 // the moment it is added and this cannot silently drift out of date.
 // (appSource and swept are read at the top, before any browser starts - FU-920)
 
+// G176 (FU-3489) - with sign-in off, as it is here, nobody is shown a complaint about data: that one list answers 409, and the
+// page says why. It is excused by its own address and status, and only while the page shows that sentence
+const COMPLAINTS = "/api/v1/support/data-complaints";
+const COMPLAINTS_SHUT = "Sign-in is off on this platform, so nobody's session is an administrator's";
+const askedOf = (m) => { try { return ` at ${new URL(m.location().url).pathname}`; } catch { return ""; } };
+const shutAsSaid = (e, body) => e.includes("status of 409") && e.endsWith(` at ${COMPLAINTS}`) && body.includes(COMPLAINTS_SHUT);
+
 note(`sweeping ${swept.length} further routes (render-only)`);
 for (const route of swept) {
   const errs = [];
-  const onErr = (m) => { if (m.type() === "error") errs.push(m.text().slice(0, 160)); };
+  const onErr = (m) => { if (m.type() === "error") errs.push(m.text().slice(0, 160) + askedOf(m)); };
   page.on("console", onErr);
   // One retry on a navigation timeout. Sweeping 60+ routes back to back loads the machine, and two
   // consecutive runs failed on DIFFERENT routes (/nexus, then /capital) - that is a timing flake,
@@ -370,7 +377,8 @@ for (const route of swept) {
       // a held route answers 423 until the Owner's dated release (W1728's children's routes; /my-week, hold H07,
       // whose page shows that answer's sentence): the hold, not a fault, on whichever page reads it. Only 423: a 403
       // is never excused
-      .filter((e) => !/status of 423 \(Locked\)/.test(e));
+      .filter((e) => !/status of 423 \(Locked\)/.test(e))
+      .filter((e) => !shutAsSaid(e, body));
     if (real.length) failures.push(`${route}: console error - ${real[0]}`);
   } catch (e) {
     failures.push(`${route}: render check failed - ${String(e).slice(0, 120)}`);

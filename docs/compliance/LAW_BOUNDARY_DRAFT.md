@@ -39,7 +39,7 @@ launch (decision E1), and the launch is adults only (decision E2) [file: docs/RE
 - The live legal matter's folder is never sent to any outside service (the Owner's ruling of 2026-10-03)
   [file: agentic_core/ai/data_class.py].
 - Rights and relationships guidance, as texts a scholar on the roster signs off one by one, is held (H54) [file: docs/HOLDS_REGISTER.json].
-- Research, known only through a fetch that summarised the page and not re-read: a survey of adults expects a minimum accuracy, no consequential action without informed consent,
+- Research, its page and both its reports read whole on 26 December 2026: the authors conclude that people expect a minimum accuracy, no consequential action without informed consent,
   some human oversight, access to redress and protection of personal data [row: lsb-ai-consumer-expectations-2026];
   the professional body's guide on generative AI says it is not legal advice [row: law-society-genai].
 

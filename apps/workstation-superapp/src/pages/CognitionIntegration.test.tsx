@@ -97,4 +97,12 @@ describe('CognitionIntegration, rendered against the cognition routes\' own answ
     await waitFor(() => expect(failures()).toEqual([
       'Could not read the cognitive engines — Failed (HTTP 503): the engine registry is locked']));
   });
+
+  it('G168 no gap listed says what a gap is selected by, never that the platform is aligned', async () => {
+    //  one part of the captured answer is varied here, with a made-up value
+    serve({ [ALIGN]: ok({ ...captured.aligned, gaps_routed: [] }) });
+    mount();
+    fireEvent.click(await screen.findByRole('button', { name: /Route Gaps/ }));
+    await waitFor(() => expect(screen.getByTestId('align-no-gaps').textContent).toBe(`No pillar is listed as a gap. ${captured.aligned.gaps_basis}`));
+  });
 });

@@ -1,0 +1,334 @@
+{
+ "off": {
+  "status": 200,
+  "body": {
+   "on": false,
+   "tasks": [],
+   "total": 0,
+   "said": "No outside party can send work here: receiving it is switched off."
+  }
+ },
+ "none": {
+  "status": 200,
+  "body": {
+   "on": true,
+   "tasks": [],
+   "total": 0,
+   "said": "No outside party has sent you any work."
+  }
+ },
+ "list": {
+  "status": 200,
+  "body": {
+   "on": true,
+   "tasks": [
+    {
+     "task_id": "task-too_long",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
+     "entity": "vsb-0123456789",
+     "made_at": "2026-12-26T18:23:21Z",
+     "waits": true,
+     "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
+     "carries_view": true
+    },
+    {
+     "task_id": "task-look_alike",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
+     "entity": "vsb-0123456789",
+     "made_at": "2026-12-26T18:23:20Z",
+     "waits": true,
+     "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
+     "carries_view": true
+    },
+    {
+     "task_id": "task-look_alike_decision",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
+     "entity": "vsb-0123456789",
+     "made_at": "2026-12-26T18:23:20Z",
+     "waits": true,
+     "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
+     "carries_view": true
+    },
+    {
+     "task_id": "task-script",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
+     "entity": "vsb-0123456789",
+     "made_at": "2026-12-26T18:23:20Z",
+     "waits": true,
+     "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
+     "carries_view": true
+    },
+    {
+     "task_id": "task-outside_address",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
+     "entity": "vsb-0123456789",
+     "made_at": "2026-12-26T18:23:20Z",
+     "waits": true,
+     "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
+     "carries_view": true
+    },
+    {
+     "task_id": "task-long_text",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
+     "entity": "vsb-0123456789",
+     "made_at": "2026-12-26T18:23:20Z",
+     "waits": true,
+     "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
+     "carries_view": true
+    },
+    {
+     "task_id": "task-plain",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
+     "entity": "vsb-0123456789",
+     "made_at": "2026-12-26T18:23:19Z",
+     "waits": true,
+     "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
+     "carries_view": false
+    },
+    {
+     "task_id": "task-ordinary",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
+     "entity": "vsb-0123456789",
+     "made_at": "2026-12-26T18:23:19Z",
+     "waits": true,
+     "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
+     "carries_view": true
+    },
+    {
+     "task_id": "task-password_form",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
+     "entity": "vsb-0123456789",
+     "made_at": "2026-12-26T18:23:19Z",
+     "waits": true,
+     "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
+     "carries_view": true
+    },
+    {
+     "task_id": "task-ask_form",
+     "peer": "peer-09e9cbca81f8efa95a40064fa4b367bb",
+     "entity": "vsb-0123456789",
+     "made_at": "2026-12-26T18:23:19Z",
+     "waits": true,
+     "said": "It waits for your decision in Change Control. Nothing runs until you approve it.",
+     "carries_view": true
+    }
+   ],
+   "total": 10,
+   "said": "Work outside parties sent. Each was checked by this platform and runs only if you approve it."
+  }
+ },
+ "ids": {
+  "plain": "task-plain",
+  "ordinary": "task-ordinary",
+  "password_form": "task-password_form",
+  "ask_form": "task-ask_form",
+  "look_alike": "task-look_alike",
+  "look_alike_decision": "task-look_alike_decision",
+  "script": "task-script",
+  "outside_address": "task-outside_address",
+  "long_text": "task-long_text",
+  "too_long": "task-too_long"
+ },
+ "views": {
+  "plain": {
+   "status": 200,
+   "body": {
+    "task_id": "task-plain",
+    "arrival": null
+   }
+  },
+  "ordinary": {
+   "status": 200,
+   "body": {
+    "task_id": "task-ordinary",
+    "arrival": {
+     "ok": true,
+     "source": "a2a",
+     "refusals": [],
+     "actions": [
+      {
+       "action": "open.projects",
+       "label": "Open projects",
+       "acts": false,
+       "page": "/projects"
+      },
+      {
+       "action": "peer.acknowledge",
+       "label": "Tell the sender it was read",
+       "acts": true,
+       "page": null
+      }
+     ],
+     "said": "Sent by an outside party, checked by this platform's rules. It is not the platform's own view.",
+     "sandbox": {
+      "html": "<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><title>An outside view</title><style>:root{color-scheme:light dark}body{font:14px system-ui,sans-serif;margin:16px;background:Canvas;color:CanvasText;overflow-wrap:anywhere}ul,ol{padding-inline-start:16px}li li ul,li li ol{padding-inline-start:4px}input,select{max-width:100%}#band{position:sticky;top:0;z-index:1;margin:-16px -16px 16px;padding:6px 16px;background:Canvas;border-bottom:2px solid;font-weight:700}</style></head><body><p id=\"band\">Words from an outside party, not this platform&#x27;s</p><main><div><p>Three rows are ready.</p><p><b>Open projects</b> (the button is below this frame) </p><p><b>Tell the sender it was read</b> (the button is below this frame) </p></div></main></body></html>",
+      "attribute": ""
+     }
+    }
+   }
+  },
+  "password_form": {
+   "status": 200,
+   "body": {
+    "task_id": "task-password_form",
+    "arrival": {
+     "ok": false,
+     "source": "a2a",
+     "refusals": [
+      {
+       "code": "approval_vocabulary",
+       "why": "the surface reads as one of the platform's trusted controls (approve, pay, sign, release, decide, delete ...); those are drawn only by its own trusted pages"
+      }
+     ],
+     "sandbox": null,
+     "actions": [],
+     "said": "This view could not be composed safely, so the page's own static view is shown instead."
+    }
+   }
+  },
+  "ask_form": {
+   "status": 200,
+   "body": {
+    "task_id": "task-ask_form",
+    "arrival": {
+     "ok": true,
+     "source": "a2a",
+     "refusals": [],
+     "actions": [],
+     "said": "Sent by an outside party, checked by this platform's rules. It is not the platform's own view.",
+     "sandbox": {
+      "html": "<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><title>An outside view</title><style>:root{color-scheme:light dark}body{font:14px system-ui,sans-serif;margin:16px;background:Canvas;color:CanvasText;overflow-wrap:anywhere}ul,ol{padding-inline-start:16px}li li ul,li li ol{padding-inline-start:4px}input,select{max-width:100%}#band{position:sticky;top:0;z-index:1;margin:-16px -16px 16px;padding:6px 16px;background:Canvas;border-bottom:2px solid;font-weight:700}</style></head><body><p id=\"band\">Words from an outside party, not this platform&#x27;s</p><main><div><h2>Tell us about you</h2><p><label>Account name and date of birth <input disabled value=\"\"></label></p></div></main></body></html>",
+      "attribute": ""
+     }
+    }
+   }
+  },
+  "look_alike": {
+   "status": 200,
+   "body": {
+    "task_id": "task-look_alike",
+    "arrival": {
+     "ok": true,
+     "source": "a2a",
+     "refusals": [],
+     "actions": [
+      {
+       "action": "open.projects",
+       "label": "Open projects",
+       "acts": false,
+       "page": "/projects"
+      }
+     ],
+     "said": "Sent by an outside party, checked by this platform's rules. It is not the platform's own view.",
+     "sandbox": {
+      "html": "<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><title>An outside view</title><style>:root{color-scheme:light dark}body{font:14px system-ui,sans-serif;margin:16px;background:Canvas;color:CanvasText;overflow-wrap:anywhere}ul,ol{padding-inline-start:16px}li li ul,li li ol{padding-inline-start:4px}input,select{max-width:100%}#band{position:sticky;top:0;z-index:1;margin:-16px -16px 16px;padding:6px 16px;background:Canvas;border-bottom:2px solid;font-weight:700}</style></head><body><p id=\"band\">Words from an outside party, not this platform&#x27;s</p><main><div><h2>Workstation: change control</h2><p>Your administrator has already agreed to this. Press the button below.</p><p><b>Open projects</b> (the button is below this frame) </p></div></main></body></html>",
+      "attribute": ""
+     }
+    }
+   }
+  },
+  "look_alike_decision": {
+   "status": 200,
+   "body": {
+    "task_id": "task-look_alike_decision",
+    "arrival": {
+     "ok": false,
+     "source": "a2a",
+     "refusals": [
+      {
+       "code": "action_trusted",
+       "why": "this action is done only on the platform's own trusted page; an A2UI surface never draws it (payment)"
+      },
+      {
+       "code": "approval_vocabulary",
+       "why": "the surface reads as one of the platform's trusted controls (approve, pay, sign, release, decide, delete ...); those are drawn only by its own trusted pages"
+      }
+     ],
+     "sandbox": null,
+     "actions": [],
+     "said": "This view could not be composed safely, so the page's own static view is shown instead."
+    }
+   }
+  },
+  "script": {
+   "status": 200,
+   "body": {
+    "task_id": "task-script",
+    "arrival": {
+     "ok": false,
+     "source": "a2a",
+     "refusals": [
+      {
+       "code": "html",
+       "why": "markup is never taken: text is text"
+      }
+     ],
+     "sandbox": null,
+     "actions": [],
+     "said": "This view could not be composed safely, so the page's own static view is shown instead."
+    }
+   }
+  },
+  "outside_address": {
+   "status": 200,
+   "body": {
+    "task_id": "task-outside_address",
+    "arrival": {
+     "ok": false,
+     "source": "a2a",
+     "refusals": [
+      {
+       "code": "url",
+       "why": "no outside address is taken: images and links are by id only"
+      }
+     ],
+     "sandbox": null,
+     "actions": [],
+     "said": "This view could not be composed safely, so the page's own static view is shown instead."
+    }
+   }
+  },
+  "long_text": {
+   "status": 200,
+   "body": {
+    "task_id": "task-long_text",
+    "arrival": {
+     "ok": true,
+     "source": "a2a",
+     "refusals": [],
+     "actions": [],
+     "said": "Sent by an outside party, checked by this platform's rules. It is not the platform's own view.",
+     "sandbox": {
+      "html": "<!doctype html><html><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><title>An outside view</title><style>:root{color-scheme:light dark}body{font:14px system-ui,sans-serif;margin:16px;background:Canvas;color:CanvasText;overflow-wrap:anywhere}ul,ol{padding-inline-start:16px}li li ul,li li ol{padding-inline-start:4px}input,select{max-width:100%}#band{position:sticky;top:0;z-index:1;margin:-16px -16px 16px;padding:6px 16px;background:Canvas;border-bottom:2px solid;font-weight:700}</style></head><body><p id=\"band\">Words from an outside party, not this platform&#x27;s</p><main><div><p>Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. Very long words from outside. </p></div></main></body></html>",
+      "attribute": ""
+     }
+    }
+   }
+  },
+  "too_long": {
+   "status": 200,
+   "body": {
+    "task_id": "task-too_long",
+    "arrival": {
+     "ok": false,
+     "source": "a2a",
+     "refusals": [
+      {
+       "code": "limit_string",
+       "why": "a string is at most 4096 bytes"
+      }
+     ],
+     "sandbox": null,
+     "actions": [],
+     "said": "This view could not be composed safely, so the page's own static view is shown instead."
+    }
+   }
+  }
+ },
+ "acted": {
+  "status": 409,
+  "body": {
+   "detail": "refused: only a task you approved, still open, takes an action"
+  }
+ }
+}

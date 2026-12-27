@@ -97,4 +97,10 @@ describe('the admin console', () => {
     render(<AdminConsole />);
     await waitFor(() => expect(screen.getByTestId('console-read-failed').textContent).toMatch(/Admin access required\./));
   });
+
+  it('G168 says no act is recorded only when the history was read and holds none', async () => {
+    serve({ 'GET /api/v1/qep/admin/actions': ok({ auth_enabled: true, may_act: true, said: ADMIN_SAID, actions: [], total: 0 }) });
+    render(<AdminConsole />);
+    await waitFor(() => expect(screen.getByTestId('console-history-none').textContent).toBe("No administrator's act is recorded yet."));
+  });
 });

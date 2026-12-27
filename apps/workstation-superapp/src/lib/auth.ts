@@ -15,6 +15,7 @@ import { sameSignIn } from './sameSignIn';   // W1691 - the same-sign-in rule W1
 import { newerForSameAccount } from './sameSignIn';   // W1700 - a token another tab renewed the same sign-in to
 //  W1750 (FU-2031) - the sign-in this page load acts for, and whether a call is an act it may not send now
 import { installPageSignIn, refusesAct, PAGE_SIGN_IN_CHANGED_ACT } from './pageSignIn';
+import { thisTabChangedSignIn } from './pageSignIn';   // G185 (review 2)
 
 import { BUSY_TRIES, busyBody, saysBusy, waitItsTurn } from './busy';   // G155 review 2 - a busy answer is tried again
 
@@ -42,6 +43,7 @@ function _clearLocalUserData(): void {
 //  App.tsx's workspace sync read nothing at a sign-in made in the page (or, signing in over another sign-in, read with
 //  the last person's token). The same three events, in the same order.
 function _tellWhoChanged(): void {
+  thisTabChangedSignIn();   // G185 review 2 - before any panel is told, and so before any of them asks the server
   window.dispatchEvent(new CustomEvent('ws:output-history'));
   window.dispatchEvent(new CustomEvent('ws:user-prefs'));
   //  W1076 - and whatever a page holds for the person who was signed in: the avatar's conversation set it aside
@@ -88,6 +90,11 @@ export function signInAddress(ended: boolean): string {
   return s ? `/login?${s}` : '/login';
 }
 
+//  G185 - THE PAGES ANYONE MAY READ WITHOUT AN ACCOUNT: what this browser keeps, and what is known of the platform's
+//  accessibility. They ask the server for nothing a sign-in guards; the shell around them may, and is refused.
+export const OPEN_PAGES = ['/kept-in-your-browser', '/accessibility'];
+export const openPage = (pathname: string): boolean => OPEN_PAGES.includes(pathname.replace(/\/+$/, '').toLowerCase());
+
 /** W1233, W1253 - the page goes to the sign-in page, from anywhere but that page. A token still held is one the server
  *  no longer takes, so it is cleared; what the person was typing is kept (lib/drafts.ts). `ended` says a session they
  *  held has ended, and the sign-in page says so. */
@@ -97,6 +104,10 @@ export function goToSignIn(ended: boolean): void {
   //  its address is written (the router matches it in any case and with a closing '/'), so its token never rides into
   //  ?next=, which the browser sends to the server and its access log (review 2)
   if (window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/set-password') return;
+  //  G176 (FU-3489) - nor is the page that takes a complaint about a person's data: it is for people with no account
+  if (window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/data-complaint') return;
+  //  G185 (FU-3513, FU-3514) - nor the two pages anyone may read without an account
+  if (openPage(window.location.pathname)) return;
   if (getToken() || getRefreshToken()) clearToken();
   window.location.assign(signInAddress(ended));
 }

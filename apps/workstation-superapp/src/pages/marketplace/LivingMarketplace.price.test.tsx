@@ -81,4 +81,21 @@ describe('LivingMarketplace, a listing made from an entity\'s deliverable, rende
     expect(captured.hand_price.status).toBe(409);
     expect(String(captured.hand_price.body.detail)).toContain('it is never typed (P5.2)');
   });
+
+  it('G168 a saved listing the screen could not assess says it is held and that nothing was assessed', async () => {
+    serve();
+    render(<MemoryRouter><LivingMarketplace /></MemoryRouter>);
+    const unpriced = fromEntity().find(l => !l.priced);
+    await waitFor(() => expect(screen.getAllByTestId('listing-price-read').length).toBe(2));
+    fireEvent.click(card(unpriced.name));
+    await screen.findByTestId('drawer-price-read');
+    const before = globalThis.fetch;
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: { method?: string }) => (init?.method === 'PATCH'
+      ? { ok: true, status: 200, statusText: '', json: async () => ({ ...captured.unpriced_detail.body, status: 'held',
+        compliance: { overall: 'error', error: 'made-up: the rules file is torn' } }) } as unknown as Response : before(url, init as RequestInit))));
+    fireEvent.click(screen.getByText('Save'));
+    await waitFor(() => expect(screen.getByTestId('held-reason').textContent).toContain('nothing about this listing was assessed, so it is held off the marketplace'));
+    await waitFor(() => expect(screen.getByTestId('screen-error').textContent).toBe(
+      'The screen could not run: made-up: the rules file is torn — nothing about this listing was assessed, and it is held.'));
+  });
 });

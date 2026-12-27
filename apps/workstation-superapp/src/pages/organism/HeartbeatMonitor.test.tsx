@@ -80,4 +80,15 @@ describe('HeartbeatMonitor, the beat rows, rendered', () => {
     await waitFor(() => expect(screen.getByTestId('read-failure').textContent).toBe('Could not read the heartbeat status — Failed (HTTP 503): the heartbeat store could not be read'));
     expect(screen.queryByTestId('beat-steps-failed')).toBeNull();
   });
+
+  it('G168 a visit held by a decision and a visit that failed are each said with their reason', async () => {
+    const s = serve('after');
+    Object.assign(s, { last_vsb_not_operated: { vsb_id: 'vsb-made-up-1', outcome: 'held', reason: 'made-up hold', at: '2026-12-21' },
+      last_vsb_failed: { vsb_id: 'vsb-made-up-2', error: 'made-up error', cycle_ran: false, at: '2026-12-21' } });
+    mount();
+    await waitFor(() => expect(screen.getByTestId('heartbeat-vsb-not-operated').textContent).toBe(
+      'Last visit that ran no cycle: vsb-made-up-1 — held by a decision (made-up hold) · 2026-12-21'));
+    await waitFor(() => expect(screen.getByTestId('heartbeat-vsb-failed').textContent).toBe(
+      'Last visit that failed: vsb-made-up-2 — made-up error (no cycle posted) · 2026-12-21'));
+  });
 });

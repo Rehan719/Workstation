@@ -6,7 +6,7 @@
     {
      "username": "w1672-owner",
      "role": "admin",
-     "created_at": "2026-11-27T21:00:00Z",
+     "created_at": "2026-11-28T12:00:00Z",
      "api_keys_count": 0,
      "access_revoked": false,
      "revoked_at": null,
@@ -16,7 +16,7 @@
     {
      "username": "w1672-reviewer",
      "role": "reviewer",
-     "created_at": "2026-11-28T14:31:36Z",
+     "created_at": "2026-11-28T12:00:00Z",
      "api_keys_count": 0,
      "access_revoked": false,
      "revoked_at": null,
@@ -26,7 +26,7 @@
     {
      "username": "w1672-ann",
      "role": "user",
-     "created_at": "2026-11-28T14:31:36Z",
+     "created_at": "2026-11-28T12:00:00Z",
      "api_keys_count": 0,
      "access_revoked": false,
      "revoked_at": null,
@@ -34,7 +34,9 @@
      "synthetic": false
     }
    ],
-   "total": 3
+   "total": 3,
+   "people": 3,
+   "service_identities": 0
   }
  },
  "users_refused": {
@@ -50,7 +52,7 @@
    "role": "reviewer",
    "access_revoked": true,
    "already_revoked": false,
-   "revoked_at": "2026-11-28T14:31:37Z",
+   "revoked_at": "2026-12-26T12:25:08Z",
    "revoked_by": "w1672-owner",
    "sign_ins_ended": 1,
    "api_keys_revoked": 0,
@@ -70,7 +72,7 @@
     {
      "username": "w1672-owner",
      "role": "admin",
-     "created_at": "2026-11-27T21:00:00Z",
+     "created_at": "2026-11-28T12:00:00Z",
      "api_keys_count": 0,
      "access_revoked": false,
      "revoked_at": null,
@@ -80,17 +82,17 @@
     {
      "username": "w1672-reviewer",
      "role": "reviewer",
-     "created_at": "2026-11-28T14:31:36Z",
+     "created_at": "2026-11-28T12:00:00Z",
      "api_keys_count": 0,
      "access_revoked": true,
-     "revoked_at": "2026-11-28T14:31:37Z",
+     "revoked_at": "2026-12-26T12:25:08Z",
      "tester_role": null,
      "synthetic": false
     },
     {
      "username": "w1672-ann",
      "role": "user",
-     "created_at": "2026-11-28T14:31:36Z",
+     "created_at": "2026-11-28T12:00:00Z",
      "api_keys_count": 0,
      "access_revoked": false,
      "revoked_at": null,
@@ -98,7 +100,9 @@
      "synthetic": false
     }
    ],
-   "total": 3
+   "total": 3,
+   "people": 3,
+   "service_identities": 0
   }
  },
  "users_testers": {
@@ -108,7 +112,7 @@
     {
      "username": "w1672-owner",
      "role": "admin",
-     "created_at": "2026-11-27T21:00:00Z",
+     "created_at": "2026-11-28T12:00:00Z",
      "api_keys_count": 0,
      "access_revoked": false,
      "revoked_at": null,
@@ -118,17 +122,17 @@
     {
      "username": "w1672-reviewer",
      "role": "reviewer",
-     "created_at": "2026-11-28T14:31:36Z",
+     "created_at": "2026-11-28T12:00:00Z",
      "api_keys_count": 0,
      "access_revoked": true,
-     "revoked_at": "2026-11-28T14:31:37Z",
+     "revoked_at": "2026-12-26T12:25:08Z",
      "tester_role": null,
      "synthetic": false
     },
     {
      "username": "w1672-ann",
      "role": "user",
-     "created_at": "2026-11-28T14:31:36Z",
+     "created_at": "2026-11-28T12:00:00Z",
      "api_keys_count": 0,
      "access_revoked": false,
      "revoked_at": null,
@@ -138,7 +142,7 @@
     {
      "username": "ai-tester-teacher@example.com",
      "role": "reviewer",
-     "created_at": "2026-11-28T14:31:37Z",
+     "created_at": "2026-12-26T12:25:08Z",
      "api_keys_count": 0,
      "access_revoked": false,
      "revoked_at": null,
@@ -148,7 +152,7 @@
     {
      "username": "w1673-made-up-law-reviewer@example.com",
      "role": "reviewer",
-     "created_at": "2026-11-28T14:31:37Z",
+     "created_at": "2026-12-26T12:25:08Z",
      "api_keys_count": 0,
      "access_revoked": false,
      "revoked_at": null,
@@ -156,7 +160,9 @@
      "synthetic": false
     }
    ],
-   "total": 5
+   "total": 5,
+   "people": 5,
+   "service_identities": 0
   }
  }
 }

@@ -81,7 +81,8 @@ TO_COMPLAIN = ("To complain about an answer, raise a claim. Under the answer of 
                "answer carries the fingerprint of its text and what served it, never the text itself. A claim is "
                "filed as a change that only a person decides, and it stays open until a person answers it; with "
                "sign-in off, the Owner answers every claim. This platform is not a regulated provider, so no "
-               "ombudsman or regulator handles complaints about it.")
+               "ombudsman or regulator handles complaints about its answers. A complaint about how your personal data "
+               "is used is a different thing and has a page of its own, /data-complaint, which anyone can use.")
 
 BASIS = ("Names and addresses only: nothing is copied from any of these sites, and none of them endorses this "
          "platform. Each place says the nations it is for and the day the page that says so was read, and how; one "

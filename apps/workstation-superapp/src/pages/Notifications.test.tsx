@@ -7,6 +7,7 @@ import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import outside from './Notifications.outside.fixture.json';
 import { Notifications } from './Notifications';
 
 const IN_APP = 'Notices are shown here, in the platform, only: nothing is sent by e-mail, push, text message or any outside service.';
@@ -22,7 +23,7 @@ function serve(table: Record<string, { status: number; body: any }>) {
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     const key = `${(init && init.method) || 'GET'} ${url}`;
     asked.push(key);
-    const a = table[key] || { status: 404, body: { detail: `not served: ${key}` } };
+    const a = table[key] || (key === 'GET /api/v1/a2ui/arrivals' ? outside.off : null) || { status: 404, body: { detail: `not served: ${key}` } };
     return { ok: a.status < 400, status: a.status, statusText: '', json: async () => a.body } as unknown as Response;
   }));
   return asked;

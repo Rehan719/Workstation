@@ -115,4 +115,16 @@ describe('the TajwidCompanion screen, held behind the gate and in its route\'s w
     expect(sent[1].url).toBe(`${OPEN.url}/feedback`);
     expect(JSON.parse(String(sent[1].body))).toEqual({ text: 'w1814 made up: well done', rule: OPEN.body.rules[0].content_key });
   });
+
+  it('G168 with no approved rule, says why none is shown; feedback the server refuses is said, and stays typed', async () => {
+    serve([{ ...OPEN, body: { ...OPEN.body, rules: [] } }]);
+    mount();
+    await waitFor(() => expect(screen.getByTestId('companion-no-rule').textContent).toBe(OPEN.body.not_shown_basis));
+    expect(screen.queryByTestId('companion-rule')).toBeNull();
+    const box = screen.getByRole('textbox') as HTMLTextAreaElement;
+    fireEvent.change(box, { target: { value: 'made-up feedback' } });
+    fireEvent.click(screen.getByTestId('companion-feedback-keep'));
+    await waitFor(() => expect(screen.getByTestId('companion-feedback-refusal').textContent).toContain('not served here: '));
+    expect(box.value).toBe('made-up feedback');
+  });
 });

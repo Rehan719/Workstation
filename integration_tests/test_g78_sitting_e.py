@@ -205,7 +205,8 @@ def test_g78_ucas_steps_and_the_nations_pages_entered_and_northern_irelands_summ
         assert "linked to only" in r["says"] and "not copied" in r["says"], rid
     fus = _fus()
     assert fus["FU-3016"]["status"] == "open" and "SUMMARISED" in fus["FU-3016"]["note"]
-    assert fus["FU-2062"]["status"] == "open" and "ucas-filling-in-your-application" in fus["FU-2062"]["note"]
+    #  CHANGED ON PURPOSE (G174, 2026-12-26, the Owner's sitting I): the admissions route names the page, so it closed
+    assert fus["FU-2062"]["status"] == "done" and "ucas-filling-in-your-application" in fus["FU-2062"]["note"]
 
 
 # ── T5 the scholarly providers ───────────────────────────────────────────────────────────────────────────────────────
@@ -309,10 +310,12 @@ def test_g78_iso_stays_unread_lsb_reports_named_and_prayer_findings_go_to_the_sc
     for rid in ("iso-10218-1", "iso-10218-2", "iso-ts-15066"):
         assert "2026-12-23" in rows[rid]["not_read"] and "bot check" in rows[rid]["not_read"], rid
     lsb = rows["lsb-ai-consumer-expectations-2026"]
-    assert lsb["read_on"] == "2026-10-13" and lsb["read_again"]["on"] == ON
-    for words in ("Existing standards for AI-powered business-to-consumer lawtech",
-                  "AI in legal services: consumer expectations and attitudes", "13 April 2026", "10 June 2026"):
-        assert words in lsb["read_again"]["said"], words
+    #  CHANGED ON PURPOSE (G174, FU-2106, 2026-12-26, the Owner's sitting I): the page and both reports were read whole,
+    #  so the row holds each report as read, with its own title and date
+    assert lsb["read_on"] == "2026-12-26" and "10 June 2026" in lsb["page_date"]
+    assert [(r["title"][:52], r["date"]) for r in lsb["reports"]] == [
+        ("Existing Standards for AI-Powered Business-to-Consum", "April 2026"),
+        ("AI in Legal Services, Research Report", "13 April 2026")]
     from agentic_core.religious_domain.worship import prayer_times as pt
     assert {k: (m["fajr_angle"], m["isha_angle"], m["isha_minutes"]) for k, m in pt.METHODS.items()} == {
         "mwl": (18.0, 17.0, None), "isna": (15.0, 15.0, None), "egypt": (19.5, 17.5, None),

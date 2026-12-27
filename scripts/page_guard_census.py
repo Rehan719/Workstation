@@ -42,6 +42,8 @@ WHAT IS READ
 - NO OPEN ITEM'S CLAUSE: every other seen-kind test held by no render is listed in scan_only_no_open_clause and marked
   so on its row; their count (totals.scan_only_no_open_clause) is the count the one low row registered by W1761
   carries. totals.scan_only_seen_claims counts both.
+- WHAT AN UNREAD ID CARRIES (G168, FU-3445): each data-testid no rendered test queries is marked with what its element
+  carries by the rule above kind_of (acts, says, control, structure) and counted in totals.testids_<kind>_not_exercised.
 """
 from __future__ import annotations
 
@@ -69,6 +71,12 @@ TOP = re.compile(r"^(?:def |async def |class |@)", re.M)
 
 #  the rule's kind replaced for a named test, each with why
 OVERRIDES = {
+    #  G168 (FU-2171) - the one of its last claims that is not a page's: it reads catch handlers and hooks
+    "test_w931_no_call_ends_in_a_catch_that_says_nothing": (
+        "source", "G168: it reads code - that no catch handler in the app is empty and that each page's reads go through "
+                  "the hook that keeps the failure; the markup it matched is the mount line of the shared failure list "
+                  "and one line of the change record's details. That one a person does see, and a render holds it: "
+                  "ChangeControlAgency.records.test.tsx, a change whose details could not be read"),
     #  G12 (F06's last part, FU-2171; merged round G12, 2026-12-12) - two scans whose seen markers are not a page's markup
     "test_w3400_pr479_a_page_served_without_preview_asks_nothing_of_preview": (
         "source", "W1976 (G12, F06's last part): its seen markers are the bytes of an HTML document the preview's door "
@@ -2767,6 +2775,507 @@ RENDERS = RENDERS + tuple(
     {"claim": f"{pathlib.PurePosixPath(f).name.split('.')[0]}: {t}", "scan": s, "rendered": f"{SRC}/{f}", "case": t,
      "testids": list(ids)} for s, f, t, ids in G150_HELD)
 #  <<< G150
+#  >>> G168 (FU-2171) - the last scan-only claims no open item names, each held beside its scan by a rendered test on a
+#  captured answer. An entry names its test as "seen" (W1976's and G150's guards count their own); test_g168_seen.py
+#  holds these by G150's rule. The last field is what the test reads where the page's sentence carries no data-testid.
+G168_HELD = (
+    ("test_lgc_spec_a_kept_proposal_is_immutable_versioned_linked_to_its_run_and_run_again",
+     "components/InstrumentCellPanel.test.tsx",
+     "says what each need was checked against, and what each proposed resource cannot do here, in the routes' own words",
+     ("cell-keep", "cell-specifications",), ""),
+    ("test_lgc_spec_a_kept_proposal_is_immutable_versioned_linked_to_its_run_and_run_again",
+     "seen/cell.g168.test.tsx",
+     "G168 a kept specification says what is available now and that running it again is no reproduction",
+     ("cell-spec-now", "cell-spec-versions", "spec-replay-not-reproduction",), ""),
+    ("test_lgc_spec_a_kept_proposal_is_immutable_versioned_linked_to_its_run_and_run_again",
+     "seen/cell.g168.test.tsx",
+     "G168 a run from a specification lists what was not attempted, what was not proposed and what was down, and a refused check says why",
+     ("cell-criteria-source", "cell-not-attempted", "cell-not-in-specification", "cell-proposed-vs-executed", "cell-unavailable-at-run",), ""),
+    ("test_p3a_r2_a_record_holds_what_happened",
+     "seen/scans.g168.test.tsx",
+     "G168 a rate that counts typed figures says so, and the economics say why no verdict is given",
+     (), "re-verified on typed figures"),
+    ("test_p3b_r3_board_chief_plan_and_entity_pages_say_what_they_hold",
+     "pages/enterprise/BoardOfDirectors.test.tsx",
+     "a topic the floor framed says so with the server's basis, and the list re-read shows it framed",
+     ("board-topic-status", "board-topic-status-basis",), ""),
+    ("test_p3b_r3_board_chief_plan_and_entity_pages_say_what_they_hold",
+     "pages/enterprise/BusinessPlan.generated.test.tsx",
+     "Generate says why nothing was written, names the fields pending the owned model, and the owner's edit opens",
+     ("plan-generate-note",), ""),
+    ("test_p3b_r3_board_chief_plan_and_entity_pages_say_what_they_hold",
+     "pages/enterprise/BusinessPlan.test.tsx",
+     "says which cadence wrote the strategy and the action plan, from the plan's own refresh rows",
+     ("plan-action-plan", "plan-generate-context",), ""),
+    ("test_p3b_r3_board_chief_plan_and_entity_pages_say_what_they_hold",
+     "pages/enterprise/VSBCockpit.chief.test.tsx",
+     "assembles the Board Pack as the tab asks for it, and its history then holds the one assembly",
+     ("cockpit-pack-history",), ""),
+    ("test_p3b_r3_board_chief_plan_and_entity_pages_say_what_they_hold",
+     "pages/enterprise/VSBCockpit.org.test.tsx",
+     "records a section in the founder's own words, and then lists only what is left",
+     ("cockpit-body-message",), ""),
+    ("test_p3b_r3_board_chief_plan_and_entity_pages_say_what_they_hold",
+     "seen/scans.g168.test.tsx",
+     "G168 a plan with no action plan says no refresh wrote one",
+     ("plan-action-plan-absent",), ""),
+    ("test_p3b_r3_board_chief_plan_and_entity_pages_say_what_they_hold",
+     "seen/scans.g168.test.tsx",
+     "G168 the board takes a topic, and the cockpit has the Board Pack beside its gates",
+     ("board-topic-form", "cockpit-board-pack",), ""),
+    ("test_p3d_r10_a_declared_need_is_checked_and_an_undeclared_one_reads_not_declared",
+     "components/InstrumentCellPanel.test.tsx",
+     "says on opening what each read answered: what the fabric can run, what it cannot and why, and that nothing is kept or run",
+     ("cell-needs-unmet",), ""),
+    ("test_p3d_r10_a_declared_need_is_checked_and_an_undeclared_one_reads_not_declared",
+     "components/InstrumentCellPanel.test.tsx",
+     "says what each need was checked against, and what each proposed resource cannot do here, in the routes' own words",
+     ("cell-checked",), ""),
+    ("test_p3d_r10_a_declared_need_is_checked_and_an_undeclared_one_reads_not_declared",
+     "seen/cell.g168.test.tsx",
+     "G168 a wrong declaration, needs not declared and a requirement nothing covers are each said",
+     ("cell-needs-not-declared", "cell-needs-per-run",), ""),
+    ("test_p3d_r8_a_baseline_is_pinned_held_out_on_demand_and_can_be_re_read",
+     "pages/developers/NativeAI.actions.test.tsx",
+     "with the lifecycle refused, what each statement rests on and the behaviour baseline still stand",
+     ("behaviour-baseline",), ""),
+    ("test_p3d_r8_a_baseline_is_pinned_held_out_on_demand_and_can_be_re_read",
+     "seen/scans.g168.test.tsx",
+     "G168 a floor-served tree says its branches were not assessable, and what the signal figure is made of",
+     ("signal-response-figure",), ""),
+    ("test_p3d_r9_a_stand_in_is_labelled_a_run_is_checked_on_the_page_and_an_edit_keeps_the_model",
+     "pages/enterprise/VSBCockpit.org.test.tsx",
+     "the cascade editor reads the entity's own cascade, and saves an edit to it as the route was asked",
+     ("cascade-edit-saved",), ""),
+    ("test_p3d_r9_a_stand_in_is_labelled_a_run_is_checked_on_the_page_and_an_edit_keeps_the_model",
+     "pages/synthesis/ResourceFabric.test.tsx",
+     "an answer no call composed has its own chip and count, never the green \"ran\"",
+     ("real-runs-heading",), ""),
+    ("test_p3d_r9_a_stand_in_is_labelled_a_run_is_checked_on_the_page_and_an_edit_keeps_the_model",
+     "seen/cell.g168.test.tsx",
+     "G168 a run from a specification lists what was not attempted, what was not proposed and what was down, and a refused check says why",
+     ("cell-attempted", "cell-stand-in",), ""),
+    ("test_p3d_r9_a_stand_in_is_labelled_a_run_is_checked_on_the_page_and_an_edit_keeps_the_model",
+     "seen/cell.g168.test.tsx",
+     "G168 a wrong declaration, needs not declared and a requirement nothing covers are each said",
+     ("cell-endpoint-defect",), ""),
+    ("test_p3d_r9_a_stand_in_is_labelled_a_run_is_checked_on_the_page_and_an_edit_keeps_the_model",
+     "seen/scans.g168.test.tsx",
+     "G168 a composed run says a stand-in is not what was composed, whose roster ran, how many systems operated and that a narrative ran no engine",
+     ("real-runs-stand-ins",), ""),
+    ("test_p3d_r9_a_stand_in_is_labelled_a_run_is_checked_on_the_page_and_an_edit_keeps_the_model",
+     "seen/scans.g168.test.tsx",
+     "G168 a saved stage's model is said in the cascade editor, with where it is changed",
+     ("cascade-edit-stage-model",), ""),
+    ("test_p3d_r9_a_stand_in_is_labelled_a_run_is_checked_on_the_page_and_an_edit_keeps_the_model",
+     "seen/scans.g168.test.tsx",
+     "G168 the composite is said to be part simulated, and a saved cascade from the platform says it is a template",
+     ("stage-model",), ""),
+    ("test_w1688_a_workspace_answer_that_lands_after_a_change_of_who_is_signed_in_is_set_aside_and_no_push_crosses_it",
+     "components/layout/WorkspaceSync.race.test.tsx",
+     "an answer for A that comes after A signed out and B signed in is not adopted, shown or pushed",
+     (), "expect(screen.queryByRole('button', { name: PINNED })).toBeNull();"),
+    ("test_w1690_an_ai_answer_that_comes_after_a_change_of_who_is_signed_in_is_set_aside_not_kept_shown_or_pushed",
+     "components/DomainTool.signin.test.tsx",
+     "a care plan asked by A and answered after A signed out and B signed in is not kept, shown or pushed",
+     (), "expect(screen.getByText(SET_ASIDE)).toBeInTheDocument()"),
+    ("test_w1700_a_page_left_open_acts_only_for_its_person_a_401_after_another_tabs_renewal_is_sent_again_and_an_avatar_message_asks_after_its_read",
+     "pages/Settings.staletab.test.tsx",
+     "Save profile after another tab signed A out and B in sends nothing, and says why beside it, with a link to reload",
+     (), "expect(refusals()).toHaveLength(1)"),
+    ("test_w1908_the_memorisation_extras_count_only_own_reviews_loop_only_where_permitted_and_tips_come_from_the_source",
+     "seen/scans.g168.test.tsx",
+     "G168 the loop is drawn shut with the source's sentence while its terms do not permit one",
+     ("listen-loop",), ""),
+    ("test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess",
+     "seen/scans.g168.test.tsx",
+     "G168 a scene draws its flat view where there is no 3D, and offers 3D only as a choice",
+     ("scene-item", "scene-no-webgl", "scene-show-3d",), ""),
+    ("test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess",
+     "seen/scans.g168.test.tsx",
+     "G168 a take can be discarded, and is gone",
+     ("hear-yourself-discard",), ""),
+    ("test_w1918_immersive_scenes_teach_with_a_text_equivalent_and_never_listen_or_assess",
+     "seen/scans.g168.test.tsx",
+     "G168 the articulation view says a letter no scholar approved is withheld, and closes while a take is held",
+     ("articulation", "articulation-closed",), ""),
+    ("test_w459_cca_identity_and_override_gate_both_ways",
+     "pages/governance/GovernanceHub.test.tsx",
+     "G168 a held change says its amount and why it is held before anyone decides it, and a refused decision is said",
+     ("sanctum-error",), ""),
+    ("test_w479_intelligence_engines_say_what_served_each_stage_and_count_only_stages",
+     "pages/developers/DesignDevEngine.test.tsx",
+     "asks what was chosen, and shows the stream stage by stage, the count that ran the stream's own",
+     (), "Pipeline Output — ${ran} of 9 stages ran"),
+    ("test_w488_the_page_and_the_api_say_the_same_thing",
+     "pages/enterprise/BusinessPlan.test.tsx",
+     "a plan that cannot be read is said with its file, and nothing written is said once",
+     ("plan-unreadable",), ""),
+    ("test_w488_the_page_and_the_api_say_the_same_thing",
+     "pages/enterprise/VSBEconomy.test.tsx",
+     "opens on what each read answered, and says no failure",
+     ("form-in-force",), ""),
+    ("test_w488_the_page_and_the_api_say_the_same_thing",
+     "seen/enterprise.g168.test.tsx",
+     "G168 a plan that could not be read is not drawn as an empty tab",
+     ("cockpit-plan-unreadable",), ""),
+    ("test_w488_the_page_and_the_api_say_the_same_thing",
+     "seen/enterprise.g168.test.tsx",
+     "G168 the economy page says a form not used, a payee that differs from the registry and a priority not funded",
+     ("form-claim-ignored",), ""),
+    ("test_w489_a_reading_is_measured_or_it_is_not_a_reading",
+     "components/organism/SwarmIntelligence.test.tsx",
+     "a cascade's chips say the run's own figures: its axis, the intent gate, BMS, EMS, what operated, and the fabric",
+     ("ems-chip",), ""),
+    ("test_w489_a_reading_is_measured_or_it_is_not_a_reading",
+     "pages/coe/KnowledgeHub.centres.test.tsx",
+     "G168 an insight that came with no score says so, and draws no figure",
+     ("coe-no-score",), ""),
+    ("test_w489_a_reading_is_measured_or_it_is_not_a_reading",
+     "pages/coe/KnowledgeHub.centres.test.tsx",
+     "with no project, shows the route's one insight as an insight, under the sentence that no centre exists",
+     ("coe-score",), ""),
+    ("test_w489_a_reading_is_measured_or_it_is_not_a_reading",
+     "seen/scans.g168.test.tsx",
+     "G168 a business model with no market summary, no assumption and no scenario says each was not returned",
+     ("no-market-strategy", "no-assumptions", "no-scenarios",), ""),
+    ("test_w489_a_reading_is_measured_or_it_is_not_a_reading",
+     "seen/scans.g168.test.tsx",
+     "G168 the spawn page says which engines its pipeline runs and which it does not call",
+     ("spawn-pipeline-basis",), ""),
+    ("test_w490_floor_served_output_says_so_wherever_it_goes",
+     "components/avatar/ConversationPanel.test.tsx",
+     "a reply asked for in Arabic says the floor's own note on the language, with what to do",
+     ("language-not-honoured",), ""),
+    ("test_w490_floor_served_output_says_so_wherever_it_goes",
+     "components/avatar/ConversationPanel.test.tsx",
+     "an image no model could read is said with the route's measured reason, and the image went with the message",
+     ("image-not-read",), ""),
+    ("test_w490_floor_served_output_says_so_wherever_it_goes",
+     "pages/TransformationDashboard.test.tsx",
+     "an assessment says what composed it",
+     ("assessment-provenance",), ""),
+    ("test_w490_floor_served_output_says_so_wherever_it_goes",
+     "pages/create/CreatorStudio.test.tsx",
+     "draws the route's blueprint on an empty canvas, asking nothing, and says what composed it",
+     ("blueprint-provenance",), ""),
+    ("test_w490_floor_served_output_says_so_wherever_it_goes",
+     "pages/developers/ForgePipeline.test.tsx",
+     "a run shows the framing, what each stage is and what served it, and the whole run's badge as the whole run's",
+     ("forge-deliverable-provenance", "forge-stage-scope",), ""),
+    ("test_w490_floor_served_output_says_so_wherever_it_goes",
+     "pages/developers/ForgePipeline.test.tsx",
+     "a run the fallback served whole says first that no model answered, the fold closed and the badge in details",
+     ("forge-provenance",), ""),
+    ("test_w490_floor_served_output_says_so_wherever_it_goes",
+     "pages/enterprise/BusinessPlan.generated.test.tsx",
+     "an objective delivered through its tree says what composed the tree's nodes",
+     ("plan-tree-provenance",), ""),
+    ("test_w490_floor_served_output_says_so_wherever_it_goes",
+     "pages/synthesis/SynthesisStudio.test.tsx",
+     "G168 an output the saved profile shaped says so beside what served it",
+     ("synthesis-profile-applied",), ""),
+    ("test_w490_floor_served_output_says_so_wherever_it_goes",
+     "pages/synthesis/SynthesisStudio.test.tsx",
+     "outputs the fallback served whole say first that no model answered, the fold closed and the badge in details",
+     ("synthesis-provenance", "synthesis-result-provenance",), ""),
+    ("test_w490_floor_served_output_says_so_wherever_it_goes",
+     "seen/enterprise.g168.test.tsx",
+     "G168 the chief tab says a work budget not read and why an objective was not added",
+     ("objectives-not-added",), ""),
+    ("test_w490_floor_served_output_says_so_wherever_it_goes",
+     "seen/scans.g168.test.tsx",
+     "G168 a cascade says what its engine list is and what its stages did",
+     ("solve-engines-basis", "solve-run-summary",), ""),
+    ("test_w490_floor_served_output_says_so_wherever_it_goes",
+     "seen/scans.g168.test.tsx",
+     "G168 an objective's decision tree wears what served its nodes",
+     ("tree-provenance",), ""),
+    ("test_w490_floor_served_output_says_so_wherever_it_goes",
+     "seen/scans.g168.test.tsx",
+     "G168 settings say what a preference changes and which surfaces recall a conversation",
+     ("recall-disclosure",), ""),
+    ("test_w490_floor_served_output_says_so_wherever_it_goes",
+     "seen/scans.g168.test.tsx",
+     "G168 the chief's directive wears what served it",
+     ("chief-directive-provenance",), ""),
+    ("test_w491_a_count_says_what_population_it_covers",
+     "components/layout/FourthColumn.test.tsx",
+     "reads each list once on opening the history, and says what each answered",
+     ("git-history-caption",), ""),
+    ("test_w491_a_count_says_what_population_it_covers",
+     "components/layout/FourthColumn.test.tsx",
+     "says a commit log it could not read as that, with git's reason whole, never as no commits",
+     ("git-history-unreadable",), ""),
+    ("test_w491_a_count_says_what_population_it_covers",
+     "components/organism/SwarmIntelligence.test.tsx",
+     "a cascade's chips say the run's own figures: its axis, the intent gate, BMS, EMS, what operated, and the fabric",
+     ("fabric-requisitions-heading",), ""),
+    ("test_w491_a_count_says_what_population_it_covers",
+     "pages/DashboardNew.test.tsx",
+     "the health shown is the measured part only, and the blend is said as part unmeasured",
+     ("home-composite-health-basis",), ""),
+    ("test_w491_a_count_says_what_population_it_covers",
+     "pages/governance/ConstitutionalUI.test.tsx",
+     "G168 with no constitution document, says so and what governs instead; a ledger not read whole claims no count",
+     ("ueg-unreadable",), ""),
+    ("test_w491_a_count_says_what_population_it_covers",
+     "pages/governance/ConstitutionalUI.test.tsx",
+     "the engine's status is the route's, and a refusal of it says the server's reason",
+     ("ueg-trail-count",), ""),
+    ("test_w491_a_count_says_what_population_it_covers",
+     "pages/marketplace/LivingMarketplace.test.tsx",
+     "says which entries serve nothing, which features are not built, and that no listing is for sale, in the answers' words",
+     ("listings-unpriced-count",), ""),
+    ("test_w491_a_count_says_what_population_it_covers",
+     "pages/marketplace/LivingMarketplace.test.tsx",
+     "shows the catalogue and the listings the routes answered",
+     ("listings-caption",), ""),
+    ("test_w491_a_count_says_what_population_it_covers",
+     "pages/organism/OrganismDashboard.test.tsx",
+     "the headline, the blend, the mode, the immune reading, the genomes, the work budget and the wiring are the status's own words",
+     ("composite-health-basis",), ""),
+    ("test_w491_a_count_says_what_population_it_covers",
+     "pages/synthesis/ResourceFabric.test.tsx",
+     "an answer no call composed has its own chip and count, never the green \"ran\"",
+     ("real-runs-heading",), ""),
+    ("test_w491_a_count_says_what_population_it_covers",
+     "seen/scans.g168.test.tsx",
+     "G168 a composed run says a stand-in is not what was composed, whose roster ran, how many systems operated and that a narrative ran no engine",
+     ("org-mgmt-catalogue",), ""),
+    ("test_w491_a_count_says_what_population_it_covers",
+     "seen/scans.g168.test.tsx",
+     "G168 an ensemble counts what produced output and names what served it",
+     ("ensemble-label", "homeo-composite-chip",), ""),
+    ("test_w491_a_count_says_what_population_it_covers",
+     "seen/scans.g168.test.tsx",
+     "G168 the signal feed says it is a page of the trail",
+     ("signal-feed-scope",), ""),
+    ("test_w491_a_count_says_what_population_it_covers",
+     "seen/scans.g168.test.tsx",
+     "G168 the standards are a catalogue, not a claim that any is operated or certified here",
+     ("standards-catalogue-basis",), ""),
+    ("test_w493_a_present_tense_claim_needs_the_process_running",
+     "components/organism/SwarmIntelligence.test.tsx",
+     "says a run list it could not read with the route's reason, and reads both lists again when asked",
+     ("cascade-runs-unreadable", "swarm-runs-panel-unreadable",), ""),
+    ("test_w493_a_present_tense_claim_needs_the_process_running",
+     "components/organism/SwarmIntelligence.test.tsx",
+     "says on opening what each read answered: no delegate run, no cascade yet, and the entity to ground one in",
+     ("swarm-runs-empty",), ""),
+    ("test_w493_a_present_tense_claim_needs_the_process_running",
+     "components/organism/SwarmIntelligence.test.tsx",
+     "the delegate runs panel says a run list it could not read as unknown, with the route's reason",
+     ("swarm-runs-unreadable",), ""),
+    ("test_w493_a_present_tense_claim_needs_the_process_running",
+     "pages/DashboardNew.test.tsx",
+     "the levers are the heartbeat's own: none on; one set while the heartbeat is stopped; and unread",
+     ("autonomy-levers",), ""),
+    ("test_w493_a_present_tense_claim_needs_the_process_running",
+     "seen/scans.g168.test.tsx",
+     "G168 evolution so far is counted, a filed proposal is not an applied change, and one that applied nothing says why",
+     ("evolve-generation-basis", "evolve-outcome",), ""),
+    ("test_w493_a_present_tense_claim_needs_the_process_running",
+     "seen/scans.g168.test.tsx",
+     "G168 settings say what a preference changes and which surfaces recall a conversation",
+     ("prefs-effect-basis",), ""),
+    ("test_w493_a_present_tense_claim_needs_the_process_running",
+     "seen/scans.g168.test.tsx",
+     "G168 the canvas says its components are labels and that a blueprint is written again, never run",
+     ("palette-caption", "regenerate-blueprint",), ""),
+    ("test_w493_a_present_tense_claim_needs_the_process_running",
+     "seen/scans.g168.test.tsx",
+     "G168 the run list is said to be loading before it has answered, never empty",
+     ("emergence-loading",), ""),
+    ("test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment",
+     "components/organism/SwarmIntelligence.test.tsx",
+     "a cascade's chips say the run's own figures: its axis, the intent gate, BMS, EMS, what operated, and the fabric",
+     ("bms-chip", "cascade-gov-chip",), ""),
+    ("test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment",
+     "pages/BTOCatalog.test.tsx",
+     "builds to order and says what was delivered, and what was only composed",
+     ("bto-delivered-basis",), ""),
+    ("test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment",
+     "pages/developers/ForgePipeline.test.tsx",
+     "a run shows the framing, what each stage is and what served it, and the whole run's badge as the whole run's",
+     ("forge-intent-gate",), ""),
+    ("test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment",
+     "pages/enterprise/VSBEconomy.test.tsx",
+     "says the simulation, the payee, the charity label, the P&L's basis and the organism's posture in the answers' own words",
+     ("vsb-organism-posture",), ""),
+    ("test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment",
+     "pages/organism/OrganismDashboard.test.tsx",
+     "the headline, the blend, the mode, the immune reading, the genomes, the work budget and the wiring are the status's own words",
+     ("composite-health-headline",), ""),
+    ("test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment",
+     "pages/synthesis/GenesisJourney.test.tsx",
+     "a floor journey says what it produced, what served it, the product it recorded and the gate it passed",
+     ("journey-intent-gate",), ""),
+    ("test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment",
+     "seen/scans.g168.test.tsx",
+     "G168 a floor-served tree says its branches were not assessable, and what the signal figure is made of",
+     ("tree-validation-basis",), ""),
+    ("test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment",
+     "seen/scans.g168.test.tsx",
+     "G168 a rate that counts typed figures says so, and the economics say why no verdict is given",
+     ("vbs-bms-basis",), ""),
+    ("test_w494_a_verdict_that_cannot_come_out_otherwise_is_not_an_assessment",
+     "seen/scans.g168.test.tsx",
+     "G168 the interceptor's figures say what they cover",
+     ("gaas-breaker-scope",), ""),
+    ("test_w495_a_figure_nothing_computed_is_not_a_measurement",
+     "pages/evolution/SovereignEvolution.test.tsx",
+     "no cycle run is said, and the levers are said as the heartbeat reports them",
+     ("evolution-autonomy-basis",), ""),
+    ("test_w495_a_figure_nothing_computed_is_not_a_measurement",
+     "pages/governance/ConstitutionalUI.test.tsx",
+     "G168 with no constitution document, says so and what governs instead; a ledger not read whole claims no count",
+     ("canon-absent",), ""),
+    ("test_w495_a_figure_nothing_computed_is_not_a_measurement",
+     "seen/scans.g168.test.tsx",
+     "G168 a composed run says a stand-in is not what was composed, whose roster ran, how many systems operated and that a narrative ran no engine",
+     ("org-csuite-designed-by",), ""),
+    ("test_w496_a_default_is_not_a_decision",
+     "pages/domains/CareHub.test.tsx",
+     "G168 an answer with nothing recorded is said to be not assessed, never a finding",
+     ("care-not-assessed",), ""),
+    ("test_w496_a_default_is_not_a_decision",
+     "pages/domains/CareHub.test.tsx",
+     "a partial NEWS2 says what is missing, that the total is a lower bound, and which keys it did not read",
+     ("care-keys-not-read",), ""),
+    ("test_w496_a_default_is_not_a_decision",
+     "pages/marketplace/LivingMarketplace.test.tsx",
+     "says which entries serve nothing, which features are not built, and that no listing is for sale, in the answers' words",
+     ("catalog-not-built",), ""),
+    ("test_w496_a_default_is_not_a_decision",
+     "pages/synthesis/GenesisJourney.pack.test.tsx",
+     "the Board Pack says the entity's section 11 verdict apart from the pack's, which layers hold content, and its version",
+     ("pack-layers-empty", "pack-layers-present",), ""),
+    ("test_w496_a_default_is_not_a_decision",
+     "seen/scans.g168.test.tsx",
+     "G168 the panel no site feeds says it reports nothing",
+     ("spatio-basis",), ""),
+    ("test_w503g_the_pages_read_what_the_server_already_said",
+     "pages/enterprise/VSBEconomy.g150.test.tsx",
+     "a reserve that was paid out of says what the fund holds now beside the cumulative figure, and why they differ",
+     ("pack-reserve-split",), ""),
+    ("test_w503g_the_pages_read_what_the_server_already_said",
+     "seen/scans.g168.test.tsx",
+     "G168 a cycle says what it gives back as an amount and a count",
+     ("cockpit-giving-back",), ""),
+    ("test_w503g_the_pages_read_what_the_server_already_said",
+     "seen/scans.g168.test.tsx",
+     "G168 evolution so far is counted, a filed proposal is not an applied change, and one that applied nothing says why",
+     ("cockpit-apply-evolution", "cockpit-apply-result", "cockpit-evolution-timeline",), ""),
+    ("test_w503g_the_pages_read_what_the_server_already_said",
+     "seen/scans.g168.test.tsx",
+     "G168 the beat names the entity it last operated and the one it could not",
+     ("heartbeat-vsb-visits",), ""),
+    ("test_w505_p23_avatar_and_profile_honesty",
+     "components/avatar/ConversationPanel.test.tsx",
+     "G168 a reply the saved profile shaped says so",
+     ("profile-applied",), ""),
+    ("test_w505_p23_avatar_and_profile_honesty",
+     "components/avatar/ConversationPanel.test.tsx",
+     "a saved profile the floor cannot use is said as not usable, never as no profile",
+     ("profile-not-usable",), ""),
+    ("test_w656_what_an_entitys_records_and_pages_say_is_what_happened",
+     "pages/synthesis/GenesisJourney.pack.test.tsx",
+     "the Board Pack says the entity's section 11 verdict apart from the pack's, which layers hold content, and its version",
+     ("pack-version",), ""),
+    ("test_w656_what_an_entitys_records_and_pages_say_is_what_happened",
+     "seen/scans.g168.test.tsx",
+     "G168 a composed run says a stand-in is not what was composed, whose roster ran, how many systems operated and that a narrative ran no engine",
+     (), "narrative · no engine ran"),
+    ("test_w660_what_was_asked_for_and_did_not_run_is_named",
+     "components/organism/SwarmIntelligence.test.tsx",
+     "G168 a role asked for that did not run is named with its reason, and an acceptance not read offers no button",
+     ("cascade-roles-not-run",), ""),
+    ("test_w660_what_was_asked_for_and_did_not_run_is_named",
+     "pages/BTOCatalog.test.tsx",
+     "G168 what was asked for and matched nothing is named, not folded into the count",
+     ("bto-unknown",), ""),
+    ("test_w660_what_was_asked_for_and_did_not_run_is_named",
+     "seen/enterprise.g168.test.tsx",
+     "G168 the transformation tab says a ledger count not read, a review pending, a pillar not re-scored and a component not recognised",
+     ("cockpit-bto-unknown",), ""),
+    ("test_w670_an_established_entity_says_what_it_is_and_what_its_hold_refuses",
+     "seen/scans.g168.test.tsx",
+     "G168 the composite is said to be part simulated, and a saved cascade from the platform says it is a template",
+     ("cascade-template",), ""),
+    ("test_w672_a_figure_or_a_ledger_row_says_what_it_counts",
+     "pages/CognitionIntegration.test.tsx",
+     "G168 no gap listed says what a gap is selected by, never that the platform is aligned",
+     ("align-no-gaps",), ""),
+    ("test_w672_a_figure_or_a_ledger_row_says_what_it_counts",
+     "pages/OperationalExcellence.history.test.tsx",
+     "marks the row a caller wrote as caller-reported, and no row the platform recorded",
+     ("outcome-caller-reported",), ""),
+    ("test_w672_a_figure_or_a_ledger_row_says_what_it_counts",
+     "pages/OperationalExcellence.test.tsx",
+     "an empty record: no run, and no rate printed as a zero",
+     ("ops-in-house-basis",), ""),
+    ("test_w672_a_figure_or_a_ledger_row_says_what_it_counts",
+     "pages/TransformationDashboard.test.tsx",
+     "the picture, the runs and the plan are the routes' own",
+     ("immediate-gaps-basis",), ""),
+    ("test_w672_a_figure_or_a_ledger_row_says_what_it_counts",
+     "pages/enterprise/ServiceContracts.lifecycle.test.tsx",
+     "a cancelled contract says who withdrew it and from what, and a delivery says no KPI check was made on it",
+     ("contract-kpi-gate",), ""),
+    ("test_w672_a_figure_or_a_ledger_row_says_what_it_counts",
+     "pages/enterprise/VSBEconomy.fee.test.tsx",
+     "on the apex, the cycle says it pays no fee and its split is over the whole profit, in the cycle's own words",
+     ("energy-unmeasured",), ""),
+    ("test_w672_a_figure_or_a_ledger_row_says_what_it_counts",
+     "pages/enterprise/VSBEconomy.g150.test.tsx",
+     "a cycle that lost money says the shortfall and what it rests on",
+     ("cycle-shortfall",), ""),
+    ("test_w672_a_figure_or_a_ledger_row_says_what_it_counts",
+     "pages/profile/Wallet.requests.test.tsx",
+     "an applied allocation says the governed record it came from, in the fund's words",
+     ("wallet-allocation-governance",), ""),
+    ("test_w672_a_figure_or_a_ledger_row_says_what_it_counts",
+     "pages/synthesis/ResourceFabric.test.tsx",
+     "an answer no call composed has its own chip and count, never the green \"ran\"",
+     ("real-runs-heading",), ""),
+    ("test_w699_a_reason_is_printed_where_it_is_read_and_never_left_in_a_tooltip",
+     "pages/enterprise/VSBEconomy.g150.test.tsx",
+     "a payout approved and not yet paid says so, and offers to put its amount back in the request box, sending nothing",
+     ("owner-payout-request-refill",), ""),
+    ("test_w699_a_reason_is_printed_where_it_is_read_and_never_left_in_a_tooltip",
+     "pages/enterprise/VSBEconomy.test.tsx",
+     "says the simulation, the payee, the charity label, the P&L's basis and the organism's posture in the answers' own words",
+     ("pnl-net-basis",), ""),
+    ("test_w699_a_reason_is_printed_where_it_is_read_and_never_left_in_a_tooltip",
+     "seen/enterprise.g168.test.tsx",
+     "G168 an entity established with its body pending names the sections, offers them, and says when its status has no basis",
+     ("genesis-vsb-pending", "genesis-vsb-status", "genesis-vsb-status-basis-absent", "genesis-vsb-write-sections",), ""),
+    ("test_w699_a_reason_is_printed_where_it_is_read_and_never_left_in_a_tooltip",
+     "seen/scans.g168.test.tsx",
+     "G168 a saved stage's model is said in the cascade editor, with where it is changed",
+     ("cascade-edit-stage-model", "cascade-edit-stage-model-where",), ""),
+    ("test_w841_a_model_is_made_the_serving_default_on_an_evaluation_of_that_build_not_on_being_installed",
+     "seen/native.g168.test.tsx",
+     "G168 the budget, its use, and a promoted model that is no longer the one promoted",
+     ("promoted-default-not-held",), ""),
+    ("test_w842_an_answer_names_the_model_and_the_build_that_answered",
+     "components/DomainTool.test.tsx",
+     "G168 an answer names the model, the build and the processor that answered, in the server's words",
+     ("domain-served-identity", "domain-served-processor",), ""),
+    ("test_w856_the_career_tools_hand_a_persons_documents_over_as_material_and_say_when_they_were_not_read_whole",
+     "components/employment/ApplicationStudio.test.tsx",
+     "G168 a search that read part of a profile says the part, never cut in silence",
+     ("job-search-read-cut",), ""),
+    ("test_w856_the_career_tools_hand_a_persons_documents_over_as_material_and_say_when_they_were_not_read_whole",
+     "seen/scans.g168.test.tsx",
+     "G168 a classified file says how much of it was read",
+     ("classify-read-basis",), ""),
+)
+RENDERS = RENDERS + tuple(
+    {"claim": f"{pathlib.PurePosixPath(f).name.split('.')[0]}: {t}", "scan": s, "rendered": f"{SRC}/{f}", "seen": t,
+     "testids": list(ids), **({"reads": words} if words else {})} for s, f, t, ids, words in G168_HELD)
+#  <<< G168
 RENDERS = RENDERS + tuple(
     {"claim": f"{pathlib.PurePosixPath(f).name.split('.')[0]}: {t}", "scan": s, "rendered": f"{SRC}/{f}", "test": t,
      "testids": list(ids)} for s, f, t, ids in W1976_HELD)
@@ -2974,6 +3483,108 @@ def _imports_of(test_rel: str, text: str, pages: dict) -> list:
     return sorted(out)
 
 
+#  >>> G168 (FU-3445) - WHAT A DATA-TESTID NO RENDERED TEST READS CARRIES. THE COUNTING RULE, written before the count:
+#  read from the element that carries the id, in the page's source, the first that applies.
+#    acts      - the id, the element's role or its own words name something a person acts on: a refusal, an error, a
+#                thing not read, withheld, held, stopped or blocked, a decision waiting, a price, charge, fee, amount,
+#                budget or balance, a date it is due by, a proposal; or it is the place an answer to the person's own
+#                press is said (role status, -msg, -message), where a refusal is said too. A wrapper whose id says so is one too (never "structure"), and
+#                so is an element whose words the rule cannot see (its content is given by a component or a spread).
+#    control   - an element a person operates (a button, a field, a link): its words name the act or the field.
+#    structure - it has no words of its own: every child is an element, a list of them or one drawn on a condition.
+#    says      - the rest: a sentence or figure a person reads and does not act on (a basis, a credit, a count).
+#  Every "acts" id is to be read by a render: totals.testids_acts_not_exercised is held at 0 by test_g168_seen.py.
+ACTS_ID = re.compile(
+    r"(?:^|-)(?:refus\w*|err|error|errors|fail(?:ed|ure|ures)?|unread(?:able)?|not-read|read-cut|withheld|held|hold|holds|holding|"
+    r"stop(?:s|ped)?|paused?|blocked|closed|reject(?:ed|ion)|pending|waiting|awaiting|approvals?|decid(?:ed|es)|decision|"
+    r"ratif\w+|price[ds]?|cost|charge[ds]?|fee|amount|budget|balance|shortfall|due|overdue|expire[ds]?|unavailable|"
+    r"unassigned|unfunded|unknown|unmet|uncovered|unsupported|unverified|unscheduled|absent|gap|gone|missing|mismatch|"
+    r"differs?|ignored|defects?|payout|refund|owed|reserve|settlement|safeguarding|urgent|warn(?:ing)?|limit|"
+    r"not-(?!a-badge)\w+|no-(?!model)\w+|none|never|proposals?|msg|message)(?:-|$)")
+ACTS_WORDS = re.compile(
+    r"\b(?:refused|withheld|could not|not read|held|on hold|blocked|awaiting|waiting for|your decision|approve[ds]?|"
+    r"reject(?:ed|s)?|overdue|due (?:on|by)|expires?|cannot|must|WST|pence|GBP|price|charge[ds]?|hold\.|not (?:assessed|"
+    r"formed|sent|saved|built|done|open|released|signed|verified|offered|available)|change (?:request|record))\b|£", re.I)
+CONTROLS = {"button", "Button", "input", "select", "textarea", "option", "a", "Link", "NavLink", "summary", "label",
+            "TextField", "Input", "PrimaryButton"}
+
+
+def _skip(s: str, i: int) -> int:
+    """The index just past the bracketed or quoted run that starts at s[i]."""
+    c = s[i]
+    if c in "'\"":
+        j = i + 1
+        while j < len(s) and s[j] != c and s[j] != "\n":
+            j += 2 if s[j] == "\\" else 1
+        return j + 1
+    if c == "`":
+        j = i + 1
+        while j < len(s) and s[j] != "`":
+            j = _skip(s, j + 1) if s.startswith("${", j) else j + (2 if s[j] == "\\" else 1)
+        return j + 1
+    j = i + 1                                             # { to its }
+    while j < len(s) and s[j] != "}":
+        if s.startswith("/*", j):
+            j = s.find("*/", j) + 2
+        elif s[j] in "{`\"" or (s[j] == "'" and not s[j - 1].isalpha()):
+            j = _skip(s, j)
+        else:
+            j += 1
+    return j + 1
+
+
+def _tag(s: str, i: int):
+    """(name, its attributes' text, whether it closes itself, the index past its >) of the tag that starts at s[i]."""
+    m = re.compile(r"</?([\w.]*)").match(s, i)
+    j = m.end()
+    while j < len(s) and s[j] != ">":
+        j = _skip(s, j) if s[j] in "{'\"`" else j + 2 if s.startswith("=>", j) else j + 1
+    return m.group(1), s[m.end():j], s[j - 1] == "/", j + 1
+
+
+def element_of(body: str, tid: str):
+    """(the tag's name, its attributes, its own words: text and expressions that draw no element) for the literal id."""
+    at = body.find(f'data-testid="{tid}"')
+    start = at
+    while True:
+        start = body.rfind("<", 0, start)
+        if start < 0:
+            return "", "", ""
+        if re.match(r"<[A-Za-z]", body[start:start + 2]) and _tag(body, start)[3] > at:
+            break
+    name, attrs, closed, i = _tag(body, start)
+    words, depth = [], 1
+    while not closed and i < len(body) and depth:
+        if body.startswith("</", i):
+            depth, i = depth - 1, _tag(body, i)[3]
+        elif body[i] == "<" and re.match(r"<[A-Za-z>]", body[i:i + 2]):
+            _n, _a, shut, i = _tag(body, i)
+            depth += 0 if shut else 1
+        elif body[i] == "{":
+            j = _skip(body, i)
+            expr = re.sub(r"/\*.*?\*/", "", body[i:j], flags=re.S)
+            if depth == 1 and expr.strip("{} \n") and not re.search(r"<[A-Za-z>][^=]", expr) and expr.strip("{} \n") != "children":
+                words.append(expr)
+            i = j
+        else:
+            if depth == 1:
+                words.append(body[i])
+            i += 1
+    return name, attrs, re.sub(r"\s+", " ", "".join(words)).strip(" ·•—-:,()")
+
+
+def kind_of(body: str, tid: str) -> str:
+    name, attrs, words = element_of(body, tid)
+    if ACTS_ID.search(tid) and name not in CONTROLS or re.search(r'role="(?:alert|status)"', attrs) or re.search(r"\btext-(?:danger|crit)", attrs):
+        return "acts"
+    if name in CONTROLS:
+        return "acts" if ACTS_WORDS.search(words) and re.search(r"WST|£|price|pence|GBP", words) else "control"
+    if not words:
+        return "acts" if "dangerouslySetInnerHTML" in attrs or "{..." in attrs else "structure"
+    return "acts" if ACTS_WORDS.search(words) else "says"
+#  <<< G168
+
+
 def census(root: pathlib.Path = ROOT, spine_text: str | None = None) -> dict:
     text = spine_text if spine_text is not None else (root / SPINE).read_text(encoding="utf-8")
     pages, rtests = _frontend(root)
@@ -3021,6 +3632,9 @@ def census(root: pathlib.Path = ROOT, spine_text: str | None = None) -> dict:
     for tid, e in testids.items():
         e["queried_by"] = sorted(queried.get(tid, ()))
         e["exercised"] = bool(e["queried_by"])
+        if not e["exercised"]:                            # G168 (FU-3445): what an id no render reads carries
+            kinds_of = {kind_of(pages[p], tid) for p in e["pages"]}
+            e["carries"] = next(k for k in ("acts", "says", "control", "structure") if k in kinds_of)
     templates = {}
     for p, body in pages.items():
         for pre in TEMPLATE.findall(body):
@@ -3063,6 +3677,8 @@ def census(root: pathlib.Path = ROOT, spine_text: str | None = None) -> dict:
         "pages": len(pages), "rendered_test_files": len(rtests),
         "testids_declared": len(testids), "testids_exercised": sum(1 for e in testids.values() if e["exercised"]),
         "testids_not_exercised": sum(1 for e in testids.values() if not e["exercised"]),
+        **{f"testids_{k}_not_exercised": sum(1 for e in testids.values() if e.get("carries") == k)
+           for k in ("acts", "says", "control", "structure")},
         "testid_templates": len(templates),
         "testid_templates_exercised": sum(1 for e in templates.values() if e["exercised"]),
     }

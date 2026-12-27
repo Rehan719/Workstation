@@ -139,7 +139,8 @@ export const CapitalDashboard: React.FC = () => {
       <header className="flex flex-col @[480px]:flex-row @[480px]:justify-between @[480px]:items-end gap-6">
         <div>
           <h1 className="text-2xl @[480px]:text-3xl @[680px]:text-5xl font-black text-ink uppercase italic break-words">Sovereign Capital</h1>
-          <p className="text-ink-muted font-bold tracking-widest uppercase text-xs mt-2">vΩ∞-CAPITAL-FUND | Global Investment Civilisation</p>
+          <p className="text-ink-muted font-bold tracking-widest uppercase text-xs mt-2">Practice money shared among the entities (virtual WST)</p>
+          <p data-testid="fund-not-offered" className="text-sm text-ink-secondary mt-2">It is not offered to anyone. No real money goes in or comes out, and no return is promised.</p>
         </div>
         <div className="flex gap-4 flex-wrap shrink-0">
             {/* W495 (FU-133, S2.5) - this badge was a literal with no data behind it, while this same
@@ -171,7 +172,7 @@ export const CapitalDashboard: React.FC = () => {
       </header>
 
       {/* Navigation Tabs */}
-      <div className="flex gap-2 p-1 bg-surface/50 rounded-2xl border border-subtle w-fit">
+      <div className="flex flex-wrap gap-2 p-1 bg-surface/50 rounded-2xl border border-subtle w-fit">
         {[
             { id: 'overview', label: 'Overview', icon: PieChart },
             { id: 'external', label: 'External Markets', icon: Globe },

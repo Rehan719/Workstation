@@ -195,9 +195,10 @@ def test_g106_the_owners_two_rulings_are_quoted_and_the_seventeen_decisions_stat
     #  above G106's; G106's is the first line dated before the 25th (G145, 2026-12-26: and a wave 5 round's above those)
     entries = [e for e in log.split("\n- **")[1:]]
     #  CHANGED ON PURPOSE (batch O landing, 2026-12-26): and G44a's line of the 26th above them
-    first_24 = next(e for e in entries if not e.startswith(("2026-12-25", "2026-12-26")))
+    #  2026-12-27, ON PURPOSE: and the lines of the 27th
+    first_24 = next(e for e in entries if not e.startswith(("2026-12-25", "2026-12-26", "2026-12-27")))
     assert first_24.startswith("2026-12-24 (G106; Phase 18 chartered)**"), first_24[:80]
-    assert all(e.startswith(("2026-12-25 (G1", "2026-12-26 (G")) for e in entries[:entries.index(first_24)])
+    assert all(e.startswith(("2026-12-25 (G1", "2026-12-26 (G", "2026-12-27 (")) for e in entries[:entries.index(first_24)])
 
 
 def _written(fable: str) -> list:

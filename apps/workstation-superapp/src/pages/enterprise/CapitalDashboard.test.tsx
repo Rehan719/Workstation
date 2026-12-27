@@ -67,6 +67,7 @@ describe('CapitalDashboard, the fund figures, rendered', () => {
       (f.set_aside_reconciliation as { basis: string }).basis);
     expect(screen.queryByTestId('fund-balances-incomplete')).toBeNull();
     expect(screen.queryByTestId('fund-health-incomplete')).toBeNull();
+    expect(screen.getByTestId('fund-not-offered').textContent).toBe('It is not offered to anyone. No real money goes in or comes out, and no return is promised.');
     // FU-977: the pool is not presented as the real capital fund
     expect(document.body.textContent).not.toMatch(/the real capital fund/i);
     // W1976 (F06) - an amendment is proposed at Change Control, by a link that says so, on the Evolution tab

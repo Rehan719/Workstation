@@ -209,4 +209,35 @@ describe('ApplicationStudio, rendered against its routes', () => {
       'The example listings were not synthesised: Failed — backend unreachable.'));
     expect(screen.queryByText(/Try again/)).toBeNull();
   });
+
+  it('G168 a generation refused in its answer says why, and draws no document', async () => {
+    serve({ '/api/v1/career/generate': ok({ ...captured.generate, results: [], refused: true, basis: 'made-up: nothing is recorded in your profile yet' }) });
+    await mount();
+    fireEvent.click(screen.getByText('CV', { selector: 'span' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Generate/ }));
+    await waitFor(() => expect(screen.getByTestId('career-refused').textContent).toBe('made-up: nothing is recorded in your profile yet'));
+    expect(screen.queryByTestId('studio-doc-content')).toBeNull();
+  });
+
+  it('G168 says which files were not used, and names what is not in the recorded profile', async () => {
+    const [doc] = captured.generate.results;
+    serve({ '/api/v1/career/generate': ok({ ...captured.generate, results: [{ ...doc, unsupported_specifics: ['a made-up degree'] }],
+      unread_files: [{ filename: 'made-up.docx', status: 'unread', basis: 'made-up: no text could be read' }], unread_basis: 'made-up: only files read are used' }) });
+    await mount();
+    fireEvent.click(screen.getByText('CV', { selector: 'span' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Generate/ }));
+    await waitFor(() => expect(screen.getByTestId('studio-unread-files').textContent).toContain('made-up.docx'));
+    const files = screen.getByTestId('studio-unread-files').textContent;
+    expect(files).toContain('1 uploaded file(s) were NOT used');
+    expect(files).toContain('made-up.docx');
+    await waitFor(() => expect(screen.getByTestId('career-unsupported').textContent).toContain(
+      'Not in your recorded profile — check before you send: a made-up degree'));
+  });
+
+  it('G168 a search that read part of a profile says the part, never cut in silence', async () => {
+    serve({ '/api/v1/career/job-search': ok({ ...captured.job_search, read_cut: 'made-up: the first 6,000 of 9,000 characters were read' }) });
+    await mount();
+    search();
+    await waitFor(() => expect(screen.getByTestId('job-search-read-cut').textContent).toBe('made-up: the first 6,000 of 9,000 characters were read'));
+  });
 });

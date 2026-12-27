@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Joyride, { type CallBackProps, type Step } from 'react-joyride';
 import { silenceIsRight } from './ReadFailures';   // W961 (FU-1181)
+import { openPage } from '../lib/auth';   // G185
 
 // §2/§9 (W-tour) - the first-run onboarding: it runs once for a new visitor (the browser's flag, try/caught), and
 // Settings' "Take the tour" starts it again (the ws:start-tour event).
@@ -38,6 +39,14 @@ const narrowNow = (): boolean => {
   try { return typeof window.matchMedia === 'function' && window.matchMedia(NARROW_TOUR).matches; } catch { return false; }
 };
 
+//  G176 (FU-3489) - a stranger who comes to complain about their data, and is shown a key once, meets no welcome card over
+//  it. The tour is not marked seen: another page still starts it.
+//  review 2: nor on the sign-in page, where a stranger is sent first: on a phone the card lay over the link to that page.
+const plain = (at: string): string => at.replace(/\/+$/, '').toLowerCase();
+export const atDataComplaint = (at: string): boolean => plain(at) === '/data-complaint';
+export const noTourHere = (): boolean =>
+  openPage(window.location.pathname) || atDataComplaint(window.location.pathname) || plain(window.location.pathname) === '/login';
+
 export const FirstRunTour: React.FC<{ steps: Step[] }> = ({ steps }) => {
   const [run, setRun] = useState(false);
   const before = useRef<HTMLElement | null>(null);
@@ -56,7 +65,9 @@ export const FirstRunTour: React.FC<{ steps: Step[] }> = ({ steps }) => {
 
   useEffect(() => {
     try {
-      if (!localStorage.getItem('ws_tour_seen_v1')) start();
+      //  G185 - on the two pages open without an account the tour never starts by itself: it covered the form a person
+      //  reports a barrier with. It waits for the next load of another page
+      if (!localStorage.getItem('ws_tour_seen_v1') && !noTourHere()) start();
     } catch { silenceIsRight('with no browser storage the tour is skipped rather than shown on every load')(); }
     window.addEventListener('ws:start-tour', start);
     return () => window.removeEventListener('ws:start-tour', start);

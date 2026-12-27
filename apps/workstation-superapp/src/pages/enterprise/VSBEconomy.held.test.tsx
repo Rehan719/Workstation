@@ -52,6 +52,7 @@ describe('VSBEconomy: a held payout, a held cycle and unread payout requests (ca
     const q = c.after_payout[PAY].body.payout_requests[0];
     await waitFor(() => expect(screen.getByTestId('owner-payout-request-state').textContent).toBe(q.state_label));
     expect(q.state).toBe('held');
+    expect(screen.getByTestId('owner-payout-requests').textContent).toContain(`change ${q.cca_id} · not decided`);
     expect(within(screen.getByTestId('owner-payout-request')).getByText(`${q.amount_wst.toLocaleString()} WST requested`)).toBeTruthy();
     expect(sent).toEqual([{ url: '/api/v1/economy/owner-payments/payout', body: c.payout.request }]);
   });

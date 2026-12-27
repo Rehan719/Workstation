@@ -269,18 +269,28 @@ def test_g92_f6_care_names_northern_irelands_pages_by_a_link_only_and_quotes_non
     assert {rid: [(p["link"], p["modified"]) for p in ps] for rid, ps in ni.items()} == {
         "seriously_ill_or_injured": [(NI[0][1], NI[0][2])], "mental_health_crisis": [(NI[1][1], NI[1][2])],
         "getting_worse": []}
+    #  CHANGED ON PURPOSE (G174, 2026-12-26, the Owner's sitting I): the steps were copied under the Open Government
+    #  Licence and are given in a block apart (test_g174_c1 to c4), never among England's steps or places
     for ps in ni.values():
         for p in ps:
-            assert p["own_site"] == U.LINKED_ONLY and p["number"] is None and p["name"] == U.NI_PAGE, p
-    for r in got.values():        # the steps were not read: Northern Ireland stays among the nations not read
-        assert r["nations"] == ["England"] and "Northern Ireland" in r["nations_not_read"], r["id"]
+            assert p["own_site"] == U.NI_QUOTED and p["number"] is None and p["name"] == U.NI_PAGE, p
+    for r in got.values():        # Northern Ireland is not read for the situation no page of its matches
+        assert r["nations"] == ["England"], r["id"]
+        assert ("Northern Ireland" in r["nations_not_read"]) is (r["id"] == "getting_worse"), r["id"]
         assert not any("nidirect" in s for s in r["steps"]), r["id"]
     assert not any(p.get("linked_only") for r in U.shown() for p in r["places"]), "Law's routes changed"
-    #  no Northern Ireland page text anywhere in the product
+    #  no Northern Ireland page text anywhere in the product but the one copy and the two captures of the answers that carry it
+    #  (test_g174_c3 holds that an answer has it only inside Northern Ireland's block), and a heading its block names
+    copy = {"agentic_core/legal/nidirect_steps.json",
+            "apps/workstation-superapp/src/pages/domains/CareHub.urgent.fixture.json",
+            #  G174 review 1: the child-concern answer, which the route gives with the block (test_w1185 compares them)
+            "apps/workstation-superapp/src/pages/domains/CareHub.fixture.json"}
     hits = []
     for base, exts in (("agentic_core", (".py", ".json", ".sh")), ("apps/workstation-superapp/src", (".ts", ".tsx",
                                                                                                     ".json"))):
         for f in (ROOT / base).rglob("*"):
+            if f.relative_to(ROOT).as_posix() in copy:
+                continue
             if f.suffix in exts and "node_modules" not in f.parts and "__pycache__" not in f.parts:
                 text = f.read_text(encoding="utf-8", errors="replace").replace("\u2019", "'")
                 hits += [f"{f.relative_to(ROOT).as_posix()}: {h}" for h in HEADINGS if h in text]
@@ -313,9 +323,13 @@ def test_g92_r1_a_person_worried_about_a_child_or_an_adult_at_risk_reaches_north
     from agentic_core.api import care as C
     from agentic_core.legal import urgent as U
     assert {k: v for k, v in U.NI_AT_RISK.items()} == {NI[2][0]: (NI[2][1], NI[2][2]), NI[3][0]: (NI[3][1], NI[3][2])}
-    child_line = f"In Northern Ireland, nidirect's page for a child at risk: {NI[2][1]} ({U.LINKED_ONLY})."
-    adult_line = f"In Northern Ireland, nidirect's page for an adult at risk: {NI[3][1]} ({U.LINKED_ONLY})."
-    assert (C.NI_CHILD_AT_RISK, C.NI_ADULT_AT_RISK) == (child_line, adult_line)
+    child_link = f"In Northern Ireland, nidirect's page for a child at risk: {NI[2][1]} ({U.LINKED_ONLY})."
+    adult_link = f"In Northern Ireland, nidirect's page for an adult at risk: {NI[3][1]} ({U.LINKED_ONLY})."
+    assert (C.NI_CHILD_AT_RISK, C.NI_ADULT_AT_RISK) == (child_link, adult_link)
+    #  CHANGED ON PURPOSE (G174, 2026-12-26, the Owner's sitting I): the answer carries the page's steps in a block
+    #  apart, and its text says so beside the address; the refusal carries none and still says a link only
+    child_line = child_link.replace(U.LINKED_ONLY, C.NI_STEPS_WITH)
+    adult_line = adult_link.replace(U.LINKED_ONLY, C.NI_STEPS_WITH)
     from fastapi import FastAPI
     from agentic_core.api import _ai_provenance as ap
     asked = []
@@ -342,7 +356,7 @@ def test_g92_r1_a_person_worried_about_a_child_or_an_adult_at_risk_reaches_north
         other = c.post("/api/v1/care/safeguarding", json={**base, "jurisdiction": "Northern Ireland",
                                                            "concern_about": "an adult"})
         assert other.status_code == 422 and "999" in other.json()["detail"], other.text[:300]
-        assert child_line in other.json()["detail"] and adult_line in other.json()["detail"], other.json()["detail"]
+        assert child_link in other.json()["detail"] and adult_link in other.json()["detail"], other.json()["detail"]
     for h in HEADINGS:
         assert h not in child_line + adult_line, h
 

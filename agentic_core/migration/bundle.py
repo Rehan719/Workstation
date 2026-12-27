@@ -181,6 +181,12 @@ FIXED_SAID = (
 #  a person's own bundle: safety records are read by the people named to keep them, and never said to exist
 SAFETY_SAID = ("safety and administration records are kept by the people named to keep them, whether or not one names a "
                "person: never in a person's own bundle. " + ASK)
+#  G176 review 1 - a stranger's words. A row holds the id of the administrator who took a step, and any name or business id
+#  a stranger typed as the way to be reached; the same is said to everyone, so it tells nobody that there is one
+COMPLAINTS_SAID = ("a complaint is kept without its maker's account, so it is in no bundle, whether or not there is one. "
+                   "Whoever made one reads its outcome with its reference and key. " + ASK)
+BARRIERS_SAID = ("a report of something hard to use is kept without its sender's account, so it is in no bundle, whether or not "
+                 "there is one. Its sender was shown its number. " + ASK)
 CREDENTIALS_SAID = ("they hold secrets or decide who may reach what (a password's hash, a second factor, a sign-in link, a "
                     "grant): never in a bundle. " + ASK)
 CHILDREN_SAID = ("another person's records, a child's, kept for the child's safety: never in a person's own "
@@ -263,6 +269,8 @@ PERSON_STORES = (
     ("forecasts_cache.json", "by_owner", ("<key>",),
         ("forecast", "served_by", "is_external", "generated_at", "portfolio_size", "evidence_level",
         "evidence_level_number", "evidence_basis")),
+    ("realms/*.json", None, ("maker_account_id",),
+        ("id", "name", "description", "template", "governance", "ai_assistant_id", "member_count", "created_at")),
     ("digital_twins/*.json", None, ("owner_id",),
         ("model_id", "level", "level_basis", "system_name", "system_description", "domain", "model_type", "trained",
         "template_note", "complexity", "entity_scope", "model_spec", "composition", "simulations", "projections",
@@ -410,7 +418,9 @@ LEFT_OUT = {
         "care/reviewers.json", "qep_teachers.json", "qep_institutions.json", "qep_lesson_authors.json",
         "scholar_pack_decisions.json", "scholar_review.json", "scholar_roster.json", "scholar_roster_retired.json",
         "review_access_uses.json", "review_accounts_log.jsonl", "names_history.json", "erasure_journal.jsonl",
-        "record_returns.json", "sole_trader/*")),
+        "record_returns.json", "sole_trader_pack/*")),
+    "complaints": ("complaints about how data is used", COMPLAINTS_SAID, ELSEWHERE_SAID, ("data_complaints.json",)),
+    "barriers": ("reports of what is hard to use", BARRIERS_SAID, ELSEWHERE_SAID, ("accessibility_reports.json",)),
     "children": ("a child's account: consents, sittings, recordings and codes", CHILDREN_SAID, ELSEWHERE_SAID,
         ("child_consent.json", "child_facts.json", "child_recordings/*", "child_codes.json")),
     "organisation": ("org: an organisation's own channels, messages, meetings, knowledge and seats", ORGANISATION_SAID, PRIVATE_SAID,
@@ -433,7 +443,7 @@ LEFT_OUT = {
         "migrations/**")),
     "decisions": ("operations, approvals, changes, costs and audit", DECISIONS_SAID, ELSEWHERE_SAID,
         ("agents/acp_runs.json", "capability_evaluations.json", "capability_decisions.json",
-        "capability_proposals.json", "board_directives.json", "capital_fund.json", "change_control/*",
+        "capability_proposals.json", "board_directives.json", "capital_fund.json", "capital_fund_created.json", "change_control/*",
         "commissions.json", "compliance_certificates.json", "dcms_ledger.created", "dcms_ledger.anchor.json",
         "dcms_ledger.jsonl", "dcms_registry.json", "deliverable_costs.json", "delivery_acceptances.json",
         "economy_charity_directives.json", "economy_charity_signals.json", "economy_gate_locks/*",
@@ -449,8 +459,8 @@ LEFT_OUT = {
         "ops_sandbox/dead_letter.jsonl", "ops_approvals.json", "ops_incidents.json", "ops_verifications.json",
         "ops_knowledge.json", "ops_support_consents.json", "ops_action_runs.json", "ops_entity_actions.json",
         "ops_diagnoses.json", "request_log.jsonl", "law_reads/reads.jsonl", "people/platform_roster.json",
-        "ivva/runs.json", "ivva/returns/", "ingestion/adapter.json", "ops_snapshots/**",
-        "ops_snapshots/*/MANIFEST.json", "migration_bundles/**", "science/hazard_screen/record.jsonl",
+        "ivva/runs.json", "ivva/returns/*", "ingestion/adapter.json", "ops_snapshots/**",
+        "ops_snapshots/*/MANIFEST.json", "ops_snapshots/LAST_LOOK.json", "migration_bundles/**", "science/hazard_screen/record.jsonl",
         "meeting_log.json", "token_ledger_snapshot.json", "horizon/consumption.json", "horizon/intent.json",
         "horizon/lessons.json", "jobs/jobs.history-*.jsonl", "jobs/jobs.jsonl", "jobs/jobs.jsonl.rolling",
         "jobs/jobs.lock", "jobs/jobs.torn-*.jsonl", "jobs/loop_exercises/attacks-proposed-*.json",
@@ -464,8 +474,7 @@ LEFT_OUT = {
         "qep_community.json", "qep_translations.json", "qep_count_permissions.json", "qep_trust/ledger.json",
         "qep_trust/interest.json", "qep_trust/governance.json")),
     "files": ("files (an upload as sent, a drawing, a document, a recording)", FILES_SAID, ELSEWHERE_SAID,
-        ("uploads/*", "synthesis_outputs/*", "journey_artefacts/*", "render-*.py", "anim_*.py", "draft_*.md",
-        "draft-*.md", "qep_circle_recordings/*", "horizon/inbox/*", "horizon/asset_index.json")),
+        ("uploads/*", "synthesis_outputs/*", "journey_artefacts/*", "ANIM-*.py", "draft_*.tex", "qep_circle_recordings/*", "horizon/inbox/*", "horizon/asset_index.json")),
     "exchanges": ("orders, and exchanges with other systems", EXCHANGES_SAID, COMMERCE_SAID,
         ("interop/commerce/records.json", "interop/a2a_tasks.json", "interop/a2a_push.json", "agui/*")),
     "owner": ("the Owner's own records", OWNERS_SAID, ELSEWHERE_SAID,
@@ -477,7 +486,7 @@ LEFT_OUT = {
         ("SANDBOX.json", "agent_hub_retention.json", "avatars/balance_objectives.json", "avatars/ratifications.json",
         "training_lineage.json", "chroma_db/*", "governance/protected_entities.json",
         "governance/protected_entities.json.*", "frontier/platform_sessions.json", "genome_engine/constitution.json",
-        "genomes/*", "integration/*", "l7_registry.json", "lab/STOP", "lab/runs", "lab/requests_signature.json",
+        "genomes/*", "integration/*", "l7_registry.json", "lab/STOP", "lab/runs/*", "lab/requests_signature.json",
         "model_baselines.json", "model_health_baselines.json", "model_lifecycle.json", "organism_autonomy.json",
         "organism_config.json", "organism_config_history.json", "organism_suspension.json", "proposed_catalogue.json",
         "qep_intel/*", "qep_lessons.json", "quran_cache/*", "sovereign_evolution_roadmap.json",
@@ -1690,6 +1699,12 @@ def export(scope: Dict[str, Any], *, by: Any, resume: Optional[str] = None,
         except SN.Refused:
             shutil.rmtree(work, ignore_errors=True)
             raise Refused("the snapshot this bundle read from is gone; make a new bundle", 410) from None
+    #  MQ10 - the snapshot is held while the bundle reads it: one past its 7 days is not taken away under the reader
+    held = SN.in_use(prog["snapshot"])
+    try:
+        held.__enter__()
+    except SN.Refused as r:
+        raise Refused(f"the snapshot this bundle reads from cannot be read now: {r.detail}", r.status) from None
     try:
         if resume is not None and _erasure_since(prog.get("erasures_known") or []):
             raise Refused("an erasure was journalled after this bundle's snapshot was taken: its records could hold "
@@ -1735,6 +1750,8 @@ def export(scope: Dict[str, Any], *, by: Any, resume: Optional[str] = None,
         if r.status != 503:
             shutil.rmtree(work, ignore_errors=True)
         raise
+    finally:
+        held.__exit__(None, None, None)
 
 
 def _stream(work, prog, name, rows, omissions, keys, shapes, hook) -> None:

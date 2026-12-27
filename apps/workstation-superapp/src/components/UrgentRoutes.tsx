@@ -4,6 +4,7 @@
 //  it was read. Every word here is the server's but the heading and the joining ones; a page whose
 //  route list could not be read says so in its own place, and nothing is drawn as if there were no route.
 import React from 'react';
+import NidirectSteps, { type NorthernIreland } from './NidirectSteps';   // G174 (FU-3016)
 
 export type UrgentPlace = { nation: string; name: string; number: string | null; link: string | null; own_site: string };
 export type UrgentSource = {
@@ -14,6 +15,8 @@ export type UrgentRoute = {
   sources: UrgentSource[]; added_by_screen?: boolean;
   //  W1816 - a Care situation's nations whose health service's page was not read, and the server's sentence saying so
   nations_not_read?: string[]; not_read_said?: string;
+  //  G174 (FU-3016) - whose steps these are, said above them; and nidirect's own steps, a block apart
+  steps_for?: string; northern_ireland?: NorthernIreland;
 };
 
 //  a source as the panel says it: its name and when it was read, or why it is not said as read
@@ -37,6 +40,7 @@ export default function UrgentRoutes({ routes, basis }: { routes?: UrgentRoute[]
       {Array.isArray(routes) && routes.length > 0 ? routes.map(r => (
         <div key={r.id} data-testid="urgent-route" className="space-y-1">
           <p data-testid="urgent-situation" className="text-sm font-bold text-ink">{r.situation}</p>
+          {r.steps_for && <p data-testid="urgent-steps-for" className="text-xs font-semibold text-ink">{r.steps_for}</p>}
           <ul className="list-disc ml-5 text-xs text-ink-secondary space-y-0.5">
             {r.steps.map(s => <li key={s} data-testid="urgent-step">{s}</li>)}
           </ul>
@@ -56,6 +60,7 @@ export default function UrgentRoutes({ routes, basis }: { routes?: UrgentRoute[]
           <p data-testid="urgent-read" className="text-xs text-ink-muted">
             Read: {r.sources.map(urgentSourceSaid).join('; ')}.
           </p>
+          {r.northern_ireland && <NidirectSteps block={r.northern_ireland} />}
         </div>
       )) : <p data-testid="urgent-missing" className="text-xs font-bold text-danger">{URGENT_MISSING}</p>}
       {basis && <p data-testid="urgent-basis" className="text-xs text-ink-muted">{basis}</p>}

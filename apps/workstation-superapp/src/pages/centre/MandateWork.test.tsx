@@ -169,3 +169,22 @@ describe('the representative\'s work (G44a)', () => {
     expect(chartOf('')).toBeNull();
   });
 });
+
+describe('G168 what a representative decides on, and a table that did not arrive', () => {
+  it('G168 a proposed match is drawn with its amount, its rule and its state, before anyone decides it', async () => {
+    serve({ [`GET ${base}/finance`]: [200, FINANCE] });
+    render(<FinancePart mid={MID} />);
+    open('centre-finance');
+    await waitFor(() => expect(screen.getByTestId('centre-finance-proposals').textContent).toContain(
+      'mp-1: 1250 minor units GBP on 2026-04-01, by the same date and amount; proposed'));
+  });
+
+  it('G168 a table the server refuses is said beside its runs', async () => {
+    serve({ [`GET ${base}/products`]: [200, { products: { profiles: [], roundtrips: [], runs: [{ id: 'run-1', profile: 'xero', at: 'x', unaccounted: 0,
+      exports: [{ export: 'contacts', records: 2, imported: 2, failed: 0, unresolved: 0 }] }] } }] });
+    render(<ProductsPart mid={MID} />);
+    open('centre-products');
+    fireEvent.click(await screen.findByTestId('centre-table-csv-run-1-contacts'));
+    await waitFor(() => expect(screen.getByTestId('centre-table-said').textContent).toContain('made-up: no such route'));
+  });
+});

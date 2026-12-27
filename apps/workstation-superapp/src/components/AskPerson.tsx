@@ -54,7 +54,7 @@ export const AskPerson: React.FC<AskPersonProps> = ({ question, kind, options, t
       <ul className="space-y-2">
         {options.map(o => (
           <li key={o.id} data-testid={`ask-option-${o.id}`} className="text-xs text-ink-secondary leading-relaxed">
-            <span className="font-black uppercase tracking-widest text-xs text-ink">{o.label}</span>
+            <span className="font-black uppercase tracking-widest text-xs text-ink">{o.label}</span>{' '}
             {o.recommended && !noneRecommended && <span data-testid={`ask-recommended-${o.id}`} className="ml-2 text-ok font-black">Recommended</span>}
             <span className="block">What it does: {o.differs}</span>
             <span className="block">To undo it: {o.undo}</span>

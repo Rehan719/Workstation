@@ -384,7 +384,7 @@
    "subject": "Admissions, courses and providers",
    "nation": "England",
    "state": "route_only",
-   "today": "a route to the official page on school admissions (England), with the date it was read and 'not recently checked' after ninety days; university and college admissions are not read; never a deadline, an eligibility or an availability (W1820)",
+   "today": "a route to the official page on school admissions (England) and, beside it, the admissions service's page on applying to a university or college (UK), each with its nation, its level, the date it was read and 'not recently checked' after ninety days; never a deadline, an eligibility or an availability (W1820)",
    "route": "gov-schools-admissions",
    "guarded_by": "test_w1820_educations_routes_out_and_frameworks_name_their_pages_and_the_date_read"
   },
@@ -570,7 +570,7 @@
    "subject": "An emergency, a mental-health crisis, a serious deterioration",
    "nation": "England",
    "state": "route_only",
-   "today": "Care's three urgent situations (someone seriously ill or injured, a mental health crisis, someone getting worse) are the first key of every Care answer and drawn first on the Care page, each step quoted from its NHS website page for England, typed and never composed; the pages for Wales, Scotland and Northern Ireland are not read, and each answer says so (W1816)",
+   "today": "Care's three urgent situations (someone seriously ill or injured, a mental health crisis, someone getting worse) are the first key of every Care answer and drawn first on the Care page, each step quoted from its NHS website page for England, typed and never composed; for Northern Ireland, nidirect's own steps for the first two, and on a safeguarding answer for a child or an adult at risk, are given word for word in a block apart, for Northern Ireland only; Scotland's and Wales's pages for the first two are named by a link only, and each answer says what was not read (W1816, G174)",
    "route": "nhs-when-to-call-999",
    "guarded_by": "test_w1816_care_answers_carry_the_urgent_routes_first_from_the_one_list_and_compose_none"
   },

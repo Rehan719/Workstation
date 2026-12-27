@@ -292,7 +292,7 @@
     {
      "path": "agentic_core/organism",
      "exists": true,
-     "census_rows": 66
+     "census_rows": 67
     }
    ],
    "capability": "in the tree",
@@ -1236,7 +1236,7 @@
     {
      "path": "agentic_core/api/capital_fund.py",
      "exists": true,
-     "census_rows": 9
+     "census_rows": 10
     },
     {
      "path": "agentic_core/api/economy.py",
@@ -1299,7 +1299,7 @@
     {
      "path": "agentic_core/api/capital_fund.py",
      "exists": true,
-     "census_rows": 9
+     "census_rows": 10
     }
    ],
    "capability": "in the tree",

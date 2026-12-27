@@ -19,7 +19,7 @@ const NAMES: Record<string, string> = {
 };
 const short = (h?: string) => (h ? h.replace(/^sha256:/, '').slice(0, 12) : '');
 const field = 'w-full p-2 rounded-lg bg-overlay border border-subtle text-xs text-ink-secondary';
-const button = 'px-3 py-1.5 rounded-lg bg-surface-raised text-xs font-semibold text-accent disabled:opacity-40';
+const button = 'px-3 py-1.5 rounded-lg bg-surface-raised text-xs font-semibold text-accent disabled:cursor-not-allowed disabled:text-ink-muted';
 
 type Party = { id: string; kind: string; name: string; registered_on?: string | null; registered_number?: string | null;
   read_from: string; read_on: string; entered_by: string; basis: string };

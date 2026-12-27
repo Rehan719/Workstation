@@ -13,12 +13,22 @@ format's MANIFEST.json: per file its path under the data root, its register entr
 count; the files it did NOT copy, each with why (never a credential: a key, a secret, a password or token file is
 omitted and the live one is kept by a restore, and so are the stores that hold credentials under another name,
 CREDENTIAL_STORES (review 1); never the Owner's own records, the K_local model-tag key, a link, or the Owner's local
-preview, whose store is never snapshotted at all (NEVER_COPIED, OWNER_RECORDS, review 2); never a temporary file, a lock
+preview, whose store is never snapshotted at all (NEVER_COPIED, owner_stores, review 2); never a temporary file, a lock
 or a sandbox; never a customer's upload as received, the migration quarantine and raw zones' files, which no
 restore puts back (CUSTOMER_UPLOAD_SAID); never a file no register entry names); the chains; who took it. Refused,
 with nothing written, when the data volume's free space after the copy would fall below the readiness probe's floor
-(agentic_core/ops/probes.py floors). The newest KEEP (OPS_SNAPSHOTS_KEEP, recommended 7, the Owner's ruling MQ10 of 4
-Dec 2026) are kept; older ones are removed after a new one is taken. The folder and its files are made readable by the server's user only.
+(agentic_core/ops/probes.py floors). The folder and its files are made readable by the server's user only.
+
+KEPT 7 DAYS (remove_old(); the Owner's ruling MQ10 of 4 Dec 2026): a snapshot older than KEEP_DAYS is removed at the
+server's start and on the heartbeat, whether or not a new one is taken and whatever the switch of the daily one says; so
+with the daily one off none is left after 7 days, and listing() says so. At most KEEP (OPS_SNAPSHOTS_KEEP, 7) are held: over that,
+one that a later one of the same UK day follows goes first, so a busy day never takes the week's. A CLOCK SET WRONG does
+not take them all at once: when more than CLOCK_GAP has passed since the last look, or the clock went back, nothing is
+removed for its age until the clock has gone on for HOLD (LOOK, the record beside the snapshots); a snapshot dated after now, or before a
+look that did not see it, counts from when it was first seen. One being verified, restored from or read by a bundle
+(in_use()) is left for the next look. Each removal is a row of ops_observations.json (ids and counts, no person). WHAT A
+RESTORE KEPT BESIDE A STORE is no snapshot and is not held to the 7 days: it is the only copy of what was replaced, so nothing
+here removes it; a person reads it and deletes it (docs/DEPLOYMENT.md step 9).
 
 VERIFY (verify()): the snapshot restored into a temporary isolated root outside the data root: every file's sha256
 re-read against the manifest, every JSON store read whole by the strict reader, every JSON-lines store line by line,
@@ -40,7 +50,9 @@ seconds apart; review 2: the HOLD (erase_person.hold) is made before the swap an
 finished whole, so nothing is served between them, nor after a replay that stopped (a journal line that is not whole, an
 erasure that stopped) until the Owner repairs it. The erasure journal, the names' history and the MCP grant ledger
 (review 2: an older copy would bring back a revoked grant) are never restored
-(NEVER_RESTORED); the stores that hold credentials (CREDENTIAL_STORES: the users store, the second factor's) are never
+(NEVER_RESTORED), nor are the Owner's own records, which a snapshot made before W3528 may still hold
+(agentic_core/owner_stores.py), nor a store whose later record is somebody's no (agentic_core/older_copies.py: a returned
+approval, a withdrawn consent); every other JSON store is held against the live one first; the stores that hold credentials (CREDENTIAL_STORES: the users store, the second factor's) are never
 copied at all.
 
 NOTHING IN THE SNAPSHOT FOLDER IS SERVED: no route reads a file of it; GET /api/v1/ops/snapshots lists each snapshot's
@@ -48,6 +60,8 @@ id, time, counts, bytes and verification, never a path or a byte of a store.
 """
 from __future__ import annotations
 
+import contextlib
+import fnmatch
 import hashlib
 import json
 import os
@@ -59,6 +73,7 @@ import tempfile
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
+from agentic_core import older_copies, owner_stores
 from agentic_core.ops import contracts as C
 
 FOLDER = "ops_snapshots"
@@ -66,6 +81,16 @@ MANIFEST = "MANIFEST.json"
 FORMAT = "workstation-store-snapshot/1"
 KEEP_SETTING = "OPS_SNAPSHOTS_KEEP"
 KEEP_DEFAULT = 7
+KEEP_DAYS = 7                                       # the Owner's ruling MQ10 of 4 Dec 2026: no setting moves it
+_HOUR = 3600 * 10 ** 9
+_DAY = 24 * _HOUR
+LOOK = "LAST_LOOK.json"
+CLOCK_GAP = 3 * _DAY
+HOLD = _DAY
+LOOK_EVERY_SECONDS = 3600
+NONE_LEFT = (f"no local snapshot is on this disk (each is removed {KEEP_DAYS} days after it was taken, and a new one is taken only while the "
+             "daily one is switched on, or by the command): a store that is damaged now is recovered from a backup alone "
+             "(docs/DEPLOYMENT.md steps 5 and 9)")
 VERIFY_PREFIX = "ws-ats-verify-"
 SAID = ("a local snapshot on the same disk: it protects against a store corrupted or written wrong, not against losing "
         "the disk; it is not a backup (the Owner's daily disk snapshot is, docs/DEPLOYMENT.md step 5; the live disk "
@@ -73,6 +98,9 @@ SAID = ("a local snapshot on the same disk: it protects against a store corrupte
 ACTION = "snapshot.restore_store"
 #  never copied: a credential, a temporary file, a lock, a sandbox, the snapshots themselves
 CREDENTIAL = re.compile(r"(\.key$|\.pem$|secret|token|password|credential|(^|\.)env($|\.)|jwt)", re.IGNORECASE)
+#  review 2 of FU-9906 - and the one store that only sounds like one: the wallets (each account's virtual credits and the sales not yet
+#  closed). "token" in its name kept it out of every snapshot, as a credential; it holds a public key per wallet and no secret
+NO_CREDENTIAL = ("token_ledger_snapshot.json",)
 SKIP_DIRS = (FOLDER, "ops_sandbox", "sandbox", "__pycache__")
 #  W2114 review 1 - stores that HOLD credentials, though their names do not say so: never copied (the users store keeps
 #  each account's password hash and API key hashes; the second factor's store each secret, encrypted, and the recovery
@@ -90,7 +118,8 @@ CREDENTIAL_STORES = {
 #  local preview store's markers (W3400: the preview's made-up people are never the platform's data)
 #  G124: the outside-review states (owner_outside_review_states.json) are the Owner's records too; G136a: and the
 #  record of the Owner's own accounts (owner_own_accounts.json, FU-3135)
-OWNER_RECORDS = re.compile(r"^owner_(release|external|qep|outside|own)_[a-z_]*\.json$")
+#  W3528: which those are is agentic_core/owner_stores.py's to say, a list the Owner's command itself is held to. A pattern of
+#  five words stood here, and two stores written since (the instruments' clearances, the held science sources) were copied
 NEVER_COPIED = {
     "audit_model_tag.key": "the K_local model-tag key (audit_calibration.py): a key, never copied",
     "audit_model_ids": "the plain model ids beside the K_local key (audit_calibration.py): never copied",
@@ -103,9 +132,28 @@ NEVER_COPIED = {
     #  G167 review 2 - a child's kept recordings (child_accounts.RECORDINGS_DIR; FU-2937)
     "child_recordings": "a child's kept recordings: kept in the child's own folder only and erased at once when the "
                         "guardian switches keeping off; a copy here would outlive that erasure",
+    #  FU-9906 review 2 - two stores no row of the register names, each found from the source
+    "capability_sidecar": "the plain model ids beside the K_local key (agentic_core/model_tag.py): never copied",
+    "migration_bundle": "what a bundle's restore kept beside the stores: never copied; whoever the bundle was made for "
+                        "holds it",
 }
-OWNER_RECORDS_SAID = ("the Owner's own records (agentic_core/owner_records.py: written only by the Owner's command, "
-                      "kept by the Owner's user): never copied; an older copy put back would undo a later withdrawal")
+#  FU-9906 review 2 - a folder the walk does not enter was passed over in silence. Each is in the manifest now, with why
+SKIP_SAID = {
+    FOLDER: "the snapshots themselves",
+    "ops_sandbox": "the synthetic sink of ATS's alerts: made-up deliveries, sent nowhere, no person's data",
+    "sandbox": "a sandbox's working folder: what one run was given and answered, its result kept by the job store",
+    "__pycache__": "compiled code: no store",
+}
+#  the data folder's own folders in which an Owner's command set records aside
+SET_ASIDE = {
+    "_pruned_*": "records an Owner's command took out of the stores and set aside (scripts/quarantine_test_entities.py, "
+                 "quarantine_test_double_rows.py): never copied, for they are in no store",
+    "quarantine": "stores an Owner's command took out and set aside (scripts/purge_memory_contamination.py): never copied, "
+                  "for they are in no store",
+}
+#  no reason: a store that is written has a row in the register (FU-9906; integration_tests/test_g188_stores_copied.py)
+NOT_NAMED = "no retention register entry names it"
+OWNER_RECORDS_SAID = owner_stores.SAID
 #  ... and stores a restore of one store never puts back, though a snapshot copies them
 NEVER_RESTORED = {
     "mcp/grants.json": "the grant ledger decides which MCP host may read: an older copy would bring back a grant "
@@ -219,7 +267,7 @@ def keep_n() -> Tuple[int, str]:
     raw = (os.environ.get(KEEP_SETTING) or "").strip()
     if raw.isdigit() and 1 <= int(raw) <= 60:
         return int(raw), f"the server's setting {KEEP_SETTING}"
-    return KEEP_DEFAULT, f"the recommended {KEEP_DEFAULT} (the Owner's ruling MQ10: local snapshots kept 7 days)"
+    return KEEP_DEFAULT, f"the recommended {KEEP_DEFAULT}: at most that many are held, each for {KEEP_DAYS} days at the longest"
 
 
 def _sha(p: pathlib.Path) -> str:
@@ -263,6 +311,48 @@ def _customer_upload(rel: str) -> bool:
             and parts[3] in ("files", "spill"))
 
 
+def passing(name: str) -> bool:
+    """Whether a file is no store: a temporary file, a lock, or what a restore left beside one (its own, or a backup's)."""
+    return name.startswith(".") or name.endswith((".tmp", ".lock")) or ".before-restore-" in name or ".from-backup-" in name \
+        or name.casefold().startswith(older_copies.CHILD_CLOSED)
+
+
+def not_entered(rel: str) -> Optional[str]:
+    """Why the walk does not enter a folder (its path under the data folder), or None: one rule for a snapshot and for the
+    look the test suite ends with."""
+    name = pathlib.PurePosixPath(rel).name
+    if name in NEVER_COPIED:
+        return NEVER_COPIED[name]
+    if name in SKIP_DIRS:
+        return SKIP_SAID[name]
+    if name.startswith("."):
+        return "a hidden folder: work in progress, no store"
+    return next((why for p, why in SET_ASIDE.items() if fnmatch.fnmatchcase(rel, p)), None)
+
+
+def outlive_an_erasure() -> Dict[str, int]:
+    """What on this disk may hold a person past their erasure, in counts: the local snapshots, the older copies a restore
+    kept beside a store, and the folders an Owner's command set aside. No erasure reaches one of them."""
+    root = _root()
+    beside = 0
+    for _, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d != FOLDER]
+        beside += sum(1 for f in files if ".before-restore-" in f or ".from-backup-" in f)
+    aside = sum(1 for d in root.iterdir() if d.is_dir() and any(fnmatch.fnmatchcase(d.name, p) for p in SET_ASIDE)) \
+        if root.is_dir() else 0
+    return {"snapshots": len(_ids()), "beside": beside, "aside": aside}
+
+
+def _owners():
+    """The names of the Owner's stores (W3528). One that cannot be told stops a snapshot and a restore, and says so."""
+    try:
+        return owner_stores.names()
+    except Exception as exc:                            # noqa: BLE001 - whatever stopped it, nothing goes on without the list
+        raise Refused(503, "refused: where the Owner's own records are kept could not be told whole (agentic_core/"
+                           f"owner_stores.py: {type(exc).__name__}), so an older copy of one could be taken or put back; "
+                           "nothing was written") from exc
+
+
 def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[str, str]]]:
     """(the files to copy with their path under the root and register entries, the files omitted with why)."""
     from agentic_core import retention
@@ -270,11 +360,12 @@ def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[
     root = _root()
     chains = {str(p.resolve()) for _, p in _chains() if p.is_file()}
     take, omitted = [], []
+    owners = _owners()
     for dirpath, dirs, files in os.walk(root):
         rel_dir = pathlib.Path(dirpath).relative_to(root)
-        for d in [d for d in dirs if d in NEVER_COPIED]:
-            omitted.append({"path": (rel_dir / d).as_posix() + "/", "why": NEVER_COPIED[d]})
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and d not in NEVER_COPIED and not d.startswith("."))
+        out = {d: why for d in dirs for why in [not_entered((rel_dir / d).as_posix())] if why}
+        omitted += [{"path": (rel_dir / d).as_posix() + "/", "why": out[d]} for d in sorted(out)]
+        dirs[:] = sorted(d for d in dirs if d not in out)
         for name in sorted(files):
             p = pathlib.Path(dirpath) / name
             rel = (rel_dir / name).as_posix()
@@ -284,14 +375,15 @@ def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[
             if name in NEVER_COPIED:
                 omitted.append({"path": rel, "why": NEVER_COPIED[name]})
                 continue
-            if OWNER_RECORDS.match(name):
+            if owner_stores.is_one(rel, owners):
                 omitted.append({"path": rel, "why": OWNER_RECORDS_SAID})
                 continue
             if str(p.resolve()) in chains or str(p.resolve()).endswith(".anchor") and \
                     str(p.resolve())[:-7] in chains:
                 continue
-            if name.startswith(".") or name.endswith((".tmp", ".lock")) or ".before-restore-" in name:
-                omitted.append({"path": rel, "why": "a temporary file, a lock or a kept pre-restore copy"})
+            if passing(name):
+                omitted.append({"path": rel, "why": "a temporary file, a lock, or what a restore kept beside a store (an older "
+                                                    "copy, or its mark that child mode is closed)"})
                 continue
             if _customer_upload(rel):
                 omitted.append({"path": rel, "why": CUSTOMER_UPLOAD_SAID})
@@ -299,13 +391,13 @@ def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[
             if rel in CREDENTIAL_STORES:
                 omitted.append({"path": rel, "why": CREDENTIAL_STORES[rel]})
                 continue
-            if CREDENTIAL.search(name):
+            if CREDENTIAL.search(name) and rel not in NO_CREDENTIAL:
                 omitted.append({"path": rel, "why": "a credential (a key, a secret, a token or password file): never "
                                                     "copied; a restore keeps the live one"})
                 continue
             entries = retention.entry_for(rel, reg)
             if not entries:
-                omitted.append({"path": rel, "why": "no retention register entry names it"})
+                omitted.append({"path": rel, "why": NOT_NAMED})
                 continue
             take.append((p, rel, entries))
     return take, omitted
@@ -406,7 +498,7 @@ def take(by: str = "ats (ops.snapshot)", synthetic: bool = False) -> Dict[str, A
     except BaseException:
         shutil.rmtree(tmp, ignore_errors=True)
         raise
-    removed = _keep()
+    removed = _keep(sid)
     return {"snapshot": sid, "files": len(rows), "omitted": len(omitted), "chains": len(chain_rows), "bytes": need,
             "removed_older": removed, "said": SAID}
 
@@ -426,18 +518,159 @@ def _ids() -> List[str]:
     rows = []
     for d in base.iterdir():
         if d.is_dir() and _SNAP_ID.match(d.name) and (d / MANIFEST).exists():
-            m = manifest(d.name)
-            rows.append((int(m.get("taken_at_ns") or 0), m.get("taken_at") or "", d.name))
-    return [i for _, _, i in sorted(rows)]
+            rows.append((_taken_ns(d.name), d.name))
+    return [i for _, i in sorted(rows)]
 
 
-def _keep() -> List[str]:
-    n, _ = keep_n()
-    ids = _ids()
-    gone = ids[:-n] if len(ids) > n else []
-    for i in gone:
-        shutil.rmtree(folder() / i, ignore_errors=True)
-    return gone
+def _now_ns() -> int:
+    return time.time_ns()
+
+
+def _taken_ns(sid: str) -> int:
+    """When the snapshot was taken, by its manifest; by its file's own time where the manifest is not read whole (one such
+    stopped every listing and every removal)."""
+    try:
+        at = manifest(sid).get("taken_at_ns")
+        if isinstance(at, int) and not isinstance(at, bool) and at > 0:
+            return at
+    except Refused:
+        pass
+    try:
+        return (folder() / sid / MANIFEST).stat().st_mtime_ns
+    except OSError:
+        return 0
+
+
+@contextlib.contextmanager
+def in_use(sid: str):
+    """The snapshot held while it is verified, restored from or read whole, in this process and in any other, so that no removal
+    takes it away under the reader. Refused when it is gone, or held by another for too long."""
+    from agentic_core.config import store_lock
+    if not isinstance(sid, str) or not _SNAP_ID.match(sid) or not (folder() / sid).is_dir():
+        raise Refused(404, "no such snapshot")
+    lock = store_lock(folder() / sid)
+    try:
+        lock.__enter__()
+    except TimeoutError:
+        raise Refused(409, "refused: the snapshot is being verified, restored from or read by another; nothing was changed") from None
+    try:
+        if not (folder() / sid).is_dir():
+            raise Refused(404, "no such snapshot: it was removed (each is kept "
+                               f"{KEEP_DAYS} days); nothing was changed")
+        yield
+    finally:
+        lock.__exit__(None, None, None)
+
+
+def _take_away(sid: str) -> bool:
+    """One snapshot removed: out of its place in one step, then deleted, so that a removal cut short leaves no half of one under its
+    name. False when it is in use, or could not be moved."""
+    from agentic_core.config import store_lock
+    base = folder()
+    try:
+        with store_lock(base / sid, timeout=0.05):
+            os.replace(base / sid, base / f".{sid}.going")
+            shutil.rmtree(base / f".{sid}.going", ignore_errors=True)
+            try:
+                (base / f"{sid}.lock").unlink()         # a waiter that still has it open finds no snapshot and refuses
+            except OSError:
+                pass
+    except (TimeoutError, OSError):
+        return False
+    return True
+
+
+def _look(now: int, ids: List[str]) -> Dict[str, Any]:
+    """What this look knows of time: {"looked_ns", "held_since_ns" (None: ages are believed), "born": {id: when it was taken},
+    "ahead": {id: when one dated after now was first seen so}}. Neither of two clocks is known to be the right one, so a date is
+    never written over: one ahead of the clock counts from "ahead", and by its own date again once the clock has reached it."""
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        was = read_json_strict(folder() / LOOK, {}, expect=dict)
+    except StoreUnavailable:
+        was = {}
+    def ns(v):
+        return v if isinstance(v, int) and not isinstance(v, bool) and v > 0 else None
+    last, held = ns(was.get("looked_ns")), ns(was.get("held_since_ns"))
+    seen, was_ahead = (was.get(k) if isinstance(was.get(k), dict) else {} for k in ("born", "ahead"))
+    born, ahead = {}, {}
+    for i in ids:
+        at = ns(seen.get(i))
+        if at is None:
+            at = _taken_ns(i)
+            if last is not None and at < last:          # that look would have seen it: its date is wrong
+                at = now
+        born[i] = at
+        if at > now:
+            ahead[i] = min(ns(was_ahead.get(i)) or now, now)
+    before = last if last is not None else max((at for at in map(_taken_ns, ids) if at <= now), default=None)
+    if held is not None and 0 <= now - held <= (KEEP_DAYS + 1) * _DAY:
+        held = held if now - held < HOLD else None
+    elif held is not None or before is None or not 0 <= now - before <= CLOCK_GAP:
+        held = now
+    return {"looked_ns": now, "held_since_ns": held, "born": born, "ahead": ahead}
+
+
+def _remove(just: Optional[str] = None, via: str = "") -> Dict[str, Any]:
+    from agentic_core.config import atomic_write_json, store_lock
+    from agentic_core.ops import alerts, observations
+    base = folder()
+    if not base.is_dir():
+        return {"removed": [], "held": False}
+    with store_lock(base / LOOK):
+        now, ids = _now_ns(), _ids()
+        look = _look(now, ids)
+        born, held = {**look["born"], **look["ahead"]}, look["held_since_ns"] is not None
+        ids.sort(key=lambda i: (i == just, born[i], i))
+        old = [] if held else [i for i in ids if i != just and now - born[i] > KEEP_DAYS * _DAY]
+        left = [i for i in ids if i not in old]
+        over = max(0, len(left) - keep_n()[0])
+        day = [alerts.uk_day(born[i] / 1e9) for i in left]
+        first = [i for k, i in enumerate(left) if day[k] in day[k + 1:]]        # a later one of the same day follows it
+        many = [i for i in first + [i for i in left if i not in first] if i != just][:over]
+        gone = [i for i in old + many if _take_away(i)]
+        waits = [i for i in old + many if i not in gone]
+        for d in base.iterdir():                        # what a killed taking, or a removal cut short, left: no whole snapshot
+            half = d.name.startswith(".snp-") and d.name.endswith(".making") or _SNAP_ID.match(d.name) and not (d / MANIFEST).exists()
+            try:
+                if d.is_dir() and (d.name.startswith(".snp-") and d.name.endswith(".going")
+                                   or half and not held and now - d.stat().st_mtime_ns > _DAY):
+                    shutil.rmtree(d, ignore_errors=True)
+            except OSError:
+                continue
+        for k in ("born", "ahead"):
+            look[k] = {i: at for i, at in look[k].items() if i not in gone}
+        atomic_write_json(base / LOOK, look)
+        _owner_only(base / LOOK, 0o600)
+    if gone:
+        observations.record("snapshots_removed", {"via": via, "snapshots": gone, "past_their_days": len([i for i in gone if i in old]),
+                                                  "over_the_count": len([i for i in gone if i in many]), "left": len(ids) - len(gone)})
+    return {"removed": gone, "held": held, "in_use": waits}
+
+
+def _keep(just: Optional[str] = None) -> List[str]:
+    return _remove(just, "a new one was taken")["removed"]
+
+
+def remove_old(via: str) -> Dict[str, Any]:
+    """MQ10 - each snapshot older than KEEP_DAYS removed. Called at the server's start and on the heartbeat; it asks no switch and no
+    mode, for it is a rule of how long a person's records are kept and no act of ATS's. Never raises: what stopped it is said."""
+    try:
+        return _remove(None, via)
+    except Exception as exc:                            # noqa: BLE001 - said, never raised
+        return {"removed": [], "held": None, "why": f"{type(exc).__name__}: the old snapshots were not looked at"}
+
+
+def remove_old_on_beat() -> Optional[Dict[str, Any]]:
+    """remove_old(), once in LOOK_EVERY_SECONDS by the last look's own record; None when it is not yet time."""
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        last = read_json_strict(folder() / LOOK, {}, expect=dict).get("looked_ns")
+    except StoreUnavailable:
+        last = None
+    if isinstance(last, int) and 0 <= _now_ns() - last < LOOK_EVERY_SECONDS * 10 ** 9:
+        return None
+    return remove_old("the heartbeat")
 
 
 def manifest(sid: str) -> Dict[str, Any]:
@@ -512,6 +745,11 @@ def _verify_chain(kind: str, p: pathlib.Path) -> Optional[str]:
 def verify(sid: str, by: str = "ats (ops.snapshot)") -> Dict[str, Any]:
     """Restore the snapshot into a temporary isolated root and check it whole; the result is recorded on the manifest
     and the isolated root deleted, whatever happens."""
+    with in_use(sid):
+        return _verify(sid, by)
+
+
+def _verify(sid: str, by: str) -> Dict[str, Any]:
     m = manifest(sid)
     src = folder() / sid
     iso = pathlib.Path(tempfile.mkdtemp(prefix=VERIFY_PREFIX))
@@ -553,15 +791,129 @@ def _target(rel: str) -> str:
 
 
 def _restorable(rel: str) -> None:
-    """W2114 review 1 - the erasure journal, the names' history and the stores of credentials are never restored."""
-    if rel in NEVER_RESTORED:
-        raise Refused(409, f"refused: {NEVER_RESTORED[rel]}; nothing was changed")
-    if rel in NEVER_RESTORED_COUNTS:
-        raise Refused(409, f"refused: {NEVER_RESTORED_COUNTS[rel]}; nothing was changed")
+    """W2114 review 1 - the erasure journal, the names' history and the stores of credentials are never restored; W3528 -
+    nor are the Owner's records, though an older snapshot holds them. Review 1 of G188 - the name is asked as the disk will
+    hold it: "NAME/." of a changed manifest, a stream, or a link or a Windows short name (which resolve() spells out) to a
+    live store is that store."""
+    owners = _owners()
+    root = _root().resolve()
+    try:
+        live = root.joinpath(*rel.replace("\\", "/").split("/")).resolve()
+    except (OSError, ValueError, RuntimeError):         # a NUL, a link to itself
+        raise Refused(409, "refused: that is not a store's name; nothing was changed") from None
+    asked = [owner_stores.as_on_disk(rel)] + ([live.relative_to(root).as_posix()] if root in live.parents else [])
+    for name in dict.fromkeys(asked):
+        _refuse_never(name, owners)
+
+
+_NEVER_AS_NAMED = {k.casefold(): why for k, why in {**NEVER_RESTORED, **NEVER_RESTORED_COUNTS}.items()}
+
+
+def _refuse_never(rel: str, owners) -> None:
+    if owner_stores.is_one(rel, owners):
+        raise Refused(409, f"refused: {OWNER_RECORDS_SAID}; nothing was changed")
+    rel = rel.casefold()
+    if rel in _NEVER_AS_NAMED:
+        raise Refused(409, f"refused: {_NEVER_AS_NAMED[rel]}; nothing was changed")
     if rel.split("/", 1)[0] == "migrations":
         raise Refused(409, f"refused: {NEVER_RESTORED_MIGRATIONS}; nothing was changed")
     if rel.split("/", 1)[0] in ("org", "notifications"):
         raise Refused(409, f"refused: {NEVER_RESTORED_PEOPLE}; nothing was changed")
+    if older_copies.said(rel):
+        raise Refused(409, f"refused: {older_copies.said(rel)}; nothing was changed")
+
+
+def never_put_back(rel: str) -> bool:
+    """Whether an older copy of this store is never put over the live one (what _restorable refuses)."""
+    try:
+        _restorable(rel)
+    except Refused:
+        return True
+    return False
+
+
+def _nothing_ended(rel: str, copy: pathlib.Path) -> None:
+    """FU-3551 - a store on no list, held against the live one by the rule a bundle's restore has: a copy that holds in force
+    what a person ended, withdrew, refused or decided since is refused. A live store that is not there or cannot be read whole
+    is what a restore is for: then nothing can tell, and the person who approves decides (file_restore says so)."""
+    live = _root() / owner_stores.as_on_disk(rel)
+    why = ended_since(copy, live) or _moved_since(rel, copy, live)
+    if why:
+        out = older_copies.way_out(rel)
+        raise Refused(409, f"refused: {why} after this snapshot was taken, and restoring the store would undo that; nothing was "
+                           "changed" + (f". The way out: {out}" if out else ""))
+
+
+def lost_since(copy: pathlib.Path, live: pathlib.Path) -> Optional[int]:
+    """How many entries or fields of the live store the copy does not hold; None when that cannot be told: the live store is
+    not there, not read whole or emptied, or is no JSON store."""
+    return _differ(copy, live)[0]
+
+
+def _differ(copy: pathlib.Path, live: pathlib.Path) -> Tuple[Optional[int], Optional[int]]:
+    """(what the live store holds and the copy does not, what the copy holds and the live store does not any more)."""
+    if live.suffix != ".json" or not live.is_file():
+        return None, None
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        was, now = read_json_strict(copy, None), read_json_strict(live, None)
+    except StoreUnavailable:
+        return None, None
+    if was and not now:                                 # an emptied store says nothing of what was in it
+        return None, None
+    return older_copies.lost_by(was, now), older_copies.lost_by(now, was)
+
+
+def _lost_said(rel: str, n: Optional[int], taken: Any, back: Optional[int] = None, others: Any = ()) -> str:
+    said = (f"how much was added or changed in the live store since the copy of {taken} cannot be told, for it is not there, is "
+            "empty or cannot be read: every such entry is lost, and whatever was taken out of it or ended in it since stands again"
+            ) if n is None else (
+        f"{n} entries or fields of the live store were added or changed since the copy of {taken}, and are lost by this"
+        + (f"; {back} that it does not hold now, or holds otherwise, come back" if back else ""))
+    if others:
+        said += (f". MONEY: {len(others)} other books that share entries with this one have changed since the copy and are not put "
+                 f"back ({', '.join(others[:6])}{', and more' if len(others) > 6 else ''}), so they and this one can disagree, and "
+                 "money already spent or counted there can be spent or counted again from this one: compare them before either is used")
+    return said
+
+
+def _others_moved(m: Dict[str, Any], rel: str) -> List[str]:
+    """Review 1 of FU-9906 - the other books that hold the other side of this one's entries and are not as they were when the snapshot
+    was taken: changed, gone, or begun since."""
+    if not older_copies.is_joint(rel):
+        return []
+    here, root = older_copies.norm(rel).casefold(), _root()
+    then = {r["path"]: r["sha256"] for r in m.get("files") or [] if older_copies.is_joint(r["path"])}
+    now = {p.relative_to(root).as_posix() for at in (root, root / "economy", root / "people", root / "qep_trust") if at.is_dir()
+           for p in at.iterdir() if p.is_file() and not passing(p.name) and older_copies.is_joint(p.relative_to(root).as_posix())}
+    return [r for r in sorted(now | set(then)) if r.casefold() != here
+            and (r not in then or not (root / r).is_file() or _sha(root / r) != then[r])]
+
+
+def ended_since(copy: pathlib.Path, live: pathlib.Path) -> Optional[str]:
+    if live.suffix != ".json" or not live.is_file() or not copy.is_file():
+        return None
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    from agentic_core.migration.restore import _ended_in
+    try:
+        #  "status" too: a pay run held in the copy and released or rejected since is not held again (FU-9906)
+        was, now = read_json_strict(copy, None), read_json_strict(live, None)
+        return _ended_in(was, now, waits=("state", "status")) or (older_copies.held_again(was, now) if live.name == "seats.json" else None)
+    except StoreUnavailable:
+        return None
+
+
+def _moved_since(rel: str, copy: pathlib.Path, live: pathlib.Path) -> Optional[str]:
+    """Review 1 of FU-9906 - a joint book whose live copy reads whole and says money moved since is not put back, as the spend ledger is
+    not (NEVER_RESTORED_COUNTS): the copy would hold the money again. One that is gone or damaged is what a restore is for."""
+    if not older_copies.is_joint(rel) or not live.is_file() or not copy.is_file():
+        return None
+    from agentic_core.config import StoreUnavailable, read_json_strict
+    try:
+        now = read_json_strict(live, None)
+        return older_copies.moved_since(read_json_strict(copy, None), now) if now else None        # an emptied one is a lost one
+    except StoreUnavailable:
+        return None
 
 
 def _restore_args(m: Dict[str, Any], rel: str) -> Dict[str, Any]:
@@ -572,20 +924,32 @@ def _restore_args(m: Dict[str, Any], rel: str) -> Dict[str, Any]:
     row = next((r for r in m["files"] if r["path"] == rel), None)
     if row is None:
         raise Refused(404, "the snapshot holds no such store; nothing was changed")
-    return {"snapshot": m["id"], "path": rel, "sha256": row["sha256"]}
+    _nothing_ended(rel, folder() / m["id"] / "files" / rel)
+    args = {"snapshot": m["id"], "path": rel, "sha256": row["sha256"]}
+    if older_copies.is_book(rel):
+        #  FU-9906 - money: how many later entries are lost is a part of what the person approves, so a book that took one
+        #  more since is not restored under that approval
+        args["entries_lost"], args["entries_back"] = _differ(folder() / m["id"] / "files" / rel, _root() / older_copies.norm(rel))
+    return args
 
 
 async def file_restore(sid: str, rel: str, principal: Optional[str], hours: int = 24) -> Dict[str, Any]:
     """File the Change Control record a restore of one store needs (an exact, single-use approval for this snapshot,
     this file and its sha256). It is a request: nothing is restored until a person approves it."""
     from agentic_core.ops import approvals
-    m = manifest(sid)
-    args = _restore_args(m, rel)
+    with in_use(sid):
+        m = manifest(sid)
+        args = _restore_args(m, rel)
+        lost, back = _differ(folder() / m["id"] / "files" / rel, _root() / older_copies.norm(rel))
+        others = _others_moved(m, rel)
     env, _ = approvals.machine_environment()
     exp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(approvals._clock() + min(24, max(1, hours)) * 3600 - 60))
     payload = approvals.payload_for(ACTION, [_target(rel)], environment=env, expires_at=exp, args=args)
     return await approvals.file_approval(payload, principal,
-                                         rationale="W2114: restore one store from a verified local snapshot")
+                                         rationale="W2114: restore one store from a verified local snapshot. "
+                                                   + _lost_said(rel, lost, m.get("taken_at"), back, others)
+                                                   + "; if the live store cannot be read, what a person ended in it since "
+                                                     "cannot be told")
 
 
 async def restore_store(sid: str, rel: str, approval_id: Optional[str], executor: Any) -> Dict[str, Any]:
@@ -595,8 +959,8 @@ async def restore_store(sid: str, rel: str, approval_id: Optional[str], executor
     if not approval_id:
         raise Refused(403, "refused: restoring a store is a MEDIUM action; it needs its own Change Control record a "
                            "person approved (file_restore files the request). Nothing was changed")
-    m = manifest(sid)
-    args = _restore_args(m, rel)
+    with in_use(sid):
+        args = _restore_args(manifest(sid), rel)
     if not approvals._executor_keys(executor):
         #  review 1 - the executor is never the approver, decided by account id (W3101): an executor whose account id
         #  cannot be found (a name no account holds, a users store not read whole) cannot be told apart from the approver
@@ -606,19 +970,53 @@ async def restore_store(sid: str, rel: str, approval_id: Optional[str], executor
     targets = [_target(rel)]
     dig = approvals.execution_digest(ACTION, targets, args, env)
 
+    done: Dict[str, Any] = {}
+
     def perform() -> Dict[str, Any]:
-        return _do_restore(sid, rel, args["sha256"], approval_id)
+        try:
+            with in_use(sid):
+                return _do_restore(sid, rel, args["sha256"], approval_id, args.get("entries_lost", _ANY),
+                                   args.get("entries_back", _ANY), done)
+        except Refused as r:
+            done["refused"] = r
+            raise
     try:
         out = await approvals.execute(ACTION, targets, args, approval_id=approval_id, digest_=dig, executor=executor,
                                       perform=perform)
     except approvals.Refused as r:
         raise Refused(r.status, f"refused: {r.reason}; nothing was changed") from None
     if not out.get("ok"):
-        raise Refused(500, f"the restore failed ({out.get('error')}); the live store was kept beside it")
+        if "refused" in done:
+            raise Refused(done["refused"].status, f"{done['refused'].detail}. The approval is used up: file the restore again")
+        raise Refused(500, f"the restore failed ({out.get('error')}); " + (
+            "the store WAS put back" + (f", the live one is kept beside it as {done['kept']}" if done.get("kept") else "")
+            + ", but what follows did not finish: start the server again before anything is used, so that the erasures are "
+              "replayed first" if done.get("swapped") else "nothing was changed: the live store is as it was"))
     return out["result"]
 
 
-def _do_restore(sid: str, rel: str, sha: str, approval_id: str) -> Dict[str, Any]:
+_ANY = object()
+
+
+def _as_approved(lost: Optional[int], approved: Any) -> None:
+    if approved is not _ANY and lost != approved:
+        raise Refused(409, "refused: this book of money took an entry, or lost one, after its restore was approved, and the "
+                           "approval names how many; file the restore again. Nothing was changed")
+
+
+def _keep_beside(live: pathlib.Path, kept: pathlib.Path) -> None:
+    """Review 1 of FU-9906 - the live file under a second name, before the copy takes its first one in one step. It was moved away, and
+    a crash then left no store at all, which a book of money reads as a new, empty one."""
+    try:
+        os.link(live, kept)
+    except OSError:                                     # a disk with no second names
+        part = kept.with_name(f".{kept.name}.tmp")
+        shutil.copy2(live, part)
+        os.replace(part, kept)
+
+
+def _do_restore(sid: str, rel: str, sha: str, approval_id: str, approved_loss: Any = _ANY, approved_back: Any = _ANY,
+                done: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     from agentic_core.auth import erase_person
     from agentic_core.config import store_lock
     src = folder() / sid / "files" / rel
@@ -628,35 +1026,61 @@ def _do_restore(sid: str, rel: str, sha: str, approval_id: str) -> Dict[str, Any
     if pathlib.Path(_root()).resolve() not in live.resolve().parents:
         raise RuntimeError("the path leaves the data root")
     _restorable(rel)
+    _nothing_ended(rel, src)
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     kept = None
     #  W2114 review 1 - THE ORDER: (1) the journal's "restore begun" line, fsynced, before the live file is touched (it
     #  cannot be written: nothing is restored); (2) the swap, the live file kept beside it; (3) a FULL replay, which closes
     #  the line. A crash between (2) and (3) leaves the line open, and the server's start replays in full before serving.
+    lost, back = _differ(src, live)
+    _as_approved(lost, approved_loss)
+    _as_approved(back, approved_back)
+    others = _others_moved(manifest(sid), rel)
+    done = {} if done is None else done
     erase_person.restore_begun(f"snapshot {sid}")
     with store_lock(live):
-        if live.exists():
-            kept = live.with_name(f"{live.name}.before-restore-{stamp}")
-            os.replace(live, kept)
+        #  read again under the lock: an entry, or a person's no, may have come in between
+        _nothing_ended(rel, src)
+        lost, back = _differ(src, live)
+        _as_approved(lost, approved_loss)
+        _as_approved(back, approved_back)
         live.parent.mkdir(parents=True, exist_ok=True)
         tmp = live.with_name(f".{live.name}.restoring")
         shutil.copyfile(src, tmp)
+        if _sha(tmp) != sha:
+            tmp.unlink()
+            raise RuntimeError("the snapshot's copy was not read whole")
+        with open(tmp, "rb+") as f:
+            os.fsync(f.fileno())
+        if live.exists():
+            kept, n = live.with_name(f"{live.name}.before-restore-{stamp}"), 1
+            while kept.exists():                        # a second restore in the same second
+                n += 1
+                kept = live.with_name(f"{live.name}.before-restore-{stamp}-{n}")
+            _keep_beside(live, kept)
         os.replace(tmp, live)
+        done.update(swapped=True, kept=kept.name if kept else None)
     replay = erase_person.replay(via="snapshot restore", full=True)
     m = manifest(sid)
     rec = {"path_sha256": hashlib.sha256(rel.encode()).hexdigest()[:16], "at": C.now_iso(), "approval": approval_id,
            "kept_beside": kept.name if kept else None, "journal_replayed": replay.get("replayed"),
-           "journal_said": replay.get("said") or replay.get("stopped")}
+           "journal_said": replay.get("said") or replay.get("stopped"), "entries_lost": lost,
+           "entries_back": back, "other_books_changed": len(others)}
     m.setdefault("restorations", []).append(rec)
     _save_manifest(sid, m)
-    return {"restored": True, "snapshot": sid, "kept_beside": rec["kept_beside"], "replay": replay}
+    return {"restored": True, "snapshot": sid, "kept_beside": rec["kept_beside"], "replay": replay,
+            "entries_lost": lost, "entries_back": back, "said": _lost_said(rel, lost, m.get("taken_at"), back, others)}
 
 
 # ── reading ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def listing() -> Dict[str, Any]:
-    """Each snapshot's id, time, counts, bytes and verification; never a path or a byte of a store. Reads only."""
+    """Each snapshot's id, time, counts, bytes and verification, and when it goes; never a path or a byte of a store. Reads only."""
     rows = []
+    look = _look(_now_ns(), _ids()) if folder().is_dir() else {"born": {}, "ahead": {}, "held_since_ns": None}
+
+    def utc(ns):
+        return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ns / 1e9))
     for sid in reversed(_ids()):
         try:
             m = manifest(sid)
@@ -668,10 +1092,19 @@ def listing() -> Dict[str, Any]:
                      "omitted": len(m.get("omitted") or []), "chains": len(m.get("chains") or []),
                      "bytes": sum(r.get("bytes", 0) for r in m.get("files") or []),
                      "verification": {"state": v.get("state", "not verified"), "at": v.get("at")},
+                     "goes_after": utc({**look["born"], **look["ahead"]}.get(sid, _now_ns()) + KEEP_DAYS * _DAY),
                      "restorations": len(m.get("restorations") or []),
                      "made_up": bool((m.get("provenance") or {}).get("made_up"))})
     n, basis = keep_n()
-    return {"snapshots": rows, "keep": n, "keep_basis": basis, "said": SAID, "format": FORMAT}
+    out = {"snapshots": rows, "keep": n, "keep_days": KEEP_DAYS, "keep_basis": basis, "said": SAID, "format": FORMAT,
+           "kept_said": f"each is removed {KEEP_DAYS} days after it was taken, at the server's start or within about an hour while its "
+                        "heartbeat runs, whether or not a new one is taken; while the server is off nothing removes one"}
+    if not rows:
+        out["none_said"] = NONE_LEFT
+    elif look["held_since_ns"] is not None:
+        out["clock_said"] = ("the clock moved by more than 3 days since the snapshots were last looked at, or went back (the server "
+                             "was off, or its clock was set): none is removed for its age for a day. If the clock is wrong, set it right")
+    return out
 
 
 # ── the daily job (ops.snapshot) ───────────────────────────────────────────────────────────────────────────────────
@@ -679,15 +1112,9 @@ def listing() -> Dict[str, Any]:
 def due() -> bool:
     """Once a UK day: no snapshot taken yet this UK day."""
     from agentic_core.ops import alerts
-    today = alerts.uk_day(time.time())
-    for sid in _ids()[-1:]:
-        t = C.now_iso()
-        try:
-            t = manifest(sid).get("taken_at") or t
-        except Refused:
-            return True
-        return alerts.uk_day(alerts.epoch(t) or time.time()) != today
-    return True
+    today = alerts.uk_day(_now_ns() / 1e9)
+    #  any of them, not the last by date: one dated after now would be the last on every beat, and a new one taken on each
+    return not any(alerts.uk_day(_taken_ns(sid) / 1e9) == today for sid in _ids())
 
 
 def run_due() -> str:

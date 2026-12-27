@@ -880,11 +880,64 @@ def _warm_the_spine_pyc(config):
         pass
 
 
+#  G192 (W3537) - THE SUITE IN PARTS THAT ARE COMPLEMENTS BY CONSTRUCTION. CI runs the suite of each system in two jobs at
+#  the same time, `--suite-part 1/2` and `--suite-part 2/2`. There is no list of tests: the part of a test is one number,
+#  a hash of its name modulo the number of parts, so a test (also one written tomorrow) is in exactly one part. The name is
+#  the FILE, so a file's fixtures and order stay together, but for the spine: that one file is 1,800 of 4,600 tests and
+#  60 to 67% of the time of eleven runs of 26 and 27 December 2026, so its tests are parted by their own names (without
+#  the parameters). sha256, not hash(): Python salts hash() anew in every process, and each worker must find the same.
+#  An OPTION and not an environment variable: a test here starts pytest itself, and a child that inherited a part would
+#  drop the tests it was asked for and say nothing. Without the option every test runs; a part that makes no sense stops
+#  the run (exit 4) before a test starts.
+_PARTED_BY_TEST = "test_mvp_spine.py"
+
+
+def suite_part_of(nodeid: str, of: int) -> int:
+    """The one part, 1 to `of`, that holds this test."""
+    import hashlib
+    file, _, test = nodeid.partition("::")
+    name = file.replace("\\", "/").rsplit("/", 1)[-1]
+    if name == _PARTED_BY_TEST:
+        name += "::" + test.split("[", 1)[0]
+    return int(hashlib.sha256(name.encode("utf-8")).hexdigest(), 16) % of + 1
+
+
+def suite_part_asked(config):
+    """(part, of), or None when the whole suite is asked for."""
+    import re
+    said = getattr(getattr(config, "option", None), "suite_part", None)
+    if said is None:
+        return None
+    m = re.fullmatch(r"([1-9][0-9]?)/([1-9][0-9]?)", said, re.ASCII)
+    if not m or int(m[1]) > int(m[2]):
+        raise pytest.UsageError(f"--suite-part takes N/OF, as in 1/2, with N from 1 to OF; it was given {said!r}")
+    return int(m[1]), int(m[2])
+
+
+def pytest_addoption(parser):
+    parser.addoption("--suite-part", action="store", default=None, metavar="N/OF",
+                     help="run part N of OF of the suite; the parts together are the whole and share no test")
+
+
+def pytest_collection_modifyitems(config, items):
+    asked = suite_part_asked(config)
+    if asked is None:
+        return
+    part, of = asked
+    others = [i for i in items if suite_part_of(i.nodeid, of) != part]
+    if others:
+        config.hook.pytest_deselected(items=others)          # said as deselected, as -k's are
+        items[:] = [i for i in items if suite_part_of(i.nodeid, of) == part]
+
+
 def pytest_configure(config):
     #  RUNS IN EVERY PROCESS, controller and workers alike — which is exactly what is needed, because each
     #  one must decide for itself whether it may write the shared progress file, and each must arm its own
     #  watchdog: a stalled WORKER is the thing FU-301 needs a stack from, and only that worker can take it.
     _IS_WORKER["v"] = hasattr(config, "workerinput")
+    suite_part_asked(config)                    # G192 - a part that makes no sense stops the run here, before a worker starts
+    if not _IS_WORKER["v"] and hasattr(config, "pluginmanager"):
+        config.pluginmanager.register(_NamesEachFailureAsItHappens(config), "g192_names_each_failure")
     _warm_the_spine_pyc(config)
     if _STALL_DIR:
         try:
@@ -986,12 +1039,37 @@ def pytest_runtest_logreport(report):
     #  guard that silences workers.
     if _terminal:
         _arm_stall_dump()
+    if getattr(report, "start", None) and not _IS_WORKER["v"]:
+        _node = getattr(report, "node", None)
+        _SPANS.append((_node.gateway.id if _node is not None else "", report.start, report.stop, report.nodeid))
     if not _RUN_PROGRESS or _IS_WORKER["v"]:
         return
     if _terminal:
         _reported_nodes.add(report.nodeid)
         if len(_reported_nodes) % 10 == 0:
             _write_progress()
+
+
+class _NamesEachFailureAsItHappens:
+    """G192 (W3537) - A RUN CUT SHORT STILL SAYS WHICH TESTS FAILED. pytest names the failed tests after the last one has
+    ended, so when a time limit stopped run 52085239714 at 97% its 12 failures were 12 letters F and no name. Registered
+    on the controller only (xdist brings it every worker's report, a dead worker's test too) and flushed, since what ends
+    a run gives no time to. The test's name and nothing else, spelled as the names at the end of a finished run spell it (those
+    stay as they were): no assertion text and no captured output."""
+
+    def __init__(self, config):
+        self._config = config
+
+    def pytest_runtest_logreport(self, report):
+        if not report.failed:
+            return
+        try:
+            tr = self._config.pluginmanager.get_plugin("terminalreporter")
+            if tr is not None:
+                where = "" if report.when == "call" else f" (in its {report.when})"
+                tr.write(f"\nFAILED NOW {report.nodeid}{where}\n", flush=True)
+        except Exception:          # noqa: BLE001 - an instrument never breaks the run it reports on
+            pass
 
 
 def pytest_sessionfinish(session, exitstatus):
@@ -1015,6 +1093,7 @@ def pytest_sessionfinish(session, exitstatus):
             _STALL_FH["f"].flush()
         except Exception:      # noqa: BLE001
             pass
+    _look_through_the_folders_left(session, exitstatus)
 
 
 # ── W889 (FU-1141) — WHAT THE GATEWAY'S RATE LIMITER COST THIS RUN ─────────────────────────────────────────────
@@ -1092,6 +1171,10 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         return
     #  G169 (FU-3006) - the run says whether it was sealed: a passing suite looks the same either way
     terminalreporter.write_line(_net_seal.line())
+    #  G192 - half a suite that passed looks like a whole one
+    asked = suite_part_asked(config)
+    if asked:
+        terminalreporter.write_line(f"this run was part {asked[0]} of {asked[1]} of the suite, not the whole of it")
     if _LIMITER_BY_WORKER:
         figures = dict(_LIMITER_BY_WORKER)
     elif config.pluginmanager.has_plugin("dsession"):
@@ -1102,3 +1185,59 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         terminalreporter.write_line(limiter_line(figures))
     except Exception:          # noqa: BLE001 - an instrument never breaks the run it reports on
         pass
+
+
+#  FU-9906 (G188) - EVERY RUN ENDS WITH A LOOK THROUGH THE DATA FOLDERS IT LEFT: each test's own and each worker's. A file the
+#  platform wrote there that no row of docs/RETENTION_REGISTER.json names is in no snapshot, no erasure and no bundle, and
+#  nobody was told. No list foresees such a store, so the folders are read (integration_tests/stores_copied.py look).
+HOW_TO_NAME_ONE = (
+    "To mend one: if the platform writes it, add a row to `stores` in docs/RETENTION_REGISTER.json (copy the row capital_fund_created.json): "
+    "`lives` is its path under the data folder, with * for an id; `writer` and `kind` are what python -c \"from agentic_core import "
+    "retention as r; print(r.enumerate_stores())\" says of it; `holds` what it keeps of a person; `erasure` or `kept`. Then name it in "
+    "agentic_core/migration/bundle.py (a rule, or LEFT_OUT with why) and, if a later record in it is somebody's no, in "
+    "agentic_core/older_copies.py. If only a test makes it, add its path to TESTS_OWN in integration_tests/stores_copied.py.")
+_SPANS = []                  # (worker or "", start, stop, test) of each test's phases, as the controller hears them
+
+
+def _who_wrote(path, base, spans):
+    """The test that wrote a file, as far as it can be told: by its own folder under the run's base, else by the worker whose
+    folder it is in and the time the file was last written."""
+    import re
+    rel = os.path.relpath(path, base).replace(os.sep, "/")
+    if not rel.startswith(".."):
+        first = [p for p in rel.split("/") if not p.startswith("popen-")][0]
+        return f"{first} (its own folder)"
+    w = re.search(r"__(gw\d+)", path)
+    at = os.path.getmtime(path)
+    names = [t for g, a, b, t in spans if g == (w.group(1) if w else "") and a <= at <= b + 0.5]
+    return names[-1] if names else "a test that is not known"
+
+
+def _workers_folders(root):
+    """The data folder of each worker beside ROOT, as _per_worker names it: before an extension (mktemp's tmp.AbC has one)."""
+    import glob
+    base, ext = os.path.splitext(root)
+    return glob.glob(f"{glob.escape(base)}__gw*{glob.escape(ext)}")
+
+
+def _look_through_the_folders_left(session, exitstatus):
+    if hasattr(session.config, "workerinput") or session.config.getoption("collectonly", False):
+        return                                          # a worker: the run that started it looks through all of them
+    import stores_copied
+    factory = getattr(session.config, "_tmp_path_factory", None)
+    root = os.environ["DATA_DIR"]
+    tops = [str(factory.getbasetemp())] if factory is not None else []
+    try:
+        bare, looked = stores_copied.look([*tops, root, *_workers_folders(root)])
+    except Exception as exc:                             # noqa: BLE001 - a look that could not be made is no clean look
+        bare, looked = {f"the look could not be made ({type(exc).__name__}: {str(exc)[:200]})": []}, 0
+    tr = session.config.pluginmanager.get_plugin("terminalreporter")
+    if bare:
+        if tr is not None:
+            tr.write_line("")
+            tr.write_line(f"STORES NOBODY NAMED (FU-9906): looked in {looked} data folders. " + HOW_TO_NAME_ONE, red=True)
+            for k, paths in bare.items():
+                by = sorted({_who_wrote(p, tops[0] if tops else root, _SPANS) for p in paths[:50]})
+                tr.write_line(f"  {k}  in {len(paths)} place(s), written by: {', '.join(by[:5]) or 'not known'}")
+        if int(exitstatus) == 0:
+            session.exitstatus = 1

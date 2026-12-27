@@ -478,17 +478,21 @@ class _Live:
         return was if B.canonical(was) in self.whole else None
 
 
-def _ended_in(was: Any, now: Any, depth: int = 0) -> Optional[str]:
+def _ended_in(was: Any, now: Any, depth: int = 0, waits: Tuple[str, ...] = ("state",)) -> Optional[str]:
     """Whether a record of the business's own stores that the bundle holds in force carries a mark of its end in the live
-    store: the same record, by its place or its id, down to the rows within a row."""
+    store: the same record, by its place or its id, down to the rows within a row. WAITS: the fields read for a record that
+    waited for a decision and has it."""
     if depth > 6:
         return None
     if isinstance(was, dict) and isinstance(now, dict):
-        if was.get("state") in _PENDING and now.get("state") not in (None, was.get("state")):
+        if any(was.get(k) in _PENDING and now.get(k) not in (None, was.get(k)) for k in waits):
             return "a record that waited for a decision was decided"
         for k, v in now.items():
             if str(k).endswith("_ended") and isinstance(v, list) and len(v) > len(was.get(k) or []):
                 return "an approval was ended"
+            #  FU-9906 - a seat keeps the people who held it as its past: one more there ended since
+            if k == "past" and isinstance(v, list) and len(v) > len(was.get(k) or []):
+                return "a person's place was ended"
             if (_END_FIELD.match(str(k)) and v and not was.get(k)) or (
                     k in _STATES and isinstance(v, str) and v != was.get(k) and _END_STATE.search(v.lower())):
                 return "a record of the business was ended or withdrawn"
@@ -498,7 +502,7 @@ def _ended_in(was: Any, now: Any, depth: int = 0) -> Optional[str]:
         pairs = [(r, live.of(r)) for r in was if isinstance(r, dict)]
     else:
         return None
-    return next((why for a, c in pairs for why in [_ended_in(a, c, depth + 1)] if why), None)
+    return next((why for a, c in pairs for why in [_ended_in(a, c, depth + 1, waits)] if why), None)
 
 
 _OPEN = ("planned", "queued", "running")
@@ -644,11 +648,19 @@ def _refuse_ended_person(b: Dict[str, Any], parts: Dict[str, List[Any]]) -> None
 
 
 def _safe_rel(rel: Any) -> str:
+    from agentic_core import older_copies, owner_stores
     from agentic_core.migration import screens as SC
     from agentic_core.ops import snapshots as SN
     if not isinstance(rel, str) or not rel or "\\" in rel or SC.unsafe_name(rel):
         raise Refused("a store row names a path that leaves the data root: refused")
-    if rel in SN.NEVER_RESTORED or SN.CREDENTIAL.search(rel.rsplit("/", 1)[-1]) or rel.endswith(".key"):
+    try:
+        owners = owner_stores.names()
+    except Exception as exc:                            # noqa: BLE001 - never on without the list
+        raise Refused("where the Owner's own records are kept could not be told: refused", 503) from exc
+    #  the name as the disk will hold it (review 1 of G188): "NAME/." is NAME
+    named = owner_stores.as_on_disk(rel).casefold()
+    if named in SN.NEVER_RESTORED or owner_stores.is_one(rel, owners) or older_copies.platform_alone(rel) \
+            or SN.CREDENTIAL.search(named.rsplit("/", 1)[-1]):
         raise Refused("a store row names a store no restore writes: refused")
     return rel
 

@@ -231,8 +231,9 @@ def account(mandate_id: str, source: str, snapshot: str, source_refs: Any, dispo
         raise Refused(f"{len(held - set(seen))} record(s) of the source set have no disposition; each has exactly one")
     excluded = [r for r, d in seen.items() if d == "approved_exclusion"]
     doc = _read(mandate_id)
+    ledger_args = exclusion_args(mandate_id, source, snapshot, excluded) if excluded else None
     if excluded:
-        why = _exclusion_refusal(mandate_id, exclusion_args(mandate_id, source, snapshot, excluded), approval_id,
+        why = _exclusion_refusal(mandate_id, ledger_args, approval_id,
                                  list(doc.get("exclusions_used") or []))
         if why:
             raise Refused(why, 403)
@@ -244,7 +245,8 @@ def account(mandate_id: str, source: str, snapshot: str, source_refs: Any, dispo
               "made_at": _now(), "by": who, "approval_id": approval_id if excluded else None,
               "accounting": "by identity: a source reference read twice is one record", "erased": []}
     check(ledger)
-    with _lock(mandate_id):
+    from agentic_core.migration import execute as X
+    with X.held(mandate_id), _lock(mandate_id):
         doc = _read(mandate_id)
         if doc["key"].get("erased_at"):
             raise KeyErased("the mandate's key was removed with its whole erasure", 410)
@@ -252,6 +254,10 @@ def account(mandate_id: str, source: str, snapshot: str, source_refs: Any, dispo
         #  approval: only the first is kept)
         if excluded and approval_id in (doc.get("exclusions_used") or []):
             raise Refused("this approval was used for an exclusion already; an approval is one exclusion's", 403)
+        if excluded:                                    # review 1 of G180 - and the person who gave it, read again here
+            why = _exclusion_refusal(mandate_id, ledger_args, approval_id, [])
+            if why:
+                raise Refused(why, 403)
         doc["ledgers"][ledger["ledger_id"]] = ledger
         if excluded:
             doc.setdefault("exclusions_used", []).append(approval_id)

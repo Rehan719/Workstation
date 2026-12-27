@@ -72,4 +72,14 @@ describe('the MemorisationPractice screen, held behind the gate and in its route
     expect(sent.map(x => x.url)).toEqual([OPEN.url, captured.open.memorisation_next.url, captured.open.memorisation_whole.url]);
     expect(sent.every(x => x.method === 'GET')).toBe(true);
   });
+
+  it('G168 a next word the server refuses is said in its words, and no word is added', async () => {
+    serve([OPEN]);
+    mount();
+    await waitFor(() => expect(screen.getByTestId('memorisation-shown').textContent).not.toBe(''));
+    const before = screen.getByTestId('memorisation-shown').textContent;
+    fireEvent.click(screen.getByRole('button', { name: OPEN.body.screen.wording[2] }));
+    await waitFor(() => expect(screen.getByTestId('memorisation-refused').textContent).toContain('not served here: /api/v1/qep/children/memorisation/1/2/next?after_words=1'));
+    expect(screen.getByTestId('memorisation-shown').textContent).toBe(before);
+  });
 });

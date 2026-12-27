@@ -241,6 +241,18 @@ def unlink(child: str, teacher: str) -> int:
     return _change(run)
 
 
+def unlink_child(child_id: str) -> int:
+    """Every teacher's link to this child ended (G188: after a restore, one ended since the backup may stand again)."""
+    if not _path().exists():
+        return 0
+
+    def run(d):
+        before = len(d["links"])
+        d["links"] = [x for x in d["links"] if str(x.get("child_id")) != str(child_id)]
+        return before - len(d["links"])
+    return _change(run)
+
+
 def erase_hook(name, acct) -> int:
     """The erasure hook table's row (agentic_core/auth/erase_person.py HOOKS): erase_person by the account's name."""
     return erase_person(str(name or ""))

@@ -679,7 +679,7 @@
    "guards": [
     "test_w786_"
    ],
-   "open_rows": 6
+   "open_rows": 4
   },
   {
    "id": "P2.41",
@@ -1107,7 +1107,7 @@
     "test_w1950_",
     "test_w1676b_"
    ],
-   "open_rows": 3
+   "open_rows": 5
   },
   {
    "id": "P4.3",
@@ -1173,7 +1173,7 @@
     "test_w1739_",
     "test_w1740_"
    ],
-   "open_rows": 9
+   "open_rows": 8
   },
   {
    "id": "P5.2",
@@ -1275,7 +1275,7 @@
     "test_w1805_",
     "test_w1806_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P5.10",
@@ -1331,7 +1331,7 @@
     "test_w1721_",
     "test_w1740_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P5.13",
@@ -1343,7 +1343,7 @@
     "test_w1685_",
     "test_w1696_"
    ],
-   "open_rows": 1
+   "open_rows": 3
   },
   {
    "id": "P5.14",
@@ -1476,7 +1476,7 @@
     "test_w1808_",
     "test_w1809_"
    ],
-   "open_rows": 3
+   "open_rows": 4
   },
   {
    "id": "P5.21",
@@ -1743,14 +1743,15 @@
   {
    "id": "P6.18",
    "phase": "P6",
-   "done_by": null,
+   "done_by": "W3527",
    "guards": [
+    "test_w738_",
     "test_w1949_",
     "test_w1956_",
     "test_w1957_",
     "test_w1957b_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P6.19",
@@ -3505,7 +3506,7 @@
   {
    "id": "P15.14",
    "phase": "P15",
-   "done_by": null,
+   "done_by": "W3527",
    "guards": [
     "test_w2008_",
     "test_w2907_",
@@ -3514,7 +3515,7 @@
     "test_w3011_",
     "test_w3024_"
    ],
-   "open_rows": 2
+   "open_rows": 0
   },
   {
    "id": "P15.15",
@@ -5194,8 +5195,8 @@
   },
   {
    "id": "platform",
-   "routes": 54,
-   "pages": 26
+   "routes": 55,
+   "pages": 29
   },
   {
    "id": "projects-and-workspace",
@@ -5219,7 +5220,7 @@
   },
   {
    "id": "support",
-   "routes": 50,
+   "routes": 60,
    "pages": 1
   },
   {
@@ -5234,8 +5235,8 @@
   }
  ],
  "census": {
-  "routes": 1363,
-  "pages": 76,
+  "routes": 1374,
+  "pages": 79,
   "capability_kinds": {
    "agent_adapter": 5,
    "check": 2,
@@ -5250,16 +5251,16 @@
    "mcp_server_row": 12,
    "mcp_tool": 16,
    "outside_service": 8,
-   "page": 76,
+   "page": 79,
    "protocol": 10,
    "provider": 3,
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1363,
-   "route_group": 150,
-   "step": 29,
-   "store": 290,
+   "route": 1374,
+   "route_group": 152,
+   "step": 30,
+   "store": 295,
    "volume": 1
   }
  },
@@ -5271,10 +5272,10 @@
    "status_words": 3
   },
   "docs/PRIVACY_FACTS.json": {
-   "facts": 7
+   "facts": 8
   },
   "docs/THREAT_MODEL.json": {
-   "boundaries": 54,
+   "boundaries": 55,
    "census": "a value",
    "crosswalk_basis": "a value",
    "partitions_planned": 16
@@ -5286,7 +5287,7 @@
   }
  },
  "retention": {
-  "rows": 290,
+  "rows": 295,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",
@@ -5294,6 +5295,7 @@
    "child_facts.json",
    "commissions.json",
    "customers",
+   "data_complaints.json",
    "economy_funding",
    "economy_obligations",
    "g111_service_identities",
@@ -5502,7 +5504,7 @@
     "E2 guard test_w1957_",
     "E0 register docs/SCHOLAR_REVIEW_LIST.json",
     "E0 register docs/HOLDS_REGISTER.json",
-    "E2 record ev-5ca4141950a1"
+    "E2 record ev-a2a5ba0abf08"
    ]
   },
   {

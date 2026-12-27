@@ -6,7 +6,7 @@
 // tie-out, and the pages not read as NOT READ; amounts are said by integer arithmetic. review 2: each line says its
 // direction, the import's answer says the date order and which sign was read as paid in, and every confirm and
 // reverse step shows, sends and says the date and amount it acts on.
-// Capture (W1769): SoleTrader.fixture.json - its capture script is not kept; how it was captured: W1693 - capture
+// Capture (W1769): SoleTrader.fixture.json - captured again by g168_capture.py; how it was first captured: W1693 - capture
 // SoleTraderDue.fixture.json from the sole-trader routes' own answers, on made-up figures, in a fresh data root, on
 // the machine's date fixed at 2026-11-28 (the calendar says each date as passed or to come on it). Its script
 // (w1693_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned
@@ -193,5 +193,13 @@ describe('SoleTrader, the Owner\'s sole-trader pack (W1692)', () => {
     expect(money(-29)).toBe('-£0.29');
     expect(money(435)).toBe('£4.35');
     expect(money(123456789)).toBe('£1,234,567.89');
+  });
+
+  it('G168 a pack that could not be read says so with the reason, never as a pack that is off', async () => {
+    serve({ status: 500, body: { detail: 'made-up: its file is torn' } } as never);
+    render(<SoleTrader />);
+    await waitFor(() => expect(screen.getByTestId('sole-trader-read-failed').textContent?.trim()).toBe(
+      'The sole-trader pack could not be read: Failed (HTTP 500): made-up: its file is torn'));
+    expect(screen.queryByTestId('sole-trader-off')).toBeNull();
   });
 });

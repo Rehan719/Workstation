@@ -66,4 +66,15 @@ describe('OrganismAnatomy, the genome lab and the settings store, rendered again
       'genome list failed to load — not empty, unknown'));
     expect(screen.queryByText('no genomes yet — encode one above')).toBeNull();
   });
+
+  it('G168 a genome with no provenance says its axes are unknown, and a change history not read is never an empty one', async () => {
+    const { trait_provenance: _none, ...old } = lab.offspring as any;
+    serve({ [OFFSPRING]: ok({ ...old, parent_genomes: [] }), '/api/v1/organism/config/history': ok({ history: null, store_unreadable: 'made-up: the history file is torn' }) });
+    render(<OrganismAnatomy />);
+    fireEvent.click(await screen.findByText(lab.offspring.entity_name));
+    await waitFor(() => expect(screen.getByTestId('genome-provenance-unknown').textContent).toContain('whether these axes were analysed or defaulted is unknown'));
+    fireEvent.click(screen.getByRole('button', { name: 'Change history' }));
+    await waitFor(() => expect(screen.getByTestId('config-history-unreadable').textContent).toBe('made-up: the history file is torn'));
+    expect(screen.queryByText('no changes recorded yet')).toBeNull();
+  });
 });

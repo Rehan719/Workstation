@@ -311,7 +311,7 @@
     "a source of legal advice: it shows published law word for word and labels what its own AI composes",
     "able to tell you whether a provision applies to your situation"
    ],
-   "to_complain": "To complain about an answer, raise a claim. Under the answer of each of the 25 domain tools on the Law, Care, Education, Employment, Science and Religion pages, say what is wrong and the claim is raised from there; against a saved deliverable, raise a claim on the support page. A claim about an answer carries the fingerprint of its text and what served it, never the text itself. A claim is filed as a change that only a person decides, and it stays open until a person answers it; with sign-in off, the Owner answers every claim. This platform is not a regulated provider, so no ombudsman or regulator handles complaints about it.",
+   "to_complain": "To complain about an answer, raise a claim. Under the answer of each of the 25 domain tools on the Law, Care, Education, Employment, Science and Religion pages, say what is wrong and the claim is raised from there; against a saved deliverable, raise a claim on the support page. A claim about an answer carries the fingerprint of its text and what served it, never the text itself. A claim is filed as a change that only a person decides, and it stays open until a person answers it; with sign-in off, the Owner answers every claim. This platform is not a regulated provider, so no ombudsman or regulator handles complaints about its answers. A complaint about how your personal data is used is a different thing and has a page of its own, /data-complaint, which anyone can use.",
    "basis": "Names and addresses only: nothing is copied from any of these sites, and none of them endorses this platform. Each place says the nations it is for and the day the page that says so was read, and how; one read more than ninety days ago is said as not recently checked. Nothing here says whether a place is open, whether it will take your question, or whether it has an appointment for you. No scholar and no religious body is named.",
    "the_page": "/support#where-help-is",
    "composed": false,
@@ -373,7 +373,7 @@
       "id": "redress",
       "expectation": "access to redress",
       "state": "partly",
-      "how": "The help list says how to complain to the Owner of this platform, and that no ombudsman or regulator handles complaints about it, because it is not a regulated provider. What no test drives: no test drives a complaint through to an answer from the Owner.",
+      "how": "The help list says how to complain to the Owner of this platform, and that no ombudsman or regulator handles complaints about its answers, because it is not a regulated provider. What no test drives: no test drives a complaint through to an answer from the Owner.",
       "made_true_by": [
        "agentic_core.api.law:help_from_a_person"
       ],
@@ -413,7 +413,7 @@
      }
     ],
     "source": "lsb-ai-consumer-expectations-2026",
-    "source_basis": "the five expectations as the register of sources records them from the Legal Services Board's page (published 10 June 2026), read through a fetch that summarises the page and not re-read by a second reader; the two reports themselves were not read",
+    "source_basis": "the five expectations as the register of sources records them from the Legal Services Board's page (published 10 June 2026), and its two reports, all read whole on 26 December 2026. The five are the second report's conclusion, not something its survey measured, and the report itself names the fifth two ways: protection of personal information, and user safety",
     "basis": "a self-assessment by this platform against the five expectations, each row naming the code that makes it true; not a regulator's finding",
     "composed": false
    }

@@ -563,8 +563,32 @@ result in incomplete I/O operations and data corruption" [detach-disk]. SNAPSHOT
 and the disk made from it keeps the device name the startup script looks for, so at the next boot the script finds
 its file system and keeps it. The old disk is deleted once the restored one has been read; until then the two
 together are past the free 30 GB-months [disk-pricing]. Drilled on this machine (below).
-At the first start on the restored disk the platform replays its erasure journal before it serves (W2114): a person
-erased after the snapshot was taken is erased again. The restore drill and the heartbeat-stop drill for the release
+At the first start on the restored disk the platform replays its erasure journal before it serves (W2114). The journal on that
+disk is as old as the disk, so a person erased after the snapshot was taken is erased again only where the server setting
+ERASURE_JOURNAL_MIRROR names a copy of the journal off the data disk (unset until the Owner sets it, FU-2541); without it
+nothing on the disk tells who they were, and each has to be erased again by hand before anyone is let in. THE OWNER'S OWN RECORDS come back as old as the disk (W3528): a release,
+clearance or sign-off withdrawn since the snapshot stands again, and nothing on a restored disk can tell. So before the
+platform is opened to anyone, the Owner reads each kind (`python -m agentic_core.owner_records KIND show`) and withdraws
+again what was withdrawn since. The platform's own snapshots, a business's bundle and
+`scripts/backup_stores.py restore` never bring one back. EVERYONE ELSE'S NO is as old as the disk too (FU-3551,
+`agentic_core/older_copies.py`): an account ended, a key revoked, a consent withdrawn or an approval returned since the
+snapshot stands again, except what is kept off the disk (the erasure journal's mirror; the witness folder of the grants,
+revocations and standing orders). So before the start run
+`python -m agentic_core.auth.review_accounts close-child-mode`, which closes child mode to every child; ask each guardian, and
+record each answer as `ask-guardians` of the same command shows (each answer opens or ends one child's account and no other);
+then end again what was ended since. `scripts/backup_stores.py restore` leaves older copies beside the restored stores, under
+names that hold `.from-backup-`. They may hold people erased since, no erasure reaches them, and nothing deletes them by itself.
+Read what the restore printed: it gives each file's exact name and, where the live folder's erasure journal reads whole, how
+many erased accounts each still names (never who). Open each, take only what is still needed, then delete the file; the archive
+holds the same people, so delete it too once it is not needed. A store put back from one of the platform's own snapshots leaves the
+live one beside it in the same way, under a name that holds `.before-restore-`: read it, then delete it. It is the only copy of
+what was replaced, so the platform never deletes it, at 7 days or later. The platform's own snapshots are each kept 7 days, and at most
+seven at once: one past its days is removed at the server's start or within about an hour while its heartbeat runs, whether or not a
+new one is taken, and never while the server is off. After more than 3 days off, or a clock that was set, none is removed for its
+age for a day, so set a wrong clock right within that day. With the daily snapshot off none is left after 7 days, and a damaged store
+is then recovered only from a backup: the disk's snapshot (step 5), or an archive of `scripts/backup_stores.py`. The erasure's report
+counts all of these. A restore of either kind also says of each book of money how
+many later entries it lacks, or that it cannot be told. The restore drill and the heartbeat-stop drill for the release
 machine, with their one-page runbook, are in docs/OPS_LIVE_DRILLS.md (FU-1288, FU-2541).
 
 **Step 10. The uptime check and its alert, from outside the machine (FU-1095)** [uptime]
@@ -1676,6 +1700,12 @@ merge to `main` follows these steps:
 3. Only the commit that run tested is merged. A commit pushed to the branch after it needs a new run.
 4. A pull request's own runs show Backend on Windows as skipped. A skipped job is not a pass, and no merge rests on
    it.
+
+The suite runs in two parts at the same time on each system (G192, W3537, 2026-12-27): "(1)" and "(2)" after the job's
+name. Each test is in exactly one part, by a hash of its name (`--suite-part` in `integration_tests/conftest.py`), so a
+part that is green is half an answer and the merge waits for both. A test that fails is named in the log when it fails
+("FAILED NOW" and its name), so a part that its time limit ends still says which tests failed. By hand,
+`python -m pytest integration_tests -q --suite-part 1/2` runs the first; without the option the whole suite runs.
 
 GitHub offers a run started by hand only once the workflow on `main` carries the `workflow_dispatch` trigger, so the
 merge that first brings this workflow to `main` cannot be preceded by such a run. For that merge, the session starts

@@ -694,6 +694,10 @@ app.include_router(pricing_api.pricing_router, dependencies=[_Depends(_get_curre
 #  only a person decides, logged to the UEG, and OPEN until a person answers it
 from agentic_core.api import support_claims as support_claims_api
 app.include_router(support_claims_api.router, dependencies=[_Depends(_get_current_user)])
+#  G176 (FU-3489) - a complaint about how a person's data is used: open to anyone, with an account or without
+#  (docs/PUBLIC_ROUTES.json); its list and its steps are an administrator's, each route asking for itself
+from agentic_core.api import data_complaints as data_complaints_api
+app.include_router(data_complaints_api.router)
 #  W953 (P5.20 clause 6) - the one page of where help is: how to find a qualified scholar, where regulated and free
 #  legal help is, and how to complain about an answer. Links and the platform's own words only
 from agentic_core.api import where_help as where_help_api
@@ -759,6 +763,10 @@ app.include_router(vbs_systems_api.router, dependencies=[_Depends(_get_current_u
 # only over confirmations.
 from agentic_core.api import support as support_api
 app.include_router(support_api.router, dependencies=[_Depends(_get_current_user)])
+#  G185 (FU-3514) - a barrier reported or another format asked for, by anyone: no account is asked (docs/PUBLIC_ROUTES.json;
+#  its bounds are the module's own), and reading or closing a report is the administrator's (require_admin on each)
+from agentic_core.api import accessibility as accessibility_api
+app.include_router(accessibility_api.router)
 from agentic_core.api import ops as ops_api
 app.include_router(ops_api.router, dependencies=[_Depends(_require_admin)])   # W2101 (P8.2): ATS's stop and mode, the administrator's
 from agentic_core.api import release_lists as release_lists_api   # W2702: the lists before public release
@@ -1393,6 +1401,10 @@ async def _startup():
             _ep2114h.hold(f"the replay at the server's start raised {type(exc).__name__}")
         except Exception:             # noqa: BLE001 - said; the hold layer fails closed when it cannot ask
             logger.error("erasure journal: the hold could not be made")
+    #  G188 (FU-9906; the Owner's ruling MQ10) - a local snapshot older than 7 days is removed at the start, whether or not a new
+    #  one is taken (agentic_core/ops/snapshots.py); after the erasure journal, whose replay may still read one. Never raises.
+    from agentic_core.ops import snapshots as _snpmq10
+    logger.info("local snapshots past their 7 days: %s", _snpmq10.remove_old("the server's start"))
     #  G156 (FU-3453) - a marketplace purchase an earlier process was killed in is finished or given back, once, before a
     #  request is served; counts only are logged. Never raises.
     try:

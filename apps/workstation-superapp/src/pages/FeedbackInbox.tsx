@@ -5,6 +5,7 @@
 // pass, once it reproduces on replay; so the triage form offers "row drafted" for a person's item only. A person's
 // words are never copied into a row: the administrator writes the draft in their own words.
 import React, { useCallback, useEffect, useState } from 'react';
+import { DataComplaintsInbox } from '../components/DataComplaintsInbox';   // G176 (FU-3489)
 import { apiJson, errorMessage } from '../lib/api';
 
 type Item = {
@@ -86,6 +87,7 @@ export const FeedbackInbox: React.FC = () => {
   return (
     <div className="space-y-6 pb-24">
       <h1 className="text-3xl font-black text-ink tracking-tighter">Feedback inbox</h1>
+      <DataComplaintsInbox />
       <p data-testid="inbox-person-words" className="text-xs text-ink-muted">{inbox?.person_words}</p>
       {failed && <p data-testid="inbox-failed" className="text-xs text-warn">The inbox could not be read: {failed}</p>}
       {inbox && (
