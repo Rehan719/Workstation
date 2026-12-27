@@ -27,7 +27,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from agentic_core.auth.core import get_current_user
-from agentic_core.config import atomic_write_json, data_path, read_json_strict, store_lock
+from agentic_core.config import StoreUnavailable, atomic_write_json, data_path, read_json_strict, store_lock
 from agentic_core.religious_domain import api as _qep
 from agentic_core.religious_domain import approval_pack as _ap
 from agentic_core.religious_domain.memorization import practice as _practice
@@ -123,7 +123,22 @@ def _record_path(adult: str):
 
 
 def _load(path) -> dict:
-    return read_json_strict(path, {"children": {}}, expect=dict)
+    """The record whole, or StoreUnavailable. G193 (FU-3782) - a record whose parts are not in their shape is not whole either, so
+    every reader refuses the same file."""
+    rec = read_json_strict(path, {"children": {}}, expect=dict)
+    parts = [rec.get(k) or {} for k in ("children", "feedback", "ids", "circle")]
+    if not all(isinstance(x, dict) for x in parts) or not all(isinstance(v or [], list) for x in parts[:2] for v in x.values()):
+        raise StoreUnavailable(path, "a part of it is not in the shape of its store")
+    return rec
+
+
+def unread(adult: str) -> bool:
+    """G193 (FU-3782) - whether the record kept under this account's name cannot be read whole now (none is no trouble)."""
+    try:
+        _load(_record_path(adult))
+        return False
+    except Exception:                                   # noqa: BLE001 - whatever stopped the read, it was not read
+        return True
 
 
 def _keep(path, rec: dict) -> None:
@@ -132,6 +147,18 @@ def _keep(path, rec: dict) -> None:
     if not path.exists():
         rec["began_at"] = _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     atomic_write_json(path, rec)
+
+
+def _name_part(rec: dict, part: str, slot: str) -> None:
+    """G193 (FU-3640) - one numbered child's practice, or your feedback for them, is given a random id when its first line is kept, so
+    its removal can be journalled by that id and a restored copy of it is taken out again. One begun before the ids has none."""
+    if not (rec.get(part) or {}).get(slot):
+        rec.setdefault("ids", {})[f"{part}:{slot}"] = _ci._new_id("cp")
+
+
+def _journalled(thing, user) -> dict:
+    from agentic_core.auth import one_delete
+    return {"journal": one_delete.journal("child_part", thing, user)} if thing else {}
 
 
 class PractisedRequest(BaseModel):
@@ -193,6 +220,7 @@ async def children_challenge_practised(child: int, req: PractisedRequest,
     path.parent.mkdir(parents=True, exist_ok=True)
     with store_lock(path):
         rec = _load(path)
+        _name_part(rec, "children", slot)
         rec.setdefault("children", {}).setdefault(slot, []).append(
             {"surah": req.surah_number, "from_ayah": req.from_ayah, "to_ayah": req.to_ayah, "on": _today().isoformat()})
         _keep(path, rec)
@@ -211,15 +239,16 @@ async def children_challenge_remove(child: int, user: dict | None = Depends(get_
     """The adult removes this child's record. Nothing of it is kept afterwards."""
     adult, slot = _adult(user), _child(child)
     path = _record_path(adult)
-    removed = 0
+    removed, thing = 0, None
     if path.exists():
         with store_lock(path):
             rec = _load(path)
+            thing = (rec.get("ids") or {}).pop(f"children:{slot}", None)
             removed = len((rec.get("children") or {}).pop(slot, None) or [])
             _keep(path, rec)
     return {"child": int(slot), "removed": removed,
             "basis": (f"removed the {removed} portion(s) noted for this child; nothing of them is kept" if removed else
-                      "there was nothing noted for this child to remove")}
+                      "there was nothing noted for this child to remove"), **_journalled(thing, user)}
 
 
 # ── TOOL 3 - TEACHING AIDS FOR A TEACHER (W945) ──────────────────────────────────────────────────────────────────
@@ -515,10 +544,11 @@ async def children_circle_remove(user: dict | None = Depends(get_current_user)):
     with store_lock(path):
         rec = _load(path)
         _circle_of(rec)
-        removed = len(rec.pop("circle").get("portions") or [])
+        gone = rec.pop("circle")
+        removed = len(gone.get("portions") or [])
         _keep(path, rec)
     return {"removed": removed, "basis": (f"removed the children's circle and the {removed} portion(s) noted for it; "
-                                          "nothing of them is kept")}
+                                          "nothing of them is kept"), **_journalled(gone.get("id"), user)}
 
 
 # ── TOOL 7 - THE TAJWID COMPANION (W1814, merged round M36; P5.21 clause 4, ruled in reformed on 2026-10-14) ─────────
@@ -687,6 +717,7 @@ async def children_companion_feedback(child: int, req: CompanionFeedbackRequest,
     path.parent.mkdir(parents=True, exist_ok=True)
     with store_lock(path):
         rec = _load(path)
+        _name_part(rec, "feedback", slot)
         mine = rec.setdefault("feedback", {}).setdefault(slot, [])
         if len(mine) >= FEEDBACK_PER_CHILD:
             raise HTTPException(status_code=409, detail=FEEDBACK_FULL)
@@ -704,15 +735,16 @@ async def children_companion_feedback_remove(child: int, user: dict | None = Dep
     adult, slot = _adult(user if isinstance(user, dict) else None), _child(child)
     typed_back(confirm, FEEDBACK_WORDS, f"'{FEEDBACK_WORDS}'")
     path = _record_path(adult)
-    removed = 0
+    removed, thing = 0, None
     if path.exists():
         with store_lock(path):
             rec = _load(path)
+            thing = (rec.get("ids") or {}).pop(f"feedback:{slot}", None)
             removed = len((rec.get("feedback") or {}).pop(slot, None) or [])
             _keep(path, rec)
     return {"child": int(slot), "removed": removed,
             "basis": (f"removed the {removed} piece(s) of feedback for this child; nothing of them is kept" if removed
-                      else "there was no feedback for this child to remove")}
+                      else "there was no feedback for this child to remove"), **_journalled(thing, user)}
 
 
 def export_of(user) -> dict:

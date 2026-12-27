@@ -115,7 +115,10 @@ def _trim(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         # W467 (refutation) — an event a cycle consumed and has not settled (it still carries the cycle's token) is in
         # flight: dropping it would leave that cycle nothing to give back if its first ledger write then fails
         # W1787 — a deliverable's cost on the books (its key) is the record a later sale reads to post it once: kept
-        if excess > 0 and ev.get("consumed") and not ev.get("consume_token") and not ev.get("deliverable_key"):
+        # G193 review 1 — nor a reversal (a person approved each): an event kept above whose answer was dropped would read as
+        # never reversed, and could be reversed a second time
+        if excess > 0 and ev.get("consumed") and not ev.get("consume_token") and not ev.get("deliverable_key") \
+                and not ev.get("reverses"):
             excess -= 1
             continue
         kept.append(ev)
@@ -145,10 +148,19 @@ def record_event(vsb_id: str, kind: str, amount_wst: float, source: str, ref: st
 
 def cost_on_the_books(deliverable_key: str) -> Optional[Dict[str, Any]]:
     """W1787 - the cost event already recorded for a deliverable (by its key), pending or consumed, or None."""
-    for ev in _read_rows():
-        if ev.get("kind") == "cost" and ev.get("deliverable_key") == deliverable_key:
-            return dict(ev)
-    return None
+    return _cost_in(_read_rows(), deliverable_key)
+
+
+def answered(rows: List[Dict[str, Any]]) -> Dict[str, str]:
+    """Each event a reversal answered, and that reversal's id."""
+    return {ev["reverses"]: ev["id"] for ev in rows if ev.get("reverses")}
+
+
+def _cost_in(rows: List[Dict[str, Any]], deliverable_key: str) -> Optional[Dict[str, Any]]:
+    """The deliverable's cost that stands. G193 (FU-3781) - one that was reversed is not on the books: the next sale posts it again."""
+    gone = answered(rows)
+    return next((dict(ev) for ev in rows if ev.get("kind") == "cost" and ev.get("deliverable_key") == deliverable_key
+                 and ev.get("id") not in gone), None)
 
 
 def record_sale(vsb_id: str, price_wst: float, receipt_id: str, deliverable_key: str, declared_cost_wst: float,
@@ -172,8 +184,7 @@ def record_sale(vsb_id: str, price_wst: float, receipt_id: str, deliverable_key:
         rows = _read_rows()
         rev = _ev("revenue", price_wst, "marketplace_sale", note or "a sale of the entity's deliverable (virtual WST)")
         rows.append(rev)
-        before = next((dict(ev) for ev in rows if ev.get("kind") == "cost"
-                       and ev.get("deliverable_key") == deliverable_key), None)
+        before = _cost_in(rows, deliverable_key)
         cost = None
         if before is None:
             cost = {**_ev("cost", declared_cost_wst, "marketplace_sale_cost",
@@ -415,3 +426,69 @@ def pending_summary(vsb_id: str | None = None) -> Dict[str, Any]:
             "pending_revenue_wst": round(sum(e["amount_wst"] for e in rows if e["kind"] == "revenue"), 6),
             "pending_cost_wst": round(sum(e["amount_wst"] for e in rows if e["kind"] == "cost"), 6),
             "events": rows[-50:]}
+
+
+# ── G193 (FU-3554): a wrong event is answered by one opposite event ────────────────────────────────────────────────────
+#  sources whose other side stands in another book: why such an event is not reversed by itself
+OTHER_SIDE = {
+    "marketplace_sale": "a sale is reversed whole, by its receipt, so that the buyer's wallet is credited too",
+    "commerce_refund": "a refund credited the buyer's wallet, and is answered by a new purchase",
+    "event_reversal": "a reversal is not reversed: record what happened again",
+    "return_reversal": "a reversal is not reversed: record what happened again",
+}
+
+
+class EventRefused(ValueError):
+    def __init__(self, status: int, why: str):
+        super().__init__(why)
+        self.status = status
+
+
+def events_of(vsb_id: str) -> List[Dict[str, Any]]:
+    """The entity's events, each saying which event answers it, if one does."""
+    rows = [e for e in _read_rows() if e.get("vsb_id") == vsb_id]
+    by = answered(rows)
+    return [{**e, "reversed_by": by.get(e["id"])} for e in rows]
+
+
+def reverse_event(vsb_id: str, event_id: str, cca_id: str, whole: bool = False) -> Dict[str, Any]:
+    """ONE new event of the other kind and the same amount, naming the event it answers and the approval. An event no cycle took yet
+    and its opposite are closed together, so neither enters the books; one that was taken is answered in the next cycle's intake. The
+    amount answered never changes. `whole`: a sale's own reversal, which credits the wallet too."""
+    with store_lock(_STORE):
+        rows = _read_rows()
+        e = next((x for x in rows if x["id"] == event_id and x["vsb_id"] == vsb_id), None)
+        if e is None:
+            raise EventRefused(404, f"This entity's events hold no '{event_id[:40]}'. Nothing was changed.")
+        done = next((x for x in rows if x.get("reverses") == event_id), None)
+        if done:
+            raise EventRefused(409, f"The event {event_id} was already reversed, by {done['id']}. Nothing was changed.")
+        if e.get("source") in OTHER_SIDE and not whole:
+            raise EventRefused(409, f"This event is not reversed by itself: {OTHER_SIDE[e['source']]}. Nothing was changed.")
+        contra = _opposite(vsb_id, "cost" if e.get("kind") == "revenue" else "revenue", e["amount_wst"], "event_reversal",
+                           event_id, cca_id)
+        if not e.get("consumed"):
+            at = contra["at"]
+            e.update(consumed=True, consumed_at=at, closed_by=contra["id"])
+            contra.update(consumed=True, consumed_at=at)
+        rows.append(contra)
+        atomic_write_json(_STORE, _trim(rows))
+    return contra
+
+
+def _opposite(vsb_id: str, kind: str, amount: float, source: str, reverses: str, cca_id: str) -> Dict[str, Any]:
+    return {"id": f"rev-{uuid.uuid4().hex[:10]}", "vsb_id": vsb_id, "kind": kind, "amount_wst": amount, "source": source,
+            "ref": reverses, "reverses": reverses, "cca_id": cca_id, "consumed": False,
+            "note": f"reversal of {reverses} (virtual WST)", "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+
+
+def answer_return(vsb_id: str, return_id: str, amount: float, cca_id: str) -> Dict[str, Any]:
+    """The part of a wrong venture return a cycle took already, as one cost for the next cycle; asked twice, the same one."""
+    with store_lock(_STORE):
+        rows = _read_rows()
+        ev = next((x for x in rows if x.get("reverses") == return_id), None)
+        if ev is None:
+            ev = _opposite(vsb_id, "cost", round(amount, 2), "return_reversal", return_id, cca_id)
+            atomic_write_json(_STORE, _trim([*rows, ev]))
+    return ev
+

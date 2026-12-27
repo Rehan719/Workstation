@@ -309,7 +309,7 @@ def keep_run(mandate_id: str, res: Dict[str, Any], *, by: Any, subject: Optional
     """A reconciliation's result kept as a record (the representative's act); never changed after."""
     who = F.representative(mandate_id, by, "verify")
     run = dict(res, run_id="rec-" + uuid.uuid4().hex[:16], subject=subject, made_at=_now(), by=who)
-    with _lock(mandate_id):
+    with M.acting(mandate_id, F.Refused, lambda: F.representative(mandate_id, by, "verify"), by), _lock(mandate_id):
         doc = _read(mandate_id)
         if len(doc["runs"]) >= RUNS_MOST:
             raise Refused(f"a mandate keeps at most {RUNS_MOST} reconciliation runs", 409)
@@ -360,7 +360,7 @@ def decide(mandate_id: str, proposal_id: str, decision: str, *, by: Any, note: s
     who = F.representative(mandate_id, by, "verify")
     if decision not in DECISIONS:
         raise Refused(f"a decision is one of {', '.join(DECISIONS)}")
-    with _lock(mandate_id):
+    with M.acting(mandate_id, F.Refused, lambda: F.representative(mandate_id, by, "verify"), by), _lock(mandate_id):   # G193 (FU-3580)
         doc = _read(mandate_id)
         p = doc["proposals"].get(proposal_id)
         if not isinstance(p, dict):
@@ -389,7 +389,7 @@ def record_review(mandate_id: str, subject: str, given: Any, *, by: Any) -> Dict
           "name": F._text(given.get("name"), "name"), "role": F._text(given.get("role"), "role"),
           "reviewed_on": F._date(given.get("reviewed_on"), "reviewed_on"), "recorded_by": who, "recorded_at": _now(),
           "said": REVIEWED}
-    with _lock(mandate_id):
+    with M.acting(mandate_id, F.Refused, lambda: F.representative(mandate_id, by, "verify"), by), _lock(mandate_id):
         doc = _read(mandate_id)
         if len(doc["reviews"]) >= REVIEWS_MOST:
             raise Refused(f"a mandate keeps at most {REVIEWS_MOST} review records", 409)

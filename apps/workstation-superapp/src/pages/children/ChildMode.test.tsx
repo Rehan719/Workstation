@@ -79,6 +79,16 @@ describe('W1958 child mode', () => {
     expect(document.body.textContent || '').not.toMatch(/streak!|leaderboard|points|badge|rank #|you are #/i);
   });
 
+  it('G193: a child whose record cannot be read is told so, and has the ways to get help and tell someone, and no empty headings', async () => {
+    const hello = 'Your page cannot be opened just now.';
+    const calls = network(url => (url === '/api/v1/child-mode/home' ? [200, { ...HOME, hello, tools: [], learning: [] }] : childNet(url)));
+    render(<MemoryRouter><ChildMode /></MemoryRouter>);
+    expect((await screen.findByTestId('child-mode-home')).textContent).toBe(hello);
+    expect(screen.getByTestId('child-mode').textContent?.startsWith(IN_DANGER)).toBe(true);
+    expect(screen.getByTestId('tell-someone-urgent').textContent).toContain('999');
+    expect(calls.every(c => c.url.startsWith('/api/v1/child-mode/'))).toBe(true);
+  });
+
   it('carries tell someone on every one of its screens, and each feature its computer label', async () => {
     network(childNet);
     render(<MemoryRouter><ChildMode /></MemoryRouter>);

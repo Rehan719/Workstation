@@ -144,12 +144,14 @@ def test_g188n_a_refused_book_of_money_says_the_way_out():
     import re
     from agentic_core import older_copies as OC
     from agentic_core.app_mvp import app
-    routes = {re.sub(r"\{[^}]*\}", "{}", r.path) for r in app.routes if "POST" in (getattr(r, "methods", None) or ())}
+    from agentic_core.economy.book_reversals import BOOKS
+    routes = {re.sub(r"\{[^}]*\}", "{}", r.path.replace("{book}", b)) for r in app.routes for b in BOOKS
+              if "POST" in (getattr(r, "methods", None) or ())}
     named = [re.sub(r"\{[^}]*\}", "{}", x) for w in OC.REVERSED_BY.values() for x in re.findall(r"POST (/[^ )]+)", w)]
-    assert len(named) == 2 and set(named) <= routes, (named, sorted(r for r in routes if "reverse" in r))
+    #  G193 (FU-3554) - the other six have their reversal now, or say why they need none (test_g193_money.py drives each)
+    assert len(named) == 10 and set(named) <= routes, (named, sorted(r for r in routes if "reverse" in r))
     assert "transfer back" in OC.way_out("economy/v-1.json") and "allocation is reversed" in OC.way_out("CAPITAL_FUND.json")
-    for rel in ("people/pay_runs.json", "revenue_events.json", "qep_trust/ledger.json", "economy_owner_payments.json"):
-        assert OC.way_out(rel) == OC.NO_REVERSAL, rel
+    assert [p for p in OC.JOINT if OC.way_out(p.replace("*", "v-1.json")) == OC.NO_REVERSAL] == ["economy_invoices.json"]
     assert OC.way_out("memory.json") == ""
 
 

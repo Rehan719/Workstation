@@ -1741,6 +1741,9 @@ def export(scope: Dict[str, Any], *, by: Any, resume: Optional[str] = None,
                           "person; make a new bundle", 409)
         if self_deletes(scope.get("person")) != (prog.get("self_deletes_known") or []):    # G159 review 3
             raise Refused("you deleted records of your own while this bundle was made: make a new bundle", 409)
+        #  G193 review 1 (FU-3580) - an export is long: whoever lost the entity, the grant or their account meanwhile gets no bundle
+        authorise(scope, by)
+        M.standing(Refused, by)
         man = _manifest(work, prog, scope, meta, omissions, before, C, SN)
         out = folder() / f"{bid}.zip"
         _zip(work, out)

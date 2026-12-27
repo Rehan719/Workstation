@@ -638,6 +638,18 @@ def _activation_record(vsb_id: str, seat_id: str, cca_id: Optional[str], to: str
                       else PROPOSAL_RECORD_NEEDED.format(seat_id=seat_id, to=to, why=why))
 
 
+@contextlib.contextmanager
+def _recorded(vid: str, seat_id: str, cca_id: Any, to: str, needed: bool):
+    """G193 (FU-3580) - the approved record read again under its own lock, held while what it allows is written."""
+    if not needed:
+        yield
+        return
+    from agentic_core.api import change_control as _cca
+    with _cca._change_mutation(str(cca_id)):
+        _activation_record(vid, seat_id, cca_id, to)
+        yield
+
+
 def act(vsb: Dict[str, Any], seat_id: str, to: str, reason: str, user: Any = None,
         cca_id: Optional[str] = None, proposal_id: Optional[str] = None) -> Dict[str, Any]:
     """The owner's act on one role: active (with its approved record), pooled or latent, with a reason; kept in the
@@ -681,7 +693,7 @@ def act(vsb: Dict[str, Any], seat_id: str, to: str, reason: str, user: Any = Non
     elif proposal_id is not None:
         _activation_record(vid, seat_id, cca_id, to)    # G112 (FU-3173) - a proposal applied: its record, any state
     path = _path()
-    with store_lock(path):
+    with store_lock(path), _recorded(vid, seat_id, cca_id, to, to == ACTIVE or proposal_id is not None):
         doc = read_json_strict(path, dict, expect=dict)
         mine = doc.setdefault(vid, {"history": [], "proposals": []})
         if (to == ACTIVE or proposal_id is not None) and any(h.get("cca_id") == cca_id
@@ -740,7 +752,7 @@ def change_terms(vsb: Dict[str, Any], seat_id: str, what: str, value: Any, reaso
     if bad:
         raise Refused(422, bad)
     path = _path()
-    with store_lock(path):
+    with store_lock(path), _recorded(vid, seat_id, cca_id, to, True):
         doc = read_json_strict(path, dict, expect=dict)
         mine = doc.setdefault(vid, {"history": [], "proposals": []})
         if any(h.get("cca_id") == cca_id for h in (mine.get("history") or []) + (mine.get("terms_history") or [])):

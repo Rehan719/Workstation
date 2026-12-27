@@ -581,6 +581,7 @@ REVIEWER_REFUSED = (
         ("POST", "/api/v1/people/{vsb_id}/pay-runs/{run_id}/release"),
         #  W1803 - a reversal posts a contra entry to an entity's books (virtual WST): moving money too
         ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse"),
+        ("POST", "/api/v1/economy/{vsb_id}/books/{book}/{entry_id}/reverse"),        # G193 (FU-3554)
         #  W1804 - an invoice is a bill between two entities, and its settlement a transfer between them (virtual WST)
         ("POST", "/api/v1/economy/invoices"),
         ("PUT", "/api/v1/economy/invoices/{invoice_id}"),        # a draft bill's lines changed
@@ -857,6 +858,10 @@ CHILD_CONSENT_WITHDRAWN = ("Access ended: the guardian withdrew consent for this
 #  route where an adult it does not know could reach it (a board, an event, a message, peer questions) answers it.
 CHILD_MODE_PREFIXES = ("/api/v1/child-mode/", "/api/v1/qep/children/")
 CHILD_MODE_CALLS = (("GET", "/api/v1/auth/me"), ("POST", "/api/v1/auth/sign-out-everywhere"))
+#  G193 (FU-3782) - what still answers a child whose practice record cannot be read: its page, which then holds the ways to get help and
+#  nothing else, telling someone, and the two calls above. Every other child route is refused, so child mode is not open to it
+CHILD_ALWAYS = (*CHILD_MODE_CALLS, ("GET", "/api/v1/child-mode/home"), ("POST", "/api/v1/child-mode/tell-someone"),
+                ("POST", "/api/v1/child-mode/moderation/tell-someone"))
 CHILD_MODE_ONLY = ("This is a child's account in child mode: it reaches only the child's own screens, so this part of "
                    "the platform is closed to it.")
 
@@ -887,6 +892,9 @@ def _refuse_outside_child_mode(user, request) -> None:
         return
     if not child_may_call(getattr(request, "method", ""), getattr(getattr(request, "url", None), "path", "")):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=CHILD_MODE_ONLY)
+    from agentic_core.auth import child_accounts as _ca193
+    if (str(request.method).upper(), request.url.path) not in CHILD_ALWAYS and _ca193.record_unread(user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=_ca193.RECORD_SHUT_CHILD)
 
 
 def _signup_1958(acct) -> list:

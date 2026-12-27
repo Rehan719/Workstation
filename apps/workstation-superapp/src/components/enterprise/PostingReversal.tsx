@@ -8,6 +8,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { apiJson, errorMessage } from '../../lib/api';
 import { AskPerson } from '../AskPerson';
+import { QuestionHere, ROW_BUTTON } from './QuestionHere';
 
 export interface Posting {
   posting_id: string; ts: string; debit: string; credit: string; amount: number; memo: string; source?: string;
@@ -84,37 +85,37 @@ export const PostingReversal: React.FC<{ vsbId: string }> = ({ vsbId }) => {
                 {p.reversed_by && <span data-testid={`posting-reversed-by-${p.posting_id}`} className="block text-ink-muted">Reversed by {p.reversed_by}</span>}
                 {p.reversible && (
                   <button type="button" data-testid={`reverse-${p.posting_id}`} onClick={() => { setAsking(p); setAnswer(null); setRefused(''); }}
-                    className="ml-2 text-xs font-semibold text-warn underline">Correct by reversal</button>
+                    className={ROW_BUTTON}>Correct by reversal</button>
+                )}
+                {asking?.posting_id === p.posting_id && (
+                  <QuestionHere>
+                    <label className="block text-xs text-ink-muted">
+                      Why was posting {asking.posting_id} wrong?
+                      <textarea aria-label={`Why was posting ${asking.posting_id} wrong?`} data-testid="reversal-reason" value={reason}
+                        onChange={e => setReason(e.target.value)}
+                        className="block w-full mt-1 text-xs bg-surface border border-subtle rounded-lg p-2 text-ink-secondary" />
+                    </label>
+                    <AskPerson
+                      question={`Reverse posting ${asking.posting_id}?`}
+                      kind="confirmation"
+                      options={[
+                        { id: 'reverse', label: 'Ask for the reversal',
+                          differs: ('files a hold at Change Control for an administrator\'s decision; once it is approved, asking '
+                            + 'again makes one contra posting that names this one, your reason and who asked. Nothing already '
+                            + 'posted is changed'),
+                          undo: 'a reversal cannot be undone: if the posting was right after all, post that movement again' },
+                        { id: 'keep', label: 'Keep the posting', differs: 'nothing is filed and nothing is posted',
+                          undo: 'there is nothing to undo', recommended: true },
+                      ]}
+                      typeBack={{ optionId: 'reverse', text: asking.posting_id,
+                        label: `Type the posting's identifier (${asking.posting_id}) to ask for its reversal` }}
+                      onChoose={id => { const p = asking; setAsking(null); if (id === 'reverse' && p) void reverse(p); }} />
+                  </QuestionHere>
                 )}
               </li>
             ))}
           </ul>
         </>
-      )}
-      {asking && (
-        <div className="space-y-2">
-          <label className="block text-xs text-ink-muted">
-            Why was posting {asking.posting_id} wrong?
-            <textarea aria-label={`Why was posting ${asking.posting_id} wrong?`} data-testid="reversal-reason" value={reason}
-              onChange={e => setReason(e.target.value)}
-              className="block w-full mt-1 text-xs bg-surface border border-subtle rounded-lg p-2 text-ink-secondary" />
-          </label>
-          <AskPerson
-            question={`Reverse posting ${asking.posting_id}?`}
-            kind="confirmation"
-            options={[
-              { id: 'reverse', label: 'Ask for the reversal',
-                differs: ('files a hold at Change Control for an administrator\'s decision; once it is approved, asking '
-                  + 'again makes one contra posting that names this one, your reason and who asked. Nothing already '
-                  + 'posted is changed'),
-                undo: 'a reversal cannot be undone: if the posting was right after all, post that movement again' },
-              { id: 'keep', label: 'Keep the posting', differs: 'nothing is filed and nothing is posted',
-                undo: 'there is nothing to undo', recommended: true },
-            ]}
-            typeBack={{ optionId: 'reverse', text: asking.posting_id,
-              label: `Type the posting's identifier (${asking.posting_id}) to ask for its reversal` }}
-            onChoose={id => { const p = asking; setAsking(null); if (id === 'reverse' && p) void reverse(p); }} />
-        </div>
       )}
       {answer && <p data-testid="reversal-answer" className="text-xs text-ink-secondary">{answer.note}</p>}
       {refused && <p data-testid="reversal-refused" role="alert" className="text-xs font-bold text-warn">{refused}</p>}

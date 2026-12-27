@@ -92,4 +92,25 @@ describe("PostingReversal, rendered against the ledger and reversal routes' own 
       captured.ledger_no_ids.postings.without_id.said));
     expect(document.querySelectorAll('[data-testid^="reverse-"]')).toHaveLength(0);
   });
+
+  it('the question opens in the pressed entry, in view, with the keyboard in it, and gives the keyboard back', async () => {
+    serve([ok(captured.ledger_before)]);
+    const seen: Element[] = [];
+    Element.prototype.scrollIntoView = function (this: Element) { seen.push(this); };
+    render(<PostingReversal vsbId={captured.vsb_id} />);
+    const button = await screen.findByTestId(`reverse-${captured.posting_id}`);
+    button.focus();
+    fireEvent.click(button);
+    const here = screen.getByTestId('question-here');
+    expect(screen.getByTestId(`posting-${captured.posting_id}`).contains(here)).toBe(true);
+    expect(here.contains(screen.getByTestId('ask-question'))).toBe(true);
+    expect(document.activeElement).toBe(screen.getByTestId('reversal-reason'));
+    expect(seen).toEqual([here]);
+    //  44 pixels for a finger on a narrow page, 24 on a wide one
+    const keep = screen.getAllByRole('button', { name: /^Keep the/ })[0];
+    for (const b of [button, keep]) for (const c of ['min-h-[44px]', 'sm:min-h-[24px]']) expect(b.className.split(' ')).toContain(c);
+    fireEvent.click(keep);
+    expect(screen.queryByTestId('question-here')).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
 });

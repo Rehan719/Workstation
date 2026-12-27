@@ -71,7 +71,7 @@ export const AskPerson: React.FC<AskPersonProps> = ({ question, kind, options, t
       <div className="flex gap-2 flex-wrap">
         {options.map(o => (
           <button key={o.id} type="button" data-testid={`ask-choose-${o.id}`} disabled={waiting(o)} onClick={() => onChoose(o.id)}
-            className="text-xs font-semibold px-3 py-2 rounded-lg bg-surface-raised text-ink-secondary disabled:opacity-40">
+            className="min-h-[44px] sm:min-h-[24px] text-xs font-semibold px-3 py-2 rounded-lg bg-surface-raised text-ink-secondary disabled:opacity-40">
             {o.label}
           </button>
         ))}

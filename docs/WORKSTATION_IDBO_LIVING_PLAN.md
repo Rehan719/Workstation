@@ -636,6 +636,12 @@ under a lockstep test, so the API dropped with it in the same commit.
 ---
 
 ## 8. Changelog (dated, append-only)
+- **2026-12-27 (G193's money half, W3545; P5.9, P16.15, P4.2; FU-3554, FU-3580, FU-3640, FU-3780 to FU-3782 closed)** — A
+  wrong payout, Owner's share, recognised event, venture's return or sale is put right by one opposite entry, which an
+  administrator approves at Change Control and which counts once in both books, also when the server stops half way. A person's
+  permission is read again in the lock its write is made under. Deletes that named a thing with no id of its own survive a
+  restore. One damaged record of a child's practice shuts itself and not the platform. Open: FU-3810 (the trust's published
+  totals can stay above what it holds after withheld reversals).
 - **2026-12-27 (landing; P2.40)** — Found by the full run of this batch: whoever opened their own complaint with its key was
   mostly shown the help for a crisis, because a random key was guessed to be another language, and so was a case's citation.
   A copied key or citation is no longer guessed at; what is typed in words is read for distress as before.
