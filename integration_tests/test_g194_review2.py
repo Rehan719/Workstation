@@ -146,6 +146,12 @@ def test_g194r2_a_yes_taken_back_leaves_no_name_where_no_erasure_reaches(two):  
     from agentic_core.ops import approvals as A
     r = two.ask()
     two.say(r)
+    #  a record of uses that cannot be read is no act made: the representative is not told that it was carried out
+    was = A.store_path().read_bytes() if A.store_path().exists() else None
+    A.store_path().write_text("{ made-up, cut off", encoding="utf-8")
+    got = two.m.post("rep", f"{two.base}/approvals/{r['cca_id']}/take-back", {"payload_sha256": r["payload_sha256"]}, 503)
+    assert "carried out already" not in str(got) and "was not taken back" in str(got), got
+    A.store_path().write_bytes(was) if was is not None else A.store_path().write_text(json.dumps(A._new()), encoding="utf-8")
     two.m.post("rep", f"{two.base}/approvals/{r['cca_id']}/take-back", {"payload_sha256": r["payload_sha256"]})
     use = A._read()["uses"][r["cca_id"]]
     assert use["taken_back"] is True and two.m.rep["username"] not in A.store_path().read_text(encoding="utf-8")

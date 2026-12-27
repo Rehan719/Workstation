@@ -3629,6 +3629,8 @@ def representative_decision(cca_id: str, decision: str, typed_digest: Any, user:
 TAKEN_BACK_EVENT = "yes_taken_back"
 TAKEN_BACK = ("Your yes is taken back, with your name and the time. Nothing was done with it and nothing can be done with it now. "
               "If it is wanted later, a new request is made.")
+NOT_KNOWN_IF_MADE = ("The record of what was carried out cannot be read now, so your yes was not taken back, and we cannot say here whether "
+                     "it was carried out. Nothing was changed. Try again later, or ask an administrator.")
 ACT_MADE = "It was carried out already, so your yes cannot be taken back. Nothing was changed."
 
 
@@ -3683,8 +3685,10 @@ def representative_takes_back(cca_id: str, payload_sha256: Any, user: Any, manda
             raise HTTPException(status_code=409, detail=ACT_MADE)
         try:
             _A.end_unused(cca_id)
-        except _A.Refused:
-            raise HTTPException(status_code=409, detail=ACT_MADE) from None
+        except _A.Refused as r:
+            #  review 2 of G194: a record of uses that is missing or cannot be read says nothing about whether the act is made
+            raise HTTPException(status_code=409 if r.code == "used" else 503,
+                                detail=ACT_MADE if r.code == "used" else NOT_KNOWN_IF_MADE) from None
         c = _update_change(cca_id, _back)
     logged = _log_decision_on(cca_id, {"type": "cca.change_yes_taken_back", **_decision_fields(c), "decision": "rejected",
                                        "decision_source": REPRESENTATIVE_SOURCE, "decided_by": REPRESENTATIVE_SOURCE,
