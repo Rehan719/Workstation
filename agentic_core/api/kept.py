@@ -60,7 +60,8 @@ NOT_FOUND = "No kept question of yours on {label} has that id, so nothing was de
 QUESTION_BASIS = ("Each question is kept as the whole prompt the tool sent (its instructions with your words and "
                   "anything you pasted), and each answer as it was given.")
 RELIGION_NOTE = ("A learner's Quran practice is not listed here: it is kept under the religious-data opt-in, and is "
-                 "seen and withdrawn there.")
+                 "seen and withdrawn there. A verse is not repeated here, and an answer is shown here only where a named "
+                 "scholar has approved that exact text: what a model composed and the form withheld is withheld here too.")
 
 
 def not_touched() -> str:
@@ -208,8 +209,13 @@ def listed(page: str, user: Optional[dict]) -> Dict[str, Any]:
     if len(mine) != len(rows):                       # recall entries made from the caller's own rows only
         entries = [e for e in entries if any(_made_from(e, r["question"]) for r in mine)]
     rows = mine
+    count = {r["id"]: sum(1 for e in entries if _made_from(e, r["question"])) for r in rows}
+    if page == "religion":                           # G184 review 1 - the form's own withholding holds here too
+        from agentic_core.api.religion import kept_for_reading
+        rows = [{**r, **dict(zip(("question", "answer"), kept_for_reading(r["agent"], r["question"], r["answer"])))}
+                for r in rows]
     out = [{**r, "form": p["tools"].get(r["agent"], r["agent"]),
-            "recall_entries": sum(1 for e in entries if _made_from(e, r["question"]))} for r in rows]
+            "recall_entries": count[r["id"]]} for r in rows]
     return {**base, "signed_in": True, "rows": out, "count": len(out), "question_basis": QUESTION_BASIS,
             "recall_entries_total": len(entries),
             "said": (f"{len(out)} of your questions on {p['label']} are kept, with {len(entries)} recall entries made "

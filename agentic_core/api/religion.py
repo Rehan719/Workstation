@@ -416,6 +416,37 @@ class QuranTafsirRequest(BaseModel):
     realm: str = ""          # W505 (P2.5) — the taxonomy realm; empty means "unchanged"
 
 
+VERSE_IN_PROMPT = "THE AUTHENTIC ARABIC TEXT (sourced from "
+#  each form's name in the scholars' queue (_scholar_gated's first argument), by the agent the log names it under
+_GATED_AS = {"religion_fiqh": "fatwa-research", "religion_hadith": "hadith-study", "religion_tafsir": "quran-tafsir",
+             "religion_halal": "halal-review", "religion_interfaith": "interfaith"}
+KEPT_VERSE = "[the Arabic of the passage: it is not shown again here, only on its own page, with its source and label]"
+KEPT_ANSWER = ("[not shown: an answer of this form is shown only where the form shows it. What a model composes on a religious "
+               "matter is withheld until a named scholar has approved that exact text]")
+
+
+def kept_for_reading(agent: str, question: str, answer: str) -> "tuple[str, str]":
+    """G184 review 1 - (question, answer) of one row of the interaction log as its person may read it back (api/kept.py). The
+    log keeps the whole prompt, the verse in it, and the whole answer: a model's text the form itself withholds was read
+    there in full, by an account that sign-up made too. A verse is taken out, since no label and no font line stands beside
+    it there; an answer is given only where a scholar approved it, or where the platform's own gate refused the request."""
+    from agentic_core.api import scholar_review as _sr
+    q = question or ""
+    if agent == "religion_tafsir":
+        q = re.sub(re.escape(VERSE_IN_PROMPT) + r".*?(?=\n\nApproach: |\Z)", lambda _m: KEPT_VERSE, q, flags=re.S)
+    body = (answer or "").strip()
+    if body.startswith(("[CONSTITUTIONAL REFUSAL]", "[POLICY VIOLATION]", "[NOT KEPT:")) or not body:
+        return q, answer or ""
+    if agent == "religion_tafsir":
+        body, _cut = _withhold_sections(body, _TAFSIR_SACRED)
+    key = f"{_REVIEW_SURFACE}:{_GATED_AS.get(agent, agent)}:{_sr.body_hash(body)}"
+    try:
+        shown = _sr.published_body(key, body)[0] is not None
+    except Exception:                       # noqa: BLE001 - a review store not read whole approves nothing
+        shown = False
+    return q, (body if shown else KEPT_ANSWER)
+
+
 @router.post("/quran-tafsir", openapi_extra={"x-review-tool": "religion_tafsir"})
 async def quran_tafsir(req: QuranTafsirRequest):
     """
@@ -493,7 +524,7 @@ async def quran_tafsir(req: QuranTafsirRequest):
            "repeated in them\n\n" if arabic_text else
            # (refutation) the source was not read (G156: it may not have been asked): nothing is shown above, so the subject says so
            f"Subject: tafsir of {reference} — the authoritative Arabic text could not be fetched and is not quoted\n\n")
-        + (f"THE AUTHENTIC ARABIC TEXT (sourced from {_from184} — quote ONLY this; never "
+        + (f"{VERSE_IN_PROMPT}{_from184} — quote ONLY this; never "
            f"produce Quranic Arabic from memory):\n{arabic_text}\n\n" if arabic_text else
            "NOTE: the authoritative text is not available here. Do NOT reproduce the Arabic text "
            "from memory — write the tafsir ABOUT the referenced passage without quoting Arabic.\n\n")
@@ -515,7 +546,9 @@ async def quran_tafsir(req: QuranTafsirRequest):
     )
 
     _model_expected = _model_available()
-    tafsir, provenance = await ai_text(prompt, "religion_tafsir", realm=req.realm)
+    #  G184 review 1 - kept for no recall: what a model writes about a verse is shown to nobody until a scholar approves
+    #  it, and from the recall store it would have gone into the person's next conversation
+    tafsir, provenance = await ai_text(prompt, "religion_tafsir", realm=req.realm, recall=False)
 
     # W456 (P1.8, ledger 1.8 / R1.0) — §11 rule 4 applied HERE as it is at /qep/translation: a
     # translation must come from a model. The deterministic floor composes each requested heading

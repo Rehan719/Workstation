@@ -154435,7 +154435,9 @@ def test_w1775_a_learner_hears_themselves_on_the_device_only_and_nothing_listens
         opened = client.get("/api/v1/qep/device-features").json()
         assert opened["open"] is True and opened["said"] == holds.delivered_line("H27"), opened   # CHANGED ON PURPOSE (2026-12-05, W2702): the line
         assert (opened["hear_yourself_said"], opened["offline_said"], opened["reminder_said"]) == (
-            q.HEAR_YOURSELF_SAID, q.OFFLINE_SAID, q.REMINDER_SAID)
+            q.HEAR_YOURSELF_SAID, q._offline_said(), q.REMINDER_SAID)
+        #  G184 review 1 - the same sentence, and after it that the Uthmani text is not kept while no scholar has confirmed it
+        assert q._offline_said() in (q.OFFLINE_SAID, q.OFFLINE_SAID + q.OFFLINE_NOT_YET)
         assert q.HEAR_YOURSELF_SAID == "Your recording stays in this browser tab and is never sent or kept; nothing scores it."
         _m29_user(client, {"username": "w1775-review", "user_id": "id-w1775-review", "role": "user",
                            "child": {"guardian": "w1775-guardian"}})
@@ -154523,7 +154525,8 @@ def test_w1776_the_offline_pack_keeps_only_what_is_licensed_and_the_learners_own
     have = {(r.methods and sorted(r.methods)[0], r.path) for r in client.app.routes if hasattr(r, "methods")}
     for p in ("/api/v1/qep/surah/{number}", "/api/v1/qep/ayah/{surah_number}/{ayah_number}", "/api/v1/qep/suwar"):
         assert ("GET", p) in have, p
-    assert re.findall(r"caches\.open\((\w+)\)", sw) == ["PACK", "PACK"] and "const PACK = 'qep-offline-pack-v1';" in sw
+    #  CHANGED ON PURPOSE (G184 review 1): a third opening of the same cache, dropTexts(), which only takes texts out of it
+    assert re.findall(r"caches\.open\((\w+)\)", sw) == ["PACK", "PACK", "PACK"] and "const PACK = 'qep-offline-pack-v1';" in sw
     assert "if (req.method !== 'GET') return;" in sw and "if (url.origin !== self.location.origin) return false;" in sw
     #  review 1: a navigation is kept as the page only when it is not the server's own path and its answer is HTML
     assert "const NOT_THE_PAGE = /^\\/(?:api|docs|openapi|redoc|health|ws)(?:[/.]|$)/;" in sw

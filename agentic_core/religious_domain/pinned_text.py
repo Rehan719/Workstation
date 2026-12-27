@@ -19,9 +19,13 @@ searches that edition shows this one source. This module reads; it never writes,
   (holds.is_open, H23's one check: no switch and no hold of its own; a release of H23 to the public does not open the text).
   Everybody else is told HELD, and no kept copy, other edition or request stands in. verses() is the one door, and it asks
   opens() first.
+- WHAT IS KEPT OF IT: while no scholar has confirmed the file, an answer that carries its words or says that they are held is
+  marked no-store (keep_nothing), so no browser and no offline copy (public/sw.js) keeps it for the next person there.
 - WHO CONFIRMS IT: a scholar, on the scholar review's own record and route. `python -m
   agentic_core.religious_domain.scholar_texts submit` queues statement(), which names the file's digest; the approval opens
-  the text only where it was entered at /decide, dated, on that exact statement, so another digest closes it again. Until
+  the text only where it was entered at /decide, dated, on that exact statement, so another digest closes it again; and only
+  while that scholar is on the roster and was not taken off it since: the platform's edition stands on a scholar who is
+  answering for it now. One put back on the roster is asked again. Until
   then every answer that carries the text says so (NOT_CONFIRMED). Nothing is sold (economy/not_for_sale.py).
 With no file pinned, pinned() is False and every page is as it was before this round.
 """
@@ -93,12 +97,30 @@ def confirmation() -> Optional[Dict[str, str]]:
         got = _sr.decision_of(REVIEW_KEY) or {}
         if state != _sr.APPROVED or body != said or not _sr.stands_on_seen_text(REVIEW_KEY, said):
             return None
+        if not _still_on_the_roster(_sr, got):
+            return None
     except Exception:                       # noqa: BLE001 - a review store not read whole confirms nothing
         return None
     on = str(got.get("reviewed_at") or "")[:10]
     if len(on) != 10:
         return None
     return {"on": on, "footing": f" ({got['attestation']})" if got.get("attestation") == _sr.ATTESTED else ""}
+
+
+def _still_on_the_roster(_sr, decision: Dict[str, Any]) -> bool:
+    """Whether the scholar of this decision is on the roster now, and was not taken off it since they decided (review 1: the
+    text stayed open to everybody after its one scholar's role had ended). A retirement in the same second ends it too."""
+    who, at = str(decision.get("reviewer_id") or ""), str(decision.get("reviewed_at") or "")
+    if not isinstance(_sr.roster().get(who), dict):
+        return False
+    gone = _sr.retired().get(who) or []
+    return isinstance(gone, list) and all(isinstance(g, dict) and "" < str(g.get("retired_at") or "") < at for g in gone)
+
+
+def keep_nothing(response: Any) -> None:
+    """Marks a route's answer as not to be kept by any browser or offline copy while no scholar has confirmed the file."""
+    if response is not None and pinned() and confirmation() is None:
+        response.headers["Cache-Control"] = "no-store"
 
 
 def note() -> str:

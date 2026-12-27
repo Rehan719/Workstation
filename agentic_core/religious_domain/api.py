@@ -53,6 +53,7 @@ from agentic_core.religious_domain.memorization.engine import MemorizationEngine
 from agentic_core.religious_domain.tajwid.coach import TajwidCoach
 from agentic_core.religious_domain import passages as _passages                                  # W1725
 from agentic_core.religious_domain import pinned_text as _pinned                                 # G184
+from fastapi import Response as _Kept184                                                         # G184 review 1
 from agentic_core.religious_domain.composed_text import withhold_arabic as _withhold_arabic      # W1723 (W738's rule)
 from agentic_core.religious_domain import consent as _consent                                    # W1729 (FU-1930)
 
@@ -224,7 +225,7 @@ def answer_fault(path: str, doc) -> str | None:
 
 def _not_here(exc: TextNotHere) -> HTTPException:
     if exc.why == _pinned.HELD:                                  # G184 - a hold's answer, its own sentence and nothing else
-        return HTTPException(status_code=423, detail=_pinned.HELD)
+        return HTTPException(status_code=423, detail=_pinned.HELD, headers={"Cache-Control": "no-store"})
     return HTTPException(status_code=503, detail=(
         f"This text is not available here yet: {exc.why}. Nothing was composed in its place."))
 
@@ -1037,8 +1038,9 @@ def _kept_name(surah: int) -> dict:
 # ── Quran Text (alquran.cloud) ────────────────────────────────────────────────
 
 @router.get("/suwar")
-async def list_suwar():
+async def list_suwar(response: _Kept184 = None):
     """List all 114 surahs with name and ayah count. Source: alquran.cloud"""
+    _pinned.keep_nothing(response)                                             # G184 review 1
     try:
         data, fetched_at = await publisher_text("suwar_index", "/surah")                                   # G156
     except TextNotHere as e:
@@ -1071,8 +1073,10 @@ async def list_suwar():
 
 
 @router.get("/surah/{number}")
-async def get_surah(number: int, edition: str = "quran-uthmani"):
+async def get_surah(number: int, edition: str = "quran-uthmani", response: _Kept184 = None):
     """Get complete surah text. number: 1-114. Source: alquran.cloud — NOT AI-generated."""
+    if _from_file(edition):
+        _pinned.keep_nothing(response)                                         # G184 review 1
     if not 1 <= number <= 114:
         raise HTTPException(status_code=400, detail="Surah number must be 1-114.")
     if edition not in _ALLOWED_EDITIONS:
@@ -1119,8 +1123,10 @@ async def get_surah(number: int, edition: str = "quran-uthmani"):
 
 
 @router.get("/ayah/{surah_number}/{ayah_number}")
-async def get_ayah(surah_number: int, ayah_number: int, edition: str = "quran-uthmani"):
+async def get_ayah(surah_number: int, ayah_number: int, edition: str = "quran-uthmani", response: _Kept184 = None):
     """Get a single ayah. Source: alquran.cloud."""
+    if _from_file(edition):
+        _pinned.keep_nothing(response)                                         # G184 review 1
     if not 1 <= surah_number <= 114:
         raise HTTPException(status_code=400, detail="Surah number must be 1-114.")
     # refuter catch: an out-of-bounds ayah used to hit the upstream 404 and come back rebranded
@@ -2129,6 +2135,9 @@ OFFLINE_SAID = ("Keep the text for offline use: the Arabic text you read is kept
 #  learner's own facts are synced to the device in the background (lib/offlinePack.ts syncOwnRecordWhenOnline): when the
 #  browser is back online, the page reads the learner's own record again and keeps it, encrypted, for the same account;
 #  nothing is ever sent from the device, and no change is queued.
+#  G184 review 1 - a text no scholar has confirmed is shown to its preview's readers only, and a device's copy is read by
+#  whoever uses the device next: its answers are marked no-store, and the worker keeps none (public/sw.js)
+OFFLINE_NOT_YET = " Until a scholar has confirmed this edition, the Uthmani text is not kept on this device."
 DEVICE_STORAGE_PERMIT = "bundle verbatim copies in an application on those conditions"
 SYNC_SAID = ("Background sync: while an offline copy is kept, your own record is read again from this platform when "
              "your browser comes back online, and kept again on this device, encrypted, for your account only. Nothing "
@@ -2158,6 +2167,10 @@ DEVICE_HELD = ("Hearing yourself, the offline copy, high contrast and the practi
                "a child's account.")
 
 
+def _offline_said() -> str:
+    return OFFLINE_SAID + (OFFLINE_NOT_YET if _pinned.pinned() and _pinned.confirmation() is None else "")
+
+
 @router.get("/device-features", dependencies=_ASKS)
 async def qep_device_features(user: dict | None = Depends(get_current_user)):
     from agentic_core import holds as _holds
@@ -2170,7 +2183,7 @@ async def qep_device_features(user: dict | None = Depends(get_current_user)):
             "basis": ("the holds register's row H27, decided for the account signed in by the server; the features "
                       "run in the browser alone, and this answer keeps nothing")}
     if opened:
-        said.update(hear_yourself_said=HEAR_YOURSELF_SAID, offline_said=OFFLINE_SAID, reminder_said=REMINDER_SAID,
+        said.update(hear_yourself_said=HEAR_YOURSELF_SAID, offline_said=_offline_said(), reminder_said=REMINDER_SAID,
                     offline_assets=device_storable_editions(), sync_said=SYNC_SAID)    # G47 (W1903 clause 6)
     return said
 
