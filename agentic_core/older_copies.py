@@ -154,7 +154,10 @@ def lacks(rel: Any, was: Any, now: Any) -> bool:
     if rows is None or not was or not now:
         return False
     try:
-        a, b = ({json.dumps(r, sort_keys=True, default=str) for r in rows(d)} for d in (was, now))
+        held = rows(was), rows(now)
+        if not all(isinstance(h, list) for h in held):
+            return False
+        a, b = ({json.dumps(r, sort_keys=True, default=str) for r in h} for h in held)
     except (AttributeError, KeyError, TypeError):
         return False
     return bool(b) and not a <= b
