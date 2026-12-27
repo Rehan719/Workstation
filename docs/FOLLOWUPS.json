@@ -58992,6 +58992,28 @@
       "note": "",
       "slot_source": "the item FU-3436 rides, whose limits a paced call holds",
       "tier": 2
+    },
+    {
+      "id": "FU-3662",
+      "title": "A few reads hold everybody up while they are worked: under the release machine's caps, help and /health waited up to 8 s behind one of them",
+      "why": "G195 asked 200 plain reads that need no id and no sign-in, twice each, on the real platform held to 1 GiB and a quarter of one CPU on the build machine, with /health asked beside each. Fifteen of the 400 held /health over a second. The worst worked on the server's own loop: /registers/sources (17.9 s, each time), /method/appraise (3.0 s), /method/forecast (1.3 s) and /registers/coverage (1.1 s); G195 moved those four off it. LEFT: /compliance/privacy-exposure, already off the loop, does not finish in 60 s and held /health 8.1 s (its patterns run over whole files, and Python lets nothing else run during one); the first /cycles after a start 6.3 s and the first /native-ai/selfcheck 2.5 s (each loads its modules then, once a process); /ops/scorecard 1.6 s, /ops/services 1.5 s and /native-ai/evidence-levels/routers 1.3 s, already off the loop. NOT MEASURED: changes, reads that need an id, and anything behind sign-in. ACCEPT: the same sweep under the same caps shows /health answered inside 1 s beside every read it asks, privacy-exposure answers inside 60 s or gives its last kept result with its time, and the changes a person makes are swept too.",
+      "source": "G195 (W3540)",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/api/compliance.py",
+        "agentic_core/privacy_exposure.py",
+        "agentic_core/api/cycles.py",
+        "agentic_core/api/native_ai.py",
+        "agentic_core/api/ops.py"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P2.40",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the item FU-3436 rides, whose bound one such request defeats",
+      "tier": 2
     }
   ],
   "routes": [

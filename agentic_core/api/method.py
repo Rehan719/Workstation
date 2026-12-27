@@ -26,6 +26,7 @@ the method exists to remove, committed by the thing meant to prevent it.
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 import time
@@ -1127,9 +1128,9 @@ async def method_forecast(user: dict | None = Depends(get_current_user)):
     }
     try:
         from agentic_core import plan_followups as _fu
-        reg = _fu.load()
-        prompt = (_repo_root() / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
-        f = _fu.forecast(reg, prompt)
+        def projected():
+            return _fu.forecast(_fu.load(), (_repo_root() / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8"))
+        f = await asyncio.to_thread(projected)      # G195 (FU-3662) - off the server's own loop
         out["projection"] = {
             "rows": {"open": f.get("open_rows"), "rate_used": f.get("rate_used"),
                      "rounds_projected": f.get("all_rows_rounds_projected")},
@@ -1940,6 +1941,10 @@ def _appraisal_hand_off(scope: Optional[str]) -> Dict[str, Any]:
 async def appraise(scope: Optional[str] = None, hand_off: bool = True,
                    user: dict | None = Depends(get_current_user)):
     """Run the Appraisal Cell over a scope — a phase prefix ("P2"), an item ("P2.4"), or the whole plan."""
+    return await asyncio.to_thread(_appraised, scope, hand_off, user)      # G195 (FU-3662) - off the server's own loop
+
+
+def _appraised(scope: Optional[str], hand_off: bool, user: dict | None) -> Dict[str, Any]:
     method = _load_method()
     lessons = [l for l in method["lessons"] if l.get("group") == "appraisal"]
     out: Dict[str, Any] = {
