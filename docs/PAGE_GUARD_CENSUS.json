@@ -15,8 +15,8 @@
   "scan_only_no_open_clause": 32,
   "pages": 315,
   "rendered_test_files": 441,
-  "testids_declared": 3017,
-  "testids_exercised": 2179,
+  "testids_declared": 3019,
+  "testids_exercised": 2181,
   "testids_not_exercised": 838,
   "testid_templates": 204,
   "testid_templates_exercised": 142
@@ -9071,8 +9071,8 @@
    "unclassified": 1,
    "driving_a_route": 13,
    "rendered_tests": 4,
-   "testids": 18,
-   "testids_exercised": 16
+   "testids": 20,
+   "testids_exercised": 18
   },
   "apps/workstation-superapp/src/pages/organism/OrganismDashboard.tsx": {
    "tests": 16,
@@ -30324,6 +30324,15 @@
     "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
    ]
   },
+  "config-change-rule": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.nested.test.tsx"
+   ]
+  },
   "config-edit-nested": {
    "pages": [
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx"
@@ -30334,6 +30343,15 @@
    ]
   },
   "config-edit-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.nested.test.tsx"
+   ]
+  },
+  "config-history-left-out": {
    "pages": [
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx"
    ],
