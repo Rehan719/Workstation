@@ -280,37 +280,30 @@ def test_g181m_every_other_rule_still_refuses_a_ticked_request(outside, monkeypa
     assert pm.RULED in dc.preflight("anthropic", "person_entered", sends=PLAIN)["why"]
 
 
-def test_g181m_work_nobody_typed_keeps_todays_rules_and_only_two_callers_say_so(outside):
-    from agentic_core.ai.gateway import gateway
-
-    async def by(**kw):
-        with dc.by_rule(["platform operations"], PLAIN, **kw):
-            return (await gateway.query_meta(PLAIN, agent="g181", augment=False))["is_external"]
-    assert asyncio.run(by(typed="")) is True and asyncio.run(by(typed=None)) is True and len(outside) == 2
-    outside.clear()
-    assert asyncio.run(by(typed="fence panels")) is False and asyncio.run(by()) is False and outside == []
-    #  a function that declares for itself, called inside such work, may send what a person typed: it needs the tick
-    @dc.declares_by_domain(lambda a: ("science", (a["text"],)))
-    async def own(text):
-        return {"out": await gateway.query_meta(text, agent="g181", augment=False)}
-
-    async def inside():
-        with dc.by_rule(["platform operations"], PLAIN, typed=""):
-            return (await own(PLAIN))["out"]["is_external"]
-    assert asyncio.run(inside()) is False and outside == [], "work nobody typed lent its place to typed words"
-    with pm.given_for("POST " + DOOR):
-        assert asyncio.run(inside()) is True, "the leg is empty: nothing would have left with the tick either"
-    outside.clear()
-    says = {}
-    for p in sorted((ROOT / "agentic_core").rglob("*.py")):
-        t = p.read_text(encoding="utf-8")
-        if "by_rule(" in t:
-            for n in ast.walk(ast.parse(t)):
-                if isinstance(n, ast.Call) and getattr(n.func, "attr", getattr(n.func, "id", "")) == "by_rule":
-                    for k in n.keywords:
-                        if k.arg == "typed":
-                            says[p.relative_to(ROOT).as_posix()] = ast.unparse(k.value)
-    assert says == {"agentic_core/api/v191/evolution.py": "req.context", "agentic_core/organism/reconfiguration.py": "req.context"}, says
+def test_g181m_a_prompt_nobody_typed_anything_in_needs_the_tick_too_and_a_job_never_sends_one(outside, monkeypatch):   # noqa: F811
+    """The coordinator's decision of 27 December 2026, on the Owner's ruling of that day: the two callers that said "nobody
+    typed this" went out with no tick. They ask for it as every other does, and no caller can say so any more."""
+    import inspect
+    from agentic_core.api.v191 import evolution as ev
+    from agentic_core.organism import reconfiguration as rc
+    monkeypatch.setattr(ev, "_load", lambda: [])
+    monkeypatch.setattr(ev, "_save", lambda _p: None)
+    #  the host's own readings hold words another rule keeps in: what is asked here is the tick alone
+    monkeypatch.setattr(dc, "_unfit181", lambda _t: None)
+    monkeypatch.setattr(dc, "entity_class", lambda *_a: {"data_class": "platform_metadata", "kept_by_domain": False, "kept_in": None})
+    ways = {"POST /api/v1/organism/config/ai-suggest": lambda: rc.ai_suggest_config(rc.AISuggestRequest()),
+            "POST /api/v191/evolution/proposals/generate": lambda: ev.generate_proposals(ev.GenerateRequest(), user=None)}
+    for door, press in ways.items():
+        assert asyncio.run(press())["served_by"] == "native" and outside == [], (door, "it left with no tick")
+        with pm.given_for(door):
+            asyncio.run(press())
+            assert len(outside) == 1, (door, "the leg is empty: it does not leave with the tick either")
+            outside.clear()
+            with pm.not_carried(pm.NO_REQUEST):                 # as a job runs (organism/jobs.py)
+                asyncio.run(press())
+        assert outside == [], (door, "work with nobody behind it left")
+    assert "typed" not in inspect.signature(dc.by_rule).parameters
+    assert not any("NOBODY_TYPED" in p.read_text(encoding="utf-8") for p in (ROOT / "agentic_core").rglob("*.py"))
 
 
 def test_g181m_nothing_in_the_product_gives_a_tick_but_the_one_box():

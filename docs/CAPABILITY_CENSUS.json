@@ -75519,6 +75519,7 @@
      "module:agentic_core/plan_priority.py",
      "module:agentic_core/route_inventory.py",
      "route_group:agentic_core/api/board.py",
+     "route_group:agentic_core/api/business_plan.py",
      "route_group:agentic_core/api/resource_fabric.py",
      "route_group:agentic_core/api/sovereign_evolution.py",
      "route_group:agentic_core/api/vsb.py",
@@ -83239,6 +83240,7 @@
     "is": "route_group:agentic_core/api/living_plan.py",
     "imports": [
      "agentic_core/api/board.py",
+     "agentic_core/api/business_plan.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/api/sovereign_evolution.py",
      "agentic_core/api/vsb.py",

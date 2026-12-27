@@ -615,6 +615,9 @@ def _no_model_notice(facts: dict, recited: bool, kept: Optional[str] = None, slo
     if unread:
         held = (f"they could not all be read here ({' and '.join(unread)} could not be read), so what it holds is "
                 f"not known in full")
+    elif facts.get("withheld"):
+        held = ("not the platform's own plan or the Owner's directives, instructions and decisions, which are for the Owner "
+                "and administrators")
     elif d or o:
         held = (f"{d} Board directive{'' if d == 1 else 's'} and {o} business-plan objective{'' if o == 1 else 's'} "
                 f"for this scope" + ("; what it was handed is quoted below as stored" if recited else ""))
@@ -683,9 +686,16 @@ def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: boo
     facts: Dict[str, Any] = {"scope": scope, "directives": 0, "objectives": 0, "plan_score": None,
                              "debate_entries": 0}
     parts: List[str] = []
+    #  the coordinator's decision of 2026-12-27 - the platform's own directives and plan are the administrators', on the
+    #  platform's own model too (business_plan.PLATFORM_KEPT); an entity's scope was checked by the route
+    from agentic_core.api.business_plan import PLATFORM_KEPT as _kept181
+    _withheld181 = scope == "workstation" and _auth_on1713() and not unowned
+    if _withheld181:
+        facts["withheld"] = _kept181
     try:
         from agentic_core.api import board as _board
-        rows = [r for r in _board._load()
+        rows = [] if _withheld181 else [
+                r for r in _board._load()
                 if r.get("business_plan_scope") == scope or (scope == "workstation" and r.get("kind") == "board_directive")]
         facts["directives"] = len(rows)
         #  W627 (FU-526) - the texts handed in, kept so the answer can be MEASURED against them (popped
@@ -711,7 +721,7 @@ def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: boo
             parts.append("## Board directives (most recent first)\n" + "\n".join(
                 f"- {_directive_text(r)}" for r in rows[-3:][::-1]))
         else:
-            parts.append("## Board directives\n- none recorded for this scope")
+            parts.append("## Board directives\n- " + (_kept181 if _withheld181 else "none recorded for this scope"))
     except Exception:
         parts.append("## Board directives\n- unavailable")
         facts["_unread"] = list(facts.get("_unread") or []) + ["the Board's directives"]   # W1239 - not "none"
@@ -728,11 +738,12 @@ def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: boo
         parts.append("## Living plan\n- unavailable")
     try:
         from agentic_core.api import business_plan as _bp
-        bp = _bp._load(scope)
+        bp = {} if _withheld181 else _bp._load(scope)
         objs = bp.get("objectives") or []
         facts["objectives"] = len(objs)
         facts["_objective_titles"] = [str(o.get("title") or "") for o in objs[:5] if isinstance(o, dict)]
-        parts.append("## Business plan for this scope\n"
+        parts.append(f"## Business plan for this scope\n- {_kept181}" if _withheld181 else
+                     "## Business plan for this scope\n"
                      f"- executive summary: {str(bp.get('executive_summary') or 'not set')[:300]}\n"
                      f"- mission: {str(bp.get('mission') or 'not set')[:160]}\n"
                      + ("- objectives: " + "; ".join(f"{o.get('title')} ({o.get('status')}, {o.get('progress_pct', 0)}%)"
@@ -811,10 +822,9 @@ def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: boo
             _labelled.append(f"{_head[3:].strip()}:\n{_rest}" if _rest else f"{_head[3:].strip()}:")
         else:
             _labelled.append(_demote_embedded_headings(_p))
-        #  OWNER RULING 2026-12-27 - the Board's directives are earlier requests' words, and the platform's own plan is the
-        #  administrators': neither is sent outside on this person's tick (ai/persons_mark.py)
-        if (facts["directives"] and _p.startswith("## Board directives")) or (
-                scope == "workstation" and _auth_on1713() and not unowned and _p.startswith("## Business plan")):
+        #  OWNER RULING 2026-12-27 - the Board's directives are earlier requests' words: not sent outside on this
+        #  person's tick (ai/persons_mark.py)
+        if facts["directives"] and _p.startswith("## Board directives"):
             from agentic_core.ai import persons_mark as _pm181
             _pm181.leave_off(_labelled[-1])
     return "\n\n".join(_labelled), facts

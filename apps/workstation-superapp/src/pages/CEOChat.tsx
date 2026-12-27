@@ -358,6 +358,7 @@ export const CEOChat: React.FC = () => {
                            {c?.items} unrecorded {c?.section}
                          </span>
                        ))}
+                       {m.grounding?.withheld && <p data-testid="ceo-withheld" className="w-full text-xs text-ink-muted">{m.grounding.withheld}</p>}
                      </div>
                    ); })()}
                    {m.role === 'assistant' && (

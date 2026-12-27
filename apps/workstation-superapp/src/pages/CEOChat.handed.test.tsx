@@ -42,5 +42,19 @@ describe('CEOChat, a scope whose plan holds an objective, rendered against its r
     await waitFor(() => expect(screen.getByTestId('ceo-grounding-cited').textContent).toBe(
       `handed 0 directives · 1 objective · the answer names 0 and 0 · recited as stored, not answered from: 0 and 1`
       + ` · the plan's items recited: ${g.recited.plan_items} · scope ${captured.scope}`));
+    expect(screen.queryByTestId('ceo-withheld')).toBeNull();
+  });
+
+  it('says what the answer was made without, when the server says so', async () => {
+    const said = 'Made up: this was answered without the platform\'s own plan.';
+    const stream = captured.stream.replace('"grounding": {', `"grounding": {"withheld": ${JSON.stringify(said)}, `);
+    expect(stream).not.toBe(captured.stream);
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => (url === CHAT
+      ? { ok: true, status: 200, body: streamOf(stream), json: async () => ({}) }
+      : { ok: false, status: 404, body: null, json: async () => ({ detail: `not served here: ${url}` }) })));
+    render(<MemoryRouter><CEOChat /></MemoryRouter>);
+    fireEvent.change(screen.getByPlaceholderText('Ask the AI CEO — priorities, the plan, the C-Suite…'), { target: { value: captured.ask } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
+    await waitFor(() => expect(screen.getByTestId('ceo-withheld').textContent).toBe(said));
   });
 });

@@ -15,8 +15,8 @@
   "scan_only_no_open_clause": 0,
   "pages": 328,
   "rendered_test_files": 461,
-  "testids_declared": 3106,
-  "testids_exercised": 2546,
+  "testids_declared": 3108,
+  "testids_exercised": 2548,
   "testids_not_exercised": 560,
   "testids_acts_not_exercised": 1,
   "testids_says_not_exercised": 196,
@@ -8840,8 +8840,8 @@
    "unclassified": 2,
    "driving_a_route": 14,
    "rendered_tests": 5,
-   "testids": 26,
-   "testids_exercised": 25
+   "testids": 27,
+   "testids_exercised": 26
   },
   "apps/workstation-superapp/src/components/qep/AIAnswersForReview.tsx": {
    "tests": 0,
@@ -9400,8 +9400,8 @@
    "unclassified": 4,
    "driving_a_route": 7,
    "rendered_tests": 5,
-   "testids": 6,
-   "testids_exercised": 6
+   "testids": 7,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/pages/CognitionIntegration.tsx": {
    "tests": 10,
@@ -29021,6 +29021,15 @@
     "apps/workstation-superapp/src/seen/scans.g168.test.tsx"
    ]
   },
+  "cascade-withheld": {
+   "pages": [
+    "apps/workstation-superapp/src/components/organism/SwarmIntelligence.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/organism/SwarmIntelligence.development.test.tsx"
+   ]
+  },
   "cascades-truncated": {
    "pages": [
     "apps/workstation-superapp/src/pages/developers/NativeAI.tsx"
@@ -30497,6 +30506,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/CEOChat.voice.test.tsx"
+   ]
+  },
+  "ceo-withheld": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/CEOChat.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/CEOChat.handed.test.tsx"
    ]
   },
   "chain-verified-figure": {

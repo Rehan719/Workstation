@@ -141,7 +141,7 @@ interface CompositionRun {
     compliance?: { overall?: string; compliant?: boolean; verdicts?: { framework: string; status: string }[] } } };
   // §7→§5→§6→§8 — when the config includes the org resource, the real Chief→Build-to-Order cascade also runs.
   org_cascade?: {
-    ran?: string; csuite_engaged?: string[]; appraisals?: string[];
+    ran?: string; csuite_engaged?: string[]; appraisals?: string[]; withheld?: string | null;
     // W495 (FU-123, S4.8) - whose design the roster is. The page asserted "(your design)" for every
     // run, including the runs where nothing was configured and the cascade used its own default
     // roster - which is exactly what the registry's example placeholder produced.
@@ -953,6 +953,7 @@ export const ResourceFabric: React.FC = () => {
                       {runResult.org_cascade && (
                         <div className="border border-accent-2/30 bg-accent-2/5 rounded-lg p-2.5 space-y-1">
                           <p className="text-xs font-semibold text-accent-2">§5 Living Organisation · real Chief→Build-to-Order cascade ran</p>
+                          {runResult.org_cascade.withheld && <p className="text-xs text-ink-secondary">{runResult.org_cascade.withheld}</p>}
                           {runResult.org_cascade.csuite_engaged && (() => {
                             /* W495 (FU-123, S4.8) - "(your design)" was asserted on every run. The
                                cascade has its own default roster, and a config that set nothing (or set

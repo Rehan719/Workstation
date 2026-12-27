@@ -4,6 +4,8 @@ request that carries them carries the person's own tick, given for it.
 THE OWNER'S RULING OF 27 DECEMBER 2026. Asked "Should text that people type go to an outside AI only when they tick that
 request as OK to send?", the Owner said: "Yes, tick each request". It changes that part of the ruling of 22 November 2026
 (W1242: a declared call was sent whether or not anybody asked); all else of that ruling stands.
+The coordinator's decision of the same day, on that ruling and not in the Owner's words: a prompt nobody typed anything in
+(the platform's own readings) needs the tick too, and with no person behind it (a job, a schedule) it stays inside.
 
   * WHERE IT HOLDS: in data_class.preflight, which both places that build a provider's client ask first
     (ai/gateway.py, ai/native/orchestrator.py). No page and no route decides it. The mark is read LAST there: the switch,
@@ -41,8 +43,9 @@ ANSWER = "X-Workstation-Outside"
 #  "this-request" and an id made for this one press: 32 to 64 hexadecimal characters
 _VALUE = re.compile(r"this-request ([0-9a-f]{32,64})")
 
-NO_TICK = "it holds words a person typed, and this request does not carry their own tick for it"
-NO_REQUEST = "it holds words a person typed, and no request of theirs is being answered (a schedule, a job or work left running)"
+NO_TICK = "a request goes outside only when the person making it ticks it, and this one does not carry their own tick"
+NO_REQUEST = ("a request goes outside only when the person making it ticks it, and no request of theirs is being answered "
+              "(a schedule, a job or work left running)")
 ENDED = "the tick was for one request, and that request has been answered"
 USED = "that tick was used by an earlier request, and a tick is good for one"
 NOT_READ = "the tick was not written as this platform writes one, so it counts for nothing"
@@ -106,7 +109,7 @@ def _digest(mark: str) -> str:
 
 
 def missing() -> Optional[str]:
-    """Why the call being made may not send words a person typed, or None when their mark is on this request."""
+    """Why the call being made may not go outside, or None when the person's mark is on this request."""
     a = _ASKED.get()
     if a is None:
         return NO_REQUEST
