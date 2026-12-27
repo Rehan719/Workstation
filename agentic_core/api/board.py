@@ -1418,6 +1418,8 @@ async def board_directive(req: BoardDirective, user: dict | None = Depends(get_c
                          else "a served model composed the directors' inputs and the resolution"),
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
+    if auth_enabled() and isinstance(user, dict) and user.get("username"):
+        record["asked_by"] = user["username"]        # FU-9911 - whose topic it is, so their erasure and their file find it
     # W270 — board deliberations PERSIST (previously the resolution evaporated at response time).
     rows = _load_for_write()
     rows.append(record)

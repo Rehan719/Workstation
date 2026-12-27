@@ -18,15 +18,12 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-QMS, MARK = "computed:agentic_core/vbs/qms.py:", "computed:agentic_core/vbs/dcms.py:_marker_path"
-OPEN = {"FU-9911": (
-    "handoffs", "agent_messages", "evolution_proposals.json", "qms_state_vbs.json", QMS + "_load_state", QMS + "_save_state",
-    "meeting_log.json", "board_directives.json", "delivery_acceptances.json", "avatars/ratifications.json", "horizon/intent.json",
-    "integration")}
+MARK = "computed:agentic_core/vbs/dcms.py:_marker_path"
+OPEN: dict = {}     # step 5 mended the last twelve (FU-9911): a store named here again has its open register row beside it
 NOBODYS = {
     "a key, a lock, a mark or a counter: no person's words and no account": (
         "SANDBOX.json", "avatar_keys.json", "audit_model_tag.key", "jwt_secret.key", "economy_gate_locks", "lab/STOP", MARK,
-        "recovery_slot.json", "science/egress_counts.json", "demo_seed.json", "dcms_ledger.anchor.json"),
+        "recovery_slot.json", "science/egress_counts.json", "demo_seed.json"),
     "the platform's settings, models, figures, catalogues and its own work: at most the name of the administrator who changed one": (
         "agent_hub_retention.json", "avatars/balance_objectives.json", "training_lineage.json", "chroma_db",
         "computed:agentic_core/api/economy.py:name_protected_entities", "governance/protected_entities.json",
@@ -35,20 +32,11 @@ NOBODYS = {
         "organism_autonomy.json", "organism_config.json", "organism_config_history.json", "organism_suspension.json",
         "sovereign_evolution_roadmap.json", "tier_development.json", "tier_identity.json", "science/hazard_screen/patterns.json",
         "science/calibration_set.json", "capability_evaluations.json", "capability_decisions.json", "capability_proposals.json",
-        "horizon/consumption.json", "horizon/lessons.json", "horizon/asset_index.json", "horizon/inbox", "logs",
-        "meta/genome_ledger.json", "meta/ueg_graph.json", "method_amendments.json", "method_breaches.json", "review_misses.json",
-        "review_calibration_runs.json", "review_tier_records.json", "operations_outcomes.json", "ops_observations.json",
+        "horizon/asset_index.json", "horizon/inbox", "logs",
+        "meta/genome_ledger.json", "meta/ueg_graph.json", "review_misses.json",
+        "review_calibration_runs.json", "review_tier_records.json", "ops_observations.json",
         "ops_briefs.json", "ops_sandbox/sink.jsonl", "ops_sandbox/dead_letter.jsonl", "ops_approvals.json", "request_log.jsonl",
-        "science/hazard_screen/record.jsonl", "law_reads/reads.jsonl",
-        "computed:agentic_core/science/observatory.py:_due_path"),
-    "the platform's records of documents and acts under an entity's or a system's name, in a chain an entry cannot leave": (
-        "dcms_ledger.jsonl", "dcms_registry.json", "ueg_audit.log"),
-    "a business's own record, kept with it (decision 19) and in its own bundle or said there": (
-        "computed:agentic_core/economy/profiles.py:_path", "deliverable_costs.json", "economy", "economy_invoices.json", "economy_venture_funding_share.json",
-        "economy_charity_directives.json", "economy_charity_signals.json", "economy_owner_accruals_pending.json",
-        "economy_pending_transfers.json", "economy_waterfall_overrides.json", "entity_signatures.json", "entity_specialists.json",
-        "revenue_events.json", "vsb_compliance_history.json", "vsb_contracts.json", "vsb_repos", "transformation_runs",
-        "compliance_certificates.json", "computed:agentic_core/org/observations.py:_kept_path"),
+        "science/hazard_screen/record.jsonl", "law_reads/reads.jsonl"),
 }
 #  what the wider walk meets that no register entry names: a path the platform never writes under its data folder, or one that
 #  a named store holds under another root

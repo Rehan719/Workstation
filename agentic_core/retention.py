@@ -45,6 +45,8 @@ import os
 import pathlib
 import sqlite3
 
+from agentic_core import person_rows
+
 PACKAGE = pathlib.Path(__file__).resolve().parent
 REGISTER_FILE = PACKAGE.parent / "docs" / "RETENTION_REGISTER.json"
 
@@ -1158,7 +1160,7 @@ def _erase_seats(name, acct):
                 doc.pop(vsb_id, None)
         if n:
             atomic_write_json(path, doc)
-        return n
+    return n + person_rows.erase_seat_owners(name, acct)
 
 
 def realms_of(acct) -> list:
@@ -1453,8 +1455,8 @@ ERASERS = {
     "care/reviewers.json": ("the person's place on the roster of clinical reviewers (W1718, W3102 review 2)",
                             REVIEWER_KEY, _erase_care_roster),
     #  review 2 (records), W2202 - the erasure takes the person from a seat's history too
-    "people/seats.json": ("a seat's person fill and the ended fills its history keeps (M11's store)", "the account's id",
-                          _erase_seats),
+    "people/seats.json": ("a seat's person fill and the ended fills its history keeps (M11's store); on another person's seat, "
+                          "who entered it and the owner's name become \"an erased account\" (FU-9911)", BY_ID, _erase_seats),
     #  W2204 (merged round R03) - an entity's channels and a person's messages (held: hold H44)
     "computed:agentic_core/org/comms.py:_channels_path": (
         "an entity's channels: the person's account id taken out of every channel's members, posters and maker (W2204, "
@@ -1567,6 +1569,18 @@ ERASERS = {
         "kept whole (SC02)", BY_ID, _erase_gmp_maker),
     "scholar_roster.json": ("the account id W3102 kept on the person's scholars' roster entry taken out (W3102 review "
                             "2); the roster itself is kept by rule (W1974)", REVIEWER_KEY, _erase_scholar_roster_id),
+    #  G186 step 5 (FU-9911) - the stores no erasure reached: whose rule and what stays are person_rows.py's two tables
+    **{k: (row[-1], BY_ID, person_rows.run(k)) for k, row in {**person_rows.TAKEN, **person_rows.DENAMED}.items()},
+    "evolution_proposals.json": ("the proposals composed from the person's own context; one an administrator has decided stays as "
+                                 "that fact, its words and its maker taken out", BY_ID, person_rows.erase_proposals),
+    "integration": ("the person's activity and preferences files; a security report they sent stays as the record that one was "
+                    "received, without their words or name", BY_ID, person_rows.erase_integration),
+    "marketplace": ("the person's listings: one sold, or a business's own, stays for the receipts and the books that name it, with "
+                    "its maker taken out", BY_ID, person_rows.erase_listings),
+    "token_ledger_snapshot.json": ("the person's wallet, its virtual balance with it, and their open sales; a business's half of a "
+                                   "sale that could not be settled stays, naming nobody", BY_ID, person_rows.erase_wallet),
+    "quarantine": ("the person's rows in every store an Owner's script set aside (quarantine/*, _pruned_*), by the rules of the "
+                   "store each was taken from", BY_ID, person_rows.erase_set_aside),
 }
 ERASE_ORDER = tuple(ERASERS)
 #  what the erasure keeps, with its reason (the register's entries say the same)
@@ -1607,7 +1621,7 @@ KEPT = {
 
 def older_copies_said() -> str:
     """FU-9906 review 2 - what on this disk may still hold the person once the erasure is done: said, for no erasure reaches a
-    snapshot, an older copy a restore kept, or what an Owner's command set aside."""
+    snapshot, an older copy a restore kept, or a file set aside by an Owner's command that is not JSON."""
     from agentic_core.ops import snapshots as SN
     try:
         n = SN.outlive_an_erasure()
@@ -1618,8 +1632,9 @@ def older_copies_said() -> str:
     return (f"{n['snapshots']} local snapshot(s) were taken before this and may hold this person: no erasure reaches one. The "
             f"oldest goes when a new one is taken and more than {SN.keep_n()[0]} are held; with the daily snapshot off, they stay. A "
             f"store restored from one is erased of this person again. {n['beside']} older copies beside a store (.before-restore- "
-            f"or .from-backup- in the name) and {n['aside']} folders set aside (_pruned_ or quarantine) may hold them too, and "
-            "nothing deletes those by itself: read each, then delete it")
+            f"or .from-backup- in the name) may hold them too, and nothing deletes those by itself: read each, then delete it. Of "
+            f"{n['aside']} folders set aside (_pruned_ or quarantine) an erasure takes the person's rows out of every JSON file; "
+            f"{n['unread']} file(s) there are of another kind, which it cannot read by row: read each, then delete it")
 
 
 def before_said(acct) -> str:
@@ -1921,6 +1936,7 @@ def erase(name: str, journal: bool = True) -> dict:
         report.setdefault("hooks", []).append({"store": key, "what": what, "by": by, "removed": n})
     if already:
         report["account"] = "already removed before this erasure: its name is in the names' history as removed"
+        report["locks"] = person_rows.sweep_locks(name, acct)
         return _journalled(report, name, acct, journal)
     from agentic_core.auth import remove_account
     removed, why = remove_account.remove(name)
@@ -1928,6 +1944,7 @@ def erase(name: str, journal: bool = True) -> dict:
         report["stopped"] = {"store": "users.json", "why": "the account could not be removed: " +
                              _unnamed(str(why), name)}
         return report
+    report["locks"] = person_rows.sweep_locks(name, acct)    # FU-9911 - a lock's file is named as its store was
     report["account"] = ("removed from the users store with its API keys; its tokens are refused from their next "
                          "request; " + remove_account.RULE)
     return _journalled(report, name, acct, journal)

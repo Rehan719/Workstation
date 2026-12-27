@@ -205,6 +205,7 @@ EXCHANGES_SAID = ("they hold other buyers' and other systems' records together, 
 OWNERS_SAID = "written by the platform's Owner alone, about the platform: not included. " + ASK
 PLATFORM_SAID = "none is kept as a person's record: not included. If you think one is about you: " + ASK
 OTHER_FIELD_SAID = ("a bundle carries the fields its rules name, and leaves out one added since: not included. " + ASK)
+ASIDE_SAID = ("rows taken out of use, which no page shows: not included. Your erasure takes yours out of them too. " + ASK)
 EARLIER_SAID = ("a record that states no time, under a name an earlier account also held: whose it is is not known, so it is not "
                 "included. " + ASK)
 #  FU-3515 (G159 review 2) - WHAT OF THE PLATFORM'S STORES IS A PERSON'S. One row a store: (the store, the part of its
@@ -378,6 +379,19 @@ PERSON_STORES = (
         ALL),
     ("ask_scholar_ai_answers.json", "answers", ("asker_id", "asker"),
         ("id", "asked_at", "question", "type")),
+    #  G186 step 5 (FU-9911) - whole, as the erasure takes each whole (agentic_core/person_rows.py TAKEN)
+    ("handoffs/*.json", None, ("filed_by",),
+        ALL),
+    ("agent_messages/*.json", None, ("posted_by",),
+        ALL),
+    ("horizon/intent.json", None, ("owner_id",),
+        ALL),
+    ("horizon/lessons.json", None, ("owner_id",),
+        ALL),
+    ("meeting_log.json", None, ("owner_id",),
+        ALL),
+    ("token_ledger_snapshot.json", "ledgers", ("<key>",),
+        ("balance", "tier", "total_consumed", "last_refill", "created_at")),
 )
 #  fields of those stores left out on purpose, each said in every person's bundle
 PERSON_FIELDS_OUT = (
@@ -491,7 +505,35 @@ PERSON_PARTS = (
     ("ops_knowledge.json", ("proposed_by", "accepted_by", "deprecated_by", "reconfirmed_by"), DID),
     ("ops_action_runs.json", ("executor", "requested_by"), DID),
     ("ops_support_consents.json", ("by",), DID),
-    ("ops_entity_actions.json", ("by", "for", "offered_by", "accepted_by", "applied_by"), DID))
+    ("ops_entity_actions.json", ("by", "for", "offered_by", "accepted_by", "applied_by"), DID),
+    #  G186 step 5 (FU-9911) - what the erasure takes out of a record that stays (agentic_core/person_rows.py DENAMED)
+    ("board_directives.json", ("owner", "instructed_by"), ("instruction", "owner_as_requested", "business_plan_scope", *DID)),
+    ("board_directives.json", ("asked_by",), ("topic", "domain", *DID)),
+    ("delivery_acceptances.json", ("accepted_by",), ("run_id", "scope", "delivery_sha256", *DID)),
+    ("avatars/ratifications.json", ("user_id",), ("purpose", "modes", "recorded_at", "revoked_at")),
+    ("avatars/ratifications.json", ("signatories[]", "recorded_by", "revoked_by", "cosigned_by"), ("recorded_at", "revoked_at")),
+    ("qms_state_*.json", ("owner_id",), ("id", "label", "status", "opened_at", "meta.description", "meta.organisation",
+                                         "delivery_ref.required_sections")),
+    ("qms_state_*.json", ("corrected_by",), ("id", "correction", "corrected_at")),
+    ("qms_state_*.json", ("by",), ("how", "reason", *DID)),
+    ("evolution_proposals.json", ("maker_account_id",), ("type", "title", "description", "impact", "rationale", "status", "generated_at")),
+    ("integration/*.json", ("owner_id",), ("action", "detail", "title", "severity", "description", "reporter", "status", "ts")),
+    ("horizon/intent.json", ("reflection_tag_by",), ("reflection_tag", "reflection_tag_at")),
+    ("horizon/consumption.json", ("value", "used_well_by", "what_was_formed_by"), ("used_well", "what_was_formed", "created_at")),
+    ("deliverable_costs.json", ("declared_by",), ("cost_wst", "made_of", "declared_at")),
+    ("entity_profiles/*.json", ("declared_by", "cleared_by", "by"), ("value", "declared_at", *DID)),
+    ("entity_specialists.json", ("added_by", "ended_by", "by"), ("discipline", "reviews", "added_at", *DID)),
+    ("entity_signatures.json", ("entered_by", "withdrawn_by", "by"), ("discipline", "reviewed", "date", "entered_at", *DID)),
+    ("economy_invoices.json", ("raised_by", "edited_by", "approved_by", "voided_by", "by"),
+     ("number", "total_wst", "currency", "state", "raised_at", "edited_at", "approved_at", "lines.description", *DID)),
+    ("economy_owner_accruals_pending.json", ("owner", "requested_by"), ("amount_wst", "requested_at", *DID)),
+    ("vsb_contracts.json", ("by", "accepted_by", "offered_by", "rejected_by"), ("reason", *DID)),
+    ("operations_outcomes.json", ("named_by",), ("resource", "kind", "created_at")),
+    ("method_amendments.json", ("filed_by",), ("title", "filed_at")),
+    ("method_breaches.json", ("filed_by",), ("what_happened", "round_id", *DID)),
+    ("economy/*_ledger.json", ("requested_by",), ("reason", "amount", *DID)),
+    ("transformation_runs/*.json", ("asked_by",), ("scope", "objective", *DID)),
+    ("people/seats.json", ("entered_by",), ("entered_at",)))
 #  stores a snapshot does not copy: the person's part is read from the live store as the bundle begins (live_parts)
 NOT_IN_A_SNAPSHOT = ("people/seats.json",)
 #  of the account itself: what the person is known by. How they sign in is THE_EXCEPTION's first row
@@ -573,7 +615,7 @@ LEFT_OUT = {
         "migrations/**")),
     "decisions": ("operations, approvals, changes, costs and audit", DECISIONS_SAID, ELSEWHERE_SAID,
         ("agents/acp_runs.json", "capability_evaluations.json", "capability_decisions.json",
-        "capability_proposals.json", "board_directives.json", "capital_fund.json", "capital_fund_created.json", "change_control/*",
+        "capability_proposals.json", "board_directives.json", "avatars/ratifications.json", "agent_hub_retention.json", "integration/*", "capital_fund.json", "capital_fund_created.json", "change_control/*",
         "commissions.json", "compliance_certificates.json", "dcms_ledger.created", "dcms_ledger.anchor.json",
         "dcms_ledger.jsonl", "dcms_registry.json", "deliverable_costs.json", "delivery_acceptances.json",
         "economy_charity_directives.json", "economy_charity_signals.json", "economy_gate_locks/*",
@@ -591,8 +633,7 @@ LEFT_OUT = {
         "ops_diagnoses.json", "request_log.jsonl", "law_reads/reads.jsonl", "people/platform_roster.json",
         "ivva/runs.json", "ivva/returns/*", "ingestion/adapter.json", "ops_snapshots/**",
         "ops_snapshots/*/MANIFEST.json", "migration_bundles/**", "science/hazard_screen/record.jsonl",
-        "meeting_log.json", "token_ledger_snapshot.json", "horizon/consumption.json", "horizon/intent.json",
-        "horizon/lessons.json", "jobs/jobs.history-*.jsonl", "jobs/jobs.jsonl", "jobs/jobs.jsonl.rolling",
+        "horizon/consumption.json", "jobs/jobs.history-*.jsonl", "jobs/jobs.jsonl", "jobs/jobs.jsonl.rolling",
         "jobs/jobs.lock", "jobs/jobs.torn-*.jsonl", "jobs/loop_exercises/attacks-proposed-*.json",
         "jobs/loop_exercises/ex-*.json", "jobs/loop_exercises/ex-*.json.tmp", "jobs/loop_packages/*/*",
         "jobs/loop_replays/rp-*.json", "jobs/recovery_slot.json", "jobs/replay/*/spec.json",
@@ -600,7 +641,7 @@ LEFT_OUT = {
         "jobs/sandbox/*/result.json.tmp", "jobs/sandbox/*/spec.json", "jobs/verify/*/result.json",
         "jobs/verify/*/result.json.tmp", "jobs/verify/*/spec.json")),
     "shared": ("records two or more people share", SHARED_SAID, ELSEWHERE_SAID,
-        ("agent_messages/*", "handoffs/*", "qep_institutions.json", "qep_teaching_sessions.json", "qep_teaching_records.json",
+        ("qep_institutions.json", "qep_teaching_sessions.json", "qep_teaching_records.json",
         "qep_community.json", "qep_translations.json", "qep_count_permissions.json", "qep_trust/ledger.json",
         "qep_trust/interest.json", "qep_trust/governance.json")),
     "files": ("files (an upload as sent, a drawing, a document, a recording)", FILES_SAID, ELSEWHERE_SAID,
@@ -614,10 +655,10 @@ LEFT_OUT = {
         "science/held/*/*", "owner_release_manifests.json", "owner_outside_review_states.json",
         "owner_own_accounts.json", "regulatory_field_confirmations.json", "migration_customer_import_release.json")),
     "platform": ("the platform's own settings, models, figures and caches", PLATFORM_SAID, ELSEWHERE_SAID,
-        ("SANDBOX.json", "agent_hub_retention.json", "avatars/balance_objectives.json", "avatars/ratifications.json",
+        ("SANDBOX.json", "avatars/balance_objectives.json",
         "training_lineage.json", "chroma_db/*", "governance/protected_entities.json",
         "governance/protected_entities.json.*", "frontier/platform_sessions.json", "genome_engine/constitution.json",
-        "genomes/*", "integration/*", "l7_registry.json", "lab/STOP", "lab/runs/*", "lab/requests_signature.json",
+        "genomes/*", "l7_registry.json", "lab/STOP", "lab/runs/*", "lab/requests_signature.json",
         "model_baselines.json", "model_health_baselines.json", "model_lifecycle.json", "organism_autonomy.json",
         "organism_config.json", "organism_config_history.json", "organism_suspension.json",
         "qep_lessons.json", "quran_cache/*", "sovereign_evolution_roadmap.json",
@@ -1831,6 +1872,7 @@ def person_said(omissions: Dict[str, Dict[str, Any]]) -> None:
          OLD_RUNS_SAID, 0)
     omit(omissions, RUNS_WHAT, RUNS_SAID, 0)
     omit(omissions, "interactions.db, memory.json: an older prompt with nobody's name, or another person's, on it", UNOWNED_SAID, 0)
+    omit(omissions, "quarantine, _pruned_: older rows a command of the Owner's took out of a store and set aside", ASIDE_SAID, 0)
     omit(omissions, "a field of any store that no rule names", OTHER_FIELD_SAID, 0)
     omit(omissions, "a record of any store kept under a name an earlier account held", EARLIER_SAID, 0)
     for p in census("person")[0]:
@@ -1930,8 +1972,8 @@ def _anothers_words(root: pathlib.Path, account_id: str, keys: Dict[str, Optiona
     rows = _whole(root, "board_directives.json") if (root / "board_directives.json").is_file() else []
     for r in rows if isinstance(rows, list) else []:
         if isinstance(r, dict):
-            givers = r.get("owner") in keys or businesses.get(r.get("business_plan_scope") or r.get("scope")) is True
-            if platforms_keeper and not r.get("owner") and (r.get("business_plan_scope") or r.get("scope")
+            givers = r.get("owner") in keys or r.get("asked_by") in keys or businesses.get(r.get("business_plan_scope") or r.get("scope")) is True
+            if platforms_keeper and not r.get("owner") and not r.get("asked_by") and (r.get("business_plan_scope") or r.get("scope")
                                                             or "workstation") == "workstation":
                 continue
             put((_uncarried(r.get(w)) for w in BOARD_WORDS), givers, board=True)

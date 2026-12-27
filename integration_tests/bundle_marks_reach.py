@@ -89,6 +89,11 @@ def read(root):
     return got
 
 
+def mark(name):
+    """The words of a made-up person carry zq<who>zq (bundle_marks_drive.word)."""
+    return next(f"zq{w}zq" for w in ("alice", "bobby", "carol", "david", "paren") if w in name)
+
+
 def missing(root, name, handed_over=False):
     """{store | field: (how many values, one of them)} an erasure of this person takes that their file does not hold."""
     from agentic_core import retention as R
@@ -108,6 +113,10 @@ def missing(root, name, handed_over=False):
     if rep.get("stopped"):
         raise SystemExit(f"the erasure stopped: {rep['stopped']}")
     after, out = read(root), {}
+    #  step 5: and what is left of them anywhere on the disk, but for what the retention register says is kept and why
+    from erasure_marks import left
+    for rel, rows in left(root, name, uid, [mark(name)]).items():
+        out[f"LEFT ON THE DISK {rel} | {rows[0][0]}"] = (len(rows), rows[0][1])
     for rel, rows in before.items():
         left = Counter(after.get(rel, ()))
         for path, v in rows:
@@ -133,8 +142,25 @@ def missing(root, name, handed_over=False):
     return out
 
 
+def set_aside(root):
+    """An older copy of each store whose rows one rule reads, as an Owner's script would have moved it into quarantine/ and
+    _pruned_*/: an erasure looks there too (FU-9911)."""
+    import shutil
+    from agentic_core import person_rows as P
+    from agentic_core.migration import bundle as B
+    pats = {r[0] for r in (*P.TAKEN.values(), *P.DENAMED.values())} | {r[0] for r in B.PERSON_STORES}
+    files = sorted({p for pat in pats for p in root.glob(pat) if p.is_file()})
+    for p in files:
+        for at in ("quarantine/20261201T000000Z", "_pruned_20261201/files"):
+            to = root / at / p.relative_to(root)
+            to.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(p, to)
+    return len(files)
+
+
 if __name__ == "__main__":
     at = pathlib.Path(os.environ["DATA_DIR"])
+    set_aside(at)
     got = {n: missing(at, n, "--handed-over" in sys.argv) for n in sys.argv[2:] if not n.startswith("--")}
     pathlib.Path(sys.argv[1]).write_text(json.dumps(got, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
     os._exit(0)

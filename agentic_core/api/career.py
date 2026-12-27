@@ -497,7 +497,7 @@ class UseListingRequest(BaseModel):
 
 
 @router.post("/job-search/use")
-async def mark_listing_used(req: UseListingRequest):
+async def mark_listing_used(req: UseListingRequest, user: dict | None = Depends(get_current_user)):
     """W454 (refuter F1) — this returned `{"status": "saved"}` and persisted NOTHING while the page flipped
     the card to a green 'Set as Target Job Ad' and the generator never saw the role. Now the listing is
     INGESTED as a `job_ad` entry — the same registry the Studio's upload slots read and the generator
@@ -512,6 +512,8 @@ async def mark_listing_used(req: UseListingRequest):
             + (f"Salary estimate: {req.salary_estimate}\n" if req.salary_estimate else "")
             + f"\n{req.description}\n")
     entry = ingestion_manager.ingest_text(text, filename=f"illustrative-listing-{(req.title or 'role')[:40]}.md",
-                                          category="job_ad")
+                                          category="job_ad",
+                                          #  FU-9911 - whose it is: it was kept with no owner, so no erasure reached it
+                                          owner_id=request_owner_id(user) if isinstance(user, dict) else None)
     return {"status": "attached", "listing_id": req.listing_id or None, "file_id": entry.get("file_id"),
             "category": "job_ad", "title": req.title, "illustrative": True}

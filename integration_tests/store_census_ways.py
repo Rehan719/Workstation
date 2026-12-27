@@ -106,10 +106,7 @@ SAID = {
         "agentic_core/sandbox/replay.py": ("rp-*.json",),
     },
     "the end of a named store's name, or a copy set aside beside it when it could not be read": {
-        "agentic_core/api/capital_fund.py": ("_created.json", "_ledger.json",),
-        "agentic_core/economy/invoices.py": ("_ledger.json",),
-        "agentic_core/economy/populations.py": ("_ledger.json",),
-        "agentic_core/economy/transfers.py": ("_ledger.json",),
+        "agentic_core/api/capital_fund.py": ("_created.json",),
         "agentic_core/economy/ledger.py": ("*.quarantine-*.json",),
         "agentic_core/organism/reconfiguration.py": ("*.quarantine-*-*.json",),
         "agentic_core/religious_domain/api.py": ("*.corrupt-*-*.json", "*.corrupt-*.json",),
@@ -124,7 +121,8 @@ SAID = {
         "agentic_core/mcp/grants.py": ("*.json",),
         "agentic_core/synthesis/content_production.py": ("*.py",),
     },
-    "in integration/, which OPEN names": {
+    "in the register's integration/*, whose rows are erased and carried by the person they are of": {
+        "agentic_core/person_rows.py": ("bounty.json",),
         "agentic_core/api/integration_surface.py": ("bounty.json", "prefs_*.json",),
     },
     "in the platform's logs folder, which NOBODYS names": {

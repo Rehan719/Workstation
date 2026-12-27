@@ -89,6 +89,7 @@ class QualityManagementSystem:
         self.controlled_documents = 0
         self._store_name = f"qms_state_{config_path}.json"
         self._state: Optional[Dict[str, Any]] = None
+        self._read_at: Optional[tuple] = None           # the file's size and time when _state was read or written
         # W534 (FU-298) — why the store could not be read WHOLE, or None. It travels onto defect_summary,
         # because a truncated store makes the non-conformance rate look BETTER: the defects that cannot be
         # read are exactly the ones missing from the numerator.
@@ -98,7 +99,14 @@ class QualityManagementSystem:
 
     # ── persistent state (lazy: data_path resolves the live DATA_DIR at first use) ──
     def _load_state(self) -> Dict[str, Any]:
+        #  FU-9911 - an erasure takes a person's words out of this file, in this process or by a command in another one: a
+        #  copy held in memory from before would write them back at the next defect, so a file that has changed is read again
+        from agentic_core.config import data_path
+        now = self._signature(data_path(self._store_name))
+        if self._state is not None and self._read_at is not None and now != self._read_at:
+            self._state = None
         if self._state is None:
+            self._read_at = now
             # W534 (FU-298) — was load_json_tolerant, which returns a truncated store's recoverable prefix
             # and says NOTHING to the caller. read_json_reported keeps that tolerance (no listing becomes a
             # 500) and hands back WHY, so the figures built from it can disclose that they are partial.
@@ -106,6 +114,14 @@ class QualityManagementSystem:
             self._state, self._store_unreadable = read_json_reported(
                 data_path(self._store_name), {"gates_run": 0, "defects_total": 0, "defects": []})
         return self._state
+
+    @staticmethod
+    def _signature(path: Any) -> tuple:
+        try:
+            st = path.stat()
+        except OSError:
+            return (0, 0, 0)                            # no file is a state of its own
+        return st.st_mtime_ns, st.st_size, st.st_ino
 
     def _save_state(self) -> None:
         """Write _state whole. W1206 (FU-1846): refused with StoreUnavailable while the store could not be read
@@ -115,6 +131,7 @@ class QualityManagementSystem:
             if self._store_unreadable:
                 raise StoreUnavailable(data_path(self._store_name), self._store_unreadable)
             atomic_write_json(data_path(self._store_name), self._state)
+            self._read_at = self._signature(data_path(self._store_name))
 
     def _save_or_refuse(self, writer: str) -> Optional[str]:
         """W1206 (FU-1846) - save, or record why the save was refused and return it. A gate's verdict and a
