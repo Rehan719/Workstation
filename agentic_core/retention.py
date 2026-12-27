@@ -263,7 +263,7 @@ _PLATFORM = "the platform's own state, read by every account by design"
 #  with no scope fails them
 PROCESS_MEMORY = {
     #  G185 (FU-3514; review 1) - the door for a barrier reported with no account: each sender's own times, to bound it
-    "agentic_core/api/accessibility.py:_from": _pm(True, "per sender (a network, or a signed-in account), named only by a "
+    "agentic_core/api/accessibility.py:_from": _pm(True, "per account signed in, or per network of a person who is not, named only by a "
                                                          "digest under a key made at each start: the instants of its "
                                                          "reports in the last 24 hours, dropped as they pass it; never "
                                                          "written, never beside a report"),

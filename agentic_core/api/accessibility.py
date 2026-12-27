@@ -190,7 +190,9 @@ def leave_a_report(body: Report, request: Request) -> Dict[str, Any]:
 
 def kept_reports() -> List[Dict[str, Any]]:
     """Every report as kept (the waiting list reads it too). Raises StoreUnavailable when it cannot be read whole."""
-    return [r for r in read_json_strict(STORE, [], list) if isinstance(r, dict)]
+    #  the join of G185: whatever a kept row holds, it can be written in an answer, so one row never hides the others
+    return [{k: v.encode("utf-8", "replace").decode("utf-8") if isinstance(v, str) else v for k, v in r.items()}
+            for r in read_json_strict(STORE, [], list) if isinstance(r, dict)]
 
 
 @router.get("/accessibility-reports")

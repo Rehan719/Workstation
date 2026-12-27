@@ -249,6 +249,11 @@ def test_fu3514_no_text_a_person_can_send_hides_the_reports_from_the_owner(repor
             sent = c.post(REPORTS, content='{"about": "barrier", ' + rest + f'"{field}": {raw}' + '}', headers={"content-type": "application/json"})
             got = c.get(REPORTS, headers=H["adm"])
             assert sent.status_code == 201 and got.status_code == 200 and len(got.json()["reports"]) == n + 1, (raw, field)
+    #  and a row kept some other way, holding half a character, hides none of them either
+    rows = json.loads(AX.STORE.read_text(encoding="utf-8"))
+    AX.STORE.write_text(json.dumps([*rows, {**rows[0], "id": "AR-HALF", "words": "a \ud800 b"}]), encoding="utf-8")
+    got = c.get(REPORTS, headers=H["adm"])
+    assert got.status_code == 200 and len(got.json()["reports"]) == len(rows) + 1
 
 
 def test_fu3514_the_module_sends_nothing_and_asks_no_model():

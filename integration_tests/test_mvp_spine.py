@@ -90433,7 +90433,8 @@ def test_w1076_fu1264_the_avatar_session_is_one_conversation_for_one_person_answ
     assert hook.count("if (text) sendLatest.current(text);") == 1 and hook.count("sendLatest.current(") == 1
     assert "if (text) sendMessage(text);" not in hook
     #  no rewind offered for a reply the browser speaks
-    spoken = hook[hook.index("if (!readAloud("):hook.index("const resp = await axios.post('/api/v1/avatar/speak'")]
+    #  CHANGED ON PURPOSE (merged round G185, FU-3512): the reply is read through lib/browserSpeech.ts alone
+    spoken = hook[hook.index("        readAloud(voiceable("):hook.index("const resp = await axios.post('/api/v1/avatar/speak'")]
     assert "setHasPlayedAudio(true)" not in spoken
     #  CHANGED ON PURPOSE (2026-12-06, W2404): the reply notes moved whole from "components/avatar/ConversationPanel.tsx"
     #  (which renders them, as the header's assistant and the Output column do) to the one conversation view
@@ -154269,8 +154270,9 @@ _M29_LISTENERS = {
                       "components/LocalVoiceButton.tsx"},
     #  CHANGED ON PURPOSE (merged round G82, FU-2915): the companion's hook starts the browser's recogniser no longer; it
     #  records only where the LOCAL transcriber is installed and posts a WAV to /api/v1/describe/voice (test_g82_)
-    "speechrecognition": {"components/DictateButton.tsx", "pages/enterprise/VSBCockpit.tsx",
-                          "pages/Settings.tsx"},
+    #  CHANGED ON PURPOSE (merged round G185, FU-3512): one module opens the browser's own speech engine, for the three pages
+    #  that did (test_g185_browser_speech.py holds who may use it, and where it is closed)
+    "speechrecognition": {"lib/browserSpeech.ts"},
 }
 #  the Quran platform's own surface: none of it listens, but the one component
 _M29_QEP = ("components/QEPStudio.tsx", "components/HifzPractice.tsx", "components/QEPFlagshipFeatures.tsx",
