@@ -50,6 +50,7 @@ id, time, counts, bytes and verification, never a path or a byte of a store.
 """
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import json
 import os
@@ -107,6 +108,24 @@ NEVER_COPIED = {
     #  G167 review 2 - a child's kept recordings (child_accounts.RECORDINGS_DIR; FU-2937)
     "child_recordings": "a child's kept recordings: kept in the child's own folder only and erased at once when the "
                         "guardian switches keeping off; a copy here would outlive that erasure",
+    #  FU-9906 review 2 - two stores no row of the register names, each found from the source
+    "capability_sidecar": "the plain model ids beside the K_local key (agentic_core/model_tag.py): never copied",
+    "migration_bundle": "what a bundle's restore kept beside the stores: never copied; whoever the bundle was made for "
+                        "holds it",
+}
+#  FU-9906 review 2 - a folder the walk does not enter was passed over in silence. Each is in the manifest now, with why
+SKIP_SAID = {
+    FOLDER: "the snapshots themselves",
+    "ops_sandbox": "the synthetic sink of ATS's alerts: made-up deliveries, sent nowhere, no person's data",
+    "sandbox": "a sandbox's working folder: what one run was given and answered, its result kept by the job store",
+    "__pycache__": "compiled code: no store",
+}
+#  the data folder's own folders in which an Owner's command set records aside
+SET_ASIDE = {
+    "_pruned_*": "records an Owner's command took out of the stores and set aside (scripts/quarantine_test_entities.py, "
+                 "quarantine_test_double_rows.py): never copied, for they are in no store",
+    "quarantine": "stores an Owner's command took out and set aside (scripts/purge_memory_contamination.py): never copied, "
+                  "for they are in no store",
 }
 #  no reason: a store that is written has a row in the register (FU-9906; integration_tests/test_g188_stores_copied.py)
 NOT_NAMED = "no retention register entry names it"
@@ -224,7 +243,8 @@ def keep_n() -> Tuple[int, str]:
     raw = (os.environ.get(KEEP_SETTING) or "").strip()
     if raw.isdigit() and 1 <= int(raw) <= 60:
         return int(raw), f"the server's setting {KEEP_SETTING}"
-    return KEEP_DEFAULT, f"the recommended {KEEP_DEFAULT} (the Owner's ruling MQ10: local snapshots kept 7 days)"
+    return KEEP_DEFAULT, (f"the recommended {KEEP_DEFAULT} (the Owner's ruling MQ10: local snapshots kept 7 days). That is 7 days "
+                          "while one is taken each day: the oldest goes only when a new one is taken")
 
 
 def _sha(p: pathlib.Path) -> str:
@@ -274,6 +294,32 @@ def passing(name: str) -> bool:
         or name.casefold().startswith(older_copies.CHILD_CLOSED)
 
 
+def not_entered(rel: str) -> Optional[str]:
+    """Why the walk does not enter a folder (its path under the data folder), or None: one rule for a snapshot and for the
+    look the test suite ends with."""
+    name = pathlib.PurePosixPath(rel).name
+    if name in NEVER_COPIED:
+        return NEVER_COPIED[name]
+    if name in SKIP_DIRS:
+        return SKIP_SAID[name]
+    if name.startswith("."):
+        return "a hidden folder: work in progress, no store"
+    return next((why for p, why in SET_ASIDE.items() if fnmatch.fnmatchcase(rel, p)), None)
+
+
+def outlive_an_erasure() -> Dict[str, int]:
+    """What on this disk may hold a person past their erasure, in counts: the local snapshots, the older copies a restore
+    kept beside a store, and the folders an Owner's command set aside. No erasure reaches one of them."""
+    root = _root()
+    beside = 0
+    for _, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d != FOLDER]
+        beside += sum(1 for f in files if ".before-restore-" in f or ".from-backup-" in f)
+    aside = sum(1 for d in root.iterdir() if d.is_dir() and any(fnmatch.fnmatchcase(d.name, p) for p in SET_ASIDE)) \
+        if root.is_dir() else 0
+    return {"snapshots": len(_ids()), "beside": beside, "aside": aside}
+
+
 def _owners():
     """The names of the Owner's stores (W3528). One that cannot be told stops a snapshot and a restore, and says so."""
     try:
@@ -294,9 +340,9 @@ def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[
     owners = _owners()
     for dirpath, dirs, files in os.walk(root):
         rel_dir = pathlib.Path(dirpath).relative_to(root)
-        for d in [d for d in dirs if d in NEVER_COPIED]:
-            omitted.append({"path": (rel_dir / d).as_posix() + "/", "why": NEVER_COPIED[d]})
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and d not in NEVER_COPIED and not d.startswith("."))
+        out = {d: why for d in dirs for why in [not_entered((rel_dir / d).as_posix())] if why}
+        omitted += [{"path": (rel_dir / d).as_posix() + "/", "why": out[d]} for d in sorted(out)]
+        dirs[:] = sorted(d for d in dirs if d not in out)
         for name in sorted(files):
             p = pathlib.Path(dirpath) / name
             rel = (rel_dir / name).as_posix()

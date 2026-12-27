@@ -43,8 +43,9 @@ def test_g188_what_the_platform_writes_is_copied_or_left_out_with_a_reason_and_c
     assert all("MONEY, AS OLD AS THE BACKUP" in money[k] for k in ("the live book gone", "the live book emptied", "another installation")), money
     assert money["disguised"][0] == 4 and "not a book" not in money["disguised"], money      # a book by any spelling is a book
     assert money["restored"].startswith("4 entries or fields"), money
-    assert got["realms erased"] == 2 and [r[1] for r in got["realms left"]] == [True, False], got
-    assert got["realms left"][1] == ["a realm of several", False, "an erased account"], got["realms left"]
+    #  CHANGED ON PURPOSE (review 2): the kept realm's name is the erased person's words too, so it is taken out with their name
+    assert got["realms erased"] == 2 and got["realms left"][0] == ["[erased]", False, "an erased account"], got["realms left"]
+    assert [r[1] for r in got["realms left"]] == [False, True], got["realms left"]
 
 
 def test_g188_a_register_row_names_the_path_its_writer_writes(tmp_path, monkeypatch):

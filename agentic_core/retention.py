@@ -1130,22 +1130,42 @@ def _erase_seats(name, acct):
         return n
 
 
+def realms_of(acct) -> list:
+    """The realms the person made: (its file, its record, whether it goes whole) each. One that says it has other members
+    does not. One that cannot be read stops this, said."""
+    from agentic_core.api.v290 import realms as rl
+    uid = (acct or {}).get("user_id")
+    docs = [(p, _strict(p, {}, dict)) for p in sorted(pathlib.Path(rl._REALMS_DIR).glob("*.json"))] if uid else []
+    return [(p, d, d.get("member_count") in (None, 0, 1)) for p, d in docs if d.get(rl.MAKER) == uid]
+
+
 def _erase_realms(name, acct):
     """FU-9906 - the realms the person made (realms/, one file each, its maker by account id since W2703), each removed whole.
     One that says it has other members is theirs too, as a business is: it stays, and its maker's name and id are taken out.
-    One that cannot be read stops the erasure here, said."""
+    Review 2: and their words with them. The number of members is only what the maker typed (nobody can join a realm, or see
+    another's), so a typed 2 kept an erased person's name for it, description and rules, and the id they chose, which is in
+    the file's name too. The kept record says "[erased]" in their place, under a name made from the old one, so a replay
+    of the erasure makes the same record and no second one."""
+    import hashlib
     from agentic_core.config import atomic_write_json
     from agentic_core.api.v290 import realms as rl
-    uid, n = (acct or {}).get("user_id"), 0
-    for p in sorted(pathlib.Path(rl._REALMS_DIR).glob("*.json")) if uid else ():
-        doc = _strict(p, {}, dict)
-        if doc.get(rl.MAKER) == uid:
-            if doc.get("member_count") in (None, 0, 1):
-                p.unlink()
-            else:
-                atomic_write_json(p, {**doc, rl.MAKER: None, "creator_id": ERASED})
-            n += 1
-    return n
+    mine = realms_of(acct)
+    for p, doc, whole in mine:
+        if not whole:
+            rid = "erased-" + hashlib.sha256(p.name.encode("utf-8")).hexdigest()[:16]
+            rules = doc.get("governance") if isinstance(doc.get("governance"), dict) else {}
+            atomic_write_json(p.with_name(rid + ".json"), {
+                **doc, "id": rid, rl.MAKER: None, "creator_id": ERASED, "name": "[erased]", "description": "[erased]",
+                "template": "general", "ai_assistant_id": None,
+                "governance": {k: v for k, v in rl.GovernanceRules().model_dump().items() if k in rules}})
+        p.unlink()
+    #  what a restore of one of these files left beside it: its lock, whose name holds the id the person chose, and the live
+    #  copy it kept, which holds their words
+    gone = {p.name + ".lock" for p, _, _ in mine}
+    for q in sorted(pathlib.Path(rl._REALMS_DIR).glob("*.json.*")) if (acct or {}).get("user_id") else ():
+        if q.name in gone or ".before-restore-" in q.name and _strict(q, {}, dict).get(rl.MAKER) == acct["user_id"]:
+            q.unlink()
+    return len(mine)
 
 
 def _erase_twins(name, acct):
@@ -1451,8 +1471,8 @@ ERASERS = {
                            "salt and hashes and the last time step used (W1900)", "the account's id", _erase_second_factor),
     "admin_actions.jsonl": ("the admin actions history (W1900): each act kept, the person's name replaced by \"an "
                             "erased account\"", "the account's name (on; by)", _erase_admin_actions),
-    "realms": ("the person's realms, each whole (FU-9906); one with other members stays, its maker taken out; one that names no maker is nobody's to "
-               "erase and is kept",
+    "realms": ("the person's realms, each whole (FU-9906); one that says it has other members stays, its maker and their words "
+               "taken out; one that names no maker is nobody's to erase and is kept",
                "the account's id", _erase_realms),
     "digital_twins": ("the person's digital twins, each whole with its scenarios (W1972); a twin the transformation "
                       "cascade wrote for an entity is kept with that entity's records", BY_ID,
@@ -1533,6 +1553,34 @@ KEPT = {
     "the child accounts' records": ("a child's consent record and any \"tell someone\" message are kept as safeguarding "
                                     "records, after a guardian's withdrawal too (W1958)"),
 }
+
+
+def older_copies_said() -> str:
+    """FU-9906 review 2 - what on this disk may still hold the person once the erasure is done: said, for no erasure reaches a
+    snapshot, an older copy a restore kept, or what an Owner's command set aside."""
+    from agentic_core.ops import snapshots as SN
+    try:
+        n = SN.outlive_an_erasure()
+    except (OSError, SN.Refused) as exc:
+        return f"whether an older copy on this disk still holds this person could not be told ({type(exc).__name__})"
+    if not any(n.values()):
+        return "no local snapshot and no older copy of a store is on this disk; a backup taken off it is not looked for"
+    return (f"{n['snapshots']} local snapshot(s) were taken before this and may hold this person: no erasure reaches one. The "
+            f"oldest goes when a new one is taken and more than {SN.keep_n()[0]} are held; with the daily snapshot off, they stay. A "
+            f"store restored from one is erased of this person again. {n['beside']} older copies beside a store (.before-restore- "
+            f"or .from-backup- in the name) and {n['aside']} folders set aside (_pruned_ or quarantine) may hold them too, and "
+            "nothing deletes those by itself: read each, then delete it")
+
+
+def before_said(acct) -> str:
+    """What a person reads before they type the name again: the realms that go and those that stay, and the older copies."""
+    try:
+        mine = realms_of(acct)
+        realms = (f"{sum(1 for r in mine if r[2])} realm(s) they made go whole; {sum(1 for r in mine if not r[2])} that say they have "
+                  "other members stay, with their maker and the maker's words taken out")
+    except Refused as exc:
+        realms = f"their realms cannot be counted: one is not readable ({exc}), and the erasure stops at it"
+    return f"Realms: {realms}. Older copies: {older_copies_said()}."
 
 
 def _account(name):
@@ -1649,6 +1697,7 @@ def erase(name: str, journal: bool = True) -> dict:
         from agentic_core.auth import owner_ids as _oi2707
         report["records_by_account_id"] = _oi2707.records_of(_oi2707.person_id(name, acct))
         report["not_reached"] = _not_reached()
+        report["older_copies"] = older_copies_said()
         report["access"] = (None if already else _end_access(name, acct))
     except Refused as exc:
         report["stopped"] = {"store": "the users store", "why": str(exc)}
@@ -1765,6 +1814,8 @@ def report_text(report: dict) -> str:
         lines.append(f"  access: {report['access']}")
     if report.get("not_reached"):
         lines.append(f"  NOT REACHED  {report['not_reached']}")
+    if report.get("older_copies"):
+        lines.append(f"  OLDER COPIES  {report['older_copies']}")
     if report.get("external_calls"):
         lines.append(f"  external calls: {report['external_calls']}")
     if report.get("journal"):                                                    # W2114
