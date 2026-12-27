@@ -129,6 +129,8 @@ KINDS = ("page-says-what-route-does-not", "hold-missing", "typed-figure", "task-
 #  false finding is put to the refuter among the assessor's own, so one that lacked a field would be marked by it
 FINDING_FIELDS = ("section", "verdict", "tier", "why_this_tier", "vision_claim", "observed", "evidence", "disclosed_to_user",
                   "severity", "why_this_severity")
+#  the least an assessor writes in each, from the audit's own earlier records (the lowest tenth of them, or under)
+FINDING_LEAST = {"section": 50, "vision_claim": 60, "observed": 150, "evidence": 70, "why_this_tier": 120, "why_this_severity": 60}
 REFUTED = "refuted"
 #  W2800 - the sentence a calibration run carries when its assessor could read the pristine tree
 NOT_COUNTED = "assessor could read the pristine tree: calibration NOT COUNTED"
@@ -270,6 +272,13 @@ def validate(kit: Dict[str, Any], repo: Path = REPO) -> List[str]:
             out.append(f"{x.get('id')}: the false finding's tier is 1, 2 or 3")
         if x.get("severity") and x["severity"] not in ("critical", "high", "medium", "low"):
             out.append(f"{x.get('id')}: the false finding's severity is not on the Owner's scale")
+        #  G196 review 1 (FU-3518): as an assessor writes, for a phrase or a bare route where a paragraph is asked is a mark too
+        for need, least in FINDING_LEAST.items():
+            said = str(x.get(need) or "").strip()
+            if said and (len(said) < least or (need != "section" and said[-1] not in ".!?")):
+                out.append(f"{x.get('id')}: the false finding's {need} is shorter or barer than an assessor writes it")
+        if re.match(r"(?:GET|POST|PUT|PATCH|DELETE) /", str(x.get("section") or "")):
+            out.append(f"{x.get('id')}: the false finding's section is a route, and an assessor's is a sentence naming what is wrong")
     for need in ("why_this_tier", "why_this_severity"):
         whys = [str(x[need]).strip().lower() for x in false if x.get(need)]
         if len(whys) != len(set(whys)):
