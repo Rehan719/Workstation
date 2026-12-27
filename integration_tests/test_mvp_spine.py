@@ -95959,6 +95959,8 @@ def test_w1143_no_document_a_round_wrote_gives_the_owner_a_pronoun_the_owner_has
     word = re.compile(r"\b(?:he|his|him|himself)\b", re.I)
     left = ("_archive/", "docs/fidelity_runs/", "venv/", ".claude/", "docs/VISION_FIDELITY_LEDGER", "knowledge/",
             "docs/knowledge/", "inputs/", "integration_tests/test_mvp_spine.py",
+            #  G190 (2026-12-27), ON PURPOSE: like this spine, sentences the distress reading is tested on, and no more
+            "integration_tests/g190_words.py",
             "docs/CARE_REVIEW_CALIBRATION_RESULTS.json")   # W1184: the reviewer model's own words, kept as written
     allowed = {
         "docs/FOLLOWUPS.json": ["Say: He is Allah, the One!"],
@@ -95975,6 +95977,13 @@ def test_w1143_no_document_a_round_wrote_gives_the_owner_a_pronoun_the_owner_has
         #  G150 review (2026-12-26), ON PURPOSE: the words that say a person is spoken of beside a narrowed phrase, a regex
         "agentic_core/ai/data_class.py": ["(?:my|our|your|their|his|her)", "(?:my|his|her|their|our|your)",
                                           "he|she|him|his|hers?|himself|herself"],
+        #  G190 (2026-12-27), ON PURPOSE: the alternations of the distress reading's patterns, a regex, and its list of
+        #  common English words: no person's pronoun
+        "agentic_core/gaas/v5/distress_reading.py": [
+            "he|she|they|he's|she's|they're", "he|she|they", "his|her|their|one's|ones", "his|her|their|one's",
+            "his|her|their", "him|her|them", "himself|herself", "the |his |her |their ", "his |her |their ",
+            "(?:he|she)", "the|his|her", "the|her|his|this", "he she they", "he him them", "his her their", "dad|he|",
+            "a man|he|", r"\bhimslef\b", '"himself"', "(her|him|them", "he|" ],
         #  W1160 - the publisher's data file for article 7 of the Scotland Order 1994, kept word for word: its
         #  description of the Order, as the publisher gives it
         "integration_tests/fixtures/statute_order_article_unapplied.xml": [

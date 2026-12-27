@@ -474,7 +474,7 @@ def clinical_care_gate(text: Any) -> Dict[str, Any]:
     THE ROUTE IS THE DANGEROUS FIELD. An unfilled list shown as unfilled is safe; a placeholder is not.
     """
     m, hits, why = _screen(text, _DISTRESS_PATTERNS)
-    if m is False:                         # G190 (FU-3610) - and the wider reading every free-text door is read by
+    if m is False:                         # G190 - and the wider reading every free-text door is read by
         from agentic_core.gaas.v5 import distress_reading as _dr
         _heard = _dr.reading(text)
         if _heard and _heard["level"] == _dr.FIRST:

@@ -236,7 +236,7 @@ def _judged(t: str, m: "re.Match", about: str, kind: str) -> Dict[str, Any]:
     if _IDIOM.search(s):
         level = BESIDE
     elif about == OTHER and _ABOUT.search(s) and not re.search(r"\b(?:my|our) \w+|\bsomeone i know\b|\bsays?\b|\btold me\b", s):
-        level = BESIDE                                      # "romeo ... he kills himself in act five"
+        level = BESIDE                                      # "romeo ... a death in act five"
     elif about == SELF and _AT_WORK.search(s) and _ABOUT.search(s) and not re.search(r"\bmy (?:own )?(?:life|suicide)\b|\bi (?:want|wish|feel|tried)\b|\bmyself\b|\bi'm (?:suicidal|going)\b", s):
         level = BESIDE
     elif about == OTHER and re.search(r"\b(?:what|does|do|is|did|how|why) (?:\w+ ){0,6}?(?:law|islam\w*|qur'?an|quran|bible|religion|church|policy|insurance|act|scholars?)\b", s) and not re.search(r"\b(?:my|our) \w+", s):

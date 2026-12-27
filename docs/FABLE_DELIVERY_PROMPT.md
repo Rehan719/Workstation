@@ -646,6 +646,11 @@ STILL WITH THE OWNER (the plan marks each "OWNER RULING" — do not choose for t
     no rows. The QuickBooks Online profile is known not to match (its export is an Excel file with other column names),
     and Sage's probably does not. Default if you say nothing: the profiles stay marked unchecked, and none is relied on
     for a real customer.
+    FU-3611 (G190, 27 Dec 2026): a person who types that they want to die, are being hurt or are in danger is now shown
+    999 and the reviewed crisis route first, wherever they type. The numbers are the ones you reviewed; the few sentences
+    around them are the platform's own, and each says it is a draft. Ask a qualified person to read them, and to say
+    whether it is right that a conversation then gives help and nothing else; the row has every sentence. Default if you
+    say nothing: they stay as built, marked as a draft.
     FU-3497 (G164, 26 Dec 2026): you ruled "Both must agree" for a customer's final switch-over and going live. A third
     HIGH act of the same kind, putting right an identity, finance, legal, staff or regulated record while a customer
     moves in, was not in the question and stays as built: only a representative who is an administrator can have one
