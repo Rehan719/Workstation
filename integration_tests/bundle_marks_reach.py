@@ -17,11 +17,12 @@ from collections import Counter
 #  once a business is another's: what the platform composed about it is its new owner's words (bundle.py ASKS_SAID, said in
 #  the file); what its old owner typed is still in their file
 HANDED_OVER = (
-    (r"interactions\.db", r"logs/(user_query|ai_response)"), (r"memory\.json", r"\[\]/text"),
+    (r"interactions\.db", r"logs/(user_query|ai_response|said)"), (r"memory\.json", r"\[\]/text"),
     (r"support_tickets\.json", r"\[\]/answer/text"))
 NOT_THEIRS = (                                          # (store, field) as regular expressions: why it is not in the file
     (r"users\.json", r"[^/]*/(password_\w+|hashed_password|refresh_chains/.*|api_keys/.*)", "security: what signs in"),
     (r"users\.json", r"[^/]*/(made_through/.*|review_\w+)", "administration: by which door the account was made"),
+    (r"org_cascade_runs\.json", r"\[\]/ueg_hash", "a digest of the run the file holds; no field named like a credential is exported"),
     (r"(second_factor|outside_signin|child_codes)\.json|mcp/.*", r".*", "security"),
     (r"(teacher_vetting|qep_moderation)\.json", r".*", "safety"),
     (r"(admin_actions\.jsonl|record_returns\.json|qep_teachers\.json|qep_lesson_authors\.json|care/reviewers\.json|"

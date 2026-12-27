@@ -75,7 +75,7 @@ def test_g186_a_beat_and_a_job_run_in_a_persons_request_are_the_platforms_and_th
 #  it asks no model (or is a thread with no context: what it asked would not be kept)
 STARTS = {
     "ai/gateway.py": ("none", 1), "api/_client_left.py": ("carries", 2), "api/migrations.py": ("none", 1),
-    "api/science.py": ("carries", 2), "api/v138/ceo.py": ("platform", 1), "app_mvp.py": ("none", 1),
+    "api/science.py": ("carries", 2), "api/v138/ceo.py": ("platform", 1), "app_mvp.py": ("none", 2),
     "avatars/output/multimodal_renderer.py": ("none", 2), "avatars/tools/event_bus.py": ("platform", 1),
     "interop/agui/adapter.py": ("carries", 3), "ivva/capacity.py": ("none", 4),
     "mcp/wire.py": ("none", 1), "organism/heartbeat.py": ("platform", 1), "organism/host_observation.py": ("none", 1),
