@@ -588,6 +588,8 @@ def erase_owner(owner_id: Optional[str]) -> int:
     is theirs. The "_single" file names no account and is never removed here."""
     if not isinstance(owner_id, str) or not owner_id:
         return 0
+    from agentic_core.science import observatory
+    observatory.erase_due(owner_id)                     # FU-9911 - and when their topics are next to run
     path = _path(owner_key(owner_id))
     if not path.exists():
         return 0

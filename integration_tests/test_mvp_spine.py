@@ -92499,8 +92499,7 @@ def test_w1093_fu1271_a_cascade_run_for_an_entity_is_curated_listed_and_attribut
     - the owner curating their own run reaches the entity's gate, and once it is met the listing is theirs: its
       creator is the person signed in, and the curated record names them;
     - the run history and the proposed catalogue list an entity's run only for its owner and an administrator, a run
-      for the platform for everyone when it says it was made without the Owner's record (W3542) and else for an
-      administrator, and a catalogue whose run is not found only for an administrator; the total
+      for the platform that names no asker only for an administrator (W3547), and a catalogue whose run is not found only for an administrator; the total
       counts what is listed, and the basis says the listing is narrowed;
     - with sign-in off nothing changes.
     The stores are shared with the suite's other tests: this test keeps their bytes and puts them back."""
@@ -92548,13 +92547,13 @@ def test_w1093_fu1271_a_cascade_run_for_an_entity_is_curated_listed_and_attribut
                        encoding="utf-8")
         rr = read_json_strict(runs, missing=[], expect=list)
         #  run 4 names the owner's entity by a path that steps out of the entities' folder and back: not an entity id
-        scope = {1: vid, 2: "workstation", 4: f"../{_vs._VSB_STORE.name}/{vid}", 5: "workstation"}
+        scope = {1: vid, 2: "workstation", 4: f"../{_vs._VSB_STORE.name}/{vid}"}
         rr += [{"run_id": f"{run}{n}", "mission": f"a made-up mission {n}", "created_at": now,
-                "business_plan_scope": s, **({"withheld": "made up"} if n == 2 else {})} for n, s in scope.items()]
+                "business_plan_scope": s} for n, s in scope.items()]
         atomic_write_json(runs, rr)
         rows = read_json_strict(cat, missing=[], expect=list)
         rows += [{"run_id": f"{run}{n}", "mission": f"a made-up mission {n}", "domain": "w1093", "status": "proposed",
-                  "items": [offering], "items_basis": "made up", "raw": "made up", "created_at": now} for n in (1, 2, 3, 4, 5)]
+                  "items": [offering], "items_basis": "made up", "raw": "made up", "created_at": now} for n in (1, 2, 3, 4)]
         atomic_write_json(cat, rows)
 
         #  another person's run is answered as one that does not exist; another person's entity, as one that does not
@@ -92581,23 +92580,30 @@ def test_w1093_fu1271_a_cascade_run_for_an_entity_is_curated_listed_and_attribut
         assert (lst.get("vsb_id"), lst.get("creator_id")) == (vid, who["own"]), lst
         assert row(1)["status"] == "curated" and row(1)["curated"][0]["by"] == who["own"], row(1)
 
-        #  an entity's run is listed for its owner and an administrator; the platform's for everyone when made without the
-        #  Owner's record; one that does not say so (5), one not found, or one whose scope is not an entity id, for an administrator
-        for path, key, want in (("/api/v1/swarm/cascade/runs", "runs", ({1, 2}, {2}, {1, 2, 4, 5})),
-                                ("/api/v1/swarm/catalogue/proposed", "proposed", ({1, 2}, {2}, {1, 2, 3, 4, 5}))):
+        #  CHANGED ON PURPOSE (W3547, FU-3680; as G186 has it): a run for the platform that names no asker was
+        #  listed for everyone, its mission another person's words; it is an administrator's, and no asker is guessed
+        #  an entity's run is listed for its owner and an administrator; the platform's for an administrator; one not found,
+        #  or one whose scope is not an entity id, for an administrator
+        for path, key, want in (("/api/v1/swarm/cascade/runs", "runs", ({1}, set(), {1, 2, 4})),
+                                ("/api/v1/swarm/catalogue/proposed", "proposed", ({1}, set(), {1, 2, 3, 4}))):
             got = {k: seen(k, path, key) for k in ("own", "two", "adm")}
             assert [got[k][1] for k in ("own", "two", "adm")] == [{f"{run}{n}" for n in w} for w in want], (path, got)
+        #  CHANGED ON PURPOSE (W3547): opened by its id, one with no asker's name answers as none
+        none = client.post(f"/api/v1/swarm/cascade/runs/w1093-no-run-{tag}/accept", headers=H["two"], json={"delivery_sha256": "0"})
+        hid = client.post(f"/api/v1/swarm/cascade/runs/{run}2/accept", headers=H["two"], json={"delivery_sha256": "0"})
+        assert hid.status_code == 404 and hid.text == none.text.replace(f"w1093-no-run-{tag}", f"{run}2")
         body = {k: seen(k, "/api/v1/swarm/cascade/runs", "runs")[0] for k in ("own", "two", "adm")}
         assert body["own"]["total"] == body["two"]["total"] + 1 and body["adm"]["total"] >= body["own"]["total"]
-        assert body["two"]["total_basis"].endswith("for the platform or for an entity of yours"), body["two"]
+        #  CHANGED ON PURPOSE (W3547): the basis says too that a run kept with no asker is an administrator's
+        yours3547 = "for the platform or for an entity of yours; one kept before a run named its asker is an administrator's"
+        assert body["two"]["total_basis"].endswith(yours3547), body["two"]
         assert body["adm"]["total_basis"] == "every run persisted in the cascade history", body["adm"]["total_basis"]
-        assert seen("two", "/api/v1/swarm/catalogue/proposed", "proposed")[0]["listing_basis"].endswith(
-            "for the platform or for an entity of yours")
+        assert seen("two", "/api/v1/swarm/catalogue/proposed", "proposed")[0]["listing_basis"].endswith(yours3547)
 
         #  with sign-in off nothing changes: every run is listed, and the one person curates with the name they give
         monkeypatch.setenv("AUTH_ENABLED", "false")
-        assert seen(None, "/api/v1/swarm/catalogue/proposed", "proposed")[1] == {f"{run}{n}" for n in (1, 2, 3, 4, 5)}
-        assert seen(None, "/api/v1/swarm/cascade/runs", "runs")[1] == {f"{run}{n}" for n in (1, 2, 4, 5)}
+        assert seen(None, "/api/v1/swarm/catalogue/proposed", "proposed")[1] == {f"{run}{n}" for n in (1, 2, 3, 4)}
+        assert seen(None, "/api/v1/swarm/cascade/runs", "runs")[1] == {f"{run}{n}" for n in (1, 2, 4)}
         off = curate(None, 3)
         assert off.status_code == 200 and row(3)["curated"][0]["by"] == "owner", off.text[:300]
     finally:
@@ -130360,6 +130366,11 @@ def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each
             "agentic_core/auth/record_returns.py": (
                 "an administrator offers an allocation or a request that is no one's to the account holding the name it "
                 "is kept beside; that person is shown its times and state, never another's, and no figure"),
+            #  CHANGED ON PURPOSE (2026-12-27, G186 step 5, FU-9911): a person's own rows are erased and carried
+            "agentic_core/migration/bundle.py": (
+                "a person's own file carries the rows that name their account as the owner, and no one else's; driven: "
+                "test_g186_step5_the_persons_file_carries_each_and_nobody_elses"),
+            "agentic_core/person_rows.py": "the erasure takes the erased person's own rows out; it shows none",
         }
         root = pathlib.Path(hz.__file__).resolve().parents[1]
         door = re.compile(r"from agentic_core\.horizon import[^\n]*\b(?:kernel|muhasabah|archive)\b|agentic_core\.horizon"
@@ -139361,6 +139372,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         #  CHANGED ON PURPOSE (G169 review 1, FU-3256): whether an outside user can sign in, for a latent seat's condition
         "agentic_core/org/design.py": "G169 review 1 (FU-3256) - an AI tester's account is no outside user, so it never "
                                       "meets a seat's condition; it reads to leave out",
+        #  CHANGED ON PURPOSE (merged round G186, FU-9909): a person's own bundle carries their own account's row
+        "agentic_core/migration/bundle.py": "G186 - the tester role is one of the fields of a person's own account that "
+                                            "their own file carries; nothing is decided by it",
         #  CHANGED ON PURPOSE (2026-12-19, merged round G49, FU-2075): the vetting record refuses a tester's account
         "agentic_core/auth/teacher_vetting.py": "G49 (FU-2075) - no vetting record is kept for an AI tester's or a "
                                                 "tester-role account, so neither is linked to a child; it reads to refuse",
@@ -148336,7 +148350,10 @@ def test_w1717_an_administrators_erasure_of_one_made_up_person_reaches_every_sto
     left = _rt.canary_reach(root, ca)
     for f in left:
         hit = _rt.entry_for(f, reg)
-        assert hit and hit[0] in kept, ("L1: an erasable store still holds the erased person's canary", f, hit)
+        #  CHANGED ON PURPOSE (2026-12-27, G186 step 5, FU-9911): an erasure now reaches a business's stores for the names and
+        #  words that are the person's alone, and the entry's "leaves" says what of a business's record stays, and why
+        assert hit and (hit[0] in kept or len(entries[hit[0]].get("leaves") or "") > 40), (
+            "L1: an erasable store still holds the erased person's canary, and no entry says why", f, hit)
     mem = json.loads((root / "memory.json").read_text(encoding="utf-8"))
     assert [r for r in mem if ca in json.dumps(r)] == [], "L1: a row of ann's is in memory"
     db = root / "interactions.db"
@@ -187069,6 +187086,11 @@ W3101R2_NAME_COMPARES_JUDGED = {
         (1, _W3101R2_ERASE),
     ("agentic_core/religious_domain/memorisation_extras/plans.py", "erase_person", "owner == name"):
         (1, _W3101R2_ERASE),
+    #  CHANGED ON PURPOSE (2026-12-27, G186 step 5, FU-9911)
+    ("agentic_core/person_rows.py", "is_them", "x == who.name"): (
+        1, "the erasure, in a copy set aside that no page reads: only where no other account ever held the name"),
+    ("agentic_core/person_rows.py", "sweep_locks", "said == who.name"): (
+        1, "the erasure: a lock left beside no store, named for the person, only where no other account ever held the name"),
     ("agentic_core/retention.py", "_erase_memory", "r['metadata'].get('owner_id') == name"): (1, _W3101R2_ERASE),
     ("agentic_core/retention.py", "_erase_workspace", "doc.get('owner_id') != name"): (1, _W3101R2_ERASE),
     ("agentic_core/retention.py", "_external", "r['metadata'].get('owner_id') == name"):
@@ -190385,6 +190407,9 @@ W3102R2_NAME_QUERIES_JUDGED = {
     ("agentic_core/ai/logger.py", "return_row", "AND owner_id = ?"):
         (1, "binds one row chosen by its kept id; the name is a second condition only, so a row whose name changed "
             "since it was offered is not bound (auth/record_returns.py asks the name's holder again first)"),
+    #  CHANGED ON PURPOSE (G186, FU-3517): a count for the erasure's report, judged here (step 1 added it unjudged)
+    ("agentic_core/ai/logger.py", "unowned_rows", "WHERE owner_id IS NOT"):
+        (1, "counts the rows under any name that do not say why they are that person's; it selects nobody's and shows none"),
     ("agentic_core/ai/logger.py", "returned_ids", "WHERE owner_id = ?"):
         (1, "reads only which of a name's rows were returned and to which account id, for api/kept.py, which keeps "
             "the caller's by the account-id rule (kept._theirs) and never shows the map"),
@@ -199250,8 +199275,12 @@ def test_w2013_an_entitys_commission_is_its_founders_alone_on_the_floor_never_co
 
     #  L6 - the founder's erasure reaches their words; nothing is deleted
     assert EP.HOOKS["commissions.json"][2] == "agentic_core.api.commissions:erase_hook"
+    #  the erasure is written in a journal of this test's own: left in the process's, a later test's full replay (W2114) erases
+    #  this person again
+    monkeypatch.setattr(EP, "journal_paths", lambda: [tmp_path / EP.JOURNAL_NAME])
     rep = retention.erase(P["a"][0])
     assert not rep.get("stopped"), rep.get("stopped")
+    assert P["a"][0] in (tmp_path / EP.JOURNAL_NAME).read_text(encoding="utf-8")
     assert any(h["store"] == "commissions.json" and h["removed"] == 1 for h in rep.get("hooks") or []), rep.get("hooks")
     after = json.loads(store.read_text(encoding="utf-8"))["commissions"][ca["id"]]
     assert after["need"]["what"] == "[erased]" and after["opened_by"] == CM.ERASED and can not in json.dumps(after)

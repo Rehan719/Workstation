@@ -83,6 +83,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the hub messages the person posted, each whole",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -144,7 +148,11 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record."
+   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record.",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the assembly specifications the person saved",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   }
   },
   {
    "store": "avatar_keys.json",
@@ -180,6 +188,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the objectives stay in force; who set them is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -198,7 +210,12 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: that an approval was given, for which modes and when, stays, ended; the learner's name and the purpose they wrote are taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "that an approval was given, for which modes and when, ended at the erasure"
   },
   {
    "store": "capability_evaluations.json",
@@ -234,6 +251,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: that a capability was decided on, how and when, stays; which administrator decided is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -288,7 +309,12 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the Board's record that a directive was given or a topic put, when and of which scope, stays; who gave it is taken out, with their words and what was composed from them",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "that a directive was given or a topic put, when, for which plan, and how it was governed"
   },
   {
    "store": "business_plans",
@@ -361,7 +387,8 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record."
+   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record.",
+   "leaves": "the note a reviewer wrote on another person's hold: it is the answer that person was given about their own care, kept with their record and gone with their erasure; the reviewer's name and account id are taken out"
   },
   {
    "store": "care/reviewers.json",
@@ -404,7 +431,7 @@
     "$.title",
     "$.owner_account_id"
    ],
-   "kept": "a change request is the platform's record of what was decided, attested in the UEG chain; not decided: the Owner's. W3102 review 2 (FU-2423): the change is kept, and its submitter's name (submitted_by) and the asker's of a fund request it carries (fund_request and reversal_request requested_by) become \"an erased account\", the account id W3102 stamped beside each taken out (agentic_core.retention.erase: the submitter of a change and the asker of a fund request a change carries (W3102 review 2): each change kept, the record of what was decided; submitted_by and requested_by become \"an erased account\" and the id beside each is taken out; the decided body is untouched; by the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)); the decided body is untouched (its digest binds it), and who reviewed and decided it (audit_trail[*].by) is kept as before",
+   "kept": "a change request is the platform's record of what was decided, attested in the UEG chain; not decided: the Owner's. W3102 review 2 (FU-2423): the change is kept, and its submitter's name (submitted_by) and the asker's of a fund request it carries (fund_request and reversal_request requested_by) become \"an erased account\", the account id W3102 stamped beside each taken out (agentic_core.retention.erase: the submitter of a change and the asker of a fund request a change carries (W3102 review 2): each change kept, the record of what was decided; submitted_by and requested_by become \"an erased account\" and the id beside each is taken out; the decided body is untouched; by the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)); the decided body is untouched (its digest binds it), but for a change filed from an erased person's evolution proposal, which loses the proposal's words (agentic_core.person_rows.change_words); so the title, the reasons and the rollback plan a person typed in a change they filed themselves stay, and how long is not decided: the Owner's (FU-3830); and who reviewed and decided it (audit_trail[*].by) is kept as before",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -486,7 +513,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "certificates of a business's screening from an earlier version, only read today: kept with the business (decision 19)"
   },
   {
    "store": "composition_runs.json",
@@ -513,7 +541,11 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record."
+   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record.",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the runs of the person's compositions",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   }
   },
   {
    "store": "computed:agentic_core/api/agreements.py:_path",
@@ -539,7 +571,8 @@
     "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    },
    "holds": "per maker (owner): each agreement's text, versions, parties, reviews, approval, dates and obligations; each party (a person or registered body, as entered); each asset (what, who owns and possesses it, its evidence and use)",
-   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record."
+   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record.",
+   "leaves": "an agreement, a party or an asset that concerns one of the person's businesses, whole, with the owner's name and the words they typed: it proves what the business agreed. It is the record of a business, which an erasure of its owner keeps (decision 19)."
   },
   {
    "store": "computed:agentic_core/api/economy.py:name_protected_entities",
@@ -617,7 +650,12 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: a business's own profile stays with it (decision 19); who declared a field is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "a business's own fields (its legal form, its size, a note), as they were declared. It is the record of a business, which an erasure of its owner keeps (decision 19)."
   },
   {
    "store": "computed:agentic_core/economy/funding.py:_path",
@@ -636,7 +674,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "a business's funding records as they were typed: the need, the source and its address, the certificate. It is the record of a business, which an erasure of its owner keeps (decision 19)."
   },
   {
    "store": "computed:agentic_core/economy/obligations.py:_path",
@@ -655,7 +694,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "what a business owes, to whom and by when, as it was typed. It is the record of a business, which an erasure of its owner keeps (decision 19)."
   },
   {
    "store": "computed:agentic_core/religious_domain/consent.py:_path",
@@ -797,14 +837,14 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
-   "holds": "the script of an animation as it was given, its file named by the time only; no account id",
-   "kept": "no route and no loop calls its writer today (a tool of the AI CEO that nothing dispatches), and a file names no account, so no erasure can tell whose it is",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "holds": "the script of an animation as it was given, its file named by the time only; no account id",
+   "kept": "no route and no loop calls its writer today (a tool of the AI CEO that nothing dispatches), and a file names no account, so no erasure can tell whose it is"
   },
   {
    "store": "computed:agentic_core/synthesis/content_production.py:produce_scientific_draft",
@@ -817,14 +857,14 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
-   "holds": "a draft paper on a topic: the topic (in the file's name too) and the data summary as they were given; no account id",
-   "kept": "no route and no loop calls its writer today (a tool of the AI CEO that nothing dispatches), and a file names no account, so no erasure can tell whose it is",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "holds": "a draft paper on a topic: the topic (in the file's name too) and the data summary as they were given; no account id",
+   "kept": "no route and no loop calls its writer today (a tool of the AI CEO that nothing dispatches), and a file names no account, so no erasure can tell whose it is"
   },
   {
    "store": "computed:agentic_core/vbs/dcms.py:_marker_path",
@@ -859,6 +899,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: every defect stays, with its figures, its state and its dates; who reported, corrected or closed it is taken out with what they wrote (the same file: qms_state_vbs.json)",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -877,6 +921,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: every defect stays, with its figures, its state and its dates; who reported, corrected or closed it is taken out with what they wrote (the same file: qms_state_vbs.json)",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -918,7 +966,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "the count and the seal of the document ledger's last line: no person's word and no account"
   },
   {
    "store": "dcms_ledger.jsonl",
@@ -936,7 +985,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "the platform's document control (ISO 9001 7.5): each line seals the bytes of the one before it, so a line changed or taken out breaks the chain for every document after it, a business's and another person's too. The erasure takes nothing out of it. It keeps a document as it was filed (up to 16,000 characters), the name typed as its author, and the maker's account id; once the account is gone, only the names' history says whose that id was. How long it is kept is the Owner's to decide"
   },
   {
    "store": "dcms_registry.json",
@@ -954,7 +1004,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "the document register an earlier version kept, carried into the ledger once and written no more: kept for what the ledger's first line seals"
   },
   {
    "store": "deliverable_costs.json",
@@ -972,7 +1023,12 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: a business's declared cost stays with it (decision 19); who declared it is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "a business's cost and what it is made of, as they were declared. It is the record of a business, which an erasure of its owner keeps (decision 19)."
   },
   {
    "store": "deliverables.json",
@@ -993,14 +1049,18 @@
     "$[*].versions[*].brief",
     "$[*].versions[*].content"
    ],
-   "kept": "an entity record of the entity the person founded: kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817); the drill removes nothing from an entity record. OWNER RULING 2026-11-27 (W1501, decision 19): what a person's erasure does to a living entity they own goes to the solicitor (FU-1817); meanwhile the erasure drill reports and removes nothing from an entity record. (an entity's deliverables)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record."
+   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record.",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the person's deliverables made for no business; a business's stay with it (decision 19)",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "one made for a business, whole, with the owner's name and words. It is the record of a business, which an erasure of its owner keeps (decision 19)."
   },
   {
    "store": "delivery_acceptances.json",
@@ -1018,6 +1078,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: that a named version of a delivery was accepted, and when, stays; who accepted is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -1062,7 +1126,12 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: a posting is never repriced or removed; who asked for a reversal, and their reason, are taken out. The memo of a transfer between two businesses stays with both their books",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "every posting, with a transfer's memo as it was typed: a past posting is never repriced or removed, and the business it was paid to reads the same memo."
   },
   {
    "store": "economy_charity_directives.json",
@@ -1080,7 +1149,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "a business's own setting: which causes it gives to. No account is named"
   },
   {
    "store": "economy_charity_signals.json",
@@ -1098,7 +1168,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "causes an administrator entered, each with the administrator's name: an administrator's act (the exception of 2026-12-26), and no one else can write it"
   },
   {
    "store": "economy_funding",
@@ -1117,7 +1188,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "a business's funding records as they were typed: the need, the source and its address, the certificate. It is the record of a business, which an erasure of its owner keeps (decision 19)."
   },
   {
    "store": "economy_gate_locks",
@@ -1153,7 +1225,12 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: an invoice is a record of the books two businesses share and is kept: its number, lines, amounts and dates; who raised, changed or approved it is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "an invoice between two businesses, with its lines as they were written: a record of both their books, kept because each side answers for it."
   },
   {
    "store": "economy_obligations",
@@ -1172,7 +1249,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "what a business owes, to whom and by when, as it was typed. It is the record of a business, which an erasure of its owner keeps (decision 19)."
   },
   {
    "store": "economy_owner_accruals_pending.json",
@@ -1190,6 +1268,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: an accrual that waits to be booked stays; the owner's name on it is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -1229,7 +1311,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "money on its way between two businesses, with the memo as it was typed: a record of both their books, kept until and after it is booked. No account is named"
   },
   {
    "store": "economy_venture_funding_share.json",
@@ -1247,7 +1330,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "a business's own setting: a figure and when it was set. No account is named"
   },
   {
    "store": "economy_ventures_portfolio.json",
@@ -1286,7 +1370,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "a business's own setting: how its virtual money is shared out. No account is named"
   },
   {
    "store": "entity_signatures.json",
@@ -1304,7 +1389,12 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: a specialist's sign-off proves a version was reviewed and stays with the business (decision 19); who entered it is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "a specialist's sign-off of a version, by name: it proves that the version was reviewed. It is the record of a business, which an erasure of its owner keeps (decision 19)."
   },
   {
    "store": "entity_specialists.json",
@@ -1322,7 +1412,12 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: a business's list of its specialists, who are other people, stays with it (decision 19); who entered one is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "a business's specialists: another person's name, credential and what they review, as the owner entered them. It is the record of a business, which an erasure of its owner keeps (decision 19)."
   },
   {
    "store": "evolution_proposals.json",
@@ -1340,6 +1435,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the proposals composed from the person's own context; one an administrator has decided stays as that fact, its words and its maker taken out, and the change filed from it loses the same words",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -1555,6 +1654,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the work-orders the person filed, each whole",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -1619,6 +1722,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: a run's figures stay; the account it was attributed to is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -1655,7 +1762,12 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: what the person typed to be observed goes whole; their words on another record are taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "older": "a row an earlier version wrote does not say whose words are in the label of a run it watched, or typed into an address it watched, so no erasure can tell whose it is: it stays, and the erasure's report says so"
   },
   {
    "store": "horizon/lessons.json",
@@ -1673,6 +1785,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the lessons the person wrote; a change filed from one is Change Control's own record",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -1701,7 +1817,8 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record."
+   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record.",
+   "older": "a row an earlier version wrote does not say who used an example listing, so no erasure can tell whose it is: it stays, and the erasure's report says so"
   },
   {
    "store": "integration",
@@ -1719,7 +1836,13 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the person's activity and preferences files; a security report they sent stays as the record that one was received, without their words or name",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "that a security report was received, when and its state",
+   "older": "a row an earlier version wrote does not say who sent a security report, so no erasure can tell whose it is: it stays, and the erasure's report says so"
   },
   {
    "store": "interactions.db",
@@ -1740,13 +1863,16 @@
     "key": "the account's name (owner_id)",
     "persons_own": "with sign-in on, the person's own: their questions on the Law page and on the Care, Education, Science, Employment and Religion pages are listed to them and deleted by them, one at a time or all (GET and DELETE /api/v1/law/kept and /api/v1/kept/{page}; agentic_core/api/kept.py, through agentic_core.ai.logger.delete_rows under secure_delete and VACUUM, and agentic_core.ai.memory.VectorMemory.forget), beside the administrator's erasure; a Law question is kept for no recall (W1745, W1758)"
    },
-   "unattributed": "a deliverable's model call (POST /api/v1/deliverables/produce) keeps its prompt here with no owner, so an erasure by the owner's key does not reach those rows: registered by title (\"A deliverable's model call keeps the person's brief in the AI memory store and the interaction log with no owner, so an erasure cannot reach it\")",
+   "unattributed": "G186 (FU-3517): the gateway reads whose words a call carries once, where it logs them (agentic_core/ai/words_owner.py): with sign-in on every signed-in person's prompt and answer is under their name, the platform's own work says so and names no person who did not write it, and words nobody owns are not kept. What an earlier version kept under nobody's name is aged out by unowned_days (agentic_core/retention.py age_out_unowned) and counted in every erasure's report as not reached; what was kept while sign-in was off says so beside it from this version on, is the one person's, is never aged out and is counted in that report apart",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "unowned_days": null,
+   "unowned_days_says": "not decided: the Owner's. While it is null nothing under nobody's name is aged out; 30 days is recommended, as an AG-UI run is kept. A period also takes what an earlier version kept while sign-in was off, with no mark to tell it by: every erasure's report counts the rows and entries that do not say, to be read before a period is set",
+   "leaves": "another person's own question or answer that quotes words of theirs (a colleague who asked about a business they both work in): it is that person's record, and goes with their erasure"
   },
   {
    "store": "jobs",
@@ -1795,13 +1921,19 @@
     "journey_artefacts/*"
    ],
    "reached": false,
-   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "why_not_reached": "not reached by the drive (none of its flows writes it; its writer is named above): integration_tests/test_g186_step4.py writes it through its writer for made-up people and erases it",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the bills of materials of the person's Genesis journeys that established no entity (G186); one of a journey that did is that entity's founding record and is kept with it (decision 19)",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "holds": "per Genesis journey: the bill of materials read out of its development stage, its owner and the entity the journey established, once it has. One of an earlier version whose journey is gone names nobody (see synthesis_outputs)",
+   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record."
   },
   {
    "store": "jwt_secret.key",
@@ -1869,14 +2001,14 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
-   "holds": "a lab run's record on made-up data: the experiment, its digests, its trials and measures, and its owner, which every caller today leaves as \"the Owner\" (an account id if a later one names a person)",
-   "kept": "the record of an experiment on made-up data: no caller names a person as its owner, and a run is never rewritten",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "holds": "a lab run's record on made-up data: the experiment, its digests, its trials and measures, and its owner, which every caller today leaves as \"the Owner\" (an account id if a later one names a person)",
+   "kept": "the record of an experiment on made-up data: no caller names a person as its owner, and a run is never rewritten"
   },
   {
    "store": "lab/requests_signature.json",
@@ -1996,7 +2128,12 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record."
+   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record.",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the person's listings: one sold, or a business's own, stays for the receipts and the books that name it, with its maker taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "a business's own listing as its owner wrote it, and, of a listing sold for nobody's business, its price and its count of sales. It is the record of a business, which an erasure of its owner keeps (decision 19)."
   },
   {
    "store": "marketplace/receipts",
@@ -2019,7 +2156,12 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the receipt of a sale stays, for the seller's books are made of it; the buyer's name is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "a sale's receipt, with the listing's name as it was sold: the seller's books are made of it. A receipt of a business's listing keeps that name. It also keeps the random id of the wallet that was charged, which leads to nobody once that wallet is erased."
   },
   {
    "store": "meeting_log.json",
@@ -2038,6 +2180,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the debates the person called with the AI officers, in the file an earlier version kept and in this process's memory",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -2064,13 +2210,16 @@
     "key": "the account's name (metadata.owner_id); G58 (FU-2425): each entry made from then carries its writer's account id and when it was made, and the kept-questions pages count and forget only the caller's own by the account-id rule; the erasure keeps its by-name sweep",
     "persons_own": "with sign-in on, the person's own: their questions on the Law page and on the Care, Education, Science, Employment and Religion pages are listed to them and deleted by them, one at a time or all (GET and DELETE /api/v1/law/kept and /api/v1/kept/{page}; agentic_core/api/kept.py, through agentic_core.ai.logger.delete_rows under secure_delete and VACUUM, and agentic_core.ai.memory.VectorMemory.forget), beside the administrator's erasure; a Law question is kept for no recall (W1745, W1758)"
    },
-   "unattributed": "a deliverable's model call (POST /api/v1/deliverables/produce) keeps its prompt here with no owner, so an erasure by the owner's key does not reach those rows: registered by title (\"A deliverable's model call keeps the person's brief in the AI memory store and the interaction log with no owner, so an erasure cannot reach it\")",
+   "unattributed": "G186 (FU-3517): the gateway reads whose words a call carries once, where it logs them (agentic_core/ai/words_owner.py): with sign-in on every signed-in person's prompt and answer is under their name, the platform's own work says so and names no person who did not write it, and words nobody owns are not kept. What an earlier version kept under nobody's name is aged out by unowned_days (agentic_core/retention.py age_out_unowned) and counted in every erasure's report as not reached; what was kept while sign-in was off says so beside it from this version on, is the one person's, is never aged out and is counted in that report apart",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "unowned_days": null,
+   "unowned_days_says": "not decided: the Owner's. While it is null nothing under nobody's name is aged out; 30 days is recommended, as an AG-UI run is kept. A period also takes what an earlier version kept while sign-in was off, with no mark to tell it by: every erasure's report counts the rows and entries that do not say, to be read before a period is set",
+   "leaves": "another person's own question or answer that quotes words of theirs (a colleague who asked about a business they both work in): it is that person's record, and goes with their erasure"
   },
   {
    "store": "meta/gaas_v5_ueg.json",
@@ -2143,7 +2292,12 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: that a batch of lessons was filed, and its change record's id, stays; who filed it is taken out, with the title they typed",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "older": "a row an earlier version wrote does not say who filed one, so no erasure can tell whose it is: it stays, and the erasure's report says so"
   },
   {
    "store": "method_breaches.json",
@@ -2161,7 +2315,12 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: that a rule was recorded as broken, and in which round, stays, for the count acts; who recorded it is taken out, with what they wrote",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "older": "a row an earlier version wrote does not say who recorded one, so no erasure can tell whose it is: it stays, and the erasure's report says so"
   },
   {
    "store": "model_baselines.json",
@@ -2215,6 +2374,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: what happened to a model stays; which administrator decided is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -2276,7 +2439,13 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: a run's figures stay; the words the person typed in its label (a specialism, a kind of document, a composition's name) are taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "the figures of each run",
+   "older": "a row an earlier version wrote does not say whose words are in a label, so no erasure can tell whose it is: it stays, and the erasure's report says so"
   },
   {
    "store": "org_cascade_runs.json",
@@ -2296,12 +2465,17 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the runs of the AI organisation the person asked for, for no business; a run for a business bears no asker and is kept with the business (G186)",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "leaves": "a run asked for a business, with its mission: that business's. It is the record of a business, which an erasure of its owner keeps (decision 19). A run kept before W3547 names nobody and is kept (the administrator's only)."
   },
   {
    "store": "organism_autonomy.json",
@@ -2338,6 +2512,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the platform's settings stay in force; who changed one last is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -2356,6 +2534,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: each change of a setting stays, with its values and time; who made it is taken out, with the reason they typed",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -2369,13 +2551,18 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); it holds ATS's mode (W2101) and the loop's (W2007); of a person, only the account name of an administrator who set ATS's scope from the route and the account id of an administrator who stopped the loop from its route",
-   "holds": "the platform's suspension record (W2101, P8.2): one scope per stoppable actor (ats; and loop, W2007: stopped or not, who (an administrator's account id, never a name, or the machine's command), when, why, by which door, the latest stop's instant and the setting it replaced): the mode, who set it (an administrator's account name, the machine's command or a Change Control change id), when, why, by which door (route, command or Change Control), when ATS was last set OFF (last_stop_at), and of the setting it replaced its mode, who set it, when and by which door (not why); a record a stop found unreadable is kept beside it byte for byte (organism_suspension.json.unreadable-<time>) for the Owner to read, holding what that record held; the administrator's account name (ats) and account id (loop) are the items of a person's data it keeps, as Change Control's records keep who decided; an administrator's account is never erased (agentic_core/retention.py), so no erasure reaches it",
+   "holds": "the platform's suspension record (W2101, P8.2): one scope per stoppable actor (ats; and loop, W2007: stopped or not, who (an administrator's account id, never a name, or the machine's command), when, why, by which door, the latest stop's instant and the setting it replaced): the mode, who set it (an administrator's account name, the machine's command or a Change Control change id), when, why, by which door (route, command or Change Control), when ATS was last set OFF (last_stop_at), and of the setting it replaced its mode, who set it, when and by which door (not why); a record a stop found unreadable is kept beside it byte for byte (organism_suspension.json.unreadable-<time>) for the Owner to read, holding what that record held; the administrator's account name (ats) and account id (loop) are the items of a person's data it keeps, as Change Control's records keep who decided; an administrator's account is never erased (agentic_core/retention.py); that of a person who is no longer one is, and their name goes from here with the reason they typed",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: a stop stays in force; who stopped it is taken out, with the reason they typed",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "that a stop is in force, and since when"
   },
   {
    "store": "owner_release_records.json",
@@ -2485,13 +2672,19 @@
     "proposals/*"
    ],
    "reached": false,
-   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "why_not_reached": "not reached by the drive (none of its flows writes it; its writer is named above): integration_tests/test_g186_step4.py writes it through its writer for made-up people and erases it",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the proposals to move the person's projects to their next stage (G186)",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "holds": "per proposal to move a project to its next stage: the project's title and owner, the stages, who decided it and when. One of an earlier version whose project is gone names nobody (see synthesis_outputs)",
+   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record."
   },
   {
    "store": "proposed_catalogue.json",
@@ -2505,12 +2698,17 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the offerings a run the person asked for, for no business, proposed (G186)",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "leaves": "what a run asked for a business proposed: that business's. It is the record of a business, which an erasure of its owner keeps (decision 19)."
   },
   {
    "store": "qep_authored_lessons",
@@ -2533,7 +2731,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "leaves": "a version a scholar on the roster approved, with its author shown as \"a former author\": the record of what learners were shown (A.12.3)"
   },
   {
    "store": "qep_explanation_requests",
@@ -2589,7 +2788,8 @@
     "agentic_core/api/qep_intelligence.py:<module>"
    ],
    "lives": [
-    "qep_intel/*"
+    "qep_intel/adaptation_registry.json",
+    "qep_intel/recommendation_model.json"
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
@@ -2599,7 +2799,10 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "kept": "kept: the platform's adaptation registry and recommendation weights: no account is recorded on any row, so no row is a person's to find (an adaptation's pattern text is stored with no owner); the Quran's text is never kept here (W1974)"
+   "erasure": {
+    "method": "agentic_core.retention.erase: the patterns the person asked to have adapted (G186); a row kept before G186 names no account and is an administrator's to read; the platform's seeded patterns and recommendation weights are kept, and the Quran's text is never kept here (W1974)",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   }
   },
   {
    "store": "qep_lesson_authors.json",
@@ -2750,7 +2953,12 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: every defect stays, with its figures, its state and its dates; who reported, corrected or closed it is taken out with what they wrote",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "each defect, with its measured figures, its state and its dates"
   },
   {
    "store": "quran_cache",
@@ -2788,7 +2996,11 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record."
+   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record.",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the person's compositions",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   }
   },
   {
    "store": "revenue_events.json",
@@ -2806,7 +3018,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "a business's income and cost, each with a note naming the listing sold: a posting's record, never repriced or removed. No account is named"
   },
   {
    "store": "review_access_uses.json",
@@ -3027,7 +3240,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "the variable that moves the UEG chain (meta/gaas_v5_ueg.json), kept by rule: an entry removed breaks the chain. An entry may hold the name of the account that acted and words it typed; the erasure takes nothing out of it"
   },
   {
    "store": "safeguarding_queue.jsonl",
@@ -3288,14 +3502,18 @@
     "$[*].owner_id",
     "$[*].stages[*].instruction"
    ],
-   "kept": "an entity record of the entity the person founded: kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817); the drill removes nothing from an entity record. OWNER RULING 2026-11-27 (W1501, decision 19): what a person's erasure does to a living entity they own goes to the solicitor (FU-1817); meanwhile the erasure drill reports and removes nothing from an entity record. (the entity's cascades)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record."
+   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record.",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the person's own swarm designs, for no business; a business's stay with it (decision 19)",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "one made for a business, whole, with the owner's name and words. It is the record of a business, which an erasure of its owner keeps (decision 19)."
   },
   {
    "store": "swarm_runs.json",
@@ -3308,6 +3526,10 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the person's delegations to the AI organisation (W1094, G186)",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -3326,13 +3548,18 @@
     "synthesis_outputs/*"
    ],
    "reached": false,
-   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "why_not_reached": "not reached by the drive (none of its flows writes it; its writer is named above): integration_tests/test_g186_step4.py writes it through its writer for made-up people and erases it",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the documents the platform wrote for the person, of their projects and in the studio, and the text of any composed for somebody else from a file they sent (G186)",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "holds": "the text of each document the platform wrote for a person: a project's output or the studio's. Whose each is stands in made_files (G186, FU-9909). One of an earlier version whose project is gone names nobody: an administrator's only, counted in every erasure's report, deleted by the Owner alone (python -m agentic_core.made_files)"
   },
   {
    "store": "tier_development.json",
@@ -3385,13 +3612,17 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
-   "holds": "per account name (with a digest of the account's id where a name was used before): a balance of virtual credits, what was consumed, the tier, two dates, a public key and a random id of the wallet's own; each sale not yet closed, with who paid; and each sale reversed, by its receipt, with the amount and the approval",
-   "kept": "an erasure leaves it, and the account's name in it: a record of virtual money whose sales other people's receipts answer. Whether it is erased, and when, is not decided: the Owner's",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "holds": "per account name (with a digest of the account's id where a name was used before): a balance of virtual credits, what was consumed, the tier, two dates, a public key and a random id of the wallet's own; each sale not yet closed, with who paid; and each sale reversed, by its receipt, with the amount and the approval",
+   "leaves": "each sale reversed, by its receipt: the amount, the approval and when. It names nobody, and it stays so that a sale is never given back twice; once the wallet it was charged to is erased, a sale not yet reversed cannot be, and the asker is told so.",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the person's wallet, its virtual balance with it, and their open sales; a business's half of a sale that could not be settled stays, naming nobody",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
    }
   },
   {
@@ -3410,7 +3641,13 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: a business's transformation run stays with it (decision 19), and the platform's own is an administrator's; who asked for it is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "a business's run, with the objective as it was put. It is the record of a business, which an erasure of its owner keeps (decision 19).",
+   "older": "a row an earlier version wrote does not say who asked for a run, so no erasure can tell whose it is: it stays, and the erasure's report says so"
   },
   {
    "store": "ueg_audit.log",
@@ -3428,7 +3665,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "a chain of the platform's own acts: each entry seals the one before it, so one taken out breaks it for all that follow. The erasure takes nothing out of it; an entry may hold a question or a claim as it was typed, with no name and no account beside it. How long it is kept is the Owner's to decide"
   },
   {
    "store": "ueg_native_ai.log",
@@ -3572,7 +3810,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "leaves": "on their child's own account, with the guardian's name and account id: whose child it is and who gave the consent, a safeguarding record kept while that account stands (W1958)"
   },
   {
    "store": "vsb_board_packs",
@@ -3620,7 +3859,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "a business's screenings over time: verdicts and dates, kept with the business (decision 19). No account is named"
   },
   {
    "store": "vsb_contracts.json",
@@ -3638,7 +3878,12 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: a contract between two businesses stays with both; who withdrew or answered it is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "a contract between two businesses, with its brief: a record of both."
   },
   {
    "store": "vsb_entities",
@@ -3758,7 +4003,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "a business's own product files, written from its record: they keep its name, its problem, its plan and its owner's name, as its record does, and are kept with it (decision 19). The erasure takes nothing out of them"
   },
   {
    "store": "work_budget.json",
@@ -3823,7 +4069,12 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: what an AI reviewer missed stays, for the count acts; who entered it is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "leaves": "what an AI reviewer missed, as it was entered: the platform's own record of its reviewers"
   },
   {
    "store": "qep_circle.json",
@@ -4098,7 +4349,8 @@
     "method": "agentic_core.retention.erase: the person's account id taken out of every channel's members, posters and maker (W2204, held: hold H44)",
     "key": "the account's id"
    },
-   "holds": "per entity: each channel's id, kind, title, the account ids of the members it names (direct, group, team, project) and of the posters the owner named (announcements), the account id of its maker, when it was made and when archived; a board channel's and an announcements channel's readers are read from the entity at every read, never kept"
+   "holds": "per entity: each channel's id, kind, title, the account ids of the members it names (direct, group, team, project) and of the posters the owner named (announcements), the account id of its maker, when it was made and when archived; a board channel's and an announcements channel's readers are read from the entity at every read, never kept",
+   "leaves": "a channel's title: the organisation's record, which its other members read"
   },
   {
    "store": "computed:agentic_core/org/comms.py:_messages_path",
@@ -4212,7 +4464,8 @@
     "method": "agentic_core.retention.erase: the person's account id taken out of every meeting and the notes they typed blanked, the versions' count kept (W2207, held with the organisation's channels and messages)",
     "key": "the account's id"
    },
-   "holds": "per entity: each meeting (its title, kind, start, length, state, the account ids of its organiser, invitees and note-taker, its channel's id, each person's own answer and own \"I joined\" with no time, its agenda items with their links, the note-taker's typed notes and every version, the AI drafts made from those notes with the versions they read, the minutes as a person adopted them with who and when, and each proposed decision's change record id or the reason Change Control did not file it); no attendance list, no time of anyone's joining, no \"decided\" field"
+   "holds": "per entity: each meeting (its title, kind, start, length, state, the account ids of its organiser, invitees and note-taker, its channel's id, each person's own answer and own \"I joined\" with no time, its agenda items with their links, the note-taker's typed notes and every version, the AI drafts made from those notes with the versions they read, the minutes as a person adopted them with who and when, and each proposed decision's change record id or the reason Change Control did not file it); no attendance list, no time of anyone's joining, no \"decided\" field",
+   "leaves": "a meeting's title, its agenda, its decisions' titles and the minutes: the organisation's record, which the others who were there answer for"
   },
   {
    "store": "ops_alerts.json",
@@ -4254,7 +4507,11 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "holds": "the Owner's morning briefs (W2105, P8.6), one per UK day, the newest 30 kept: each section's lines, each a sentence built from a record (an alert's id and title, a probe's id and state, the ATS mode and who set it by account id, a day's alert counts, a ticket's id and state, the support rate's basis) with the record's kind and id. No name, no ticket's words, no person's figure; a review account's ticket is listed by its id under \"counted apart\""
+   "holds": "the Owner's morning briefs (W2105, P8.6), one per UK day, the newest 30 kept: each section's lines, each a sentence built from a record (an alert's id and title, a probe's id and state, the ATS mode and who set it by account id, a day's alert counts, a ticket's id and state, the support rate's basis) with the record's kind and id. No name, no ticket's words, no person's figure; a review account's ticket is listed by its id under \"counted apart\"",
+   "erasure": {
+    "method": "agentic_core.retention.erase: each day's brief stays; who stopped ATS, and the reason they typed, are taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   }
   },
   {
    "store": "ops_sandbox/sink.jsonl",
@@ -4330,6 +4587,10 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase, with the person's Science evidence (agentic_core/science/evidence.py erase_owner): when each of their topics is next to run",
+    "key": "the digest of the account's id that names their evidence file"
    }
   },
   {
@@ -4552,7 +4813,11 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    },
-   "holds": "ATS's standing-approval record (W2111, P8.10): the uses of single-use approvals (a Change Control id, an instant, the execution's digest and the account name of whoever executed it), the runs of the last six hours (action and target ids, instants), the failures in a row and the circuits (who closed one, by account id), the refusals with their reasons (the newest 500) and per UK day the reserve admissions and the refusals counted. Of a person it keeps only the account name or id of an administrator who executed an action or closed a circuit"
+   "holds": "ATS's standing-approval record (W2111, P8.10): the uses of single-use approvals (a Change Control id, an instant, the execution's digest and the account name of whoever executed it), the runs of the last six hours (action and target ids, instants), the failures in a row and the circuits (who closed one, by account id), the refusals with their reasons (the newest 500) and per UK day the reserve admissions and the refusals counted. Of a person it keeps only the account name or id of an administrator who executed an action or closed a circuit",
+   "erasure": {
+    "method": "agentic_core.retention.erase: that an approval was used or a circuit closed, and when, stays; who did it is taken out",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   }
   },
   {
    "store": "recovery_slot.json",
@@ -5245,7 +5510,7 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: no flow of the drive asks for a bundle (W3119, merged round G37); a bundle is held only until it is fetched",
-   "holds": "the bundles (W3119, merged round G37 BM-18; P16.21) made for the person who asked, an entity's or a person's own, each one zip in A08's snapshot format (MANIFEST.json and the partitions; since G159 the mandate's finance records, blueprint, equivalence decisions, product runs and step history too, only for whoever may read them), and a bundle part made (its working folder and progress), held only until the answer that hands it over is sent; never copied into a snapshot (agentic_core/ops/snapshots.py NEVER_COPIED)",
+   "holds": "the bundles (W3119, merged round G37 BM-18; P16.21) made for the person who asked, an entity's or a person's own, each one zip in A08's snapshot format (MANIFEST.json and the partitions; since G159 the mandate's finance records, blueprint, equivalence decisions, product runs and step history too, only for whoever may read them), and a bundle part made (its working folder and progress), held only until the answer that hands it over is sent; never copied into a snapshot (agentic_core/ops/snapshots.py NEVER_COPIED); and, in a data root made by a restore, what it kept of the bundle beside the stores (migration_bundle/), removed with the same erasures (G186)",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -5777,7 +6042,8 @@
     "method": "agentic_core.retention.erase, the hook table's row \"org_g28\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook_g28): the person's account id taken out of every challenge they made or judge, the judgements they wrote blanked, and their links and milestones kept as \"an erased account\"; the records kept (W2210)",
     "key": "the account's id (created_by; judges; a judgement's, link's or milestone's by)"
    },
-   "holds": "per entity: each challenge (title, criteria in words, the account ids of its judges and maker), the artefacts linked to it by id and who linked them, each judge's words, and each member's own statement that their team reached a milestone (shown only as counts at or above five people); no score, rating or rank"
+   "holds": "per entity: each challenge (title, criteria in words, the account ids of its judges and maker), the artefacts linked to it by id and who linked them, each judge's words, and each member's own statement that their team reached a milestone (shown only as counts at or above five people); no score, rating or rank",
+   "leaves": "a challenge's title and criteria: the organisation's record, which other people take part in"
   },
   {
    "store": "computed:agentic_core/org/observations.py:_kept_path",
@@ -5796,7 +6062,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "counts by kind of what is vacant or late in one organisation, and when they were read: the organisation's record (decision 19). No account is named"
   },
   {
    "store": "computed:agentic_core/org/pathways.py:_path",
@@ -5819,7 +6086,8 @@
     "method": "agentic_core.retention.erase, the hook table's row \"org_g28\" (agentic_core/auth/erase_person.py HOOKS; agentic_core/org/__init__.py erase_hook_g28): the person's own progress taken out whole (it is theirs alone, MQ18) and their account id taken out of the pathways they made; the pathways kept (W2210)",
     "key": "the account's id (a progress row's key; created_by)"
    },
-   "holds": "per entity: each pathway (title, its ordered steps as knowledge record ids or Research Library item ids, who made it); each person's own progress, keyed by their account id (the steps they say they completed, and whether they share it with the entity's owner, with when); no certificate, score or ranking"
+   "holds": "per entity: each pathway (title, its ordered steps as knowledge record ids or Research Library item ids, who made it); each person's own progress, keyed by their account id (the steps they say they completed, and whether they share it with the entity's owner, with when); no certificate, score or ranking",
+   "leaves": "a pathway's title: the organisation's record, which others follow"
   },
   {
    "store": "computed:agentic_core/org/imported_people.py:_imported_path",
@@ -5936,7 +6204,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "leaves": "an institution's name: its other members are in it"
   },
   {
    "store": "outside_signin.json",
@@ -6129,7 +6398,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "leaves": "the words of a proposal a reviewer approved: they are shown in the interface"
   },
   {
    "store": "qep_count_permissions.json",
@@ -6198,7 +6468,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "leaves": "a session's title: its other learners were in it"
   },
   {
    "store": "qep_teaching_records.json",
@@ -6270,7 +6541,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "kept": "an entity's customer records are the entity's own business records of its made-up customers, kept with the entity: not decided: the Owner's (decision 19; to the solicitor, FU-1817). The one erasure journal's row customers (agentic_core/auth/erase_person.py HOOKS) takes the erased account's id out of every record, move and rating it recorded (\"an erased account\"; G56, W1926)"
   },
   {
    "store": "qep_trust/ledger.json",
@@ -6465,6 +6737,30 @@
    }
   },
   {
+   "store": "made_files",
+   "kind": "data_path",
+   "writer": [
+    "agentic_core/made_files.py:_folder"
+   ],
+   "lives": [
+    "made_files/*"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive (none of its flows writes it; its writer is named above): integration_tests/test_g186_step4.py writes it through its writer for made-up people and erases it",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   },
+   "erasure": {
+    "method": "agentic_core.retention.erase: the records that say whose each such document is (G186)",
+    "key": "the account's id (owner_account_id: the record's binding, or the migration's rule for one not yet bound)"
+   },
+   "holds": "per document the platform wrote: its owner, its file's name, its title, its project, and the accounts of others whose uploads it was composed from",
+   "owner_account": "W2707: each record is owned by its maker's ACCOUNT ID (owner_account_id, with owner_account_basis and owner_account_bound_at; the owner's name stays for display, never read as the owner): stamped by its writer, and every record made before W2707 bound once by the one-time migration (agentic_core/auth/owner_ids.py: migrate_stores, at the platform's start and by python -m agentic_core.auth.owner_ids [--confirm]) to the account that held the owner's name when the record was made, else the removed account the names' history holds for it, else to no account (the administrator's only); it deletes no record, changes no owner field and no other field, writes nothing while the users store or the names' history cannot be read whole, and never writes over a record changed since it read it. An administrator's give-back of a removed name moves the returning person's records to their new account. Where this store is erased (its erasure key says so), the erasure finds a person's records by this id; the erasure's report counts a person's records in every store bound so, by this id. Kept or erased with the record."
+  },
+  {
    "store": "people/seats.json",
    "kind": "data_path",
    "writer": [
@@ -6477,7 +6773,7 @@
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); what it holds of a person is said here",
    "holds": "per entity and seat: a person fill's display label and account id, who entered it and when, its state (appointed, suspended or ended) and its dated facts (each naming a role, never a person), and the seat's ended fills kept as its history (W2202); history kept: not decided: the Owner's",
    "erasure": {
-    "method": "agentic_core.retention.erase: a seat's person fill, and every ended fill in the seat's history that names the account (people/seats.json)",
+    "method": "agentic_core.retention.erase: a seat's person fill, and every ended fill in the seat's history that names the account (people/seats.json); on another person's seat, who entered it and the owner's name become \"an erased account\" (G186)",
     "key": "the account's id (the fill's account_id)"
    },
    "period": {
@@ -6485,7 +6781,8 @@
     "says": "not decided: the Owner's",
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
-   }
+   },
+   "leaves": "a seat's label as the owner typed it, where the seat is no account's. It is the record of a business, which an erasure of its owner keeps (decision 19)."
   },
   {
    "store": "people/pay_runs.json",
@@ -6551,5 +6848,7 @@
    }
   }
  ],
- "pending": []
+ "pending": [],
+ "about_leaves": "G186 (FU-9911): \"leaves\" says what of a person's words an erasure leaves in a store it does reach, and why; \"kept\" says why a store is not reached at all. An erasure's walk of the whole disk (integration_tests/test_g186_step5.py) finds a mark of the person nowhere else.",
+ "set_aside": "G186 (FU-9911): quarantine/* and _pruned_*, where a command of the Owner's sets rows or whole stores aside. The erasure looks in every JSON file and every interaction log there and takes out the person's rows, by the rules of the store each came from. A file there of another kind (a chroma folder) cannot be read by row: the erasure's report counts such files, and nothing deletes one by itself."
 }

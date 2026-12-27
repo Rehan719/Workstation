@@ -770,10 +770,7 @@ def erase_person(name: str) -> int:
     withdraw = []
     for p in sorted(d.glob("L-*.json")):
         with store_lock(p):
-            try:
-                rec = load(p.stem)
-            except Exception:               # noqa: BLE001 - a record not read whole is left as it is, and said
-                continue
+            rec = load(p.stem)              # one not read whole stops the erasure, said: it was passed over in silence
             if not rec or rec.get("author") != name:
                 continue
             kept = []

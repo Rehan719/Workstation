@@ -23,6 +23,7 @@ the full intelligence pipeline:
 """
 from __future__ import annotations
 
+import functools
 import json
 import time
 import uuid
@@ -689,9 +690,31 @@ def _require_vsb_access(vsb_id: str, user: dict | None) -> dict:
     vsb = _load_vsb(vsb_id)
     if not vsb or not _oi2703.may(user, vsb):
         raise HTTPException(status_code=404, detail=f"VSB {vsb_id} not found.")
+    _read_as186(user, vsb)
     return vsb
 
 
+def _read_as186(user: dict | None, vsb: dict) -> None:
+    """G186 (FU-3517), review 1 - an entity read by a person who is not its owner (an administrator): what this request
+    composes from it is kept in no log or recall of theirs (ai/words_owner.py reads_anothers)."""
+    from agentic_core.ai import words_owner as _wo186
+    from agentic_core.auth import owner_ids as _oi186
+    _wo186.reads_anothers(user, lambda: _oi186.is_owner(user, vsb), f"the business {vsb.get('vsb_id')}",
+                          vsb.get("challenge"), vsb.get("problem"))
+
+
+def _whose_words186(fn):
+    """G186 review 1 - the entity the reader below gave, said as read by its reader (_read_as186)."""
+    @functools.wraps(fn)
+    def read(vsb_id, user):
+        vsb = fn(vsb_id, user)
+        if vsb:
+            _read_as186(user, vsb)
+        return vsb
+    return read
+
+
+@_whose_words186
 def entity_for_caller(vsb_id: str | None, user: dict | None) -> dict | None:
     """W1075 - the entity an id names, if this caller may read it; None when it names none OR another person's.
 
@@ -727,7 +750,12 @@ def names_anothers_entity(vsb_id: str | None, user: dict | None) -> bool:
         vsb = _load_vsb(str(vsb_id))
     except (OSError, ValueError):
         return False
-    return bool(vsb) and not _oi2703.may(user, vsb)
+    if not vsb:
+        return False
+    if not _oi2703.may(user, vsb):
+        return True
+    _read_as186(user, vsb)
+    return False
 
 
 def _version_control_commit(root, vsb_id: str, surface: str, qa: Dict[str, Any] | None) -> Dict[str, Any]:

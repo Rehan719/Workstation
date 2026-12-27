@@ -344,6 +344,12 @@ def _register_statuses() -> Optional[Dict[str, str]]:
         return None
 
 
+def _filed_by(user: Any) -> Dict[str, str]:
+    """FU-9911 - whose words a kept amendment or breach is, for their erasure and their file; {} with sign-in off."""
+    from agentic_core.auth.core import auth_enabled
+    return {"filed_by": user["username"]} if auth_enabled() and isinstance(user, dict) and user.get("username") else {}
+
+
 def closed_row_faults(lessons: List[Any]) -> List[str]:
     """Every proposed lesson that names no closed register row, each named with the row it names."""
     faults: List[str] = []
@@ -451,6 +457,7 @@ async def file_amendment(req: AmendmentRequest, user: dict | None = Depends(get_
             _a827[str(cca.get("cca_id"))] = {
                 "kind": "record_of_a_ruling" if ruled else "proposal", "lesson_ids": [l.id for l in req.lessons],
                 "ruled_by": ruled or None, "title": req.title.strip()[:200],
+                **_filed_by(user),
                 "filed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
             atomic_write_json(_amendments_path(), _a827)
     except Exception as e:                           # noqa: BLE001 - said in the answer, never silent
@@ -467,15 +474,19 @@ async def file_amendment(req: AmendmentRequest, user: dict | None = Depends(get_
 
 
 @router.get("/amendments")
-async def list_amendments():
+async def list_amendments(user: dict | None = Depends(get_current_user)):
     """W827 (FU-908) - each filed amendment, its change record's decision, and whether the method carries it out.
 
     Read from both artefacts; nothing is written. A batch is carried out when every lesson it named is in the method
     with a `ratified` field that names its change record (a record of a ruling: that carries the ruling, which was
-    checked when it was filed)."""
-    from agentic_core.api.change_control import _load_change
+    checked when it was filed).
+    W3547 - an amendment's title is what its filer typed: listed to whoever may read its change record (Change Control's
+    rule), and one whose change record is not held, to an administrator."""
+    from agentic_core.api.change_control import _caller_may_see_change, _load_change
+    from agentic_core.auth.core import user_can_access
     from agentic_core.config import StoreUnavailable
     try:
+        user = user if isinstance(user, dict) else None        # a call in code is no person's
         recs = _amendments_read()
     except StoreUnavailable as e:
         raise HTTPException(status_code=503, detail=f"{e}") from e
@@ -485,6 +496,8 @@ async def list_amendments():
     for cca_id, a in sorted(recs.items(), key=lambda kv: str((kv[1] or {}).get("filed_at") or "")):
         a = a if isinstance(a, dict) else {}
         c = _load_change(str(cca_id)) or {}
+        if not (_caller_may_see_change(c, user) if c else user_can_access(user, None)):
+            continue
         ruled = str(a.get("ruled_by") or "")
         lessons = []
         for lid in a.get("lesson_ids") or []:
@@ -509,7 +522,7 @@ async def list_amendments():
                 "not decided": "its change record is not decided, so nothing is to be carried out yet",
             }[carried]})
     return {"amendments": out, "count": len(out),
-            "basis": ("each amendment filed through POST /api/v1/method/amendment since W827, read against the "
+            "basis": ("each amendment you may read that was filed through POST /api/v1/method/amendment since W827, read against the "
                       "method document and its change record. A batch filed before then was not kept, so it is "
                       "not listed here")}
 
@@ -1251,7 +1264,7 @@ def breach_counts() -> Dict[str, int]:
 
 
 async def record_breach(lesson_id: str, round_id: str, what_happened: str,
-                        row_id: Optional[str] = None, submit: bool = True) -> Dict[str, Any]:
+                        row_id: Optional[str] = None, submit: bool = True, user: Any = None) -> Dict[str, Any]:
     """Record that a written rule was broken again, and escalate on the COUNT.
 
     M-LEARN-02: a rule broken after being written needs a TOOL, not a reminder. So the count is what acts,
@@ -1276,7 +1289,7 @@ async def record_breach(lesson_id: str, round_id: str, what_happened: str,
     # has already cost this repository three separate incidents
     with store_lock(str(path)):
         led = _load_breaches()
-        led.setdefault(lesson_id, []).append(entry)
+        led.setdefault(lesson_id, []).append({**entry, **_filed_by(user)})
         count = len(led[lesson_id])
         atomic_write_json(path, led)
 
@@ -1329,7 +1342,7 @@ async def record_breach(lesson_id: str, round_id: str, what_happened: str,
 async def record_a_breach(req: BreachRequest, user: dict | None = Depends(get_current_user)):
     """Record that a written rule was broken again. The third breach of an unenforced rule raises a change."""
     return await record_breach(req.lesson_id, req.round_id, req.what_happened,
-                               req.row_id, req.submit_to_change_control)
+                               req.row_id, req.submit_to_change_control, user)
 
 
 def _method_currency(method: Dict[str, Any]) -> Dict[str, Any]:

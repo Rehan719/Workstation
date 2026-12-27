@@ -366,7 +366,8 @@ def _cited(answer: str, facts: dict) -> dict:
     out["cited"] = {"directives": cd, "objectives": co}
     out["cited_basis"] = (f"handed {facts.get('directives') or 0} directive(s) and {facts.get('objectives') or 0} "
                           f"objective(s); the answer names {cd} and {co} of them. A record handed in and not "
-                          f"named was not answered from")
+                          f"named was not answered from"
+                          + (f"; {facts['withheld']}" if facts.get("withheld") else ""))
     return out
 
 
@@ -634,7 +635,7 @@ def _no_model_notice(facts: dict, recited: bool, kept: Optional[str] = None, slo
                 f"not known in full")
     elif facts.get("withheld"):
         held = ("not the platform's own plan or the Owner's directives, instructions and decisions, which are for the Owner "
-                "and administrators")
+                "and administrators; a chat about your own entity is handed that entity's")
     elif d or o:
         held = (f"{d} Board directive{'' if d == 1 else 's'} and {o} business-plan objective{'' if o == 1 else 's'} "
                 f"for this scope" + ("; what it was handed is quoted below as stored" if recited else ""))
@@ -699,7 +700,7 @@ def _ungrounded_sections(answer: str, facts: dict) -> list:
 
 
 def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: bool = True,
-                   unowned: bool = False) -> tuple:
+                   unowned: bool = False, user: Optional[dict] = None) -> tuple:
     """W451 (P1.3, ledger 1.3) — the AI CEO answers from the §5 chain, not from a persona: the
     Board's directives for this scope, the living plan's adherence and phases, the scope's business
     plan, and the REAL C-Suite meeting log. Returns (grounding_text, facts) — facts travel in the
@@ -707,10 +708,14 @@ def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: boo
     facts: Dict[str, Any] = {"scope": scope, "directives": 0, "objectives": 0, "plan_score": None,
                              "debate_entries": 0}
     parts: List[str] = []
-    #  the coordinator's decision of 2026-12-27 - the platform's own directives and plan are the administrators', on the
-    #  platform's own model too (business_plan.PLATFORM_KEPT); an entity's scope was checked by the route
+    #  WHAT IS READ INTO THE PROMPT IS WHAT THE ASKER MAY READ (G186, FU-3517; W3542, the coordinator's decision of 2026-12-27).
+    #  The platform's Board and its business plan are an administrator's (words_owner.platform_records_open names the rules), on
+    #  the platform's own model too, and the answer says so (business_plan.PLATFORM_KEPT). An entity's scope is opened by its own
+    #  route (ceo_chat) and holds that entity's records only.
+    from agentic_core.ai import words_owner as _wo186
     from agentic_core.api.business_plan import PLATFORM_KEPT as _kept181
-    _withheld181 = scope == "workstation" and _auth_on1713() and not unowned
+    _asker186 = _wo186.asker(user)
+    _withheld181 = scope == "workstation" and not unowned and not _wo186.platform_records_open(user)
     if _withheld181:
         facts["withheld"] = _kept181
     try:
@@ -718,6 +723,9 @@ def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: boo
         rows = [] if _withheld181 else [
                 r for r in _board._load()
                 if r.get("business_plan_scope") == scope or (scope == "workstation" and r.get("kind") == "board_directive")]
+        if _asker186 is not None:                # an administrator reads no customer business's row without a grant (W3104)
+            from agentic_core.auth.owner_ids import listed_rows as _listed186
+            rows = _listed186(_asker186, rows)
         facts["directives"] = len(rows)
         #  W627 (FU-526) - the texts handed in, kept so the answer can be MEASURED against them (popped
         #  before the facts leave the server; see _cited)
@@ -853,7 +861,8 @@ def _ceo_grounding(prompt: str, scope: str, owner_id: Optional[str], debate: boo
     return "\n\n".join(_labelled), facts
 
 
-async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str], admin: bool = False):
+async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str], admin: bool = False,
+                              user: Optional[dict] = None):
     """W451 (P1.3) — the AI CEO chat on the OWNED fabric. It used to open its own client stream to a
     hard-coded local model as a space-opera persona (invented constitutional articles and debates),
     ignoring AI_DISABLE_LOCAL, the breaker, guardrails, tenant memory and provenance; registered a
@@ -895,7 +904,7 @@ async def generate_ceo_stream(prompt: str, scope: str, owner_id: Optional[str], 
     #  kept on the platform (one called from the chat of a religion, care or education entity, or on an agenda the
     #  screen flags), while the class below is read from this call's scope, the directives it is handed and its text.
     grounding, facts = _ceo_grounding(prompt, scope, owner_id, debate=not _model1239["external"],
-                                      unowned=admin)       # W1713 - an administrator's chat, the old entries too
+                                      unowned=admin, user=user)       # W1713 - an administrator's chat, the old entries too
     full_prompt = (
         # W574 (M1 R3.7) — this said "the owner's digital-twin Chief". No twin model is trained
         # (§17.4 Mode 2 is planned, P3.4); the Chief is the Owner's standing charter and stored
@@ -1049,6 +1058,8 @@ async def ceo_chat(req: ChatRequest, user: dict | None = Depends(get_current_use
         _v = _load_vsb(scope)
         if not _v or not _oi2703.may(user if isinstance(user, dict) else None, _v):
             raise HTTPException(status_code=404, detail=f"scope {scope} not found")
+        from agentic_core.api.vsb import _read_as186
+        _read_as186(user if isinstance(user, dict) else None, _v)
     #  W1744 (M18; FU-1906 part b) - AN ASK FOR A RESERVED DOCUMENT IS ANSWERED WITH WHERE HELP IS, before anything runs
     from agentic_core.legal import specialist as _sp1744
     _help1744 = _sp1744.reserved_help(("the message", req.message))
@@ -1060,7 +1071,7 @@ async def ceo_chat(req: ChatRequest, user: dict | None = Depends(get_current_use
             yield f"data: {json.dumps({**_done1744, 'done': True})}\n\n"
         return agui_respond(request, _said1744(), route="/api/v138/ceo/chat", user=user)
     _admin1713 = isinstance(user, dict) and user.get("role") == "admin"     # W1713 - the old entries are theirs
-    return agui_respond(request, generate_ceo_stream(req.message, scope, owner_id, admin=_admin1713),
+    return agui_respond(request, generate_ceo_stream(req.message, scope, owner_id, admin=_admin1713, user=user),
                         route="/api/v138/ceo/chat", user=user)
 
 @router.get("/vitals")

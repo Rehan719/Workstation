@@ -45,6 +45,8 @@ import os
 import pathlib
 import sqlite3
 
+from agentic_core import person_rows
+
 PACKAGE = pathlib.Path(__file__).resolve().parent
 REGISTER_FILE = PACKAGE.parent / "docs" / "RETENTION_REGISTER.json"
 
@@ -684,12 +686,49 @@ def _erase_workspace(name, acct):
 
 def _erase_projects(name, acct):
     from agentic_core.projects import api as pa
+    from agentic_core.config import store_lock
     n = 0
-    for p in sorted(pathlib.Path(pa._STORE).glob("*.json")):
-        doc = _strict(p, {}, dict)
-        if _theirs(name, acct, "owner_id", p)(doc):            # W2707 - by the account id
-            p.unlink()
-            n += 1
+    with store_lock(pa._STORE):                                # FU-9911 - a run that is writing one waits
+        for p in sorted(pathlib.Path(pa._STORE).glob("*.json")):
+            doc = _strict(p, {}, dict)
+            if _theirs(name, acct, "owner_id", p)(doc):        # W2707 - by the account id
+                p.unlink()
+                n += 1
+    return n
+
+
+def _erase_owned_files(where):
+    """G186 step 4 (FU-9909) - a one-file-a-record store's records the person owns, by their account's id. One that names the
+    business it founded (established_vsb) is that business's founding record and is kept with it (decision 19)."""
+    def run(name, acct):
+        from agentic_core.auth import owner_ids as oi
+        from agentic_core.config import store_lock
+        n = 0
+        root = oi._store_path(next(s[2] for s in oi.STORES if s[0] == where))
+        if root is None or not root.is_dir():
+            return 0
+        with store_lock(root):                                 # FU-9911 - the lock its writer takes: one writing waits
+            for p in sorted(root.glob("*.json")):
+                doc = _strict(p, {}, dict)
+                if _theirs(name, acct, "owner_id", p)(doc) and not doc.get("established_vsb"):
+                    p.unlink()
+                    n += 1
+        return n
+    return run
+
+
+def _erase_documents(name, acct):
+    """G186 step 4 (FU-9909) - the text of each document the platform wrote for the person, and of one composed for somebody
+    else from a file this person sent; the records that say whose they are go after them (made_files)."""
+    from agentic_core import made_files
+    from agentic_core.auth import owner_ids as oi
+    from agentic_core.synthesis.api import synthesis_manager
+    try:
+        n = made_files.erase_texts(lambda r, p: _theirs(name, acct, "owner_id", p)(r), oi.person_id(name, acct))
+    except made_files.Unread as exc:
+        raise Refused(str(exc)) from None
+    mine = _theirs(name, acct)
+    synthesis_manager.history[:] = [r for r in synthesis_manager.history if not mine(r)]
     return n
 
 
@@ -1046,8 +1085,12 @@ def _erase_lesson_author(name, acct):
 def _erase_authored_lessons(name, acct):
     """W1905 - the person's lessons as an author (qep_authored_lessons): every version no scholar approved removed,
     an approved one kept with its author shown as a former author."""
+    from agentic_core.config import StoreUnavailable
     from agentic_core.religious_domain.authored_lessons import store
-    return store.erase_person(name)
+    try:
+        return store.erase_person(name)
+    except StoreUnavailable as exc:
+        raise Refused(f"it could not be read whole ({exc.problem})") from None
 
 
 def _erase_explanation_requests(name, acct):
@@ -1145,7 +1188,7 @@ def _erase_seats(name, acct):
                 doc.pop(vsb_id, None)
         if n:
             atomic_write_json(path, doc)
-        return n
+    return n + person_rows.erase_seat_owners(name, acct)
 
 
 def realms_of(acct) -> list:
@@ -1192,12 +1235,14 @@ def _erase_twins(name, acct):
     in entity_scope) is that entity's record and is kept with it (decision 19); a twin with no owner is nobody's to
     erase and is kept. Every file is read whole first: one that cannot be read stops the erasure here, said."""
     from agentic_core.api import digital_twin as dt
+    from agentic_core.config import store_lock
     n = 0
-    for p in sorted(pathlib.Path(dt._TWIN_STORE).glob("*.json")):
-        doc = _strict(p, {}, dict)
-        if _theirs(name, acct, "owner_id", p)(doc) and not doc.get("entity_scope"):      # W2707 - by the account id
-            p.unlink()
-            n += 1
+    with store_lock(dt._TWIN_STORE):                           # FU-9911 - the lock its writer takes
+        for p in sorted(pathlib.Path(dt._TWIN_STORE).glob("*.json")):
+            doc = _strict(p, {}, dict)
+            if _theirs(name, acct, "owner_id", p)(doc) and not doc.get("entity_scope"):      # W2707 - by the account id
+                p.unlink()
+                n += 1
     return n
 
 
@@ -1411,6 +1456,15 @@ REVIEWER_KEY = ("the account's id (account_id or reviewer_account_id beside the 
 ERASERS = {
     "user_workspace": ("the workspace and the profile (one file per account)", WORKSPACE_KEY, _erase_workspace),
     "projects": ("the person's projects", BY_ID, _erase_projects),
+    #  G186 step 4 (FU-9909) - what the platform wrote of a project, in the studio and on a journey
+    "synthesis_outputs": ("the documents the platform wrote for the person, of their projects and in the studio, and the text "
+                          "of any composed for somebody else from a file they sent (G186)", BY_ID, _erase_documents),
+    "made_files": ("the records that say whose each such document is (G186)", BY_ID, _erase_owned_files("made_files")),
+    "proposals": ("the proposals to move the person's projects to their next stage (G186)", BY_ID,
+                  _erase_owned_files("proposals")),
+    "journey_artefacts": ("the bills of materials of the person's Genesis journeys that established no entity (G186); one of "
+                          "a journey that did is that entity's founding record and is kept with it (decision 19)", BY_ID,
+                          _erase_owned_files("journey_artefacts")),
     "support_tickets.json": ("support tickets", "the account's name (user_id)", _erase_rows("support_tickets.json",
                                                                                             "user_id")),
     "user_satisfaction.json": ("support ratings", "the account's name (given_by)",
@@ -1431,8 +1485,8 @@ ERASERS = {
     "care/reviewers.json": ("the person's place on the roster of clinical reviewers (W1718, W3102 review 2)",
                             REVIEWER_KEY, _erase_care_roster),
     #  review 2 (records), W2202 - the erasure takes the person from a seat's history too
-    "people/seats.json": ("a seat's person fill and the ended fills its history keeps (M11's store)", "the account's id",
-                          _erase_seats),
+    "people/seats.json": ("a seat's person fill and the ended fills its history keeps (M11's store); on another person's seat, "
+                          "who entered it and the owner's name become \"an erased account\" (FU-9911)", BY_ID, _erase_seats),
     #  W2204 (merged round R03) - an entity's channels and a person's messages (held: hold H44)
     "computed:agentic_core/org/comms.py:_channels_path": (
         "an entity's channels: the person's account id taken out of every channel's members, posters and maker (W2204, "
@@ -1511,6 +1565,17 @@ ERASERS = {
     "legal/artefacts.json": ("the law artefacts the person assembled (W1974)", "the account's name (owner_id)",
                              _erase_law_artefacts),
     "forge_runs.json": ("the person's forge runs (W1974)", BY_ID, _erase_forge_runs),
+    #  G186 review 1 - a run's mission and a delegation's task are the asker's words. A run for a business bears no asker:
+    #  it is the business's record and is kept with it
+    "org_cascade_runs.json": ("the runs of the AI organisation the person asked for, for no business (G186)", BY_ID,
+                              _erase_rows_by_id("org_cascade_runs.json", "owner_id")),
+    "proposed_catalogue.json": ("the offerings such a run proposed (G186)", BY_ID,
+                                lambda name, acct: _erase_rows_by_id("proposed_catalogue.json", "owner_id")(name, acct)
+                                + person_rows.erase_catalogue_acts(name, acct)),
+    "swarm_runs.json": ("the person's delegations to the AI organisation (W1094)", BY_ID,
+                        _erase_rows_by_id("swarm_runs.json", "owner_id")),
+    "qep_intel": ("the patterns the person asked to have adapted (qep_intel/adaptation_registry.json, G186)", BY_ID,
+                  _erase_rows_by_id("qep_intel/adaptation_registry.json", "owner_id")),
     "forecasts_cache.json": ("the portfolio forecast the person composed (W1974)", FORECAST_KEY, _erase_forecasts),
     "agentic_core/api/v250/treaties.py:DRAFTS": ("the treaty drafts the person made, held in this process's memory "
                                                  "(W1974)", "the account's name (owner_id)", _erase_treaty_drafts),
@@ -1535,6 +1600,19 @@ ERASERS = {
         "kept whole (SC02)", BY_ID, _erase_gmp_maker),
     "scholar_roster.json": ("the account id W3102 kept on the person's scholars' roster entry taken out (W3102 review "
                             "2); the roster itself is kept by rule (W1974)", REVIEWER_KEY, _erase_scholar_roster_id),
+    #  G186 step 5 (FU-9911) - the stores no erasure reached: whose rule and what stays are person_rows.py's two tables
+    **{k: (row[-1], BY_ID, person_rows.run(k)) for k, row in {**person_rows.TAKEN, **person_rows.DENAMED}.items()},
+    "evolution_proposals.json": ("the proposals composed from the person's own context; one an administrator has decided stays as "
+                                 "that fact, its words and its maker taken out, and the change filed from it loses the same words",
+                                 BY_ID, person_rows.erase_proposals),
+    "integration": ("the person's activity and preferences files; a security report they sent stays as the record that one was "
+                    "received, without their words or name", BY_ID, person_rows.erase_integration),
+    "marketplace": ("the person's listings: one sold, or a business's own, stays for the receipts and the books that name it, with "
+                    "its maker taken out", BY_ID, person_rows.erase_listings),
+    "token_ledger_snapshot.json": ("the person's wallet, its virtual balance with it, and their open sales; a business's half of a "
+                                   "sale that could not be settled stays, naming nobody", BY_ID, person_rows.erase_wallet),
+    "quarantine": ("the person's rows in every store an Owner's script set aside (quarantine/*, _pruned_*), by the rules of the "
+                   "store each was taken from", BY_ID, person_rows.erase_set_aside),
 }
 ERASE_ORDER = tuple(ERASERS)
 #  what the erasure keeps, with its reason (the register's entries say the same)
@@ -1550,7 +1628,9 @@ KEPT = {
                              "pseudonymous id and the chain is not re-sealed (the Owner's ruling of 2026-12-13, "
                              "FU-2643); it holds no name, email or words of the person"),
     "change control": ("a change request is the platform's record of what was decided, sealed in the UEG chain (its "
-                       "submitter's name is replaced, W3102 review 2; who reviewed and decided it is kept)"),
+                       "submitter's name is replaced, W3102 review 2; the title, reasons and plan they typed stay, but "
+                       "for a change filed from their own evolution proposal; how long is not decided: the Owner's, "
+                       "FU-3830; who reviewed and decided it is kept)"),
     "GMP records": ("a GMP record is a quality record of the entity it was made for (FU-1974: GMP bodies); with them "
                     "the QA roster, which keeps the name an administrator typed for each signatory and, for each "
                     "binding it replaced, that name again (SC02); the maker's name on a GMP record is replaced "
@@ -1563,6 +1643,11 @@ KEPT = {
                        "entity it was composed for, kept with who composed it: a past record is never repriced or "
                        "removed, so its lines keep the display label each seat's holder had when it was composed (a "
                        "line names no account id)"),
+    "older rows that name nobody": ("a run's label (in the operations record, and in Horizon's record of the runs and the addresses it "
+                                    "watched), a transformation run, a security report, a method record and an example listing written "
+                                    "before G186 do not say whose they are, so no erasure can tell: they stay, and may hold words this "
+                                    "person typed. Each store's entry in the register says so. A row that states no time, under a "
+                                    "name an earlier account also held, stays too (FU-9911)"),
     "approved lesson versions": ("a version of a lesson or an explanation a scholar on the roster approved is kept "
                                  "with its author shown as a former author: the record of what learners were "
                                  "shown (A.12.3; W1905)"),
@@ -1575,7 +1660,7 @@ KEPT = {
 
 def older_copies_said() -> str:
     """FU-9906 review 2 - what on this disk may still hold the person once the erasure is done: said, for no erasure reaches a
-    snapshot, an older copy a restore kept, or what an Owner's command set aside."""
+    snapshot, an older copy a restore kept, or a file set aside by an Owner's command that is not JSON."""
     from agentic_core.ops import snapshots as SN
     try:
         n = SN.outlive_an_erasure()
@@ -1586,8 +1671,9 @@ def older_copies_said() -> str:
     return (f"{n['snapshots']} local snapshot(s) were taken before this and may hold this person: no erasure reaches one. Each "
             f"is removed {SN.KEEP_DAYS} days after it was taken, at the server's start or while its heartbeat runs (never while it is off). A "
             f"store restored from one is erased of this person again. {n['beside']} older copies beside a store (.before-restore- "
-            f"or .from-backup- in the name) and {n['aside']} folders set aside (_pruned_ or quarantine) may hold them too, and "
-            "nothing deletes those by itself: read each, then delete it")
+            f"or .from-backup- in the name) may hold them too, and nothing deletes those by itself: read each, then delete it. Of "
+            f"{n['aside']} folders set aside (_pruned_ or quarantine) an erasure takes the person's rows out of every JSON file; "
+            f"{n['unread']} file(s) there are of another kind, which it cannot read by row: read each, then delete it")
 
 
 def before_said(acct) -> str:
@@ -1676,6 +1762,140 @@ def is_religious(entry: dict) -> bool:
         str(w).startswith(RELIGIOUS_WRITERS) for w in entry.get("writer") or [])
 
 
+#  G186 (FU-3517; merged round) - THE ROWS KEPT UNDER NOBODY'S NAME. Since G186 the gateway reads whose words a call
+#  carries once, at its own logging point, and with sign-in on keeps no words nobody owns. What an earlier version kept
+#  with no name stays, and no erasure by name reaches it: it is AGED OUT by the retention rule, by the one figure the
+#  register holds for it (the interactions.db and memory.json entries' unowned_days). That figure is the Owner's, as
+#  every period is (RULING_2026_11_22): while it is null nothing is aged out, and the erasure's report says so.
+UNOWNED_STORES = ("interactions.db", "memory.json")
+_SWEPT = {"at": 0.0}
+
+
+def unowned_days(store: str, reg: dict | None = None):
+    """The days a record of this store under nobody's name is kept, or None while the Owner has not decided."""
+    e = next((x for x in (load_register() if reg is None else reg).get("stores") or [] if isinstance(x, dict)
+              and x.get("store") == store), {})
+    n = e.get("unowned_days")
+    return n if type(n) is int and n > 0 else None
+
+
+def _signed_off(md) -> bool:
+    from agentic_core.ai.words_owner import SIGN_IN_OFF
+    return md.get("owner_id") == "unattributed" and md.get("owner_basis") == SIGN_IN_OFF
+
+
+def _nobodys(r) -> bool:
+    md = r.get("metadata") if isinstance(r, dict) else None
+    if isinstance(md, dict) and _signed_off(md):
+        return False                                       # kept with sign-in off: the one person's, as in the log
+    return isinstance(md, dict) and (md.get("owner_id") == "unattributed" or
+                                     md.get("owner_id") == "platform" and bool(md.get("agent")))
+
+
+def unowned() -> dict:
+    """{store: how many records are under nobody's name}, each store read whole (Refused when it cannot be)."""
+    from agentic_core.ai import logger as _log
+    from agentic_core.store_paths import MEMORY_FILE
+    try:
+        log = _log.unowned_rows()
+    except _log.LogUnreadable as exc:
+        raise Refused(str(exc)) from None
+    rows = _strict(MEMORY_FILE, [], list) if pathlib.Path(MEMORY_FILE).exists() else []
+    return {"interactions.db": log["rows"], "memory.json": sum(1 for r in rows if _nobodys(r)),
+            "platform_rows": log["platform"], "older_rows": log["older"]}
+
+
+def age_out_unowned(now=None, reg: dict | None = None) -> dict:
+    """The records under nobody's name older than their store's unowned_days removed: {store: removed, or why not}. With
+    sign-in off nothing is: every record is the one person's. An undated memory entry (kept before entries carried their
+    time) is dated by the first run that meets it, and ages from there."""
+    import datetime
+    from agentic_core.auth.core import auth_enabled
+    if not auth_enabled():
+        return {s: "sign-in is off: every record is the one person's" for s in UNOWNED_STORES}
+    reg = load_register() if reg is None else reg
+    now, out = now or datetime.datetime.now(), {}
+    days = unowned_days("interactions.db", reg)
+    if days is None:
+        out["interactions.db"] = NOT_DECIDED
+    else:
+        from agentic_core.ai.logger import delete_unowned
+        out["interactions.db"] = delete_unowned((now - datetime.timedelta(days=days)).isoformat())
+    days = unowned_days("memory.json", reg)
+    if days is None:
+        out["memory.json"] = NOT_DECIDED
+        return out
+    from agentic_core.config import atomic_write_json, store_lock
+    from agentic_core.store_paths import MEMORY_FILE
+    cut, today = ((now - datetime.timedelta(days=d)).strftime("%Y-%m-%dT%H:%M:%SZ") for d in (days, 0))
+    if not pathlib.Path(MEMORY_FILE).exists():
+        return {**out, "memory.json": 0}
+    with store_lock(MEMORY_FILE):
+        rows = _strict(MEMORY_FILE, [], list)
+        keep = [r for r in rows if not (_nobodys(r) and str(r["metadata"].get("made_at") or today) < cut)]
+        undated = [r for r in keep if _nobodys(r) and not r["metadata"].get("made_at")]
+        for r in undated:
+            r["metadata"]["made_at"] = today
+        if undated or len(keep) != len(rows):
+            atomic_write_json(MEMORY_FILE, keep)
+    return {**out, "memory.json": len(rows) - len(keep)}
+
+
+def sweep_unowned(every: float = 3600.0) -> None:
+    """age_out_unowned, at most once an hour in this process, as the gateway keeps a call. Never fails the call."""
+    import logging
+    import time
+    at = time.monotonic()
+    if _SWEPT["at"] and at - _SWEPT["at"] < every:
+        return
+    _SWEPT["at"] = at
+    try:
+        age_out_unowned()
+    except Exception as exc:                           # noqa: BLE001 - said; the next hour tries again
+        logging.getLogger(__name__).warning("the records under nobody's name were not aged out (%s)", type(exc).__name__)
+
+
+def _unowned_said() -> str:
+    """What an erasure by name could not reach in the two stores that keep a call's words."""
+    from agentic_core.ai import logger as _log
+    from agentic_core.auth.core import auth_enabled
+    from agentic_core.store_paths import MEMORY_FILE
+    n, reg = unowned(), load_register()
+    try:
+        off = _log.signed_off_rows()
+    except _log.LogUnreadable as exc:
+        raise Refused(str(exc)) from None
+    rows = _strict(MEMORY_FILE, [], list) if pathlib.Path(MEMORY_FILE).exists() else []
+    off_m = sum(1 for r in rows if isinstance(r, dict) and isinstance(r.get("metadata"), dict) and _signed_off(r["metadata"]))
+    #  each store by its own figure, and as age_out_unowned acts: with sign-in off nothing is aged out
+    by = {s: unowned_days(s, reg) for s in UNOWNED_STORES}
+    undecided = "how long they are kept is " + NOT_DECIDED + ", and until it is decided nothing ages them out"
+    if not auth_enabled():
+        rule = "while sign-in is off nothing ages them out"
+    elif not any(by.values()):
+        rule = undecided
+    else:
+        rule = "; ".join(f"{said}: " + (f"aged out {by[s]} days after they were kept" if by[s] else undecided)
+                         for s, said in zip(UNOWNED_STORES, ("those of the log", "those of the memory store")))
+    unsaid = n["interactions.db"] - n["platform_rows"]
+    if unsaid or n["memory.json"]:                       # said before a period is set: it would take these with the rest
+        rule += (f". {unsaid} of those rows and {n['memory.json']} of those entries do not say whether sign-in was on when "
+                 "they were kept: any kept while it was off is the one person's own of that time, and a period, once "
+                 "decided, takes it with the rest")
+    if off or off_m:
+        rule += (f". {off} more row(s) of the log and {off_m} of the memory store were kept while sign-in was off, with no "
+                 "name: they are the one person's of that time, and this erasure does not reach them and nothing ages them out")
+    return (f"{n['interactions.db']} row(s) of the interaction log and {n['memory.json']} of the AI memory store are under "
+            f"nobody's name ({n['platform_rows']} of them the platform's own work), so an erasure by name does not reach "
+            f"them and cannot tell whether any holds this person's words; {rule}. What another person was answered about this "
+            "person's business or record is kept without its words; one kept before that rule is under the asker's "
+            "name and is not erased with this person. "
+            f"{n['older_rows']} older row(s) under other names were kept before a row said whose words it holds: one of "
+            "them may hold this person's words (a colleague's draft, an administrator's report); they are not looked "
+            "into, nothing ages them out, and each goes only when its own asker's records are erased. So not all of "
+            "this person's words are known to be erased")
+
+
 def _not_reached() -> str:
     reg = load_register()
     n = sum(1 for e in reg.get("stores") or [] if isinstance(e, dict) and not e.get("erasure") and not e.get("kept"))
@@ -1715,8 +1935,20 @@ def erase(name: str, journal: bool = True) -> dict:
         from agentic_core.auth import owner_ids as _oi2707
         report["records_by_account_id"] = _oi2707.records_of(_oi2707.person_id(name, acct))
         report["not_reached"] = _not_reached()
+        try:                                                   # G186 (FU-3517) - counted before anything is erased
+            report["unowned"] = _unowned_said()
+        except Refused as exc:                                 # its own store stops the erasure at its own step, below
+            report["unowned"] = f"the records under nobody's name could not be counted: {exc}"
         report["older_copies"] = older_copies_said()
         report["access"] = (None if already else _end_access(name, acct))
+        #  G186 step 4 (FU-9909) - before a project or a journey goes: what it made takes its owner from it, and what an
+        #  earlier erasure left behind is counted
+        from agentic_core import made_files as _mf186
+        try:
+            report["left_behind"] = _mf186.left_said()
+        except (_mf186.Unread, OSError) as exc:
+            raise Refused(f"whose each document is could not be read: {exc if isinstance(exc, _mf186.Unread) else type(exc).__name__}"
+                          ) from None
     except Refused as exc:
         report["stopped"] = {"store": "the users store", "why": str(exc)}
         return report
@@ -1743,6 +1975,7 @@ def erase(name: str, journal: bool = True) -> dict:
         report.setdefault("hooks", []).append({"store": key, "what": what, "by": by, "removed": n})
     if already:
         report["account"] = "already removed before this erasure: its name is in the names' history as removed"
+        report["locks"] = person_rows.sweep_locks(name, acct)
         return _journalled(report, name, acct, journal)
     from agentic_core.auth import remove_account
     removed, why = remove_account.remove(name)
@@ -1750,6 +1983,7 @@ def erase(name: str, journal: bool = True) -> dict:
         report["stopped"] = {"store": "users.json", "why": "the account could not be removed: " +
                              _unnamed(str(why), name)}
         return report
+    report["locks"] = person_rows.sweep_locks(name, acct)    # FU-9911 - a lock's file is named as its store was
     report["account"] = ("removed from the users store with its API keys; its tokens are refused from their next "
                          "request; " + remove_account.RULE)
     return _journalled(report, name, acct, journal)
@@ -1832,6 +2066,10 @@ def report_text(report: dict) -> str:
         lines.append(f"  access: {report['access']}")
     if report.get("not_reached"):
         lines.append(f"  NOT REACHED  {report['not_reached']}")
+    if report.get("unowned"):                                                    # G186 (FU-3517)
+        lines.append(f"  NOT REACHED  {report['unowned']}")
+    if report.get("left_behind"):                                                # G186 step 4 (FU-9909)
+        lines.append(f"  NOT REACHED  {report['left_behind']}")
     if report.get("older_copies"):
         lines.append(f"  OLDER COPIES  {report['older_copies']}")
     if report.get("external_calls"):

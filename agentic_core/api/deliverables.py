@@ -48,6 +48,9 @@ def _require_deliverable_access(d: Dict[str, Any], user: dict | None) -> None:
     u = user if isinstance(user, dict) else None
     if not _oi2707.may_reach(u, d, "owner_id", _STORE):         # W2707 - by the account id, never the name
         raise HTTPException(status_code=404, detail=f"Deliverable {d.get('id')} not found.")
+    from agentic_core.ai import words_owner as _wo186         # G186 review 1 - whose words the deliverable holds
+    _wo186.reads_anothers(u, lambda: _oi2707.is_mine(u, d, "owner_id", _STORE), f"the deliverable {d.get('id')}",
+                          d.get("title"), d.get("brief"))
 
 from agentic_core.ai.forecast_rule import NO_FIGURES     # G165 (FU-3443)
 from agentic_core.ai.gateway import gateway
@@ -1124,9 +1127,11 @@ def _change1734(change, owner: Optional[str] = None, trim: bool = True) -> List[
     whole-by-replace write, as the fabric's refused-run path does. `change(rows)` edits the list in place. Returns the
     rows the cap dropped. Review 1: a produce or a regenerate passes its owner, so only that owner's rows are trimmed
     and named; the heartbeat's re-screen trims nothing (trim=False), so it never drops a row no answer names."""
+    from agentic_core import made_files
     from agentic_core.config import store_lock
     _STORE.parent.mkdir(parents=True, exist_ok=True)
     with store_lock(_STORE):
+        made_files.refuse_ended()                     # FU-9911 - under the lock their erasure takes: nothing comes back after it
         rows = _load()
         change(rows)
         kept, dropped = _trim1734(rows, owner) if trim else (rows, [])

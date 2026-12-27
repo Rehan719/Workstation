@@ -20,7 +20,7 @@ from __future__ import annotations
 import re
 import threading
 from collections import deque
-from typing import Any, Callable, Dict, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from agentic_core.live import rooms
 
@@ -75,6 +75,19 @@ def read(key: Tuple[str, str], account: str, since: int = 0) -> Dict[str, Any]:
         r = _LINES.get(key) or {"seq": 0, "lines": []}
         return {"seq": r["seq"], "lines": [dict(x) for x in r["lines"] if x["seq"] > int(since)], "you": pid,
                 "label": LABEL}
+
+
+def typed_by(account: str) -> List[Dict[str, Any]]:
+    """The lines this person typed in every room of this process they are in now: what _forget would take (G186 review 2)."""
+    with _LOCK:
+        keys = list(_LINES)
+    out = []
+    for key in keys:
+        pid = rooms.peer_of(key, account)
+        with _LOCK:
+            out += [{k: x[k] for k in ("kind", "text", "author_role", "label")} for x in (_LINES.get(key) or {}).get("lines", ())
+                    if pid and x["by"] == pid]
+    return out
 
 
 def _forget(key: Tuple[str, str], peer_id: str) -> None:

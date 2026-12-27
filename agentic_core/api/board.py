@@ -118,7 +118,18 @@ def _load_for_write() -> List[Dict[str, Any]]:
             f"would replace every directive on record with this one"))
 
 
+def _add(row: Dict[str, Any]) -> None:
+    """FU-3800 - one directive added: read, added to and written under the lock an erasure takes."""
+    from agentic_core.config import store_lock
+    with store_lock(_STORE):
+        rows = _load_for_write()
+        rows.append(row)
+        _save(rows)
+
+
 def _save(rows: List[Dict[str, Any]]) -> None:
+    from agentic_core import made_files
+    made_files.refuse_ended()                         # FU-9911 - erased while this ran: nothing of theirs comes back
     from agentic_core.config import atomic_write_json
     atomic_write_json(_STORE, rows)
 
@@ -774,9 +785,7 @@ async def twin_directive_unprompted(scope: str = "workstation") -> Dict[str, Any
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     try:
-        rows = _load_for_write()
-        rows.append(dict(out))
-        _save(rows)
+        _add(dict(out))
     except Exception:
         out["recorded"] = False
     return out
@@ -1230,9 +1239,7 @@ async def instruct_chief(req: ChiefInstruction, user: dict | None, *, entity: "D
     }
     if stamp:                    # W1714 (FU-1859) - the entity route's own stamp: the entity's owner, who instructed
         record.update(stamp)
-    rows = _load_for_write()
-    rows.append(record)
-    _save(rows)
+    _add(record)
 
     # §6 (W270) — seal the apex direction into the tamper-evident UEG ledger.
     try:
@@ -1425,8 +1432,8 @@ async def board_directive(req: BoardDirective, user: dict | None = Depends(get_c
                          else "a served model composed the directors' inputs and the resolution"),
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
+    if auth_enabled() and isinstance(user, dict) and user.get("username"):
+        record["asked_by"] = user["username"]        # FU-9911 - whose topic it is, so their erasure and their file find it
     # W270 — board deliberations PERSIST (previously the resolution evaporated at response time).
-    rows = _load_for_write()
-    rows.append(record)
-    _save(rows)
+    _add(record)
     return record

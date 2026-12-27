@@ -379,8 +379,9 @@ def erase_hook(name_, acct) -> int:
 
 
 def erase_person(who: str) -> int:
-    """The person taken off the roster; their proposals keep their words (an approved string ships in the interface)
-    under ERASED; a review keeps its decision under ERASED."""
+    """The person taken off the roster; an approved proposal keeps its words under ERASED (it ships in the interface); one
+    nobody decided goes, and a returned one keeps the decision without its words (FU-9911); a review keeps its decision under ERASED,
+    without the note."""
     if not who or not _path().exists():
         return 0
 
@@ -390,12 +391,15 @@ def erase_person(who: str) -> int:
             before = len(d[part])
             d[part] = [x for x in d[part] if x.get("account") != who]
             n += before - len(d[part])
+        before = len(d["proposals"])
+        d["proposals"] = [p for p in d["proposals"] if not (p.get("by") == who and p.get("status") == "proposed")]
+        n += before - len(d["proposals"])
         for p in d["proposals"]:
             if p.get("by") == who:
-                p.update({"by": ERASED, "by_id": None})
+                p.update({"by": ERASED, "by_id": None, "text": p.get("text") if p.get("status") == "approved" else "[erased]"})
                 n += 1
             if p.get("reviewed_by") == who:
-                p.update({"reviewed_by": ERASED, "reviewed_by_id": None})
+                p.update({"reviewed_by": ERASED, "reviewed_by_id": None, "note": "[erased]" if p.get("note") else p.get("note")})
                 n += 1
         return n
     return _change(run)

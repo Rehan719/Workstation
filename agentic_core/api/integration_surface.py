@@ -38,6 +38,16 @@ def _store(name: str) -> Path:
     return _DATA / name
 
 
+def _whose(user: Any) -> Dict[str, Any]:
+    """FU-9911 - the signed-in person a record kept here is of: their account's name and its binding by the account's id
+    (owner_ids.binding); {} with sign-in off or from code that names nobody."""
+    from agentic_core.auth import owner_ids
+    from agentic_core.auth.core import auth_enabled
+    if not auth_enabled() or not isinstance(user, dict) or not user.get("username"):
+        return {}
+    return {"owner_id": user["username"], **owner_ids.binding(user["username"], user)}
+
+
 def _immune() -> Dict[str, Any]:
     try:
         from agentic_core.organism.immune import immune
@@ -516,23 +526,28 @@ async def user_recs(user_id: str = "default", user: dict | None = Depends(get_cu
 
 
 @router.post("/api/v260/user/activity")
-async def user_activity(req: Activity):
+async def user_activity(req: Activity, user: dict | None = Depends(get_current_user)):
     #  W1517 (FU-1913) - THE ACTIVITY LOG IS READ WHOLE OR REFUSED, AND WRITTEN WHOLE BY REPLACE. A log that could not
     #  be read was taken as empty and written over with this one action, so every earlier one was lost without a
     #  word; and it was written in place, so a kill mid-write left it truncated. The user id names one file in this
     #  folder: an id that would name a file anywhere else is refused before anything is read or written.
-    from agentic_core.config import StoreUnavailable, atomic_write_json, read_json_strict
-    name = f"activity_{req.user_id}.json"
+    from agentic_core.config import StoreUnavailable, atomic_write_json, read_json_strict, store_lock
+    from agentic_core import made_files
+    #  FU-9911 - with sign-in on the log is the signed-in person's, never the id the caller sent, and each row says whose
+    who = _whose(user)
+    name = f"activity_{who.get('owner_id') or req.user_id}.json"
     p = _store(name)
     if p.name != name or p.parent != _DATA:
         raise HTTPException(status_code=422, detail=("The user id names a file outside the activity folder, so "
                                                      "nothing was read or written."))
-    try:
-        log = read_json_strict(p, list, expect=list)
-    except StoreUnavailable as e:
-        raise HTTPException(status_code=503, detail=f"{e}: this activity was not recorded") from None
-    log.append({"action": req.action, "detail": req.detail, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
-    atomic_write_json(p, log[-200:])
+    with store_lock(_DATA):                           # FU-3800 - the lock an erasure takes
+        made_files.refuse_ended()
+        try:
+            log = read_json_strict(p, list, expect=list)
+        except StoreUnavailable as e:
+            raise HTTPException(status_code=503, detail=f"{e}: this activity was not recorded") from None
+        log.append({**who, "action": req.action, "detail": req.detail, "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+        atomic_write_json(p, log[-200:])
     return {"recorded": True, "total": len(log)}
 
 
@@ -842,22 +857,24 @@ class BountySubmission(BaseModel):
 
 
 @router.post("/api/security/bounty/submit")
-async def bounty_submit(req: BountySubmission):
+async def bounty_submit(req: BountySubmission, user: dict | None = Depends(get_current_user)):
     p = _store("bounty.json")
     #  W967 - an unreadable store was replaced by this one submission, so every earlier one was lost without a word.
     #  It is read whole or refused, with nothing written.
-    from agentic_core.config import read_json_strict
-    try:
-        subs = read_json_strict(p, list, expect=list)
-    except Exception as e:                                # noqa: BLE001 - said, and nothing is written
-        raise HTTPException(status_code=503, detail=(
-            f"The bounty submissions could not be read ({type(e).__name__}), so this one was not stored and "
-            "nothing was overwritten.")) from None
-    entry = {"id": f"bb-{len(subs)+1:04d}", "title": req.title, "severity": req.severity,
-             "description": req.description, "reporter": req.reporter, "status": "received",
-             "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-    subs.append(entry)
-    #  W1517 (FU-1913) - written whole by replace (atomic_write_json), never emptied in place first
-    from agentic_core.config import atomic_write_json
-    atomic_write_json(p, subs[-200:])
+    from agentic_core.config import atomic_write_json, read_json_strict, store_lock
+    from agentic_core import made_files
+    with store_lock(_DATA):                                 # FU-3800 - the lock an erasure takes
+        made_files.refuse_ended()
+        try:
+            subs = read_json_strict(p, list, expect=list)
+        except Exception as e:                              # noqa: BLE001 - said, and nothing is written
+            raise HTTPException(status_code=503, detail=(
+                f"The bounty submissions could not be read ({type(e).__name__}), so this one was not stored and "
+                "nothing was overwritten.")) from None
+        entry = {"id": f"bb-{len(subs)+1:04d}", "title": req.title, "severity": req.severity,
+                 "description": req.description, "reporter": req.reporter, "status": "received",
+                 "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        subs.append({**entry, **_whose(user)})              # FU-9911 - whose words they are, for their erasure and their file
+        #  W1517 (FU-1913) - written whole by replace (atomic_write_json), never emptied in place first
+        atomic_write_json(p, subs[-200:])
     return entry

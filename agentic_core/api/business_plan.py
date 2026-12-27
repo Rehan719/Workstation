@@ -399,6 +399,9 @@ def _reach_or_404(user: dict | None, scope: str) -> None:
     """Refused as NOT FOUND, never as forbidden: a 403 would confirm that the plan exists."""
     if not caller_may_reach(user, scope):
         raise HTTPException(status_code=404, detail=f"No plan for {scope}.")
+    if isinstance(user, dict) and str(scope or "") != "workstation":      # G186 review 1 - whose words the plan holds
+        from agentic_core.api.vsb import entity_for_caller
+        entity_for_caller(scope, user)
 
 
 @router.get("")

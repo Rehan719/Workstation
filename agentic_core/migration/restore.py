@@ -478,6 +478,21 @@ class _Live:
         return was if B.canonical(was) in self.whole else None
 
 
+def _the_same_but_for_others(was: Any, now: Any) -> bool:
+    """G186: whether a live row is the one a person's bundle holds without its other people (bundle.py without_others): each
+    value the same, or said there to be another's."""
+    if was == B.LEFT_THERE:
+        return True
+    if isinstance(was, str) and any(x in was for x in (B.NOT_YOU, B.NOT_YOUR_BUSINESS, B.NOT_YOUR_WORDS, B.ASK_LEFT_OUT)):
+        return isinstance(now, str)
+    if isinstance(was, dict) and isinstance(now, dict):
+        return all(_the_same_but_for_others(v, now[k]) or k == "agent" and v is None if k in now else any(
+            x in k for x in (B.NOT_YOU, B.NOT_YOUR_BUSINESS)) for k, v in was.items())
+    if isinstance(was, list) and isinstance(now, list):
+        return len(was) == len(now) and all(map(_the_same_but_for_others, was, now))
+    return B.canonical(was) == B.canonical(now)
+
+
 def _ended_in(was: Any, now: Any, depth: int = 0, waits: Tuple[str, ...] = ("state",)) -> Optional[str]:
     """Whether a record of the business's own stores that the bundle holds in force carries a mark of its end in the live
     store: the same record, by its place or its id, down to the rows within a row. WAITS: the fields read for a record that
@@ -616,6 +631,10 @@ def _refuse_ended_person(b: Dict[str, Any], parts: Dict[str, List[Any]]) -> None
                 if str(e.get("part")).split(":")[1] not in carried:
                     continue
             raise Refused(ENDED_SAID.format(why="you deleted records of your own"), 409)
+    #  G186: a child's records in a guardian's file, once the child's own rules no longer give them to this person
+    now = B.children_in(B.live_parts(me))
+    if any(k not in now for k in B.children_in(parts.get("own_parts"))):
+        raise Refused(ENDED_SAID.format(why=B.CHILD_ENDED_SAID), 409)
     root = pathlib.Path(M.root()).parent
     names, _others = B._accounts(me)
     keys = B._keys_of(me, [n for n in names if n])
@@ -637,7 +656,8 @@ def _refuse_ended_person(b: Dict[str, Any], parts: Dict[str, List[Any]]) -> None
         for r in rows:
             was, key = r.get("record"), r.get("key")
             if str(key).startswith(("item", "sqlite:")):
-                now = listed.of(was)
+                now = listed.of(was) or next((x["record"] for x in live if _the_same_but_for_others(was, x.get("record"))
+                                              or rel in B.ASKS and B.same_ask(was, x.get("record"))), None)
             else:
                 now = keyed.get(key)
             if now is None:
@@ -664,7 +684,7 @@ def _safe_rel(rel: Any) -> str:
     #  the name as the disk will hold it (review 1 of G188): "NAME/." is NAME
     named = owner_stores.as_on_disk(rel).casefold()
     if named in SN.NEVER_RESTORED or owner_stores.is_one(rel, owners) or older_copies.platform_alone(rel) \
-            or SN.CREDENTIAL.search(named.rsplit("/", 1)[-1]):
+            or SN.CREDENTIAL.search(named.rsplit("/", 1)[-1]) and named not in SN.NO_CREDENTIAL:
         raise Refused("a store row names a store no restore writes: refused")
     return rel
 
@@ -812,15 +832,29 @@ LEFT_FOR = 24 * 3600
 def _sweep(into: pathlib.Path) -> None:
     """G159 review 3: what a killed restore left (its unfinished root beside the folder, the bundle it had opened) holds a
     business's or a person's records and nothing ever removed it. Only names this module makes, a day old."""
-    old = time.time() - LEFT_FOR
-    for base, made in ((into.parent, re.compile(r"\." + re.escape(into.name) + r"\.[0-9a-f]{12}\.restoring\Z")),
-                       (pathlib.Path(tempfile.gettempdir()), re.compile(r"ws-bundle-[a-z0-9_]{8}\Z"))):
-        for p in base.iterdir() if base.is_dir() else ():
+    _remove_old(into.parent, re.compile(r"\." + re.escape(into.name) + r"\.[0-9a-f]{12}\.restoring\Z"))
+    sweep_opened()
+
+
+def sweep_opened() -> int:
+    """The bundles a killed restore had opened in the machine's temporary folder: also as a server starts (app_mvp.py), so
+    that they do not wait there for another restore (G186). How many went; never raises."""
+    return _remove_old(pathlib.Path(tempfile.gettempdir()), re.compile(r"ws-bundle-[a-z0-9_]{8}\Z"))
+
+
+def _remove_old(base: pathlib.Path, made: "re.Pattern[str]") -> int:
+    old, n = time.time() - LEFT_FOR, 0
+    try:
+        for p in base.iterdir():
             try:
                 if made.match(p.name) and p.is_dir() and not p.is_symlink() and p.stat().st_mtime < old:
                     shutil.rmtree(p, ignore_errors=True)
+                    n += 1
             except OSError:
                 continue
+    except OSError:                                         # no such folder, or not this process's to read
+        pass
+    return n
 
 
 def _put_in_place(made: pathlib.Path, into: pathlib.Path) -> None:

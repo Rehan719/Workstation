@@ -22,6 +22,7 @@ from agentic_core.ai import persons_mark as pm                                  
 
 ADMIN = {"username": "made-up-admin", "role": "admin", "user_id": "uid-made-up-admin"}
 PERSON = {"username": "made-up-person", "role": "user", "user_id": "uid-made-up-person"}
+OTHER = {"username": "made-up-other", "role": "user", "user_id": "uid-made-up-other"}
 EARLIER = "Paint every fence green before the market opens."
 DOOR = "POST /api/v1/native-ai/complete"
 
@@ -172,8 +173,8 @@ def test_g181r1_a_cascade_carries_the_platforms_records_for_an_administrator_onl
     wrote = []
     monkeypatch.setattr(bp, "_save", wrote.append)
     real = config.data_path
-    notes = {"tier_development.json": {"chief_appraises_board": {"action": "Ask the market for a bigger order.", "run_id": "r"}},
-             "tier_identity.json": {"chief_appraises_board": {"runs": 3, "last_appraisal": "The market plan was thin."}}}
+    notes = {"tier_development.json": {"chief_appraises_board": {"action": "Ask the market for a bigger order.", "run_id": "r", "of": "platform"}},
+             "tier_identity.json": {"chief_appraises_board": {"runs": 3, "last_appraisal": "The market plan was thin.", "of": "platform"}}}
     for name, held in notes.items():
         (tmp_path / name).write_text(json.dumps(held), encoding="utf-8")
     monkeypatch.setattr(config, "data_path", lambda *a, **k: tmp_path / a[0] if a and a[0] in notes else real(*a, **k))
@@ -191,7 +192,9 @@ def test_g181r1_a_cascade_carries_the_platforms_records_for_an_administrator_onl
     whole, left = "\n".join(seen), "\n".join(outside)
     assert (EARLIER in whole, "garden benches" in whole, out["withheld"]) == (admin, admin, None if admin else bp.PLATFORM_KEPT)
     assert board._STANDING_CANON in whole, "the platform's canon is everybody's"
-    assert (out["plan_binding"]["result"] == "objective_not_found") is (not admin) and (admin or wrote == [])
+    #  CHANGED ON PURPOSE (the join with G186): the refusal is said as one, and not as an objective that was not found; and a note
+    #  is read back only when it says it is the platform's own, since anybody's cascade wrote the earlier ones
+    assert ("is an administrator's, so nothing was written" in out["plan_binding"]["result"]) is (not admin) and (admin or wrote == [])
     #  W3542 - the platform's notes for its next cascade follow the same line, on the own model too
     assert ("bigger order" in whole, "plan was thin" in whole) == (admin, admin)
     assert left and ("garden benches" in left) is admin, "the leg is empty, or the plan left on another person's tick"
@@ -396,11 +399,130 @@ def test_w3542_a_cascades_notes_go_on_only_among_those_who_may_read_what_it_was_
     assert run("owner", ADMIN)[1] == {"itself, earlier"} and run("one", PERSON, "vsb-00000181a1")[1] == {"itself, earlier"}
     kept = (tmp_path / "tier_development.json").read_text() + (tmp_path / "tier_identity.json").read_text()
     assert "mark-owner" in kept and not any(f"{w}-{n}" in kept for w in ("mark", "do") for n in ("person", "one", "two"))
-    #  the same appraisals, in the run history and among the proposed offerings
-    for who, may in ((ADMIN, True), (PERSON, False)):
+    #  the same appraisals, in the run history and among the proposed offerings: a run of the platform is its asker's and
+    #  an administrator's, an entity's its owner's, and one that names nobody an administrator's (W3547)
+    every = {"owner", "person", "one", "two", "old-platform"}
+    names = {v: k for k, v in ids.items()} | {"old-platform": "old-platform"}
+    for who, may in ((ADMIN, every), (PERSON, {"person", "one", "two"}), (OTHER, set())):
         listed = asyncio.run(swarm.cascade_runs(limit=50, user=who))
-        runs = {r["run_id"] for r in listed["runs"]}
-        assert (ids["owner"] in runs, "old-platform" in runs, "mark-owner" in json.dumps(listed)) == (may,) * 3, who
-        assert {ids["person"], ids["one"], ids["two"]} <= runs, who
-        offers = {r["run_id"] for r in asyncio.run(swarm.proposed_catalogue(limit=50, user=who))["proposed"]}
-        assert ids["person"] in offers and (ids["owner"] in offers) is may, (who, offers)
+        got = {names[r["run_id"]] for r in listed["runs"] if r["run_id"] in names}
+        assert got == may, (who, got)
+        assert {n for n in ("owner", "person") if f"mark-{n}" in json.dumps(listed)} == may & {"owner", "person"}, who
+        offers = {names.get(r["run_id"]) for r in asyncio.run(swarm.proposed_catalogue(limit=50, user=who))["proposed"]} - {None}
+        assert offers == may - {"old-platform"}, (who, offers)
+    #  an entity's run is its owner's of the day, whoever asked: it carries no asker
+    for store in STORES3547:
+        rows = {r["run_id"]: r for r in json.loads((tmp_path / store).read_text(encoding="utf-8"))}
+        assert [("owner_account_id" in rows[ids[n]]) for n in ("owner", "person", "one", "two")] == [True, True, False, False], store
+
+
+# ═══ W3547 (FU-3680): whose a cascade of the platform is ═══
+WORDS = "Write a leaflet about my made-up orchard."
+
+
+@pytest.fixture()
+def cascades(signed, monkeypatch, tmp_path):
+    """Two people's real cascades of the platform and one old run that names nobody, in made-up stores."""
+    from agentic_core import config
+    from agentic_core.api import board, business_plan as bp, swarm
+    monkeypatch.setattr(board, "_load_strict", lambda *_a, **_k: [])
+    monkeypatch.setattr(bp, "_load", lambda *_a, **_k: {"objectives": []})
+    real = config.data_path
+    ours = ("tier_development.json", "tier_identity.json", "org_cascade_runs.json", "proposed_catalogue.json")
+    monkeypatch.setattr(config, "data_path", lambda *a, **k: tmp_path / a[0] if a and a[0] in ours else real(*a, **k))
+    monkeypatch.setattr(swarm, "data_path", config.data_path)
+    for store in ours[2:]:
+        (tmp_path / store).write_text(json.dumps([{"run_id": "old", "business_plan_scope": "workstation", "mission": WORDS,
+                                                   "status": "proposed", "withheld": "made up"}]), encoding="utf-8")
+
+    async def model(prompt, agent="", **_k):
+        return {"output": "- Made-up offering\n", "served_by": "made-up", "is_external": False}
+    monkeypatch.setattr(swarm.gateway, "query_meta", model)
+
+    def run(who, in_code=False, mission=WORDS):
+        req = swarm.CascadeRequest(mission=mission, csuite_roles=["CFO"])
+        if in_code:
+            with swarm.cascade_for(who):
+                return asyncio.run(swarm.cascade_orchestration(req, user=None))["run_id"]
+        return asyncio.run(swarm.cascade_orchestration(req, user=who))["run_id"]
+
+    def held(store):
+        return {r["run_id"]: r for r in json.loads((tmp_path / store).read_text(encoding="utf-8"))}
+    return run, held, tmp_path
+
+
+STORES3547 = ("org_cascade_runs.json", "proposed_catalogue.json")
+
+
+def test_w3547_a_platform_cascade_is_its_askers_and_another_gets_the_answer_of_no_run(cascades):
+    from fastapi import HTTPException
+    from agentic_core.api import swarm
+    run, held, _ = cascades
+    mine, inner, job, theirs = run(PERSON), run(PERSON, in_code=True), run(None), run(OTHER, mission="Something else.")
+    for store in STORES3547:
+        rows = held(store)
+        assert [rows[r].get("owner_account_id") for r in (mine, inner, job, theirs, "old")] == [
+            PERSON["user_id"], PERSON["user_id"], None, OTHER["user_id"], None], store
+        assert f'"{PERSON["username"]}"' not in json.dumps(rows), "the record keeps the account's id and no name"
+
+    def reads(who):
+        return [{r["run_id"] for r in asyncio.run(f(limit=50, user=who))[k]} for f, k in (
+            (swarm.cascade_runs, "runs"), (swarm.proposed_catalogue, "proposed"))]
+    assert reads(PERSON) == [{mine, inner}] * 2 and reads(OTHER) == [{theirs}] * 2 and reads(None) == [set()] * 2
+    assert reads(ADMIN) == [{mine, inner, job, theirs, "old"}] * 2
+    assert WORDS not in json.dumps(asyncio.run(swarm.cascade_runs(limit=50, user=OTHER)))
+
+    def answer(act, run_id, who):
+        with pytest.raises(HTTPException) as e:
+            asyncio.run(act(run_id, who))
+        return e.value.status_code, str(e.value.detail).replace(run_id, "RUN")
+    accept = lambda r, who: swarm.accept_delivery(r, swarm.AcceptDeliveryRequest(delivery_sha256="0"), user=who)
+    for act in (accept, lambda r, who: swarm.decline_proposed_catalogue(r, user=who),
+                lambda r, who: swarm.curate_proposed_item(r, swarm.CurateProposalRequest(item="Made-up offering"), user=who)):
+        none = answer(act, "no-such-run", OTHER)
+        assert none[0] == 404 and [answer(act, r, OTHER) for r in (mine, "old")] == [none, none]
+    assert answer(accept, mine, PERSON)[0] == answer(accept, "old", ADMIN)[0] == 409, "their own is said for what it is"
+
+
+def test_w3547_with_sign_in_off_a_run_says_nobody_and_is_listed_as_before(cascades, monkeypatch):
+    import agentic_core.auth.core as core
+    from agentic_core.api import swarm
+    from agentic_core.api import business_plan
+    from agentic_core.auth import owner_ids
+    run, held, _ = cascades
+    for module, name in ((core, "auth_enabled"), (owner_ids, "_signed_in"), (business_plan, "_auth_enabled")):
+        monkeypatch.setattr(module, name, lambda: False)
+    made = run(None)
+    assert all("owner_account_id" not in held(s)[made] for s in STORES3547)
+    assert {r["run_id"] for r in asyncio.run(swarm.cascade_runs(limit=50, user=None))["runs"]} == {made, "old"}
+
+
+def test_w3547_an_erasure_takes_a_persons_cascades_and_their_own_bundle_carries_them(cascades):
+    from agentic_core import retention
+    from agentic_core.migration import bundle
+    run, held, root = cascades
+    mine, theirs = run(PERSON), run(OTHER)
+    keys = bundle._keys_of(PERSON["user_id"], [PERSON["username"]])
+    for store in STORES3547:
+        carried = [r["record"] for r in bundle.person_rows(root, store, PERSON["user_id"], keys)]
+        assert [(r["run_id"], r["mission"]) for r in carried] == [(mine, WORDS)], store
+        assert retention.ERASERS[store][2](PERSON["username"], PERSON) == 1, store
+        assert set(held(store)) == {theirs, "old"}, store
+        entry = next(e for e in retention.load_register()["stores"] if e["store"] == store)
+        assert "no business" in entry["erasure"]["method"] and "owner_account_id" in entry["erasure"]["key"]
+
+
+def test_w3547_an_amendments_title_is_listed_only_to_who_may_read_its_change(signed, monkeypatch):
+    from agentic_core.api import change_control as cc, method
+    changes = {"cca-a": {"cca_id": "cca-a", "status": "submitted"}, "cca-b": {"cca_id": "cca-b", "status": "submitted",
+               "submitted_by": PERSON["username"], "submitted_by_verified": True, "submitted_by_account_id": PERSON["user_id"]}}
+    monkeypatch.setattr(method, "_amendments_read", lambda: {k: {"title": f"typed in {k}", "lesson_ids": []}
+                                                             for k in ("cca-a", "cca-b", "cca-gone")})
+    monkeypatch.setattr(cc, "_load_change", changes.get)
+    monkeypatch.setattr(cc, "_caller_may_see_change", lambda c, u: bool(c) and (u is None or u["role"] == "admin" or c.get("submitted_by") == u["username"]))
+
+    def listed(who):
+        got = asyncio.run(method.list_amendments(user=who))
+        assert got["count"] == len(got["amendments"])
+        return {a["title"][9:] for a in got["amendments"]}
+    assert listed(ADMIN) == set(changes) | {"cca-gone"} and listed(PERSON) == {"cca-b"} and listed(OTHER) == set()
