@@ -57014,7 +57014,7 @@
       "slot": "P11.21",
       "status": "open",
       "closed_by": null,
-      "note": "G156 (2026-12-26): the eleven are named on a stated, inferred basis and all 22 pictures are taken and on record (docs/DESIGN_VIEWS.json; guard test_g156_the_eleven_views_). LEFT: a place that outlives the session. A person puts the 22 files there, reads them back against the digests, and kept_at says where, in words; or, when the audit opens, takes them again on its own build (node scripts/design_views.mjs --take FOLDER) into such a place.",
+      "note": "G156 (2026-12-26): the eleven are named on a stated, inferred basis and all 22 pictures are taken and on record (docs/DESIGN_VIEWS.json; guard test_g156_the_eleven_views_). LEFT: a place that outlives the session. A person puts the 22 files there, reads them back against the digests, and kept_at says where, in words; or, when the audit opens, takes them again on its own build (node scripts/design_views.mjs --take FOLDER) into such a place. SETTLED (2026-12-27): they are taken once, on the build the audit opens on, and the Owner names the place in their last sitting before it. The row stays open until then.",
       "slot_source": "P11.21 clause (4)",
       "tier": 2
     },

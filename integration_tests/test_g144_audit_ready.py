@@ -139,7 +139,9 @@ def test_g144_p118_an_any_planted_in_the_shared_package_fails_its_strict_type_ch
     tsc, node = ROOT / "node_modules/typescript/bin/tsc", shutil.which("node")
     if node is None or not tsc.is_file():
         return                                            # the backend CI job installs no frontend tools
-    copy = ROOT / "packages" / f"_g144_ui_{tmp_path.name}"   # beside the package, so its imports resolve as its own do
+    #  as deep as the package, so its imports resolve as its own do; under data/, which git ignores and no census walks: a copy
+    #  in packages/ was read by the capability census of a run beside this one, and test_w2000_ failed on 27 Dec 2026
+    copy = ROOT / "data" / f"_g144_ui_{tmp_path.name}"
     try:
         shutil.copytree(ROOT / "packages/ui", copy, ignore=shutil.ignore_patterns("node_modules", "dist"))
 
