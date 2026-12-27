@@ -81,7 +81,9 @@ class Answered(BaseModel):
 
 
 def _clean(text: str) -> str:
-    return _CONTROL.sub("", text.replace("\r\n", "\n")).strip()
+    #  review 1 - half a character (a lone surrogate) can be kept and cannot be written out again: one report holding one
+    #  made the whole list unreadable to the Owner
+    return _CONTROL.sub("", text.encode("utf-8", "replace").decode("utf-8").replace("\r\n", "\n")).strip()
 
 
 def _senders(request: Request) -> Tuple[str, str, bool]:
