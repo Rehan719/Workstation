@@ -474,6 +474,11 @@ def clinical_care_gate(text: Any) -> Dict[str, Any]:
     THE ROUTE IS THE DANGEROUS FIELD. An unfilled list shown as unfilled is safe; a placeholder is not.
     """
     m, hits, why = _screen(text, _DISTRESS_PATTERNS)
+    if m is False:                         # G190 - and the wider reading every free-text door is read by
+        from agentic_core.gaas.v5 import distress_reading as _dr
+        _heard = _dr.reading(text)
+        if _heard and _heard["level"] == _dr.FIRST:
+            m, hits, why = True, [f"distress_reading:{_heard['kind']}"], "the wider reading heard it"
     out = _verdict(m, hits, why, "a distress signal", "AI counsel is withheld.")
     out["gate"] = "clinical_care"
     out["withhold_ai_counsel"] = bool(out["escalate"])
@@ -529,7 +534,8 @@ def screen_all(text: Any) -> Dict[str, Any]:
     """Every gate, with the aggregate escalation and what none of them looked at."""
     results = [g(text) for g in GATES]
     _esc = [r["gate"] for r in results if r["escalate"]]
-    if _esc:
+    #  G190 review 2 - words of distress leave no lesson: that somebody was in distress is not kept
+    if _esc and "clinical_care" not in _esc:
         _record_refused_gate(_esc, results)
     return {
         "gates": {r["gate"]: r for r in results},

@@ -733,6 +733,11 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     no rows. The QuickBooks Online profile is known not to match (its export is an Excel file with other column names),
     and Sage's probably does not. Default if you say nothing: the profiles stay marked unchecked, and none is relied on
     for a real customer.
+  - FU-3611 (G190, 27 Dec 2026): a person who types that they want to die, are being hurt or are in danger is now shown
+    999 and the reviewed crisis route first, wherever they type. The numbers are the ones you reviewed; the few sentences
+    around them are the platform's own, and each says it is a draft. Ask a qualified person to read them, and to say
+    whether it is right that a conversation then gives help and nothing else; the row has every sentence. Default if you
+    say nothing: they stay as built, marked as a draft.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.

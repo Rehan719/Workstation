@@ -265,6 +265,14 @@ def forecast_halt(agent: str, user_text) -> "tuple | None":
     """G149 (FU-3037) - THE FORECAST-FIGURE RULE AT THE ONE POINT EVERY AI DOOR PASSES (agentic_core/ai/forecast_rule.py):
     read on query_meta, on the stream and in run_admitted (complete, ensemble, swarm, tree), before any model or floor.
     (the refusal's own keys, the chained halt) when the person's words ask for a forecast figure, else None."""
+    #  G190 (FU-3610) - and help first: where this request's words were heard as distress and its door composes nothing in
+    #  help's place, no model and no floor runs (agentic_core/help_first.py). Nothing of it is written to the ledger
+    from agentic_core import help_first as _hf3610
+    _help3610 = _hf3610.stopped()
+    if _help3610:
+        return ({"refused": True, "refused_reason": _hf3610.BASIS, "rule": _hf3610.KEY},
+                {"gate": _GATE_NAME, "pre_allowed": False, "refused_reason": _hf3610.in_words(_help3610), "help_first": True,
+                 "post_checked": False, "recorded": False, "not_recorded_because": "help was given, and no note of it is kept"})
     from agentic_core.ai import forecast_rule as _fr
     found = _fr.stopped(user_text)
     if not found:
@@ -272,11 +280,17 @@ def forecast_halt(agent: str, user_text) -> "tuple | None":
     return found, _record_halt(agent, {"allowed": False, "reason": _fr.SAID, "article": _fr.RULE})
 
 
+def _refused_words(halt: dict, words: "str | None" = None) -> str:
+    """What a refused call says: the refusal, marked as one; or help (G190), in its own words alone."""
+    said = words or halt.get("refused_reason") or "refused by the policy gate"
+    return said if halt.get("help_first") else f"[CONSTITUTIONAL REFUSAL] {said}"
+
+
 def refusal_shape(kind: str, agent: str, halt: dict, words: "str | None" = None) -> dict:
     """W2909 - a refused call in the shape its entry returns: nothing ran, `refused` is True, and the halt record
     rides along as the governance checkpoint."""
     from agentic_core.ai.native.orchestrator import REFUSED_TOKENS_BASIS
-    text = f"[CONSTITUTIONAL REFUSAL] {words or halt.get('refused_reason') or 'refused by the policy gate'}"
+    text = _refused_words(halt, words)
     base = {"refused": True, "served_by": "constitutional_policy_gate", "is_external": False,
             "governance_checkpoint": halt}
     if kind == "complete":
@@ -850,7 +864,7 @@ class ModelGateway:
         _fr3037 = forecast_halt(agent, user_text)
         if _fr3037:
             _found3037, _halt3037 = _fr3037
-            return {"output": f"[CONSTITUTIONAL REFUSAL] {_halt3037['refused_reason']}",
+            return {"output": _refused_words(_halt3037),
                     "served_by": "constitutional_policy_gate", "is_external": False, **_found3037,
                     **language_verdict(language, "constitutional_policy_gate", False),
                     "recall_stored": False,
@@ -1178,7 +1192,7 @@ class ModelGateway:
         _fr3037 = forecast_halt(agent, user_text)      # G149 (FU-3037) - the one rule on the stream too: said in a
         if _fr3037:                                    # token as well, for a reader of tokens alone (stream())
             _found3037, _halt3037 = _fr3037
-            _said3037 = f"[CONSTITUTIONAL REFUSAL] {_halt3037['refused_reason']}"
+            _said3037 = _refused_words(_halt3037)
             yield {"token": _said3037}
             yield {"done": True, "served_by": "constitutional_policy_gate", "is_external": False, **_found3037,
                    "output": _said3037, "guardrail_passed": None, "profile_applied": False,

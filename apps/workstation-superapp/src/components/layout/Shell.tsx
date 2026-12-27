@@ -20,6 +20,7 @@ import { ClearConversationButton } from '../avatar/ClearConversationButton';   /
 import { ConversationView } from '../conversation/ConversationView';   // W2404 (P11.8) - the Output column's conversation
 import { Dialog } from '../ui/Dialog';   // W2405 (P11.9) - the phone's menu drawer and Output sheet trap and return focus
 import { ReviewBand } from '../ReviewBand';                                 // W1950 - a review account's band
+import { HelpLine } from '../HelpLine';                                     // G190 review 1 - the way to help, on every page
 import { SafeguardingLeadNotice } from '../SafeguardingLeadNotice';         // G162 (FU-3475) - no safeguarding lead is known
 import { PageFoot } from './PageFoot';                                     // G185 review 2 - the two open pages, linked from every page
 import { PreviewBanner } from '../PreviewBanner';                           // W3400 - the Owner's local preview's banner
@@ -264,7 +265,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
       <div className="ws-short-scrolls font-inter flex flex-col h-screen overflow-hidden bg-sovereign text-white">
         <CommandPalette open={commandOpen} setOpen={setCommandOpen} setActiveTab={setActiveTab} />
         <Header avatar={avatar} />
-        <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-800/60 bg-sovereign/80 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-slate-800/60 bg-sovereign/80 shrink-0">
           <button type="button" onClick={() => setMobileNavOpen(true)} aria-expanded={mobileNavOpen}
             className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-800 text-[10px] font-black uppercase tracking-widest text-slate-300">
             ☰ Menu
@@ -273,6 +274,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
             className={`px-3 py-2 rounded-lg border text-[10px] font-black uppercase tracking-widest ${mobileOutputOpen ? 'bg-aura/15 border-aura/30 text-aura' : 'bg-slate-900 border-slate-800 text-aura/80'}`}>
             Output{avatar.messages.length > 0 ? ` (${avatar.messages.length})` : ''}
           </button>
+          <HelpLine short />
         </div>
         <main className="custom-scrollbar relative flex-1 overflow-y-auto overflow-x-hidden p-4 min-w-0 @container">
           <div className="mx-auto max-w-full min-w-0" data-trusted-shell={trustedShell}>
@@ -319,6 +321,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
       />
 
       <Header avatar={avatar} focus={focus} onFocus={layoutsOpen ? () => setFocusAsked(f => !f) : undefined} />
+      <HelpLine />
 
       {/* W2406 (P11.12) - navigation | the page with its footer | the one dock. Resizing, folding the dock, switching its
           tab and focus mode change classes and sizes only: the page below is never remounted (a draft survives) */}

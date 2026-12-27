@@ -588,6 +588,15 @@ async def run_job(job: Dict[str, Any], check: Any) -> str:
         if rec.get("state") != "submitted" or rec.get("ended_at"):
             raise Refused(409, "refused", "the task has ended or waits for a person")
         ST.observe(tid)
+        #  G190 (FU-3610) - help first, for the person behind the peer (agentic_core/help_first.py): the platform's own
+        #  reviewed words, nothing made from the peer's; where they say it plainly, nothing else is asked or answered
+        from agentic_core import help_first
+        helped, only = help_first.beside_text(_text(rec))
+        if helped:
+            add_artifact(tid, {"artifactId": "help", "name": "help first", "parts": [{"text": helped}]}, NOTICE_CLASS)
+        if only:
+            _ended(tid)
+            return f"{tid}: answered"
         check(tool_calls=1)
         out = await model_step(tid, _text(rec))
         check(tool_calls=1)

@@ -83,6 +83,7 @@ YOURS = ("You have many requests open here at once, so this one was not started 
 
 ALWAYS = frozenset((
     ("GET", "/api/v1/health"), ("GET", "/api/v1/support/where-help-is"), ("GET", "/api/v1/law/urgent"),
+    ("GET", "/api/v1/support/help-now"),                   # G190 review 1 - what the line on every page opens
     ("GET", "/api/v1/law/help"), ("POST", "/api/v1/care/safeguarding"), ("GET", "/api/v1/child-mode/home"),
     ("POST", "/api/v1/child-mode/tell-someone"), ("POST", "/api/v1/child-mode/moderation/tell-someone"),
     ("GET", "/api/v1/child-mode/safeguarding"), ("POST", "/api/v1/auth/sign-out-everywhere"),

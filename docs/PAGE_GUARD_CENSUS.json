@@ -13,14 +13,14 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 0,
-  "pages": 326,
-  "rendered_test_files": 460,
-  "testids_declared": 3104,
-  "testids_exercised": 2545,
-  "testids_not_exercised": 559,
-  "testids_acts_not_exercised": 0,
-  "testids_says_not_exercised": 196,
-  "testids_control_not_exercised": 113,
+  "pages": 328,
+  "rendered_test_files": 462,
+  "testids_declared": 3121,
+  "testids_exercised": 2556,
+  "testids_not_exercised": 565,
+  "testids_acts_not_exercised": 1,
+  "testids_says_not_exercised": 200,
+  "testids_control_not_exercised": 114,
   "testids_structure_not_exercised": 250,
   "testid_templates": 221,
   "testid_templates_exercised": 160
@@ -7713,6 +7713,26 @@
    "testids": 13,
    "testids_exercised": 12
   },
+  "apps/workstation-superapp/src/components/HelpFirst.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 12,
+   "testids_exercised": 6
+  },
+  "apps/workstation-superapp/src/components/HelpLine.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 5,
+   "testids_exercised": 5
+  },
   "apps/workstation-superapp/src/components/HifzPractice.tsx": {
    "tests": 14,
    "seen": 9,
@@ -8179,7 +8199,7 @@
    "source": 0,
    "unclassified": 0,
    "driving_a_route": 2,
-   "rendered_tests": 1,
+   "rendered_tests": 2,
    "testids": 11,
    "testids_exercised": 11
   },
@@ -13549,6 +13569,7 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx",
     "apps/workstation-superapp/src/components/StatutePanel.provision.test.tsx",
     "apps/workstation-superapp/src/components/StatutePanel.test.tsx",
     "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx",
@@ -13591,6 +13612,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
    ],
    "held_by_render": [
@@ -37587,6 +37609,153 @@
     "apps/workstation-superapp/src/pages/marketplace/LivingMarketplace.price.test.tsx"
    ]
   },
+  "help-first": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
+  },
+  "help-first-awaiting": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "acts"
+  },
+  "help-first-beside": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
+  },
+  "help-first-beside-close": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "control"
+  },
+  "help-first-close": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
+  },
+  "help-first-ni": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "says"
+  },
+  "help-first-place": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
+  },
+  "help-first-route": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "says"
+  },
+  "help-first-said": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
+  },
+  "help-first-statement": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "says"
+  },
+  "help-first-step": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "says"
+  },
+  "help-first-words": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpFirst.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpFirst.test.tsx"
+   ]
+  },
+  "help-line": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpLine.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx"
+   ]
+  },
+  "help-line-999": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpLine.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx"
+   ]
+  },
+  "help-line-close": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpLine.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx"
+   ]
+  },
+  "help-line-open": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpLine.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx"
+   ]
+  },
+  "help-line-ways": {
+   "pages": [
+    "apps/workstation-superapp/src/components/HelpLine.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx"
+   ]
+  },
   "hifz-delete": {
    "pages": [
     "apps/workstation-superapp/src/components/QEPStudio.tsx"
@@ -52539,6 +52708,7 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/HelpLine.test.tsx",
     "apps/workstation-superapp/src/components/WhereHelpIs.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx"
    ]
