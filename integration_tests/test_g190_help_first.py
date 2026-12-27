@@ -62,7 +62,7 @@ def test_g190_the_one_gate_the_screens_read_hears_the_same_words():
     #  and whatever its first list alone matches is never passed in silence at a door
     from agentic_core import help_first as H
     from agentic_core.gaas.v5 import distress_reading as D
-    only_there = "i want to take my life in a new direction"
+    only_there = "The new treaty ended life as they knew it"
     assert clinical_care_gate(only_there)["escalate"] and (D.reading(only_there) or {}).get("level") != "first"
     assert H.hear({"a": only_there})["level"] == "beside"
 
