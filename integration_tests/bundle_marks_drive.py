@@ -563,20 +563,27 @@ def erase(name):
 
 def taken_and_missing(data, names):
     """Each person erased in a copy of what they all wrote: every value the erasure took that their own file does not hold
-    (bundle_marks_reach.py), said by store and field; none, but for the reasons it names."""
+    (bundle_marks_reach.py), said by store and field; none, but for the reasons it names. The copy is made now, in a folder of
+    its own (Windows removes none that a file is still open in); the erasures run beside the drive, and what this gives is
+    asked for the answer."""
+    import concurrent.futures
     import shutil
     import subprocess
-    copy, to = data.parent / f"{data.name}-reach", data.parent / f"{data.name}-reach.json"
+    import tempfile
+    own = pathlib.Path(tempfile.mkdtemp(prefix=f"{data.name}-reach-", dir=data.parent))
+    copy, to = own / "data", own / "out.json"
     shutil.copytree(data, copy, ignore=shutil.ignore_patterns("migration_bundles", "ops_snapshots", "*.lock"))
     env = {k: v.replace(str(data), str(copy)) for k, v in os.environ.items()}
-    r = subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("bundle_marks_reach.py")), str(to), *names],
-                       env=env, capture_output=True, text=True, encoding="utf-8", timeout=600)
-    try:
-        return {n: m for n, m in json.loads(to.read_text(encoding="utf-8")).items() if m} if r.returncode == 0 else {
-            "the erasure's own check": f"it did not finish: {r.stderr[-1500:]}"}
-    finally:
-        shutil.rmtree(copy, ignore_errors=True)
-        to.unlink(missing_ok=True)
+
+    def run():
+        try:
+            r = subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("bundle_marks_reach.py")), str(to), *names],
+                               env=env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+            return {n: m for n, m in json.loads(to.read_text(encoding="utf-8")).items() if m} if r.returncode == 0 else {
+                "the erasure's own check": f"it did not finish: {r.stderr[-1500:]}"}
+        finally:
+            shutil.rmtree(own, ignore_errors=True)
+    return concurrent.futures.ThreadPoolExecutor(1).submit(run).result
 
 
 def main(to, only=None):
@@ -612,8 +619,7 @@ def main(to, only=None):
     child = {"kiddo": 403}                                          # a child has no such door: their guardian asks
     first = search(d, "first", out, child)
     took("first")
-    out["missing"] = taken_and_missing(data, [d.names[k] for k in ("alice", "bobby", "carol", "david", "paren")])
-    took("missing")
+    missing = taken_and_missing(data, [d.names[k] for k in ("alice", "bobby", "carol", "david", "paren")])
     never = set(unwritten(data))                                    # before anyone's are erased
     ea, eb = d.biz["alice"], d.biz["bobby"]
     #  a business renamed (the platform renames no account); a member taken out; a member erased; a business that changes hands
@@ -626,7 +632,7 @@ def main(to, only=None):
                              "owner_account_id": d.uid["carol"]}), encoding="utf-8")
     after = search(d, "after", out, child, gone=("david",))
     #  the finished files again: a member whose seat ended (carol), a business's old owner (bobby) and its new one (carol)
-    out["missing after"] = taken_and_missing(data, [d.names["bobby"], d.names["carol"], "--handed-over"])
+    missing_after = taken_and_missing(data, [d.names["bobby"], d.names["carol"], "--handed-over"])
     took("after")
     left, named = never & set(unwritten(data)), {p for _why, ps in UNWRITTEN for p in ps}
     out["unwritten"] = {"not named": sorted(left - named), "named and written": sorted(named - left)}
@@ -653,6 +659,8 @@ def main(to, only=None):
                 import shutil
                 shutil.rmtree(into)
     took("restored")
+    out["missing"], out["missing after"] = missing(), missing_after()
+    took("missing")
     os._exit(0)                                                     # nothing of its threads is waited for
 
 

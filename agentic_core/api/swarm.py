@@ -2320,15 +2320,27 @@ FUNCTIONS: tuple = (
 )
 
 
-def _census_ids() -> set:
-    """The capability census's ids, read from the tracked register (a file that cannot be read gives none)."""
+_CENSUS_READ: dict = {}                      # {the file as it stood (time, size): its ids}, one at most
+
+
+def _census_ids() -> frozenset:
+    """The capability census's ids, read from the tracked register (a file that cannot be read gives none). It is read again
+    only when the file has changed: every page of a business asks this once for each seat, and each asking read it whole."""
     import json as _j
     from pathlib import Path as _P
+    p = _P(__file__).resolve().parents[2] / "docs" / "CAPABILITY_CENSUS.json"
     try:
-        d = _j.loads((_P(__file__).resolve().parents[2] / "docs" / "CAPABILITY_CENSUS.json").read_text(encoding="utf-8"))
+        st = p.stat()
+        at = (st.st_mtime_ns, st.st_size)
+        ids = _CENSUS_READ.get(at)
+        if ids is None:
+            d = _j.loads(p.read_text(encoding="utf-8"))
+            ids = frozenset(c.get("id") for c in d.get("capabilities") or [] if isinstance(c, dict))
+            _CENSUS_READ.clear()
+            _CENSUS_READ[at] = ids
+        return ids
     except (OSError, ValueError):
-        return set()
-    return {c.get("id") for c in d.get("capabilities") or [] if isinstance(c, dict)}
+        return frozenset()
 
 
 def _remit_of(key: str) -> str:

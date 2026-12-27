@@ -153,6 +153,7 @@ _BILL_TOTAL = re.compile(r"^\W*(?:grand\s+|sub-?)?total\W{1,6}(?P<t>[" + _SYM + 
 NOT_STATED = "not stated"
 #  a figure with the mark after it, the mark whole or cut short where a prompt took only so much of an answer
 _MARKED = re.compile(r"(?P<f>[^\s|\[]{0,30}\d[^\s|\[]{0,30}(?:\s?[^\W\d_]{1,20}){0,2}) \[(?:this figure\b|not in\b)[^\]\n]{0,80}\]?", re.I)
+_MARK_AT = re.compile(r" \[(?:this figure\b|not in\b)", re.I)       # where a mark begins: its figure ends there
 _SECTION = re.compile(r"^#{2,3} [^\n]{3,90}", re.M)
 _SIZED = re.compile(r"\b(?:four|five|six|seven|eight|nine)[- ]figure\b", re.I)
 _BUSINESS = re.compile(
@@ -427,14 +428,36 @@ def _made_lately(text: str, clock: "_Clock") -> set:
     out: set = set()
     if not _LATELY:
         return out
-    for rx in (_PLAIN, _MONEY):
-        for m in rx.finditer(text):
+    start = 0
+    for one in _pieces(text):                                   # in the pieces the figures are read in, below
+        for rx in (_PLAIN, _MONEY):
             if clock.over():
-                return out
-            at = _LATELY.get(_met(text[max(0, m.start() - 400):m.start()], m.group()) or b"")
-            if at is not None and time.monotonic() - at <= MARKED_FOR:
-                out.add(number(m.group("n"), m.group("s") or "") if rx is _PLAIN else _money_value(m))
+                return out - {None}
+            for m in rx.finditer(one):
+                if clock.over():
+                    return out - {None}
+                end = start + m.start()
+                at = _LATELY.get(_met(text[max(0, end - 400):end], m.group()) or b"")
+                if at is not None and time.monotonic() - at <= MARKED_FOR:
+                    out.add(number(m.group("n"), m.group("s") or "") if rx is _PLAIN else _money_value(m))
+        start += len(one)
     return out - {None}
+
+
+def _marked(text: str, clock: "_Clock") -> List["re.Match[str]"]:
+    """Each figure with its mark after it, as _MARKED finds them in the whole text. It is looked for from the mark back, in the
+    103 characters a figure and its two words can hold, so that a page of digits costs nothing (FU-3474)."""
+    out: List["re.Match[str]"] = []
+    last = 0
+    for at in _MARK_AT.finditer(text):
+        if clock.over():
+            break
+        if at.start() >= last:
+            m = _MARKED.search(text, max(last, at.start() - 103), at.end() + 81)
+            if m and m.end("f") == at.start():
+                out.append(m)
+                last = m.end()
+    return out
 
 
 class Given:
@@ -446,9 +469,13 @@ class Given:
         #  a figure an earlier step made up, marked as such, is not given by standing in the next step's prompt (G165's second review)
         own, made = _plain(prompt), set()
         if " [this figure" in own or " [not in" in own:
-            made = {number(m.group("n"), m.group("s") or "") for f in _MARKED.finditer(own) for m in _PLAIN.finditer(
-                re.sub("[" + _SYM + "]", " ", f.group("f")))} | {_money_value(m) for f in _MARKED.finditer(own) for m in _MONEY.finditer(f.group("f"))}
-            own = _MARKED.sub(" ", own)
+            rest, end = [], 0
+            for f in _marked(own, self.clock):
+                made |= {number(m.group("n"), m.group("s") or "") for m in _PLAIN.finditer(re.sub("[" + _SYM + "]", " ", f.group("f")))}
+                made |= {_money_value(m) for m in _MONEY.finditer(f.group("f"))}
+                rest.append(own[end:f.start()])
+                end = f.end()
+            own = " ".join([*rest, own[end:]])
         made |= _made_lately(own, self.clock)
         text = own + "\n" + self.said
         self.text = text.casefold()
@@ -469,8 +496,12 @@ class Given:
             self.all |= bare | cents | {v for v in (_spelt(m.group("c")) for m in _WORDED.finditer(one)) if v}
             shares |= {v / 100 for v in cents if v}
         if made:                                                # and nor does the same figure in a piece cut before its mark
-            theirs = {v for one in _pieces(self.said) for v in (
-                *(number(m.group("n"), m.group("s") or "") for m in _PLAIN.finditer(one)), *(_money_value(m) for m in _MONEY.finditer(one)))}
+            theirs = set()
+            for one in _pieces(self.said):
+                if self.clock.over():
+                    break
+                theirs |= {number(m.group("n"), m.group("s") or "") for m in _PLAIN.finditer(one)}
+                theirs |= {_money_value(m) for m in _MONEY.finditer(one)}
             self.money, self.all = self.money - (made - theirs), self.all - (made - theirs)
         self.all |= self.money
         base = self.money | own
