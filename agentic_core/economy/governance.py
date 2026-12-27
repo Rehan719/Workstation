@@ -776,6 +776,13 @@ def _describe(vsb_id: str, source: str, est: float, counterparty: Optional[str],
                 "lets one pass. Held until approved (virtual WST only — no real funds, no tax or VAT computed). An "
                 "approval releases ONE transfer, made when the settlement is asked again; approving moves nothing by "
                 "itself, and the invoice reads settled only when that transfer's debit is in the payer's ledger." + after)
+    if _source_class(source) == "posting_reversal" and ":" in str(counterparty):
+        #  G193 (FU-3554) - an entry of one of the other books, by its book and its id
+        return (f"Reversal of {str(counterparty).replace(':', ' ', 1)} of {vsb_id}: ONE new, opposite entry of {est} WST that names it, "
+                "and the same in the other book that holds its other side. Every reversal is held for an administrator's explicit "
+                "decision whatever its amount. The entry it answers is never changed or removed. Held until approved (virtual WST "
+                "only, no real funds). An approval releases ONE reversal, made when it is asked again; approving posts nothing by "
+                "itself." + after)
     if _source_class(source) == "posting_reversal":
         #  W1803 - its own sentence: no threshold, and nothing already posted is changed
         return (f"Reversal of posting {counterparty} in {vsb_id}'s books: ONE contra posting of {est} WST, its debit "

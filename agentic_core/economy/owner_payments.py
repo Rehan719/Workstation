@@ -250,7 +250,8 @@ def _pending_read() -> list:
     return [r for r in rows if isinstance(r, dict)]
 
 
-def record_missed(vsb_id: str, amount: float, owner: str, memo: str, why: str) -> Dict[str, Any] | None:
+def record_missed(vsb_id: str, amount: float, owner: str, memo: str, why: str,
+                  posting_id: str | None = None) -> Dict[str, Any] | None:
     """W505 (FU-036) — park an accrual that could not be applied, so it can be applied later.
 
     Never raises: this runs on the failure path of a cycle that has already posted its waterfall, and a cycle
@@ -262,7 +263,7 @@ def record_missed(vsb_id: str, amount: float, owner: str, memo: str, why: str) -
     if amount <= 0:
         return None
     row = {"id": uuid.uuid4().hex[:12], "vsb_id": vsb_id, "owner": owner, "amount_wst": amount,
-           "memo": memo, "why": why, "at": _now(), "attempts": 0}
+           "memo": memo, "why": why, "at": _now(), "attempts": 0, **({"posting_id": posting_id} if posting_id else {})}
     try:
         with store_lock(_PENDING):
             rows = _pending_read() if _PENDING.exists() else []
@@ -275,6 +276,18 @@ def record_missed(vsb_id: str, amount: float, owner: str, memo: str, why: str) -
             "a missed owner accrual for %s (%s WST) could not even be PARKED: %s — the Owner's balance is "
             "short by this amount and there is no durable claim on it", vsb_id, amount, exc)
         return {"parked": False, "why": f"{type(exc).__name__}: {exc}", "amount_wst": amount}
+
+
+def _answer_reversed(row: Dict[str, Any]) -> None:
+    """G193 (FU-3554) - a share applied late whose posting a person had reversed meanwhile is answered at once, under that approval."""
+    pid = row.get("posting_id")
+    if not pid:
+        return
+    from agentic_core.economy.ledger import VirtualLedger
+    led = VirtualLedger(row["vsb_id"])
+    contra = next((p for p in (led._data.get("postings") or []) if p.get("reverses") == pid), None)
+    if contra:
+        reverse_entry(row["vsb_id"], accrual_of(row["vsb_id"], pid)["id"], "accrual", f"the reversal {contra['posting_id']}")
 
 
 def reconcile_missed(vsb_id: str | None = None) -> Dict[str, Any]:
@@ -314,7 +327,9 @@ def reconcile_missed(vsb_id: str | None = None) -> Dict[str, Any]:
             continue
         try:
             accrue(row["vsb_id"], row["amount_wst"], row.get("owner") or None,     # W813 (FU-887)
-                   memo=f"{row.get('memo') or 'missed cycle owner share'} (reconciled)", ref=rid)
+                   memo=f"{row.get('memo') or 'missed cycle owner share'} (reconciled)", ref=rid,
+                   posting_id=row.get("posting_id"))
+            _answer_reversed(row)
             out["applied"].append({"id": rid, "amount_wst": row.get("amount_wst")})
             changed = True
         except Exception as exc:
@@ -347,7 +362,8 @@ def pending_missed(vsb_id: str | None = None) -> Dict[str, Any]:
 
 
 def accrue(vsb_id: str, amount: float, owner: str | None = None, memo: str = "cycle owner share",
-           ref: str | None = None, simulated: bool | None = None) -> Dict[str, Any] | None:
+           ref: str | None = None, simulated: bool | None = None,
+           posting_id: str | None = None) -> Dict[str, Any] | None:
     """Accrue the Owner's share from a cycle (virtual WST). Returns the account, or None for a zero amount.
     Raises ValueError for a non-finite amount and OwnerPaymentsUnavailable / TimeoutError when the store cannot be
     read or locked — the caller must say so (an accrual is never silently dropped)."""
@@ -386,7 +402,9 @@ def accrue(vsb_id: str, amount: float, owner: str | None = None, memo: str = "cy
                              "amount_wst": amount, "memo": memo, "at": _now(),
                              # W505 (FU-036) — the reconciliation's idempotence key: a re-applied accrual
                              # carries the pending row's id, so a second attempt can see its own work.
-                             **({"ref": ref} if ref else {})})
+                             **({"ref": ref} if ref else {}),
+                             # G193 (FU-3554) - the posting in the entity's books this share is the other side of
+                             **({"posting_id": posting_id} if posting_id else {})})
         _cut_entries(a)
         return json.loads(json.dumps(a))
     return _mutate(change)
@@ -527,3 +545,63 @@ def payout(vsb_id: str, amount: float, *, requested_by: str | None = None,
         "note": "Virtual payout recorded. No real money moved — real rails are gated pending Owner "
                 "authorisation + a compliance/KYC review.",
     }
+
+
+# ── G193 (FU-3554): a wrong entry is answered by one opposite entry ────────────────────────────────────────────────────
+ENTRY_TYPES = {"payout_virtual": "payout", "accrual": "accrual"}
+
+
+class EntryRefused(ValueError):
+    def __init__(self, status: int, why: str):
+        super().__init__(why)
+        self.status = status
+
+
+def _answered(a: Dict[str, Any]) -> Dict[str, str]:
+    return {e["reverses"]: e.get("id") for e in a["entries"] if isinstance(e, dict) and e.get("reverses")}
+
+
+def entry_of(vsb_id: str, entry_id: str, kind: str, d: Dict[str, Any] | None = None) -> Dict[str, Any]:
+    """One entry of the account as it stands, with `reversed_by`, or EntryRefused."""
+    a = (d if d is not None else _read()).get(vsb_id)
+    e = next((x for x in (a or {}).get("entries") or [] if isinstance(x, dict) and x.get("id") == entry_id
+              and ENTRY_TYPES.get(x.get("type")) == kind), None)
+    if e is None:
+        raise EntryRefused(404, f"This entity's owner account holds no {kind} '{str(entry_id)[:40]}'. Nothing was changed.")
+    return {**e, "reversed_by": _answered(a).get(entry_id), "balance_wst": round(a["accrued"] - a["paid_out"], 2)}
+
+
+def accrual_of(vsb_id: str, posting_id: str) -> Dict[str, Any] | None:
+    """The Owner's share accrued from one posting of the entity's books, or None when no accrual names it."""
+    a = _read().get(vsb_id)
+    e = next((x for x in (a or {}).get("entries") or [] if isinstance(x, dict) and x.get("type") == "accrual"
+              and x.get("posting_id") == posting_id), None)
+    return entry_of(vsb_id, e["id"], "accrual") if e else None
+
+
+def reverse_entry(vsb_id: str, entry_id: str, kind: str, cca_id: str) -> str:
+    """ONE new entry opposite to a payout or an accrual, naming it and the approval; the entry answered stays as it was. A share that
+    was paid out already is not taken back below nothing: the payout is reversed first."""
+    if not str(cca_id or "").strip():
+        raise EntryRefused(409, "An entry is reversed only against a person's approval, named. Nothing was changed.")
+
+    def change(d: Dict[str, Any]) -> str:
+        e = entry_of(vsb_id, entry_id, kind, d)
+        if e["reversed_by"]:
+            raise EntryRefused(409, f"The {kind} {entry_id} was already reversed, by {e['reversed_by']}. Nothing was changed.")
+        a, amount = d[vsb_id], round(float(e["amount_wst"]), 2)
+        if kind == "accrual" and amount > e["balance_wst"]:
+            raise EntryRefused(409, SHARE_PAID.format(amount=amount, balance=e["balance_wst"]))
+        k = "paid_out" if kind == "payout" else "accrued"
+        a[k] = round(a[k] - amount, 2)
+        rid = uuid.uuid4().hex[:8]
+        a["entries"].append({"id": rid, "type": f"{kind}_reversal", "reverses": entry_id, "amount_wst": amount, "at": _now(),
+                             "memo": f"reversal of the {kind} {entry_id} (virtual WST)", "cca_id": cca_id})
+        _cut_entries(a)
+        return rid
+    return _mutate(change)
+
+
+SHARE_PAID = ("The share of {amount} WST cannot be taken back: {balance} WST of the account is unpaid. Reverse the payout first. "
+              "Nothing was changed.")
+

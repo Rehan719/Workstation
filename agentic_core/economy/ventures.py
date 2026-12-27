@@ -475,9 +475,12 @@ def record_return(vsb_id: str, holding_id: str, amount: float, memo: str = "") -
         pf["returns_total"] = round(pf.get("returns_total", 0.0) + amount, 2)
         pf["pending_returns_wst"] = round(pf.get("pending_returns_wst", 0.0) + amount, 2)
         pf["updated_at"] = at
+        #  G193 (FU-3554) - each return is a row with an id of its own, so that a wrong one can be answered
+        rid = f"ret-{uuid.uuid4().hex[:10]}"
+        pf.setdefault("returns", []).append({"id": rid, "holding_id": holding_id, "amount_wst": amount, "at": at})
         d[vsb_id] = pf
         _save_portfolio(d)
-    return {"vsb_id": vsb_id, "holding_id": holding_id, "returned_wst": amount,
+    return {"vsb_id": vsb_id, "holding_id": holding_id, "returned_wst": amount, "return_id": rid,
             "holding_returned_total_wst": h["returned_wst"],
             "pending_returns_wst": pf["pending_returns_wst"],
             "amount_source": "caller_asserted (cumulative returns bounded at 10× invested; nothing measures returns)",
@@ -701,6 +704,59 @@ def _record_funding_outcome(vsb_id: str, share: float, share_source: str, funded
         logging.getLogger("economy.ventures").warning(
             "venture funding summary not recorded for %s (the credits themselves landed in the investees' "
             "queues, which are the authority either way)", vsb_id)
+
+
+class ReturnRefused(ValueError):
+    def __init__(self, status: int, why: str):
+        super().__init__(why)
+        self.status = status
+
+
+def returns_of(vsb_id: str) -> Dict[str, Any]:
+    """The entity's returns that have an id, and what was recorded before returns had one: counted by holding, never guessed at."""
+    pf = _load_portfolio().get(vsb_id) or {}
+    rows = [r for r in pf.get("returns") or [] if isinstance(r, dict)]
+    by = {r["reverses"]: r for r in rows if r.get("reverses")}
+    known: Dict[str, float] = {}
+    for r in rows:
+        known[r["holding_id"]] = known.get(r["holding_id"], 0.0) + (-1 if r.get("reverses") else 1) * r["amount_wst"]
+    old = {h: round(float(v.get("returned_wst") or 0.0) - known.get(h, 0.0), 2) for h, v in (pf.get("holdings") or {}).items()}
+    old = {h: v for h, v in old.items() if v >= 0.005}
+    return {"rows": [{**r, "reversed_by": (by.get(r["id"]) or {}).get("id"), "carried": (by.get(r["id"]) or {}).get("carried")}
+                     for r in rows if not r.get("reverses")], "old_holdings": old}
+
+
+def reverse_return(vsb_id: str, return_id: str, cca_id: str) -> Dict[str, Any]:
+    """ONE new row opposite to a return, naming it and the approval. What still waits for a cycle is taken off what waits; what a cycle
+    took already is a cost in the entity's events, which the next cycle takes. Cut off between the two, it is finished when asked again."""
+    from agentic_core.economy import revenue
+    with store_lock(_PORTFOLIO_STORE):
+        d = _load_portfolio()
+        pf = d.get(vsb_id) or {}
+        rows = pf.get("returns") or []
+        r = next((x for x in rows if x.get("id") == return_id and not x.get("reverses")), None)
+        if r is None:
+            raise ReturnRefused(404, f"This entity's portfolio holds no return '{str(return_id)[:40]}'. Nothing was changed.")
+        contra = next((x for x in rows if x.get("reverses") == return_id), None)
+        if contra and contra.get("carried"):
+            raise ReturnRefused(409, f"The return {return_id} was already reversed, by {contra['id']}. Nothing was changed.")
+        if contra is None:
+            amount, h = r["amount_wst"], pf["holdings"][r["holding_id"]]
+            waits = min(amount, round(float(pf.get("pending_returns_wst") or 0.0), 2))
+            taken = round(amount - waits, 2)
+            h["returned_wst"] = round(h["returned_wst"] - amount, 2)
+            pf["returns_total"] = round(pf["returns_total"] - amount, 2)
+            pf["pending_returns_wst"] = round(pf["pending_returns_wst"] - waits, 2)
+            contra = {"id": f"ret-{uuid.uuid4().hex[:10]}", "reverses": return_id, "holding_id": r["holding_id"],
+                      "amount_wst": amount, "taken_wst": taken, "carried": taken < 0.005, "cca_id": cca_id,
+                      "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+            rows.append(contra)
+            _save_portfolio(d)
+        if not contra["carried"]:
+            revenue.answer_return(vsb_id, return_id, contra["taken_wst"], contra["cca_id"])
+            contra["carried"] = True
+            _save_portfolio(d)
+    return dict(contra)
 
 
 def _record_positions_locked(vsb_id: str, positions) -> None:

@@ -185,7 +185,21 @@ def is_joint(rel: Any) -> bool:
 
 
 #  review 2 of FU-9906 - the refusal's way out, by book. Two of them have a reversal of their own, and transfers a transfer back
+_HELD = "; a person decides it at Change Control"
+_BOOK = "(POST /api/v1/economy/{{entity}}/books/{}/{{entry}}/reverse)"
 REVERSED_BY = {
+    #  G193 (FU-3554) - agentic_core/economy/book_reversals.py
+    "people/pay_runs.json": "a pay run needs no reversal of its own: each of its lines is a posting, reversed in the entity's own books "
+                            "(POST /api/v1/economy/{entity}/postings/{posting}/reverse)" + _HELD,
+    "revenue_events.json": "a wrong event is reversed " + _BOOK.format("event") + ", and a sale whole, by its receipt" + _HELD,
+    "economy_owner_payments.json": "a wrong payout is reversed " + _BOOK.format("payout") + ", and a wrong share with its posting "
+                                   + _BOOK.format("accrual") + _HELD,
+    "economy_owner_accruals_pending.json": "a share that waits is accrued by the next cycle, and is then reversed with its posting "
+                                           + _BOOK.format("accrual") + _HELD,
+    "economy_ventures_portfolio.json": "a wrong return is reversed " + _BOOK.format("return") + _HELD,
+    "token_ledger_snapshot.json": "a wrong sale is reversed whole, by its receipt " + _BOOK.format("sale") + _HELD,
+    "qep_trust/ledger.json": "a wrong gift or spend is answered by a spend that names its posting (POST /api/v1/qep/trust/spends, "
+                             "`reverses`), which the Owner approves; a wrong grant by a charge, and a wrong charge by a grant",
     "economy/*": "a wrong posting is reversed in the entity's own books (POST /api/v1/economy/{entity}/postings/{posting}/reverse), and a "
                  "transfer is answered by a transfer back; a person decides each at Change Control",
     "capital_fund.json": "a wrong allocation is reversed (POST /api/v1/fund/allocations/{allocation}/reverse); a person "
@@ -207,6 +221,10 @@ _GROWS = ("paid_out", "consumed_total_wst", "recycled_total_wst", "cycle_contrib
 _ROWS_OF_MONEY = ("postings", "allocations")
 
 
+def _reversals(v: Any) -> set:
+    return {r.get("id") for r in v if isinstance(r, dict) and r.get("reverses")} if isinstance(v, list) else set()
+
+
 def moved_since(was: Any, now: Any) -> Optional[str]:
     """Review 1 of FU-9906 - whether money moved in a joint book after the copy was taken, so that the copy would hold it unspent, or
     count it a second time, while its other side stands in another book. None when nothing moved."""
@@ -224,8 +242,13 @@ def moved_since(was: Any, now: Any) -> Optional[str]:
         for k in _ROWS_OF_MONEY:
             if isinstance(now.get(k), list) and _ids(now[k]) - _ids(was.get(k)):
                 return said
+        #  G193 (FU-3554) - a copy without a reversal would hold the wrong entry as if it stood, and let it be answered twice
+        if any(_reversals(v) - _reversals(was.get(k)) for k, v in now.items()):
+            return "an entry was reversed"
         return next((w for k, v in now.items() if isinstance(v, (dict, list)) for w in [moved_since(was.get(k), v)] if w), None)
     if isinstance(now, list):
+        if _reversals(now) - _reversals(was):
+            return "an entry was reversed"
         #  a recognised event waits until a cycle takes it; one that is taken may be dropped from the store later
         there = {r["id"]: r for r in now if isinstance(r, dict) and isinstance(r.get("id"), str)}
         for r in was if isinstance(was, list) else ():

@@ -69,6 +69,8 @@ class TokenLedger:
         #  (credit_tokens' `closes`) or once its receipt is on disk (close_sale). So whatever kills the process, this
         #  file says whether the buyer was charged and for what; api/marketplace.py recover_sales settles each one once.
         self.open_sales: Dict[str, Dict[str, Any]] = {}
+        #  G193 (FU-3554) - the finished sales whose charge a person's approval gave back, by receipt id
+        self.reversed_sales: Dict[str, Dict[str, Any]] = {}
         self.load_error: Optional[str] = None
         self._load_snapshot()
 
@@ -86,7 +88,9 @@ class TokenLedger:
                         "last_refill": rec.get("last_refill", datetime.datetime.now().isoformat()),
                         "created_at": rec.get("created_at", datetime.datetime.now().isoformat()),
                         "public_key": rec.get("public_key", ""),
+                        **({"wallet_id": rec["wallet_id"]} if rec.get("wallet_id") else {}),
                     }
+                self.reversed_sales = {str(k): dict(v) for k, v in (data.get("reversed_sales") or {}).items()}
                 self.last_tx_hash = data.get("last_tx_hash", self.last_tx_hash)
                 self.open_sales = {str(k): dict(v) for k, v in (data.get("open_sales") or {}).items()}
         except Exception as exc:
@@ -122,6 +126,7 @@ class TokenLedger:
                     "last_refill": rec["last_refill"],
                     "created_at": rec["created_at"],
                     "public_key": rec.get("public_key", ""),
+                    **({"wallet_id": rec["wallet_id"]} if rec.get("wallet_id") else {}),
                 }
                 for uid, rec in self.ledgers.items()
             }
@@ -132,7 +137,8 @@ class TokenLedger:
             from agentic_core.config import atomic_write_json
             atomic_write_json(self._snapshot_path,
                               {"ledgers": serializable, "last_tx_hash": self.last_tx_hash,
-                               **({"open_sales": self.open_sales} if self.open_sales else {})})
+                               **({"open_sales": self.open_sales} if self.open_sales else {}),
+                               **({"reversed_sales": self.reversed_sales} if self.reversed_sales else {})})
         except Exception as exc:
             logger.error("TokenLedger: snapshot persistence FAILED: %s", exc)
             raise
@@ -158,6 +164,25 @@ class TokenLedger:
             }
             logger.info(f"TokenLedger: Initialized user {user_id} with {tier.value} tier and cryptographic identity.")
             self._save_snapshot()
+
+    def wallet_id(self, user_id: str) -> str:
+        """G193 (FU-3554) - the wallet's own id, made once at random: a receipt names it, and never the person by it. Kept by the next
+        write (the debit it is asked for)."""
+        return self.ledgers[user_id].setdefault("wallet_id", "w-" + uuid.uuid4().hex[:16])
+
+    def reverse_sale(self, receipt_id: str, wallet_id: str, amount: float, cca_id: str) -> bool:
+        """The charge of a finished sale given back once, in the same write as the row that says so. False: it was given back before.
+        LookupError: no wallet bears that id now."""
+        if str(receipt_id) in self.reversed_sales:
+            return False
+        key = next((k for k, v in self.ledgers.items() if v.get("wallet_id") == wallet_id), None) if wallet_id else None
+        if key is None:
+            raise LookupError("the wallet that was charged is not there now")
+        self.reversed_sales[str(receipt_id)] = {"amount_wst": amount, "cca_id": cca_id, "books": False,
+                                                "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+        self.ledgers[key]["total_consumed"] = round(self.ledgers[key]["total_consumed"] - amount, 6)
+        self.credit_now(key, amount, f"reversal of the sale {receipt_id}")
+        return True
 
     def consume_tokens(self, user_id: str, amount: float, activity: str,
                        sale: Optional[Dict[str, Any]] = None) -> bool:

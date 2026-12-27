@@ -105352,6 +105352,9 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                 ("POST", P + "/pay-runs/{run_id}/release"): ("test_w1801", "test_w1207"),
                 #  CHANGED ON PURPOSE by M28's base fix (W1803; 2026-11-29): a posting's reversal, driven in B2b
                 ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse"): ("test_w1803", "test_w1207"),
+                #  CHANGED ON PURPOSE (G193, FU-3554): the other books' reversal, driven in B2b (the positive control is
+                #  test_g193_money.py)
+                ("POST", "/api/v1/economy/{vsb_id}/books/{book}/{entry_id}/reverse"): ("test_w1207",),
                 #  CHANGED ON PURPOSE (W1767, merged round M31, round 1767, 2026-11-30): the compose route, held (its
                 #  hold opens for review accounts: test_w1767 is its positive control)
                 ("POST", V + "/body/{section}/compose"): ("test_w1767", "test_w1207"),
@@ -105623,6 +105626,8 @@ def test_w1207_the_archive_index_uses_no_embedding_and_every_entity_route_with_a
                  ("POST", P + "/pay-runs/{run_id}/release"): ({"run_id": "run-000000000000"}, None),
                  ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse"): (
                      {"posting_id": "w1207-no-posting"}, {"reason": "w1207 a made-up reason"}),
+                 ("POST", "/api/v1/economy/{vsb_id}/books/{book}/{entry_id}/reverse"): (       # G193 (FU-3554)
+                     {"book": "event", "entry_id": "w1207-no-event"}, {"reason": "w1207 a made-up reason"}),
                  ("POST", V + "/body/{section}/compose"): ({"section": "design"}, None),   # W1767 (M31)
                  #  CHANGED ON PURPOSE (2026-12-05, integration of R02/W2202): W2202's state and leave routes
                  ("PUT", P + "/seats/{seat_id}/fill/state"): (
@@ -119905,7 +119910,8 @@ def test_w1672_a_reviewer_tries_the_platform_reads_only_its_own_and_its_access_i
     #  open mandate (POST /api/v1/interop/ap2/surface/requests) is refused to a reviewer, held by the money census
     #  CHANGED ON PURPOSE (2026-12-26, G44a: FU-2969) 60 -> 61: the flow over a person's own signed mandate
     #  (POST /api/v1/interop/ap2/surface/flows) is refused to a reviewer, held by the money census
-    assert len(floor) == 61 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
+    #  CHANGED ON PURPOSE (2026-12-27, G193: FU-3554) 61 -> 62: a reversal in the other books moves virtual money too
+    assert len(floor) == 62 and {w for w in floor.values()} == {w for w, _r in core.REVIEWER_REFUSED}
     assert ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse") in floor
     assert {("POST", "/api/v1/economy/invoices"), ("POST", "/api/v1/economy/invoices/{invoice_id}/approve"),
             ("POST", "/api/v1/economy/invoices/{invoice_id}/settle")} <= set(floor)

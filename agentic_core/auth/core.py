@@ -581,6 +581,7 @@ REVIEWER_REFUSED = (
         ("POST", "/api/v1/people/{vsb_id}/pay-runs/{run_id}/release"),
         #  W1803 - a reversal posts a contra entry to an entity's books (virtual WST): moving money too
         ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse"),
+        ("POST", "/api/v1/economy/{vsb_id}/books/{book}/{entry_id}/reverse"),        # G193 (FU-3554)
         #  W1804 - an invoice is a bill between two entities, and its settlement a transfer between them (virtual WST)
         ("POST", "/api/v1/economy/invoices"),
         ("PUT", "/api/v1/economy/invoices/{invoice_id}"),        # a draft bill's lines changed
