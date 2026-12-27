@@ -75395,6 +75395,7 @@
     "recovery_actions": "none: escalate",
     "depends_on": [
      "module:agentic_core/ai/native/orchestrator.py",
+     "module:agentic_core/ai/words_owner.py",
      "module:agentic_core/config.py",
      "module:agentic_core/economy/usage.py",
      "module:agentic_core/gaas/v5/__init__.py",
@@ -82836,6 +82837,7 @@
     "is": "route_group:agentic_core/api/operational_excellence.py",
     "imports": [
      "agentic_core/ai/native/orchestrator.py",
+     "agentic_core/ai/words_owner.py",
      "agentic_core/api/deliverables.py",
      "agentic_core/api/resource_fabric.py",
      "agentic_core/api/swarm.py",

@@ -632,8 +632,8 @@ def _not_anothers(rows: List[Dict[str, Any]], user: dict | None) -> List[Dict[st
     from agentic_core.api.vsb import names_anothers_entity
     theirs = {v for v in {r.get("vsb_id") for r in rows} if v and names_anothers_entity(v, user)}
     rows = [r for r in rows if r.get("vsb_id") not in theirs] if theirs else rows
-    from agentic_core.auth.core import auth_enabled, user_can_access
-    if not auth_enabled() or user_can_access(user if isinstance(user, dict) else None, None):
+    from agentic_core.ai.words_owner import platform_records_open
+    if platform_records_open(user):                      # an administrator, by the one rule; and with sign-in off
         return rows
     said = {x: _shown_as(x) for x in {str(r.get("resource") or "") for r in rows}}
     return [r if said[str(r.get("resource") or "")] == str(r.get("resource") or "") else
