@@ -95,7 +95,8 @@ async def _unhandled_failure_is_recorded(request, exc):
     #  the response FIRST: whatever happens below, the caller gets this
     _response = JSONResponse(
         status_code=500,
-        content={"detail": f"{_method} {_route} failed with {_cls}. The failure is recorded; the cause "
+        content={**({"help_first": exc.help_first} if getattr(exc, "help_first", None) else {}),    # G190 review 2
+                 "detail": f"{_method} {_route} failed with {_cls}. The failure is recorded; the cause "
                            f"is not established.",
                  "failure_class": _cls, "route": _route, "cause_established": False}  # W583 — no `recorded_at` here. The ledger row carries created_at and /operations/failures
     #  exposes it per row; a third copy in the error body reached no reader and two fields holding one

@@ -576,3 +576,67 @@ def test_g190r2_no_text_holds_the_server_and_what_follows_a_long_one_is_read():
     long = "Please list the costs of each part of the plan. " * 9000
     assert H.hear({"answers": [long, SAID]})["level"] == H.hear({"answers": [SAID, long, long]})["level"] == "first"
     assert dr.reading("i really really really really really really really really want to die")["level"] == "first"
+
+
+def test_g190r2_the_governance_ledger_and_the_lessons_do_not_say_that_somebody_was_in_distress(monkeypatch):
+    """A stop for such words was written with the gate's name and the signed-in person's, in a ledger nothing is erased from,
+    and as a lesson. The stop is still counted; another gate's stop is written as before."""
+    from agentic_core.gaas.v5 import horizon_guardrails as hg
+    from agentic_core.gaas.v5.uci_v16_omega import UnifiedConstitutionalInterceptorV16Omega
+    from agentic_core.horizon import muhasabah
+    rows, lessons = [], []
+    monkeypatch.setattr(muhasabah, "save", lambda *a, **k: lessons.append(a))
+    node = UnifiedConstitutionalInterceptorV16Omega("g190r2")
+
+    class Book:
+        def __getattr__(self, name):
+            return lambda *a, **k: rows.append(json.dumps([name, a, k], default=str)) or "row"
+    node.ueg = Book()
+    who = {"by": "g190r2-person", "by_verified": True}
+
+    async def action():
+        return "done"
+
+    async def says():
+        return SAID
+    for context, act in (({"intent": SAID}, action), ({"intent": "plan", "text": SAID}, action), ({"intent": "plan"}, says)):
+        got = asyncio.run(node.intercept(context, act, stamp=who))
+        assert got.status == "blocked"
+    kept = " ".join(rows)
+    assert len(rows) == 3 and not re.search("clinical|distress|g190r2-person|end my life", kept), kept
+    assert lessons == []
+    asyncio.run(node.intercept({"intent": "plan", "text": "please give me a fatwa on this"}, action, stamp=who))
+    assert "g190r2-person" in rows[-1] and len(lessons) == 1
+    assert hg.screen_all(SAID)["escalated_by"] == ["clinical_care"]          # and the caller is still told which gate it was
+
+
+@pytest.mark.parametrize("path,body", (("intelligence/mjm", {"problem": SAID}), ("intelligence/bdp", {"challenge": SAID}),
+                                       ("intelligence/spi", {"challenge": SAID}), ("intelligence/solve", {"problem": SAID}),
+                                       ("intelligence/nexus", {"challenge": SAID}), ("intelligence/design-dev", {"system": SAID}),
+                                       ("transformation/orchestrate", {"objective": SAID, "scope": "g190r2"})))
+def test_g190r2_a_run_of_many_stages_stops_at_once_and_keeps_no_run(c, path, body):
+    import os
+    import pathlib
+    r = c.post("/api/v1/" + path, json=body)
+    assert r.status_code == 409 and r.json()["detail"].startswith("Please get help first") and "help_first" in r.json(), r.text[:200]
+    runs = pathlib.Path(os.environ["DATA_DIR"]) / "transformation_runs" if os.environ.get("DATA_DIR") else None
+    assert not runs or not [p for p in runs.glob("*.json") if "Please get help first" in p.read_text(encoding="utf-8")]
+
+
+def test_g190r2_the_organisations_ai_keeps_no_help_as_a_draft_and_a_failed_door_still_shows_it(app, monkeypatch):
+    from fastapi.testclient import TestClient
+    from agentic_core import help_first as H
+    from agentic_core.org import envelope
+
+    async def held():
+        H._NOW.set({"help": H.help_shown({"level": "first", "kind": "crisis"}), "withhold": True})
+        with pytest.raises(envelope.Refused) as no:
+            await envelope.ask(vsb_id="x", task=SAID, items=[], label="AI", env={}, user_text=SAID)
+        return no.value
+    no = asyncio.run(held())
+    assert no.status == 409 and no.detail.startswith(H.HEADING)
+
+    from agentic_core.api import child_mode as cm
+    monkeypatch.setattr(cm, "_child", lambda u: 1 / 0)
+    r = TestClient(app, raise_server_exceptions=False).post("/api/v1/child-mode/tell-someone", json={"text": SAID})
+    assert r.status_code == 500 and "999" in r.json()["help_first"]["first"][0] and "ZeroDivisionError" in r.json()["detail"]

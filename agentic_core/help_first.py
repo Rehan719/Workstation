@@ -440,6 +440,10 @@ class HelpFirst:
         token = _NOW.set(now)
         try:
             await self.app(scope, receive, send)
+        except Exception as exc:
+            if now["help"]:                                # the answer to a failure is made outside this layer (app_mvp.py)
+                exc.help_first = now["help"]
+            raise
         finally:
             now["over"] = True                             # work started here that outlives the request is not held by it
             _NOW.reset(token)
