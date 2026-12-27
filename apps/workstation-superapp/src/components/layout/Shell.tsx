@@ -20,6 +20,7 @@ import { ConversationView } from '../conversation/ConversationView';   // W2404 
 import { Dialog } from '../ui/Dialog';   // W2405 (P11.9) - the phone's menu drawer and Output sheet trap and return focus
 import { ReviewBand } from '../ReviewBand';                                 // W1950 - a review account's band
 import { SafeguardingLeadNotice } from '../SafeguardingLeadNotice';         // G162 (FU-3475) - no safeguarding lead is known
+import { PageFoot } from './PageFoot';                                     // G185 review 2 - the two open pages, linked from every page
 import { PreviewBanner } from '../PreviewBanner';                           // W3400 - the Owner's local preview's banner
 import { useAvatarSession } from '../../hooks/useAvatarSession';
 import { heightClass, footerStep, FOOTER_MIN_HEIGHT_PX, FOOTER_MAX_HEIGHT_PX } from '../../lib/progressWidth';
@@ -256,7 +257,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
   // the avatar conversation keeps a fixed touch-friendly footer (no mouse-only drag).
   if (isMobile) {
     return (
-      <div className="font-inter flex flex-col h-screen overflow-hidden bg-sovereign text-white">
+      <div className="ws-short-scrolls font-inter flex flex-col h-screen overflow-hidden bg-sovereign text-white">
         <CommandPalette open={commandOpen} setOpen={setCommandOpen} setActiveTab={setActiveTab} />
         <Header avatar={avatar} />
         <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-800/60 bg-sovereign/80 shrink-0">
@@ -275,6 +276,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
             <ReviewBand />
             <SafeguardingLeadNotice identity={identity} />
             {children(activeTab)}
+            <PageFoot />
           </div>
         </main>
         <div className="shrink-0 min-h-24 border-t border-slate-800/60 bg-sovereign/60 backdrop-blur-sm flex items-center @container">
@@ -337,6 +339,7 @@ export const Shell: React.FC<ShellProps> = ({ children }) => {
                 <ReviewBand />
                 <SafeguardingLeadNotice identity={identity} />
                 {children(activeTab)}
+                <PageFoot />
               </div>
             </main>
           </div>

@@ -30,6 +30,12 @@ function held(): string | null {
 /** Whether another tab of this browser signed in as someone else, or out, since this page was loaded. */
 export function pageSignInChanged(): boolean { return changed; }
 
+/** G185 (review 2) - this tab signed in or out itself, and tells its panels next (lib/auth.ts _tellWhoChanged): the page acts
+ *  for that sign-in from now. A panel told first may read /api at once, before 'ws:identity' is heard here, and askedNow
+ *  below then took this tab's own sign-out for another tab's: the page was replaced by a notice that said so, and what
+ *  the person had just been told (what this browser keeps: "Cleared") was gone. */
+export function thisTabChangedSignIn(): void { if (installed && !changed) actsFor = held(); }
+
 function becameChanged(): void {
   if (changed) return;
   changed = true;

@@ -15,6 +15,7 @@ import { sameSignIn } from './sameSignIn';   // W1691 - the same-sign-in rule W1
 import { newerForSameAccount } from './sameSignIn';   // W1700 - a token another tab renewed the same sign-in to
 //  W1750 (FU-2031) - the sign-in this page load acts for, and whether a call is an act it may not send now
 import { installPageSignIn, refusesAct, PAGE_SIGN_IN_CHANGED_ACT } from './pageSignIn';
+import { thisTabChangedSignIn } from './pageSignIn';   // G185 (review 2)
 
 import { BUSY_TRIES, busyBody, saysBusy, waitItsTurn } from './busy';   // G155 review 2 - a busy answer is tried again
 
@@ -42,6 +43,7 @@ function _clearLocalUserData(): void {
 //  App.tsx's workspace sync read nothing at a sign-in made in the page (or, signing in over another sign-in, read with
 //  the last person's token). The same three events, in the same order.
 function _tellWhoChanged(): void {
+  thisTabChangedSignIn();   // G185 review 2 - before any panel is told, and so before any of them asks the server
   window.dispatchEvent(new CustomEvent('ws:output-history'));
   window.dispatchEvent(new CustomEvent('ws:user-prefs'));
   //  W1076 - and whatever a page holds for the person who was signed in: the avatar's conversation set it aside

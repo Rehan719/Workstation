@@ -46,7 +46,6 @@ describe('the accessibility page (G185, FU-3514)', () => {
   it('sends a report and shows its dated receipt', async () => {
     serve(reply(401, { detail: 'Not authenticated' }), reply(201, RECEIPT));
     await mount();
-    expect(screen.getByTestId('ax-send')).toBeDisabled();
     fireEvent.click(screen.getByLabelText('I need something in another format'));
     fireEvent.change(screen.getByLabelText('What happened, or what do you need?'), { target: { value: 'Large print, please' } });
     await act(async () => { fireEvent.click(screen.getByTestId('ax-send')); });
@@ -55,6 +54,56 @@ describe('the accessibility page (G185, FU-3514)', () => {
     const r = await screen.findByTestId('ax-receipt');
     expect(r.textContent).toContain('AR-0A1B2C3D4E5F');
     expect(r.textContent).toContain('26 December 2026');
+  });
+
+  //  review 2 - the buttons were dead until three letters were typed, with no reason given, and a long paste was cut short
+  //  at the limit without a word
+  it('says what is wrong under its field, ties it to the field, takes the keyboard there and sends nothing', async () => {
+    serve(reply(401, { detail: 'Not authenticated' }), reply(201, RECEIPT));
+    await mount();
+    const button = screen.getByTestId('ax-send');
+    expect(button).not.toBeDisabled();
+    await act(async () => { fireEvent.click(button); });
+    const words = screen.getByLabelText('What happened, or what do you need?');
+    expect(words).toHaveFocus();
+    expect(words).toBeInvalid();
+    expect(words).toHaveAccessibleDescription(/Up to 2,000 characters.*Please write a few words here\. Nothing was sent\./);
+    for (const [label, most, id] of [['What happened, or what do you need?', 2000, 'ax-words'],
+      ['Which page or document? (if you know)', 200, 'ax-page'], ['How can we reply? (only if you want an answer)', 200, 'ax-reply']] as const) {
+      const box = screen.getByLabelText(label) as HTMLInputElement;
+      expect(box).not.toHaveAttribute('maxlength');                      // a browser cuts a paste at it and says nothing
+      fireEvent.change(words, { target: { value: 'I cannot reach the menu' } });
+      fireEvent.change(box, { target: { value: 'x'.repeat(most + 1) } });
+      await act(async () => { fireEvent.click(button); });
+      expect(box).toHaveFocus();
+      expect(box).toHaveAccessibleDescription(new RegExp(`This is ${(most + 1).toLocaleString('en-GB')} characters long`));
+      expect(screen.getByTestId(`${id}-wrong`)).toBeInTheDocument();
+      fireEvent.change(box, { target: { value: '' } });
+    }
+    expect(calls.some(([, i]) => i?.method === 'POST')).toBe(false);
+  });
+
+  it('answers right under the button, and keeps the button for the keyboard while and after it sends', async () => {
+    serve(reply(401, { detail: 'Not authenticated' }), reply(201, RECEIPT));
+    await mount();
+    const button = screen.getByTestId('ax-send');
+    fireEvent.change(screen.getByLabelText('What happened, or what do you need?'), { target: { value: 'I cannot reach the menu' } });
+    button.focus();
+    fireEvent.click(button);
+    expect(button).not.toBeDisabled();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    const got = await screen.findByTestId('ax-receipt');
+    expect(button).toHaveFocus();
+    expect(got.closest('[role="status"]')).not.toBeNull();
+    expect(got.compareDocumentPosition(screen.getByTestId('ax-other-way')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('says who can read a report as it is: with sign-in off, anyone who can open the platform', async () => {
+    serve(reply(200, { auth_enabled: false }), reply(201, RECEIPT));
+    await mount();
+    await waitFor(() => expect(document.body.textContent).toContain('anyone who can open this platform can read it'));
+    expect(document.body.textContent).not.toContain('Only the Owner and other administrators can read it');
+    expect(document.body.textContent).not.toContain('kept under your account');
   });
 
   it('says a refusal in the server\'s words and loses nothing typed', async () => {
@@ -77,7 +126,9 @@ describe('the accessibility page (G185, FU-3514)', () => {
     const other = screen.getByTestId('ax-other-way');
     expect(other.textContent).toContain('give it to the person who gave you this address or your account');
     expect(other.textContent).not.toContain('Leave feedback');            // it needs a sign-in, and there is none
-    expect(screen.getByTestId('ax-save')).toBeDisabled();
+    fireEvent.click(screen.getByTestId('ax-save'));                       // nothing written: said, and no file made
+    expect(screen.getByTestId('ax-words-wrong').textContent).toContain('Please write a few words here');
+    expect(made).toHaveLength(0);
     fireEvent.change(screen.getByLabelText('What happened, or what do you need?'), { target: { value: 'I cannot reach the menu' } });
     fireEvent.change(screen.getByLabelText('How can we reply? (only if you want an answer)'), { target: { value: 'a made-up way' } });
     await act(async () => { fireEvent.click(screen.getByTestId('ax-send')); });

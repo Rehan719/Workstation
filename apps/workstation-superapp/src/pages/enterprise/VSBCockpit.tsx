@@ -2262,11 +2262,13 @@ export const VSBCockpit: React.FC = () => {
                   <button type="button" onClick={() => setPendingImage(null)} className="text-ink-muted hover:text-ink">✕</button>
                 </div>
               )}
-              <div className="flex items-center gap-2">
+              {/* G185 (review 2) - on a phone, or enlarged, the box takes a line of its own and the controls wrap under it: in
+                  one row the box was a sliver and Send was cut off past the page's edge */}
+              <div data-testid="cockpit-composer" className="flex flex-wrap items-center gap-2">
                 <input aria-label="Message the VSB" value={chatInput} onChange={e => { setChatInput(e.target.value); keepDraft(converseDraft(selected), e.target.value); }}
                   onKeyDown={e => { if (e.key === 'Enter') sendChat(); }}
                   placeholder={listening ? 'Listening…' : 'Ask about this enterprise…'}
-                  className="flex-1 text-xs bg-overlay border border-subtle rounded-xl p-3 text-ink-secondary" />
+                  className="flex-1 min-w-[12rem] text-xs bg-overlay border border-subtle rounded-xl p-3 text-ink-secondary" />
                 <label aria-label="Attach an image" title="Attach an image (analysed by the in-house vision model)"
                   className="p-3 rounded-xl shrink-0 bg-surface-raised text-ink-muted hover:text-ink cursor-pointer transition-all">
                   <Paperclip size={14} />

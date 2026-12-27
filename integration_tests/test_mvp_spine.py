@@ -83521,8 +83521,12 @@ def test_w961_fu1181_every_silence_in_the_frontend_is_named_with_its_reason():
     #  platform's local transcriber; the browser's own speech recognition is gone from hooks/useAvatarSession.ts, and with
     #  it its two silences, each a catch holding only it (a recogniser that could not start, one already stopped)
     #  (39 -> 37, 48 -> 46). The transcriber's state read there returns null when unread, and that is said (VOICE_UNCHECKED)
-    assert len(in_catch) == 37, (len(in_catch), sorted({f for f, _ in in_catch}))
-    assert len(named) == 46 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
+    #  CHANGED ON PURPOSE (merged round G185, FU-3512 and FU-3513): four more, each a catch holding only it: a browser with
+    #  nothing being read has nothing to stop (lib/browserSpeech.ts), no recents to remove with no storage
+    #  (lib/recents.ts), and a recogniser already stopped when the subject closes (the cockpit and components/
+    #  DictateButton.tsx) (37 -> 41, 46 -> 50)
+    assert len(in_catch) == 41, (len(in_catch), sorted({f for f, _ in in_catch}))
+    assert len(named) == 50 and sum(1 for f, _ in named if f.endswith("PresentationPlayer.tsx")) == 2, len(named)
     assert all(len(why) >= 30 for _, why in named), [w for _, w in named if len(w) < 30]
     kinds = {"storage": "browser storage is a per-browser convenience", "event": "an in-page event",
              "clipboard": "shows Copied only when the copy succeeded", "frame": "a stream frame that is not JSON"}

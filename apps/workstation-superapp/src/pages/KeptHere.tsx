@@ -2,8 +2,7 @@
 // is drawn from the measured facts (agentic_core/kept_here.py writes lib/keptHere.generated.ts from
 // docs/PRIVACY_FACTS.json), in plain words: what it is, what it is for and when it goes. One button clears all of it.
 // The page asks the server for nothing, and says nothing of what any law asks.
-import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Card, Button } from '@workstation/ui';
 import { AskPerson } from '../components/AskPerson';
 import { KeepRecents } from '../components/KeepRecents';
@@ -32,7 +31,19 @@ export const KeptHere: React.FC = () => {
     return () => { window.removeEventListener('ws:user-prefs', again); window.removeEventListener('ws:identity', again); };
   }, [read]);
 
+  //  review 2 - the button and the question replace each other: the keyboard goes with them, or it is lost at the top
+  const box = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
+  useEffect(() => {
+    if (!moved.current || busy) return;
+    moved.current = false;
+    const to = box.current?.querySelector<HTMLElement>(asking ? '[role="dialog"]' : '[data-testid="kept-clear"]');
+    if (asking) to?.setAttribute('tabindex', '-1');       // the question itself, so that it is read out before its buttons
+    to?.focus();
+  }, [asking, busy]);
+
   const choose = async (id: string) => {
+    moved.current = true;
     setAsking(false);
     if (id !== 'clear') return;
     setBusy(true); setSaid('');
@@ -57,15 +68,15 @@ export const KeptHere: React.FC = () => {
         <p className="text-sm text-ink-secondary">This clears everything on the list from this browser, except the one
           cookie, which goes by itself. It does not delete
           your account, or what the platform keeps for your account.</p>
-        {asking
+        <div ref={box}>{asking
           ? <AskPerson question="Clear everything this platform keeps in this browser?" kind="confirmation"
               options={[
                 { id: 'keep', label: 'Keep it', differs: 'Nothing changes.', undo: 'Nothing to undo.', recommended: true },
                 { id: 'clear', label: 'Clear it', differs: 'You are signed out here, and everything on the list goes, except the one cookie, which goes by itself. Words you are typing, and learning progress you marked offline that has not been sent, go too.',
                   undo: 'It cannot be undone.' }]}
               typeBack={{ optionId: 'clear', text: CLEAR_WORDS, label: `Type "${CLEAR_WORDS}" to clear it` }} onChoose={id => { void choose(id); }} />
-          : <Button type="button" data-testid="kept-clear" disabled={busy} onClick={() => { setSaid(''); setAsking(true); }}
-              className="bg-accent text-accent-ink text-sm">{busy ? 'Clearing' : 'Clear what is kept here'}</Button>}
+          : <Button type="button" data-testid="kept-clear" disabled={busy} onClick={() => { setSaid(''); moved.current = true; setAsking(true); }}
+              className="bg-accent text-accent-ink text-sm">{busy ? 'Clearing' : 'Clear what is kept here'}</Button>}</div>
         <p role="status" data-testid="kept-said" className="text-sm font-semibold text-ink">{said}</p>
       </Card>
 
@@ -95,7 +106,6 @@ export const KeptHere: React.FC = () => {
 
       <p className="text-sm text-ink-secondary">Your browser also keeps its own copies of pages and pictures to open them
         faster. Its settings can clear those.</p>
-      <p className="text-sm"><Link to="/accessibility" className="text-accent underline">Accessibility: what is hard to use, and how to tell us</Link></p>
     </div>
   );
 };

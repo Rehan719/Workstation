@@ -259,3 +259,48 @@ def test_fu3514_the_trial_by_disabled_people_stays_the_owners():
     if row["status"] == "open":
         for doc in ("docs/FABLE_DELIVERY_PROMPT.md", "docs/RESUME_ON_MY_MACHINE.md"):
             assert row["id"] in _text(doc), doc
+
+
+# ── review 2: the words, the way in, and the form ───────────────────────────────────────────────────────────────────
+def test_fu3514_every_page_the_shell_draws_ends_with_the_two_open_pages_and_the_form_never_goes_dead_or_cuts_words():
+    shell = _text(f"{SRC}/components/layout/Shell.tsx")
+    #  the phone's shell and the wide one each end the page column with it, whoever is signed in
+    assert len(re.findall(r"\{children\(activeTab\)\}\n\s*<PageFoot />\n", shell)) == shell.count("{children(activeTab)}") == 2
+    foot = _text(f"{SRC}/components/layout/PageFoot.tsx")
+    assert 'href="/accessibility"' in foot and 'href="/kept-in-your-browser"' in foot
+    page = _text(f"{SRC}/pages/Accessibility.tsx")
+    assert "maxLength=" not in page and not re.search(r"\sdisabled=\{", page)
+    from agentic_core.api import accessibility as AX
+    assert f"MOST = {{ words: {AX.WORDS_MOST}, page: {AX.PAGE_MOST}, reply: {AX.REPLY_MOST} }}" in page
+
+
+def test_fu3514_the_page_quotes_no_count_that_goes_stale_and_says_when_it_is_not_itself_opened(tmp_path):
+    from agentic_core import accessibility_page as A
+    said = A.checked(ROOT)[0]
+    assert not re.search(r"\b\d+ pages\b", said) and "Most of its pages are not opened by it" in said
+    for rel in (A.SMOKE, A.AXE, A.PAGES, "docs/CONTRAST_CENSUS.json", "docs/APPEARANCE_CENSUS.json"):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / rel, tmp_path / rel)
+    smoke = _text(A.PAGES)
+    listed = "\n  ['/accessibility'," in smoke
+    assert ("This page is one of those not opened" in said) is not listed
+    if not listed:
+        (tmp_path / A.PAGES).write_text(smoke.replace("\nconst ROUTES = [\n", "\nconst ROUTES = [\n  ['/accessibility', ['Accessibility']],\n"),
+                                        encoding="utf-8")
+        assert "not opened. " not in A.checked(tmp_path)[0] and "This page" not in A.checked(tmp_path)[0]
+
+
+def test_fu3514_a_short_window_scrolls_as_one_page_and_the_entitys_composer_wraps():
+    """Seen in the browser (review 2): at 400% the page had 32 pixels of 256, and at 320 wide Send was past the edge."""
+    css = _text(f"{SRC}/index.css")
+    rule = css[css.index("@media (max-height: 560px) {"):]
+    assert ".ws-short-scrolls {\n    height: auto;" in rule and ".ws-short-scrolls > main {\n    flex: none;" in rule
+    assert css.index("@tailwind utilities") < css.index(".ws-short-scrolls")          # after the classes it replaces
+    shell = _text(f"{SRC}/components/layout/Shell.tsx")
+    phone = shell[shell.index("  if (isMobile) {"):]
+    assert phone.index('className="ws-short-scrolls ') < phone.index("<main ")
+    #  and it opens at its top: the conversation moves its own list, never the page round it
+    talk = _text(f"{SRC}/components/conversation/ConversationView.tsx")
+    assert ".scrollIntoView" not in talk and "listRef.current?.scrollTo?.(" in talk
+    row = _text(f"{SRC}/pages/enterprise/VSBCockpit.tsx").split('data-testid="cockpit-composer" ')[1]
+    assert row.startswith('className="flex flex-wrap ') and "min-w-[12rem]" in row[:900]

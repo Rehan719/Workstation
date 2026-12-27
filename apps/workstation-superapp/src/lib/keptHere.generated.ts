@@ -49,7 +49,7 @@ export const KEPT_HERE: KeptItem[] = [
     "kind": "localStorage",
     "key": "ws:recents:*",
     "name": "Pages you opened last",
-    "what": "The names of up to eight pages, shown first in Find a page. Off until you turn it on below.",
+    "what": "The names of up to eight pages, shown first in Find a page. Off until you turn it on above.",
     "goes": "Goes when you sign out or turn it off."
   },
   {
