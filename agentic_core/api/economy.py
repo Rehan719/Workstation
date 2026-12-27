@@ -2913,7 +2913,12 @@ async def reverse_posting(vsb_id: str, posting_id: str, req: ReverseRequest,
             raise HTTPException(status_code=503, detail=f"{e}. Nothing was posted.") from None
         pid = target["posting_id"]
         source = _gov.POSTING_REVERSAL_SOURCE_PREFIX + pid
-        held, consumed = _gov._materiality_gate(vsb_id, float(target["amount"]), source=source, counterparty=pid)
+        try:
+            begun = _op.taken_back_under(vsb_id, pid)
+        except Exception:                                # noqa: BLE001 - not read: asked as a new one, and the act below refuses
+            begun = ""
+        held, consumed = (None, {"cca_id": begun}) if begun else _gov._materiality_gate(
+            vsb_id, float(target["amount"]), source=source, counterparty=pid)
         if held is not None:
             cca_id = held.get("cca_id")
             asked = {"posting_id": pid, "reason": why, "requested_by": who,
@@ -2940,16 +2945,19 @@ async def reverse_posting(vsb_id: str, posting_id: str, req: ReverseRequest,
         recorded = (_cca._load_change(consumed["cca_id"]) or {}).get("posting_reversal_request") or {}
 
         def _give_back(reason: str) -> str:
+            if begun or taken:                           # the share is back already: the approval is spent, and it covers the rest
+                return f"the approval {consumed['cca_id']} still covers what is missing"
             r = _gov._restore_consumed_approval(consumed, vsb_id=vsb_id, reason=reason)
             return (f"the approval {consumed['cca_id']} was given back" if r == "restored" else
                     f"the approval {consumed['cca_id']} was not given back ({r})")
         share, taken = None, ""
         try:
             #  G193 (FU-3554) - the Owner's share that posting made is taken back with it, first: a stop between the two is finished by
-            #  asking for that share's reversal
+            #  asking for either reversal again, under the approval it had
             share = _op.accrual_of(vsb_id, pid)
             if share and not share["reversed_by"]:
                 _op.reverse_entry(vsb_id, share["id"], "accrual", consumed["cca_id"])
+                _gov._mark_action_ran(consumed, vsb_id, "a reversal begun")
                 taken = (f" The Owner's share {share['id']} was taken back already: ask again, and only what is missing is made.")
             contra = led.reverse(pid, recorded.get("reason") or why, recorded.get("requested_by") or who)
         except (ReversalRefused, _op.EntryRefused) as e:
@@ -2958,7 +2966,8 @@ async def reverse_posting(vsb_id: str, posting_id: str, req: ReverseRequest,
             raise HTTPException(status_code=503, detail=(
                 f"The ledger could not be written ({type(e).__name__}): nothing was posted; "
                 + _give_back("the ledger refused") + "." + taken)) from None
-        _gov._mark_action_ran(consumed, vsb_id, "posting reversed")
+        if not begun:
+            _gov._mark_action_ran(consumed, vsb_id, "posting reversed")
         #  review 1 of G193 - the Owner's part of a cycle whose share cannot be found by this posting: said, never passed over
         apart = ""
         if share is None and target["debit"] == "distribution_owner":
@@ -3029,6 +3038,8 @@ async def reverse_book_entry(vsb_id: str, book: str, entry_id: str, req: Reverse
         if consumed:
             try:
                 begun = _br.find(vsb_id, book, entry_id)[1]
+            except refusals as now:                      # review 2 - refused for what moved meanwhile: nothing was begun
+                begun = "unknown" if "already reversed" in str(now) else ""
             except Exception:                            # noqa: BLE001 - not known: the approval is not given back
                 begun = "unknown"
             if begun:

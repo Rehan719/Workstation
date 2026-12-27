@@ -58,7 +58,7 @@ REFUSED_SOURCE_ROOTS = ("migration", "migrations", "finance_import", "real_money
                         "payment_rail", "card", "payout_rail")
 LEDGER_CURRENCY = "WST"
 #  G56 (W1921) - the roots of QEP's own ledger's sources and its trust id: refused in every Workstation ledger
-QEP_TRUST_ROOTS = ("qep_trust", "trust_gift", "trust_spend", "trust_grant", "trust_charge")
+QEP_TRUST_ROOTS = ("qep_trust", "trust_gift", "trust_spend", "trust_grant", "trust_charge", "trust_reversal")
 QEP_TRUST_ID = "qep-trust"
 #  merged round G70 (FU-2921; the ruling of 2026-11-29, 13:10 UTC) - THE WORKSTATION'S HOST BOOKS for QEP's trust: the
 #  one Workstation ledger an approved, purpose-named grant to the trust or charge from it is posted in

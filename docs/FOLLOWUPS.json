@@ -59277,6 +59277,24 @@
       "learned": "nothing new was learned"
     },
     {
+      "id": "FU-3810",
+      "title": "The published books' totals can stay above what QEP's trust holds after gifts are reversed",
+      "why": "A reversal lowers its own month's figure, and a month with fewer than five givers behind it is withheld, so the reversal never reaches totals_shown_wst: driven with eleven gifts of 110 WST of which 60 were reversed, four in one month and two in another, the published income still read 110 WST while the ledger's given account stood at 50. Every shown month is true and the page says that totals are the sums of the figures shown, but a reader takes the total for the trust's income. ACCEPT: the published books say in words, without a figure or a month that would tell one gift, that reversals not shown would lower the totals; or the item says why not.",
+      "source": "G193 (W3545), money, review 2",
+      "found": "2026-12-27",
+      "files": [
+        "agentic_core/economy/qep_trust.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P16.15",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "the slot of QEP's own ledger and its published books",
+      "tier": 2
+    },
+    {
       "id": "FU-3720",
       "title": "One store copied back without the list that names what it holds brings a deleted thing back unsaid",
       "why": "G193's replay finds a deleted kept question by its row of the interaction log, an upload by its row of the registry and a shared recording by its row of the circle's store. Where only memory.json, the uploads folder or the recordings folder is copied back by hand, the row is not there and the recall entry or the bytes stay. ACCEPT: the replay takes out the bytes whose name bears a deleted id, and a recall entry can be told by an id of its own, with a guard; or the item says why not.",

@@ -430,6 +430,67 @@ def test_g193_r1_a_sales_reversal_gives_back_exactly_what_was_charged(biz):
     assert key not in before or round(now["balance"], 6) == before[key]
 
 
+# ── review 2 ────────────────────────────────────────────────────────────
+def test_g193_r2_a_postings_reversal_stopped_after_the_owners_share_is_finished_under_the_approval_it_had(biz):
+    """Driven with two servers, one killed between the two books: the posting asked for a second approval while the Owner's share was
+    gone, so a second decision of no would have left the two books apart."""
+    from agentic_core.economy.ledger import VirtualLedger
+    b = biz
+    for how in ("killed", "not written"):
+        acc, post = _cycle(b)
+        ask = lambda url=f"/api/v1/economy/{b.v}/postings/{post['posting_id']}/reverse": b.c.post(url, headers=b.H["own"], json=WHY)  # noqa: E731
+        if how == "killed":                              # what a process killed after the first book leaves
+            cid = "cca-made-up"
+            b.OP.reverse_entry(b.v, acc["id"], "accrual", cid)
+        else:
+            cid = ask().json()["cca_id"]
+            b.approve(cid)
+            with b.mp.context() as m:
+                m.setattr(VirtualLedger, "reverse", lambda *a: (_ for _ in ()).throw(OSError("made up")))
+                r = ask()
+            assert r.status_code == 503 and "still covers what is missing" in r.json()["detail"], r.text
+        assert b.OP.entry_of(b.v, acc["id"], "accrual")["reversed_by"], how
+        done = ask().json()
+        assert (done["state"], done.get("cca_id")) == ("reversed", cid), (how, done)
+        assert sum(p.get("reverses") == post["posting_id"] for p in b.led()._data["postings"]) == 1
+        assert b.OP._read()[b.v]["accrued"] == 0.0 and ask().status_code == 409
+
+
+def test_g193_r2_a_reversal_refused_for_what_moved_meanwhile_gives_its_approval_back_and_does_not_say_it_began(biz):
+    from agentic_core.api import change_control as cca
+    from agentic_core.economy import book_reversals as BR
+    b = biz
+    acc, _post = _cycle(b)
+    cid = b.held("accrual", acc["id"])
+    b.approve(cid)
+    act = BR.act
+
+    def paid_first(*a):
+        b.OP.payout(b.v, acc["amount_wst"], requested_by=b.N["own"], cca_id="cca-made-up")
+        return act(*a)
+    with b.mp.context() as m:
+        m.setattr(BR, "act", paid_first)
+        said = b.ask("accrual", acc["id"], 409)["detail"]
+    assert "Reverse the payout first" in said and "the approval was given back" in said and "begun" not in said, said
+    assert cca._load_change(cid)["status"] == "approved"
+
+
+def test_g193_r2_the_administrator_is_told_whose_money_a_reversal_moves(biz):
+    from agentic_core.api import change_control as cca
+    b = biz
+    acc, post = _cycle(b)
+    said = lambda cid: cca._load_change(cid)["description"]  # noqa: E731
+    r = b.c.post(f"/api/v1/economy/{b.v}/postings/{post['posting_id']}/reverse", headers=b.H["own"], json=WHY).json()
+    assert "taken back from the Owner's account" in said(r["cca_id"])
+    assert "taken back from the Owner's account" in said(b.held("accrual", acc["id"]))
+    assert "the buyer's wallet is given it back" in said(b.held("sale", _sold(b, b.v)[0]))
+
+
+def test_g193_r2_no_entitys_books_take_a_source_of_the_trusts():
+    from agentic_core.economy import ledger, qep_trust
+    assert set(qep_trust.SOURCES) <= set(ledger.QEP_TRUST_ROOTS)
+
+
 # ── FU-3580 ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 #  each act of the representative's own, and the lock its permission is read again under
 INSIDE = {

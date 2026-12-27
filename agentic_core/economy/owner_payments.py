@@ -607,6 +607,15 @@ def accrual_of(vsb_id: str, posting_id: str) -> Dict[str, Any] | None:
     return entry_of(vsb_id, e["id"], "accrual") if e else None
 
 
+def taken_back_under(vsb_id: str, posting_id: str) -> str:
+    """Review 2 of G193 - the approval under which the share of this posting was taken back, or "": a posting still unanswered then is a
+    reversal cut off between the two books, finished under that approval and never under a second one."""
+    share = accrual_of(vsb_id, posting_id)
+    if not share or not share["reversed_by"]:
+        return ""
+    return next((str(e.get("cca_id") or "") for e in _read()[vsb_id]["entries"] if e.get("id") == share["reversed_by"]), "")
+
+
 def reverse_entry(vsb_id: str, entry_id: str, kind: str, cca_id: str) -> str:
     """ONE new entry opposite to a payout or an accrual, naming it and the approval; the entry answered stays as it was. A share that
     was paid out already is not taken back below nothing: the payout is reversed first."""

@@ -749,6 +749,15 @@ def _held(c: Dict[str, Any], est: float, note: str, status: str = "held_for_chan
             **({"follows_rejection": follows.get("cca_id")} if isinstance(follows, dict) else {}), **extra}
 
 
+#  review 2 of G193 - whose money a reversal in another book moves, named to the administrator who decides it
+BOOK_MOVES = {
+    "payout": ": the Owner's account is owed it again",
+    "accrual": ": it is taken back from the Owner's account, and its posting is reversed in the entity's books",
+    "return": ": off the holding's returns, and a cost for the next cycle where a cycle took it",
+    "sale": ": the buyer's wallet is given it back, and the seller's events hold a cost",
+}
+
+
 def _describe(vsb_id: str, source: str, est: float, counterparty: Optional[str],
               follows: Optional[Dict[str, Any]] = None) -> str:
     what = (f"Material virtual transfer from {vsb_id} to {counterparty}" if source == "transfer"
@@ -779,7 +788,8 @@ def _describe(vsb_id: str, source: str, est: float, counterparty: Optional[str],
     if _source_class(source) == "posting_reversal" and ":" in str(counterparty):
         #  G193 (FU-3554) - an entry of one of the other books, by its book and its id
         return (f"Reversal of {str(counterparty).replace(':', ' ', 1)} of {vsb_id}: ONE new, opposite entry of {est} WST that names it, "
-                "and the same in the other book that holds its other side. Every reversal is held for an administrator's explicit "
+                "and the same in the other book that holds its other side" + BOOK_MOVES.get(str(counterparty).split(":", 1)[0], "")
+                + ". Every reversal is held for an administrator's explicit "
                 "decision whatever its amount. The entry it answers is never changed or removed. Held until approved (virtual WST "
                 "only, no real funds). An approval releases ONE reversal, made when it is asked again; approving posts nothing by "
                 "itself." + after)
@@ -790,7 +800,8 @@ def _describe(vsb_id: str, source: str, est: float, counterparty: Optional[str],
                 "administrator's explicit decision whatever its amount (P5.9 clause 3) - no threshold lets one pass. "
                 "The posting it answers is never changed or removed. Held until approved (virtual WST only — no real "
                 "funds). An approval releases ONE contra posting, made when the reversal is asked again; approving "
-                "posts nothing by itself." + after)
+                "posts nothing by itself. Where the posting is the Owner's share of a cycle, the same amount is taken back from "
+                "the Owner's account with it." + after)
     if _source_class(source) == "fund_reversal":
         #  W861 (FU-1005) - its own sentence: no threshold, and nothing leaves the fund
         return (f"Reversal of capital fund allocation {counterparty}: {est} WST returned to the fund's available "
