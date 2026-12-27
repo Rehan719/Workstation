@@ -7,7 +7,10 @@
  * each answer exactly as the server gave it, with its credit and that notice, never changed; and the app's own code
  * (the page and its built files), so the page opens with the network gone. Nothing else: no translation (its terms are
  * its translator's), no audio, no learner's record (the page keeps the learner's own, encrypted, after their opt-in),
- * no other route's answer, and nothing from another site. Every request is sent to the network first; the copy
+ * no other route's answer, and nothing from another site. G184 review 1: a text the server marks no-store (an edition no
+ * scholar has confirmed, shown to its preview's readers alone) is not kept, because whoever uses this device next would
+ * read it offline; such an answer, or a refusal, takes away every kept text of that edition; and a new version of this worker starts with no text
+ * kept, so an older copy never stands in for one now held. Every request is sent to the network first; the copy
  * answers only when the network does not. Nothing here sends anything anywhere.
  */
 const PACK = 'qep-offline-pack-v1';
@@ -22,6 +25,11 @@ const SHELL = [/^\/assets\/[A-Za-z0-9_.-]+\.(?:js|css|woff2?)$/];
 //  review 1: the server's own paths that are not the page (agentic_core/app_mvp.py _API_PREFIXES): never kept as it
 const NOT_THE_PAGE = /^\/(?:api|docs|openapi|redoc|health|ws)(?:[/.]|$)/;
 
+//  the answers that say that whoever asks now may not read the text
+const REFUSED = [401, 403, 423];
+//  the edition an address asks for, as the server reads it: none named is the first
+const editionOf = address => new URL(address).searchParams.get('edition') || TEXT_EDITIONS[0];
+
 function kept(url) {
   if (url.origin !== self.location.origin) return false;
   if (TEXT_ROUTES.some(r => r.test(url.pathname))) {
@@ -34,7 +42,16 @@ function kept(url) {
 }
 
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(PACK)); });
-self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
+self.addEventListener('activate', e => { e.waitUntil(dropTexts().then(() => self.clients.claim())); });
+
+//  G184 review 1: every text kept by an earlier version goes; the app's own code stays
+async function dropTexts(edition) {
+  if (!await caches.has(PACK)) return;
+  const c = await caches.open(PACK);
+  for (const req of await c.keys()) {
+    if (TEXT_ROUTES.some(r => r.test(new URL(req.url).pathname)) && (!edition || editionOf(req.url) === edition)) await c.delete(req);
+  }
+}
 
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -51,6 +68,11 @@ async function networkFirst(req, key, page) {
     //  review 1: a page is kept only when it is the app's page (HTML), never another file a navigation reached
     //  review 1: kept only while the copy exists: once Remove has deleted it, this worker (which still answers the
     //  page until it is reloaded) keeps nothing more
+    //  G184 review 1: a text not to be kept, or refused to whoever asks now, is not answered from here later either
+    if (!page && TEXT_ROUTES.some(x => x.test(new URL(key).pathname)) && (REFUSED.includes(r.status) || (r.headers.get('cache-control') || '').includes('no-store'))) {
+      await dropTexts(editionOf(key));
+      return r;
+    }
     if (r.ok && r.type === 'basic' && (!page || (r.headers.get('content-type') || '').startsWith('text/html'))
         && await caches.has(PACK)) {
       const c = await caches.open(PACK);

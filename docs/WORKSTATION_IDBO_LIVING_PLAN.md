@@ -628,6 +628,15 @@ under a lockstep test, so the API dropped with it in the same commit.
 ---
 
 ## 8. Changelog (dated, append-only)
+- **2026-12-27 (G184; P6.18; FU-3540 stays open)** — The Qur'an pages read the Uthmani text from the Owner's pinned file, with
+  no outside request, in preview only: the people hold H23 already opens for are shown it. Everybody else reads
+  that the Arabic is here but is not shown until a scholar has confirmed the edition, and no older copy or other edition stands
+  in. A scholar's dated approval of the statement naming the file's digest, on the existing review record, opens it; another
+  digest closes it again. The digest is checked at every reading, and a file that fails shows nothing and says so. The Tanzil
+  Project is credited and linked. Names, juz and page come from kept copies and are said to. The same
+  act changes the sentence beside an AI's quote and in the memory palace. Wherever a verse is drawn, and above the scholar's
+  decision, a line says that the device may not draw every letter (FU-3541) until a font is carried. No switch, no new hold, no
+  sale rule changed.
 - **2026-12-27 (G188, W3528; P4.2; FU-3550 and FU-3551 closed)** — A restore could undo a no. An older copy brought back
   two of the Owner's withdrawn records, an approval the scholar had returned, ended accounts and withdrawn consents; and a
   missing or emptied consent store was read as consent, so a withdrawn child was let in. Now every store in which a later

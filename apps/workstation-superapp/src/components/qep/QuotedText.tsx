@@ -3,6 +3,7 @@ import { HoldMark } from '../HoldMark';   // G81 - this section names its hold
 import { apiJson } from '../../lib/api';
 import { holdsArabicScript } from '../../lib/arabicVoice';
 import { ArabicLabel } from './ArabicLabel';
+import { ScreenFontNote } from './ScreenFontNote';   // G184
 
 //  W1956 (P6.18 clause 1) - THE RENDERER: AN AI QUOTES THE QUR'AN BY REFERENCE, AND THE ARABIC SHOWN IS THE LICENSED
 //  DATASET'S OWN BYTES. A model's text names a passage as {{quran:SURAH:AYAH:FIRST-LAST}}; each reference is drawn
@@ -22,7 +23,8 @@ export const NOT_CONFIRMED = 'No scholar has confirmed this text for this platfo
 
 type Quote = { reference: string; surah: number; ayah: number; first_word: number; last_word: number;
   arabic: string | null; withheld: string | null };
-type Answer = { quotes: Quote[]; source: { row: string; notice: string; page: string } | null; not_confirmed?: string | null };
+type Answer = { quotes: Quote[]; source: { row: string; notice: string; page: string } | null; not_confirmed?: string | null;
+  confirmed?: string | null };   // G184 - a scholar's dated confirmation of this file, said in place of the sentence below
 
 const FORMAT_CHARS = /\p{Cf}/gu;
 
@@ -103,7 +105,7 @@ export const QuotedText: React.FC<{ text: string; className?: string }> = ({ tex
             <span key={i} data-testid="qep-quote">
               <ArabicLabel passage={passage} what="The quoted Arabic of" />
               <span lang="ar" dir="rtl" aria-hidden="true" className="text-lg leading-loose font-arabic" data-testid="qep-quote-arabic">{q.arabic}</span>
-              <span data-testid="qep-quote-not-confirmed" className="text-xs text-warn"> [{answer?.not_confirmed || NOT_CONFIRMED}]</span>
+              <span data-testid="qep-quote-not-confirmed" className="text-xs text-warn"> [{answer?.confirmed || answer?.not_confirmed || NOT_CONFIRMED}]</span>
               {answer?.source && <span data-testid="qep-quote-source" className="text-xs text-ink-muted"><SourceCredit source={answer.source} /></span>}
             </span>
           );
@@ -111,6 +113,7 @@ export const QuotedText: React.FC<{ text: string; className?: string }> = ({ tex
         if (q && q.withheld) return <span key={i} data-testid="qep-quote-withheld">[{passage}: {q.withheld}]</span>;
         return <span key={i} data-testid="qep-quote-pending">[{passage}: {failed ? NOT_SHOWN : 'reading the verified source text'}]</span>;
       })}
+      {(answer?.quotes ?? []).some(q => q.arabic) && <ScreenFontNote />}
     </p>
   );
 };

@@ -38259,7 +38259,8 @@ def test_w572_a_scripture_surface_holds_no_text_of_its_own(client):
     #  AND AT THE SITE, not anywhere in the file. `{ayah.ref}` occurs twice — once in the badge and
     #  once inside `${ayah.ref}` in the prose — so a check over the whole file survives the badge
     #  being replaced by a literal, which is the defect itself.
-    _badge = _code[_code.index("absolute top-10 left-10"):]
+    #  CHANGED ON PURPOSE (G184): the badges stand in the page's flow above the verse; the same band, found by its new class
+    _badge = _code[_code.index("w-full mb-10 flex flex-wrap"):]
     _badge = _badge[:_badge.index("</div>")]
     for _derived in ("{ayah.ref}", "{ayah.source}"):
         assert _derived in _badge, (
@@ -55461,6 +55462,7 @@ def test_p3a_r2_a_record_holds_what_happened(client, monkeypatch):
         _fetched.append((s, a))
         return None
     monkeypatch.setattr(_rd, "fetch_ayah_arabic", _no_source)
+    _unpinned184(monkeypatch)                                       # CHANGED ON PURPOSE (merged round G184)
 
     def _recall(s, a):
         return client.post("/api/v1/qep/tajweed/analyse", json={"surah": s, "ayah": a, "recited_text": "x"})
@@ -63814,8 +63816,16 @@ def test_w683_an_issued_key_is_the_person_it_was_issued_to_through_a_real_reques
 #  W684 - MEMORISATION PRACTICE on the Quran platform (the four areas, first clause; OWNER RULINGS 2026-10-12).
 #  The text in these guards is PLACEHOLDER TOKENS in the fetch's place: scripture is never typed into a test.
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
+def _unpinned184(monkeypatch):
+    """CHANGED ON PURPOSE (merged round G184): the tree pins the Owner's text file, and the pages read it before any kept
+    copy. A guard of the kept copies' own behaviour runs as with no file pinned; test_g184_ holds the pages with one."""
+    from fixtures import no_pinned_text
+    no_pinned_text.taken_away(monkeypatch)
+
+
 def _w684_plant(monkeypatch, table):
     import agentic_core.religious_domain.api as _q
+    _unpinned184(monkeypatch)                                       # CHANGED ON PURPOSE (merged round G184)
 
     async def _fetch(surah, ayah):
         return table.get((surah, ayah))
@@ -82024,6 +82034,7 @@ def test_w943_p521_every_childrens_tool_route_is_held_and_in_the_pack_and_memori
     import json
     import re
     import uuid
+    _unpinned184(monkeypatch)                                       # CHANGED ON PURPOSE (merged round G184)
     from fastapi.routing import APIRoute
     from agentic_core.app_mvp import app
     from agentic_core.api import scholar_review as _sr
@@ -82307,6 +82318,7 @@ def test_w945_p521_a_teachers_sheet_is_the_fetched_text_with_its_edition_and_rec
     The verse text here is PLACEHOLDER TOKENS in the fetch's place (W684's rule)."""
     import json
     import uuid
+    _unpinned184(monkeypatch)                                       # CHANGED ON PURPOSE (merged round G184)
     import agentic_core.religious_domain.api as _q945
     from agentic_core.config import data_path
     from agentic_core.religious_domain import approval_pack as _ap
@@ -116987,7 +116999,7 @@ def test_w1502_the_image_holds_every_file_a_route_loads_at_run_time_or_the_route
         "agentic_core/auth/testers.py::_inside": [],
         #  CHANGED ON PURPOSE (W1956, P6.18 clauses 1 and 2, round 1956, 2026-12-04): the gate's dataset file,
         #  named by the licence row's dataset_pins under a folder the image copies (quran_arabic_gate.IMAGE_HELD)
-        #  G187: read by pinned_bytes, which dataset() asks
+        #  G187: read by pinned_bytes, which dataset() asks; and the pages' reader too (G184, pinned_text.py)
         "agentic_core/ai/quran_arabic_gate.py::pinned_bytes": [t for t in _qag1956.tracked_pins() if not held(t)],
         #  CHANGED ON PURPOSE (merged round G158, P6.8 clause 3): the recording policy's own file, named by its dated record
         #  under docs/ (_POLICY_PATH), which the image copies; none is named today, and one that is missing holds
@@ -134488,6 +134500,7 @@ def _w1723_plant(monkeypatch, verses=None, extra=None):
     """The fetch replaced: the platform's Quran cache answers the made-up verses (each with a made-up juz and page) and
     surah 1 made of them, and nothing else; no source is reached."""
     import agentic_core.religious_domain.api as _q
+    _unpinned184(monkeypatch)                                       # CHANGED ON PURPOSE (merged round G184)
     verses = _w1723_verses() if verses is None else verses
     stamp = "2026-11-28T00:00:00Z"
     table = {}
@@ -134636,7 +134649,10 @@ def test_w1723_no_model_written_arabic_is_queued_for_a_scholar_and_the_recall_fi
                        #  CHANGED ON PURPOSE (merged round G158, P6.4 clause 4 and P6.6): the Owner's command queues each fixed
                        #  text a person entered from a current source, signed by the Owner; one holding Arabic script is
                        #  refused at its own door (scholar_texts.problems); none is entered, and no model writes one
-                       "agentic_core/religious_domain/scholar_texts.py": 1}, (
+                       "agentic_core/religious_domain/scholar_texts.py": 1,
+                       #  CHANGED ON PURPOSE (merged round G184, P6.18): the same command queues one fixed English statement
+                       #  naming the digest of the Owner's file of the Qur'an's text; it holds no Arabic and no model writes it
+                       "agentic_core/religious_domain/pinned_text.py": 1}, (
         "a door that queues for a scholar was added or removed: census it in the notes", callers)
     for fn in (_q.tajweed_lesson, _q.qep_curriculum):
         src = inspect.getsource(fn)
@@ -136023,6 +136039,7 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
     cache = data_path("quran_cache", f"w1728-{tag}")
     cache.mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr(qep, "_QURAN_CACHE", cache)
+    _unpinned184(monkeypatch)                                       # CHANGED ON PURPOSE (merged round G184)
 
     def gate():
         return ap.children_tools_open()
@@ -136437,6 +136454,7 @@ def test_w1813_the_childrens_pack_is_decided_whole_and_every_tool_is_held_on_a_s
     _Client.stream = __import__("fixtures.publisher_stand_in", fromlist=["stream"]).stream   # review 2 of G156: read as a stream
     monkeypatch.setenv("QURAN_TEXT_FETCH", "true")      # G156 (on purpose): the publisher is stood in here; off, nobody is asked
     monkeypatch.setattr(qep, "_QURAN_CACHE", tmp_path / "quran_cache")
+    _unpinned184(monkeypatch)                                       # CHANGED ON PURPOSE (merged round G184)
     (tmp_path / "quran_cache").mkdir()
 
     def pack(who="sch"):
@@ -139930,7 +139948,12 @@ def test_w1950_review_access_opens_holds_only_for_review_accounts_and_never_for_
                 #  CHANGED ON PURPOSE (2026-12-19, merged round G56, W1921): QEP's giving, books and dashboard (H18) and
                 #  its governance records (H20) answer 423 with their sentences, in the one module that asks them
                 p.as_posix().endswith("economy/qep_trust.py") and 'holds.is_open("H18", ' in t
-                and 'holds.is_open("H20", ' in t), p
+                and 'holds.is_open("H20", ' in t) or (
+                #  CHANGED ON PURPOSE (merged round G184, P6.18): the Qur'an's text from the Owner's file, not yet confirmed
+                #  by a scholar, answers the standing 423 with its sentence at the one place that turns a missing text into
+                #  an answer; the door it asks (pinned_text.opens) holds is_open("H23", ...)
+                p.as_posix().endswith("religious_domain/api.py") and t.count("423") == 1 and "if exc.why == _pinned.HELD:" in t
+                and 'holds.is_open("H23", ' in (p.parent / "pinned_text.py").read_text(encoding="utf-8")), p
         if "agentic_core/api/" in p.as_posix() or p.parent.name == "api":
             #  CHANGED ON PURPOSE (security review of G162): red since G149, whose census of what waits on a person
             #  (_waiting_census.py, data alone) names each store's file, the review accounts' log among them. The file's
@@ -154478,7 +154501,9 @@ def test_w1775_a_learner_hears_themselves_on_the_device_only_and_nothing_listens
         opened = client.get("/api/v1/qep/device-features").json()
         assert opened["open"] is True and opened["said"] == holds.delivered_line("H27"), opened   # CHANGED ON PURPOSE (2026-12-05, W2702): the line
         assert (opened["hear_yourself_said"], opened["offline_said"], opened["reminder_said"]) == (
-            q.HEAR_YOURSELF_SAID, q.OFFLINE_SAID, q.REMINDER_SAID)
+            q.HEAR_YOURSELF_SAID, q._offline_said(), q.REMINDER_SAID)
+        #  G184 review 1 - the same sentence, and after it that the Uthmani text is not kept while no scholar has confirmed it
+        assert q._offline_said() in (q.OFFLINE_SAID, q.OFFLINE_SAID + q.OFFLINE_NOT_YET)
         assert q.HEAR_YOURSELF_SAID == "Your recording stays in this browser tab and is never sent or kept; nothing scores it."
         _m29_user(client, {"username": "w1775-review", "user_id": "id-w1775-review", "role": "user",
                            "child": {"guardian": "w1775-guardian"}})
@@ -154566,7 +154591,8 @@ def test_w1776_the_offline_pack_keeps_only_what_is_licensed_and_the_learners_own
     have = {(r.methods and sorted(r.methods)[0], r.path) for r in client.app.routes if hasattr(r, "methods")}
     for p in ("/api/v1/qep/surah/{number}", "/api/v1/qep/ayah/{surah_number}/{ayah_number}", "/api/v1/qep/suwar"):
         assert ("GET", p) in have, p
-    assert re.findall(r"caches\.open\((\w+)\)", sw) == ["PACK", "PACK"] and "const PACK = 'qep-offline-pack-v1';" in sw
+    #  CHANGED ON PURPOSE (G184 review 1): a third opening of the same cache, dropTexts(), which only takes texts out of it
+    assert re.findall(r"caches\.open\((\w+)\)", sw) == ["PACK", "PACK", "PACK"] and "const PACK = 'qep-offline-pack-v1';" in sw
     assert "if (req.method !== 'GET') return;" in sw and "if (url.origin !== self.location.origin) return false;" in sw
     #  review 1: a navigation is kept as the page only when it is not the server's own path and its answer is HTML
     assert "const NOT_THE_PAGE = /^\\/(?:api|docs|openapi|redoc|health|ws)(?:[/.]|$)/;" in sw
@@ -161443,6 +161469,7 @@ def test_w1951_scoring_stays_inside_its_stated_scope_on_the_machine_and_is_held(
     data.mkdir()
     monkeypatch.setenv("DATA_DIR", str(data))
     monkeypatch.setenv("WORKSTATION_DATA_DIR", str(data))
+    _unpinned184(monkeypatch)                                       # CHANGED ON PURPOSE (merged round G184)
     cache = {f"ayah_2_7_quran-uthmani": {"fetched_at": "made-up", "data": {"data": {"text": verse}}}}
     monkeypatch.setattr(q, "_cache_read", lambda name: cache.get(name))
     wav = audio.to_wav(fixtures.take(p, counts={rule_at["madd_natural"]: 1}))
@@ -164297,6 +164324,7 @@ def test_w1952_a_rule_reaches_a_learner_only_when_the_generated_report_calls_it_
     _w1950_stores(client, monkeypatch, tmp_path, tag)
     cache = {"ayah_2_7_quran-uthmani": {"fetched_at": "made-up", "data": {"data": {"text": _w1951_made_up_verse()}}}}
     monkeypatch.setattr(q, "_cache_read", lambda name: cache.get(name))
+    _unpinned184(monkeypatch)                                       # CHANGED ON PURPOSE (merged round G184)
     wav = audio.to_wav(fixtures.take(p, counts={rule_at["madd_natural"]: 1}, no_release=(rule_at["qalqalah_sakin"],)))
     body = {"take_wav_base64": base64.b64encode(wav).decode("ascii")}
     S = "/api/v1/qep/recitation-scoring"
@@ -175093,6 +175121,7 @@ def test_w1911_search_returns_only_verbatim_sourced_passages_and_the_companion_p
     root = pathlib.Path(__file__).resolve().parents[1]
     cache = tmp_path / "w1911_quran_cache"
     monkeypatch.setattr(_rd, "_QURAN_CACHE", cache)
+    _unpinned184(monkeypatch)                                       # CHANGED ON PURPOSE (merged round G184)
     ar, en = _w1911_cache(cache)
     S, C = "/api/v1/qep/sourced-search", "/api/v1/qep/quran-companion"
     calls = []
@@ -178061,6 +178090,7 @@ def test_w1957b_the_search_says_how_much_it_holds_and_the_rendering_is_fetched_w
     (sr, al, st, ex, ra, core), N, H, _pw = _w1905_setup(client, monkeypatch, tmp_path)
     cache = tmp_path / "w1957b_quran_cache"
     monkeypatch.setattr(_rd, "_QURAN_CACHE", cache)
+    _unpinned184(monkeypatch)                                       # CHANGED ON PURPOSE (merged round G184)
     ar, en = _w1911_cache(cache)
     LA = H["la"]
     S, C = "/api/v1/qep/sourced-search", "/api/v1/qep/quran-companion"
@@ -178731,8 +178761,9 @@ def test_w2700_the_demo_backend_keeps_its_own_store_sets_no_held_switch_seeds_of
     #  G156 (on purpose): the platform asks that source only where the Owner has the setting on, so this leg has it on;
     #  with it off the same item fails without an attempt, saying that the text is not here yet
     off = run("check", store=mine, port=free).stdout
-    assert [ln for ln in off.splitlines() if ln.startswith("FAIL  " + demo.ITEMS[5]) and "switched off on this machine" in ln
-            and "outbound connection" not in ln], off[-2000:]
+    #  CHANGED ON PURPOSE (merged round G184): the pages read the Uthmani text from the Owner's file in the tree, so with the
+    #  setting off the item passes and nothing is tried; with it on, what the file does not hold is still asked for
+    assert [ln for ln in off.splitlines() if ln.startswith("PASS  " + demo.ITEMS[5]) and "none tried the network" in ln], off[-2000:]
     base_env["QURAN_TEXT_FETCH"] = "true"
     r = run("check", store=mine, port=free)
     base_env.pop("QURAN_TEXT_FETCH")
@@ -180542,8 +180573,11 @@ def test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_p
     #  L4. the demo path's layout and words
     qep = _w2704_read("apps/workstation-superapp/src/pages/domains/QEPReligionHub.tsx")
     #  CHANGED ON PURPOSE (G144, FU-2975): the page draws this in the semantic name, so the guard reads that name
-    assert '<Card className="p-12 pt-28 border-subtle bg-overlay/20 relative min-h-[500px]' in qep
-    assert '<div className="absolute top-10 left-10 right-10 flex flex-wrap items-center gap-x-4 gap-y-2">' in qep
+    #  CHANGED ON PURPOSE (G184): the band of badges and credit stands in the page's flow above the verse, so however long
+    #  the credit is it covers neither the sentence nor the verse (laid over the card, it was drawn across the verse)
+    assert '<Card className="p-12 pt-10 border-subtle bg-overlay/20 relative min-h-[500px]' in qep
+    assert '<div className="w-full mb-10 flex flex-wrap items-center gap-x-4 gap-y-2">' in qep
+    assert "absolute" not in qep[qep.index("coach-verse-card"):qep.index("coach-basmala-basis")]
     av = _w2704_read("apps/workstation-superapp/src/components/avatar/AvatarWidget.tsx")
     #  CHANGED ON PURPOSE (merged round G62b, FU-2240): the note's ink is text-ink-secondary (text-slate-500 measured
     #  3.19 and 3.54:1 on the dock in the appearance smoke); the layout is as it was
@@ -191943,8 +191977,7 @@ W2808_RELEASED_CALLERS = {
     #  G50 (W1912, W1913): reflection and worship's one gate (each hold by its `what`), the Owner's dated release first
     "agentic_core/religious_domain/reflection/__init__.py": 1,
     "agentic_core/religious_domain/immersive/articulation.py": 1,
-    #  CHANGED ON PURPOSE (2026-12-27, G187 review 1): text_for asks it too, to keep the pinned text back once H16 is released
-    "agentic_core/religious_domain/immersive/palace.py": 2,
+    "agentic_core/religious_domain/immersive/palace.py": 1,
     "agentic_core/religious_domain/screening.py": 1,
     "agentic_core/religious_domain/sourced_search.py": 2,
     "agentic_core/religious_domain/study_companion/__init__.py": 1,

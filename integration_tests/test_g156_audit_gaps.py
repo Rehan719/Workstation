@@ -22,7 +22,7 @@ import types
 
 import pytest
 
-from fixtures import publisher_stand_in
+from fixtures import no_pinned_text, publisher_stand_in
 from test_g35_commerce import _approve_checkout, _balance, _buyer, _complete, _k, _listing, _open_wallet, _session, g35  # noqa: F401
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -91,6 +91,8 @@ def publisher(monkeypatch, tmp_path):
             return _Resp(url)
     _Client.stream = publisher_stand_in.stream              # read as a stream (second review)
     monkeypatch.setattr(q, "httpx", types.SimpleNamespace(AsyncClient=_Client))
+    #  CHANGED ON PURPOSE (merged round G184): the publisher's door is what is guarded, so the Owner's file is taken away here
+    no_pinned_text.taken_away(monkeypatch)
     monkeypatch.setattr(q, "_QURAN_CACHE", tmp_path)
     monkeypatch.setattr(q, "_NO_TEXT_SINCE", {})
     monkeypatch.delenv("QURAN_TEXT_FETCH", raising=False)

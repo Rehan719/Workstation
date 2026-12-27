@@ -8,7 +8,8 @@ quran_arabic_gate.NO_PASSAGE, one that holds the Basmala the file writes at the 
 OPENING (G187: a scholar has yet to say how it is named), and with no licensed dataset pinned every reference is answered
 with NO_DATASET (NOT_AS_PINNED when a file is pinned and its bytes are not the pin's), so nothing is shown that has not been
 read from the pinned file. The notice is the file's own. An answer read from the file says that no scholar has confirmed it
-(not_confirmed), and the renderer draws that sentence with the quote (G187 review 1).
+(not_confirmed), or when one did (confirmed, G184: the scholar's dated record of this file's digest), and the renderer draws
+that sentence with the quote (G187 review 1).
 
 HELD (hold H34 of docs/HOLDS_REGISTER.json, quran_arabic_gate.HOLD): only the Owner's review accounts are answered; for
 every other account, a child's, and with sign-in off, the route answers exactly as a path that is not served (404), as
@@ -58,5 +59,5 @@ async def quran_quotes_read(refs: str = "", user: dict | None = Depends(get_curr
                        "withheld": why})
     return {"quotes": quotes, "dataset_pinned": verses is not None,
             "source": ({"row": row.get("id"), "notice": row.get("notice"), "page": row.get("page")} if row else None),
-            "not_confirmed": _qag.NOT_CONFIRMED if verses is not None else None,
+            **(_qag.edition_said() if verses is not None else {"not_confirmed": None, "confirmed": None}),
             "basis": BASIS, "hold": _qag.HOLD}

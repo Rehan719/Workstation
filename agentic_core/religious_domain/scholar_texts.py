@@ -16,7 +16,9 @@ approves its exact text at its version (agentic_core/api/scholar_review.publishe
     python -m agentic_core.religious_domain.scholar_texts check     what is wrong with each record (exit 1 if anything)
     python -m agentic_core.religious_domain.scholar_texts digest    the SHA-256 of each record's text as it stands
     python -m agentic_core.religious_domain.scholar_texts submit    queue each record the Owner signed (owner_signed_on)
-                                                                    for a scholar's review; the rest are refused
+                                                                    for a scholar's review; the rest are refused.
+                                                                    G184: and, while the Qur'an's text file is pinned, the
+                                                                    statement naming its digest (pinned_text.py)
 """
 from __future__ import annotations
 
@@ -184,6 +186,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("usage: python -m agentic_core.religious_domain.scholar_texts check | digest | submit")
         return 2
     rows = standing()
+    if argv == ["submit"]:                  # G184 - the pinned edition is confirmed on this same record
+        from agentic_core.religious_domain import pinned_text as _pt
+        filed = _pt.submit_for_review()
+        if filed:
+            print(f"{filed[0]}: {filed[1]}")
+            if filed[1].startswith("refused") or filed[1] == "not_queued":
+                return 1
     if not rows:
         print("no text is entered: every list of docs/SCHOLAR_TEXTS.json is empty")
         return 0

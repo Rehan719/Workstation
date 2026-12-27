@@ -4,6 +4,7 @@ import { Card, Button } from '@workstation/ui';
 import { apiJson, asClause, errorMessage } from '../../lib/api';
 import { ChildrenApprovalPack } from './ChildrenApprovalPack';   // W739 (P5.21)
 import { AIAnswersForReview } from './AIAnswersForReview';   // G81 (FU-2997) - the kept AI answers, for a scholar to spot-check
+import { EditionActNote } from './ScreenFontNote';   // G184
 import { DecisionCard } from '../DecisionCard';   // W1798 (G14) - the scholar's decision is put on a decision card
 
 // W669 (FU-693, Owner ruling 2026-10-11) - THE REVIEWING HALF OF THE SCHOLAR GATE, ON A SCREEN.
@@ -226,6 +227,7 @@ const ScholarReviewPanel: React.FC = () => {
                 {it.attestation ? ` — ${it.attestation}` : ''}{it.decision_note ? ` · note: ${it.decision_note}` : ''}
               </p>
             )}
+            <EditionActNote contentKey={it.content_key} />
             <div className="flex gap-2 mt-2">
               <Button type="button" disabled={busy || !chosen} onClick={() => setDeciding(it.content_key)} className="text-xs">Approve</Button>
               <Button type="button" disabled={busy || !chosen} onClick={() => setDeciding(it.content_key)} className="text-xs">Reject</Button>

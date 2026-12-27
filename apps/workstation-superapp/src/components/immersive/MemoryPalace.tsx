@@ -5,6 +5,7 @@ import { IMMERSIVE_HELD, PALACE_ROUTE, readImmersive, type ImmersiveHold, type P
 import { ArabicLabel, passageWords } from '../qep/ArabicLabel';
 import { NOT_CONFIRMED, SourceCredit } from '../qep/QuotedText';
 import { Scene, type SceneDescription } from './Scene';
+import { ScreenFontNote } from '../qep/ScreenFontNote';   // G184
 
 //  W1918 (P6.9 clause 4) - THE MEMORY PALACE: the learner's own private scene of fixed rooms and places (loci), where
 //  they place the passages they memorise, by number only (a surah and an ayah range), and walk through it in order.
@@ -42,10 +43,11 @@ const Verses: React.FC<{ s: WalkStep; source: PalaceAnswer['source'] }> = ({ s, 
         {v.text_arabic
           ? (<><ArabicLabel passage={passageWords(v.ref)} />
             <p aria-hidden="true" lang="ar" dir="rtl" className="text-lg text-white leading-loose font-arabic">{v.text_arabic}</p>
-            <p data-testid="memory-palace-not-confirmed" className="text-xs text-warn">{v.not_confirmed || NOT_CONFIRMED}</p></>)
+            <p data-testid="memory-palace-not-confirmed" className="text-xs text-warn">{v.confirmed || v.not_confirmed || NOT_CONFIRMED}</p></>)
           : <p className="text-xs text-ink-muted">{v.said}</p>}
       </div>
     ))}
+    {(s.verses ?? []).some(v => v.text_arabic) && <ScreenFontNote />}
     {source && (s.verses ?? []).some(v => v.text_arabic) && <p data-testid="memory-palace-source" className="text-xs text-ink-muted"><SourceCredit source={source} /></p>}
   </div>
 );
