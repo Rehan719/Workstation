@@ -110,7 +110,7 @@ describe('work an outside party sent, on the notices page (G168)', () => {
     page();
     const r = await show('ordinary');
     fireEvent.click(within(r).getByRole('button', { name: 'Tell the sender it was read' }));
-    expect((await within(r).findByTestId('outside-task-answer')).textContent).toContain(captured.acted.body.detail);
+    await waitFor(() => expect(within(r).getByTestId('outside-task-answer').textContent).toContain(captured.acted.body.detail));
     expect(asked).toContain(`POST ${LIST}/${IDS.ordinary}/action`);
   });
 

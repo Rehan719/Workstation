@@ -52131,7 +52131,7 @@
     "package-lock.json#playwright"
    ],
    "exists": true,
-   "reached": "scripts/_button_sweep.mjs, scripts/_noop_retest.mjs, scripts/_w436_probe.mjs and 50 more",
+   "reached": "scripts/_button_sweep.mjs, scripts/_noop_retest.mjs, scripts/_w436_probe.mjs and 51 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52207,7 +52207,8 @@
     "scripts/appearance_smoke.mjs",
     "scripts/browser_smoke.mjs",
     "scripts/design_views.mjs",
-    "scripts/qep_journey.mjs"
+    "scripts/qep_journey.mjs",
+    "scripts/zz_look_g176.mjs"
    ],
    "function": "not one of the 25 functions: a part the platform is built from",
    "lifecycle": "incumbent",
