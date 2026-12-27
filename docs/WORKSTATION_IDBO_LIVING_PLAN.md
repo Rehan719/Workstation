@@ -632,6 +632,10 @@ under a lockstep test, so the API dropped with it in the same commit.
 ---
 
 ## 8. Changelog (dated, append-only)
+- **2026-12-27 (G181, W3542; P4.2)** — The platform's own words and acts had a second door that anybody signed in could take:
+  the notes a cascade leaves for the next, the run history, the proposed offerings, the directives' titles and acting on
+  the alignment. Each now follows the rule of the first: the Owner's and administrators' only, an entity's own from its own
+  runs. Open: FU-3680 (a cascade that is no entity's is still listed to every signed-in person, with no name on it).
 - **2026-12-27 (G196, W3541; P5.10; FU-3518 closed)** — The final audit puts known false findings to its refuter among an
   assessor's own. Most of them lacked fields that every assessor's finding carries, so the refuter could have told them
   apart. Each now carries its own, and a kit that lacks one is refused. The commands of the audit's day were read against the

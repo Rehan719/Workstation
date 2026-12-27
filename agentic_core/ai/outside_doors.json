@@ -88,7 +88,7 @@
    "stays": "one press on a saved record: what it would send is not in front of the person when they press"
   },
   "POST /api/v1/cognition/align": {
-   "stays": "nobody types what it sends: the platform's own wiring and settings, read back to it"
+   "stays": "one press by an administrator that convenes the Board or runs a cycle: nobody types what it sends, and it is not in front of them when they press"
   },
   "POST /api/v1/deliverables/produce": {
    "tick": [

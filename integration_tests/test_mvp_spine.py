@@ -92480,7 +92480,8 @@ def test_w1093_fu1271_a_cascade_run_for_an_entity_is_curated_listed_and_attribut
     - the owner curating their own run reaches the entity's gate, and once it is met the listing is theirs: its
       creator is the person signed in, and the curated record names them;
     - the run history and the proposed catalogue list an entity's run only for its owner and an administrator, a run
-      for the platform for everyone, and a catalogue whose run is not found only for an administrator; the total
+      for the platform for everyone when it says it was made without the Owner's record (W3542) and else for an
+      administrator, and a catalogue whose run is not found only for an administrator; the total
       counts what is listed, and the basis says the listing is narrowed;
     - with sign-in off nothing changes.
     The stores are shared with the suite's other tests: this test keeps their bytes and puts them back."""
@@ -92528,13 +92529,13 @@ def test_w1093_fu1271_a_cascade_run_for_an_entity_is_curated_listed_and_attribut
                        encoding="utf-8")
         rr = read_json_strict(runs, missing=[], expect=list)
         #  run 4 names the owner's entity by a path that steps out of the entities' folder and back: not an entity id
-        scope = {1: vid, 2: "workstation", 4: f"../{_vs._VSB_STORE.name}/{vid}"}
+        scope = {1: vid, 2: "workstation", 4: f"../{_vs._VSB_STORE.name}/{vid}", 5: "workstation"}
         rr += [{"run_id": f"{run}{n}", "mission": f"a made-up mission {n}", "created_at": now,
-                "business_plan_scope": s} for n, s in scope.items()]
+                "business_plan_scope": s, **({"withheld": "made up"} if n == 2 else {})} for n, s in scope.items()]
         atomic_write_json(runs, rr)
         rows = read_json_strict(cat, missing=[], expect=list)
         rows += [{"run_id": f"{run}{n}", "mission": f"a made-up mission {n}", "domain": "w1093", "status": "proposed",
-                  "items": [offering], "items_basis": "made up", "raw": "made up", "created_at": now} for n in (1, 2, 3, 4)]
+                  "items": [offering], "items_basis": "made up", "raw": "made up", "created_at": now} for n in (1, 2, 3, 4, 5)]
         atomic_write_json(cat, rows)
 
         #  another person's run is answered as one that does not exist; another person's entity, as one that does not
@@ -92561,10 +92562,10 @@ def test_w1093_fu1271_a_cascade_run_for_an_entity_is_curated_listed_and_attribut
         assert (lst.get("vsb_id"), lst.get("creator_id")) == (vid, who["own"]), lst
         assert row(1)["status"] == "curated" and row(1)["curated"][0]["by"] == who["own"], row(1)
 
-        #  an entity's run is listed for its owner and an administrator; the platform's for everyone; one not found,
-        #  or one whose scope is not an entity id, for an administrator
-        for path, key, want in (("/api/v1/swarm/cascade/runs", "runs", ({1, 2}, {2}, {1, 2, 4})),
-                                ("/api/v1/swarm/catalogue/proposed", "proposed", ({1, 2}, {2}, {1, 2, 3, 4}))):
+        #  an entity's run is listed for its owner and an administrator; the platform's for everyone when made without the
+        #  Owner's record; one that does not say so (5), one not found, or one whose scope is not an entity id, for an administrator
+        for path, key, want in (("/api/v1/swarm/cascade/runs", "runs", ({1, 2}, {2}, {1, 2, 4, 5})),
+                                ("/api/v1/swarm/catalogue/proposed", "proposed", ({1, 2}, {2}, {1, 2, 3, 4, 5}))):
             got = {k: seen(k, path, key) for k in ("own", "two", "adm")}
             assert [got[k][1] for k in ("own", "two", "adm")] == [{f"{run}{n}" for n in w} for w in want], (path, got)
         body = {k: seen(k, "/api/v1/swarm/cascade/runs", "runs")[0] for k in ("own", "two", "adm")}
@@ -92576,8 +92577,8 @@ def test_w1093_fu1271_a_cascade_run_for_an_entity_is_curated_listed_and_attribut
 
         #  with sign-in off nothing changes: every run is listed, and the one person curates with the name they give
         monkeypatch.setenv("AUTH_ENABLED", "false")
-        assert seen(None, "/api/v1/swarm/catalogue/proposed", "proposed")[1] == {f"{run}{n}" for n in (1, 2, 3, 4)}
-        assert seen(None, "/api/v1/swarm/cascade/runs", "runs")[1] == {f"{run}{n}" for n in (1, 2, 4)}
+        assert seen(None, "/api/v1/swarm/catalogue/proposed", "proposed")[1] == {f"{run}{n}" for n in (1, 2, 3, 4, 5)}
+        assert seen(None, "/api/v1/swarm/cascade/runs", "runs")[1] == {f"{run}{n}" for n in (1, 2, 4, 5)}
         off = curate(None, 3)
         assert off.status_code == 200 and row(3)["curated"][0]["by"] == "owner", off.text[:300]
     finally:

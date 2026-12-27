@@ -538,13 +538,20 @@ async def user_activity(req: Activity):
 
 # ── v190 / v240 evolution + extrospection ─────────────────────────────────────
 @router.get("/api/v190/evolution/trajectories")
-async def evo_trajectories():
+async def evo_trajectories(user: dict | None = Depends(get_current_user)):
+    """W3542 - the titles of the sovereign directives are the Owner's and administrators'; anybody else is told how many
+    there are, and that they are kept."""
     try:
         from agentic_core.api.sovereign_evolution import _load_roadmap
         rm = _load_roadmap()
         dirs = rm.get("ceo_directives", [])
     except Exception:
         dirs = []
+    from agentic_core.api.business_plan import platform_kept_from
+    if platform_kept_from(user, "workstation"):
+        return {"trajectories": [], "held": len(dirs), "source": "Sovereign Evolution Office",
+                "withheld": "The Sovereign Evolution Office's directives are for the Owner and administrators, so only how "
+                            "many there are is given here."}
     return {"trajectories": [{"id": d.get("id"), "function": d.get("function"),
                               "title": d.get("title"), "priority": d.get("priority"),
                               "verdict": d.get("verdict")} for d in dirs],
