@@ -298,7 +298,7 @@ async def palace_place(palace_id: str, locus_id: str, request: Request,
     with store_lock(_path()):
         d = _load()
         rec = _own(d, key, palace_id)
-        rec.setdefault("placements", {})[locus_id] = {**placed, "id": "pp-" + uuid.uuid4().hex[:16],      # G193 (FU-3640)
+        rec.setdefault("placements", {})[locus_id] = {**placed, "id": "pp-" + uuid.uuid4().hex[:16],      # G193: a delete is named by it
                                                       "placed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
         _save(d)
     return _answer(rec, who)

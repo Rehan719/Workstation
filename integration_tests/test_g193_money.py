@@ -66,7 +66,7 @@ def biz(client, monkeypatch):  # noqa: F811
         return done
 
     def books(vid=v, who="own"):
-        r = client.get(f"/api/v1/economy/{vid}/books", headers=H[who])
+        r = client.get(f"/api/v1/economy/{vid}/books/entries", headers=H[who])
         assert r.status_code == 200, r.text[:300]
         return r.json()
 
@@ -85,7 +85,7 @@ def test_g193_a_payout_is_reversed_once_after_an_administrators_decision(biz):
     #  a second person, a reviewer, and an id or a book that is none
     b.ask("payout", paid["id"], 404, who="two")
     b.ask("payout", paid["id"], 403, who="rv")
-    assert b.c.get(f"/api/v1/economy/{b.v}/books", headers=b.H["two"]).status_code == 404
+    assert b.c.get(f"/api/v1/economy/{b.v}/books/entries", headers=b.H["two"]).status_code == 404
     b.ask("payout", "no-such", 404)
     b.ask("rent", paid["id"], 404)
     #  a refusal stands for good, and nothing moves
@@ -351,6 +351,19 @@ def test_g193_an_act_is_not_written_when_its_permission_ended_after_its_check(ri
             with pytest.raises(ValueError) as e:
                 act(r.mid)
             assert e.value.status == (403 if gone == "the account" else 404) and len(wrote) == n, (mod.__name__, e.value)
+
+
+def test_g193_an_import_stops_at_the_record_where_the_blueprints_approval_ended(right, monkeypatch):
+    from agentic_core.migration import assimilate as AS, blueprint as BP, staging as ST
+    r, wrote = right, []
+    for name, answer in (("_target", {"vsb_id": "v"}), ("_refusal", None), ("_admit", None), ("_after", None)):
+        monkeypatch.setattr(AS, name, lambda *a, answer=answer, **k: answer)
+    monkeypatch.setattr(ST, "require_validated", lambda i, ref: {"values": {}})
+    monkeypatch.setattr(BP, "approved", lambda i: None if len(wrote) == 2 else {"digest": "made-up"})
+    monkeypatch.setattr(AS, "_write_one", lambda t, i, o, ref, *a: wrote.append((ref, _open_now(BP._path(i)))))
+    got = AS.batch(r.mid, "person", [f"up-{i}" for i in range(4)], by=r.m.rep)
+    assert wrote == [("up-0", []), ("up-1", [])], (wrote, got)
+    assert [x["source_ref"] for x in got["refused"]] == ["up-2", "up-3"] and "blueprint" in got["refused"][0]["why"]
 
 
 def test_g193_the_loops_stop_a_seat_and_a_ratified_record_are_read_again_where_the_write_is(monkeypatch, tmp_path):

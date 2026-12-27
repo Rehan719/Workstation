@@ -2005,6 +2005,8 @@
     "agentic_core/api/genesis.py:journey_summary1825",
     "agentic_core/api/marketplace.py:purchase",
     "agentic_core/api/marketplace.py:_settle",
+    "agentic_core/economy/book_reversals.py:_receipt",
+    "agentic_core/economy/book_reversals.py:_receipts",
     "agentic_core/interop/commerce/checkout.py:_recover"
    ],
    "lives": [

@@ -2966,7 +2966,7 @@ async def reverse_posting(vsb_id: str, posting_id: str, req: ReverseRequest,
 
 #  G193 (FU-3554) - THE OTHER BOOKS: a payout, the Owner's share, a recognised event, a venture's return, a sale.
 #  agentic_core/economy/book_reversals.py holds each book's rule and the written reason where none is needed
-@router.get("/{vsb_id}/books")
+@router.get("/{vsb_id}/books/entries")
 async def other_books(vsb_id: str, user: dict | None = Depends(get_current_user)):
     """The entries of the entity's other books, which of them are reversed and which can be, and what has no id of its own."""
     _require_economy_access(vsb_id, user)

@@ -82246,7 +82246,8 @@ def test_w944_p521_a_childs_challenge_is_against_their_own_past_only_and_opens_o
     #  CHANGED ON PURPOSE (batch 3 review, merged round G81 W3444, FU-2926): the record also says when it began
     #  (began_at, a UTC time and nothing else), so the adult's own delete replayed after a restore never takes a record
     #  begun after that delete. No other key is kept, and nothing of a child is in it but portions and days.
-    assert set(rec) == {"children", "began_at"} and set(rec["children"]) == {"1"}, sorted(rec)
+    #  CHANGED ON PURPOSE (G193, FU-3640): "ids", a random id for each child's part, so that a delete of it survives a restore
+    assert set(rec) == {"children", "began_at", "ids"} and set(rec["children"]) == {"1"}, sorted(rec)
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", rec["began_at"]), rec["began_at"]
     assert all(set(e) == {"surah", "from_ayah", "to_ayah", "on"} for e in rec["children"]["1"])
     assert adult not in str(path), path
@@ -136340,7 +136341,7 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
             kept = json.loads((droot / wrote[0]).read_text(encoding="utf-8"))
             #  CHANGED ON PURPOSE (batch 3 review, round G81 W3444, FU-2926): a record says when it was begun (the
             #  replay of a delete reads it), a bare UTC time; nothing else is added
-            assert set(kept) == {"children", "began_at"} and re.fullmatch(
+            assert set(kept) == {"children", "began_at", "ids"} and re.fullmatch(      # G193 (FU-3640), on purpose: "ids"
                 r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", kept["began_at"]) and [sorted(e) for e in kept["children"]["3"]] == [
                 ["from_ayah", "on", "surah", "to_ayah"]] * 2, kept
             assert N["adult"] not in wrote[0] and N["adult"] not in json.dumps(kept)
@@ -159318,7 +159319,8 @@ def test_w1814_the_tajwid_companion_is_held_its_rules_are_approved_texts_and_not
     assert len(files) == 1 and N["adult"] not in files[0].name
     kept = json.loads(files[0].read_text(encoding="utf-8"))
     #  CHANGED ON PURPOSE (round G81, FU-2926): a record says when it was begun (the replay of a delete reads it)
-    assert set(kept) == {"children", "feedback", "began_at"} and list(kept["feedback"]) == ["1"] and \
+    #  and (G193, FU-3640) a random id for each child's part, so that a delete of it survives a restore
+    assert set(kept) == {"children", "feedback", "began_at", "ids"} and list(kept["feedback"]) == ["1"] and \
         [sorted(f) for f in kept["feedback"]["1"]] == [["on", "rule", "text"]], kept
     assert N["adult"] not in json.dumps(kept)
     #     review 1 of M36: the adult's export carries the children's record whole, another's carries none of it, and
@@ -195572,8 +195574,9 @@ def test_w2114_a_snapshot_is_verified_by_a_restore_and_an_erased_person_stays_er
     assert not set(named) - set(S.NO_CREDENTIAL), "L1: a credential was copied"
     for p in named:
         w2114 = json.loads((S.folder() / t["snapshot"] / "files" / p).read_text(encoding="utf-8"))
-        assert set(w2114) <= {"ledgers", "last_tx_hash", "open_sales"} and not {k for r in w2114["ledgers"].values() for k in r} - {
-            "balance", "tier", "total_consumed", "last_refill", "created_at", "public_key"}, "L1: the wallets' store holds more than it did"
+        #  CHANGED ON PURPOSE (G193, FU-3554): a wallet's own random id, and the sales reversed, by receipt: no secret
+        assert set(w2114) <= {"ledgers", "last_tx_hash", "open_sales", "reversed_sales"} and not {k for r in w2114["ledgers"].values() for k in r} - {
+            "balance", "tier", "total_consumed", "last_refill", "created_at", "public_key", "wallet_id"}, "L1: the wallets' store holds more than it did"
     snapdir = S.folder() / t["snapshot"]
     #  PR 479 (Windows CI): the folder 0700 and the copy 0600 where the mode bits say who may read (POSIX); on Windows
     #  os.chmod sets only the read-only bit, so there the folder is a folder and the copy a plain file the keeper can

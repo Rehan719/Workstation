@@ -1,5 +1,5 @@
 // G193 (FU-3554) - THE OTHER BOOKS, beside the postings: payouts, the Owner's share, recognised events, a venture's returns and sales.
-// GET /api/v1/economy/{vsb_id}/books gives the newest entries, which are reversed and which can be, and, in its own words, how many were
+// GET /api/v1/economy/{vsb_id}/books/entries gives the newest entries, which are reversed and which can be, and, in its own words, how many were
 // made before they had an id and stay as they are. A reversal is asked through AskPerson with the entry's id typed back; it is held for an
 // administrator, and asked again after approval it makes one opposite entry. Every sentence and refusal drawn is the server's.
 import React, { useEffect, useRef, useState } from 'react';
@@ -28,7 +28,7 @@ export const BookReversal: React.FC<{ vsbId: string }> = ({ vsbId }) => {
 
   const read = async (issuedFor: string) => {
     try {
-      const r = await apiJson<BooksRead>(issuedFor);
+      const r = await apiJson<BooksRead>(`${issuedFor}/entries`);
       if (issuedFor !== baseRef.current) return;
       if (!Array.isArray(r?.entries)) throw new Error('the answer carried no entries');
       setBooks(r); setReadError('');

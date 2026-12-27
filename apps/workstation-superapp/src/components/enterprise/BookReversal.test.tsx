@@ -1,4 +1,4 @@
-// G193 (FU-3554) - the other books' panel. The entries here are made up, in the shape GET /api/v1/economy/{vsb_id}/books answers
+// G193 (FU-3554) - the other books' panel. The entries here are made up, in the shape GET /api/v1/economy/{vsb_id}/books/entries answers
 // (integration_tests/test_g193_money.py holds the route to these keys).
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
@@ -17,11 +17,15 @@ const BOOKS = {
 };
 const HELD = { state: 'held', note: 'Held at Change Control for an administrator.' };
 
+let asked: string[] = [];
+
 function serve(read: { status: number; body: unknown }, write: { status: number; body: unknown } = { status: 200, body: HELD }) {
   const sent: { url: string; body: unknown }[] = [];
+  asked = [];
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     const post = init?.method === 'POST';
     if (post) sent.push({ url, body: JSON.parse(String(init?.body ?? 'null')) });
+    else asked.push(url);
     const r = post ? write : read;
     return { ok: r.status < 400, status: r.status, statusText: '', json: async () => r.body };
   }));
@@ -35,6 +39,7 @@ describe('BookReversal', () => {
     const sent = serve({ status: 200, body: BOOKS });
     render(<BookReversal vsbId="v-made-up" />);
     fireEvent.click(await screen.findByTestId('reverse-entry-pay-1'));
+    expect(asked[0]).toBe('/api/v1/economy/v-made-up/books/entries');
     expect(screen.queryByTestId('reverse-entry-pay-0')).toBeNull();
     expect(screen.getByTestId('book-pay-0').textContent).toContain('Reversed by pay-9');
     expect(screen.getByTestId('books-without-id-return').textContent).toBe(BOOKS.without_id[0].said);

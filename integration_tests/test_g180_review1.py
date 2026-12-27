@@ -511,7 +511,7 @@ def test_g180r1_lock_a_step_and_a_batch_stop_at_the_record_where_a_permission_en
     """S1 the mandate or a person ends while a step is writing its records: the record in hand is whole, no later one is
     written, and the step and what follows it stop, in words; S2 so does an import into the restricted business (its
     messages too); S3 each record is written with both stores shut."""
-    from agentic_core.migration import assimilate as AS, staging as ST
+    from agentic_core.migration import assimilate as AS, blueprint as BP, staging as ST
     r = locks
     m, mid, wrote = r.m, r.mid, []
 
@@ -550,6 +550,8 @@ def test_g180r1_lock_a_step_and_a_batch_stop_at_the_record_where_a_permission_en
         wrote.clear()
         with m.mp.context() as mp:
             mp.setattr(AS, "_target", lambda *a: {"vsb_id": "vsb-made-up"})
+            #  G193 (FU-3580), on purpose: the blueprint's approval is read again at each record (its end: test_g193_money.py)
+            mp.setattr(BP, "approved", lambda i: {"digest": "made-up"})
             mp.setattr(ST, "require_validated", lambda i, ref: {"values": {"channel": ref[-1], "author": "x"}})
             for name, answer in (("_refusal", None), ("_admit", None), ("_after", None), ("_mapped", "ch"), ("_person_ws", "ws")):
                 mp.setattr(AS, name, lambda *a, answer=answer, **k: answer)
