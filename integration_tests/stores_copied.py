@@ -17,8 +17,11 @@ SEATS, RUNS = "people/seats.json", "people/pay_runs.json"
 
 
 #  what tests themselves put in a data folder: a root moved by a variable of the test's own, or a store they planted
-TESTS_OWN = ("l/*", "l__gw*/*", "listings/*", "pj/*", "pj__gw*/*", "ueg.json*", "ueg__gw*", "ueg/*", "bt/*", "w[0-9]*_planted*",
-             "w[0-9]*_stand_in/*", "t/*", "*made_up*")
+TESTS_OWN = ("xdist_probe_gw*.txt", "l/*", "l__gw*/*", "listings/*", "pj/*", "pj__gw*/*", "ueg.json*", "ueg__gw*", "ueg/*", "bt/*", "w[0-9]*_planted*",
+             "w[0-9]*_stand_in/*", "t/*", "*made_up*", "w539/*.xml", "w537_verdicts/*.json", "w889_*/test_w889_child.py",
+             #  the lab's own programs write these into an arm's data root, a folder made for one experiment (lab/drives.py reads
+             #  them back from there and nowhere else): the platform's own data folder never holds one
+             "lab_protocol_result.json", "lab_e3_result.json")
 
 
 def look(tops):
@@ -41,6 +44,8 @@ def look(tops):
             for f in files:
                 rel = pathlib.Path(at, f).relative_to(root).as_posix()
                 base = rel[:-7] if rel.endswith(".anchor") else rel           # a chain's anchor goes with its chain
+                #  one worker's name of a store is judged by the store's own name: marketplace__gw3/x.json as marketplace/x.json
+                base = re.sub(r"__gw\d+(?=[./]|$)", "", base)
                 if SN.passing(f) or f in SN.NEVER_COPIED \
                         or owner_stores.is_one(f, owners) or SN._customer_upload(rel) or SN.CREDENTIAL.search(f) \
                         or any(fnmatch.fnmatchcase(rel, p) for p in TESTS_OWN) or retention.entry_for(base, reg):
