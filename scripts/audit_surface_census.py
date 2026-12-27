@@ -17,6 +17,7 @@ RULES (each is a way this instrument could report coverage it does not have):
   - make it fail first: a guard feeds it an App.tsx with one route removed and asserts the census shrinks by
     exactly one; and asserts len(routes) equals len of the app's own route table minus the listed exclusions.
 """
+import contextlib
 import json
 import os
 import pathlib
@@ -127,7 +128,8 @@ def pages():
 def main() -> int:
     head = subprocess.run(["git", "rev-parse", "--short=8", "HEAD"], cwd=str(ROOT), capture_output=True,
                           text=True).stdout.strip()
-    routes, excluded = api_routes()
+    with contextlib.redirect_stdout(sys.stderr):       # G183: a library that prints when it is imported spoilt the JSON on stdout
+        routes, excluded = api_routes()
     pgs, redirects, unparsed, declared = pages()
     #  W808 (FU-1154) - a census that read no route and no page is not a census of an empty surface
     if not routes and not declared:
