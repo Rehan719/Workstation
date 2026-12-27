@@ -628,6 +628,13 @@ under a lockstep test, so the API dropped with it in the same commit.
 ---
 
 ## 8. Changelog (dated, append-only)
+- **2026-12-27 (G188n, W3534; P4.2)** — A snapshot left out much of what the platform writes, and said nothing. Every
+  store is now copied, or left out with its reason in the snapshot's own manifest. The wallets were left out as if they
+  were a credential; they are copied, and go back only where none was charged or credited since. No restore gives spent
+  money back, or a seat that was ended since; a refused book says the way out. An erased person's words now leave a realm
+  that is kept for its others, and whoever runs an erasure is told before and after what goes and what may still hold the
+  person. A run of the tests names any store written that no list knows. Not decided: whether pay runs, revenue events,
+  owner payments, the ventures portfolio, the trust's ledger and the wallets need a way to be put right by a later entry.
 - **2026-12-27 (G188, W3528; P4.2; FU-3550 and FU-3551 closed)** — A restore could undo a no. An older copy brought back
   two of the Owner's withdrawn records, an approval the scholar had returned, ended accounts and withdrawn consents; and a
   missing or emptied consent store was read as consent, so a withdrawn child was let in. Now every store in which a later

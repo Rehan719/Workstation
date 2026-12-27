@@ -986,6 +986,9 @@ def pytest_runtest_logreport(report):
     #  guard that silences workers.
     if _terminal:
         _arm_stall_dump()
+    if getattr(report, "start", None) and not _IS_WORKER["v"]:
+        _node = getattr(report, "node", None)
+        _SPANS.append((_node.gateway.id if _node is not None else "", report.start, report.stop, report.nodeid))
     if not _RUN_PROGRESS or _IS_WORKER["v"]:
         return
     if _terminal:
@@ -1015,6 +1018,7 @@ def pytest_sessionfinish(session, exitstatus):
             _STALL_FH["f"].flush()
         except Exception:      # noqa: BLE001
             pass
+    _look_through_the_folders_left(session, exitstatus)
 
 
 # ── W889 (FU-1141) — WHAT THE GATEWAY'S RATE LIMITER COST THIS RUN ─────────────────────────────────────────────
@@ -1102,3 +1106,59 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
         terminalreporter.write_line(limiter_line(figures))
     except Exception:          # noqa: BLE001 - an instrument never breaks the run it reports on
         pass
+
+
+#  FU-9906 (G188) - EVERY RUN ENDS WITH A LOOK THROUGH THE DATA FOLDERS IT LEFT: each test's own and each worker's. A file the
+#  platform wrote there that no row of docs/RETENTION_REGISTER.json names is in no snapshot, no erasure and no bundle, and
+#  nobody was told. No list foresees such a store, so the folders are read (integration_tests/stores_copied.py look).
+HOW_TO_NAME_ONE = (
+    "To mend one: if the platform writes it, add a row to `stores` in docs/RETENTION_REGISTER.json (copy the row capital_fund_created.json): "
+    "`lives` is its path under the data folder, with * for an id; `writer` and `kind` are what python -c \"from agentic_core import "
+    "retention as r; print(r.enumerate_stores())\" says of it; `holds` what it keeps of a person; `erasure` or `kept`. Then name it in "
+    "agentic_core/migration/bundle.py (a rule, or LEFT_OUT with why) and, if a later record in it is somebody's no, in "
+    "agentic_core/older_copies.py. If only a test makes it, add its path to TESTS_OWN in integration_tests/stores_copied.py.")
+_SPANS = []                  # (worker or "", start, stop, test) of each test's phases, as the controller hears them
+
+
+def _who_wrote(path, base, spans):
+    """The test that wrote a file, as far as it can be told: by its own folder under the run's base, else by the worker whose
+    folder it is in and the time the file was last written."""
+    import re
+    rel = os.path.relpath(path, base).replace(os.sep, "/")
+    if not rel.startswith(".."):
+        first = [p for p in rel.split("/") if not p.startswith("popen-")][0]
+        return f"{first} (its own folder)"
+    w = re.search(r"__(gw\d+)", path)
+    at = os.path.getmtime(path)
+    names = [t for g, a, b, t in spans if g == (w.group(1) if w else "") and a <= at <= b + 0.5]
+    return names[-1] if names else "a test that is not known"
+
+
+def _workers_folders(root):
+    """The data folder of each worker beside ROOT, as _per_worker names it: before an extension (mktemp's tmp.AbC has one)."""
+    import glob
+    base, ext = os.path.splitext(root)
+    return glob.glob(f"{glob.escape(base)}__gw*{glob.escape(ext)}")
+
+
+def _look_through_the_folders_left(session, exitstatus):
+    if hasattr(session.config, "workerinput") or session.config.getoption("collectonly", False):
+        return                                          # a worker: the run that started it looks through all of them
+    import stores_copied
+    factory = getattr(session.config, "_tmp_path_factory", None)
+    root = os.environ["DATA_DIR"]
+    tops = [str(factory.getbasetemp())] if factory is not None else []
+    try:
+        bare, looked = stores_copied.look([*tops, root, *_workers_folders(root)])
+    except Exception as exc:                             # noqa: BLE001 - a look that could not be made is no clean look
+        bare, looked = {f"the look could not be made ({type(exc).__name__}: {str(exc)[:200]})": []}, 0
+    tr = session.config.pluginmanager.get_plugin("terminalreporter")
+    if bare:
+        if tr is not None:
+            tr.write_line("")
+            tr.write_line(f"STORES NOBODY NAMED (FU-9906): looked in {looked} data folders. " + HOW_TO_NAME_ONE, red=True)
+            for k, paths in bare.items():
+                by = sorted({_who_wrote(p, tops[0] if tops else root, _SPANS) for p in paths[:50]})
+                tr.write_line(f"  {k}  in {len(paths)} place(s), written by: {', '.join(by[:5]) or 'not known'}")
+        if int(exitstatus) == 0:
+            session.exitstatus = 1

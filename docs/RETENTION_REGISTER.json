@@ -9,7 +9,7 @@
   "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
  },
  "process_memory": "agentic_core/retention.py PROCESS_MEMORY",
- "not_yet_listed": "M14's consent records (W1729) are in this tree and have an entry here, their retention row M14's to state. M11's two stores (people/seats.json, people/pay_runs.json) are built in M11, in review, and are listed under pending: whichever round lands second finds them in the walk.",
+ "not_yet_listed": "Every store the walk finds has its entry under stores; pending is empty since FU-9906 (M11's two stores, people/seats.json and people/pay_runs.json, are built and are entries as the others).",
  "stores": [
   {
    "store": "SANDBOX.json",
@@ -589,7 +589,7 @@
     "agentic_core/api/sole_trader.py:store_path"
    ],
    "lives": [
-    "sole_trader/*"
+    "sole_trader_pack/*"
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: the drive's made-up person is refused the pack (pack_owner, 403), so no flow of a person writes it; test_w1974_ shows the refusal",
@@ -793,11 +793,12 @@
     "agentic_core/synthesis/content_production.py:generate_manim_animation"
    ],
    "lives": [
-    "render-*.py",
-    "anim_*.py"
+    "ANIM-*.py"
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "holds": "the script of an animation as it was given, its file named by the time only; no account id",
+   "kept": "no route and no loop calls its writer today (a tool of the AI CEO that nothing dispatches), and a file names no account, so no erasure can tell whose it is",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -812,11 +813,12 @@
     "agentic_core/synthesis/content_production.py:produce_scientific_draft"
    ],
    "lives": [
-    "draft_*.md",
-    "draft-*.md"
+    "draft_*.tex"
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "holds": "a draft paper on a topic: the topic (in the file's name too) and the data summary as they were given; no account id",
+   "kept": "no route and no loop calls its writer today (a tool of the AI CEO that nothing dispatches), and a file names no account, so no erasure can tell whose it is",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -1863,10 +1865,12 @@
     "agentic_core/lab/record.py:runs_dir"
    ],
    "lives": [
-    "lab/runs"
+    "lab/runs/*"
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "holds": "a lab run's record on made-up data: the experiment, its digests, its trials and measures, and its owner, which every caller today leaves as \"the Owner\" (an account id if a later one names a person)",
+   "kept": "the record of an experiment on made-up data: no caller names a person as its owner, and a run is never rewritten",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -3378,6 +3382,8 @@
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); whether a person's data reaches it in another flow is not measured",
+   "holds": "per account name (with a digest of the account's id where a name was used before): a balance of virtual credits, what was consumed, the tier, two dates and a public key; and each sale not yet closed, with who paid",
+   "kept": "an erasure leaves it, and the account's name in it: a record of virtual money whose sales other people's receipts answer. Whether it is erased, and when, is not decided: the Owner's",
    "period": {
     "decided": false,
     "says": "not decided: the Owner's",
@@ -6395,7 +6401,7 @@
     "agentic_core/ivva/worker.py:returns_dir"
    ],
    "lives": [
-    "ivva/returns/"
+    "ivva/returns/*"
    ],
    "reached": false,
    "why_not_reached": "not reached by the drive: nothing a person does on a page writes here; a sealed record is placed by the Owner from a separate verification session (decision 7), and IVVA only reads it by its digest",
@@ -6430,9 +6436,7 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    }
-  }
- ],
- "pending": [
+  },
   {
    "store": "people/seats.json",
    "kind": "data_path",
@@ -6442,9 +6446,8 @@
    "lives": [
     "people/seats.json"
    ],
-   "status": "built in M11 (in review)",
    "reached": false,
-   "why_not_reached": "not in this tree: M11's store, built in M11 (in review); the walk finds it once M11 lands, and this entry then stands for it",
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); what it holds of a person is said here",
    "holds": "per entity and seat: a person fill's display label and account id, who entered it and when, its state (appointed, suspended or ended) and its dated facts (each naming a role, never a person), and the seat's ended fills kept as its history (W2202); history kept: not decided: the Owner's",
    "erasure": {
     "method": "agentic_core.retention.erase: a seat's person fill, and every ended fill in the seat's history that names the account (people/seats.json)",
@@ -6466,9 +6469,8 @@
    "lives": [
     "people/pay_runs.json"
    ],
-   "status": "built in M11 (in review)",
    "reached": false,
-   "why_not_reached": "not in this tree: M11's store, built in M11 (in review); the walk finds it once M11 lands, and this entry then stands for it",
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above); what it holds of a person is said here",
    "holds": "per entity: a pay run's lines (seat, its title, the display label of the person holding it when the run was composed, and amount), who composed it and when, its Change Control id",
    "kept": "a pay run is a ledger posting's record of the entity it was composed for, kept with who composed it: a past record is never repriced or removed, so its lines keep the display label they were composed with after the person's erasure (a line names no account id); kept: not decided: the Owner's (decision 19; to the solicitor, FU-1817)",
    "period": {
@@ -6477,6 +6479,50 @@
     "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
     "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
    }
+  },
+  {
+   "store": "realms",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/api/v290/realms.py:<module>"
+   ],
+   "lives": [
+    "realms/*.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above)",
+   "holds": "per realm a person made (its file named by a digest of the account's id): its name, description, template and rules, its maker by account id and by the account's name, and when it was made; one made before W2703 or with sign-in off names no maker",
+   "erasure": {
+    "method": "agentic_core.retention.erase: the person's realms, each whole; one that says it has other members stays, its maker's name and id and the maker's words (its name, description, rules and id) taken out; one that names no maker is nobody's to erase and is kept",
+    "key": "the account's id (maker_account_id)"
+   },
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
+  },
+  {
+   "store": "capital_fund_created.json",
+   "kind": "beside_a_store",
+   "writer": [
+    "agentic_core/api/capital_fund.py:_created_record_path"
+   ],
+   "lives": [
+    "capital_fund_created.json"
+   ],
+   "reached": false,
+   "why_not_reached": "not reached by the drive: none of the drive's flows writes it (its writer is named above)",
+   "holds": "that the Capital Fund's store was made, and when: no balance and no person (W814)",
+   "kept": "no person is in it: that the store was made, and when",
+   "period": {
+    "decided": false,
+    "says": "not decided: the Owner's",
+    "question": "How long is what this store holds of a person kept? Not decided: the Owner's, after the solicitor's engagement (FU-1817) answers.",
+    "ruling": "OWNER RULING 2026-11-22 (P4.2): a round builds the deletion drill now, on made-up accounts, as a pre-flight of the invited stage, with a retention register listing each store as \"not decided: the Owner's\"; the Owner sets the periods once FU-1817 answers."
+   }
   }
- ]
+ ],
+ "pending": []
 }

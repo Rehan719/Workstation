@@ -455,6 +455,20 @@ def _say_older(o: dict, into: Path) -> None:
              "person erased since, and set again each stop. A mirror of the erasure journal (ERASURE_JOURNAL_MIRROR) does "
              "the erasing by itself at the first start. If the data folder used until now is on this machine, set DATA_DIR to it "
              "and restore again into a new folder: its copies are then taken.")
+    if o.get("books"):
+        known = [f"{rel} ({n})" for rel, n in o["books"] if n is not None]
+        if known:
+            _say("MONEY, OLDER THAN THE LIVE FOLDER: the live folder's books hold entries the archive's do not, or the archive has no such "
+                 "book (how many entries): " + _some(known) + ". Do not use this folder before "
+                 "they are entered again or the live book is copied over.")
+        blind = [rel for rel, n in o["books"] if n is None]
+        if blind:
+            _say(f"MONEY, AS OLD AS THE BACKUP: {len(blind)} books could not be held against a live one: " + _some(blind)
+                 + ". Any entry made since the backup is not in them.")
+    if o.get("two_days"):
+        _say("MONEY FROM TWO DAYS: some books that share their entries are the live folder's, and these are the archive's: "
+             + _some(o["two_days"]) + ". They can disagree, and money spent in one can stand unspent in another. Do not use this "
+             "folder before they are compared.")
     if o["child"]:
         from agentic_core.older_copies import ASK_COMMAND
         use = f'$env:DATA_DIR = "{into}"' if os.name == "nt" else f'export DATA_DIR="{into}"'

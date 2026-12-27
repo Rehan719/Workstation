@@ -51,7 +51,7 @@ def main(argv=None) -> int:
             return _ra._refuse("the names' history beside the users store could not be read whole")
         if not isinstance(held, dict):
             return _ra._refuse("no account holds that name, and the names' history does not hold it as removed")
-        acct, removed_before, why = {"role": "-", "created_at": "-"}, True, None
+        acct, removed_before, why = {"role": "-", "created_at": "-", "user_id": held.get("user_id")}, True, None
     if why:                                                    # the refusal names no one: "that name"
         return _ra._refuse(why if isinstance(why, _ra._Said) else str(why).replace(repr(username), "that name"))
     if acct.get("role") == "admin":
@@ -59,6 +59,8 @@ def main(argv=None) -> int:
     from agentic_core.auth import entity_service as _es111
     if _es111.looks_like(acct):                                # G111 - not a person: revoked and kept, never erased
         return _ra._refuse(_es111.NOT_ERASED)
+    from agentic_core import retention
+    print(retention.before_said(acct))                         # FU-9906 review 2: what goes, before the act
     try:
         typed = input(f"{username}: role {acct.get('role', '-')}, made {acct.get('created_at', '-')}"
                       f"{' (removed before; its records stayed under the name)' if removed_before else ''}. Its "
@@ -69,7 +71,6 @@ def main(argv=None) -> int:
         return _ra._refuse("the name was not typed again")
     if typed != username:
         return _ra._refuse("the name typed again is not the account's")
-    from agentic_core import retention
     report = retention.erase(username)
     print(retention.report_text(report))
     return 1 if report.get("stopped") else 0

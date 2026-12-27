@@ -65125,6 +65125,37 @@
    "nature": "not classified"
   },
   {
+   "id": "store:capital_fund_created.json",
+   "kind": "store",
+   "owner": "agentic_core/api/capital_fund.py",
+   "what": "a store under the data root (beside_a_store)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#capital_fund_created.json"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/api/capital_fund.py:_created_record_path"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
    "id": "store:care/holds.json",
    "kind": "store",
    "owner": "agentic_core/care/hold.py",
@@ -70430,9 +70461,9 @@
    "id": "store:people/pay_runs.json",
    "kind": "store",
    "owner": "agentic_core/api/people.py",
-   "what": "a store under the data root (data_path), found by the retention walk",
+   "what": "a store under the data root (data_path)",
    "sources": [
-    "agentic_core/api/people.py#_runs_path"
+    "docs/RETENTION_REGISTER.json#people/pay_runs.json"
    ],
    "operations": {
     "kind": "store",
@@ -70444,7 +70475,7 @@
      "volume:data"
     ],
     "guards": "none",
-    "register": "not in the register",
+    "register": "in the register",
     "writers": [
      "agentic_core/api/people.py:_runs_path"
     ]
@@ -70492,9 +70523,9 @@
    "id": "store:people/seats.json",
    "kind": "store",
    "owner": "agentic_core/api/people.py",
-   "what": "a store under the data root (data_path), found by the retention walk",
+   "what": "a store under the data root (data_path)",
    "sources": [
-    "agentic_core/api/people.py#_seats_path"
+    "docs/RETENTION_REGISTER.json#people/seats.json"
    ],
    "operations": {
     "kind": "store",
@@ -70506,7 +70537,7 @@
      "volume:data"
     ],
     "guards": "none",
-    "register": "not in the register",
+    "register": "in the register",
     "writers": [
      "agentic_core/api/people.py:_seats_path"
     ]
@@ -71534,6 +71565,37 @@
     "register": "in the register",
     "writers": [
      "agentic_core/religious_domain/api.py:<module>"
+    ]
+   },
+   "exists": true,
+   "reached": "not reached",
+   "executes": "not run here",
+   "verified": "none",
+   "effective": "not measured",
+   "native": "not classified",
+   "nature": "not classified"
+  },
+  {
+   "id": "store:realms",
+   "kind": "store",
+   "owner": "agentic_core/api/v290/realms.py",
+   "what": "a store under the data root (beside_a_store)",
+   "sources": [
+    "docs/RETENTION_REGISTER.json#realms"
+   ],
+   "operations": {
+    "kind": "store",
+    "criticality": "not declared",
+    "criticality_basis": "docs/SERVICE_CRITICALITY.json has no row for it, and none for every store",
+    "health_contract": "none yet",
+    "recovery_actions": "none: escalate",
+    "depends_on": [
+     "volume:data"
+    ],
+    "guards": "none",
+    "register": "in the register",
+    "writers": [
+     "agentic_core/api/v290/realms.py:<module>"
     ]
    },
    "exists": true,
@@ -74120,7 +74182,8 @@
      "route_group:agentic_core/api/vsb.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/projects/api.py",
-     "store:capital_fund.json"
+     "store:capital_fund.json",
+     "store:capital_fund_created.json"
     ],
     "guards": [
      "test_w1719_"
@@ -77772,6 +77835,7 @@
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/projects/api.py",
      "store:projects",
+     "store:realms",
      "store:root:PROJECTS_DIR"
     ],
     "guards": [
@@ -82424,7 +82488,8 @@
      "agentic_core/projects/api.py"
     ],
     "stores": [
-     "store:capital_fund.json"
+     "store:capital_fund.json",
+     "store:capital_fund_created.json"
     ]
    },
    {
@@ -84294,6 +84359,7 @@
     ],
     "stores": [
      "store:projects",
+     "store:realms",
      "store:root:PROJECTS_DIR"
     ]
    },
@@ -92177,6 +92243,7 @@
      "agentic_core/api/scholar_review.py",
      "agentic_core/api/user_workspace.py",
      "agentic_core/api/v250/treaties.py",
+     "agentic_core/api/v290/realms.py",
      "agentic_core/api/wellbeing.py",
      "agentic_core/assurance/entity.py",
      "agentic_core/auth/erase_person.py",
@@ -92199,6 +92266,7 @@
      "agentic_core/migration/staging.py",
      "agentic_core/notifications.py",
      "agentic_core/ops/alerts.py",
+     "agentic_core/ops/snapshots.py",
      "agentic_core/org/comms.py",
      "agentic_core/org/meetings.py",
      "agentic_core/projects/api.py",

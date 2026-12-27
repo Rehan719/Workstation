@@ -22,6 +22,8 @@ is judged here (integration_tests/test_g188_older_copies.py): in ROWS, or in LOO
 from __future__ import annotations
 
 import fnmatch
+import json
+from collections import Counter
 from typing import Any, Dict, Optional, Tuple
 
 from agentic_core.owner_stores import as_on_disk
@@ -77,12 +79,22 @@ ASK_COMMAND = "python -m agentic_core.auth.review_accounts"
 #  only added to, so two copies are joined and neither loses a line; and a live store that is gone was lost, never ended
 JOINED = ("erasure_journal.jsonl", "safeguarding_queue.jsonl")
 LOST_NOT_ENDED = ("child_consent.json", "child_facts.json", *JOINED)
+#  FU-9906 - the books of money: a copy may go back over a later entry only when a person was told how many it loses
+BOOKS = ("sole_trader_pack/*", "economy/*", "economy_*", "economy_funding/*", "economy_obligations/*", "qep_trust/*",
+         "capital_fund.json", "revenue_events.json", "people/pay_runs.json", "token_ledger_snapshot.json")
+#  review 1 of FU-9906 - the books that hold the two sides of one act (a pay run and its postings, a transfer and what it queued, an
+#  allocation): one of them from another day than the rest is two books that disagree
+JOINT = ("economy/*", "economy_invoices.json", "economy_owner_payments.json", "economy_owner_accruals_pending.json",
+         "economy_pending_transfers.json", "economy_ventures_portfolio.json", "qep_trust/ledger.json", "capital_fund.json",
+         "revenue_events.json", "people/pay_runs.json", "token_ledger_snapshot.json")
 #  a store of the platform's own, which no person's or business's bundle carries and none may bring
 PLATFORM_ALONE = ("scholar_*.json", "child_*.json", "ops_approvals.json", "organism_suspension.json", "lab/STOP",
                   "outside_signin.json", "care/reviewers.json", "teacher_vetting.json", "data_complaints.json",
                   "accessibility_reports.json")
 #  looked at: the words are there, and the comparison with the live store, or another guard, answers for it
 LOOKED_AT: Dict[str, str] = {
+    "people/seats.json": "a seat suspended, ended or given to another person since is read by the comparison (a snapshot must give "
+                         "the seats back after a loss: FU-9906); an erased person's place, by the journal's replay",
     "agent_registry": "a retired agent keeps its row with retired_at, which the comparison with the live store reads",
     "computed:agentic_core/economy/obligations.py:_path": "a withdrawn entry keeps its row and its state, which the comparison "
                                                           "reads",
@@ -123,3 +135,100 @@ def said(rel: Any) -> Optional[str]:
 
 def platform_alone(rel: Any) -> bool:
     return any(_match(norm(rel), p) for p in PLATFORM_ALONE)
+
+
+def is_book(rel: Any) -> bool:
+    return any(_match(norm(rel), p) for p in BOOKS)
+
+
+def lost_by(was: Any, now: Any) -> int:
+    """How many entries or fields of the store as it is now an older copy of it does not hold as they are: what putting the
+    copy back would lose. A list's rows are told by their whole content, wherever they stand."""
+    if isinstance(now, dict) and isinstance(was, dict):
+        return sum(lost_by(was[k], v) if k in was else _size(v) for k, v in now.items())
+    if isinstance(now, list) and isinstance(was, list):
+        a, b = (Counter(json.dumps(r, sort_keys=True, default=str) for r in rows) for rows in (was, now))
+        return sum((b - a).values())
+    return 0 if was == now else 1
+
+
+def is_joint(rel: Any) -> bool:
+    """Whether the store is one of the books that share their entries. A lock beside one is none."""
+    r = norm(rel)
+    return not r.casefold().endswith((".lock", ".tmp")) and any(_match(r, p) for p in JOINT)
+
+
+#  review 2 of FU-9906 - the refusal's way out, by book. Two of them have a reversal of their own, and transfers a transfer back
+REVERSED_BY = {
+    "economy/*": "a wrong posting is reversed in the entity's own books (POST /api/v1/economy/{entity}/postings/{posting}/reverse), and a "
+                 "transfer is answered by a transfer back; a person decides each at Change Control",
+    "capital_fund.json": "a wrong allocation is reversed (POST /api/v1/fund/allocations/{allocation}/reverse); a person "
+                         "decides it at Change Control",
+    "economy_pending_transfers.json": "a wrong transfer is answered by a transfer back between the two entities; a person decides it "
+                                      "at Change Control",
+}
+NO_REVERSAL = ("this book has no reversal of its own: what it posted in an entity's books can be reversed there, and what stands in this "
+               "one is the Owner's to settle by hand")
+
+
+def way_out(rel: Any) -> str:
+    """What a person can do about a wrong entry in a joint book that is not put back; "" for any other store."""
+    return next((w for p, w in REVERSED_BY.items() if _match(norm(rel), p)), NO_REVERSAL) if is_joint(rel) else ""
+
+
+#  totals that only grow, each time money is paid out or taken into a cycle, and rows made only when money moved
+_GROWS = ("paid_out", "consumed_total_wst", "recycled_total_wst", "cycle_contributions_total_wst")
+_ROWS_OF_MONEY = ("postings", "allocations")
+
+
+def moved_since(was: Any, now: Any) -> Optional[str]:
+    """Review 1 of FU-9906 - whether money moved in a joint book after the copy was taken, so that the copy would hold it unspent, or
+    count it a second time, while its other side stands in another book. None when nothing moved."""
+    said = "money was paid, posted or allocated"
+    if isinstance(now, dict):
+        was = was if isinstance(was, dict) else {}
+        if now.get("status") in ("releasing", "released") and was.get("status") != now["status"]:
+            return "a pay run was released"
+        #  the wallets: each charge and each credit moves this mark, and a refund lowers what was consumed again
+        if isinstance(now.get("last_tx_hash"), str) and was.get("last_tx_hash") != now["last_tx_hash"]:
+            return "a wallet was charged or credited"
+        for k in _GROWS:
+            if _number(now.get(k)) > _number(was.get(k)) + 0.004:
+                return "money was paid out or taken into a cycle"
+        for k in _ROWS_OF_MONEY:
+            if isinstance(now.get(k), list) and _ids(now[k]) - _ids(was.get(k)):
+                return said
+        return next((w for k, v in now.items() if isinstance(v, (dict, list)) for w in [moved_since(was.get(k), v)] if w), None)
+    if isinstance(now, list):
+        #  a recognised event waits until a cycle takes it; one that is taken may be dropped from the store later
+        there = {r["id"]: r for r in now if isinstance(r, dict) and isinstance(r.get("id"), str)}
+        for r in was if isinstance(was, list) else ():
+            if isinstance(r, dict) and r.get("consumed") is False and there.get(r.get("id"), {}).get("consumed") is not False:
+                return "a cycle took an entry that waited"
+    return None
+
+
+def _number(v: Any) -> float:
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else 0.0
+
+
+def _ids(rows: Any) -> set:
+    return {str(r.get("posting_id") or r.get("allocation_id") or r.get("id") or json.dumps(r, sort_keys=True, default=str))
+            for r in (rows if isinstance(rows, list) else ()) if isinstance(r, dict)}
+
+
+def held_again(was: Any, now: Any) -> Optional[str]:
+    """Review 1 of FU-9906 - whether the copy of the seats (people/seats.json) gives a seat back to a person who does not hold it
+    now: the holder is compared, not the length of the seat's past, which an erasure shortens."""
+    for ent, seats in was.items() if isinstance(was, dict) and isinstance(now, dict) else ():
+        for seat, a in seats.items() if isinstance(seats, dict) and isinstance(now.get(ent), dict) else ():
+            b = now[ent].get(seat)
+            if not (isinstance(a, dict) and isinstance(b, dict) and a.get("kind") == "person") or a.get("state") in ("ended", "suspended"):
+                continue
+            if b.get("state") in ("ended", "suspended") or any(a.get(k) != b.get(k) for k in ("account_id", "entered_at")):
+                return "a person's place was ended or suspended"
+    return None
+
+
+def _size(v: Any) -> int:
+    return max(1, len(v)) if isinstance(v, (list, dict)) else 1
