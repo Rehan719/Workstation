@@ -36,8 +36,8 @@ def look(tops):
                 folders.add(os.path.realpath(at))
     for root in sorted(folders):
         for at, dirs, files in os.walk(root):
-            dirs[:] = [x for x in dirs if x not in SN.SKIP_DIRS and x not in SN.NEVER_COPIED and not x.startswith(".")
-                       and os.path.realpath(os.path.join(at, x)) not in folders]
+            here = pathlib.Path(at).relative_to(root)
+            dirs[:] = [x for x in dirs if not SN.not_entered((here / x).as_posix()) and os.path.realpath(os.path.join(at, x)) not in folders]
             for f in files:
                 rel = pathlib.Path(at, f).relative_to(root).as_posix()
                 base = rel[:-7] if rel.endswith(".anchor") else rel           # a chain's anchor goes with its chain

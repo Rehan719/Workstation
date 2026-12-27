@@ -563,8 +563,10 @@ result in incomplete I/O operations and data corruption" [detach-disk]. SNAPSHOT
 and the disk made from it keeps the device name the startup script looks for, so at the next boot the script finds
 its file system and keeps it. The old disk is deleted once the restored one has been read; until then the two
 together are past the free 30 GB-months [disk-pricing]. Drilled on this machine (below).
-At the first start on the restored disk the platform replays its erasure journal before it serves (W2114): a person
-erased after the snapshot was taken is erased again. THE OWNER'S OWN RECORDS come back as old as the disk (W3528): a release,
+At the first start on the restored disk the platform replays its erasure journal before it serves (W2114). The journal on that
+disk is as old as the disk, so a person erased after the snapshot was taken is erased again only where the server setting
+ERASURE_JOURNAL_MIRROR names a copy of the journal off the data disk (unset until the Owner sets it, FU-2541); without it
+nothing on the disk tells who they were, and each has to be erased again by hand before anyone is let in. THE OWNER'S OWN RECORDS come back as old as the disk (W3528): a release,
 clearance or sign-off withdrawn since the snapshot stands again, and nothing on a restored disk can tell. So before the
 platform is opened to anyone, the Owner reads each kind (`python -m agentic_core.owner_records KIND show`) and withdraws
 again what was withdrawn since. The platform's own snapshots, a business's bundle and
@@ -578,7 +580,11 @@ then end again what was ended since. `scripts/backup_stores.py restore` leaves o
 names that hold `.from-backup-`. They may hold people erased since, no erasure reaches them, and nothing deletes them by itself.
 Read what the restore printed: it gives each file's exact name and, where the live folder's erasure journal reads whole, how
 many erased accounts each still names (never who). Open each, take only what is still needed, then delete the file; the archive
-holds the same people, so delete it too once it is not needed. The restore drill and the heartbeat-stop drill for the release
+holds the same people, so delete it too once it is not needed. A store put back from one of the platform's own snapshots leaves the
+live one beside it in the same way, under a name that holds `.before-restore-`: read it, then delete it. The platform keeps its
+newest seven snapshots; the oldest goes only when a new one is taken, so with the daily snapshot off an erased person's
+records stay in them. The erasure's report counts all of these. A restore of either kind also says of each book of money how
+many later entries it lacks, or that it cannot be told. The restore drill and the heartbeat-stop drill for the release
 machine, with their one-page runbook, are in docs/OPS_LIVE_DRILLS.md (FU-1288, FU-2541).
 
 **Step 10. The uptime check and its alert, from outside the machine (FU-1095)** [uptime]

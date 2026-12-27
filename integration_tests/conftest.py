@@ -1134,16 +1134,22 @@ def _who_wrote(path, base, spans):
     return names[-1] if names else "a test that is not known"
 
 
+def _workers_folders(root):
+    """The data folder of each worker beside ROOT, as _per_worker names it: before an extension (mktemp's tmp.AbC has one)."""
+    import glob
+    base, ext = os.path.splitext(root)
+    return glob.glob(f"{glob.escape(base)}__gw*{glob.escape(ext)}")
+
+
 def _look_through_the_folders_left(session, exitstatus):
     if hasattr(session.config, "workerinput") or session.config.getoption("collectonly", False):
         return                                          # a worker: the run that started it looks through all of them
-    import glob
     import stores_copied
     factory = getattr(session.config, "_tmp_path_factory", None)
     root = os.environ["DATA_DIR"]
     tops = [str(factory.getbasetemp())] if factory is not None else []
     try:
-        bare, looked = stores_copied.look([*tops, root, *glob.glob(glob.escape(root) + "__gw*")])
+        bare, looked = stores_copied.look([*tops, root, *_workers_folders(root)])
     except Exception as exc:                             # noqa: BLE001 - a look that could not be made is no clean look
         bare, looked = {f"the look could not be made ({type(exc).__name__}: {str(exc)[:200]})": []}, 0
     tr = session.config.pluginmanager.get_plugin("terminalreporter")
