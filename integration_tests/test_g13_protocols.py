@@ -850,7 +850,10 @@ def test_g13_charter_phase_17_is_written_and_measured_and_p14_14_is_done_on_its_
     open_slots = {r["slot"] for r in reg["items"] if r.get("status") == "open"}
     for s in want:
         if not items[s]["done"]:
-            assert s in open_slots, f"{s} rides no open row"
+            #  CHANGED ON PURPOSE (G195, 2026-12-27): what is left of P17.34 is the Owner's word (FU-3531), whose row is kept
+            #  among the Owner's and names the item it is for
+            assert s in open_slots or any(str(r.get("slot_source")).startswith(f"OWNER (the Owner's word on {s})") for r in reg["items"]
+                                          if r.get("status") == "open" and r.get("owner_gated")), f"{s} rides no open row"
     # MCP-F01's row: open, not the Owner's, on P14.10 (after launch)
     f01 = [r for r in reg["items"] if r.get("slot") == "P14.10" and "MCP-F01" in r.get("title", "")
            and r.get("status") == "open"]

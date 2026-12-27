@@ -32894,7 +32894,7 @@ def test_w542_a_support_change_is_the_agencys_to_decide_and_a_ledger_miss_is_rep
     assert "sla.basis" in _tsx, "the page does not print the backend's own basis for the rate"
     assert "provenanceBadge" in _tsx, "the page shows an answer without the shared provenance helper"
     #  CHANGED ON PURPOSE (G190): help said in place of an answer has no ledger entry, so the basis is read where there is one
-    assert "{ans.ledger?.basis}</span>" in _tsx, "the page paraphrases the ledger state instead of printing it"
+    assert "{ans.ledger?.basis}" in _tsx, "the page paraphrases the ledger state instead of printing it"
     #  and it is REACHED: registered as a route and offered in the navigation. ACTIVE, not merely present —
     #  a commented-out route still contains its own path string, so `'path="/support"' in src` passes on a
     #  page nobody can open. That is the same hole as a JSX gate naming its field in both the condition and
@@ -79673,6 +79673,9 @@ def test_w909_fu399_the_metabolic_card_is_guarded_by_a_render_against_the_apis_o
     src_text = "\n".join(p.read_text(encoding="utf-8", errors="replace")
                          for p in (app / "src").rglob("*.tsx") if not p.name.endswith(".test.tsx"))
     declared = set(re.findall(r'data-testid="([^"]+)"', src_text))
+    #  CHANGED ON PURPOSE (W3544, 2026-12-27): components/WhyStayed.tsx draws the id it is given (its own page test reads one), so it is declared
+    given = r'WhyStayed reply=[^>]*?\btestid="([^"]+)"'
+    declared |= set(re.findall(given, src_text))
     #  CHANGED ON PURPOSE (2026-12-12, fix of int-base): a testid the app declares as a template (G14's decision cards:
     #  data-testid={`ask-choose-${o.id}`}) is declared for every id it is drawn with, so a queried id that the template
     #  makes, by its literal parts in order, is declared; a template with fewer than four literal characters declares
@@ -79689,7 +79692,7 @@ def test_w909_fu399_the_metabolic_card_is_guarded_by_a_render_against_the_apis_o
         q_ = set(re.findall(r"(?:get|find|query)(?:All)?ByTestId\('([^']+)'\)", tt))
         queried |= q_
         undeclared |= {x for x in q_ - declared - set(re.findall(r'data-testid="([^"]+)"', tt))
-                       if not any(r_.match(x) for r_ in templates)}
+                       - set(re.findall(given, tt)) if not any(r_.match(x) for r_ in templates)}
     assert "organism-work-budget-left" in queried
     assert any(r_.match("ask-choose-approve") for r_ in templates) and not any(
         r_.match("ask-chose-approve") for r_ in templates), "the template reading no longer reads G14's decision card"
@@ -95304,7 +95307,9 @@ def test_w1133o_fu1802_a_server_a_guard_starts_chooses_its_own_port_and_names_it
             name = m.group(1) if m else "<module>"
             if name == "_serving_on_its_own_port":
                 continue
-            if sock_name in chunk:
+            #  CHANGED ON PURPOSE (G195, 2026-12-27): a server run in the guard's own process on port 0 is asked, once it has
+            #  started, for the port its own listening socket holds; the socket stays open, so nobody can take the port
+            if sock_name in chunk.replace("server.servers[0].sockets[0]" + sock_name, ""):
                 out.append(f"{fname}::{name} reads a socket's name to hand a port on")
             if starts in chunk and any(s in chunk for s in servers):
                 out.append(f"{fname}::{name} starts a server process itself")
@@ -155256,8 +155261,15 @@ def test_w1755_each_machine_reads_the_settings_its_documents_say_and_the_own_ins
     src = (_W1755_ROOT / "scripts" / "release_caps_measure.py").read_text(encoding="utf-8")
     calls = _w1755_re.findall(r"subprocess\.run\(\[([^\]]*)\]", src)
     assert calls and all(c.replace(" ", "").startswith('"docker","stats"') for c in calls), calls
-    assert not _w1755_re.search(r"\.post\(|\.put\(|\.delete\(|method=|data=", src), "the script sends more than a GET"
-    assert 'add_unredirected_header("Authorization"' in src and "add_header(" not in src, (
+    #  CHANGED ON PURPOSE (G195, 2026-12-27): a second part (the heavy-caps job alone calls it) works made-up changes together.
+    #  Its one asker stands alone after this part, refuses every address but 127.0.0.1, and what it posts is read here
+    first, second = src.split("\ndef asker(", 1)
+    assert not _w1755_re.search(r"\.post\(|\.put\(|\.delete\(|method=|data=", first), "the script sends more than a GET"
+    assert 'if not LOAD_BASE.fullmatch(base):\n        raise SystemExit(' in second and second.count("method=") == 1
+    for elsewhere in ("http://example.invalid:80", "http://127.0.0.1.example.invalid:80", "http://localhost:8000"):
+        with _w1755_pytest_raises(SystemExit, match="127.0.0.1 only"):
+            rcm.asker(elsewhere)
+    assert 'add_unredirected_header("Authorization"' in first and "add_header(" not in first and "Authorization" not in second, (
         "the token would follow a redirect to another address")
     assert src.count(".write_bytes(") == 1 and "write_text(" not in src and not _w1755_re.search(r"(?<![\w.])open\(", src), (
         "a second writer")
