@@ -258,6 +258,7 @@ def test_g166_fu3457_the_rest_source_is_driven_and_nothing_else_is_reached_or_cl
         return {"count": len(rows), "dispositions": {"operational": {"count": len(rows)}}}
     data = pathlib.Path(data_path("x")).parent
     W = T.SimpleNamespace(mp=monkeypatch, data=data)
+    W.pulls_from = T.MethodType(JR.World.pulls_from, W)                     # the settings and the connections, as in the journey
     m = T.SimpleNamespace(id=mid, post=post, items={}, pulled=M.current(mid)["versions"][-1]["doc"]["sources"][0]["source_id"], stage=lambda names: None, account=account)
     real, tried = socket.create_connection, []
     got = JR._pulled(W, m)                                                                             # P1 to P3, inside
@@ -285,7 +286,7 @@ def test_g166_fu3457_the_rest_source_is_driven_and_nothing_else_is_reached_or_cl
 #  an act of the product, by the call a journey's own code makes to it -> what its row must then say
 ACTS = {r"\bE\.send\(": "A2A", r"\bC\.(ask|delegate|run)\(": "coding agent's turn", r"\bOUT\b": "outward client",
         r"\b_agreement\(|\bF\.(propose|decide|revoke)\(": "agreement", r"\bRS\.restore\(": "restore command",
-        r"\b_pulled\(": "REST source", r"\bPE\.(add|issue_key|approve)\(": "peer",
+        r"\b_pulled\(": "made-up credential", r"\bPE\.(add|issue_key|approve)\(": "peer",
         r"\.initialize_user\(": "wallet", r"\b_fund\(": "fixture balance", r"\b_name_readers\(": "named reader",
         r"\b_plant\(": "incident", r"\bprojections\.": "status", r"\bMigration\(": "source"}
 
