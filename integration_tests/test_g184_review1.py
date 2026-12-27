@@ -156,7 +156,7 @@ def test_g184r1_with_the_outside_switch_on_the_study_notes_prompt_is_sent_to_nob
     for k in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"):
         monkeypatch.setenv(k, "made-up")
     real, said = dc.preflight, []
-    monkeypatch.setattr(dc, "preflight", lambda p, c=None: said.append(real(p, c)) or said[-1])
+    monkeypatch.setattr(dc, "preflight", lambda p, c=None, **k: said.append(real(p, c, **k)) or said[-1])
     r = people.ask("owner", "POST", "/api/v1/religion/quran-tafsir", {"surah": 112, "ayah_start": 2, "ayah_end": 2})
     assert said and not [x for x in said if x["send"]], said
     assert r.status_code == 503 and MINE not in r.text, (r.status_code, r.text[:300])
