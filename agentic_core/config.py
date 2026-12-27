@@ -632,6 +632,19 @@ def mutate_json(path, mutator, default):
         return new_value
 
 
+def file_identity(path) -> tuple:
+    """G193 (FU-3570) - what a cache compares to know that a file is the one it read: (device, inode, size, modified, changed), asked
+    of an open descriptor and never of the path. On Windows os.stat gives the time a file was MADE as its change time, and os.fstat
+    the time it was CHANGED, so a file edited in place with its size and modified time put back is seen there too. Raises OSError,
+    as os.stat does."""
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0))
+    try:
+        st = os.fstat(fd)
+    finally:
+        os.close(fd)
+    return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
+
+
 def data_path(*parts: str):
     """Resolve a path under the configured DATA_DIR (default 'data').
 
