@@ -58760,6 +58760,26 @@
       "closed_by": null,
       "note": "",
       "tier": 1
+    },
+    {
+      "id": "FU-3524",
+      "title": "While it is being checked who is signed in, or when that check fails, a child on the way to their page sees no way to get help",
+      "why": "components/ChildModeGate.tsx wraps the whole app and asks GET /api/v1/auth/me before it draws anything. Until the answer comes, and when it fails, it draws one neutral screen for everybody. It cannot know there which page is meant: child mode has no address of its own; the token says only the account's name, its id, its kind and its role, and a child's role is not one of its own; and the gate asks again only when who is signed in may have changed, so its last answer says nothing of the next person. The coordinator asked on 27 December 2026 for the three lines of HELP (pages/children/ChildMode.tsx) there on the way to the child's page only, or for this row if the check cannot know. ACCEPT, one of two, to be decided: (a) the three lines stand on that neutral screen for everybody, which changes what an adult sees for the moment of the check and when it fails; or (b) a child's sign-in answer says so and the browser keeps that mark beside the token until sign-out, which leaves on a shared browser that a child uses it. Either way the lines come from HELP, first and at its size, with a guard for the check, its failure and no answer; ChildMode.test.tsx's guard that this screen names no child or adult is then changed on purpose.",
+      "source": "G174 (W3520): the coordinator's reading of g174-help, 2026-12-27",
+      "found": "2026-12-27",
+      "files": [
+        "apps/workstation-superapp/src/components/ChildModeGate.tsx",
+        "apps/workstation-superapp/src/pages/children/ChildMode.tsx",
+        "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+      ],
+      "severity": "medium",
+      "owner_gated": false,
+      "slot": "P5.13",
+      "status": "done",
+      "closed_by": "W3520",
+      "note": "Closed by G174 (W3520, 2026-12-27) on the coordinator's decision of 27 December 2026, under the Owner's standing word: (a), for everybody, nothing stored, with one limit. The three lines of HELP stand first on that screen, at the child's page's size, when the check has taken more than one second, and at once when it fails or gets no answer; a quick check shows none. Once shown they stay while it is asked again. Guards for slow, failed and quick: ChildMode.test.tsx, whose guard that the screen names no child or adult was changed on purpose to read the screen's own words.",
+      "slot_source": "P5.13 clause 3 (urgent routes first)",
+      "tier": 2
     }
   ],
   "routes": [

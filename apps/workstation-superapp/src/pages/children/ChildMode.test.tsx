@@ -1,12 +1,12 @@
 // W1958 (P6.19) - child mode, the gate that draws it in place of the adult app, and the guardian's page, rendered
 // against answers in the server's shape (agentic_core/auth/child_accounts.py). Every name is made up.
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HELP, IN_DANGER, ChildMode } from './ChildMode';
-import { ChildModeGate } from '../../components/ChildModeGate';
+import { CHECKING_SAID, ChildModeGate, HELD_SAID, SLOW_AFTER_MS } from '../../components/ChildModeGate';
 import { GuardianPanel } from '../../components/GuardianPanel';
 
 const BAND = 'Review access: not released to the public';
@@ -287,7 +287,12 @@ describe('W1958 the gate', () => {
     expect(screen.getByTestId('child-mode-checking').textContent).toMatch(/Checking who is signed in/);
     await waitFor(() => expect(screen.queryByTestId('child-mode-held')).not.toBeNull());
     expect(screen.queryByText('the adult app')).toBeNull();
-    expect(screen.getByTestId('child-mode-held').textContent).not.toMatch(/child|adult/i);
+    //  CHANGED ON PURPOSE (FU-3524, the coordinator's decision of 27 December 2026): the three lines of help stand first here,
+    //  and one names Childline. The screen's own words still say of nobody that they are a child or an adult.
+    const words = screen.getByTestId('child-mode-held').textContent || '';
+    expect(words.startsWith(HELP.join(''))).toBe(true);
+    expect(words.slice(HELP.join('').length)).toBe(`${HELD_SAID}Try again`);
+    expect(words.slice(HELP.join('').length)).not.toMatch(/child|adult/i);
     me = [200, { username: 'w1958-child', review_account: { mode: 'child', band: BAND, said: 'Child mode' } }];
     fireEvent.click(screen.getByTestId('child-mode-held-again'));
     await waitFor(() => expect(screen.getAllByTestId('child-mode-tool').length).toBe(5));
@@ -317,6 +322,76 @@ describe('W1958 the gate', () => {
     window.dispatchEvent(new CustomEvent('ws:page-signin-changed'));
     await waitFor(() => expect(screen.queryByText('the adult app')).toBeNull());
     expect(screen.getByTestId('child-mode')).not.toBeNull();
+  });
+});
+
+// FU-3524 (G174, the coordinator's decision of 27 December 2026) - the ways to get help while it is checked who is signed in
+describe('the ways to get help on the sign-in check', () => {
+  //  a token of its own for each test: a read still out is shared by whoever asks with the same token (lib/auth.ts)
+  let nth = 0;
+  const signedIn = () => { nth += 1; localStorage.setItem('workstation_token', `g174-made-up-token-${nth}`); };
+  const draw = () => render(<MemoryRouter><ChildModeGate><p>the adult app</p></ChildModeGate></MemoryRouter>);
+  const helpFirst = (id: string, said: string) => {
+    const box = screen.getByTestId(id);
+    const list = screen.getByTestId('child-help');
+    expect(box.firstElementChild).toBe(list);
+    expect([...list.querySelectorAll('li')].map(l => l.textContent)).toEqual(HELP);
+    expect(list.className).toContain('text-lg');                       // the size of the child's page
+    expect(list.closest('details, [hidden], [aria-hidden="true"]')).toBeNull();
+    expect((box.textContent || '').startsWith(HELP.join('') + said)).toBe(true);
+  };
+  const tick = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('slow: none for one second, then first, for as long as no answer comes', async () => {
+    vi.useFakeTimers();
+    signedIn();
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => undefined)));
+    draw();
+    expect(SLOW_AFTER_MS).toBe(1000);
+    await tick(999);
+    expect(screen.getByTestId('child-mode-checking').textContent).toBe(CHECKING_SAID);
+    await tick(2);
+    helpFirst('child-mode-checking', CHECKING_SAID);
+    await tick(60_000);
+    expect(screen.queryByText('the adult app')).toBeNull();
+    expect(screen.getByTestId('child-help')).toBeTruthy();
+  });
+
+  it.each([
+    ['refused', async () => new Response(JSON.stringify({ detail: 'down' }), { status: 503 })],
+    ['not reached', async () => { throw new TypeError('Failed to fetch'); }],
+    ['answered with what is not JSON', async () => new Response('<html>proxy error</html>', { status: 200 })],
+  ])('failed (%s): first at once, and kept while it is asked again', async (_case, fetcher) => {
+    vi.useFakeTimers();
+    signedIn();
+    let answer: () => Promise<Response> = fetcher as () => Promise<Response>;
+    vi.stubGlobal('fetch', vi.fn(() => answer()));
+    draw();
+    await tick(500);
+    helpFirst('child-mode-held', HELD_SAID);
+    answer = () => new Promise<Response>(() => undefined);
+    fireEvent.click(screen.getByTestId('child-mode-held-again'));
+    await tick(0);
+    helpFirst('child-mode-checking', CHECKING_SAID);
+  });
+
+  it('quick: never drawn, for an adult, whatever is said later', async () => {
+    vi.useFakeTimers();
+    signedIn();
+    let seen = 0;
+    const watch = new MutationObserver(() => { seen += document.querySelectorAll('[data-testid="child-help"]').length; });
+    watch.observe(document.body, { childList: true, subtree: true });
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(ok => { window.setTimeout(() => ok(new Response(
+      JSON.stringify({ username: 'g174-adult', review_account: { mode: 'adult', band: BAND, said: 'adult' } }), { status: 200 })), 900); })));
+    draw();
+    await tick(850);
+    expect(screen.getByTestId('child-mode-checking').textContent).toBe(CHECKING_SAID);
+    await tick(5000);
+    expect(screen.queryByText('the adult app')).not.toBeNull();
+    expect(screen.queryByTestId('child-help')).toBeNull();
+    expect(seen).toBe(0);
+    watch.disconnect();
   });
 });
 
