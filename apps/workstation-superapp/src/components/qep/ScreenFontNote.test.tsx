@@ -9,7 +9,7 @@ import { MemorisationPractice } from '../../pages/children/MemorisationPractice'
 import kids from '../../pages/children/ChildrenScreens.fixture.json';
 import { MemoryRouter } from 'react-router-dom';
 import { QuotedText } from './QuotedText';
-import { CONFIRMS_THE_FILE, EDITION_CHOICES, EDITION_FILE, EDITION_KEY, FONT_NOTE } from './ScreenFontNote';
+import { CONFIRMS_THE_FILE, CONFIRMS_THE_SIGNS, EDITION_CHOICES, EDITION_FILE, EDITION_KEY, FONT_NOTE, SIGNS_KEY } from './ScreenFontNote';
 import captured from './ScholarReviewPanel.fixture.json';
 import ScholarReviewPanel from './ScholarReviewPanel';
 
@@ -69,5 +69,22 @@ describe('the line on what this device may leave out', () => {
     for (const b of Array.from(edition.querySelectorAll('button'))) {
       expect(note.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
+  });
+
+  //  review 2 - room for a second question (how the signs are drawn), which is neither the file's nor opens it
+  it('says of a question on how the signs are drawn that it is that, and not the file', async () => {
+    const item = captured.queue_one.body.items[0];
+    const screened = { flags: [], sources: [], automated: 'made up', not_a_review: 'made up' };
+    serve({ '/api/v1/scholar-review/status': captured.status_one.body, '/api/v1/scholar-review/queue': { ...captured.queue_one.body,
+      items: [item, { ...item, content_key: SIGNS_KEY }, { ...item, content_key: `${EDITION_KEY}made-up` }],
+      screens: { [item.content_key]: screened, [`${EDITION_KEY}made-up`]: screened } } });
+    render(<ScholarReviewPanel />);
+    await waitFor(() => expect(screen.getAllByTestId('edition-act-note').length).toBe(2));
+    const [other, signs, file] = screen.getAllByTestId('scholar-item');
+    expect(signs.querySelector('[data-testid="edition-act-note"]')?.textContent).toBe(FONT_NOTE + CONFIRMS_THE_SIGNS);
+    expect(signs.querySelector('[data-testid="edition-file"]')).toBeNull();
+    expect(file.querySelector('[data-testid="edition-file"]')).toBeTruthy();
+    expect(other.textContent).toContain('No source is named by this item.');       // the edition's statement names its own
+    expect(file.textContent).not.toContain('No source is named by this item.');
   });
 });

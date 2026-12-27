@@ -16,12 +16,12 @@
   "pages": 328,
   "rendered_test_files": 462,
   "testids_declared": 3115,
-  "testids_exercised": 2554,
-  "testids_not_exercised": 561,
+  "testids_exercised": 2555,
+  "testids_not_exercised": 560,
   "testids_acts_not_exercised": 0,
   "testids_says_not_exercised": 197,
   "testids_control_not_exercised": 113,
-  "testids_structure_not_exercised": 251,
+  "testids_structure_not_exercised": 250,
   "testid_templates": 221,
   "testid_templates_exercised": 160
  },
@@ -9171,7 +9171,7 @@
    "driving_a_route": 0,
    "rendered_tests": 1,
    "testids": 5,
-   "testids_exercised": 2
+   "testids_exercised": 3
   },
   "apps/workstation-superapp/src/components/qep/SpotChecks.tsx": {
    "tests": 0,
@@ -34467,9 +34467,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx"
    ],
-   "exercised": false,
-   "queried_by": [],
-   "carries": "structure"
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx"
+   ]
   },
   "edition-choices": {
    "pages": [

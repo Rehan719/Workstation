@@ -673,6 +673,23 @@ def test_g184_the_scholar_reads_the_whole_file_before_deciding_and_nobody_else_n
     assert people.ask("scholar", "GET", url).status_code == 404
 
 
+def test_g184_a_second_question_to_the_scholar_has_its_own_record_and_opens_no_text(people, place):
+    """Review 2. L1 a question under the edition's own prefix (how the signs are drawn) is decided by the same people only: an
+    administrator's account is refused. L2 the scholar's yes to it opens no text, and a yes to the file stands beside it."""
+    from agentic_core.religious_domain import pinned_text as pt
+    key = people.sr.EDITION_PREFIX + "signs-drawn"
+    assert key != pt.REVIEW_KEY and pt.submit_for_review()
+    seen = people.sr.submit(key, pt.SURFACE, "made up: how the signs are drawn", served_by="person")["body_hash"]
+    for k in ("scholar", "owner"):
+        people.sr.add_scholar(_name(k), f"Made-up {k}", "made up", "the Owner")
+    assert people.confirm("owner", content_key=key, seen_hash=seen).status_code == 403
+    assert people.confirm(content_key=key, seen_hash=seen).status_code == 200
+    assert pt.confirmation() is None
+    _none_shown(people, place, "signed_up")
+    assert people.confirm().status_code == 200 and pt.confirmation() is not None
+    assert people.sr.decision_of(key)["state"] == people.sr.APPROVED
+
+
 def test_g184_a_learner_the_text_is_not_shown_to_keeps_the_plan_the_cards_and_the_reviews(people, place):
     """Review 2 - what the page says is still theirs is so: with the text not shown, a learner who opted in still sets a
     portion, makes cards, records a review of a due verse and reads the record back, and no answer holds a word of the text."""

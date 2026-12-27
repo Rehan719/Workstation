@@ -37,9 +37,21 @@ const EditionFile: React.FC = () => {
   );
 };
 
-export const EditionActNote: React.FC<{ contentKey: string }> = ({ contentKey }) => (contentKey.startsWith(EDITION_KEY)
-  ? <div className="mt-2">
-      <span data-testid="edition-act-note" className="block"><ScreenFontNote /><span className="block text-xs text-warn">{CONFIRMS_THE_FILE}</span></span>
-      <EditionFile />
+// The scholar is asked one question at a time, each an item of its own with its own record (the server's keys under
+// EDITION_PREFIX): the first match here says what the act is of. How the signs are drawn is a question of its own: a yes to it
+// opens no text, and a yes to the file says nothing of the drawing.
+export const SIGNS_KEY = `${EDITION_KEY}signs-drawn`;
+export const CONFIRMS_THE_SIGNS = 'This question is only how the letters and signs are drawn on a screen. The words themselves are the file\'s, and that is a separate question. Compare the verses named above with a printed copy of the same edition before you decide.';
+const ACTS: { key: string; says: string; file: boolean }[] = [
+  { key: SIGNS_KEY, says: CONFIRMS_THE_SIGNS, file: false },
+  { key: EDITION_KEY, says: CONFIRMS_THE_FILE, file: true },
+];
+export const EditionActNote: React.FC<{ contentKey: string }> = ({ contentKey }) => {
+  const act = ACTS.find(a => contentKey.startsWith(a.key));
+  return act ? (
+    <div className="mt-2">
+      <span data-testid="edition-act-note" className="block"><ScreenFontNote /><span className="block text-xs text-warn">{act.says}</span></span>
+      {act.file && <EditionFile />}
     </div>
-  : null);
+  ) : null;
+};
