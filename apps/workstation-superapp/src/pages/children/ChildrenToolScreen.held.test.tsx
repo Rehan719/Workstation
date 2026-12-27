@@ -41,4 +41,12 @@ describe('ChildrenToolScreen, held, rendered against the gate\'s own answer', ()
     expect(screen.queryByTestId('children-tool-open')).toBeNull();
     expect(screen.queryByTestId('children-tool-refused')).toBeNull();
   });
+
+  it('G168 a tool refused for another reason says that reason, in an alert, and draws nothing of the tool', async () => {
+    const held = captured.held.challenge;
+    serve([{ ...held, status: 403, body: { detail: 'made-up: not for this account' } }]);
+    render(<Tool url={held.url} />);
+    await waitFor(() => expect(screen.getByTestId('children-tool-refused').textContent).toBe('Failed (HTTP 403): made-up: not for this account'));
+    expect(screen.queryByTestId('children-tool-open')).toBeNull();
+  });
 });

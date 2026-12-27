@@ -299,4 +299,26 @@ describe('the one Centre page (G41)', () => {
       `/api/v1/migrations/bundles/entity/${STATUS.mandate.entity}/exit`]);
     noScore(container);
   });
+
+  it('G168 a paused source says why it stopped, and what could not be read is named', async () => {
+    const paused = [{ paused_id: 'pause-1', kind: 'import', source: fence('made-up people.csv'), object: fence('made-up row'),
+      since: '2026-12-21', basis: 'made-up: 3 of 9 records did not match' }];
+    serve({ '/api/v1/migrations/centre': [200, MINE], [`/api/v1/migrations/${MID}/centre`]: [200, { ...STATUS,
+      sources: { ...STATUS.sources, paused, paused_basis: 'made-up paused basis' }, unread: ['the ledger: made-up reason'] }] });
+    at('migration');
+    fireEvent.click(await screen.findByText(MID));
+    await waitFor(() => expect(screen.getByTestId('centre-paused').textContent).toContain('made-up: 3 of 9 records did not match, since 2026-12-21'));
+    await waitFor(() => expect(screen.getByTestId('centre-unread').textContent).toBe('the ledger: made-up reason'));
+  });
+
+  it('G168 the collaboration tab counts the approvals waiting, and a stop standing is named', async () => {
+    serve({ '/api/v1/interop/centre': [200, { ...COLLAB,
+      stops: { read: true, standing: [{ id: 'stop-1', scope: 'made-up scope', at: '2026-12-21' }], said: 'made-up stop words' } }] });
+    at('collaboration');
+    await waitFor(() => expect(screen.getByTestId('centre-collab-approvals').textContent).toBe('Approvals waiting: 1 (made-up approvals basis)'));
+    await waitFor(() => expect(screen.getByTestId('centre-stops').textContent).toContain('stop-1'));
+    const stops = screen.getByTestId('centre-stops').textContent;
+    expect(stops).toContain('stop-1: made-up scope since 2026-12-21');
+    expect(stops).not.toContain('None standing');
+  });
 });

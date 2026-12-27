@@ -92,6 +92,41 @@ def task_for(task_id: Any, user: Any) -> Tuple[Dict[str, Any], Any]:
     return rec, person_for(rec, user)
 
 
+MOST_LISTED = 50
+SAID_WAITS = "It waits for your decision in Change Control. Nothing runs until you approve it."
+SAID_TAKEN = "You approved it, and it has not ended."
+SAID_ENDED = "It has ended."
+
+
+def waiting_for(user: Any) -> Dict[str, Any]:
+    """The tasks outside parties sent that are this person's (person_for, task by task), newest first: platform facts and
+    fixed sentences only, never a word the sender wrote; carries_view says that a view came with it, not what is in it.
+    A read, as task_for is: nothing is made or written."""
+    from agentic_core.interop.a2a import tasks
+    from agentic_core.interop.a2ui import remote
+    rows = []
+    for t in (tasks._read() if tasks.store_path().exists() else {"tasks": []})["tasks"]:
+        if not isinstance(t, dict):
+            continue
+        try:
+            person_for(t, user)
+        except Refused:
+            continue
+        rows.append({"task_id": t["id"], "peer": t["peer"], "entity": t.get("entity"), "made_at": t.get("made_at"),
+                     "waits": not t.get("delegation") and not t.get("ended_at"),
+                     "said": SAID_ENDED if t.get("ended_at") else SAID_TAKEN if t.get("delegation") else SAID_WAITS,
+                     "carries_view": remote.a2ui_messages(t.get("message")) is not None})
+    rows.sort(key=lambda r: str(r["made_at"]), reverse=True)
+    #  review of G168: past the most listed, each sender's newest come first, so one that sends many hides no other's
+    nth: Dict[str, int] = {}
+    order = []
+    for r in rows:
+        nth[r["peer"]] = nth.get(r["peer"], 0) + 1
+        order.append(nth[r["peer"]])
+    kept = sorted(sorted(range(len(rows)), key=lambda i: order[i])[:MOST_LISTED])
+    return {"tasks": [rows[i] for i in kept], "total": len(rows)}
+
+
 def act_digest(task: Dict[str, Any], action: str) -> str:
     """The sha256 of the exact act: this action, on this surface, of this task."""
     from agentic_core.interop.a2a import types as T

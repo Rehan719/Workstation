@@ -6,7 +6,9 @@
    "name": "W1706 made-up scholar",
    "credential": "W1706 made-up credential",
    "added_by": "w1706-made-up-admin",
-   "added_at": "2026-11-28T13:11:23Z",
+   "added_at": "2026-12-26T12:27:19Z",
+   "tracks": [],
+   "track_spells": {},
    "credential_basis": "the credential is recorded as stated; this platform has not verified it"
   }
  },
@@ -30,7 +32,9 @@
      "name": "W1706 made-up scholar",
      "credential": "W1706 made-up credential",
      "added_by": "w1706-made-up-admin",
-     "added_at": "2026-11-28T13:11:23Z"
+     "added_at": "2026-12-26T12:27:19Z",
+     "tracks": [],
+     "track_spells": {}
     }
    },
    "footing": {
@@ -58,13 +62,13 @@
   "body": {
    "items": [
     {
-     "content_key": "w1706-made-up-tool:item-1",
+     "content_key": "w1706-made-up-tool:1",
      "surface": "w1706-made-up-surface",
-     "reference": "W1706 made-up reference 1",
+     "reference": "w1706 1",
      "body": "W1706 made up: a queued item's text 1",
      "body_hash": "61910fa34c2d3aaa1d777cfb82b1cbd2",
      "state": "in_review",
-     "submitted_at": "2026-11-28T13:11:23Z",
+     "submitted_at": "2026-12-26T12:27:19Z",
      "reviewer_id": null,
      "reviewed_at": null,
      "decision_note": null,
@@ -72,13 +76,13 @@
      "served_by_basis": "written by a person and submitted for review"
     },
     {
-     "content_key": "w1706-made-up-tool:item-2",
+     "content_key": "w1706-made-up-tool:2",
      "surface": "w1706-made-up-surface",
-     "reference": "W1706 made-up reference 2",
+     "reference": "w1706 2",
      "body": "W1706 made up: a queued item's text 2",
      "body_hash": "1649da07943c5f79db39292829c049c6",
      "state": "in_review",
-     "submitted_at": "2026-11-28T13:11:23Z",
+     "submitted_at": "2026-12-26T12:27:19Z",
      "reviewer_id": null,
      "reviewed_at": null,
      "decision_note": null,
@@ -100,13 +104,13 @@
   "body": {
    "items": [
     {
-     "content_key": "w1706-made-up-tool:item-1",
+     "content_key": "w1706-made-up-tool:1",
      "surface": "w1706-made-up-surface",
-     "reference": "W1706 made-up reference 1",
+     "reference": "w1706 1",
      "body": "W1706 made up: a queued item's text 1",
      "body_hash": "61910fa34c2d3aaa1d777cfb82b1cbd2",
      "state": "in_review",
-     "submitted_at": "2026-11-28T13:11:23Z",
+     "submitted_at": "2026-12-26T12:27:19Z",
      "reviewer_id": null,
      "reviewed_at": null,
      "decision_note": null,
@@ -114,13 +118,13 @@
      "served_by_basis": "written by a person and submitted for review"
     },
     {
-     "content_key": "w1706-made-up-tool:item-2",
+     "content_key": "w1706-made-up-tool:2",
      "surface": "w1706-made-up-surface",
-     "reference": "W1706 made-up reference 2",
+     "reference": "w1706 2",
      "body": "W1706 made up: a queued item's text 2",
      "body_hash": "1649da07943c5f79db39292829c049c6",
      "state": "in_review",
-     "submitted_at": "2026-11-28T13:11:23Z",
+     "submitted_at": "2026-12-26T12:27:19Z",
      "reviewer_id": null,
      "reviewed_at": null,
      "decision_note": null,
@@ -134,13 +138,68 @@
     "who_adds_a_scholar": "an administrator",
     "who_decides": "only the account whose username is the scholar's id"
    },
-   "items_basis": "every item: an administrator reads the whole review store"
+   "items_basis": "every item: an administrator reads the whole review store",
+   "screens": {
+    "w1706-made-up-tool:1": {
+     "content_key": "w1706-made-up-tool:1",
+     "sources": [],
+     "flags": [],
+     "automated": "automated by Workstation's rules; it does not approve, release or change anything",
+     "not_a_review": "This screen is automated by Workstation's rules. It is not a scholar's review and not a judgment of meaning: it attaches sources, raises flags by stated rules and orders the queue, and only a scholar on the roster decides on an item. An item with no flag was not found sound.",
+     "could_not_check": [
+      "meaning",
+      "correctness",
+      "tradition",
+      "suitability"
+     ],
+     "could_not_check_said": "This rule could not check the text's meaning, its correctness, the tradition it belongs to or its suitability for a learner: each of those is a scholar's to judge."
+    },
+    "w1706-made-up-tool:2": {
+     "content_key": "w1706-made-up-tool:2",
+     "sources": [],
+     "flags": [],
+     "automated": "automated by Workstation's rules; it does not approve, release or change anything",
+     "not_a_review": "This screen is automated by Workstation's rules. It is not a scholar's review and not a judgment of meaning: it attaches sources, raises flags by stated rules and orders the queue, and only a scholar on the roster decides on an item. An item with no flag was not found sound.",
+     "could_not_check": [
+      "meaning",
+      "correctness",
+      "tradition",
+      "suitability"
+     ],
+     "could_not_check_said": "This rule could not check the text's meaning, its correctness, the tradition it belongs to or its suitability for a learner: each of those is a scholar's to judge."
+    }
+   },
+   "screening": {
+    "automated": "automated by Workstation's rules; it does not approve, release or change anything",
+    "not_a_review": "This screen is automated by Workstation's rules. It is not a scholar's review and not a judgment of meaning: it attaches sources, raises flags by stated rules and orders the queue, and only a scholar on the roster decides on an item. An item with no flag was not found sound.",
+    "order_rule": "Items awaiting a scholar come first: those with an automated flag before those with none, each oldest first; items already decided follow, newest first. The order is a stated rule over the flags and the day each item was queued, not a judgment of any item.",
+    "rules": {
+     "arabic_not_traced": "Arabic script is in this item's text, and this screen cannot trace it to a fetched source: it fetches nothing, and Qur'anic Arabic comes only from a sourced edition, never from a model (W1723's rule). The Arabic is not shown in this flag.",
+     "passage_unresolved": "A passage this item names does not resolve to a verse of an edition the platform serves (W1725's passage ids).",
+     "work_not_a_row": "An edition or work this item names is no row of the register of sources, so nothing says on what terms it may be shown (W1722).",
+     "ruling_shaped": "Words in this item are shaped as a request for a religious ruling or a theological proof, which no AI on this platform gives (the phrase gates every general route applies).",
+     "no_terms_row": "This item is a translation or a commentary, and no register row with current terms is attached to it.",
+     "text_changed": "This item's text no longer matches the fingerprint recorded when it was queued: it changed after it was queued."
+    },
+    "could_not_check": [
+     "meaning",
+     "correctness",
+     "tradition",
+     "suitability"
+    ],
+    "could_not_check_said": "This rule could not check the text's meaning, its correctness, the tradition it belongs to or its suitability for a learner: each of those is a scholar's to judge.",
+    "held_text": "built, delivered for review: ON for every signed-in account on this install while sign-up is closed, and with sign-in off on a machine that is not production; a scholar reviews it before public release",
+    "delivered": "Delivered for review: a scholar reviews this before it is released to the public."
+   },
+   "lessons": [],
+   "lesson_screens": {},
+   "lessons_said": "Lesson records put to the scholars rostered for their track wait in their own store, not in the review store; each one awaiting a scholar is listed here, as the store keeps it, with the same automated screen beside it. They are listed by lesson id: the screen does not order them. A lesson is decided only by a scholar on the roster rostered for its track."
   }
  },
  "pack_person": {
   "status": 200,
   "body": {
-   "pack_hash": "a2cf1ea5e47f78c14c539ff56bcda013",
+   "pack_hash": "8a2cd07021f9cec4de7f4df6260e0841",
    "state": "awaiting_review",
    "basis": "no scholar has decided on this pack",
    "decision": null,
@@ -148,168 +207,243 @@
     "rules": [
      {
       "id": "R1",
-      "rule": "W1706 made up: rule 1"
+      "rule": "Qur'anic Arabic is never written by AI. Every verse a child sees is fetched from a sourced edition, with the edition named on the screen."
      },
      {
       "id": "R2",
-      "rule": "W1706 made up: rule 2"
+      "rule": "A child's recitation is never scored, never marked, and nothing appears to correct it. A reference recitation may be listened to; it is a published reciter's, never a synthesised voice."
      },
      {
       "id": "R3",
-      "rule": "W1706 made up: rule 3"
+      "rule": "A child's audio never leaves the device and is never sent to an outside service."
      },
      {
       "id": "R4",
-      "rule": "W1706 made up: rule 4"
+      "rule": "No rankings or leaderboards, no awards, no streaks. A challenge is only against the child's own past, and a circle sees only its shared total."
      },
      {
       "id": "R5",
-      "rule": "W1706 made up: rule 5"
+      "rule": "No religious ruling and no composed explanation of a verse is shown unless this scholar has approved that exact text; anything else is withheld, and the screen says so."
      },
      {
       "id": "R6",
-      "rule": "W1706 made up: rule 6"
+      "rule": "A parent or teacher runs every children's tool. A child does not sign in, and no child's name, age or school is recorded."
      },
      {
       "id": "R7",
-      "rule": "W1706 made up: rule 7"
+      "rule": "Nothing about a child's progress is kept as a measure of the child; what is kept is which portions were practised and when, for the adult running the tool."
      }
     ],
     "tools": [
      {
       "id": "memorisation-practice",
-      "name": "W1706 made up: tool 8",
-      "run_by": "W1706 made up: tool 9",
-      "what_a_child_sees": "W1706 made up: tool 10",
+      "name": "Memorisation practice, run by a parent or teacher",
+      "run_by": "a parent or teacher, on their own screen, sitting with the child. The adult chooses the verse; the child does not sign in and is not named",
+      "what_a_child_sees": "The first word of one verse, fetched from the named edition, with the edition named (more of its first words if the adult chooses). The next word, or the whole verse, only when the adult shows it. No mark, no score, no count, and no record of how it went.",
       "steps": [
-       "W1706 made up: tool 11",
-       "W1706 made up: tool 12",
-       "W1706 made up: tool 13",
-       "W1706 made up: tool 14",
-       "W1706 made up: tool 15",
-       "W1706 made up: tool 16"
+       "The adult chooses a surah and a verse the child is learning.",
+       "The screen shows the verse's first word, as fetched from the named edition, and names the edition.",
+       "The child says the rest of the verse from memory to the adult. Nothing listens, and nothing marks it.",
+       "If the child pauses, the adult may show the next word.",
+       "The adult may show the whole verse, for the child to look at with them.",
+       "Nothing is recorded: not the child, not the verse, and not how it went."
       ],
       "wording": [
-       "W1706 made up: tool 17",
-       "W1706 made up: tool 18",
-       "W1706 made up: tool 19",
-       "W1706 made up: tool 20",
-       "W1706 made up: tool 21"
+       "Say the rest of this verse from memory, to the grown-up with you.",
+       "Nothing here listens to you or marks you.",
+       "Show the next word",
+       "Show the whole verse",
+       "This verse is shown as it was fetched from:",
+       "The Arabic shown here is the verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this screen."
       ],
-      "arabic_from": "W1706 made up: tool 22",
+      "arabic_from": "the verse as fetched from alquran.cloud, edition quran-uthmani, with the edition and its provenance named beside it. Nothing is generated, and a verse that cannot be fetched is not shown.",
+      "receives": "from the adult only: the surah and verse chosen, how many first words to show, and whether to show the next word or the whole verse. Nothing from the child: nothing listens, and the route takes no name, voice or answer.",
+      "retains": "Nothing about the child, the adult or how it went. A verse this machine had not fetched before is kept, as the edition gave it, in the platform's shared Quran text cache (quran_cache/ in the data folder), which every Quran tool reads; it holds nothing of who asked, stays until the cache is cleared, and the person who runs the machine can remove it.",
+      "screen": "/children/memorisation-practice",
       "routes": [
-       "W1706 made up: tool 23",
-       "W1706 made up: tool 24"
+       "GET /api/v1/qep/children/memorisation/{surah_number}/{ayah_number}",
+       "GET /api/v1/qep/children/memorisation/{surah_number}/{ayah_number}/next"
       ]
      },
      {
       "id": "own-past-challenge",
-      "name": "W1706 made up: tool 25",
-      "run_by": "W1706 made up: tool 26",
-      "what_a_child_sees": "W1706 made up: tool 27",
+      "name": "A challenge against the child's own past, run by a parent or teacher",
+      "run_by": "a parent or teacher, signed in on their own account. The child is one of the adult's numbered children, 1 to 9, and is never named",
+      "what_a_child_sees": "How many portions they have practised this week, beside their own earlier weeks. Never another child's number, and no rank, award, streak or score.",
       "steps": [
-       "W1706 made up: tool 28",
-       "W1706 made up: tool 29",
-       "W1706 made up: tool 30",
-       "W1706 made up: tool 31",
-       "W1706 made up: tool 32"
+       "After a practice, the adult notes the portion the child practised: a surah, and its first and last verse.",
+       "The platform keeps which portion was practised and on which day, for this adult and this numbered child only.",
+       "The adult opens the challenge. It shows this week's count of portions practised beside the child's own earlier weeks.",
+       "Nothing compares the child with any other child, and nothing counts days in a row.",
+       "The adult can remove the child's record at any time, and nothing of it is kept afterwards."
       ],
       "wording": [
-       "W1706 made up: tool 33",
-       "W1706 made up: tool 34",
-       "W1706 made up: tool 35",
-       "W1706 made up: tool 36"
+       "Portions practised this week: {this_week}.",
+       "Last week: {last_week}.",
+       "Can you practise as many this week as last week?",
+       "This is only about you. Nobody else sees it, and you are not compared with anyone."
       ],
-      "arabic_from": "W1706 made up: tool 37",
+      "arabic_from": "none: this tool shows no Arabic, only the surah and verse numbers the adult noted.",
+      "receives": "from the signed-in adult only: which of their numbered children (1 to 9) it is for and, when the adult notes one, the portion practised (a surah, its first verse and its last). Nothing from the child, and no child's name, age or school.",
+      "retains": "which portion was practised and on which day, for each numbered child, in one file for this adult (children_practice/ in the data folder, named by a digest of the adult's account, never by a name). It stays until the adult removes the child's record, which takes all of it; nothing expires it by itself, and the person who runs the machine can remove the file. The weekly counts are worked out when read and are not kept.",
+      "screen": "/children/own-past-challenge",
       "routes": [
-       "W1706 made up: tool 38",
-       "W1706 made up: tool 39",
-       "W1706 made up: tool 40"
+       "POST /api/v1/qep/children/challenge/{child}/practised",
+       "GET /api/v1/qep/children/challenge/{child}",
+       "DELETE /api/v1/qep/children/challenge/{child}"
       ]
      },
      {
       "id": "teaching-aids",
-      "name": "W1706 made up: tool 41",
-      "run_by": "W1706 made up: tool 42",
-      "what_a_child_sees": "W1706 made up: tool 43",
+      "name": "Teaching aids for a teacher",
+      "run_by": "a teacher, or a parent teaching, signed in on their own account and preparing a lesson",
+      "what_a_child_sees": "A sheet of one portion, shown or printed: each verse as fetched from the named edition, with the edition named, or for recall practice only each verse's first word. No mark, score or name is on it.",
       "steps": [
-       "W1706 made up: tool 44",
-       "W1706 made up: tool 45",
-       "W1706 made up: tool 46",
-       "W1706 made up: tool 47",
-       "W1706 made up: tool 48"
+       "The teacher chooses a surah, and the first and last verse of a portion of at most 40 verses.",
+       "The sheet lists each verse of the portion as fetched from the named edition, and names the edition.",
+       "For recall practice, the teacher may choose the sheet that shows only each verse's first word.",
+       "A verse that cannot be fetched is named as missing, and nothing is put in its place.",
+       "Nothing is recorded about the teacher's class or any child."
       ],
       "wording": [
-       "W1706 made up: tool 49",
-       "W1706 made up: tool 50",
-       "W1706 made up: tool 51",
-       "W1706 made up: tool 52"
+       "Portion: surah {surah}, verses {from_ayah} to {to_ayah}.",
+       "Each verse is shown as it was fetched from:",
+       "Say the rest of each verse from memory.",
+       "Not available, so not shown:",
+       "The Arabic on this sheet is each verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this sheet."
       ],
-      "arabic_from": "W1706 made up: tool 53",
+      "arabic_from": "each verse as fetched from alquran.cloud, edition quran-uthmani, with the edition named on the sheet. Nothing is generated, and a verse that cannot be fetched is named as missing and not shown.",
+      "receives": "from the signed-in teacher only: the surah, the first and last verse of the portion, and whether to show only each verse's first word. Nothing about the class or any child.",
+      "retains": "Nothing about the child, the adult or how it went. A verse this machine had not fetched before is kept, as the edition gave it, in the platform's shared Quran text cache (quran_cache/ in the data folder), which every Quran tool reads; it holds nothing of who asked, stays until the cache is cleared, and the person who runs the machine can remove it.",
+      "screen": "/children/teaching-aids",
       "routes": [
-       "W1706 made up: tool 54"
+       "GET /api/v1/qep/children/teaching/sheet/{surah_number}"
       ]
      },
      {
       "id": "private-reflection",
-      "name": "W1706 made up: tool 55",
-      "run_by": "W1706 made up: tool 56",
-      "what_a_child_sees": "W1706 made up: tool 57",
+      "name": "Private written reflection, on prompts a scholar has approved",
+      "run_by": "a parent or teacher, signed in on their own account, sitting with the child",
+      "what_a_child_sees": "One reflection prompt at a time, in the exact words a scholar approved, and a space to write in. What they write stays on the device; nobody sees it unless the child shows them.",
       "steps": [
-       "W1706 made up: tool 58",
-       "W1706 made up: tool 59",
-       "W1706 made up: tool 60",
-       "W1706 made up: tool 61"
+       "A person proposes each prompt, which goes to the scholar's review. This platform composes none.",
+       "Only a prompt a scholar on the roster has approved, in its exact words, is shown.",
+       "The child writes in the space on the device. Nothing they write is sent anywhere.",
+       "Nothing reads, judges or keeps what the child wrote, and nothing says anything about the child's faith."
       ],
       "wording": [
-       "W1706 made up: tool 62",
-       "W1706 made up: tool 63"
+       "Write what you think. There is no right or wrong answer.",
+       "What you write stays on this device. Nobody sees it unless you show them."
       ],
-      "arabic_from": "W1706 made up: tool 64",
+      "arabic_from": "none: a prompt holds no Arabic. One that does is refused when it is proposed, because every verse a child sees is fetched from a named edition.",
+      "receives": "nothing from the child: no route here takes a reflection. The route reads, from the review store, the prompts a scholar on the roster approved, for the signed-in adult.",
+      "retains": "nothing: what the child writes stays on the device and is never sent, so nothing of it is kept.",
+      "screen": "/children/private-reflection",
       "routes": [
-       "W1706 made up: tool 65"
+       "GET /api/v1/qep/children/reflection/prompts"
       ]
      },
      {
       "id": "self-check-in",
-      "name": "W1706 made up: tool 66",
-      "run_by": "W1706 made up: tool 56",
-      "what_a_child_sees": "W1706 made up: tool 67",
+      "name": "Check-ins the child answers, run by a parent or teacher",
+      "run_by": "a parent or teacher, signed in on their own account, sitting with the child",
+      "what_a_child_sees": "A few short questions about their practice, each with answers to choose from, including I'd rather not say. Any question can be skipped. Nothing is guessed about the child, and nothing they answer is sent or kept.",
       "steps": [
-       "W1706 made up: tool 68",
-       "W1706 made up: tool 69",
-       "W1706 made up: tool 70",
-       "W1706 made up: tool 71"
+       "The adult opens the check-in with the child.",
+       "The child reads each question and chooses an answer, or skips it.",
+       "The answers are shown back on the screen, to the child and the adult.",
+       "When the screen is closed the answers are gone: nothing the child chose is sent or kept, and nothing is worked out from it."
       ],
       "questions": [
        {
         "id": "feel",
-        "question": "W1706 made up: tool 72",
+        "question": "How did practising feel today?",
         "answers": [
-         "W1706 made up: tool 73",
-         "W1706 made up: tool 74",
-         "W1706 made up: tool 75",
-         "W1706 made up: tool 76"
+         "Easy",
+         "Just right",
+         "Hard",
+         "I'd rather not say"
         ]
        },
        {
         "id": "help",
-        "question": "W1706 made up: tool 77",
+        "question": "Is there anything you would like help with next time?",
         "answers": [
-         "W1706 made up: tool 78",
-         "W1706 made up: tool 79",
-         "W1706 made up: tool 76"
+         "Yes",
+         "No",
+         "I'd rather not say"
         ]
        }
       ],
       "wording": [
-       "W1706 made up: tool 80",
-       "W1706 made up: tool 81",
-       "W1706 made up: tool 82"
+       "Answer only if you want to. You can skip any question.",
+       "Your answers stay on this screen. They are not saved or sent.",
+       "Skip"
       ],
-      "arabic_from": "W1706 made up: tool 83",
+      "arabic_from": "none: this tool shows no Arabic.",
+      "receives": "nothing from the child: no route here takes an answer. The signed-in adult asks for the questions, which are this entry's own.",
+      "retains": "nothing: the child's answers stay on the screen and are gone when it is closed.",
+      "screen": "/children/self-check-in",
       "routes": [
-       "W1706 made up: tool 84"
+       "GET /api/v1/qep/children/check-in/questions"
+      ]
+     },
+     {
+      "id": "tajwid-companion",
+      "name": "The tajwid companion, run by a parent or teacher",
+      "run_by": "a parent or teacher, signed in on their own account, sitting with the child. The child is one of the adult's numbered children, 1 to 9, and is never named",
+      "what_a_child_sees": "The tajwid rules a scholar on the roster has approved, each in its exact approved words, naming its transmission (Hafs from Asim). Beside each rule, its example is said as not available until a recitation source's terms permit it, with nothing in its place. The child may record themselves and listen back on the device. Their teacher's written words, if any. No mark, score, count of mistakes or correction of the recitation.",
+      "steps": [
+       "A person proposes each rule, which goes to the scholar's review. This platform composes none and types no Arabic.",
+       "Only a rule a scholar on the roster has approved, in its exact words, is shown, with its transmission; an edited rule waits for a new approval.",
+       "Each rule's example is said as not available until a recitation source's terms permit it, and nothing is put in its place: no other recording and no synthesised voice.",
+       "The child may record themselves and listen back. The recording stays on the device: it is never sent or kept, and it is gone when it is discarded or the page is closed.",
+       "Nothing listens to, scores, marks or corrects the recitation.",
+       "The teacher may write words of feedback for the child. They are kept for the teacher and this numbered child only, never as a score, until the teacher removes them."
+      ],
+      "wording": [
+       "Read the rule with the grown-up with you, then try it yourself.",
+       "Record yourself and listen back on this device. Nothing is sent, kept or marked, and your recording is gone when you discard it or close this page.",
+       "Your teacher's words for you:",
+       "A scholar approved this rule in these exact words:"
+      ],
+      "arabic_from": "none typed: a rule holds no Arabic script (one that does is refused when it is proposed); a verse a rule names is named by its address, and an example is named by its address in a recitation source whose terms permit the use, and none does yet.",
+      "receives": "from the signed-in adult only: which of their numbered children (1 to 9) it is for and, when the adult writes it, their feedback in words (and the approved rule it is about). Nothing from the child: no route takes a recording, a voice, a name or an answer.",
+      "retains": "the teacher's written feedback for each numbered child, in one file for this adult (children_practice/ in the data folder, named by a digest of the adult's account, never by a name), until the teacher removes it; the person who runs the machine can remove the file. Nothing of the child's recording: it stays on the device. The rules are the review store's, which a person proposed and a scholar approved.",
+      "screen": "/children/tajwid-companion",
+      "routes": [
+       "GET /api/v1/qep/children/companion/{child}",
+       "POST /api/v1/qep/children/companion/{child}/feedback",
+       "DELETE /api/v1/qep/children/companion/{child}/feedback"
+      ]
+     },
+     {
+      "id": "circle-total",
+      "name": "A circle's shared total, run by a teacher",
+      "run_by": "a teacher, signed in on their own account, for a circle of at least three of their numbered children (1 to 9). No child is named, signed in or given an account",
+      "what_a_child_sees": "How many portions their circle practised this week, beside the circle's own earlier weeks. Never one child's count, a rank, a name or a comparison of one child with another.",
+      "steps": [
+       "The teacher keeps one children's circle of at least three of their numbered children.",
+       "After a practice, the teacher notes the portion a child of the circle practised: a surah, and its first and last verse. Which child it was is checked against the circle and is not kept.",
+       "The platform keeps which portions were noted for the circle and on which day, for this teacher only.",
+       "The total shows this week's portions for the circle beside its own earlier weeks.",
+       "Nothing counts one child, ranks children or compares one with another, and nothing counts days in a row.",
+       "The teacher can remove the circle at any time, and nothing of it is kept afterwards."
+      ],
+      "wording": [
+       "Our circle practised {this_week} portions this week.",
+       "Last week our circle practised {last_week}.",
+       "This is the whole circle's total. Nobody is counted alone, and nobody is compared with anyone."
+      ],
+      "arabic_from": "none: this tool shows no Arabic, only counts of the portions the teacher noted.",
+      "receives": "from the signed-in teacher only: the numbered children (1 to 9) in their circle and, when the teacher notes one, the portion practised (a surah, its first verse and its last) and which of the circle's numbered children practised it, which is checked and not kept. Nothing from the child, and no child's name, age or school.",
+      "retains": "the circle (its numbered children and the day each was added) and which portions were noted for the circle on which day, without which child, in one file for this teacher (children_practice/ in the data folder, named by a digest of the teacher's account, never by a name). It stays until the teacher removes the circle, which takes all of it; the person who runs the machine can remove the file. The weekly totals are worked out when read and are not kept.",
+      "screen": "/children/circle-total",
+      "routes": [
+       "POST /api/v1/qep/children/circle",
+       "POST /api/v1/qep/children/circle/portions",
+       "GET /api/v1/qep/children/circle/total",
+       "DELETE /api/v1/qep/children/circle"
       ]
      }
     ],
@@ -317,7 +451,7 @@
    },
    "counts": {
     "rules": 7,
-    "tools": 5,
+    "tools": 7,
     "learner_content": 0
    },
    "whole": "one decision covers everything in this pack; a change to any part re-opens review",
@@ -325,9 +459,10 @@
    "learner_content_basis": "2 learner-facing item(s) in this pack await or hold a scholar's decision. Their text is read by a scholar on the roster and the administrator only, and no item records who submitted it, so none is shown here, nor the notes of a scholar's decision; the pack's fingerprint and state are the whole pack's",
    "children_tools": {
     "open": false,
-    "pack_hash": "a2cf1ea5e47f78c14c539ff56bcda013",
+    "pack_hash": "8a2cd07021f9cec4de7f4df6260e0841",
     "pack_state": "awaiting_review",
-    "basis": "HELD: the scholar's approval pack is awaiting review: no scholar has decided on this pack"
+    "released": false,
+    "basis": "HELD: the scholar's approval pack is awaiting review: no scholar has decided on this pack; and no dated release record of the Owner's names this pack (only the Owner's command on the machine writes one)"
    },
    "footing": {
     "authentication": "on",
@@ -337,14 +472,14 @@
   }
  },
  "pack_md_person": {
-  "status": 200,
   "content_type": "text/markdown; charset=utf-8",
-  "text": "# The approval pack for the children's tools\n\nPack a2cf1ea5e47f78c14c539ff56bcda013 - state: awaiting review. no scholar has decided on this pack.\n\nOne decision covers everything below. A change to any part re-opens review.\n\n## 1. The rules every children's tool keeps\n\n- **R1** W1706 made up: rule 1\n- **R2** W1706 made up: rule 2\n- **R3** W1706 made up: rule 3\n- **R4** W1706 made up: rule 4\n- **R5** W1706 made up: rule 5\n- **R6** W1706 made up: rule 6\n- **R7** W1706 made up: rule 7\n\n## 2. The tools, as a child would meet them\n\n### W1706 made up: tool 8\nRun by: W1706 made up: tool 9\n\nWhat the child sees: W1706 made up: tool 10\n\n1. W1706 made up: tool 11\n2. W1706 made up: tool 12\n3. W1706 made up: tool 13\n4. W1706 made up: tool 14\n5. W1706 made up: tool 15\n6. W1706 made up: tool 16\n\nExact wording on screen:\n> W1706 made up: tool 17\n> W1706 made up: tool 18\n> W1706 made up: tool 19\n> W1706 made up: tool 20\n> W1706 made up: tool 21\n\nWhere any Arabic comes from: W1706 made up: tool 22\n\n### W1706 made up: tool 25\nRun by: W1706 made up: tool 26\n\nWhat the child sees: W1706 made up: tool 27\n\n1. W1706 made up: tool 28\n2. W1706 made up: tool 29\n3. W1706 made up: tool 30\n4. W1706 made up: tool 31\n5. W1706 made up: tool 32\n\nExact wording on screen:\n> W1706 made up: tool 33\n> W1706 made up: tool 34\n> W1706 made up: tool 35\n> W1706 made up: tool 36\n\nWhere any Arabic comes from: W1706 made up: tool 37\n\n### W1706 made up: tool 41\nRun by: W1706 made up: tool 42\n\nWhat the child sees: W1706 made up: tool 43\n\n1. W1706 made up: tool 44\n2. W1706 made up: tool 45\n3. W1706 made up: tool 46\n4. W1706 made up: tool 47\n5. W1706 made up: tool 48\n\nExact wording on screen:\n> W1706 made up: tool 49\n> W1706 made up: tool 50\n> W1706 made up: tool 51\n> W1706 made up: tool 52\n\nWhere any Arabic comes from: W1706 made up: tool 53\n\n### W1706 made up: tool 55\nRun by: W1706 made up: tool 56\n\nWhat the child sees: W1706 made up: tool 57\n\n1. W1706 made up: tool 58\n2. W1706 made up: tool 59\n3. W1706 made up: tool 60\n4. W1706 made up: tool 61\n\nExact wording on screen:\n> W1706 made up: tool 62\n> W1706 made up: tool 63\n\nWhere any Arabic comes from: W1706 made up: tool 64\n\n### W1706 made up: tool 66\nRun by: W1706 made up: tool 56\n\nWhat the child sees: W1706 made up: tool 67\n\n1. W1706 made up: tool 68\n2. W1706 made up: tool 69\n3. W1706 made up: tool 70\n4. W1706 made up: tool 71\n\nExact wording on screen:\n> W1706 made up: tool 80\n> W1706 made up: tool 81\n> W1706 made up: tool 82\n\nQuestions, each with the answers to choose from:\n- W1706 made up: tool 72 (W1706 made up: tool 73 / W1706 made up: tool 74 / W1706 made up: tool 75 / W1706 made up: tool 76)\n- W1706 made up: tool 77 (W1706 made up: tool 78 / W1706 made up: tool 79 / W1706 made up: tool 76)\n\nWhere any Arabic comes from: W1706 made up: tool 83\n\n## 3. Learner-facing text awaiting or holding a decision\n\n2 learner-facing item(s) in this pack await or hold a scholar's decision. Their text is read by a scholar on the roster and the administrator only, and no item records who submitted it, so none is shown here, nor the notes of a scholar's decision; the pack's fingerprint and state are the whole pack's\n"
+  "status": 200,
+  "text": "# The approval pack for the children's tools\n\nPack 8a2cd07021f9cec4de7f4df6260e0841 - state: awaiting review. no scholar has decided on this pack.\n\nOne decision covers everything below. A change to any part re-opens review.\n\n## 1. The rules every children's tool keeps\n\n- **R1** Qur'anic Arabic is never written by AI. Every verse a child sees is fetched from a sourced edition, with the edition named on the screen.\n- **R2** A child's recitation is never scored, never marked, and nothing appears to correct it. A reference recitation may be listened to; it is a published reciter's, never a synthesised voice.\n- **R3** A child's audio never leaves the device and is never sent to an outside service.\n- **R4** No rankings or leaderboards, no awards, no streaks. A challenge is only against the child's own past, and a circle sees only its shared total.\n- **R5** No religious ruling and no composed explanation of a verse is shown unless this scholar has approved that exact text; anything else is withheld, and the screen says so.\n- **R6** A parent or teacher runs every children's tool. A child does not sign in, and no child's name, age or school is recorded.\n- **R7** Nothing about a child's progress is kept as a measure of the child; what is kept is which portions were practised and when, for the adult running the tool.\n\n## 2. The tools, as a child would meet them\n\n### Memorisation practice, run by a parent or teacher\nRun by: a parent or teacher, on their own screen, sitting with the child. The adult chooses the verse; the child does not sign in and is not named\n\nWhat the child sees: The first word of one verse, fetched from the named edition, with the edition named (more of its first words if the adult chooses). The next word, or the whole verse, only when the adult shows it. No mark, no score, no count, and no record of how it went.\n\n1. The adult chooses a surah and a verse the child is learning.\n2. The screen shows the verse's first word, as fetched from the named edition, and names the edition.\n3. The child says the rest of the verse from memory to the adult. Nothing listens, and nothing marks it.\n4. If the child pauses, the adult may show the next word.\n5. The adult may show the whole verse, for the child to look at with them.\n6. Nothing is recorded: not the child, not the verse, and not how it went.\n\nExact wording on screen:\n> Say the rest of this verse from memory, to the grown-up with you.\n> Nothing here listens to you or marks you.\n> Show the next word\n> Show the whole verse\n> This verse is shown as it was fetched from:\n> The Arabic shown here is the verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this screen.\n\nWhere any Arabic comes from: the verse as fetched from alquran.cloud, edition quran-uthmani, with the edition and its provenance named beside it. Nothing is generated, and a verse that cannot be fetched is not shown.\n\nWhat it receives: from the adult only: the surah and verse chosen, how many first words to show, and whether to show the next word or the whole verse. Nothing from the child: nothing listens, and the route takes no name, voice or answer.\n\nWhat it retains: Nothing about the child, the adult or how it went. A verse this machine had not fetched before is kept, as the edition gave it, in the platform's shared Quran text cache (quran_cache/ in the data folder), which every Quran tool reads; it holds nothing of who asked, stays until the cache is cleared, and the person who runs the machine can remove it.\n\nIts screen: /children/memorisation-practice (held, like the tool, until the gate opens)\n\n### A challenge against the child's own past, run by a parent or teacher\nRun by: a parent or teacher, signed in on their own account. The child is one of the adult's numbered children, 1 to 9, and is never named\n\nWhat the child sees: How many portions they have practised this week, beside their own earlier weeks. Never another child's number, and no rank, award, streak or score.\n\n1. After a practice, the adult notes the portion the child practised: a surah, and its first and last verse.\n2. The platform keeps which portion was practised and on which day, for this adult and this numbered child only.\n3. The adult opens the challenge. It shows this week's count of portions practised beside the child's own earlier weeks.\n4. Nothing compares the child with any other child, and nothing counts days in a row.\n5. The adult can remove the child's record at any time, and nothing of it is kept afterwards.\n\nExact wording on screen:\n> Portions practised this week: {this_week}.\n> Last week: {last_week}.\n> Can you practise as many this week as last week?\n> This is only about you. Nobody else sees it, and you are not compared with anyone.\n\nWhere any Arabic comes from: none: this tool shows no Arabic, only the surah and verse numbers the adult noted.\n\nWhat it receives: from the signed-in adult only: which of their numbered children (1 to 9) it is for and, when the adult notes one, the portion practised (a surah, its first verse and its last). Nothing from the child, and no child's name, age or school.\n\nWhat it retains: which portion was practised and on which day, for each numbered child, in one file for this adult (children_practice/ in the data folder, named by a digest of the adult's account, never by a name). It stays until the adult removes the child's record, which takes all of it; nothing expires it by itself, and the person who runs the machine can remove the file. The weekly counts are worked out when read and are not kept.\n\nIts screen: /children/own-past-challenge (held, like the tool, until the gate opens)\n\n### Teaching aids for a teacher\nRun by: a teacher, or a parent teaching, signed in on their own account and preparing a lesson\n\nWhat the child sees: A sheet of one portion, shown or printed: each verse as fetched from the named edition, with the edition named, or for recall practice only each verse's first word. No mark, score or name is on it.\n\n1. The teacher chooses a surah, and the first and last verse of a portion of at most 40 verses.\n2. The sheet lists each verse of the portion as fetched from the named edition, and names the edition.\n3. For recall practice, the teacher may choose the sheet that shows only each verse's first word.\n4. A verse that cannot be fetched is named as missing, and nothing is put in its place.\n5. Nothing is recorded about the teacher's class or any child.\n\nExact wording on screen:\n> Portion: surah {surah}, verses {from_ayah} to {to_ayah}.\n> Each verse is shown as it was fetched from:\n> Say the rest of each verse from memory.\n> Not available, so not shown:\n> The Arabic on this sheet is each verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this sheet.\n\nWhere any Arabic comes from: each verse as fetched from alquran.cloud, edition quran-uthmani, with the edition named on the sheet. Nothing is generated, and a verse that cannot be fetched is named as missing and not shown.\n\nWhat it receives: from the signed-in teacher only: the surah, the first and last verse of the portion, and whether to show only each verse's first word. Nothing about the class or any child.\n\nWhat it retains: Nothing about the child, the adult or how it went. A verse this machine had not fetched before is kept, as the edition gave it, in the platform's shared Quran text cache (quran_cache/ in the data folder), which every Quran tool reads; it holds nothing of who asked, stays until the cache is cleared, and the person who runs the machine can remove it.\n\nIts screen: /children/teaching-aids (held, like the tool, until the gate opens)\n\n### Private written reflection, on prompts a scholar has approved\nRun by: a parent or teacher, signed in on their own account, sitting with the child\n\nWhat the child sees: One reflection prompt at a time, in the exact words a scholar approved, and a space to write in. What they write stays on the device; nobody sees it unless the child shows them.\n\n1. A person proposes each prompt, which goes to the scholar's review. This platform composes none.\n2. Only a prompt a scholar on the roster has approved, in its exact words, is shown.\n3. The child writes in the space on the device. Nothing they write is sent anywhere.\n4. Nothing reads, judges or keeps what the child wrote, and nothing says anything about the child's faith.\n\nExact wording on screen:\n> Write what you think. There is no right or wrong answer.\n> What you write stays on this device. Nobody sees it unless you show them.\n\nWhere any Arabic comes from: none: a prompt holds no Arabic. One that does is refused when it is proposed, because every verse a child sees is fetched from a named edition.\n\nWhat it receives: nothing from the child: no route here takes a reflection. The route reads, from the review store, the prompts a scholar on the roster approved, for the signed-in adult.\n\nWhat it retains: nothing: what the child writes stays on the device and is never sent, so nothing of it is kept.\n\nIts screen: /children/private-reflection (held, like the tool, until the gate opens)\n\n### Check-ins the child answers, run by a parent or teacher\nRun by: a parent or teacher, signed in on their own account, sitting with the child\n\nWhat the child sees: A few short questions about their practice, each with answers to choose from, including I'd rather not say. Any question can be skipped. Nothing is guessed about the child, and nothing they answer is sent or kept.\n\n1. The adult opens the check-in with the child.\n2. The child reads each question and chooses an answer, or skips it.\n3. The answers are shown back on the screen, to the child and the adult.\n4. When the screen is closed the answers are gone: nothing the child chose is sent or kept, and nothing is worked out from it.\n\nExact wording on screen:\n> Answer only if you want to. You can skip any question.\n> Your answers stay on this screen. They are not saved or sent.\n> Skip\n\nQuestions, each with the answers to choose from:\n- How did practising feel today? (Easy / Just right / Hard / I'd rather not say)\n- Is there anything you would like help with next time? (Yes / No / I'd rather not say)\n\nWhere any Arabic comes from: none: this tool shows no Arabic.\n\nWhat it receives: nothing from the child: no route here takes an answer. The signed-in adult asks for the questions, which are this entry's own.\n\nWhat it retains: nothing: the child's answers stay on the screen and are gone when it is closed.\n\nIts screen: /children/self-check-in (held, like the tool, until the gate opens)\n\n### The tajwid companion, run by a parent or teacher\nRun by: a parent or teacher, signed in on their own account, sitting with the child. The child is one of the adult's numbered children, 1 to 9, and is never named\n\nWhat the child sees: The tajwid rules a scholar on the roster has approved, each in its exact approved words, naming its transmission (Hafs from Asim). Beside each rule, its example is said as not available until a recitation source's terms permit it, with nothing in its place. The child may record themselves and listen back on the device. Their teacher's written words, if any. No mark, score, count of mistakes or correction of the recitation.\n\n1. A person proposes each rule, which goes to the scholar's review. This platform composes none and types no Arabic.\n2. Only a rule a scholar on the roster has approved, in its exact words, is shown, with its transmission; an edited rule waits for a new approval.\n3. Each rule's example is said as not available until a recitation source's terms permit it, and nothing is put in its place: no other recording and no synthesised voice.\n4. The child may record themselves and listen back. The recording stays on the device: it is never sent or kept, and it is gone when it is discarded or the page is closed.\n5. Nothing listens to, scores, marks or corrects the recitation.\n6. The teacher may write words of feedback for the child. They are kept for the teacher and this numbered child only, never as a score, until the teacher removes them.\n\nExact wording on screen:\n> Read the rule with the grown-up with you, then try it yourself.\n> Record yourself and listen back on this device. Nothing is sent, kept or marked, and your recording is gone when you discard it or close this page.\n> Your teacher's words for you:\n> A scholar approved this rule in these exact words:\n\nWhere any Arabic comes from: none typed: a rule holds no Arabic script (one that does is refused when it is proposed); a verse a rule names is named by its address, and an example is named by its address in a recitation source whose terms permit the use, and none does yet.\n\nWhat it receives: from the signed-in adult only: which of their numbered children (1 to 9) it is for and, when the adult writes it, their feedback in words (and the approved rule it is about). Nothing from the child: no route takes a recording, a voice, a name or an answer.\n\nWhat it retains: the teacher's written feedback for each numbered child, in one file for this adult (children_practice/ in the data folder, named by a digest of the adult's account, never by a name), until the teacher removes it; the person who runs the machine can remove the file. Nothing of the child's recording: it stays on the device. The rules are the review store's, which a person proposed and a scholar approved.\n\nIts screen: /children/tajwid-companion (held, like the tool, until the gate opens)\n\n### A circle's shared total, run by a teacher\nRun by: a teacher, signed in on their own account, for a circle of at least three of their numbered children (1 to 9). No child is named, signed in or given an account\n\nWhat the child sees: How many portions their circle practised this week, beside the circle's own earlier weeks. Never one child's count, a rank, a name or a comparison of one child with another.\n\n1. The teacher keeps one children's circle of at least three of their numbered children.\n2. After a practice, the teacher notes the portion a child of the circle practised: a surah, and its first and last verse. Which child it was is checked against the circle and is not kept.\n3. The platform keeps which portions were noted for the circle and on which day, for this teacher only.\n4. The total shows this week's portions for the circle beside its own earlier weeks.\n5. Nothing counts one child, ranks children or compares one with another, and nothing counts days in a row.\n6. The teacher can remove the circle at any time, and nothing of it is kept afterwards.\n\nExact wording on screen:\n> Our circle practised {this_week} portions this week.\n> Last week our circle practised {last_week}.\n> This is the whole circle's total. Nobody is counted alone, and nobody is compared with anyone.\n\nWhere any Arabic comes from: none: this tool shows no Arabic, only counts of the portions the teacher noted.\n\nWhat it receives: from the signed-in teacher only: the numbered children (1 to 9) in their circle and, when the teacher notes one, the portion practised (a surah, its first verse and its last) and which of the circle's numbered children practised it, which is checked and not kept. Nothing from the child, and no child's name, age or school.\n\nWhat it retains: the circle (its numbered children and the day each was added) and which portions were noted for the circle on which day, without which child, in one file for this teacher (children_practice/ in the data folder, named by a digest of the teacher's account, never by a name). It stays until the teacher removes the circle, which takes all of it; the person who runs the machine can remove the file. The weekly totals are worked out when read and are not kept.\n\nIts screen: /children/circle-total (held, like the tool, until the gate opens)\n\n## 3. Learner-facing text awaiting or holding a decision\n\n2 learner-facing item(s) in this pack await or hold a scholar's decision. Their text is read by a scholar on the roster and the administrator only, and no item records who submitted it, so none is shown here, nor the notes of a scholar's decision; the pack's fingerprint and state are the whole pack's\n"
  },
  "pack_scholar": {
   "status": 200,
   "body": {
-   "pack_hash": "a2cf1ea5e47f78c14c539ff56bcda013",
+   "pack_hash": "8a2cd07021f9cec4de7f4df6260e0841",
    "state": "awaiting_review",
    "basis": "no scholar has decided on this pack",
    "decision": null,
@@ -352,184 +487,259 @@
     "rules": [
      {
       "id": "R1",
-      "rule": "W1706 made up: rule 1"
+      "rule": "Qur'anic Arabic is never written by AI. Every verse a child sees is fetched from a sourced edition, with the edition named on the screen."
      },
      {
       "id": "R2",
-      "rule": "W1706 made up: rule 2"
+      "rule": "A child's recitation is never scored, never marked, and nothing appears to correct it. A reference recitation may be listened to; it is a published reciter's, never a synthesised voice."
      },
      {
       "id": "R3",
-      "rule": "W1706 made up: rule 3"
+      "rule": "A child's audio never leaves the device and is never sent to an outside service."
      },
      {
       "id": "R4",
-      "rule": "W1706 made up: rule 4"
+      "rule": "No rankings or leaderboards, no awards, no streaks. A challenge is only against the child's own past, and a circle sees only its shared total."
      },
      {
       "id": "R5",
-      "rule": "W1706 made up: rule 5"
+      "rule": "No religious ruling and no composed explanation of a verse is shown unless this scholar has approved that exact text; anything else is withheld, and the screen says so."
      },
      {
       "id": "R6",
-      "rule": "W1706 made up: rule 6"
+      "rule": "A parent or teacher runs every children's tool. A child does not sign in, and no child's name, age or school is recorded."
      },
      {
       "id": "R7",
-      "rule": "W1706 made up: rule 7"
+      "rule": "Nothing about a child's progress is kept as a measure of the child; what is kept is which portions were practised and when, for the adult running the tool."
      }
     ],
     "tools": [
      {
       "id": "memorisation-practice",
-      "name": "W1706 made up: tool 8",
-      "run_by": "W1706 made up: tool 9",
-      "what_a_child_sees": "W1706 made up: tool 10",
+      "name": "Memorisation practice, run by a parent or teacher",
+      "run_by": "a parent or teacher, on their own screen, sitting with the child. The adult chooses the verse; the child does not sign in and is not named",
+      "what_a_child_sees": "The first word of one verse, fetched from the named edition, with the edition named (more of its first words if the adult chooses). The next word, or the whole verse, only when the adult shows it. No mark, no score, no count, and no record of how it went.",
       "steps": [
-       "W1706 made up: tool 11",
-       "W1706 made up: tool 12",
-       "W1706 made up: tool 13",
-       "W1706 made up: tool 14",
-       "W1706 made up: tool 15",
-       "W1706 made up: tool 16"
+       "The adult chooses a surah and a verse the child is learning.",
+       "The screen shows the verse's first word, as fetched from the named edition, and names the edition.",
+       "The child says the rest of the verse from memory to the adult. Nothing listens, and nothing marks it.",
+       "If the child pauses, the adult may show the next word.",
+       "The adult may show the whole verse, for the child to look at with them.",
+       "Nothing is recorded: not the child, not the verse, and not how it went."
       ],
       "wording": [
-       "W1706 made up: tool 17",
-       "W1706 made up: tool 18",
-       "W1706 made up: tool 19",
-       "W1706 made up: tool 20",
-       "W1706 made up: tool 21"
+       "Say the rest of this verse from memory, to the grown-up with you.",
+       "Nothing here listens to you or marks you.",
+       "Show the next word",
+       "Show the whole verse",
+       "This verse is shown as it was fetched from:",
+       "The Arabic shown here is the verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this screen."
       ],
-      "arabic_from": "W1706 made up: tool 22",
+      "arabic_from": "the verse as fetched from alquran.cloud, edition quran-uthmani, with the edition and its provenance named beside it. Nothing is generated, and a verse that cannot be fetched is not shown.",
+      "receives": "from the adult only: the surah and verse chosen, how many first words to show, and whether to show the next word or the whole verse. Nothing from the child: nothing listens, and the route takes no name, voice or answer.",
+      "retains": "Nothing about the child, the adult or how it went. A verse this machine had not fetched before is kept, as the edition gave it, in the platform's shared Quran text cache (quran_cache/ in the data folder), which every Quran tool reads; it holds nothing of who asked, stays until the cache is cleared, and the person who runs the machine can remove it.",
+      "screen": "/children/memorisation-practice",
       "routes": [
-       "W1706 made up: tool 23",
-       "W1706 made up: tool 24"
+       "GET /api/v1/qep/children/memorisation/{surah_number}/{ayah_number}",
+       "GET /api/v1/qep/children/memorisation/{surah_number}/{ayah_number}/next"
       ]
      },
      {
       "id": "own-past-challenge",
-      "name": "W1706 made up: tool 25",
-      "run_by": "W1706 made up: tool 26",
-      "what_a_child_sees": "W1706 made up: tool 27",
+      "name": "A challenge against the child's own past, run by a parent or teacher",
+      "run_by": "a parent or teacher, signed in on their own account. The child is one of the adult's numbered children, 1 to 9, and is never named",
+      "what_a_child_sees": "How many portions they have practised this week, beside their own earlier weeks. Never another child's number, and no rank, award, streak or score.",
       "steps": [
-       "W1706 made up: tool 28",
-       "W1706 made up: tool 29",
-       "W1706 made up: tool 30",
-       "W1706 made up: tool 31",
-       "W1706 made up: tool 32"
+       "After a practice, the adult notes the portion the child practised: a surah, and its first and last verse.",
+       "The platform keeps which portion was practised and on which day, for this adult and this numbered child only.",
+       "The adult opens the challenge. It shows this week's count of portions practised beside the child's own earlier weeks.",
+       "Nothing compares the child with any other child, and nothing counts days in a row.",
+       "The adult can remove the child's record at any time, and nothing of it is kept afterwards."
       ],
       "wording": [
-       "W1706 made up: tool 33",
-       "W1706 made up: tool 34",
-       "W1706 made up: tool 35",
-       "W1706 made up: tool 36"
+       "Portions practised this week: {this_week}.",
+       "Last week: {last_week}.",
+       "Can you practise as many this week as last week?",
+       "This is only about you. Nobody else sees it, and you are not compared with anyone."
       ],
-      "arabic_from": "W1706 made up: tool 37",
+      "arabic_from": "none: this tool shows no Arabic, only the surah and verse numbers the adult noted.",
+      "receives": "from the signed-in adult only: which of their numbered children (1 to 9) it is for and, when the adult notes one, the portion practised (a surah, its first verse and its last). Nothing from the child, and no child's name, age or school.",
+      "retains": "which portion was practised and on which day, for each numbered child, in one file for this adult (children_practice/ in the data folder, named by a digest of the adult's account, never by a name). It stays until the adult removes the child's record, which takes all of it; nothing expires it by itself, and the person who runs the machine can remove the file. The weekly counts are worked out when read and are not kept.",
+      "screen": "/children/own-past-challenge",
       "routes": [
-       "W1706 made up: tool 38",
-       "W1706 made up: tool 39",
-       "W1706 made up: tool 40"
+       "POST /api/v1/qep/children/challenge/{child}/practised",
+       "GET /api/v1/qep/children/challenge/{child}",
+       "DELETE /api/v1/qep/children/challenge/{child}"
       ]
      },
      {
       "id": "teaching-aids",
-      "name": "W1706 made up: tool 41",
-      "run_by": "W1706 made up: tool 42",
-      "what_a_child_sees": "W1706 made up: tool 43",
+      "name": "Teaching aids for a teacher",
+      "run_by": "a teacher, or a parent teaching, signed in on their own account and preparing a lesson",
+      "what_a_child_sees": "A sheet of one portion, shown or printed: each verse as fetched from the named edition, with the edition named, or for recall practice only each verse's first word. No mark, score or name is on it.",
       "steps": [
-       "W1706 made up: tool 44",
-       "W1706 made up: tool 45",
-       "W1706 made up: tool 46",
-       "W1706 made up: tool 47",
-       "W1706 made up: tool 48"
+       "The teacher chooses a surah, and the first and last verse of a portion of at most 40 verses.",
+       "The sheet lists each verse of the portion as fetched from the named edition, and names the edition.",
+       "For recall practice, the teacher may choose the sheet that shows only each verse's first word.",
+       "A verse that cannot be fetched is named as missing, and nothing is put in its place.",
+       "Nothing is recorded about the teacher's class or any child."
       ],
       "wording": [
-       "W1706 made up: tool 49",
-       "W1706 made up: tool 50",
-       "W1706 made up: tool 51",
-       "W1706 made up: tool 52"
+       "Portion: surah {surah}, verses {from_ayah} to {to_ayah}.",
+       "Each verse is shown as it was fetched from:",
+       "Say the rest of each verse from memory.",
+       "Not available, so not shown:",
+       "The Arabic on this sheet is each verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this sheet."
       ],
-      "arabic_from": "W1706 made up: tool 53",
+      "arabic_from": "each verse as fetched from alquran.cloud, edition quran-uthmani, with the edition named on the sheet. Nothing is generated, and a verse that cannot be fetched is named as missing and not shown.",
+      "receives": "from the signed-in teacher only: the surah, the first and last verse of the portion, and whether to show only each verse's first word. Nothing about the class or any child.",
+      "retains": "Nothing about the child, the adult or how it went. A verse this machine had not fetched before is kept, as the edition gave it, in the platform's shared Quran text cache (quran_cache/ in the data folder), which every Quran tool reads; it holds nothing of who asked, stays until the cache is cleared, and the person who runs the machine can remove it.",
+      "screen": "/children/teaching-aids",
       "routes": [
-       "W1706 made up: tool 54"
+       "GET /api/v1/qep/children/teaching/sheet/{surah_number}"
       ]
      },
      {
       "id": "private-reflection",
-      "name": "W1706 made up: tool 55",
-      "run_by": "W1706 made up: tool 56",
-      "what_a_child_sees": "W1706 made up: tool 57",
+      "name": "Private written reflection, on prompts a scholar has approved",
+      "run_by": "a parent or teacher, signed in on their own account, sitting with the child",
+      "what_a_child_sees": "One reflection prompt at a time, in the exact words a scholar approved, and a space to write in. What they write stays on the device; nobody sees it unless the child shows them.",
       "steps": [
-       "W1706 made up: tool 58",
-       "W1706 made up: tool 59",
-       "W1706 made up: tool 60",
-       "W1706 made up: tool 61"
+       "A person proposes each prompt, which goes to the scholar's review. This platform composes none.",
+       "Only a prompt a scholar on the roster has approved, in its exact words, is shown.",
+       "The child writes in the space on the device. Nothing they write is sent anywhere.",
+       "Nothing reads, judges or keeps what the child wrote, and nothing says anything about the child's faith."
       ],
       "wording": [
-       "W1706 made up: tool 62",
-       "W1706 made up: tool 63"
+       "Write what you think. There is no right or wrong answer.",
+       "What you write stays on this device. Nobody sees it unless you show them."
       ],
-      "arabic_from": "W1706 made up: tool 64",
+      "arabic_from": "none: a prompt holds no Arabic. One that does is refused when it is proposed, because every verse a child sees is fetched from a named edition.",
+      "receives": "nothing from the child: no route here takes a reflection. The route reads, from the review store, the prompts a scholar on the roster approved, for the signed-in adult.",
+      "retains": "nothing: what the child writes stays on the device and is never sent, so nothing of it is kept.",
+      "screen": "/children/private-reflection",
       "routes": [
-       "W1706 made up: tool 65"
+       "GET /api/v1/qep/children/reflection/prompts"
       ]
      },
      {
       "id": "self-check-in",
-      "name": "W1706 made up: tool 66",
-      "run_by": "W1706 made up: tool 56",
-      "what_a_child_sees": "W1706 made up: tool 67",
+      "name": "Check-ins the child answers, run by a parent or teacher",
+      "run_by": "a parent or teacher, signed in on their own account, sitting with the child",
+      "what_a_child_sees": "A few short questions about their practice, each with answers to choose from, including I'd rather not say. Any question can be skipped. Nothing is guessed about the child, and nothing they answer is sent or kept.",
       "steps": [
-       "W1706 made up: tool 68",
-       "W1706 made up: tool 69",
-       "W1706 made up: tool 70",
-       "W1706 made up: tool 71"
+       "The adult opens the check-in with the child.",
+       "The child reads each question and chooses an answer, or skips it.",
+       "The answers are shown back on the screen, to the child and the adult.",
+       "When the screen is closed the answers are gone: nothing the child chose is sent or kept, and nothing is worked out from it."
       ],
       "questions": [
        {
         "id": "feel",
-        "question": "W1706 made up: tool 72",
+        "question": "How did practising feel today?",
         "answers": [
-         "W1706 made up: tool 73",
-         "W1706 made up: tool 74",
-         "W1706 made up: tool 75",
-         "W1706 made up: tool 76"
+         "Easy",
+         "Just right",
+         "Hard",
+         "I'd rather not say"
         ]
        },
        {
         "id": "help",
-        "question": "W1706 made up: tool 77",
+        "question": "Is there anything you would like help with next time?",
         "answers": [
-         "W1706 made up: tool 78",
-         "W1706 made up: tool 79",
-         "W1706 made up: tool 76"
+         "Yes",
+         "No",
+         "I'd rather not say"
         ]
        }
       ],
       "wording": [
-       "W1706 made up: tool 80",
-       "W1706 made up: tool 81",
-       "W1706 made up: tool 82"
+       "Answer only if you want to. You can skip any question.",
+       "Your answers stay on this screen. They are not saved or sent.",
+       "Skip"
       ],
-      "arabic_from": "W1706 made up: tool 83",
+      "arabic_from": "none: this tool shows no Arabic.",
+      "receives": "nothing from the child: no route here takes an answer. The signed-in adult asks for the questions, which are this entry's own.",
+      "retains": "nothing: the child's answers stay on the screen and are gone when it is closed.",
+      "screen": "/children/self-check-in",
       "routes": [
-       "W1706 made up: tool 84"
+       "GET /api/v1/qep/children/check-in/questions"
+      ]
+     },
+     {
+      "id": "tajwid-companion",
+      "name": "The tajwid companion, run by a parent or teacher",
+      "run_by": "a parent or teacher, signed in on their own account, sitting with the child. The child is one of the adult's numbered children, 1 to 9, and is never named",
+      "what_a_child_sees": "The tajwid rules a scholar on the roster has approved, each in its exact approved words, naming its transmission (Hafs from Asim). Beside each rule, its example is said as not available until a recitation source's terms permit it, with nothing in its place. The child may record themselves and listen back on the device. Their teacher's written words, if any. No mark, score, count of mistakes or correction of the recitation.",
+      "steps": [
+       "A person proposes each rule, which goes to the scholar's review. This platform composes none and types no Arabic.",
+       "Only a rule a scholar on the roster has approved, in its exact words, is shown, with its transmission; an edited rule waits for a new approval.",
+       "Each rule's example is said as not available until a recitation source's terms permit it, and nothing is put in its place: no other recording and no synthesised voice.",
+       "The child may record themselves and listen back. The recording stays on the device: it is never sent or kept, and it is gone when it is discarded or the page is closed.",
+       "Nothing listens to, scores, marks or corrects the recitation.",
+       "The teacher may write words of feedback for the child. They are kept for the teacher and this numbered child only, never as a score, until the teacher removes them."
+      ],
+      "wording": [
+       "Read the rule with the grown-up with you, then try it yourself.",
+       "Record yourself and listen back on this device. Nothing is sent, kept or marked, and your recording is gone when you discard it or close this page.",
+       "Your teacher's words for you:",
+       "A scholar approved this rule in these exact words:"
+      ],
+      "arabic_from": "none typed: a rule holds no Arabic script (one that does is refused when it is proposed); a verse a rule names is named by its address, and an example is named by its address in a recitation source whose terms permit the use, and none does yet.",
+      "receives": "from the signed-in adult only: which of their numbered children (1 to 9) it is for and, when the adult writes it, their feedback in words (and the approved rule it is about). Nothing from the child: no route takes a recording, a voice, a name or an answer.",
+      "retains": "the teacher's written feedback for each numbered child, in one file for this adult (children_practice/ in the data folder, named by a digest of the adult's account, never by a name), until the teacher removes it; the person who runs the machine can remove the file. Nothing of the child's recording: it stays on the device. The rules are the review store's, which a person proposed and a scholar approved.",
+      "screen": "/children/tajwid-companion",
+      "routes": [
+       "GET /api/v1/qep/children/companion/{child}",
+       "POST /api/v1/qep/children/companion/{child}/feedback",
+       "DELETE /api/v1/qep/children/companion/{child}/feedback"
+      ]
+     },
+     {
+      "id": "circle-total",
+      "name": "A circle's shared total, run by a teacher",
+      "run_by": "a teacher, signed in on their own account, for a circle of at least three of their numbered children (1 to 9). No child is named, signed in or given an account",
+      "what_a_child_sees": "How many portions their circle practised this week, beside the circle's own earlier weeks. Never one child's count, a rank, a name or a comparison of one child with another.",
+      "steps": [
+       "The teacher keeps one children's circle of at least three of their numbered children.",
+       "After a practice, the teacher notes the portion a child of the circle practised: a surah, and its first and last verse. Which child it was is checked against the circle and is not kept.",
+       "The platform keeps which portions were noted for the circle and on which day, for this teacher only.",
+       "The total shows this week's portions for the circle beside its own earlier weeks.",
+       "Nothing counts one child, ranks children or compares one with another, and nothing counts days in a row.",
+       "The teacher can remove the circle at any time, and nothing of it is kept afterwards."
+      ],
+      "wording": [
+       "Our circle practised {this_week} portions this week.",
+       "Last week our circle practised {last_week}.",
+       "This is the whole circle's total. Nobody is counted alone, and nobody is compared with anyone."
+      ],
+      "arabic_from": "none: this tool shows no Arabic, only counts of the portions the teacher noted.",
+      "receives": "from the signed-in teacher only: the numbered children (1 to 9) in their circle and, when the teacher notes one, the portion practised (a surah, its first verse and its last) and which of the circle's numbered children practised it, which is checked and not kept. Nothing from the child, and no child's name, age or school.",
+      "retains": "the circle (its numbered children and the day each was added) and which portions were noted for the circle on which day, without which child, in one file for this teacher (children_practice/ in the data folder, named by a digest of the teacher's account, never by a name). It stays until the teacher removes the circle, which takes all of it; the person who runs the machine can remove the file. The weekly totals are worked out when read and are not kept.",
+      "screen": "/children/circle-total",
+      "routes": [
+       "POST /api/v1/qep/children/circle",
+       "POST /api/v1/qep/children/circle/portions",
+       "GET /api/v1/qep/children/circle/total",
+       "DELETE /api/v1/qep/children/circle"
       ]
      }
     ],
     "learner_content": [
      {
-      "content_key": "w1706-made-up-tool:item-1",
+      "content_key": "w1706-made-up-tool:1",
       "surface": "w1706-made-up-surface",
-      "reference": "W1706 made-up reference 1",
+      "reference": "w1706 1",
       "body": "W1706 made up: a queued item's text 1",
       "body_hash": "61910fa34c2d3aaa1d777cfb82b1cbd2",
       "state": "in_review"
      },
      {
-      "content_key": "w1706-made-up-tool:item-2",
+      "content_key": "w1706-made-up-tool:2",
       "surface": "w1706-made-up-surface",
-      "reference": "W1706 made-up reference 2",
+      "reference": "w1706 2",
       "body": "W1706 made up: a queued item's text 2",
       "body_hash": "1649da07943c5f79db39292829c049c6",
       "state": "in_review"
@@ -538,16 +748,17 @@
    },
    "counts": {
     "rules": 7,
-    "tools": 5,
+    "tools": 7,
     "learner_content": 2
    },
    "whole": "one decision covers everything in this pack; a change to any part re-opens review",
    "learner_content_basis": "every item: this account is a scholar on the roster, and a scholar on the roster decides on each",
    "children_tools": {
     "open": false,
-    "pack_hash": "a2cf1ea5e47f78c14c539ff56bcda013",
+    "pack_hash": "8a2cd07021f9cec4de7f4df6260e0841",
     "pack_state": "awaiting_review",
-    "basis": "HELD: the scholar's approval pack is awaiting review: no scholar has decided on this pack"
+    "released": false,
+    "basis": "HELD: the scholar's approval pack is awaiting review: no scholar has decided on this pack; and no dated release record of the Owner's names this pack (only the Owner's command on the machine writes one)"
    },
    "footing": {
     "authentication": "on",
@@ -557,14 +768,14 @@
   }
  },
  "pack_md_scholar": {
-  "status": 200,
   "content_type": "text/markdown; charset=utf-8",
-  "text": "# The approval pack for the children's tools\n\nPack a2cf1ea5e47f78c14c539ff56bcda013 - state: awaiting review. no scholar has decided on this pack.\n\nOne decision covers everything below. A change to any part re-opens review.\n\n## 1. The rules every children's tool keeps\n\n- **R1** W1706 made up: rule 1\n- **R2** W1706 made up: rule 2\n- **R3** W1706 made up: rule 3\n- **R4** W1706 made up: rule 4\n- **R5** W1706 made up: rule 5\n- **R6** W1706 made up: rule 6\n- **R7** W1706 made up: rule 7\n\n## 2. The tools, as a child would meet them\n\n### W1706 made up: tool 8\nRun by: W1706 made up: tool 9\n\nWhat the child sees: W1706 made up: tool 10\n\n1. W1706 made up: tool 11\n2. W1706 made up: tool 12\n3. W1706 made up: tool 13\n4. W1706 made up: tool 14\n5. W1706 made up: tool 15\n6. W1706 made up: tool 16\n\nExact wording on screen:\n> W1706 made up: tool 17\n> W1706 made up: tool 18\n> W1706 made up: tool 19\n> W1706 made up: tool 20\n> W1706 made up: tool 21\n\nWhere any Arabic comes from: W1706 made up: tool 22\n\n### W1706 made up: tool 25\nRun by: W1706 made up: tool 26\n\nWhat the child sees: W1706 made up: tool 27\n\n1. W1706 made up: tool 28\n2. W1706 made up: tool 29\n3. W1706 made up: tool 30\n4. W1706 made up: tool 31\n5. W1706 made up: tool 32\n\nExact wording on screen:\n> W1706 made up: tool 33\n> W1706 made up: tool 34\n> W1706 made up: tool 35\n> W1706 made up: tool 36\n\nWhere any Arabic comes from: W1706 made up: tool 37\n\n### W1706 made up: tool 41\nRun by: W1706 made up: tool 42\n\nWhat the child sees: W1706 made up: tool 43\n\n1. W1706 made up: tool 44\n2. W1706 made up: tool 45\n3. W1706 made up: tool 46\n4. W1706 made up: tool 47\n5. W1706 made up: tool 48\n\nExact wording on screen:\n> W1706 made up: tool 49\n> W1706 made up: tool 50\n> W1706 made up: tool 51\n> W1706 made up: tool 52\n\nWhere any Arabic comes from: W1706 made up: tool 53\n\n### W1706 made up: tool 55\nRun by: W1706 made up: tool 56\n\nWhat the child sees: W1706 made up: tool 57\n\n1. W1706 made up: tool 58\n2. W1706 made up: tool 59\n3. W1706 made up: tool 60\n4. W1706 made up: tool 61\n\nExact wording on screen:\n> W1706 made up: tool 62\n> W1706 made up: tool 63\n\nWhere any Arabic comes from: W1706 made up: tool 64\n\n### W1706 made up: tool 66\nRun by: W1706 made up: tool 56\n\nWhat the child sees: W1706 made up: tool 67\n\n1. W1706 made up: tool 68\n2. W1706 made up: tool 69\n3. W1706 made up: tool 70\n4. W1706 made up: tool 71\n\nExact wording on screen:\n> W1706 made up: tool 80\n> W1706 made up: tool 81\n> W1706 made up: tool 82\n\nQuestions, each with the answers to choose from:\n- W1706 made up: tool 72 (W1706 made up: tool 73 / W1706 made up: tool 74 / W1706 made up: tool 75 / W1706 made up: tool 76)\n- W1706 made up: tool 77 (W1706 made up: tool 78 / W1706 made up: tool 79 / W1706 made up: tool 76)\n\nWhere any Arabic comes from: W1706 made up: tool 83\n\n## 3. Learner-facing text awaiting or holding a decision\n\n### w1706-made-up-tool:item-1 (w1706-made-up-surface) - in_review\n\nW1706 made up: a queued item's text 1\n\n### w1706-made-up-tool:item-2 (w1706-made-up-surface) - in_review\n\nW1706 made up: a queued item's text 2\n\n"
+  "status": 200,
+  "text": "# The approval pack for the children's tools\n\nPack 8a2cd07021f9cec4de7f4df6260e0841 - state: awaiting review. no scholar has decided on this pack.\n\nOne decision covers everything below. A change to any part re-opens review.\n\n## 1. The rules every children's tool keeps\n\n- **R1** Qur'anic Arabic is never written by AI. Every verse a child sees is fetched from a sourced edition, with the edition named on the screen.\n- **R2** A child's recitation is never scored, never marked, and nothing appears to correct it. A reference recitation may be listened to; it is a published reciter's, never a synthesised voice.\n- **R3** A child's audio never leaves the device and is never sent to an outside service.\n- **R4** No rankings or leaderboards, no awards, no streaks. A challenge is only against the child's own past, and a circle sees only its shared total.\n- **R5** No religious ruling and no composed explanation of a verse is shown unless this scholar has approved that exact text; anything else is withheld, and the screen says so.\n- **R6** A parent or teacher runs every children's tool. A child does not sign in, and no child's name, age or school is recorded.\n- **R7** Nothing about a child's progress is kept as a measure of the child; what is kept is which portions were practised and when, for the adult running the tool.\n\n## 2. The tools, as a child would meet them\n\n### Memorisation practice, run by a parent or teacher\nRun by: a parent or teacher, on their own screen, sitting with the child. The adult chooses the verse; the child does not sign in and is not named\n\nWhat the child sees: The first word of one verse, fetched from the named edition, with the edition named (more of its first words if the adult chooses). The next word, or the whole verse, only when the adult shows it. No mark, no score, no count, and no record of how it went.\n\n1. The adult chooses a surah and a verse the child is learning.\n2. The screen shows the verse's first word, as fetched from the named edition, and names the edition.\n3. The child says the rest of the verse from memory to the adult. Nothing listens, and nothing marks it.\n4. If the child pauses, the adult may show the next word.\n5. The adult may show the whole verse, for the child to look at with them.\n6. Nothing is recorded: not the child, not the verse, and not how it went.\n\nExact wording on screen:\n> Say the rest of this verse from memory, to the grown-up with you.\n> Nothing here listens to you or marks you.\n> Show the next word\n> Show the whole verse\n> This verse is shown as it was fetched from:\n> The Arabic shown here is the verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this screen.\n\nWhere any Arabic comes from: the verse as fetched from alquran.cloud, edition quran-uthmani, with the edition and its provenance named beside it. Nothing is generated, and a verse that cannot be fetched is not shown.\n\nWhat it receives: from the adult only: the surah and verse chosen, how many first words to show, and whether to show the next word or the whole verse. Nothing from the child: nothing listens, and the route takes no name, voice or answer.\n\nWhat it retains: Nothing about the child, the adult or how it went. A verse this machine had not fetched before is kept, as the edition gave it, in the platform's shared Quran text cache (quran_cache/ in the data folder), which every Quran tool reads; it holds nothing of who asked, stays until the cache is cleared, and the person who runs the machine can remove it.\n\nIts screen: /children/memorisation-practice (held, like the tool, until the gate opens)\n\n### A challenge against the child's own past, run by a parent or teacher\nRun by: a parent or teacher, signed in on their own account. The child is one of the adult's numbered children, 1 to 9, and is never named\n\nWhat the child sees: How many portions they have practised this week, beside their own earlier weeks. Never another child's number, and no rank, award, streak or score.\n\n1. After a practice, the adult notes the portion the child practised: a surah, and its first and last verse.\n2. The platform keeps which portion was practised and on which day, for this adult and this numbered child only.\n3. The adult opens the challenge. It shows this week's count of portions practised beside the child's own earlier weeks.\n4. Nothing compares the child with any other child, and nothing counts days in a row.\n5. The adult can remove the child's record at any time, and nothing of it is kept afterwards.\n\nExact wording on screen:\n> Portions practised this week: {this_week}.\n> Last week: {last_week}.\n> Can you practise as many this week as last week?\n> This is only about you. Nobody else sees it, and you are not compared with anyone.\n\nWhere any Arabic comes from: none: this tool shows no Arabic, only the surah and verse numbers the adult noted.\n\nWhat it receives: from the signed-in adult only: which of their numbered children (1 to 9) it is for and, when the adult notes one, the portion practised (a surah, its first verse and its last). Nothing from the child, and no child's name, age or school.\n\nWhat it retains: which portion was practised and on which day, for each numbered child, in one file for this adult (children_practice/ in the data folder, named by a digest of the adult's account, never by a name). It stays until the adult removes the child's record, which takes all of it; nothing expires it by itself, and the person who runs the machine can remove the file. The weekly counts are worked out when read and are not kept.\n\nIts screen: /children/own-past-challenge (held, like the tool, until the gate opens)\n\n### Teaching aids for a teacher\nRun by: a teacher, or a parent teaching, signed in on their own account and preparing a lesson\n\nWhat the child sees: A sheet of one portion, shown or printed: each verse as fetched from the named edition, with the edition named, or for recall practice only each verse's first word. No mark, score or name is on it.\n\n1. The teacher chooses a surah, and the first and last verse of a portion of at most 40 verses.\n2. The sheet lists each verse of the portion as fetched from the named edition, and names the edition.\n3. For recall practice, the teacher may choose the sheet that shows only each verse's first word.\n4. A verse that cannot be fetched is named as missing, and nothing is put in its place.\n5. Nothing is recorded about the teacher's class or any child.\n\nExact wording on screen:\n> Portion: surah {surah}, verses {from_ayah} to {to_ayah}.\n> Each verse is shown as it was fetched from:\n> Say the rest of each verse from memory.\n> Not available, so not shown:\n> The Arabic on this sheet is each verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this sheet.\n\nWhere any Arabic comes from: each verse as fetched from alquran.cloud, edition quran-uthmani, with the edition named on the sheet. Nothing is generated, and a verse that cannot be fetched is named as missing and not shown.\n\nWhat it receives: from the signed-in teacher only: the surah, the first and last verse of the portion, and whether to show only each verse's first word. Nothing about the class or any child.\n\nWhat it retains: Nothing about the child, the adult or how it went. A verse this machine had not fetched before is kept, as the edition gave it, in the platform's shared Quran text cache (quran_cache/ in the data folder), which every Quran tool reads; it holds nothing of who asked, stays until the cache is cleared, and the person who runs the machine can remove it.\n\nIts screen: /children/teaching-aids (held, like the tool, until the gate opens)\n\n### Private written reflection, on prompts a scholar has approved\nRun by: a parent or teacher, signed in on their own account, sitting with the child\n\nWhat the child sees: One reflection prompt at a time, in the exact words a scholar approved, and a space to write in. What they write stays on the device; nobody sees it unless the child shows them.\n\n1. A person proposes each prompt, which goes to the scholar's review. This platform composes none.\n2. Only a prompt a scholar on the roster has approved, in its exact words, is shown.\n3. The child writes in the space on the device. Nothing they write is sent anywhere.\n4. Nothing reads, judges or keeps what the child wrote, and nothing says anything about the child's faith.\n\nExact wording on screen:\n> Write what you think. There is no right or wrong answer.\n> What you write stays on this device. Nobody sees it unless you show them.\n\nWhere any Arabic comes from: none: a prompt holds no Arabic. One that does is refused when it is proposed, because every verse a child sees is fetched from a named edition.\n\nWhat it receives: nothing from the child: no route here takes a reflection. The route reads, from the review store, the prompts a scholar on the roster approved, for the signed-in adult.\n\nWhat it retains: nothing: what the child writes stays on the device and is never sent, so nothing of it is kept.\n\nIts screen: /children/private-reflection (held, like the tool, until the gate opens)\n\n### Check-ins the child answers, run by a parent or teacher\nRun by: a parent or teacher, signed in on their own account, sitting with the child\n\nWhat the child sees: A few short questions about their practice, each with answers to choose from, including I'd rather not say. Any question can be skipped. Nothing is guessed about the child, and nothing they answer is sent or kept.\n\n1. The adult opens the check-in with the child.\n2. The child reads each question and chooses an answer, or skips it.\n3. The answers are shown back on the screen, to the child and the adult.\n4. When the screen is closed the answers are gone: nothing the child chose is sent or kept, and nothing is worked out from it.\n\nExact wording on screen:\n> Answer only if you want to. You can skip any question.\n> Your answers stay on this screen. They are not saved or sent.\n> Skip\n\nQuestions, each with the answers to choose from:\n- How did practising feel today? (Easy / Just right / Hard / I'd rather not say)\n- Is there anything you would like help with next time? (Yes / No / I'd rather not say)\n\nWhere any Arabic comes from: none: this tool shows no Arabic.\n\nWhat it receives: nothing from the child: no route here takes an answer. The signed-in adult asks for the questions, which are this entry's own.\n\nWhat it retains: nothing: the child's answers stay on the screen and are gone when it is closed.\n\nIts screen: /children/self-check-in (held, like the tool, until the gate opens)\n\n### The tajwid companion, run by a parent or teacher\nRun by: a parent or teacher, signed in on their own account, sitting with the child. The child is one of the adult's numbered children, 1 to 9, and is never named\n\nWhat the child sees: The tajwid rules a scholar on the roster has approved, each in its exact approved words, naming its transmission (Hafs from Asim). Beside each rule, its example is said as not available until a recitation source's terms permit it, with nothing in its place. The child may record themselves and listen back on the device. Their teacher's written words, if any. No mark, score, count of mistakes or correction of the recitation.\n\n1. A person proposes each rule, which goes to the scholar's review. This platform composes none and types no Arabic.\n2. Only a rule a scholar on the roster has approved, in its exact words, is shown, with its transmission; an edited rule waits for a new approval.\n3. Each rule's example is said as not available until a recitation source's terms permit it, and nothing is put in its place: no other recording and no synthesised voice.\n4. The child may record themselves and listen back. The recording stays on the device: it is never sent or kept, and it is gone when it is discarded or the page is closed.\n5. Nothing listens to, scores, marks or corrects the recitation.\n6. The teacher may write words of feedback for the child. They are kept for the teacher and this numbered child only, never as a score, until the teacher removes them.\n\nExact wording on screen:\n> Read the rule with the grown-up with you, then try it yourself.\n> Record yourself and listen back on this device. Nothing is sent, kept or marked, and your recording is gone when you discard it or close this page.\n> Your teacher's words for you:\n> A scholar approved this rule in these exact words:\n\nWhere any Arabic comes from: none typed: a rule holds no Arabic script (one that does is refused when it is proposed); a verse a rule names is named by its address, and an example is named by its address in a recitation source whose terms permit the use, and none does yet.\n\nWhat it receives: from the signed-in adult only: which of their numbered children (1 to 9) it is for and, when the adult writes it, their feedback in words (and the approved rule it is about). Nothing from the child: no route takes a recording, a voice, a name or an answer.\n\nWhat it retains: the teacher's written feedback for each numbered child, in one file for this adult (children_practice/ in the data folder, named by a digest of the adult's account, never by a name), until the teacher removes it; the person who runs the machine can remove the file. Nothing of the child's recording: it stays on the device. The rules are the review store's, which a person proposed and a scholar approved.\n\nIts screen: /children/tajwid-companion (held, like the tool, until the gate opens)\n\n### A circle's shared total, run by a teacher\nRun by: a teacher, signed in on their own account, for a circle of at least three of their numbered children (1 to 9). No child is named, signed in or given an account\n\nWhat the child sees: How many portions their circle practised this week, beside the circle's own earlier weeks. Never one child's count, a rank, a name or a comparison of one child with another.\n\n1. The teacher keeps one children's circle of at least three of their numbered children.\n2. After a practice, the teacher notes the portion a child of the circle practised: a surah, and its first and last verse. Which child it was is checked against the circle and is not kept.\n3. The platform keeps which portions were noted for the circle and on which day, for this teacher only.\n4. The total shows this week's portions for the circle beside its own earlier weeks.\n5. Nothing counts one child, ranks children or compares one with another, and nothing counts days in a row.\n6. The teacher can remove the circle at any time, and nothing of it is kept afterwards.\n\nExact wording on screen:\n> Our circle practised {this_week} portions this week.\n> Last week our circle practised {last_week}.\n> This is the whole circle's total. Nobody is counted alone, and nobody is compared with anyone.\n\nWhere any Arabic comes from: none: this tool shows no Arabic, only counts of the portions the teacher noted.\n\nWhat it receives: from the signed-in teacher only: the numbered children (1 to 9) in their circle and, when the teacher notes one, the portion practised (a surah, its first verse and its last) and which of the circle's numbered children practised it, which is checked and not kept. Nothing from the child, and no child's name, age or school.\n\nWhat it retains: the circle (its numbered children and the day each was added) and which portions were noted for the circle on which day, without which child, in one file for this teacher (children_practice/ in the data folder, named by a digest of the teacher's account, never by a name). It stays until the teacher removes the circle, which takes all of it; the person who runs the machine can remove the file. The weekly totals are worked out when read and are not kept.\n\nIts screen: /children/circle-total (held, like the tool, until the gate opens)\n\n## 3. Learner-facing text awaiting or holding a decision\n\n### w1706-made-up-tool:1 (w1706-made-up-surface) - in_review\n\nW1706 made up: a queued item's text 1\n\n### w1706-made-up-tool:2 (w1706-made-up-surface) - in_review\n\nW1706 made up: a queued item's text 2\n\n"
  },
  "pack_admin": {
   "status": 200,
   "body": {
-   "pack_hash": "a2cf1ea5e47f78c14c539ff56bcda013",
+   "pack_hash": "8a2cd07021f9cec4de7f4df6260e0841",
    "state": "awaiting_review",
    "basis": "no scholar has decided on this pack",
    "decision": null,
@@ -572,184 +783,259 @@
     "rules": [
      {
       "id": "R1",
-      "rule": "W1706 made up: rule 1"
+      "rule": "Qur'anic Arabic is never written by AI. Every verse a child sees is fetched from a sourced edition, with the edition named on the screen."
      },
      {
       "id": "R2",
-      "rule": "W1706 made up: rule 2"
+      "rule": "A child's recitation is never scored, never marked, and nothing appears to correct it. A reference recitation may be listened to; it is a published reciter's, never a synthesised voice."
      },
      {
       "id": "R3",
-      "rule": "W1706 made up: rule 3"
+      "rule": "A child's audio never leaves the device and is never sent to an outside service."
      },
      {
       "id": "R4",
-      "rule": "W1706 made up: rule 4"
+      "rule": "No rankings or leaderboards, no awards, no streaks. A challenge is only against the child's own past, and a circle sees only its shared total."
      },
      {
       "id": "R5",
-      "rule": "W1706 made up: rule 5"
+      "rule": "No religious ruling and no composed explanation of a verse is shown unless this scholar has approved that exact text; anything else is withheld, and the screen says so."
      },
      {
       "id": "R6",
-      "rule": "W1706 made up: rule 6"
+      "rule": "A parent or teacher runs every children's tool. A child does not sign in, and no child's name, age or school is recorded."
      },
      {
       "id": "R7",
-      "rule": "W1706 made up: rule 7"
+      "rule": "Nothing about a child's progress is kept as a measure of the child; what is kept is which portions were practised and when, for the adult running the tool."
      }
     ],
     "tools": [
      {
       "id": "memorisation-practice",
-      "name": "W1706 made up: tool 8",
-      "run_by": "W1706 made up: tool 9",
-      "what_a_child_sees": "W1706 made up: tool 10",
+      "name": "Memorisation practice, run by a parent or teacher",
+      "run_by": "a parent or teacher, on their own screen, sitting with the child. The adult chooses the verse; the child does not sign in and is not named",
+      "what_a_child_sees": "The first word of one verse, fetched from the named edition, with the edition named (more of its first words if the adult chooses). The next word, or the whole verse, only when the adult shows it. No mark, no score, no count, and no record of how it went.",
       "steps": [
-       "W1706 made up: tool 11",
-       "W1706 made up: tool 12",
-       "W1706 made up: tool 13",
-       "W1706 made up: tool 14",
-       "W1706 made up: tool 15",
-       "W1706 made up: tool 16"
+       "The adult chooses a surah and a verse the child is learning.",
+       "The screen shows the verse's first word, as fetched from the named edition, and names the edition.",
+       "The child says the rest of the verse from memory to the adult. Nothing listens, and nothing marks it.",
+       "If the child pauses, the adult may show the next word.",
+       "The adult may show the whole verse, for the child to look at with them.",
+       "Nothing is recorded: not the child, not the verse, and not how it went."
       ],
       "wording": [
-       "W1706 made up: tool 17",
-       "W1706 made up: tool 18",
-       "W1706 made up: tool 19",
-       "W1706 made up: tool 20",
-       "W1706 made up: tool 21"
+       "Say the rest of this verse from memory, to the grown-up with you.",
+       "Nothing here listens to you or marks you.",
+       "Show the next word",
+       "Show the whole verse",
+       "This verse is shown as it was fetched from:",
+       "The Arabic shown here is the verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this screen."
       ],
-      "arabic_from": "W1706 made up: tool 22",
+      "arabic_from": "the verse as fetched from alquran.cloud, edition quran-uthmani, with the edition and its provenance named beside it. Nothing is generated, and a verse that cannot be fetched is not shown.",
+      "receives": "from the adult only: the surah and verse chosen, how many first words to show, and whether to show the next word or the whole verse. Nothing from the child: nothing listens, and the route takes no name, voice or answer.",
+      "retains": "Nothing about the child, the adult or how it went. A verse this machine had not fetched before is kept, as the edition gave it, in the platform's shared Quran text cache (quran_cache/ in the data folder), which every Quran tool reads; it holds nothing of who asked, stays until the cache is cleared, and the person who runs the machine can remove it.",
+      "screen": "/children/memorisation-practice",
       "routes": [
-       "W1706 made up: tool 23",
-       "W1706 made up: tool 24"
+       "GET /api/v1/qep/children/memorisation/{surah_number}/{ayah_number}",
+       "GET /api/v1/qep/children/memorisation/{surah_number}/{ayah_number}/next"
       ]
      },
      {
       "id": "own-past-challenge",
-      "name": "W1706 made up: tool 25",
-      "run_by": "W1706 made up: tool 26",
-      "what_a_child_sees": "W1706 made up: tool 27",
+      "name": "A challenge against the child's own past, run by a parent or teacher",
+      "run_by": "a parent or teacher, signed in on their own account. The child is one of the adult's numbered children, 1 to 9, and is never named",
+      "what_a_child_sees": "How many portions they have practised this week, beside their own earlier weeks. Never another child's number, and no rank, award, streak or score.",
       "steps": [
-       "W1706 made up: tool 28",
-       "W1706 made up: tool 29",
-       "W1706 made up: tool 30",
-       "W1706 made up: tool 31",
-       "W1706 made up: tool 32"
+       "After a practice, the adult notes the portion the child practised: a surah, and its first and last verse.",
+       "The platform keeps which portion was practised and on which day, for this adult and this numbered child only.",
+       "The adult opens the challenge. It shows this week's count of portions practised beside the child's own earlier weeks.",
+       "Nothing compares the child with any other child, and nothing counts days in a row.",
+       "The adult can remove the child's record at any time, and nothing of it is kept afterwards."
       ],
       "wording": [
-       "W1706 made up: tool 33",
-       "W1706 made up: tool 34",
-       "W1706 made up: tool 35",
-       "W1706 made up: tool 36"
+       "Portions practised this week: {this_week}.",
+       "Last week: {last_week}.",
+       "Can you practise as many this week as last week?",
+       "This is only about you. Nobody else sees it, and you are not compared with anyone."
       ],
-      "arabic_from": "W1706 made up: tool 37",
+      "arabic_from": "none: this tool shows no Arabic, only the surah and verse numbers the adult noted.",
+      "receives": "from the signed-in adult only: which of their numbered children (1 to 9) it is for and, when the adult notes one, the portion practised (a surah, its first verse and its last). Nothing from the child, and no child's name, age or school.",
+      "retains": "which portion was practised and on which day, for each numbered child, in one file for this adult (children_practice/ in the data folder, named by a digest of the adult's account, never by a name). It stays until the adult removes the child's record, which takes all of it; nothing expires it by itself, and the person who runs the machine can remove the file. The weekly counts are worked out when read and are not kept.",
+      "screen": "/children/own-past-challenge",
       "routes": [
-       "W1706 made up: tool 38",
-       "W1706 made up: tool 39",
-       "W1706 made up: tool 40"
+       "POST /api/v1/qep/children/challenge/{child}/practised",
+       "GET /api/v1/qep/children/challenge/{child}",
+       "DELETE /api/v1/qep/children/challenge/{child}"
       ]
      },
      {
       "id": "teaching-aids",
-      "name": "W1706 made up: tool 41",
-      "run_by": "W1706 made up: tool 42",
-      "what_a_child_sees": "W1706 made up: tool 43",
+      "name": "Teaching aids for a teacher",
+      "run_by": "a teacher, or a parent teaching, signed in on their own account and preparing a lesson",
+      "what_a_child_sees": "A sheet of one portion, shown or printed: each verse as fetched from the named edition, with the edition named, or for recall practice only each verse's first word. No mark, score or name is on it.",
       "steps": [
-       "W1706 made up: tool 44",
-       "W1706 made up: tool 45",
-       "W1706 made up: tool 46",
-       "W1706 made up: tool 47",
-       "W1706 made up: tool 48"
+       "The teacher chooses a surah, and the first and last verse of a portion of at most 40 verses.",
+       "The sheet lists each verse of the portion as fetched from the named edition, and names the edition.",
+       "For recall practice, the teacher may choose the sheet that shows only each verse's first word.",
+       "A verse that cannot be fetched is named as missing, and nothing is put in its place.",
+       "Nothing is recorded about the teacher's class or any child."
       ],
       "wording": [
-       "W1706 made up: tool 49",
-       "W1706 made up: tool 50",
-       "W1706 made up: tool 51",
-       "W1706 made up: tool 52"
+       "Portion: surah {surah}, verses {from_ayah} to {to_ayah}.",
+       "Each verse is shown as it was fetched from:",
+       "Say the rest of each verse from memory.",
+       "Not available, so not shown:",
+       "The Arabic on this sheet is each verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this sheet."
       ],
-      "arabic_from": "W1706 made up: tool 53",
+      "arabic_from": "each verse as fetched from alquran.cloud, edition quran-uthmani, with the edition named on the sheet. Nothing is generated, and a verse that cannot be fetched is named as missing and not shown.",
+      "receives": "from the signed-in teacher only: the surah, the first and last verse of the portion, and whether to show only each verse's first word. Nothing about the class or any child.",
+      "retains": "Nothing about the child, the adult or how it went. A verse this machine had not fetched before is kept, as the edition gave it, in the platform's shared Quran text cache (quran_cache/ in the data folder), which every Quran tool reads; it holds nothing of who asked, stays until the cache is cleared, and the person who runs the machine can remove it.",
+      "screen": "/children/teaching-aids",
       "routes": [
-       "W1706 made up: tool 54"
+       "GET /api/v1/qep/children/teaching/sheet/{surah_number}"
       ]
      },
      {
       "id": "private-reflection",
-      "name": "W1706 made up: tool 55",
-      "run_by": "W1706 made up: tool 56",
-      "what_a_child_sees": "W1706 made up: tool 57",
+      "name": "Private written reflection, on prompts a scholar has approved",
+      "run_by": "a parent or teacher, signed in on their own account, sitting with the child",
+      "what_a_child_sees": "One reflection prompt at a time, in the exact words a scholar approved, and a space to write in. What they write stays on the device; nobody sees it unless the child shows them.",
       "steps": [
-       "W1706 made up: tool 58",
-       "W1706 made up: tool 59",
-       "W1706 made up: tool 60",
-       "W1706 made up: tool 61"
+       "A person proposes each prompt, which goes to the scholar's review. This platform composes none.",
+       "Only a prompt a scholar on the roster has approved, in its exact words, is shown.",
+       "The child writes in the space on the device. Nothing they write is sent anywhere.",
+       "Nothing reads, judges or keeps what the child wrote, and nothing says anything about the child's faith."
       ],
       "wording": [
-       "W1706 made up: tool 62",
-       "W1706 made up: tool 63"
+       "Write what you think. There is no right or wrong answer.",
+       "What you write stays on this device. Nobody sees it unless you show them."
       ],
-      "arabic_from": "W1706 made up: tool 64",
+      "arabic_from": "none: a prompt holds no Arabic. One that does is refused when it is proposed, because every verse a child sees is fetched from a named edition.",
+      "receives": "nothing from the child: no route here takes a reflection. The route reads, from the review store, the prompts a scholar on the roster approved, for the signed-in adult.",
+      "retains": "nothing: what the child writes stays on the device and is never sent, so nothing of it is kept.",
+      "screen": "/children/private-reflection",
       "routes": [
-       "W1706 made up: tool 65"
+       "GET /api/v1/qep/children/reflection/prompts"
       ]
      },
      {
       "id": "self-check-in",
-      "name": "W1706 made up: tool 66",
-      "run_by": "W1706 made up: tool 56",
-      "what_a_child_sees": "W1706 made up: tool 67",
+      "name": "Check-ins the child answers, run by a parent or teacher",
+      "run_by": "a parent or teacher, signed in on their own account, sitting with the child",
+      "what_a_child_sees": "A few short questions about their practice, each with answers to choose from, including I'd rather not say. Any question can be skipped. Nothing is guessed about the child, and nothing they answer is sent or kept.",
       "steps": [
-       "W1706 made up: tool 68",
-       "W1706 made up: tool 69",
-       "W1706 made up: tool 70",
-       "W1706 made up: tool 71"
+       "The adult opens the check-in with the child.",
+       "The child reads each question and chooses an answer, or skips it.",
+       "The answers are shown back on the screen, to the child and the adult.",
+       "When the screen is closed the answers are gone: nothing the child chose is sent or kept, and nothing is worked out from it."
       ],
       "questions": [
        {
         "id": "feel",
-        "question": "W1706 made up: tool 72",
+        "question": "How did practising feel today?",
         "answers": [
-         "W1706 made up: tool 73",
-         "W1706 made up: tool 74",
-         "W1706 made up: tool 75",
-         "W1706 made up: tool 76"
+         "Easy",
+         "Just right",
+         "Hard",
+         "I'd rather not say"
         ]
        },
        {
         "id": "help",
-        "question": "W1706 made up: tool 77",
+        "question": "Is there anything you would like help with next time?",
         "answers": [
-         "W1706 made up: tool 78",
-         "W1706 made up: tool 79",
-         "W1706 made up: tool 76"
+         "Yes",
+         "No",
+         "I'd rather not say"
         ]
        }
       ],
       "wording": [
-       "W1706 made up: tool 80",
-       "W1706 made up: tool 81",
-       "W1706 made up: tool 82"
+       "Answer only if you want to. You can skip any question.",
+       "Your answers stay on this screen. They are not saved or sent.",
+       "Skip"
       ],
-      "arabic_from": "W1706 made up: tool 83",
+      "arabic_from": "none: this tool shows no Arabic.",
+      "receives": "nothing from the child: no route here takes an answer. The signed-in adult asks for the questions, which are this entry's own.",
+      "retains": "nothing: the child's answers stay on the screen and are gone when it is closed.",
+      "screen": "/children/self-check-in",
       "routes": [
-       "W1706 made up: tool 84"
+       "GET /api/v1/qep/children/check-in/questions"
+      ]
+     },
+     {
+      "id": "tajwid-companion",
+      "name": "The tajwid companion, run by a parent or teacher",
+      "run_by": "a parent or teacher, signed in on their own account, sitting with the child. The child is one of the adult's numbered children, 1 to 9, and is never named",
+      "what_a_child_sees": "The tajwid rules a scholar on the roster has approved, each in its exact approved words, naming its transmission (Hafs from Asim). Beside each rule, its example is said as not available until a recitation source's terms permit it, with nothing in its place. The child may record themselves and listen back on the device. Their teacher's written words, if any. No mark, score, count of mistakes or correction of the recitation.",
+      "steps": [
+       "A person proposes each rule, which goes to the scholar's review. This platform composes none and types no Arabic.",
+       "Only a rule a scholar on the roster has approved, in its exact words, is shown, with its transmission; an edited rule waits for a new approval.",
+       "Each rule's example is said as not available until a recitation source's terms permit it, and nothing is put in its place: no other recording and no synthesised voice.",
+       "The child may record themselves and listen back. The recording stays on the device: it is never sent or kept, and it is gone when it is discarded or the page is closed.",
+       "Nothing listens to, scores, marks or corrects the recitation.",
+       "The teacher may write words of feedback for the child. They are kept for the teacher and this numbered child only, never as a score, until the teacher removes them."
+      ],
+      "wording": [
+       "Read the rule with the grown-up with you, then try it yourself.",
+       "Record yourself and listen back on this device. Nothing is sent, kept or marked, and your recording is gone when you discard it or close this page.",
+       "Your teacher's words for you:",
+       "A scholar approved this rule in these exact words:"
+      ],
+      "arabic_from": "none typed: a rule holds no Arabic script (one that does is refused when it is proposed); a verse a rule names is named by its address, and an example is named by its address in a recitation source whose terms permit the use, and none does yet.",
+      "receives": "from the signed-in adult only: which of their numbered children (1 to 9) it is for and, when the adult writes it, their feedback in words (and the approved rule it is about). Nothing from the child: no route takes a recording, a voice, a name or an answer.",
+      "retains": "the teacher's written feedback for each numbered child, in one file for this adult (children_practice/ in the data folder, named by a digest of the adult's account, never by a name), until the teacher removes it; the person who runs the machine can remove the file. Nothing of the child's recording: it stays on the device. The rules are the review store's, which a person proposed and a scholar approved.",
+      "screen": "/children/tajwid-companion",
+      "routes": [
+       "GET /api/v1/qep/children/companion/{child}",
+       "POST /api/v1/qep/children/companion/{child}/feedback",
+       "DELETE /api/v1/qep/children/companion/{child}/feedback"
+      ]
+     },
+     {
+      "id": "circle-total",
+      "name": "A circle's shared total, run by a teacher",
+      "run_by": "a teacher, signed in on their own account, for a circle of at least three of their numbered children (1 to 9). No child is named, signed in or given an account",
+      "what_a_child_sees": "How many portions their circle practised this week, beside the circle's own earlier weeks. Never one child's count, a rank, a name or a comparison of one child with another.",
+      "steps": [
+       "The teacher keeps one children's circle of at least three of their numbered children.",
+       "After a practice, the teacher notes the portion a child of the circle practised: a surah, and its first and last verse. Which child it was is checked against the circle and is not kept.",
+       "The platform keeps which portions were noted for the circle and on which day, for this teacher only.",
+       "The total shows this week's portions for the circle beside its own earlier weeks.",
+       "Nothing counts one child, ranks children or compares one with another, and nothing counts days in a row.",
+       "The teacher can remove the circle at any time, and nothing of it is kept afterwards."
+      ],
+      "wording": [
+       "Our circle practised {this_week} portions this week.",
+       "Last week our circle practised {last_week}.",
+       "This is the whole circle's total. Nobody is counted alone, and nobody is compared with anyone."
+      ],
+      "arabic_from": "none: this tool shows no Arabic, only counts of the portions the teacher noted.",
+      "receives": "from the signed-in teacher only: the numbered children (1 to 9) in their circle and, when the teacher notes one, the portion practised (a surah, its first verse and its last) and which of the circle's numbered children practised it, which is checked and not kept. Nothing from the child, and no child's name, age or school.",
+      "retains": "the circle (its numbered children and the day each was added) and which portions were noted for the circle on which day, without which child, in one file for this teacher (children_practice/ in the data folder, named by a digest of the teacher's account, never by a name). It stays until the teacher removes the circle, which takes all of it; the person who runs the machine can remove the file. The weekly totals are worked out when read and are not kept.",
+      "screen": "/children/circle-total",
+      "routes": [
+       "POST /api/v1/qep/children/circle",
+       "POST /api/v1/qep/children/circle/portions",
+       "GET /api/v1/qep/children/circle/total",
+       "DELETE /api/v1/qep/children/circle"
       ]
      }
     ],
     "learner_content": [
      {
-      "content_key": "w1706-made-up-tool:item-1",
+      "content_key": "w1706-made-up-tool:1",
       "surface": "w1706-made-up-surface",
-      "reference": "W1706 made-up reference 1",
+      "reference": "w1706 1",
       "body": "W1706 made up: a queued item's text 1",
       "body_hash": "61910fa34c2d3aaa1d777cfb82b1cbd2",
       "state": "in_review"
      },
      {
-      "content_key": "w1706-made-up-tool:item-2",
+      "content_key": "w1706-made-up-tool:2",
       "surface": "w1706-made-up-surface",
-      "reference": "W1706 made-up reference 2",
+      "reference": "w1706 2",
       "body": "W1706 made up: a queued item's text 2",
       "body_hash": "1649da07943c5f79db39292829c049c6",
       "state": "in_review"
@@ -758,16 +1044,17 @@
    },
    "counts": {
     "rules": 7,
-    "tools": 5,
+    "tools": 7,
     "learner_content": 2
    },
    "whole": "one decision covers everything in this pack; a change to any part re-opens review",
    "learner_content_basis": "every item: an administrator reads the whole review store",
    "children_tools": {
     "open": false,
-    "pack_hash": "a2cf1ea5e47f78c14c539ff56bcda013",
+    "pack_hash": "8a2cd07021f9cec4de7f4df6260e0841",
     "pack_state": "awaiting_review",
-    "basis": "HELD: the scholar's approval pack is awaiting review: no scholar has decided on this pack"
+    "released": false,
+    "basis": "HELD: the scholar's approval pack is awaiting review: no scholar has decided on this pack; and no dated release record of the Owner's names this pack (only the Owner's command on the machine writes one)"
    },
    "footing": {
     "authentication": "on",
@@ -777,9 +1064,9 @@
   }
  },
  "pack_md_admin": {
-  "status": 200,
   "content_type": "text/markdown; charset=utf-8",
-  "text": "# The approval pack for the children's tools\n\nPack a2cf1ea5e47f78c14c539ff56bcda013 - state: awaiting review. no scholar has decided on this pack.\n\nOne decision covers everything below. A change to any part re-opens review.\n\n## 1. The rules every children's tool keeps\n\n- **R1** W1706 made up: rule 1\n- **R2** W1706 made up: rule 2\n- **R3** W1706 made up: rule 3\n- **R4** W1706 made up: rule 4\n- **R5** W1706 made up: rule 5\n- **R6** W1706 made up: rule 6\n- **R7** W1706 made up: rule 7\n\n## 2. The tools, as a child would meet them\n\n### W1706 made up: tool 8\nRun by: W1706 made up: tool 9\n\nWhat the child sees: W1706 made up: tool 10\n\n1. W1706 made up: tool 11\n2. W1706 made up: tool 12\n3. W1706 made up: tool 13\n4. W1706 made up: tool 14\n5. W1706 made up: tool 15\n6. W1706 made up: tool 16\n\nExact wording on screen:\n> W1706 made up: tool 17\n> W1706 made up: tool 18\n> W1706 made up: tool 19\n> W1706 made up: tool 20\n> W1706 made up: tool 21\n\nWhere any Arabic comes from: W1706 made up: tool 22\n\n### W1706 made up: tool 25\nRun by: W1706 made up: tool 26\n\nWhat the child sees: W1706 made up: tool 27\n\n1. W1706 made up: tool 28\n2. W1706 made up: tool 29\n3. W1706 made up: tool 30\n4. W1706 made up: tool 31\n5. W1706 made up: tool 32\n\nExact wording on screen:\n> W1706 made up: tool 33\n> W1706 made up: tool 34\n> W1706 made up: tool 35\n> W1706 made up: tool 36\n\nWhere any Arabic comes from: W1706 made up: tool 37\n\n### W1706 made up: tool 41\nRun by: W1706 made up: tool 42\n\nWhat the child sees: W1706 made up: tool 43\n\n1. W1706 made up: tool 44\n2. W1706 made up: tool 45\n3. W1706 made up: tool 46\n4. W1706 made up: tool 47\n5. W1706 made up: tool 48\n\nExact wording on screen:\n> W1706 made up: tool 49\n> W1706 made up: tool 50\n> W1706 made up: tool 51\n> W1706 made up: tool 52\n\nWhere any Arabic comes from: W1706 made up: tool 53\n\n### W1706 made up: tool 55\nRun by: W1706 made up: tool 56\n\nWhat the child sees: W1706 made up: tool 57\n\n1. W1706 made up: tool 58\n2. W1706 made up: tool 59\n3. W1706 made up: tool 60\n4. W1706 made up: tool 61\n\nExact wording on screen:\n> W1706 made up: tool 62\n> W1706 made up: tool 63\n\nWhere any Arabic comes from: W1706 made up: tool 64\n\n### W1706 made up: tool 66\nRun by: W1706 made up: tool 56\n\nWhat the child sees: W1706 made up: tool 67\n\n1. W1706 made up: tool 68\n2. W1706 made up: tool 69\n3. W1706 made up: tool 70\n4. W1706 made up: tool 71\n\nExact wording on screen:\n> W1706 made up: tool 80\n> W1706 made up: tool 81\n> W1706 made up: tool 82\n\nQuestions, each with the answers to choose from:\n- W1706 made up: tool 72 (W1706 made up: tool 73 / W1706 made up: tool 74 / W1706 made up: tool 75 / W1706 made up: tool 76)\n- W1706 made up: tool 77 (W1706 made up: tool 78 / W1706 made up: tool 79 / W1706 made up: tool 76)\n\nWhere any Arabic comes from: W1706 made up: tool 83\n\n## 3. Learner-facing text awaiting or holding a decision\n\n### w1706-made-up-tool:item-1 (w1706-made-up-surface) - in_review\n\nW1706 made up: a queued item's text 1\n\n### w1706-made-up-tool:item-2 (w1706-made-up-surface) - in_review\n\nW1706 made up: a queued item's text 2\n\n"
+  "status": 200,
+  "text": "# The approval pack for the children's tools\n\nPack 8a2cd07021f9cec4de7f4df6260e0841 - state: awaiting review. no scholar has decided on this pack.\n\nOne decision covers everything below. A change to any part re-opens review.\n\n## 1. The rules every children's tool keeps\n\n- **R1** Qur'anic Arabic is never written by AI. Every verse a child sees is fetched from a sourced edition, with the edition named on the screen.\n- **R2** A child's recitation is never scored, never marked, and nothing appears to correct it. A reference recitation may be listened to; it is a published reciter's, never a synthesised voice.\n- **R3** A child's audio never leaves the device and is never sent to an outside service.\n- **R4** No rankings or leaderboards, no awards, no streaks. A challenge is only against the child's own past, and a circle sees only its shared total.\n- **R5** No religious ruling and no composed explanation of a verse is shown unless this scholar has approved that exact text; anything else is withheld, and the screen says so.\n- **R6** A parent or teacher runs every children's tool. A child does not sign in, and no child's name, age or school is recorded.\n- **R7** Nothing about a child's progress is kept as a measure of the child; what is kept is which portions were practised and when, for the adult running the tool.\n\n## 2. The tools, as a child would meet them\n\n### Memorisation practice, run by a parent or teacher\nRun by: a parent or teacher, on their own screen, sitting with the child. The adult chooses the verse; the child does not sign in and is not named\n\nWhat the child sees: The first word of one verse, fetched from the named edition, with the edition named (more of its first words if the adult chooses). The next word, or the whole verse, only when the adult shows it. No mark, no score, no count, and no record of how it went.\n\n1. The adult chooses a surah and a verse the child is learning.\n2. The screen shows the verse's first word, as fetched from the named edition, and names the edition.\n3. The child says the rest of the verse from memory to the adult. Nothing listens, and nothing marks it.\n4. If the child pauses, the adult may show the next word.\n5. The adult may show the whole verse, for the child to look at with them.\n6. Nothing is recorded: not the child, not the verse, and not how it went.\n\nExact wording on screen:\n> Say the rest of this verse from memory, to the grown-up with you.\n> Nothing here listens to you or marks you.\n> Show the next word\n> Show the whole verse\n> This verse is shown as it was fetched from:\n> The Arabic shown here is the verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this screen.\n\nWhere any Arabic comes from: the verse as fetched from alquran.cloud, edition quran-uthmani, with the edition and its provenance named beside it. Nothing is generated, and a verse that cannot be fetched is not shown.\n\nWhat it receives: from the adult only: the surah and verse chosen, how many first words to show, and whether to show the next word or the whole verse. Nothing from the child: nothing listens, and the route takes no name, voice or answer.\n\nWhat it retains: Nothing about the child, the adult or how it went. A verse this machine had not fetched before is kept, as the edition gave it, in the platform's shared Quran text cache (quran_cache/ in the data folder), which every Quran tool reads; it holds nothing of who asked, stays until the cache is cleared, and the person who runs the machine can remove it.\n\nIts screen: /children/memorisation-practice (held, like the tool, until the gate opens)\n\n### A challenge against the child's own past, run by a parent or teacher\nRun by: a parent or teacher, signed in on their own account. The child is one of the adult's numbered children, 1 to 9, and is never named\n\nWhat the child sees: How many portions they have practised this week, beside their own earlier weeks. Never another child's number, and no rank, award, streak or score.\n\n1. After a practice, the adult notes the portion the child practised: a surah, and its first and last verse.\n2. The platform keeps which portion was practised and on which day, for this adult and this numbered child only.\n3. The adult opens the challenge. It shows this week's count of portions practised beside the child's own earlier weeks.\n4. Nothing compares the child with any other child, and nothing counts days in a row.\n5. The adult can remove the child's record at any time, and nothing of it is kept afterwards.\n\nExact wording on screen:\n> Portions practised this week: {this_week}.\n> Last week: {last_week}.\n> Can you practise as many this week as last week?\n> This is only about you. Nobody else sees it, and you are not compared with anyone.\n\nWhere any Arabic comes from: none: this tool shows no Arabic, only the surah and verse numbers the adult noted.\n\nWhat it receives: from the signed-in adult only: which of their numbered children (1 to 9) it is for and, when the adult notes one, the portion practised (a surah, its first verse and its last). Nothing from the child, and no child's name, age or school.\n\nWhat it retains: which portion was practised and on which day, for each numbered child, in one file for this adult (children_practice/ in the data folder, named by a digest of the adult's account, never by a name). It stays until the adult removes the child's record, which takes all of it; nothing expires it by itself, and the person who runs the machine can remove the file. The weekly counts are worked out when read and are not kept.\n\nIts screen: /children/own-past-challenge (held, like the tool, until the gate opens)\n\n### Teaching aids for a teacher\nRun by: a teacher, or a parent teaching, signed in on their own account and preparing a lesson\n\nWhat the child sees: A sheet of one portion, shown or printed: each verse as fetched from the named edition, with the edition named, or for recall practice only each verse's first word. No mark, score or name is on it.\n\n1. The teacher chooses a surah, and the first and last verse of a portion of at most 40 verses.\n2. The sheet lists each verse of the portion as fetched from the named edition, and names the edition.\n3. For recall practice, the teacher may choose the sheet that shows only each verse's first word.\n4. A verse that cannot be fetched is named as missing, and nothing is put in its place.\n5. Nothing is recorded about the teacher's class or any child.\n\nExact wording on screen:\n> Portion: surah {surah}, verses {from_ayah} to {to_ayah}.\n> Each verse is shown as it was fetched from:\n> Say the rest of each verse from memory.\n> Not available, so not shown:\n> The Arabic on this sheet is each verse as fetched from the named edition. A screen reader's synthesised voice does not read it out, and no recitation is offered on this sheet.\n\nWhere any Arabic comes from: each verse as fetched from alquran.cloud, edition quran-uthmani, with the edition named on the sheet. Nothing is generated, and a verse that cannot be fetched is named as missing and not shown.\n\nWhat it receives: from the signed-in teacher only: the surah, the first and last verse of the portion, and whether to show only each verse's first word. Nothing about the class or any child.\n\nWhat it retains: Nothing about the child, the adult or how it went. A verse this machine had not fetched before is kept, as the edition gave it, in the platform's shared Quran text cache (quran_cache/ in the data folder), which every Quran tool reads; it holds nothing of who asked, stays until the cache is cleared, and the person who runs the machine can remove it.\n\nIts screen: /children/teaching-aids (held, like the tool, until the gate opens)\n\n### Private written reflection, on prompts a scholar has approved\nRun by: a parent or teacher, signed in on their own account, sitting with the child\n\nWhat the child sees: One reflection prompt at a time, in the exact words a scholar approved, and a space to write in. What they write stays on the device; nobody sees it unless the child shows them.\n\n1. A person proposes each prompt, which goes to the scholar's review. This platform composes none.\n2. Only a prompt a scholar on the roster has approved, in its exact words, is shown.\n3. The child writes in the space on the device. Nothing they write is sent anywhere.\n4. Nothing reads, judges or keeps what the child wrote, and nothing says anything about the child's faith.\n\nExact wording on screen:\n> Write what you think. There is no right or wrong answer.\n> What you write stays on this device. Nobody sees it unless you show them.\n\nWhere any Arabic comes from: none: a prompt holds no Arabic. One that does is refused when it is proposed, because every verse a child sees is fetched from a named edition.\n\nWhat it receives: nothing from the child: no route here takes a reflection. The route reads, from the review store, the prompts a scholar on the roster approved, for the signed-in adult.\n\nWhat it retains: nothing: what the child writes stays on the device and is never sent, so nothing of it is kept.\n\nIts screen: /children/private-reflection (held, like the tool, until the gate opens)\n\n### Check-ins the child answers, run by a parent or teacher\nRun by: a parent or teacher, signed in on their own account, sitting with the child\n\nWhat the child sees: A few short questions about their practice, each with answers to choose from, including I'd rather not say. Any question can be skipped. Nothing is guessed about the child, and nothing they answer is sent or kept.\n\n1. The adult opens the check-in with the child.\n2. The child reads each question and chooses an answer, or skips it.\n3. The answers are shown back on the screen, to the child and the adult.\n4. When the screen is closed the answers are gone: nothing the child chose is sent or kept, and nothing is worked out from it.\n\nExact wording on screen:\n> Answer only if you want to. You can skip any question.\n> Your answers stay on this screen. They are not saved or sent.\n> Skip\n\nQuestions, each with the answers to choose from:\n- How did practising feel today? (Easy / Just right / Hard / I'd rather not say)\n- Is there anything you would like help with next time? (Yes / No / I'd rather not say)\n\nWhere any Arabic comes from: none: this tool shows no Arabic.\n\nWhat it receives: nothing from the child: no route here takes an answer. The signed-in adult asks for the questions, which are this entry's own.\n\nWhat it retains: nothing: the child's answers stay on the screen and are gone when it is closed.\n\nIts screen: /children/self-check-in (held, like the tool, until the gate opens)\n\n### The tajwid companion, run by a parent or teacher\nRun by: a parent or teacher, signed in on their own account, sitting with the child. The child is one of the adult's numbered children, 1 to 9, and is never named\n\nWhat the child sees: The tajwid rules a scholar on the roster has approved, each in its exact approved words, naming its transmission (Hafs from Asim). Beside each rule, its example is said as not available until a recitation source's terms permit it, with nothing in its place. The child may record themselves and listen back on the device. Their teacher's written words, if any. No mark, score, count of mistakes or correction of the recitation.\n\n1. A person proposes each rule, which goes to the scholar's review. This platform composes none and types no Arabic.\n2. Only a rule a scholar on the roster has approved, in its exact words, is shown, with its transmission; an edited rule waits for a new approval.\n3. Each rule's example is said as not available until a recitation source's terms permit it, and nothing is put in its place: no other recording and no synthesised voice.\n4. The child may record themselves and listen back. The recording stays on the device: it is never sent or kept, and it is gone when it is discarded or the page is closed.\n5. Nothing listens to, scores, marks or corrects the recitation.\n6. The teacher may write words of feedback for the child. They are kept for the teacher and this numbered child only, never as a score, until the teacher removes them.\n\nExact wording on screen:\n> Read the rule with the grown-up with you, then try it yourself.\n> Record yourself and listen back on this device. Nothing is sent, kept or marked, and your recording is gone when you discard it or close this page.\n> Your teacher's words for you:\n> A scholar approved this rule in these exact words:\n\nWhere any Arabic comes from: none typed: a rule holds no Arabic script (one that does is refused when it is proposed); a verse a rule names is named by its address, and an example is named by its address in a recitation source whose terms permit the use, and none does yet.\n\nWhat it receives: from the signed-in adult only: which of their numbered children (1 to 9) it is for and, when the adult writes it, their feedback in words (and the approved rule it is about). Nothing from the child: no route takes a recording, a voice, a name or an answer.\n\nWhat it retains: the teacher's written feedback for each numbered child, in one file for this adult (children_practice/ in the data folder, named by a digest of the adult's account, never by a name), until the teacher removes it; the person who runs the machine can remove the file. Nothing of the child's recording: it stays on the device. The rules are the review store's, which a person proposed and a scholar approved.\n\nIts screen: /children/tajwid-companion (held, like the tool, until the gate opens)\n\n### A circle's shared total, run by a teacher\nRun by: a teacher, signed in on their own account, for a circle of at least three of their numbered children (1 to 9). No child is named, signed in or given an account\n\nWhat the child sees: How many portions their circle practised this week, beside the circle's own earlier weeks. Never one child's count, a rank, a name or a comparison of one child with another.\n\n1. The teacher keeps one children's circle of at least three of their numbered children.\n2. After a practice, the teacher notes the portion a child of the circle practised: a surah, and its first and last verse. Which child it was is checked against the circle and is not kept.\n3. The platform keeps which portions were noted for the circle and on which day, for this teacher only.\n4. The total shows this week's portions for the circle beside its own earlier weeks.\n5. Nothing counts one child, ranks children or compares one with another, and nothing counts days in a row.\n6. The teacher can remove the circle at any time, and nothing of it is kept afterwards.\n\nExact wording on screen:\n> Our circle practised {this_week} portions this week.\n> Last week our circle practised {last_week}.\n> This is the whole circle's total. Nobody is counted alone, and nobody is compared with anyone.\n\nWhere any Arabic comes from: none: this tool shows no Arabic, only counts of the portions the teacher noted.\n\nWhat it receives: from the signed-in teacher only: the numbered children (1 to 9) in their circle and, when the teacher notes one, the portion practised (a surah, its first verse and its last) and which of the circle's numbered children practised it, which is checked and not kept. Nothing from the child, and no child's name, age or school.\n\nWhat it retains: the circle (its numbered children and the day each was added) and which portions were noted for the circle on which day, without which child, in one file for this teacher (children_practice/ in the data folder, named by a digest of the teacher's account, never by a name). It stays until the teacher removes the circle, which takes all of it; the person who runs the machine can remove the file. The weekly totals are worked out when read and are not kept.\n\nIts screen: /children/circle-total (held, like the tool, until the gate opens)\n\n## 3. Learner-facing text awaiting or holding a decision\n\n### w1706-made-up-tool:1 (w1706-made-up-surface) - in_review\n\nW1706 made up: a queued item's text 1\n\n### w1706-made-up-tool:2 (w1706-made-up-surface) - in_review\n\nW1706 made up: a queued item's text 2\n\n"
  },
  "pack_tester": {
   "status": 403,
@@ -788,8 +1075,8 @@
   }
  },
  "pack_md_tester": {
-  "status": 403,
   "content_type": "application/json",
+  "status": 403,
   "body": {
    "detail": "A reviewer's account may not read or write the platform's shared records, which hold other people's and the Owner's (the agent hub, the event ledgers, the scholars' review queue and pack, and a run's Owner fields): it is for trying the platform and leaving feedback. Nothing was changed."
   }
@@ -801,8 +1088,8 @@
   }
  },
  "pack_md_signed_out": {
-  "status": 401,
   "content_type": "application/json",
+  "status": 401,
   "body": {
    "detail": "Not authenticated"
   }
@@ -812,13 +1099,13 @@
   "body": {
    "records": [
     {
-     "intent_id": "intent-8de229a19122",
-     "observation_id": "obs-6dbe4caccef1",
+     "intent_id": "intent-b9140f1e8283",
+     "observation_id": "obs-d1ed525f19a8",
      "surface": "api",
      "source": "user",
-     "asked": "W1706 made up: a request the person made",
+     "asked": "W1706 made up: a second request the person made",
      "asked_basis": "the text this record was made from, exactly as it arrived. For a request a user sent to /observe that is what they typed; for a row the observing seam wrote it is the METHOD AND PATH only, because the seam never reads a request body",
-     "created_at": 1795871483.7753432,
+     "created_at": 1798288039.6822588,
      "compression": "NOT_COMPRESSED",
      "served_by": "native",
      "compression_basis": "NOT COMPRESSED: this run was served by native, which composes structured output from the request rather than inferring anything. THIS IS THE ORDINARY PATH on this deployment, not an edge case — no model is provisioned, so the honest state is that nobody compressed this request",
@@ -836,6 +1123,7 @@
       "stakes"
      ],
      "fields_basis": "NO FIELD IS FILLED: nothing compressed this request, so asked_for, domain, stakes, missing and escalations are absent rather than empty. An empty string or an empty list here would read as a finding — that there is nothing missing, or nothing to escalate",
+     "owner_id": "w1706-made-up-person",
      "decision": "ESCALATE",
      "decision_terms": [
       {
@@ -857,16 +1145,16 @@
      "decision_basis": "ESCALATE on 1 stated term(s): uncompressed_and_grave_or_unknown_domain. Each term's own basis is above; no term was weighted against another and no score was computed"
     },
     {
-     "intent_id": "intent-550a7262eb90",
-     "observation_id": "obs-390ebf2f57ff",
-     "surface": "record_outcome:ai_call",
-     "source": "run_outcome",
-     "asked": "ai_call agent:horizon_compress",
+     "intent_id": "intent-30f76066e46e",
+     "observation_id": "obs-ecd3ab7ed1a9",
+     "surface": "api",
+     "source": "user",
+     "asked": "W1706 made up: a request the person made",
      "asked_basis": "the text this record was made from, exactly as it arrived. For a request a user sent to /observe that is what they typed; for a row the observing seam wrote it is the METHOD AND PATH only, because the seam never reads a request body",
-     "created_at": 1795871483.7673163,
+     "created_at": 1798288039.6048005,
      "compression": "NOT_COMPRESSED",
-     "served_by": null,
-     "compression_basis": "NOT COMPRESSED: NO COMPRESSOR WAS CALLED ON THIS PATH. This record comes from the observing seam, which watches domain requests and run outcomes without asking a model what any of them meant — a model call in front of every domain request would make each one wait on an LLM, and the only answer available on this deployment would come from the deterministic floor, which composes rather than compresses. The absence here is the seam's design and is DISTINCT from a call that was made and did not compress",
+     "served_by": "native",
+     "compression_basis": "NOT COMPRESSED: this run was served by native, which composes structured output from the request rather than inferring anything. THIS IS THE ORDINARY PATH on this deployment, not an edge case — no model is provisioned, so the honest state is that nobody compressed this request",
      "is_external": false,
      "reflection_tag": null,
      "reflection_tag_by": null,
@@ -881,69 +1169,7 @@
       "stakes"
      ],
      "fields_basis": "NO FIELD IS FILLED: nothing compressed this request, so asked_for, domain, stakes, missing and escalations are absent rather than empty. An empty string or an empty list here would read as a finding — that there is nothing missing, or nothing to escalate",
-     "gated": false,
-     "gating_basis": "OBSERVED, NOT ENFORCED. This record was written by the Horizon seam, which watches and records. Nothing acted on its decision: the request was served exactly as it would have been with no seam present, and no downstream component reads this row. AN ESCALATE HERE DID NOT ESCALATE ANYTHING — it is the decision the kernel's stated terms reach over what was observed, recorded as a fact, and it must never be read as evidence that this platform stopped, reviewed, re-routed or refused the request. Whether the seam should gate a named list of grave routes is an open question (P2.11); gating on this decision as it stands would refuse every request this platform serves, because nothing compresses and an uncompressed request of unknown domain fails closed",
-     "run_kind": "ai_call",
-     "run_resource": "agent:horizon_compress",
-     "run_served_by": "native",
-     "run_success": true,
-     "run_provenance_basis": "run_served_by names who served THE RUN. It is deliberately not used as the compression's provenance: nobody compressed this request, and treating a run's server as a compressor would manufacture a COMPRESSED record for a compression that never happened",
-     "decision": "ESCALATE",
-     "decision_terms": [
-      {
-       "term": "guardrail_escalation",
-       "fired": null,
-       "basis": "NOT AVAILABLE: nothing compressed this request, so no escalation list exists. Its absence is not an absence of escalations"
-      },
-      {
-       "term": "required_field_missing",
-       "fired": null,
-       "basis": "NOT AVAILABLE: nothing compressed this request, so no missing-input list exists"
-      },
-      {
-       "term": "uncompressed_and_grave_or_unknown_domain",
-       "fired": true,
-       "basis": "nothing compressed this request and its domain is UNKNOWN, so it cannot be shown to be outside the escalation list. Fail closed: not understanding a request is precisely when proceeding is worst"
-      }
-     ],
-     "decision_basis": "ESCALATE on 1 stated term(s): uncompressed_and_grave_or_unknown_domain. Each term's own basis is above; no term was weighted against another and no score was computed"
-    },
-    {
-     "intent_id": "intent-7546018adbe8",
-     "observation_id": "obs-b6db74c12ea6",
-     "surface": "POST /api/v1/law/w1706-made-up",
-     "source": "domain_route",
-     "asked": "POST /api/v1/law/w1706-made-up",
-     "asked_basis": "the text this record was made from, exactly as it arrived. For a request a user sent to /observe that is what they typed; for a row the observing seam wrote it is the METHOD AND PATH only, because the seam never reads a request body",
-     "created_at": 1795871483.6185658,
-     "compression": "NOT_COMPRESSED",
-     "served_by": null,
-     "compression_basis": "NOT COMPRESSED: NO COMPRESSOR WAS CALLED ON THIS PATH. This record comes from the observing seam, which watches domain requests and run outcomes without asking a model what any of them meant — a model call in front of every domain request would make each one wait on an LLM, and the only answer available on this deployment would come from the deterministic floor, which composes rather than compresses. The absence here is the seam's design and is DISTINCT from a call that was made and did not compress",
-     "is_external": false,
-     "reflection_tag": null,
-     "reflection_tag_by": null,
-     "reflection_tag_at": null,
-     "reflection_tag_basis": "NOT SET: this field holds the USER'S OWN WORDS about their intent and no AI ever writes it. There is no default, no suggestion is persisted as a value, and nothing is inferred from the observation's text. Post to /api/v1/horizon/reflection to set or clear it",
-     "fields_present": [],
-     "fields_absent": [
-      "asked_for",
-      "domain",
-      "escalations",
-      "missing",
-      "stakes"
-     ],
-     "fields_basis": "NO FIELD IS FILLED: nothing compressed this request, so asked_for, domain, stakes, missing and escalations are absent rather than empty. An empty string or an empty list here would read as a finding — that there is nothing missing, or nothing to escalate",
-     "gated": false,
-     "gating_basis": "OBSERVED, NOT ENFORCED. This record was written by the Horizon seam, which watches and records. Nothing acted on its decision: the request was served exactly as it would have been with no seam present, and no downstream component reads this row. AN ESCALATE HERE DID NOT ESCALATE ANYTHING — it is the decision the kernel's stated terms reach over what was observed, recorded as a fact, and it must never be read as evidence that this platform stopped, reviewed, re-routed or refused the request. Whether the seam should gate a named list of grave routes is an open question (P2.11); gating on this decision as it stands would refuse every request this platform serves, because nothing compresses and an uncompressed request of unknown domain fails closed",
-     "observed_because": "a mutating request on the law domain route",
-     "body_read": false,
-     "body_basis": "the request BODY was not read. A domain request body may carry a medical note, a legal matter or a financial detail, and this is a long-lived store with no reader-level rules of its own, so the observation is the method and the path only. This is a deliberate narrowing of what is recorded, not a failure to capture it",
-     "route_domain": "law",
-     "route_domain_basis": "the domain this request's ROUTE belongs to, recorded under its own key and deliberately NOT written into the kernel's `domain` field. `domain` is a COMPRESSION field — it means 'the domain a model determined this request to be about' — and the kernel's escalation test matches that vocabulary: its list is money / legal / faith / medical / safety. Writing a route name there would make a request on the LAW route stop failing closed, because the string 'law' contains none of those words, so the record would read PROCEED on a legal matter nobody compressed. A route name is a true fact about where a request arrived and a false answer to what it was about",
-     "response_status": 200,
-     "handler_raised": null,
-     "served": true,
-     "served_basis": "the handler answered 200",
+     "owner_id": "w1706-made-up-person",
      "decision": "ESCALATE",
      "decision_terms": [
       {
@@ -965,11 +1191,12 @@
      "decision_basis": "ESCALATE on 1 stated term(s): uncompressed_and_grave_or_unknown_domain. Each term's own basis is above; no term was weighted against another and no score was computed"
     }
    ],
-   "total": 3,
-   "not_compressed": 3,
-   "observed_not_enforced": 2,
+   "total": 2,
+   "not_compressed": 2,
+   "observed_not_enforced": 0,
    "history_cap": 2000,
-   "basis": "3 of 3 record(s) were NOT compressed. That is the expected proportion on a deployment with no model provisioned, and it is reported rather than smoothed: a membrane that claimed to compress what it did not would make every decision below it rest on a sentence the platform invented. 2 of them were written by the OBSERVING SEAM and nothing acted on their decision — each carries gated=False with the reason, because an ESCALATE nobody enforced is not an escalation. The stored history is capped at 2000 rows, oldest dropped first, so the earliest row here is not necessarily the first thing that ever happened"
+   "basis": "2 of 2 record(s) were NOT compressed. That is the expected proportion on a deployment with no model provisioned, and it is reported rather than smoothed: a membrane that claimed to compress what it did not would make every decision below it rest on a sentence the platform invented. 0 of them were written by the OBSERVING SEAM and nothing acted on their decision — each carries gated=False with the reason, because an ESCALATE nobody enforced is not an escalation. The stored history is capped at 2000 rows, oldest dropped first, so the earliest row here is not necessarily the first thing that ever happened",
+   "records_basis": "your own: each record listed is stamped with the signed-in account that wrote it, and a record with no owner stamp (one the observing seam or a gate wrote, or one written before records were stamped with the account that wrote them) is the administrator's, so it is not listed here"
   }
  },
  "consumption_person": {
@@ -977,10 +1204,10 @@
   "body": {
    "records": [
     {
-     "consumption_id": "consumed-3f94633155d6",
+     "consumption_id": "consumed-2ba177a6c42b",
      "run_id": "w1706-made-up-run",
-     "intent_id": "intent-8de229a19122",
-     "created_at": 1795871483.7841475,
+     "intent_id": "intent-30f76066e46e",
+     "created_at": 1798288039.6965,
      "wall_ms": {
       "value": 7.5,
       "measured": true,
@@ -1058,17 +1285,9 @@
   }
  },
  "archive_person": {
-  "status": 200,
+  "status": 403,
   "body": {
-   "manifest": {},
-   "recount": {
-    "stated": null,
-    "recounted": null,
-    "total_stated": null,
-    "total_recounted": null,
-    "agrees": null,
-    "basis": "no scan of the inbox is recorded, so there are no published counts to check against a recount; nothing is indexed until a scan runs"
-   }
+   "detail": "The Owner's archive is the Owner's: on this machine only the platform's administrator scans and reads it, and every other account is refused it."
   }
  },
  "records_admin": {
@@ -1076,13 +1295,13 @@
   "body": {
    "records": [
     {
-     "intent_id": "intent-8de229a19122",
-     "observation_id": "obs-6dbe4caccef1",
+     "intent_id": "intent-b9140f1e8283",
+     "observation_id": "obs-d1ed525f19a8",
      "surface": "api",
      "source": "user",
-     "asked": "W1706 made up: a request the person made",
+     "asked": "W1706 made up: a second request the person made",
      "asked_basis": "the text this record was made from, exactly as it arrived. For a request a user sent to /observe that is what they typed; for a row the observing seam wrote it is the METHOD AND PATH only, because the seam never reads a request body",
-     "created_at": 1795871483.7753432,
+     "created_at": 1798288039.6822588,
      "compression": "NOT_COMPRESSED",
      "served_by": "native",
      "compression_basis": "NOT COMPRESSED: this run was served by native, which composes structured output from the request rather than inferring anything. THIS IS THE ORDINARY PATH on this deployment, not an edge case — no model is provisioned, so the honest state is that nobody compressed this request",
@@ -1100,6 +1319,7 @@
       "stakes"
      ],
      "fields_basis": "NO FIELD IS FILLED: nothing compressed this request, so asked_for, domain, stakes, missing and escalations are absent rather than empty. An empty string or an empty list here would read as a finding — that there is nothing missing, or nothing to escalate",
+     "owner_id": "w1706-made-up-person",
      "decision": "ESCALATE",
      "decision_terms": [
       {
@@ -1121,13 +1341,13 @@
      "decision_basis": "ESCALATE on 1 stated term(s): uncompressed_and_grave_or_unknown_domain. Each term's own basis is above; no term was weighted against another and no score was computed"
     },
     {
-     "intent_id": "intent-550a7262eb90",
-     "observation_id": "obs-390ebf2f57ff",
+     "intent_id": "intent-fb91a84a9bab",
+     "observation_id": "obs-2ccda36a143f",
      "surface": "record_outcome:ai_call",
      "source": "run_outcome",
      "asked": "ai_call agent:horizon_compress",
      "asked_basis": "the text this record was made from, exactly as it arrived. For a request a user sent to /observe that is what they typed; for a row the observing seam wrote it is the METHOD AND PATH only, because the seam never reads a request body",
-     "created_at": 1795871483.7673163,
+     "created_at": 1798288039.6805367,
      "compression": "NOT_COMPRESSED",
      "served_by": null,
      "compression_basis": "NOT COMPRESSED: NO COMPRESSOR WAS CALLED ON THIS PATH. This record comes from the observing seam, which watches domain requests and run outcomes without asking a model what any of them meant — a model call in front of every domain request would make each one wait on an LLM, and the only answer available on this deployment would come from the deterministic floor, which composes rather than compresses. The absence here is the seam's design and is DISTINCT from a call that was made and did not compress",
@@ -1173,13 +1393,111 @@
      "decision_basis": "ESCALATE on 1 stated term(s): uncompressed_and_grave_or_unknown_domain. Each term's own basis is above; no term was weighted against another and no score was computed"
     },
     {
-     "intent_id": "intent-7546018adbe8",
-     "observation_id": "obs-b6db74c12ea6",
+     "intent_id": "intent-30f76066e46e",
+     "observation_id": "obs-ecd3ab7ed1a9",
+     "surface": "api",
+     "source": "user",
+     "asked": "W1706 made up: a request the person made",
+     "asked_basis": "the text this record was made from, exactly as it arrived. For a request a user sent to /observe that is what they typed; for a row the observing seam wrote it is the METHOD AND PATH only, because the seam never reads a request body",
+     "created_at": 1798288039.6048005,
+     "compression": "NOT_COMPRESSED",
+     "served_by": "native",
+     "compression_basis": "NOT COMPRESSED: this run was served by native, which composes structured output from the request rather than inferring anything. THIS IS THE ORDINARY PATH on this deployment, not an edge case — no model is provisioned, so the honest state is that nobody compressed this request",
+     "is_external": false,
+     "reflection_tag": null,
+     "reflection_tag_by": null,
+     "reflection_tag_at": null,
+     "reflection_tag_basis": "NOT SET: this field holds the USER'S OWN WORDS about their intent and no AI ever writes it. There is no default, no suggestion is persisted as a value, and nothing is inferred from the observation's text. Post to /api/v1/horizon/reflection to set or clear it",
+     "fields_present": [],
+     "fields_absent": [
+      "asked_for",
+      "domain",
+      "escalations",
+      "missing",
+      "stakes"
+     ],
+     "fields_basis": "NO FIELD IS FILLED: nothing compressed this request, so asked_for, domain, stakes, missing and escalations are absent rather than empty. An empty string or an empty list here would read as a finding — that there is nothing missing, or nothing to escalate",
+     "owner_id": "w1706-made-up-person",
+     "decision": "ESCALATE",
+     "decision_terms": [
+      {
+       "term": "guardrail_escalation",
+       "fired": null,
+       "basis": "NOT AVAILABLE: nothing compressed this request, so no escalation list exists. Its absence is not an absence of escalations"
+      },
+      {
+       "term": "required_field_missing",
+       "fired": null,
+       "basis": "NOT AVAILABLE: nothing compressed this request, so no missing-input list exists"
+      },
+      {
+       "term": "uncompressed_and_grave_or_unknown_domain",
+       "fired": true,
+       "basis": "nothing compressed this request and its domain is UNKNOWN, so it cannot be shown to be outside the escalation list. Fail closed: not understanding a request is precisely when proceeding is worst"
+      }
+     ],
+     "decision_basis": "ESCALATE on 1 stated term(s): uncompressed_and_grave_or_unknown_domain. Each term's own basis is above; no term was weighted against another and no score was computed"
+    },
+    {
+     "intent_id": "intent-fd7811fd97e5",
+     "observation_id": "obs-8d1dc71fd414",
+     "surface": "record_outcome:ai_call",
+     "source": "run_outcome",
+     "asked": "ai_call agent:horizon_compress",
+     "asked_basis": "the text this record was made from, exactly as it arrived. For a request a user sent to /observe that is what they typed; for a row the observing seam wrote it is the METHOD AND PATH only, because the seam never reads a request body",
+     "created_at": 1798288039.597535,
+     "compression": "NOT_COMPRESSED",
+     "served_by": null,
+     "compression_basis": "NOT COMPRESSED: NO COMPRESSOR WAS CALLED ON THIS PATH. This record comes from the observing seam, which watches domain requests and run outcomes without asking a model what any of them meant — a model call in front of every domain request would make each one wait on an LLM, and the only answer available on this deployment would come from the deterministic floor, which composes rather than compresses. The absence here is the seam's design and is DISTINCT from a call that was made and did not compress",
+     "is_external": false,
+     "reflection_tag": null,
+     "reflection_tag_by": null,
+     "reflection_tag_at": null,
+     "reflection_tag_basis": "NOT SET: this field holds the USER'S OWN WORDS about their intent and no AI ever writes it. There is no default, no suggestion is persisted as a value, and nothing is inferred from the observation's text. Post to /api/v1/horizon/reflection to set or clear it",
+     "fields_present": [],
+     "fields_absent": [
+      "asked_for",
+      "domain",
+      "escalations",
+      "missing",
+      "stakes"
+     ],
+     "fields_basis": "NO FIELD IS FILLED: nothing compressed this request, so asked_for, domain, stakes, missing and escalations are absent rather than empty. An empty string or an empty list here would read as a finding — that there is nothing missing, or nothing to escalate",
+     "gated": false,
+     "gating_basis": "OBSERVED, NOT ENFORCED. This record was written by the Horizon seam, which watches and records. Nothing acted on its decision: the request was served exactly as it would have been with no seam present, and no downstream component reads this row. AN ESCALATE HERE DID NOT ESCALATE ANYTHING — it is the decision the kernel's stated terms reach over what was observed, recorded as a fact, and it must never be read as evidence that this platform stopped, reviewed, re-routed or refused the request. Whether the seam should gate a named list of grave routes is an open question (P2.11); gating on this decision as it stands would refuse every request this platform serves, because nothing compresses and an uncompressed request of unknown domain fails closed",
+     "run_kind": "ai_call",
+     "run_resource": "agent:horizon_compress",
+     "run_served_by": "native",
+     "run_success": true,
+     "run_provenance_basis": "run_served_by names who served THE RUN. It is deliberately not used as the compression's provenance: nobody compressed this request, and treating a run's server as a compressor would manufacture a COMPRESSED record for a compression that never happened",
+     "decision": "ESCALATE",
+     "decision_terms": [
+      {
+       "term": "guardrail_escalation",
+       "fired": null,
+       "basis": "NOT AVAILABLE: nothing compressed this request, so no escalation list exists. Its absence is not an absence of escalations"
+      },
+      {
+       "term": "required_field_missing",
+       "fired": null,
+       "basis": "NOT AVAILABLE: nothing compressed this request, so no missing-input list exists"
+      },
+      {
+       "term": "uncompressed_and_grave_or_unknown_domain",
+       "fired": true,
+       "basis": "nothing compressed this request and its domain is UNKNOWN, so it cannot be shown to be outside the escalation list. Fail closed: not understanding a request is precisely when proceeding is worst"
+      }
+     ],
+     "decision_basis": "ESCALATE on 1 stated term(s): uncompressed_and_grave_or_unknown_domain. Each term's own basis is above; no term was weighted against another and no score was computed"
+    },
+    {
+     "intent_id": "intent-e94f9dc8ebf6",
+     "observation_id": "obs-032a6f9a8522",
      "surface": "POST /api/v1/law/w1706-made-up",
      "source": "domain_route",
      "asked": "POST /api/v1/law/w1706-made-up",
      "asked_basis": "the text this record was made from, exactly as it arrived. For a request a user sent to /observe that is what they typed; for a row the observing seam wrote it is the METHOD AND PATH only, because the seam never reads a request body",
-     "created_at": 1795871483.6185658,
+     "created_at": 1798288039.295439,
      "compression": "NOT_COMPRESSED",
      "served_by": null,
      "compression_basis": "NOT COMPRESSED: NO COMPRESSOR WAS CALLED ON THIS PATH. This record comes from the observing seam, which watches domain requests and run outcomes without asking a model what any of them meant — a model call in front of every domain request would make each one wait on an LLM, and the only answer available on this deployment would come from the deterministic floor, which composes rather than compresses. The absence here is the seam's design and is DISTINCT from a call that was made and did not compress",
@@ -1229,11 +1547,12 @@
      "decision_basis": "ESCALATE on 1 stated term(s): uncompressed_and_grave_or_unknown_domain. Each term's own basis is above; no term was weighted against another and no score was computed"
     }
    ],
-   "total": 3,
-   "not_compressed": 3,
-   "observed_not_enforced": 2,
+   "total": 5,
+   "not_compressed": 5,
+   "observed_not_enforced": 3,
    "history_cap": 2000,
-   "basis": "3 of 3 record(s) were NOT compressed. That is the expected proportion on a deployment with no model provisioned, and it is reported rather than smoothed: a membrane that claimed to compress what it did not would make every decision below it rest on a sentence the platform invented. 2 of them were written by the OBSERVING SEAM and nothing acted on their decision — each carries gated=False with the reason, because an ESCALATE nobody enforced is not an escalation. The stored history is capped at 2000 rows, oldest dropped first, so the earliest row here is not necessarily the first thing that ever happened"
+   "basis": "5 of 5 record(s) were NOT compressed. That is the expected proportion on a deployment with no model provisioned, and it is reported rather than smoothed: a membrane that claimed to compress what it did not would make every decision below it rest on a sentence the platform invented. 3 of them were written by the OBSERVING SEAM and nothing acted on their decision — each carries gated=False with the reason, because an ESCALATE nobody enforced is not an escalation. The stored history is capped at 2000 rows, oldest dropped first, so the earliest row here is not necessarily the first thing that ever happened",
+   "records_basis": "every record: an administrator reads every person's, and a record with no owner stamp (one the observing seam or a gate wrote, or one written before records were stamped with the account that wrote them) is the administrator's"
   }
  },
  "consumption_admin": {
@@ -1241,10 +1560,10 @@
   "body": {
    "records": [
     {
-     "consumption_id": "consumed-3f94633155d6",
+     "consumption_id": "consumed-2ba177a6c42b",
      "run_id": "w1706-made-up-run",
-     "intent_id": "intent-8de229a19122",
-     "created_at": 1795871483.7841475,
+     "intent_id": "intent-30f76066e46e",
+     "created_at": 1798288039.6965,
      "wall_ms": {
       "value": 7.5,
       "measured": true,
@@ -1292,10 +1611,59 @@
      "basis": "5 of 5 computed field(s) were measured for this run; the rest say what did not measure them rather than reporting zero. The 2 Owner field(s) are the Owner's own words and are computed by nothing"
     },
     {
-     "consumption_id": "consumed-0800405e7362",
+     "consumption_id": "consumed-814d96c15e8c",
+     "run_id": "w1706-made-up-run-of-nobody",
+     "intent_id": "intent-b9140f1e8283",
+     "created_at": 1798288039.6927602,
+     "wall_ms": {
+      "value": 3.5,
+      "measured": true,
+      "basis": "the elapsed time around the handler, measured by the observing seam's own clock (agentic_core/horizon/membrane.py). It is wall time, not CPU time, and it includes whatever the handler waited on"
+     },
+     "calls": {
+      "value": 0,
+      "measured": true,
+      "basis": "the number of entries in the run's provenance map — the record of model calls this platform already keeps. It counts CALLS RECORDED, which is not the same as calls made if something failed to record one"
+     },
+     "served_by": {
+      "value": {},
+      "measured": true,
+      "basis": "who served each recorded call, read from that same provenance map. A call whose server was not recorded appears as null rather than being attributed to the floor"
+     },
+     "stores_read": {
+      "value": [],
+      "measured": true,
+      "basis": "the JSON stores a run opened, as the run itself reported them. Nothing instruments the filesystem, so this is a declaration by the caller and not an observation of it"
+     },
+     "whose_data": {
+      "value": null,
+      "measured": false,
+      "basis": "NOT MEASURED (whose_data): the account the run was attributed to, from the owner id threaded through the call. None means the run was not attributed — which is the ordinary state on the 52 gateway sites that thread no owner id (FU-276), not a claim that the data belonged to nobody — and nothing supplied it for this run. This is not zero"
+     },
+     "used_well": null,
+     "used_well_basis": "NOT FILLED: this is the Owner's own field and nothing but the Owner may write it. There is no default, no suggestion is persisted as a value, and nothing is inferred from the run's figures — a platform that guessed what a person had formed would be doing what Ruling A.9.5 forbids in a friendlier vocabulary. Empty here means the Owner has not written it, and nothing else",
+     "used_well_by": null,
+     "what_was_formed": null,
+     "what_was_formed_basis": "NOT FILLED: this is the Owner's own field and nothing but the Owner may write it. There is no default, no suggestion is persisted as a value, and nothing is inferred from the run's figures — a platform that guessed what a person had formed would be doing what Ruling A.9.5 forbids in a friendlier vocabulary. Empty here means the Owner has not written it, and nothing else",
+     "what_was_formed_by": null,
+     "computed_fields": [
+      "calls",
+      "served_by",
+      "stores_read",
+      "wall_ms",
+      "whose_data"
+     ],
+     "owner_fields": [
+      "used_well",
+      "what_was_formed"
+     ],
+     "basis": "4 of 5 computed field(s) were measured for this run; the rest say what did not measure them rather than reporting zero. The 2 Owner field(s) are the Owner's own words and are computed by nothing"
+    },
+    {
+     "consumption_id": "consumed-ba3f3dfde4d9",
      "run_id": null,
-     "intent_id": "intent-7546018adbe8",
-     "created_at": 1795871483.619791,
+     "intent_id": "intent-e94f9dc8ebf6",
+     "created_at": 1798288039.2959313,
      "wall_ms": {
       "value": 12.5,
       "measured": true,
@@ -1341,11 +1709,11 @@
      "basis": "1 of 5 computed field(s) were measured for this run; the rest say what did not measure them rather than reporting zero. The 2 Owner field(s) are the Owner's own words and are computed by nothing"
     }
    ],
-   "total": 2,
-   "measured_fields": 6,
-   "possible_fields": 10,
+   "total": 3,
+   "measured_fields": 10,
+   "possible_fields": 15,
    "owner_fields_filled": 0,
-   "basis": "6 of 10 computed field(s) across 2 record(s) were measured; the rest name what did not measure them rather than reporting zero. A MEASURED ZERO AND AN UNMEASURED FIELD ARE DIFFERENT STATES and are reported differently — calls=0 is a run whose provenance map was present and empty, calls=null is a run nothing instrumented. 0 Owner field(s) are filled; the rest are the Owner's to write and are computed by nothing",
+   "basis": "10 of 15 computed field(s) across 3 record(s) were measured; the rest name what did not measure them rather than reporting zero. A MEASURED ZERO AND AN UNMEASURED FIELD ARE DIFFERENT STATES and are reported differently — calls=0 is a run whose provenance map was present and empty, calls=null is a run nothing instrumented. 0 Owner field(s) are filled; the rest are the Owner's to write and are computed by nothing",
    "states": {
     "computed_fields": {
      "wall_ms": "the elapsed time around the handler, measured by the observing seam's own clock (agentic_core/horizon/membrane.py). It is wall time, not CPU time, and it includes whatever the handler waited on",
@@ -1398,9 +1766,9 @@
    "status": "allowed",
    "output": null,
    "reason": null,
-   "checkpoint_id": "CHK-1795871483825",
+   "checkpoint_id": "CHK-1798288039824",
    "warning": null,
-   "latency_ms": 0.0050579983508214355,
+   "latency_ms": 0.005219997547101229,
    "node": "sovereign-node",
    "ueg_logged": true,
    "article": null,
@@ -1453,7 +1821,7 @@
         "checked_on": "2026-10-03",
         "jurisdiction": "ANY",
         "stale": false,
-        "age_days": 56
+        "age_days": 84
        }
       ],
       "human_routes_basis": "1 route(s) supplied, each with a named reviewer and a check date inside the 180-day horizon",
@@ -1474,7 +1842,11 @@
    },
    "executed": false,
    "executed_basis": "this route gates an intent and screens a proposed output when the caller supplies one; it runs no action, so nothing was executed whatever the status says",
-   "output_basis": "no proposed_output was supplied, so there was no output to screen or to return"
+   "output_basis": "no proposed_output was supplied, so there was no output to screen or to return",
+   "recorded_by": "w1706-made-up-admin",
+   "recorded_by_verified": true,
+   "recorded_for_entities": [],
+   "recorded_basis": "the gate's record of this request names you, as the server read your sign-in, and the entities of yours the payload names; a name the request carries is recorded nowhere as who asked"
   }
  },
  "verify_person": {
@@ -1482,8 +1854,8 @@
   "body": {
    "valid": true,
    "outcome": "verified",
-   "events": 4,
-   "root_hash": "1aa13b824aa524273db08095887ff2c4b7979e3933d5d9bec414e771f18512ebcda1dc02644b53f33f31fca852ff53c2827f93b9ba276884c7ea2d1ec6e28629",
+   "events": 5,
+   "root_hash": "19860a4384ca31cf2b631d70815658e0595a2298f068d6280ccc40b2ea37af46faaf80cb58ee2107cc67d91d866e2912d458a1ce0202ecab4bf5172c7211d02f",
    "anchor_checked": true,
    "anchor_state": "present",
    "anchor_reason": null,
@@ -1495,15 +1867,15 @@
   "body": {
    "events": [],
    "summary": {
-    "total_events": 4,
-    "root_hash": "1aa13b824aa524273db08095887ff2c4b7979e3933d5d9bec414e771f18512ebcda1dc02644b53f33f31fca852ff53c2827f93b9ba276884c7ea2d1ec6e28629",
+    "total_events": 5,
+    "root_hash": "19860a4384ca31cf2b631d70815658e0595a2298f068d6280ccc40b2ea37af46faaf80cb58ee2107cc67d91d866e2912d458a1ce0202ecab4bf5172c7211d02f",
     "by_type": {
-     "heartbeat": 1,
-     "ai.generation_gated": 1,
-     "compliance.screen": 1,
+     "ai.generation_gated": 2,
+     "compliance.screen": 2,
      "checkpoint": 1
     }
    },
+   "events_total": 0,
    "events_basis": "the events that name an entity of yours, and those the server stamped as asked for by you; the count is of all of these, and the summary counts the whole ledger"
   }
  },
@@ -1512,8 +1884,8 @@
   "body": {
    "valid": true,
    "outcome": "verified",
-   "events": 4,
-   "root_hash": "1aa13b824aa524273db08095887ff2c4b7979e3933d5d9bec414e771f18512ebcda1dc02644b53f33f31fca852ff53c2827f93b9ba276884c7ea2d1ec6e28629",
+   "events": 5,
+   "root_hash": "19860a4384ca31cf2b631d70815658e0595a2298f068d6280ccc40b2ea37af46faaf80cb58ee2107cc67d91d866e2912d458a1ce0202ecab4bf5172c7211d02f",
    "anchor_checked": true,
    "anchor_state": "present",
    "anchor_reason": null,
@@ -1526,35 +1898,7 @@
    "events": [
     {
      "id": "event_0",
-     "timestamp": 1795871483.3446841,
-     "data": {
-      "type": "heartbeat",
-      "beat": 1,
-      "phase": "ACTIVE_FOCUS",
-      "realisation": 0.849,
-      "health": 1.0,
-      "health_observations": 0,
-      "health_measured": false,
-      "health_basis": "NOT A MEASUREMENT - no call was observed in the immune window, so 1.0 is the absence of failures and not a reading of anything",
-      "self_healing": null,
-      "actions": [
-       "pulse",
-       "homeostasis",
-       "cadence_refresh",
-       "transformation_tick"
-      ]
-     },
-     "previous_hash": null,
-     "hash": "9ed225d5afa0196742a27e91e7b36f713df8aedbf21656e6275bbbfd001299da5ec605afb55336fa0b0dc1dcf5a979a73c32fbf1d6bdf5a2b12d60e2dced95f9",
-     "flag": {
-      "level": "recorded",
-      "nature": "routine",
-      "why": null
-     }
-    },
-    {
-     "id": "event_1",
-     "timestamp": 1795871483.6721826,
+     "timestamp": 1798288039.5567675,
      "data": {
       "type": "ai.generation_gated",
       "node": "ai_gateway:horizon_compress",
@@ -1563,19 +1907,21 @@
       "violations": [],
       "response_screen_withheld": false,
       "post_screened": "unsafe_payload_patterns",
-      "post_coverage_limit": "screened for a small set of unsafe payload patterns only (a destructive shell command, DROP / TRUNCATE, an unbounded DELETE, a private-key header). `compliant` means none of those matched. It is NOT an assessment of the output against the constitution, the law or any framework."
+      "post_coverage_limit": "screened for a small set of unsafe payload patterns only (a destructive shell command, DROP / TRUNCATE, an unbounded DELETE, a private-key header). `compliant` means none of those matched. It is NOT an assessment of the output against the constitution, the law or any framework.",
+      "request_id": "2d71b57bfd408942"
      },
-     "previous_hash": "9ed225d5afa0196742a27e91e7b36f713df8aedbf21656e6275bbbfd001299da5ec605afb55336fa0b0dc1dcf5a979a73c32fbf1d6bdf5a2b12d60e2dced95f9",
-     "hash": "19025abb82074eab29726421a125342c938040eb0354bfe1f1536d6989a803511d379883c8e20b1ef97c04f961be580631971641e756f4176043b4e772dc6166",
+     "previous_hash": null,
+     "hash": "cde4729e04ea141f761061ae1ce40cae847569459d8793f747015b7433e8ef2b9ef8db351d73ddcc69a996711e104c2c23f8b0f08dcf7eb6441e9e92e8e6e2ab",
      "flag": {
       "level": "recorded",
       "nature": "routine",
       "why": null
-     }
+     },
+     "event_basis": "it records no account as asking for it and names no entity: an administrator's to read"
     },
     {
-     "id": "event_2",
-     "timestamp": 1795871483.7434664,
+     "id": "event_1",
+     "timestamp": 1798288039.5865068,
      "data": {
       "type": "compliance.screen",
       "label": "tool:horizon_compress",
@@ -1594,45 +1940,107 @@
        "regulatory": "not_assessed",
        "ehs": "not_assessed",
        "ethical": "not_assessed"
-      }
+      },
+      "request_id": "2d71b57bfd408942"
      },
-     "previous_hash": "19025abb82074eab29726421a125342c938040eb0354bfe1f1536d6989a803511d379883c8e20b1ef97c04f961be580631971641e756f4176043b4e772dc6166",
-     "hash": "0d95c20bb8149c9a8ecbf41da2226f7c53762f283ea269984be0f99b25a5365b190cc2189ecaf4f251d94e9cbb4a46baef4ad7e4b6804e9ab49046cf83612d8f",
+     "previous_hash": "cde4729e04ea141f761061ae1ce40cae847569459d8793f747015b7433e8ef2b9ef8db351d73ddcc69a996711e104c2c23f8b0f08dcf7eb6441e9e92e8e6e2ab",
+     "hash": "b2a230d3440d219fde971522121b76d2a986c6b0f6755c9d844231856caec749af5f6ef9742b8e9f045e7f5587d9f919e715f9cf4638d9c7a4302bed7428d98b",
      "flag": {
       "level": "review",
       "nature": "hold",
       "why": "§11 compliance screen review"
-     }
+     },
+     "event_basis": "it records no account as asking for it and names no entity: an administrator's to read"
     },
     {
-     "id": "event_3",
-     "timestamp": 1795871483.825286,
+     "id": "event_2",
+     "timestamp": 1798288039.6488378,
      "data": {
-      "type": "checkpoint",
-      "checkpoint_id": "CHK-1795871483825",
-      "node": "sovereign-node",
-      "action": "w1706-made-up-action",
-      "latency_ms": 0.01
+      "type": "ai.generation_gated",
+      "node": "ai_gateway:horizon_compress",
+      "action": "ai_generation",
+      "compliant": true,
+      "violations": [],
+      "response_screen_withheld": false,
+      "post_screened": "unsafe_payload_patterns",
+      "post_coverage_limit": "screened for a small set of unsafe payload patterns only (a destructive shell command, DROP / TRUNCATE, an unbounded DELETE, a private-key header). `compliant` means none of those matched. It is NOT an assessment of the output against the constitution, the law or any framework.",
+      "request_id": "4dae1095de617d65"
      },
-     "previous_hash": "0d95c20bb8149c9a8ecbf41da2226f7c53762f283ea269984be0f99b25a5365b190cc2189ecaf4f251d94e9cbb4a46baef4ad7e4b6804e9ab49046cf83612d8f",
-     "hash": "1aa13b824aa524273db08095887ff2c4b7979e3933d5d9bec414e771f18512ebcda1dc02644b53f33f31fca852ff53c2827f93b9ba276884c7ea2d1ec6e28629",
+     "previous_hash": "b2a230d3440d219fde971522121b76d2a986c6b0f6755c9d844231856caec749af5f6ef9742b8e9f045e7f5587d9f919e715f9cf4638d9c7a4302bed7428d98b",
+     "hash": "1cc16ce7c214e6e4db3aea21b50902f58555c434d014d0cb89b36f3312b9edb852cc68b3257a45d36d5c1a790ac6e024d6c413c6c0a19e0816852ba57eeb0159",
      "flag": {
       "level": "recorded",
       "nature": "routine",
       "why": null
-     }
+     },
+     "event_basis": "it records no account as asking for it and names no entity: an administrator's to read"
+    },
+    {
+     "id": "event_3",
+     "timestamp": 1798288039.6591942,
+     "data": {
+      "type": "compliance.screen",
+      "label": "tool:horizon_compress",
+      "overall": "review",
+      "coverage_gaps": [
+       "ehs",
+       "ethical",
+       "regulatory",
+       "sharia_halal",
+       "uk_legal"
+      ],
+      "escalations": [],
+      "verdicts": {
+       "sharia_halal": "review",
+       "uk_legal": "review",
+       "regulatory": "not_assessed",
+       "ehs": "not_assessed",
+       "ethical": "not_assessed"
+      },
+      "request_id": "4dae1095de617d65"
+     },
+     "previous_hash": "1cc16ce7c214e6e4db3aea21b50902f58555c434d014d0cb89b36f3312b9edb852cc68b3257a45d36d5c1a790ac6e024d6c413c6c0a19e0816852ba57eeb0159",
+     "hash": "1b8affafeefad676a563e452c229cb32737474ab3e3909f968ba9c67a36a03f99bf5f6946a046184e2c42cf156386650093d2486db8a31b53ee69a50cb5b52f5",
+     "flag": {
+      "level": "review",
+      "nature": "hold",
+      "why": "§11 compliance screen review"
+     },
+     "event_basis": "it records no account as asking for it and names no entity: an administrator's to read"
+    },
+    {
+     "id": "event_4",
+     "timestamp": 1798288039.8250062,
+     "data": {
+      "type": "checkpoint",
+      "checkpoint_id": "CHK-1798288039824",
+      "node": "sovereign-node",
+      "action": "w1706-made-up-action",
+      "latency_ms": 0.01,
+      "by": "w1706-made-up-admin",
+      "by_verified": true,
+      "request_id": "b465fc3618cc0b62"
+     },
+     "previous_hash": "1b8affafeefad676a563e452c229cb32737474ab3e3909f968ba9c67a36a03f99bf5f6946a046184e2c42cf156386650093d2486db8a31b53ee69a50cb5b52f5",
+     "hash": "19860a4384ca31cf2b631d70815658e0595a2298f068d6280ccc40b2ea37af46faaf80cb58ee2107cc67d91d866e2912d458a1ce0202ecab4bf5172c7211d02f",
+     "flag": {
+      "level": "recorded",
+      "nature": "routine",
+      "why": null
+     },
+     "event_basis": "w1706-made-up-admin asked for it, as the server stamped their account"
     }
    ],
    "summary": {
-    "total_events": 4,
-    "root_hash": "1aa13b824aa524273db08095887ff2c4b7979e3933d5d9bec414e771f18512ebcda1dc02644b53f33f31fca852ff53c2827f93b9ba276884c7ea2d1ec6e28629",
+    "total_events": 5,
+    "root_hash": "19860a4384ca31cf2b631d70815658e0595a2298f068d6280ccc40b2ea37af46faaf80cb58ee2107cc67d91d866e2912d458a1ce0202ecab4bf5172c7211d02f",
     "by_type": {
-     "heartbeat": 1,
-     "ai.generation_gated": 1,
-     "compliance.screen": 1,
+     "ai.generation_gated": 2,
+     "compliance.screen": 2,
      "checkpoint": 1
     }
    },
+   "events_total": 5,
    "events_basis": "every event: an administrator reads the whole ledger, and the count is of every event"
   }
  },
@@ -1647,54 +2055,68 @@
     {
      "username": "admin",
      "role": "admin",
-     "created_at": "2026-11-28T13:11:11Z",
+     "created_at": "2026-11-28T12:00:00Z",
      "api_keys_count": 0,
      "access_revoked": false,
-     "revoked_at": null
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
     },
     {
      "username": "w1706-made-up-admin",
      "role": "admin",
-     "created_at": "2026-11-28T00:00:00Z",
+     "created_at": "2026-11-28T12:00:00Z",
      "api_keys_count": 0,
      "access_revoked": false,
-     "revoked_at": null
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
     },
     {
      "username": "w1706-made-up-scholar",
      "role": "user",
-     "created_at": "2026-11-28T00:00:00Z",
+     "created_at": "2026-11-28T12:00:00Z",
      "api_keys_count": 0,
      "access_revoked": false,
-     "revoked_at": null
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
     },
     {
      "username": "w1706-made-up-person",
      "role": "user",
-     "created_at": "2026-11-28T00:00:00Z",
+     "created_at": "2026-11-28T12:00:00Z",
      "api_keys_count": 0,
      "access_revoked": false,
-     "revoked_at": null
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
     },
     {
      "username": "w1706-made-up-tester",
      "role": "reviewer",
-     "created_at": "2026-11-28T00:00:00Z",
+     "created_at": "2026-11-28T12:00:00Z",
      "api_keys_count": 0,
      "access_revoked": false,
-     "revoked_at": null
+     "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false
     },
     {
      "username": "anonymous",
      "role": "user",
-     "created_at": "2026-11-28T00:00:00Z",
+     "created_at": "2026-11-28T12:00:00Z",
      "api_keys_count": 0,
      "access_revoked": false,
      "revoked_at": null,
+     "tester_role": null,
+     "synthetic": false,
      "name_reserved": "'anonymous' is the name records made while sign-in was off give whoever asked, rated or confirmed with no account signed in (a support ticket's asker among them), so an account under it would be shown those records as its own: it cannot be an account's name. This account holds that name and is kept, not deleted: until its access is revoked or it is removed (python -m agentic_core.auth.remove_account NAME, on the machine), it is shown the records made under that name as its own."
     }
    ],
-   "total": 6
+   "total": 6,
+   "people": 6,
+   "service_identities": 0
   }
  }
 }

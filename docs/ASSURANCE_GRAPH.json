@@ -1173,7 +1173,7 @@
     "test_w1739_",
     "test_w1740_"
    ],
-   "open_rows": 9
+   "open_rows": 6
   },
   {
    "id": "P5.2",
@@ -5194,7 +5194,7 @@
   },
   {
    "id": "platform",
-   "routes": 54,
+   "routes": 55,
    "pages": 26
   },
   {
@@ -5234,7 +5234,7 @@
   }
  ],
  "census": {
-  "routes": 1363,
+  "routes": 1364,
   "pages": 76,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5256,7 +5256,7 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1363,
+   "route": 1364,
    "route_group": 150,
    "step": 29,
    "store": 290,

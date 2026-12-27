@@ -279,4 +279,25 @@ describe('DeliveryMethod, rendered against the method routes\' own answers', () 
     expect(cls.textContent).toContain('This is not a statement that the method holds no classes.');
     expect(screen.queryAllByTestId('defect-class')).toHaveLength(0);
   });
+
+  it('G168 what the progress figure cannot know, and each tool\'s known limit, are read where they are drawn', async () => {
+    const f = captured.forecast;
+    serve({});
+    render(<DeliveryMethod />);
+    await waitFor(() => expect(screen.getByTestId('method-not-a-badge').textContent).toContain('This is not a compliance badge.'));
+    await openSection('What the progress figure cannot know');
+    await waitFor(() => expect(screen.getByTestId('pace-cost').textContent).toContain(`dominated by ${f.cost_of_a_round.dominated_by}`));
+    await waitFor(() => expect(screen.getByTestId('pace-limit').textContent).toBe(f.limits));
+    //  G168 found this line never drawn: the page read a field the route does not send
+    const b = f.blocked_by_ruling;
+    await waitFor(() => expect(screen.getByTestId('pace-blocked').textContent).toContain(f.blocked_by_ruling.consequence));
+    const drawn = screen.getByTestId('pace-blocked').textContent;
+    for (const [k, v] of Object.entries(b.items_the_ruling_named)) expect(drawn).toContain(`${k} behind ${v}`);
+    expect(drawn).toContain(b.consequence);
+    expect(drawn).toContain(b.basis);
+    await openSection('The tools that check the method');
+    const limits = (await screen.findAllByTestId('method-mechanism-limit')).map(e => e.textContent);
+    expect(limits.length).toBeGreaterThan(0);
+    for (const l of limits) expect(l).toMatch(/^Known limit · \S/);
+  });
 });

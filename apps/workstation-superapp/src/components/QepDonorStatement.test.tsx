@@ -126,4 +126,13 @@ describe('QepDonorStatement, rendered against its routes\' own answers', () => {
     expect(screen.queryByTestId('qep-contributions')).toBeNull();
     expect(screen.queryByText('Reading the statement…')).toBeNull();
   });
+
+  it('G168 a waterfall shown from a fallback template says so', async () => {
+    const st = captured.statement_first.body;
+    serve({ statements: { [FUNDED]: [{ status: 200, body: { ...st, template_is_a_fallback: true, template_basis: 'made-up: none is set' } }] } });
+    render(<QepDonorStatement />);
+    await screen.findByLabelText('QEP entity');
+    choose(FUNDED);
+    await waitFor(() => expect(screen.getByTestId('qep-template-fallback').textContent).toBe('The waterfall shown is a FALLBACK template: made-up: none is set'));
+  });
 });

@@ -108,6 +108,20 @@ describe('OrganisationAtWork, rendered', () => {
     expect(asked.some(a => a.url.startsWith('/api/v1/ivva') || /\/ivva\//.test(a.url))).toBe(false);
   });
 
+  it('G168 an organisation with nothing kept says so for each list, and one that cannot be read says why', async () => {
+    const empty = { ...PAGE, ivva_findings: [], proposals: [] };   // made up: PAGE with its lists emptied
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, status: 200, statusText: '',
+      json: async () => (url.endsWith('/duties') ? empty : { assignments: [] }) })));
+    const { unmount } = render(<OrganisationAtWork scope="platform" />);
+    await waitFor(() => expect(screen.getByTestId('at-work-none').textContent).toBe('No assignment yet.'));
+    expect(screen.getByTestId('at-work-no-proposals').textContent).toBe('No role change is proposed.');
+    expect(screen.getByTestId('at-work-no-findings').textContent).toBe('No finding is recorded.');
+    unmount();
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503, statusText: '', json: async () => ({ detail: 'made-up: not read' }) })));
+    render(<OrganisationAtWork scope="platform" />);
+    await waitFor(() => expect(screen.getByTestId('at-work-unread').textContent).toBe('Could not read the organisation at work — Failed (HTTP 503): made-up: not read'));
+  });
+
   it('shows no violation of the rule engine', async () => {
     serve();
     const { container } = render(<OrganisationAtWork scope="platform" />);

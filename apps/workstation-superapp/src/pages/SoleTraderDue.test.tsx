@@ -6,7 +6,7 @@
 // ruling, its figures in pounds and pence by integer arithmetic, and what the ledger says of it; the company pack says
 // it is held, the trigger check and each step's cost with its page; a pack that is off says the route's refusal; and
 // the summary for 2025-26, whose form was read, names each category's boxes and lists the boxes on each basis.
-// Capture (W1769): SoleTraderDue.fixture.json - its capture script is not kept; how it was captured: W1693 - capture
+// Capture (W1769): SoleTraderDue.fixture.json - captured again by g168_capture.py; how it was first captured: W1693 - capture
 // SoleTraderDue.fixture.json from the sole-trader routes' own answers, on made-up figures, in a fresh data root, on
 // the machine's date fixed at 2026-11-28 (the calendar says each date as passed or to come on it). Its script
 // (w1693_capture.py) is not kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned
@@ -173,5 +173,14 @@ describe('SoleTraderDue, the sole-trader pack part 2 (W1693)', () => {
     expect(pounds(9000000)).toBe('£90,000.00');
     expect(pounds(-29)).toBe('-£0.29');
     expect(pounds(0)).toBe('£0.00');
+  });
+
+  it('G168 the calendar and the checklist say what could not be read, each in its own place', async () => {
+    const torn = { status: 503, body: { detail: 'made-up: the dates file could not be read' } };
+    serve(routes({ [`${API}/calendar`]: torn }));
+    render(<SoleTraderDue />);
+    await waitFor(() => expect(screen.getByTestId('due-calendar').textContent).toContain('The calendar could not be read: Failed (HTTP 503): made-up: the dates file could not be read'));
+    await waitFor(() => expect(screen.getByTestId('due-checklist').textContent).toContain(due.checklist.body.kept));
+    expect(screen.getByTestId('due-checklist').textContent).not.toContain('could not be read: Failed');
   });
 });

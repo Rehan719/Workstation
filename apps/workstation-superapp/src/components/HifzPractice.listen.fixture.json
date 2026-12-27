@@ -21,7 +21,7 @@
      "held": true,
      "page": "https://tanzil.net/docs/text_license",
      "status": "current",
-     "read_on": "2026-10-12",
+     "read_on": "2026-12-21",
      "permits": [
       "show the text verbatim, unchanged, crediting the Tanzil Project with a link to tanzil.net and keeping its copyright notice",
       "bundle verbatim copies in an application on those conditions"
@@ -66,9 +66,9 @@
    },
    "provenance_basis": "edition 'quran-uthmani' as served by alquran.cloud, transmitted in the Hafs an Asim riwayah. This platform RECORDS which edition it fetched; it does not rule on which edition or riwayah is authoritative - that belongs to qualified scholarship.",
    "passage_id": "quran-uthmani/hafs-an-asim/1:1",
-   "juz": null,
-   "page": null,
-   "juz_page_basis": "the source's juz and page for this verse were not in what was fetched, so none is said",
+   "juz": 1,
+   "page": 1,
+   "juz_page_basis": "page and juz are numbered as the source numbers them; the layout those numbers follow is NOT VERIFIED: layout not stated by the source; matches the 604-page Madinah layout by measurement (register row alquran-cloud-terms, read on 2026-11-28)",
    "judged": false,
    "judged_basis": "nothing about the learner's recall is received or assessed by this route",
    "content_role": "scripture"
@@ -197,6 +197,9 @@
    "basis": "a lesson is listed only once a scholar on the roster, rostered for the lesson's track, has approved its current version; the record is the lesson's author, objective, passage, tradition, example or permitted audio, and activity (docs/QEP_LESSON_SCHEMA.json), and no lesson content is held yet",
    "tracks": "no track is open yet: the Owner names an author and chooses the texts to seek licences for, each a row of the register of sources before its track opens",
    "stored": false,
+   "drafts": [],
+   "band": "Delivered for review: a scholar reviews this before it is released to the public.",
+   "drafts_basis": "shown to this review account only, each marked 'draft, not approved by a scholar' (hold H09)",
    "content_role": "platform",
    "content_roles": {
     "lessons": "scholar_approved"
@@ -225,7 +228,7 @@
      "held": true,
      "page": "https://tanzil.net/docs/text_license",
      "status": "current",
-     "read_on": "2026-10-12",
+     "read_on": "2026-12-21",
      "permits": [
       "show the text verbatim, unchanged, crediting the Tanzil Project with a link to tanzil.net and keeping its copyright notice",
       "bundle verbatim copies in an application on those conditions"
@@ -270,9 +273,9 @@
    },
    "provenance_basis": "edition 'quran-uthmani' as served by alquran.cloud, transmitted in the Hafs an Asim riwayah. This platform RECORDS which edition it fetched; it does not rule on which edition or riwayah is authoritative - that belongs to qualified scholarship.",
    "passage_id": "quran-uthmani/hafs-an-asim/1:1",
-   "juz": null,
-   "page": null,
-   "juz_page_basis": "the source's juz and page for this verse were not in what was fetched, so none is said",
+   "juz": 1,
+   "page": 1,
+   "juz_page_basis": "page and juz are numbered as the source numbers them; the layout those numbers follow is NOT VERIFIED: layout not stated by the source; matches the 604-page Madinah layout by measurement (register row alquran-cloud-terms, read on 2026-11-28)",
    "judged": false,
    "judged_basis": "nothing about the learner's recall is received or assessed by this route",
    "text": "placeholder1 words1 shared1 alpha1 beta1 gamma1",

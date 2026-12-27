@@ -11,12 +11,12 @@
 // W1084 (P5.19 clause 3): a second asset entered as used in a workplace, and the first given a public footway
 // afterwards - the register of sources' rows for that use, said as the route gave them, or its own words that no
 // source permitting the use was found.
-// Capture (W1769): AssetsPanel.fixture.json - its capture script is not kept; how it was captured: Capture
+// Capture (W1769): AssetsPanel.fixture.json - captured again by g168_capture.py; how it was first captured: Capture
 // AssetsPanel.fixture.json from the app's own routes, on a fresh isolated store (usage: w1084_capture.py TREE OUT).
 // W1084: W1083's capture, and where an asset would be used (P5.19 clause 3). Its script (w1084_capture.py) is not
 // kept in the tree: it gives a switch a value in its own process (sign-in or sign-up turned on or off), which no
 // tracked file may do; the tree's tests set one only through monkeypatch.
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -203,6 +203,18 @@ describe('AssetsPanel, rendered against its routes\' own answers (a made-up asse
     expect(C.use_footway.body.rules.said).toBe('No source permitting this use was found.');
     expect(screen.queryAllByTestId('asset-rule-row')).toHaveLength(0);
     expect(sent.filter(s => s.method === 'POST').map(s => [s.url, s.body])).toEqual([[`${BASE}/${AID}/use`, { use: 'footway' }]]);
+  });
+
+  it('G168 a refused use is said beside its button, and an asset that could not be read is said and not opened', async () => {
+    await opened({ use: [C.list_unread] }, C.asset);
+    press('Record where it would be used');
+    await waitFor(() => expect(screen.getByTestId('asset-use-error').textContent).toContain(failed(C.list_unread)));
+    cleanup();
+    serve({ list: [C.list_one], parties: [C.parties], agreements: [C.agreements], read: [C.list_unread] });
+    render(<AssetsPanel />);
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(`^${ASSET.what}`) }));
+    await waitFor(() => expect(screen.getByTestId('asset-open-error').textContent).toContain(failed(C.list_unread)));
+    expect(screen.queryByTestId('asset-open')).toBeNull();
   });
 
   it('a failed read says its reason in its own place, and says no record as none', async () => {

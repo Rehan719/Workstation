@@ -46,6 +46,7 @@ describe('the Cockpit\'s pending sections, against the routes\' own answers', ()
     }
     const design = (captured.offer_floor.body as any).sections.find((s: any) => s.section === 'design');
     expect(screen.getByTestId(`pending-waits-design`).textContent).toBe(`Waits on: ${design.waits_on}`);
+    expect(screen.getByTestId('pending-sections').textContent).toContain(`Waits on: ${design.waits_on}`);
     fireEvent.click(screen.getByTestId(`pending-write-design`));
     expect(wrote).toEqual(['design']);
     expect(document.body.textContent || '').not.toMatch(/run (it )?again/i);

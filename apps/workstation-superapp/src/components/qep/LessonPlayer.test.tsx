@@ -114,4 +114,20 @@ describe('LessonPlayer: the approved version part by part, each with its text eq
     await waitFor(() => expect(screen.getByTestId('lesson-player-err').textContent).toBe('Held: made-up held sentence.'));
     expect(screen.queryByTestId('player-part')).toBeNull();
   });
+
+  it('G168 says a verse the source did not give, a quiz not approved yet, and a refused check of the answers', async () => {
+    const Q = '/api/v1/qep/lesson-quizzes/L-0123456789ab';
+    const player = { 'GET /api/v1/qep/player/L-0123456789ab': { status: 200, body: { lesson: LESSON, basis: 'made-up' } } };
+    serve({ ...player, [`GET ${Q}`]: { status: 200, body: { quiz: null, said: 'made-up quiz', withheld: 'made-up: no scholar has approved it' } } });
+    const first = render(<LessonPlayer lessonId="L-0123456789ab" />);
+    expect((await screen.findAllByTestId('player-passage-err'))[0].textContent).toContain('not served');
+    await waitFor(() => expect(screen.getByTestId('lesson-quiz-withheld').textContent).toBe('made-up: no scholar has approved it'));
+    first.unmount();
+    serve({ ...player, ...VERSES, [`GET ${Q}`]: { status: 200, body: { said: 'made-up quiz', quiz: { version: 1, approved: 'made-up approved',
+      said: 's', questions: [{ n: 1, prompt: 'made-up question', choices: ['a', 'b'] }] } } },
+      [`POST ${Q}/answers`]: { status: 409, body: { detail: 'made-up: a newer version was approved, so nothing was checked' } } });
+    render(<LessonPlayer lessonId="L-0123456789ab" />);
+    fireEvent.click(await screen.findByTestId('lesson-quiz-send'));
+    await waitFor(() => expect(screen.getByTestId('lesson-quiz-err').textContent).toBe('made-up: a newer version was approved, so nothing was checked'));
+  });
 });

@@ -95,4 +95,13 @@ describe('BTOCatalog, rendered against its routes\' own answers', () => {
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Build-to-Order failed: Failed — backend unreachable.'));
     expect(screen.queryByTestId('bto-delivered-line')).toBeNull();
   });
+
+  it('G168 what was asked for and matched nothing is named, not folded into the count', async () => {
+    serve({ status: 200, data: { ...captured.blueprint, unknown_slugs: ['g168-made-up-slug'], unknown_components: ['G168 made-up component'],
+      unknown_basis: 'made-up: two names matched nothing in the catalogue.' } });
+    mount();
+    await composeBlueprint();
+    await waitFor(() => expect(screen.getByTestId('bto-unknown').textContent).toBe(
+      'made-up: two names matched nothing in the catalogue. G168 made-up component · g168-made-up-slug'));
+  });
 });
