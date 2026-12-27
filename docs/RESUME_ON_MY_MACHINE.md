@@ -764,6 +764,9 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     yet (QURAN_TEXT_FETCH). On this laptop too: set it to true in the laptop's own environment, and for the run of
     scripts/demo_backend.py prepare. Default if you say nothing: it is off; the texts already kept are shown, and the
     page says that any other is not available here yet. A fresh installation keeps none, so it shows none of the Qur'an.
+  - FU-9752 (G181): whether a typed text goes to an outside AI model only when the person marks that one request as fit to
+    go (recommended: yes). Default if you say nothing: your ruling of 22 Nov 2026 stands (no mark is asked), and the
+    outside model stays off, so nothing goes.
   - FU-2856 (G50, W1912 and W1913): the reflection prompts, the Fitrah aid's aspect list (from a named scholar), the
     topics of ayat and the guidance texts are empty; name the sources and the scholar. Default if you say nothing:
     each list says it is empty.

@@ -58394,7 +58394,7 @@
     },
     {
       "id": "FU-9752",
-      "title": "Whether a typed text goes to an outside model only when the person marks that one request as fit to go",
+      "title": "OWNER: whether a typed text goes to an outside model only when the person marks that one request as fit to go",
       "why": "No word rule can be whole (15 of 40 past it on its builder's own sample). Asking for a mark would bring back a step the Owner's ruling of 2026-11-22 (W1242) took away: since then a call that may leave goes without its caller asking. G181 did not build it. ACCEPT: the Owner rules. Recommended: yes, the mark needed for each request, and never enough by itself: what the screens keep still stays.",
       "source": "G181 (FU-2943)",
       "found": "2026-12-26",
@@ -58425,7 +58425,7 @@
       "slot": "P4.2",
       "status": "open",
       "closed_by": null,
-      "note": "",
+      "note": "G181's second review (2026-12-27) sent one plain made-up request through each door with a stand-in for the outside model. The platform's own words kept some calls in: every call of the entrepreneur plan (its \"step1\" keys), nearly every call of the coding engine (Python, React, \"As a [user] I want\") and some of the authorship, SPI, forge and swarm calls (APA, Factory, words the platform cut short). Each was answered on the platform.",
       "slot_source": "the item FU-2943 rides",
       "tier": 2
     },
