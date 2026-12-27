@@ -43850,7 +43850,7 @@
     "package-lock.json#@testing-library/react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 460 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AgreementsPanel.test.tsx, apps/workstation-superapp/src/components/AppearanceToggle.test.tsx and 462 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -52834,7 +52834,7 @@
     "package-lock.json#react"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 796 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/components/AdaptiveUIProvider.tsx and 800 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -54023,7 +54023,7 @@
     "package-lock.json#react-router-dom"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 255 more",
+   "reached": "apps/workstation-superapp/src/App.tsx, apps/workstation-superapp/src/components/ChartFrame.w2408.test.tsx, apps/workstation-superapp/src/components/DomainTool.education.test.tsx and 257 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56562,7 +56562,7 @@
     "package-lock.json#vitest"
    ],
    "exists": true,
-   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 480 more",
+   "reached": "apps/workstation-superapp/src/a11y/axe.test.tsx, apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts, apps/workstation-superapp/src/audit/PersonaPass.test.ts and 483 more",
    "executes": "not run here",
    "verified": "none",
    "effective": "not measured",
@@ -56753,6 +56753,7 @@
     "apps/workstation-superapp/src/components/qep/LessonQuiz.test.tsx",
     "apps/workstation-superapp/src/components/qep/ModerationQueue.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
+    "apps/workstation-superapp/src/components/qep/OfflineWorker.g184.test.ts",
     "apps/workstation-superapp/src/components/qep/OwnStreak.test.tsx",
     "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/qep/PlanFile.test.tsx",
@@ -75410,6 +75411,7 @@
      "module:agentic_core/auth/owner_ids.py",
      "module:agentic_core/config.py",
      "module:agentic_core/retention.py",
+     "route_group:agentic_core/api/religion.py",
      "route_group:agentic_core/auth/core.py",
      "route_group:agentic_core/auth/record_returns.py"
     ],
@@ -83096,6 +83098,7 @@
      "agentic_core/ai/logger.py",
      "agentic_core/ai/memory.py",
      "agentic_core/api/_irreversible.py",
+     "agentic_core/api/religion.py",
      "agentic_core/auth/core.py",
      "agentic_core/auth/erase_person.py",
      "agentic_core/auth/owner_ids.py",

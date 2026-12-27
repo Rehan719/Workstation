@@ -13,15 +13,15 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 0,
-  "pages": 326,
-  "rendered_test_files": 460,
-  "testids_declared": 3104,
-  "testids_exercised": 2545,
-  "testids_not_exercised": 559,
+  "pages": 328,
+  "rendered_test_files": 462,
+  "testids_declared": 3115,
+  "testids_exercised": 2554,
+  "testids_not_exercised": 561,
   "testids_acts_not_exercised": 0,
-  "testids_says_not_exercised": 196,
+  "testids_says_not_exercised": 197,
   "testids_control_not_exercised": 113,
-  "testids_structure_not_exercised": 250,
+  "testids_structure_not_exercised": 251,
   "testid_templates": 221,
   "testid_templates_exercised": 160
  },
@@ -7721,7 +7721,7 @@
    "driving_a_route": 12,
    "rendered_tests": 5,
    "testids": 33,
-   "testids_exercised": 24
+   "testids_exercised": 25
   },
   "apps/workstation-superapp/src/components/InstrumentCellPanel.tsx": {
    "tests": 7,
@@ -7919,9 +7919,9 @@
    "source": 11,
    "unclassified": 8,
    "driving_a_route": 33,
-   "rendered_tests": 7,
-   "testids": 45,
-   "testids_exercised": 35
+   "rendered_tests": 8,
+   "testids": 48,
+   "testids_exercised": 38
   },
   "apps/workstation-superapp/src/components/QepBooks.tsx": {
    "tests": 0,
@@ -9980,8 +9980,8 @@
    "unclassified": 4,
    "driving_a_route": 14,
    "rendered_tests": 8,
-   "testids": 15,
-   "testids_exercised": 11
+   "testids": 16,
+   "testids_exercised": 12
   },
   "apps/workstation-superapp/src/pages/domains/ScienceHub.tsx": {
    "tests": 6,
@@ -34468,21 +34468,24 @@
     "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx"
    ],
    "exercised": false,
-   "queried_by": []
+   "queried_by": [],
+   "carries": "structure"
   },
   "edition-choices": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx"
    ],
    "exercised": false,
-   "queried_by": []
+   "queried_by": [],
+   "carries": "says"
   },
   "edition-file": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx"
    ],
    "exercised": false,
-   "queried_by": []
+   "queried_by": [],
+   "carries": "structure"
   },
   "edition-file-refused": {
    "pages": [
@@ -38019,9 +38022,10 @@
    "pages": [
     "apps/workstation-superapp/src/components/HifzPractice.tsx"
    ],
-   "exercised": false,
-   "queried_by": [],
-   "carries": "structure"
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx"
+   ]
   },
   "hifz-similar-basis": {
    "pages": [

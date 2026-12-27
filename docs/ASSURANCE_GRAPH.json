@@ -5235,7 +5235,7 @@
   }
  ],
  "census": {
-  "routes": 1374,
+  "routes": 1375,
   "pages": 79,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5257,7 +5257,7 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1374,
+   "route": 1375,
    "route_group": 152,
    "step": 29,
    "store": 292,
