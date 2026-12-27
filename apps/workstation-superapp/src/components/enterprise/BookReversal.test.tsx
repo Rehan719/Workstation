@@ -53,6 +53,17 @@ describe('BookReversal', () => {
     expect(sent).toEqual([{ url: '/api/v1/economy/v-made-up/books/payout/pay-1/reverse', body: { reason: 'made up' } }]);
   });
 
+  it('a refused reversal says why, and says nothing was asked for', async () => {
+    serve({ status: 200, body: BOOKS }, { status: 409, body: { detail: 'The payout pay-1 was already reversed. Nothing was changed.' } });
+    render(<BookReversal vsbId="v-made-up" />);
+    fireEvent.click(await screen.findByTestId('reverse-entry-pay-1'));
+    fireEvent.change(screen.getByTestId('entry-reversal-reason'), { target: { value: 'made up' } });
+    fireEvent.change(screen.getByTestId('ask-type-back'), { target: { value: 'pay-1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Ask for the reversal' }));
+    await waitFor(() => expect(screen.getByTestId('entry-reversal-refused').textContent).toContain('was already reversed. Nothing was changed.'));
+    expect(screen.queryByTestId('entry-reversal-answer')).toBeNull();
+  });
+
   it('a reversal cut off between two books is said, and can be finished', async () => {
     serve({ status: 200, body: { ...BOOKS, entries: [{ ...BOOKS.entries[1], reversible: true, unfinished: true }] } });
     render(<BookReversal vsbId="v-made-up" />);
