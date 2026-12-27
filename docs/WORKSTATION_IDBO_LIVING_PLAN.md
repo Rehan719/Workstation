@@ -628,6 +628,31 @@ under a lockstep test, so the API dropped with it in the same commit.
 ---
 
 ## 8. Changelog (dated, append-only)
+- **2026-12-27 (G188, W3528; P4.2; FU-3550 and FU-3551 closed)** — A restore could undo a no. An older copy brought back
+  two of the Owner's withdrawn records, an approval the scholar had returned, ended accounts and withdrawn consents; and a
+  missing or emptied consent store was read as consent, so a withdrawn child was let in. Now every store in which a later
+  record is somebody's no is on one list. No snapshot puts one back; a backup's restore takes the live copy where it is
+  the newer, keeps the no of either side, and names what it cannot tell. Child mode stays shut until a guardian is asked
+  again, one child at a time, wherever the live folder cannot be read whole; the files wait in an unfinished folder no
+  server reads until that is done. Files put aside are named, never deleted. A learner's circle is no longer put back by a
+  snapshot, so g81's test brings the older one back as a disk's restore does. Windows was reasoned about, not run. Open:
+  FU-3552 (the delete of one kept question is in no journal) and FU-3553 (an older live folder copied back with new file
+  times is not told as older).
+- **2026-12-26 (G185, W3529; P2.40 and P5.20; FU-3512, FU-3513 and FU-3514 closed)** — The browser's microphone was called
+  in-house, though the browser may send the voice to its maker. Each control now says so before it is pressed, and both
+  ways of speech are shut on the faith, children's, care, law and safeguarding pages and to a child. /kept-in-your-browser
+  says what this browser keeps and clears it; recent pages are kept only once chosen. /accessibility says what is known to
+  be hard and takes a report with no account, bounded for each sender and sent nowhere. The processors draft names the
+  browser's maker (question 4), so its pin moved: the draft was read whole again on 27 December, and no person is named in
+  it. Open: FU-3560 (a trial by disabled people, the Owner's) and FU-3561 (a signed-in child cannot open that page).
+- **2026-12-26 (G174, W3520; P5.13; FU-3521 and FU-3524 closed)** — The five readings of the Owner's sitting I are
+  entered. Care shows nidirect's own steps for a person in danger, and still says 999 when nothing else can be shown. The
+  child's page draws 999, Childline's number and the grown-up first, on the sign-in check too when it is slow or fails.
+  Open: FU-3519, FU-3520, and the Owner's FU-3522 and FU-3523.
+- **2026-12-26 (G168, W3533; P5.1 and P17.21; FU-2097, FU-2171, FU-3060 and FU-3445 closed)** — What a page says to a
+  person is read by a rendered test, not only by a scan of its source; what is still unread is listed. A task view sent by
+  an outside party is drawn in a frame that says whose words they are, and its buttons do only what this platform allows.
+  Open: FU-3600 (a refused word in a disguise the vocabulary does not fold).
 - **2026-12-26 (G187, W3527; P6.18, P15.14, FU-2164, FU-2954)** — The Qur'an text file the Owner chose is in the tree and
   pinned, unchanged. For the accounts the holds open, an AI's quote passes only when it is the file's own bytes at the verse
   it names; one letter or mark changed, a wrong reference, a joined or cut quote and another edition are withheld, and where
