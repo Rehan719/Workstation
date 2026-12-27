@@ -413,7 +413,7 @@ function CCACard({ entry, onReview, onImplement, refreshing, actionError }: {
                     {DECIDED_BY_WORDS[detail.decision_source] ?? detail.decision_source}
                   </span>
                   {/* W464 (FU-012) \u2014 a review's approval of a HIGH change is not final until the Board ratifies it */}
-                  {entry.awaiting_board_ratification ? ` \u2014 ${awaitingWords(detail.decision_source)}`
+                  {entry.awaiting_board_ratification ? `: ${awaitingWords(detail.decision_source)}`
                     : entry.board_ratification === 'ratified' ? ' \u2014 ratified by the Board on the Owner\u2019s direction' : ''}
                 </p>
               ))}

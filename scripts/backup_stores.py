@@ -429,8 +429,22 @@ def _say_older(o: dict, into: Path) -> None:
         _say(f"FROM THE LIVE FOLDER {o['from']}, not the archive: {len(o['live'])} store(s) in which something may have been "
              "ended, withdrawn or refused since the backup: " + _some(o["live"]) + ".")
     if o["aside"]:
-        _say(f"PUT ASIDE: {len(o['aside'])} older copies, kept under names nothing reads: " + _some(o["aside"]) + ". The archive "
-             "holds them too. No erasure reaches them, so one that may hold a person erased since is yours to delete.")
+        _say(f"PUT ASIDE: {len(o['aside'])} older copies, kept in {into} under names nothing reads: " + ", ".join(sorted(o["aside"]))
+             + ".")
+    if o["aside"] or o.get("holding"):
+        held = o.get("holding") or {}
+        _say("LOOK AT WHAT WAS PUT ASIDE, THEN DELETE IT YOURSELF: it may hold people who were erased since the backup. No erasure "
+             "reaches those files, and nothing deletes them for you. "
+             + ("No record of erasures was found that reads whole, so nothing here can say how many. " if o.get("erased") is None else
+                f"Of the {o['erased']} erased account(s) on record, "
+                + ("these files still hold: " + ", ".join(f"{n} in {rel}" for rel, n in sorted(held.items())) + ". " if held else
+                   "these files name none. "))
+             + f"What to do: open {into}, read in each file named under PUT ASIDE only what you still need, then delete that file. "
+             "The archive itself holds the same people: delete it too once you no longer need it.")
+    if o.get("reopened"):
+        _say("OPEN IN THE LIVE FOLDER, ENDED IN THE ARCHIVE: " + ", ".join(sorted(o["reopened"])) + ". Either somebody opened it "
+             "again since the backup, or the live folder is an older copy. The archive's was kept, except for the accounts "
+             "(users.json), which are the live folder's. Read each before anyone is let in.")
     if o.get("stale"):
         _say(f"THE LIVE FOLDER {o['from']} IS OLDER than the archive in some stores: it was put back from an older copy, or the "
              "clock was set back. What was ended after the backup cannot be told from it.")
@@ -452,8 +466,17 @@ def _say_older(o: dict, into: Path) -> None:
             _say(f"MONEY, AS OLD AS THE BACKUP: {len(blind)} books could not be held against a live one: " + _some(blind)
                  + ". Any entry made since the backup is not in them.")
     if o["child"]:
-        _say(f"CHILD MODE IS CLOSED: a guardian may have withdrawn consent since the backup. Ask each guardian, record what "
-             f"they say, then take away {into / o['child']}.")
+        from agentic_core.older_copies import ASK_COMMAND
+        use = f'$env:DATA_DIR = "{into}"' if os.name == "nt" else f'export DATA_DIR="{into}"'
+        _say("CHILD MODE IS CLOSED: a guardian may have said no since the backup, and this copy cannot know. No child can sign in, "
+             "be recorded or be read about until you have asked each guardian yourself. What to do: 1. open a "
+             f"terminal in the platform's folder and type: {use}   2. In the same terminal type: {ASK_COMMAND} ask-guardians   It "
+             "lists each child and its guardian. 3. Ask each guardian, then type the line it shows for their answer. Each answer "
+             "opens or ends one child's account and no other.")
+    if o.get("recordings"):
+        _say(f"CHILDREN'S RECORDINGS LEFT BEHIND: {o['recordings']} file(s) are still in {Path(o['from']) / LEFT_OUT}. They are not in "
+             "the restored folder, and once you use that folder a guardian's switch no longer erases them. When you no longer need "
+             "the old data folder, delete that one yourself.")
 
 
 def restore(archive: Path, into: Path) -> int:
@@ -481,6 +504,15 @@ def restore(archive: Path, into: Path) -> int:
             work = into / UNFINISHED
             at = {e["path"]: work.joinpath(*(aside[e["path"]][0] if e["path"] in aside else e["path"]).split("/"))
                   for e in manifest["files"]}
+            #  G188 review 2 - child mode is shut in the folder BEFORE a store is written there, and opened last, once what was
+            #  ended since is known: whatever becomes of the files one folder down, nobody serves them to a child
+            from agentic_core.older_copies import CHILD_CLOSED, CHILD_CLOSED_SAID
+            into.mkdir(parents=True, exist_ok=True)
+            shut = into / CHILD_CLOSED
+            with open(shut, "wb") as f:
+                f.write(CHILD_CLOSED_SAID.encode("utf-8"))
+                f.flush()
+                os.fsync(f.fileno())
             for e in manifest["files"]:
                 target = at[e["path"]]
                 if not _inside(target.resolve(), work):
@@ -516,9 +548,11 @@ def restore(archive: Path, into: Path) -> int:
     except Exception as exc:                            # noqa: BLE001 - whatever stopped it, the folder is not to be used
         _say(f"FAILED: what was ended since the backup could not be looked at, or its files not put in place ({exc}). DO NOT USE "
              f"{into}: a withdrawn consent, an ended account or a revoked key could stand again in it. Nothing in the data folder "
-             "used until now was changed. If the reason above names a file or a full disk, see to that first. Then restore again "
+             "used until now was changed. Child mode is shut in it. If the reason above names a file or a full disk, see to that first. Then restore again "
              f"into a new folder; {into} may be deleted, since the archive holds all of it.")
         return 1
+    if not older.get("marker"):                          # the consent store says it itself, or nothing has to be asked
+        shut.unlink(missing_ok=True)
     _say(f"restored {manifest['file_count']} files ({manifest['total_bytes']} bytes) into {into}, each checked against "
          f"the manifest. To use them, stop the backend, set DATA_DIR to {into}, and start it again.")
     if aside:

@@ -156,6 +156,7 @@ import argparse
 import datetime as _dt
 import hashlib
 import json
+import os
 import sys
 import time
 from typing import Any, Callable, Dict, List, Optional
@@ -1010,6 +1011,21 @@ def holdout_main(argv: List[str]) -> int:
             raise Refused("--commit names the commit to audit")
         if args.action == "score" and not args.record:
             raise Refused("score names the sealed run record")
+        if args.action == "score":
+            #  G183 - asked before the seed is typed. A commitment is scored once, so a score without the scan would use it up
+            #  and still never count as E5
+            if not args.auditors:
+                raise Refused("--auditors names the scan of this run's auditors (python scripts/audit_auditors.py scan): a "
+                              "commitment is scored once, and a score without its scan never counts")
+            for what, f in (("the sealed run record", args.record), ("the scan", args.auditors)):
+                try:
+                    json.loads(open(f, encoding="utf-8").read())
+                except OSError:
+                    raise Refused(f"{what} is not there ({f})") from None
+                except ValueError:
+                    raise Refused(f"{what} is not a whole JSON record ({f})") from None
+            if not os.path.isfile(os.path.join(args.into, "holdout.sealed")):
+                raise Refused("--into is not the folder this holdout was run in: it holds no holdout.sealed")
         if args.action in ("seal-cases", "review-cell", "replay") and not args.cases:
             raise Refused("--cases names the case file")
         holdout(args.action, args)

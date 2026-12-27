@@ -157,7 +157,9 @@ def test_g173_act3_a_skipped_box_test_is_not_counted_as_run_on_the_laptop():
     assert "20 passed, 0 failed, 2 skipped" in row["note"]
     if "2 passed on the laptop" not in row["note"]:
         assert row["status"] == "open" and not done["P15.14"]
-        assert row["note"].rstrip().endswith("wanting 2 passed and none skipped.")
+        #  G183: a later round's dated words may follow the LEFT command, only while they say it is still to be run
+        left, found, after = row["note"].partition("wanting 2 passed and none skipped.")
+        assert found and "LEFT, one command" in left and (not after.strip() or after.rstrip().endswith("are still to be run.")), after
         assert "-k fu2622 -rs" in (ROOT / "docs/RESUME_ON_MY_MACHINE.md").read_text(encoding="utf-8")
     #  the two the note names are the file's own, and each drives or names the box
     src = (ROOT / "integration_tests/test_g72_mcp_sandbox.py").read_text(encoding="utf-8")

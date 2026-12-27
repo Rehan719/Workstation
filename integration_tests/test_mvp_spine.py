@@ -1572,7 +1572,7 @@ def test_pervsb_management_surfaces_tenant_isolated(client, monkeypatch):
     assert att.get("owner") == "alice-295"                    # the ENTITY's owner, not "made-up-owner"
 
 
-def test_capital_compounds_and_proposals_commercialise(client):
+def test_capital_compounds_and_proposals_commercialise(client, monkeypatch, tmp_path):
     # §12 (W294) — two loops closed: the waterfall's capital_fund stage COMPOUNDS into the shared
     # Sovereign Capital Fund (previously only a ledger row — three disconnected WST pools), and a
     # cascade-PROPOSED offering CURATES into the live marketplace by a deliberate act (§11-screened
@@ -1580,6 +1580,10 @@ def test_capital_compounds_and_proposals_commercialise(client):
     import uuid as _uuid
     from agentic_core.economy.living_vsbs import register, operate_one
     from agentic_core.economy.revenue import record_event
+    #  G189 (2026-12-26): a roster of its own, as test_economy_fed_by_real_work has. More than 40 entities other tests made
+    #  waited in the shared one, so 40 beats ended at another's visit and its 0.0 was read here as this one's
+    from agentic_core.economy import living_vsbs as _lv
+    monkeypatch.setattr(_lv, "_STORE", tmp_path / "living_vsbs.json")
     vid = f"vsb-w294-{_uuid.uuid4().hex[:6]}"
     register(vid, name="W294 Halal Ventures", domain="care")
     record_event(vid, "revenue", 1000.0, "marketplace_sale", ref="seed")
@@ -1589,7 +1593,7 @@ def test_capital_compounds_and_proposals_commercialise(client):
         op = operate_one() or {}
         if op.get("vsb_id") == vid:
             break
-    assert op.get("revenue_recognised_wst") == 1000.0
+    assert op.get("vsb_id") == vid and op.get("revenue_recognised_wst") == 1000.0, op
     after = client.get("/api/v1/fund/status").json()
     ta = after.get("total_capital") or (after.get("fund") or {}).get("total_capital") or 0
     assert ta > tb                                            # the endowment genuinely compounded
@@ -5476,6 +5480,7 @@ def test_invariants_sweep_the_never_tested_absolutes(client):
 
     # (5) SINGLE ROUTER-MOUNT POINT — every include_router call in the live tree belongs to
     # app_mvp (agent_hub is a helper the same app calls; _archive excluded).
+    import ast as _ast
     import re as _re
     import subprocess as _sp
     _files = _sp.run(["git", "grep", "-l", "include_router("], capture_output=True, text=True,
@@ -5486,6 +5491,11 @@ def test_invariants_sweep_the_never_tested_absolutes(client):
             continue
         _src = open(_p, encoding="utf-8", errors="replace").read()
         if _re.search(r"^\s*\w+\.include_router\(", _src, _re.M):
+            #  CHANGED ON PURPOSE (G166's landing, W3524): the lab's listener child is a program kept as text; it mounts sign-in
+            #  on its own app, in its own sandbox, never on the platform's. That one file passes while its own code mounts none
+            if _p == "agentic_core/lab/drives.py" and not any(
+                    isinstance(_n, _ast.Attribute) and _n.attr == "include_router" for _n in _ast.walk(_ast.parse(_src))):
+                continue
             _offenders.append(_p)
     assert _offenders == [], _offenders
 
@@ -120757,6 +120767,24 @@ _W1677_THIRD_PARTY = {
         why="its pledge, standards and enforcement paragraph follow the covenant's wording, credited in the file",
         holds=(_W1677_COVENANT, "In the interest of fostering an open and welcoming environment, we as contributors "
                "and maintainers pledge to making participation in our project")),
+    #  CHANGED ON PURPOSE (G166's landing, W3524): the payment publisher's own sample objects, kept with the notice its MIT
+    #  licence asks to go with every copy. The notice is the publisher's; the rest of the file is held to every check
+    "agentic_core/adapters/fixtures/processor_samples.json": dict(
+        kind="quoted", licence="Stripe, Inc., MIT (stripe/openapi)",
+        why="the publisher's own sample objects, kept so the stand-ins are held to their shape (G166, FU-3059); its licence asks "
+            "that its notice go with every copy",
+        notice=('The MIT License\\n\\nCopyright (c) 2011- Stripe, Inc. (https://stripe.com)\\n\\nPermission is hereby granted,'
+                ' free of charge, to any person obtaining a copy\\nof this software and associated documentation files (the'
+                ' \\"Software\\"), to deal\\nin the Software without restriction, including without limitation the rights\\nto'
+                ' use, copy, modify, merge, publish, distribute, sublicense, and/or sell\\ncopies of the Software, and to p'
+                'ermit persons to whom the Software is\\nfurnished to do so, subject to the following conditions:\\n\\nThe ab'
+                'ove copyright notice and this permission notice shall be included in\\nall copies or substantial portions '
+                'of the Software.\\n\\nTHE SOFTWARE IS PROVIDED \\"AS IS\\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\\nIMPLIED'
+                ', INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\\nFITNESS FOR A PARTICULAR PURPOSE AND N'
+                'ONINFRINGEMENT. IN NO EVENT SHALL THE\\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR O'
+                'THER\\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\\nOUT OF OR IN CONNECT'
+                'ION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\\nTHE SOFTWARE.\\n',),
+        holds=('"licence": "MIT",', '"repository": "stripe/openapi",')),
     "docs/CARE_REVIEW_CALIBRATION.json": dict(
         kind="quoted", licence="NICE's terms for its guidance",
         why="quotes NICE NG249 recommendation 1.1.1 word for word; whether that is within NICE's terms is a written "
@@ -138950,6 +138978,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         "agentic_core/auth/account_origin.py": "G146 (FU-3134) - a made-up tester an invitation sealed, or one in a "
                                                "marked tester sandbox, is not refused as an account no route made; it "
                                                "reads to refuse every other",
+        #  CHANGED ON PURPOSE (G169 review 1, FU-3256): whether an outside user can sign in, for a latent seat's condition
+        "agentic_core/org/design.py": "G169 review 1 (FU-3256) - an AI tester's account is no outside user, so it never "
+                                      "meets a seat's condition; it reads to leave out",
         #  CHANGED ON PURPOSE (2026-12-19, merged round G49, FU-2075): the vetting record refuses a tester's account
         "agentic_core/auth/teacher_vetting.py": "G49 (FU-2075) - no vetting record is kept for an AI tester's or a "
                                                 "tester-role account, so neither is linked to a child; it reads to refuse",

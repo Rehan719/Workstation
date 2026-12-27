@@ -234,30 +234,141 @@ def _write(d: dict) -> None:
     atomic_write_json(consent_path(), d)
 
 
-#  FU-3551 - this file beside the consent store says it was put back from a backup with no live copy to hold it against: a
-#  guardian may have withdrawn since, and a store that lacks a withdrawal reads as a consent that stands. So child mode is
-#  closed until the Owner has asked each guardian and taken the file away
-OLDER_COPY = "child_consent.older-copy"
-OLDER_COPY_SAID = ("The consent records were put back from a backup, which may be older than a change your guardian made, so "
-                   "child mode is closed until the Owner has asked them.")
+#  FU-3551 - CHILD MODE CLOSED BECAUSE THE CONSENT RECORDS MAY BE OLDER THAN WHAT A GUARDIAN SAID SINCE. A store that lacks a
+#  withdrawal reads as a consent that stands, so after a restore with nothing to hold it against, no child is let in until
+#  that child's own guardian has been asked. The closing is kept IN the consent store (review 2 of G188: a file beside it was
+#  lost by the next restore, opened every child at once when it was taken away, and on Windows took a hidden ".txt"), with
+#  each child whose guardian was asked since. A file beside the store whose name begins OLDER_COPY closes every child too: it
+#  is what a restore makes when the store cannot be written, and what a person may make by hand
+from agentic_core.older_copies import ASK_COMMAND, CHILD_CLOSED as OLDER_COPY, CHILD_CLOSED_SAID as OLDER_COPY_SAID  # noqa: E402
+
+CLOSED_KEY = "older_copy"
+CONSENT_UNREAD = "The guardian's consent for this child account could not be read, so child mode is closed to it."
+CONSENT_ROW = "consent_row"             # on a child's account: its row in the consent store was written (begin)
 
 
-def consent_may_be_older() -> bool:
+def _closing_files(folder=None) -> list:
+    """The files beside the consent store that close child mode, by the start of their name (Windows may add an end to it)."""
+    d = pathlib.Path(folder or _dir())
+    return [d / n for n in (_os.listdir(d) if d.is_dir() else []) if n.casefold().startswith(OLDER_COPY)]
+
+
+def consent_may_be_older(child_id=None) -> bool:
+    """Whether child mode is closed to this child (or, with none named, to any) until its guardian has been asked. What
+    cannot be read answers yes."""
     try:
-        return _os.path.lexists(_dir() / OLDER_COPY)
-    except OSError:
+        if _closing_files():
+            return True
+        d = _read()
+    except (OSError, ValueError):
         return True
+    if CLOSED_KEY not in d:
+        return False
+    c = d[CLOSED_KEY]
+    asked = c.get("asked") if isinstance(c, dict) else None
+    row = asked.get(child_id) if isinstance(asked, dict) and isinstance(child_id, str) else None
+    return not (isinstance(row, dict) and row.get("said") == "yes")
+
+
+def close_child_mode(folder=None, why: str = "a restore") -> bool:
+    """Child mode closed to every child of the data folder until each guardian is asked again, whoever was asked before.
+    Whether the consent store itself says so (else the file beside it does)."""
+    from agentic_core.config import atomic_write_json, store_lock
+    d = pathlib.Path(folder or _dir())
+    p = d / CONSENT_NAME
+    d.mkdir(parents=True, exist_ok=True)
+    try:
+        with store_lock(p):
+            held = _read_store(p)
+            held[CLOSED_KEY] = {"at": _now(), "why": str(why)[:200], "asked": {}}
+            atomic_write_json(p, held)
+        return True
+    except (OSError, ValueError):                       # a store that is not whole is closed already; the file says why
+        (d / OLDER_COPY).write_bytes(OLDER_COPY_SAID.encode("utf-8"))
+        return False
+
+
+def close_after_a_disk_restore(since: str) -> None:
+    """The whole disk was put back older than an erasure journalled at SINCE (erase_person.replay): it is older than what a
+    guardian said since, too. Closed once for it, not again at each start after the guardians were asked."""
+    from agentic_core.auth import core
+    try:
+        c = _read().get(CLOSED_KEY)
+    except (OSError, ValueError):                       # closed already, to every child
+        return
+    if any(core.is_child_account(a) for a in core._load_users_strict().values()) \
+            and not (isinstance(c, dict) and str(c.get("at") or "") >= str(since)):
+        close_child_mode(why="the disk was put back from an older copy")
+
+
+def both_said(one: dict, other: dict) -> dict:
+    """Two copies of the consent store as one that loses nobody's no: a withdrawal in either stands, each switch is the one
+    set last, and child mode closed in ONE stays closed (OTHER's closing is asked by whoever joins them)."""
+    def later(a, b):
+        a, b = (x if isinstance(x, dict) else {} for x in (a, b))
+        return b if str(b.get("at") or "") > str(a.get("at") or "") else a
+    out = {}
+    for k in [*one, *(k for k in other if k not in one)]:
+        a, b = one.get(k), other.get(k)
+        if k == CLOSED_KEY or not (isinstance(a, dict) and isinstance(b, dict)):
+            out[k] = a if a is not None else b
+        elif a.get("withdrawn_at") or b.get("withdrawn_at"):
+            out[k] = a if a.get("withdrawn_at") else b
+        else:
+            out[k] = {**b, **a}
+            fa, fb = (x.get("features") if isinstance(x.get("features"), dict) else {} for x in (a, b))
+            if fa or fb:
+                out[k]["features"] = {f: later(fa.get(f), fb.get(f)) for f in {**fb, **fa}}
+            if a.get("keep_recordings") or b.get("keep_recordings"):
+                out[k]["keep_recordings"] = later(a.get("keep_recordings"), b.get("keep_recordings"))
+    return out
+
+
+def begin(acct: dict) -> None:
+    """The child's own row, written as its account is made (review 2 of G188): from then on a store without the row says the
+    record was lost, never that the consent stands. Child mode closed by a restore is open to a child made since, whose
+    guardian has just been asked."""
+    from agentic_core.config import store_lock
+    c = acct["child"]
+    consent_path().parent.mkdir(parents=True, exist_ok=True)
+    with store_lock(consent_path()):
+        d = _read()
+        d[acct["user_id"]] = {"given_at": c["consent"]["at"], "guardian_id": c["guardian_id"]}
+        if isinstance(d.get(CLOSED_KEY), dict) and isinstance(d[CLOSED_KEY].get("asked"), dict):
+            d[CLOSED_KEY]["asked"][acct["user_id"]] = {"said": "yes", "at": _now()}
+        _write(d)
+
+
+def _row_lost(child_id: str) -> bool:
+    """A child whose account says its consent row was written, asked when the store has none."""
+    from agentic_core.auth import core
+    return any(isinstance(a, dict) and a.get("user_id") == child_id and a.get(CONSENT_ROW)
+               for a in core._load_users_strict().values())
+
+
+def consent_refusal(child_id) -> str | None:
+    """Why this child's consent does not stand, in a sentence, or None. A store that cannot be read, a row that was lost and
+    a store that may be older than what the guardian said are each a no: a child's access never rests on a record that was
+    not read."""
+    from agentic_core.auth import core
+    if not isinstance(child_id, str) or not child_id:
+        return CONSENT_UNREAD
+    try:
+        d = _read()
+        if child_id in d and not isinstance(d[child_id], dict):
+            return CONSENT_UNREAD
+        if (d.get(child_id) or {}).get("withdrawn_at"):
+            return core.CHILD_CONSENT_WITHDRAWN
+        if consent_may_be_older(child_id):
+            return OLDER_COPY_SAID
+        return CONSENT_UNREAD if child_id not in d and _row_lost(child_id) else None
+    except Exception:                                   # noqa: BLE001 - whatever stopped the read, it is not a yes
+        return CONSENT_UNREAD
 
 
 def withdrawn(child_id) -> bool:
-    """Whether the guardian withdrew this child's consent. A store that cannot be read counts as withdrawn: a child's
-    access never rests on a record that was not read."""
-    if not isinstance(child_id, str) or not child_id or consent_may_be_older():
-        return True
-    try:
-        return bool((_read().get(child_id) or {}).get("withdrawn_at"))
-    except (OSError, ValueError):
-        return True
+    """Whether this child's consent does not stand: the guardian withdrew it, or it cannot be known (consent_refusal)."""
+    return consent_refusal(child_id) is not None
 
 
 def _hold_row(f: dict) -> dict:
@@ -368,8 +479,6 @@ def child_of(user) -> dict:
         raise NotChildMode("Child mode is only for a made-up child's review account while child accounts are held.")
     if OwnerCommandAttests().refuses(acct, _account(acct["child"].get("guardian"))):
         raise NotChildMode("This child account has no verified guardian's consent, so child mode is closed to it.")
-    if consent_may_be_older():
-        raise NotChildMode(OLDER_COPY_SAID)
     if withdrawn(acct["user_id"]):
         raise NotChildMode("The guardian withdrew consent for this child account, so child mode is closed to it.")
     if not holds.is_open("H24", user):
@@ -377,8 +486,9 @@ def child_of(user) -> dict:
     return acct
 
 
-def children_of(user) -> list:
-    """The adult review account's own children (from what /me says of its guardian notices)."""
+def children_of(user, closed: bool = False) -> list:
+    """The adult review account's own children (from what /me says of its guardian notices); with `closed`, those too that
+    wait for the Owner to ask this guardian again."""
     from agentic_core.auth import core
     from agentic_core import preview as _pv3400
     if _pv3400.is_preview_person(user) and user.get(_pv3400.MARK) == "owner":
@@ -390,13 +500,19 @@ def children_of(user) -> list:
     kids = []
     for n in said.get("guardian_notices") or []:
         acct = _account(n.get("child"))
-        if acct and not OwnerCommandAttests().refuses(acct, _account(user.get("username"))):
+        if acct and (not OwnerCommandAttests().refuses(acct, _account(user.get("username"))) or closed and waits_for(acct)):
             kids.append(acct)
     return kids
 
 
-def _guardians_child(user, child_name: str) -> dict:
-    for acct in children_of(user):
+def waits_for(acct: dict) -> bool:
+    """Closed only until the guardian has been asked again: that guardian may still withdraw."""
+    from agentic_core.auth import core
+    return core.guardian_access_refusal(acct) is None and consent_refusal(acct["user_id"]) == OLDER_COPY_SAID
+
+
+def _guardians_child(user, child_name: str, closed: bool = False) -> dict:
+    for acct in children_of(user, closed):
         if acct["username"] == child_name:
             return acct
     raise NotChildMode("That is not a child of this guardian's account.")
@@ -436,19 +552,19 @@ def set_keep(user, child_name: str, on: bool) -> dict:
 def withdraw(user, child_name: str) -> dict:
     """Withdrawal stops use and erases: the child's switches and its practice record are erased, and the child's
     access ends (core.guardian_refusal). What remains is who withdrew and when."""
+    return _withdraw(_guardians_child(user, child_name, closed=True), user.get("username"))
+
+
+def _withdraw(acct: dict, by) -> dict:
     from agentic_core.config import store_lock
-    acct = _guardians_child(user, child_name)
     erased = []
     with store_lock(consent_path()):
         d = _read()
-        d[acct["user_id"]] = {"withdrawn_at": _now(), "withdrawn_by": user.get("username"),
+        d[acct["user_id"]] = {"withdrawn_at": _now(), "withdrawn_by": by,
                               "what": "the guardian withdrew consent; the child's records were erased"}
         _write(d)
     erased.append("the guardian's switches for this child")
-    from agentic_core.api import qep_children as _qc
-    p = pathlib.Path(_qc._record_path(acct["username"]))
-    if p.exists():
-        p.unlink()
+    if _erase_practice(acct["username"]):
         erased.append("the child's practice record")
     #  G47 (W1920, FU-2838) - the child's facts (sittings, portions noted, limits, theme) and any code issued for it
     if erase_hook(acct["username"], {"user_id": acct["user_id"]}):
@@ -457,6 +573,104 @@ def withdraw(user, child_name: str) -> dict:
             "kept": ("the withdrawal itself (who and when); any message the child sent with tell someone, a "
                      "safeguarding record kept for the safeguarding lead"
                      + ("" if can_be_read() else "; no lead is known yet, so nobody here can read it"))}
+
+
+def _erase_practice(name: str) -> int:
+    from agentic_core.api import qep_children as _qc
+    p = pathlib.Path(_qc._record_path(name))
+    if not p.exists():
+        return 0
+    p.unlink()
+    return 1
+
+
+def erase_withdrawn_again() -> int:
+    """After a restore (erase_person.replay, in full): what a withdrawal erased of a child is erased again, since an older
+    copy holds it. The withdrawal itself is kept. How many things were erased."""
+    from agentic_core.auth import core
+    try:
+        rows, n = _read(), 0
+    except (OSError, ValueError):                       # child mode is closed, and an administrator is told (closed_said)
+        return 0
+    for name, a in core._load_users_strict().items():
+        row = rows.get(a.get("user_id")) if core.is_child_account(a) else None
+        if isinstance(row, dict) and row.get("withdrawn_at"):
+            n += _erase_practice(name) + erase_hook(name, a)
+    return n
+
+
+#  ── OPENED AGAIN, ONE GUARDIAN AT A TIME (review 2 of G188) - the Owner's command (review_accounts guardian-said) ─────
+def waiting_to_be_asked() -> list:
+    """The children closed because it cannot be known what their guardian last said: [(the child's account, why asking the
+    guardian cannot open it, or None)]. A consent store or users store that cannot be read raises."""
+    from agentic_core.auth import core
+    users, rows, out = core._load_users_strict(), _read(), []
+    for a in sorted((a for a in users.values() if core.is_child_account(a)), key=lambda a: str(a.get("username"))):
+        row = rows.get(a.get("user_id"))
+        if core.access_revoked(a) or (isinstance(row, dict) and row.get("withdrawn_at")):
+            continue
+        if consent_may_be_older(a.get("user_id")) or (row is None and a.get(CONSENT_ROW)):
+            out.append((a, core.guardian_access_refusal(a, users.get)))
+    return out
+
+
+def guardian_said(child_name: str, said: str, by: str) -> dict:
+    """What the guardian answered when the Owner asked. "no": the withdrawal, as the guardian makes it. "yes": child mode is
+    open to this one child, with every switch off until the guardian sets it, since an older copy may hold one on that they
+    turned off, and with every teacher's link to the child ended, since one may have been ended since."""
+    from agentic_core.auth import teacher_vetting as _tv
+    from agentic_core.config import store_lock
+    acct, why = {a.get("username"): (a, w) for a, w in waiting_to_be_asked()}.get(child_name, (None, None))
+    if acct is None:
+        raise NotChildMode("That is not a child whose guardian has to be asked.")
+    if said == "no":
+        return _withdraw(acct, by)
+    if said != "yes":
+        raise NotChildMode("The answer is yes or no.")
+    if why:
+        raise NotChildMode(why)
+    try:
+        ended = _tv.unlink_child(acct["user_id"])
+    except _tv.Refusal as exc:
+        raise NotChildMode(f"{exc.detail}, so the child stays closed.") from None
+    erase_recordings(acct["user_id"])
+    now = _now()
+    with store_lock(consent_path()):
+        d = _read()
+        closed = CLOSED_KEY in d or bool(_closing_files())
+        d[acct["user_id"]] = {"given_at": acct["child"]["consent"]["at"], "guardian_id": acct["child"]["guardian_id"],
+                              "asked_again_at": now, "features": {f: {"on": False, "at": now} for f in FEATURE_IDS},
+                              "keep_recordings": {"on": False, "at": now}}
+        if closed:                                      # the others stay closed; a row lost alone closed this child alone
+            c = d.get(CLOSED_KEY)
+            if not (isinstance(c, dict) and isinstance(c.get("asked"), dict)):
+                c = {"at": now, "why": "a file beside the store closed child mode", "asked": {}}
+            d[CLOSED_KEY] = {**c, "asked": {**c["asked"], acct["user_id"]: {"said": "yes", "at": now}}}
+        _write(d)
+    for p in _closing_files():                          # what the file said is in the store now
+        p.unlink()
+    return {"child": child_name, "teacher_links_ended": ended}
+
+
+CLOSED_SAID = ("Child mode is closed to {n}. The consent records came from a backup, or were lost, so a guardian may have said no "
+               "since. Ask each guardian. Then, on the computer that runs the platform, open a terminal in the platform's folder "
+               "and run: " + ASK_COMMAND + " ask-guardians. It lists each child and says what to type next.")
+CLOSED_UNREAD = ("Child mode is closed because the consent records cannot be read. On the computer that runs the platform, the "
+                 "file " + CONSENT_NAME + ", beside the accounts' file, is damaged. Restore the latest backup, then ask each "
+                 "guardian: " + ASK_COMMAND + " ask-guardians.")
+
+
+def closed_said() -> str:
+    """To an administrator: that child mode is closed, why, and what to do about it, in plain words; "" when it is not."""
+    from agentic_core.auth import core
+    try:
+        users = core._load_users_strict()
+        if not any(core.is_child_account(a) for a in users.values()):
+            return ""
+        n = len(waiting_to_be_asked())
+    except Exception:                                   # noqa: BLE001 - said, never taken for open
+        return CLOSED_UNREAD
+    return CLOSED_SAID.format(n=f"{n} child account{'' if n == 1 else 's'}") if n else ""
 
 
 def _feature_now(acct: dict, f: dict) -> dict:
@@ -852,9 +1066,10 @@ def said_to_an_admin(user):
     if not core.auth_enabled() or not isinstance(user, dict) or user.get("role") != "admin" or not _a_person(user):
         return None
     if is_the_lead(user):
-        said = waits_said()
+        said = f"{waits_said()} {closed_said()}".strip()
         return {"lead": True, **({"said": said} if said else {})}
-    return {"lead": False, "said": f"{waits_said()} {LEAD_MISSING}".strip()} if may_be_told(user) else None
+    return {"lead": False, "said": " ".join(s for s in (waits_said(), closed_said(), LEAD_MISSING) if s)} \
+        if may_be_told(user) else None
 
 
 def mark(user, concern_id: str, act: str, note: str, typed: str = "") -> dict:

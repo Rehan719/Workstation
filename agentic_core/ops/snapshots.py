@@ -270,9 +270,8 @@ def _customer_upload(rel: str) -> bool:
 
 def passing(name: str) -> bool:
     """Whether a file is no store: a temporary file, a lock, or what a restore left beside one (its own, or a backup's)."""
-    from agentic_core.auth.child_accounts import OLDER_COPY
     return name.startswith(".") or name.endswith((".tmp", ".lock")) or ".before-restore-" in name or ".from-backup-" in name \
-        or name == OLDER_COPY
+        or name.casefold().startswith(older_copies.CHILD_CLOSED)
 
 
 def _owners():

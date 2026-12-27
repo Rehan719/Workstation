@@ -21,11 +21,12 @@ import backup_stores as BS  # noqa: E402
 from agentic_core import older_copies as OC, owner_stores as OS  # noqa: E402
 from agentic_core.auth import child_accounts as CA, erase_person as EP  # noqa: E402
 from agentic_core.config import StoreUnavailable, read_json_strict  # noqa: E402
+from agentic_core.migration.restore import _ended_in  # noqa: E402
 from agentic_core.ops import snapshots as SN  # noqa: E402
 
 
 #  what only ever closes, a line at a time: the archive's lines and the live folder's are both kept
-ENDS = ("erasure_journal.jsonl", "interop/peer_revocations.jsonl", "mcp/grants.ends.jsonl")
+ENDS = ("erasure_journal.jsonl", "interop/peer_revocations.jsonl", "mcp/grants.ends.jsonl", "safeguarding_queue.jsonl")
 STOPS = ("lab/STOP", "organism_suspension.json")
 #  a store that never empties by itself: an empty one was damaged
 NEVER_EMPTY = ("users.json", "names_history.json")
@@ -75,9 +76,9 @@ def _live_folder(root: Path, manifest: dict, into: Path):
     return unknown, False
 
 
-def _both(copy: Path, live: Path) -> bool:
-    """The archive's lines the live store lacks, then the live store's, written over the restored copy. True when every live
-    line was read; a damaged one is left out."""
+def _both(copy: Path, live: Path):
+    """The archive's lines the live store lacks, then the live store's, written over the restored copy. (Whether every live
+    line was read, a damaged one being left out; whether the live store lacked one of the archive's.)"""
     def lines(p):
         out, whole = [], True
         for ln in p.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -91,7 +92,73 @@ def _both(copy: Path, live: Path) -> bool:
     (was, _), (now, whole) = lines(copy), lines(live)
     seen = set(now)
     copy.write_text("".join(ln + "\n" for ln in [x for x in was if x not in seen] + now), encoding="utf-8", newline="\n")
-    return whole
+    return whole, any(x not in seen for x in was)
+
+
+def _reopened(rel: str, copy: Path, live: Path) -> bool:
+    """Whether the live store holds in force what the archive's says was ended: opened again since, or an older copy whose
+    files bear the day they were copied. The accounts one by one, so an account's name is never read as an end."""
+    if rel != "users.json":
+        return bool(SN.ended_since(live, copy))
+    try:
+        a, b = read_json_strict(live, None), read_json_strict(copy, None)
+    except StoreUnavailable:
+        return False
+    return isinstance(a, dict) and isinstance(b, dict) and any(_ended_in(a[n], b[n]) for n in a if n in b)
+
+
+def _consents(copy: Path, live: Path, old: bool):
+    """The guardians' consents of both, in the restored copy, so nobody's no is lost whichever is the older: (whether the live
+    store lacked something of the archive's), None when either does not read whole."""
+    try:
+        was, now = read_json_strict(copy, None), read_json_strict(live, None)
+    except (StoreUnavailable, OSError):
+        return None
+    if not isinstance(was, dict) or not isinstance(now, dict) or not now:
+        return None
+    first, then = (was, now) if old else (now, was)
+    both = CA.both_said(first, {k: v for k, v in then.items() if k != CA.CLOSED_KEY})
+    lacked = any(both.get(k) != now.get(k) for k in both if k != CA.CLOSED_KEY)
+    if lacked or old:
+        copy.write_bytes(json.dumps(both, indent=2).encode("utf-8"))
+    return lacked
+
+
+def _waiting(into: Path) -> bool:
+    """Whether the consents say child mode is closed and a child's guardian has not been asked yet."""
+    try:
+        said, users = read_json_strict(into / CA.CONSENT_NAME, None), read_json_strict(into / "users.json", None)
+    except (StoreUnavailable, OSError):
+        return True
+    shut = said.get(CA.CLOSED_KEY) if isinstance(said, dict) else None
+    if not shut:
+        return False
+    asked = shut.get("asked") if isinstance(shut, dict) else None
+    return any(isinstance(a, dict) and isinstance(a.get("child"), dict) and a.get("user_id") not in (asked or {})
+               and not (said.get(a.get("user_id")) or {}).get("withdrawn_at") for a in (users or {}).values())
+
+
+def _erased(root, into: Path):
+    """The name and account id of each erased account on record, or None when that record cannot be read whole."""
+    out = {}
+    try:
+        if not root or not (root / "erasure_journal.jsonl").is_file():
+            return None
+        for p in (root / "erasure_journal.jsonl", into / "erasure_journal.jsonl"):
+            for ln in p.read_text(encoding="utf-8").splitlines() if p.is_file() else ():
+                e = json.loads(ln) if ln.strip() else {}
+                if e.get("event") == "erased":
+                    out[str(e["user_id"])] = str(e["name"])
+    except (OSError, ValueError, KeyError, AttributeError):
+        return None
+    return out
+
+
+def _still_named(p: Path, erased: dict) -> int:
+    """How many of the erased a file still names, by the account id, or by the name standing whole in quotes."""
+    raw = p.read_bytes()
+    return sum(1 for uid, name in erased.items() if uid.encode("utf-8") in raw
+               or any(json.dumps(name, ensure_ascii=a).encode("utf-8") in raw for a in (True, False)))
 
 
 def _deleted(rel: str, live: Path) -> bool:
@@ -120,14 +187,22 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
     the archive's is kept beside it under another name, and so is any other JSON store in which something was ended since.
     Review 1 of G188: a live store that is missing, damaged or OLDER than the archive's (the folder was itself put back from
     an older copy) never takes the place of the archive's, which may hold the no; what only ever closes is kept from both.
+    A CHILD (review 2). Child mode is closed until each guardian is asked wherever a store that says who may reach a child
+    (OC.CHILD_STORES) cannot be held against a live copy that is whole and newer. The guardians' consents are joined, as what
+    only ever closes is, so neither copy's no is lost. An older copy of a child's facts is not kept beside: what was erased of
+    a child would stay there, out of reach of every erasure.
     A book of money the archive takes back over a later entry is named, with how many it loses (FU-9906; None: it cannot be
     told, for the live book is not there, not whole, or in a folder no account proves to be this installation's).
-    {"live": [...], "aside": [...], "alone": [...], "child": the marker's name or "", "from": the live folder or None, "stale": bool,
-    "books": [[path, how many], ...]}."""
+    {"live": [...], "aside": [...], "alone": [...], "reopened": [...], "child": whether child mode is closed, "marker": whether
+    the file that closes it has to stay, "from": the live folder or "", "stale": bool, "recordings": children's recordings left
+    in the live folder, "erased": how many erased accounts are on record (None: not told), "holding": {a file put aside: how
+    many of them it still names}, "books": [[path, how many], ...]}."""
     names = OS.names()
     stamp = BS.FROM_BACKUP + ("".join(c for c in str(manifest.get("made_at") or "") if c.isalnum())[:20] or "unknown-time")
     root, proven = _live_folder(root, manifest, into)
-    out = {"live": [], "aside": [], "alone": [], "child": "", "from": str(root) if root else "", "stale": False, "books": []}
+    out = {"live": [], "aside": [], "alone": [], "reopened": [], "child": False, "marker": False,
+           "from": str(root) if root else "", "stale": False, "recordings": 0, "erased": None, "holding": {}, "books": []}
+    unsure = False
 
     def held(rel):
         base = rel.rsplit("/", 1)[-1]
@@ -136,6 +211,9 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
         return SN.never_put_back(rel) or bool(SN.CREDENTIAL.search(base))
 
     def aside(rel, p):
+        if rel == CA.FACTS_NAME:
+            os.unlink(p)
+            return
         os.replace(p, p.with_name(p.name + stamp))
         out["aside"].append(rel + stamp)
 
@@ -154,26 +232,41 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
         differs = True
         if BS.FROM_BACKUP in p.name:
             continue
-        if OC.is_book(rel) and not p.name.endswith(".lock"):
-            n = SN.lost_since(p, live) if there and proven else None
-            if n != 0:
-                out["books"].append([rel, n])
+        loses = (SN.lost_since(p, live) if there and proven else None) if OC.is_book(rel) and not p.name.endswith(".lock") else 0
         mine, t = held(rel), e.get("mtime_ns")
         old = there and isinstance(t, int) and live.stat().st_mtime_ns < t
         out["stale"] = out["stale"] or (mine and old)
+        child = rel in OC.CHILD_STORES
+        opened = there and mine and _reopened(rel, p, live)
+        if opened:
+            out["reopened"].append(rel)
+            unsure = unsure or child
         if there and rel in ENDS:
             out["live"].append(rel)
-            if not _both(p, live):
+            whole, lacked = _both(p, live)
+            if not whole:
                 out["alone"].append(rel)
+            unsure = unsure or rel in OC.JOINED and (lacked or not whole)
+        elif there and rel == CA.CONSENT_NAME:
+            lacked = _consents(p, live, old)
+            if lacked is False and not old:             # nothing in the older copy that the live one does not say
+                aside(rel, p)
+                bring(rel)
+            else:
+                out["alone" if lacked is None else "live"].append(rel)
+                unsure = True
         #  a users store's keys are names, and an account named "closed" is not a closed one
         elif there and (rel != "users.json" and SN.ended_since(p, live) and not (old and SN.ended_since(live, p))
-                        or mine and not old and _whole(live, rel)):
+                        or mine and not old and _whole(live, rel) and (not opened or rel == "users.json")):
             aside(rel, p)
             bring(rel)
         elif mine and ((OC.row(rel) or ("", ""))[1] == OC.CLOSED or proven and not there and _deleted(rel, root)):
             aside(rel, p)
         elif mine:
             out["alone"].append(rel)
+            unsure = unsure or child
+        if loses != 0 and rel not in out["live"]:           # the archive's book stands, not the live one
+            out["books"].append([rel, loses])
     if root:
         have = {OC.norm(e["path"]) for e in manifest["files"]}
         for q in _files(root, into):
@@ -187,9 +280,19 @@ def judge(root: Path, manifest: dict, written: dict, into: Path) -> dict:
     listed = {OC.norm(e["path"]).casefold() for e in manifest["files"]}
     if differs and listed & {"users.json", "child_consent.json"}:
         EP.restore_begun_in(into, "a backup")
-        if not root or out["stale"] or CA.CONSENT_NAME in out["alone"]:
-            (into / CA.OLDER_COPY).write_bytes(CA.OLDER_COPY_SAID.encode("utf-8"))
-            out["child"] = CA.OLDER_COPY
+        #  a file that closed child mode in the live folder or in the archive closes it here too
+        shut = root and CA._closing_files(root) or any(n.startswith(CA.OLDER_COPY) for n in listed)
+        if not root or out["stale"] or unsure or shut:
+            out["child"], out["marker"] = True, not CA.close_child_mode(into, "a backup was restored")
+        elif _waiting(into):                            # closed by an earlier restore: the answers given since stand
+            out["child"] = True
+    if root and (root / BS.LEFT_OUT).is_dir():
+        out["recordings"] = sum(1 for q in (root / BS.LEFT_OUT).rglob("*") if q.is_file())
+    erased = _erased(root, into)
+    if erased is not None:
+        out["erased"] = len(erased)
+        kept = {p.relative_to(into).as_posix(): p for p in into.rglob("*") if p.is_file() and BS.FROM_BACKUP in p.name}
+        out["holding"] = {rel: n for rel, p in kept.items() for n in [_still_named(p, erased)] if n}
     return out
 
 

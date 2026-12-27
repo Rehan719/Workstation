@@ -217,8 +217,9 @@ def test_g188_a_backup_restored_alone_opens_nothing_it_can_shut_and_names_the_re
     _use(monkeypatch, into)
     monkeypatch.setattr(core, "_USER_STORE", str(into / "users.json"))
     assert _open(into) == {**NONE, "account": True, "key": True}
-    (into / CA.OLDER_COPY).unlink()                                 # the Owner, each guardian asked
-    assert _open(into)["child"] is True
+    #  review 2, CHANGED ON PURPOSE: the closing is in the consent store, not a file whose going opened every child at once;
+    #  the Owner opens one child at a time, once its guardian was asked (test_g188_children.py drives the command)
+    assert not (into / CA.OLDER_COPY).exists() and CA.consent_may_be_older("uid-kid")
     #  the blind: with the rule taken away every no is undone
     sys.path.insert(0, str(ROOT / "scripts"))
     import backup_stores as BS
@@ -377,7 +378,9 @@ def test_g188_r1_a_restore_that_stops_half_way_leaves_nothing_a_server_would_ope
         m.setattr(BS, "_older", stopped)
         with pytest.raises(KeyboardInterrupt):
             BS.restore(archive, tmp_path / "killed")
-    assert [p.name for p in (tmp_path / "killed").iterdir()] == ["unfinished"]
+    #  review 2: beside them only the file that shuts child mode, made before any store
+    left = [CA.OLDER_COPY, "unfinished"]
+    assert sorted(p.name for p in (tmp_path / "killed").iterdir()) == left
     #  the program that looks fails, or ends well with no answer: neither is taken for having looked
     ways = [("raises", None)] + ([("/bin/true", "/bin/true"), ("/bin/false", "/bin/false")] if os.name == "posix" else [])
     for i, (_, exe) in enumerate(ways):
@@ -390,7 +393,7 @@ def test_g188_r1_a_restore_that_stops_half_way_leaves_nothing_a_server_would_ope
             assert BS.restore(archive, into) == 1
         said = capsys.readouterr().out
         assert "FAILED: what was ended" in said and "DO NOT USE" in said and "To use them" not in said, said
-        assert [p.name for p in into.iterdir()] == ["unfinished"]
+        assert sorted(p.name for p in into.iterdir()) == left
 
 
 def test_g188_r1_no_name_a_disk_reads_as_the_store_passes_a_snapshot_or_a_bundle(root, tmp_path):
@@ -422,3 +425,73 @@ def test_g188_r1_a_restore_works_beside_a_damaged_live_folder_and_writes_nothing
     assert got.returncode == 0, got.stdout + got.stderr
     assert (into / "jwt_secret.key").read_text(encoding="utf-8") == "made up, the archive's", got.stdout
     assert {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()} == held
+
+
+#  the join of both reviews
+def test_g188_a_file_put_aside_that_holds_somebody_erased_is_named_counted_and_left_to_the_owner(root, tmp_path, monkeypatch, capsys):
+    """No erasure reaches a file put aside. The restore gives its exact name and how many of the erased it names, never who;
+    it deletes nothing; and where the record of erasures does not read whole it says that instead of a number."""
+    _world(root, later=False)
+    archive = _archived(root, tmp_path)
+    _world(root, later=True)
+    _put(root, "erasure_journal.jsonl", "".join(json.dumps({"id": f"e-{n}", "event": "erased", "name": n, "user_id": f"uid-{n}"}) + "\n"
+                                                for n in ("ended", "never-in-the-archive")))
+    into = tmp_path / "back"
+    said = _restored(root, archive, into, monkeypatch, capsys)
+    kept = sorted(p for p in into.rglob("*.from-backup-*"))
+    holds = [p.relative_to(into).as_posix() for p in kept if "uid-ended" in p.read_text(encoding="utf-8")]
+    assert len(kept) >= 5 and len(holds) == 1 and holds[0].startswith("users.json.from-backup-")
+    for p in kept:
+        assert p.relative_to(into).as_posix() in said, p
+    assert "Of the 2 erased account(s) on record" in said and f"still hold: 1 in {holds[0]}." in said, said
+    assert "DELETE IT YOURSELF" in said and "never-in-the-archive" not in said and "uid-" not in said
+    (root / "erasure_journal.jsonl").write_text('{"id": "cut', encoding="utf-8")
+    said = _restored(root, archive, tmp_path / "back2", monkeypatch, capsys)
+    assert "nothing here can say how many" in said and "erased account(s) on record" not in said, said
+
+
+def test_g188_an_older_live_folder_whose_files_bear_a_new_day_does_not_open_what_the_archive_ended(root, tmp_path, monkeypatch, capsys):
+    """An older copy of the data folder put back by a copy that keeps no times: its files look newer than the archive's."""
+    rows = {"id": "ap-1", "state": "active"}
+    _world(root, later=True)
+    _put(root, "ops_approvals.json", [{**rows, "state": "revoked"}])
+    archive = _archived(root, tmp_path)
+    _world(root, later=False)
+    _put(root, "ops_approvals.json", [rows])
+    into = tmp_path / "back"
+    said = _restored(root, archive, into, monkeypatch, capsys)
+    assert json.loads((into / "ops_approvals.json").read_text(encoding="utf-8"))[0]["state"] == "revoked"
+    assert re.search(r"ENDED IN THE ARCHIVE: .*ops_approvals\.json", said) and "CHILD MODE IS CLOSED" in said, said
+    assert _open(into)["child"] is False
+
+
+def test_g188_the_one_database_loses_an_erased_persons_words_again_at_the_first_start(root, tmp_path, monkeypatch, capsys):
+    """No database is compared with the live one: the platform has one, the log of conversations, which holds nobody's no. The
+    archive's older copy brings back an erased person's words, and the first start takes them out again before it serves."""
+    import sqlite3
+    from agentic_core.auth import core, erase_person as EP
+    log = root / "interactions.db"
+    con = sqlite3.connect(log)
+    con.execute("CREATE TABLE logs (timestamp TEXT, agent TEXT, user_query TEXT, ai_response TEXT, feedback INTEGER, owner_id TEXT)")
+    con.executemany("INSERT INTO logs VALUES (?, 'made-up', ?, 'made up', 0, ?)", [(T0, "words of one erased", "ended"), (T0, "words of one who stays", "ann")])
+    con.commit()
+    con.close()
+    _world(root, later=False)
+    archive = _archived(root, tmp_path)
+    con = sqlite3.connect(log)
+    con.execute("DELETE FROM logs WHERE owner_id = 'ended'")
+    con.commit()
+    con.close()
+    _world(root, later=True)
+    monkeypatch.setattr(core, "_USER_STORE", str(root / "users.json"))
+    _use(monkeypatch, root)
+    from agentic_core.auth import names
+    names.record_removed("ended", "uid-ended") if hasattr(names, "record_removed") else None
+    EP.journal_erased("ended", {"user_id": "uid-ended"}, {})
+    into = tmp_path / "back"
+    _restored(root, archive, into, monkeypatch, capsys)
+    assert b"words of one erased" in (into / "interactions.db").read_bytes(), "the drive would not have seen them come back"
+    monkeypatch.setattr("agentic_core.ai.logger.DB_PATH", str(into / "interactions.db"), raising=False)
+    done = EP.replay(via="the server's start")
+    raw = (into / "interactions.db").read_bytes()
+    assert not done.get("held") and b"words of one erased" not in raw and b"words of one who stays" in raw, done

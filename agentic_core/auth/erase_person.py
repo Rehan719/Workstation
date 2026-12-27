@@ -645,22 +645,28 @@ def _disk_restored() -> bool:
     """Review 2 of G06 - the mirror (off the data disk) holds an erasure the live journal does not: the data disk was
     put back from an older snapshot (the Owner's disk restore), so the replay is a FULL one (a person removed before the
     disk snapshot and erased after it has no account in the users store to be found by)."""
+    return bool(_erased_since_the_disk())
+
+
+def _erased_since_the_disk() -> str:
+    """When the newest erasure was that the mirror holds and the live journal does not; "" for none."""
     import json
     paths = journal_paths()
     if len(paths) < 2:
-        return False
+        return ""
 
     def erased_ids(p):
         if not p.exists():
-            return set()
-        out = set()
+            return {}
+        out = {}
         for ln in p.read_bytes().decode("utf-8").splitlines():
             if ln.strip():
                 e = json.loads(ln)
                 if isinstance(e, dict) and e.get("event") == "erased":
-                    out.add(e.get("id"))
+                    out[e.get("id")] = str(e.get("at") or "always")
         return out
-    return bool(erased_ids(paths[1]) - erased_ids(paths[0]))
+    here = erased_ids(paths[0])
+    return max((at for i, at in erased_ids(paths[1]).items() if i not in here), default="")
 
 
 def read_journal(strict: bool = False) -> list:
@@ -857,6 +863,14 @@ def _replay(via: str, full: bool, read_users) -> dict:
             out["replayed"] += 1
             out["erased_again"].append(e.get("id"))
     if full and out["stopped"] is None:
+        try:                                     # G188 - and what a guardian's withdrawal erased of their child
+            from agentic_core.auth import child_accounts
+            if disk:
+                child_accounts.close_after_a_disk_restore(_erased_since_the_disk())
+            out["withdrawn_children"] = child_accounts.erase_withdrawn_again()
+        except Exception as exc:                 # noqa: BLE001 - stopped, held
+            out["stopped"] = f"what a guardian's withdrawal erased could not be erased again ({type(exc).__name__})"
+            return out
         for bid in pending:
             try:
                 _append({"event": "restore_replayed", "of": bid, "via": str(via)[:40]})
