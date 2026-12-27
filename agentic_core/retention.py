@@ -1625,7 +1625,8 @@ KEPT = {
     "older rows that name nobody": ("a run's label (in the operations record, and in Horizon's record of the runs and the addresses it "
                                     "watched), a transformation run, a security report, a method record and an example listing written "
                                     "before G186 do not say whose they are, so no erasure can tell: they stay, and may hold words this "
-                                    "person typed. Each store's entry in the register says so (FU-9911)"),
+                                    "person typed. Each store's entry in the register says so. A row that states no time, under a "
+                                    "name an earlier account also held, stays too (FU-9911)"),
     "approved lesson versions": ("a version of a lesson or an explanation a scholar on the roster approved is kept "
                                  "with its author shown as a former author: the record of what learners were "
                                  "shown (A.12.3; W1905)"),

@@ -208,10 +208,10 @@ def test_g186_step5_review1_an_erasure_takes_the_lock_of_the_folder_it_reads(tmp
 def test_g186_step5_review1_what_is_left_out_and_what_nobody_can_tell_are_said():
     from agentic_core import retention as R
     from agentic_core.migration import bundle as B
-    kind, what, _why = next(r for r in B.THE_EXCEPTION if "yours as an administrator" in r[1])
-    assert kind == "administration" and all(w in what for w in ("settings", "stops", "models", "abilities", "approvals", "AI reviewers", "reason you typed"))
+    kind, what, why = next(r for r in B.THE_EXCEPTION if "your own acts as an administrator" in r[1])
+    assert kind == "administration" and all(w in what for w in ("settings", "stops", "models", "abilities", "approvals", "AI reviews")) and "any reason typed" in why
     said = R.KEPT["older rows that name nobody"]
-    assert "Horizon" in said and "addresses" in said and "words this person typed" in said
+    assert "Horizon" in said and "addresses" in said and "words this person typed" in said and "an earlier account also held" in said
     by = {e["store"]: e for e in R.load_register()["stores"]}
     assert "virtual balance" in by["token_ledger_snapshot.json"]["erasure"]["method"]
     assert "no erasure reaches it" not in by["organism_suspension.json"]["holds"]
