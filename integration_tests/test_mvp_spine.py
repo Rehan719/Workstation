@@ -18368,6 +18368,7 @@ def test_w475_second_truth_pass_ledger_v4_tier1_entries(client, tmp_path, monkey
     from agentic_core.api.v138 import ceo as _ceo
     import asyncio
     reg = _ceo.ToolRegistry()
+    monkeypatch.setattr(_ceo.meeting_log, "log", [])     # its meetings are its own: left behind, they kept a later chat here
     out = asyncio.run(reg.call_meeting("W475 meeting on the floor"))
     assert out["officers_deliberated"] == [] and len(out["officers_floor_served"]) >= 1, out
     assert out["status"] == "NO_POSITIONS_RECORDED" and out["log_updated"] is True     # (refutation) the floor rows are written
@@ -111992,6 +111993,96 @@ def test_w1239_with_no_model_connected_the_ceo_says_so_instead_of_showing_the_fl
 
 
 
+_MINUTES_KEEP_IT = "This message stays on the platform now: the minutes of earlier C-Suite meetings are read with it, and "
+
+
+def _minuted(monkeypatch):
+    """One made-up minute whose words cannot be placed as ordinary; the CEO's records empty; the chat's frames."""
+    import json
+    from agentic_core.api import board as _board, business_plan as _bp
+    from agentic_core.api.v138 import ceo as _ceo
+    _nothing_said_before(monkeypatch)
+    monkeypatch.setattr(_board, "_load", lambda: [])
+    monkeypatch.setattr(_bp, "_load", lambda scope: {"objectives": []})
+    monkeypatch.setattr(_ceo.meeting_log, "log", [{
+        "agent": "CBO", "argument": "zorblat quennick", "stance": "zorblat", "served_by": "native", "owner_id": None,
+        "scope": "workstation", "at": "2026-12-27T00:00:00+00:00"}])
+
+    def ask(client, message):
+        r = client.post("/api/v138/ceo/chat", json={"message": message, "context": []})
+        assert r.status_code == 200, r.text[:200]
+        fr = [json.loads(ln[6:]) for ln in r.text.splitlines() if ln.startswith("data: ")]
+        return fr[-1], "".join(str(f.get("content") or "") for f in fr)
+    return ask
+
+
+def test_the_ceo_says_old_minutes_keep_a_message_here_only_while_the_switch_is_off(client, monkeypatch):
+    """The switch off: "Hi" stays because earlier minutes are read with it, and the notice says that and what the switch on would
+    change. A message that stays by its own words is given that reason, which holds whatever the switch says."""
+    import json
+    import os
+    assert os.getenv("AI_ALLOW_EXTERNAL", "false").lower() != "true"
+    ask = _minuted(monkeypatch)
+    fin, text = ask(client, "Hi")
+    assert fin["served_by"] == "native" and fin["data_class"]["declared"] is None, fin
+    assert text.startswith("No AI model is connected on this server") and _MINUTES_KEEP_IT in text, text[:1800]
+    assert ("with the external-AI switch on and the Owner's key set, this message could be sent to one without them, if you "
+            "tick it as OK to send.") in text and "whatever the external-AI switch says" not in text, text[:1800]
+    assert "zorblat" not in json.dumps(fin) and "_minutes" not in json.dumps(fin), fin
+    fin, text = ask(client, "What does the Quran say about trade?")
+    assert _MINUTES_KEEP_IT not in text and ("whatever the external-AI switch says, so no external model is sent it: what it "
+                                            "carries names religious content (") in text, text[:1800]
+    assert "names religious content (" in fin["kept_on_platform"], fin
+
+
+def test_the_ceo_sends_no_minutes_and_blames_none_with_the_switch_on(client, monkeypatch):
+    """The switch on (this test's environment only, a stand-in client, a placeholder key), the same minutes held: "Hi" is not kept
+    for them. Without the person's tick the notice gives that reason; with it the stand-in is asked, and is handed no minute."""
+    import anthropic as _an
+    from agentic_core.ai.gateway import gateway as _gw
+    from agentic_core.api.v138 import ceo as _ceo
+    from agentic_core.organism import self_healing as _sh
+    _w2002_stand_in(monkeypatch, order="anthropic,openai")
+    ask, sent = _minuted(monkeypatch), []
+
+    class _Stream:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *a):
+            return False
+
+        @property
+        def text_stream(self):
+            async def _g():
+                yield "a made-up reply."
+            return _g()
+
+        async def get_final_message(self):
+            return None
+
+    class _Client:
+        def __init__(self, *a, **k):
+            self.messages = self
+
+        def stream(self, *a, **k):
+            sent.append(str(k))
+            return _Stream()
+    monkeypatch.setattr(_an, "AsyncAnthropic", _Client)
+    monkeypatch.setenv("AI_ALLOW_EXTERNAL", "true")
+    monkeypatch.setattr(_gw, "anthropic_key", "placeholder-not-a-key")
+    monkeypatch.setattr(_gw, "openai_key", None)
+    monkeypatch.setattr(_sh.self_healer, "is_open", lambda endpoint: False)
+    monkeypatch.setattr(_ceo, "_CEO_PREFERS_EXTERNAL", True)
+    fin, text = ask(client, "Hi")
+    assert sent == [] and fin["served_by"] == "native" and "No external model was sent this message: " in text, text[:1800]
+    assert _MINUTES_KEEP_IT not in text and "whatever the external-AI switch says" not in text, text[:1800]
+    _g181_ticked(monkeypatch)
+    fin, text = ask(client, "Hi")
+    assert len(sent) == 1 and fin["served_by"] == "claude" and text == "a made-up reply.", (len(sent), text[:300])
+    assert "zorblat" not in sent[0], "a minute was sent outside"
+
+
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
 #  W1240 - without a model, the AI CEO recites the plan's open items as stored, in the plan's own order
 # ══════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -187867,6 +187958,7 @@ def test_w2909_every_model_call_goes_through_the_gate(client, monkeypatch):
     chk = g["governance_checkpoint"]
     assert not g.get("refused") and chk["pre_allowed"] is True and chk["post_compliant"] is True and g["output"], g
     from agentic_core.api.v138 import ceo as _ceo
+    monkeypatch.setattr(_ceo.meeting_log, "log", [])     # its meetings are its own: left behind, they kept a later chat here
     m = asyncio.run(_ceo.ToolRegistry().call_meeting("w2909 healthy"))
     assert not m["officers_refused"] and len(m["officers_floor_served"]) == 6, m
     assert client.post("/api/v1/native-ai/lifecycle/evaluate", json={"model": "w2909-made-up"}).status_code == 200
