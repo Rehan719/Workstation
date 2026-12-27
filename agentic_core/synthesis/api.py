@@ -116,6 +116,9 @@ class SynthesisManager:
                     if not __import__("agentic_core.auth.owner_ids", fromlist=["may_reach"]).may_reach(user if isinstance(user, dict) else None, entry):   # W2707
                         not_found.append(cid)
                         break
+                    from agentic_core.ai import words_owner as _wo186      # G186 review 1 - whose words the file holds
+                    from agentic_core.auth import owner_ids as _oi186
+                    _wo186.reads_anothers(user, lambda: _oi186.is_mine(user, entry), f"the upload {cid}")
                     text = (entry.get("extracted_text") or "").strip()
                     if entry.get("status") != "EXTRACTED" or not text:
                         skipped.append(f"{entry['filename']} ({entry.get('status') or 'NOT_EXTRACTED'})")

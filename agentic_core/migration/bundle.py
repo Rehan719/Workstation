@@ -260,6 +260,15 @@ PERSON_STORES = (
         "pipeline_basis", "ceo_framing", "ceo_served_by", "stage_outputs", "integrated_deliverable",
         "integration_served_by", "governance", "ai_provenance", "reusable", "rerunnable", "duration_ms", "created_at",
         "next", "rerun_of", "config_carried", "config_carried_by_position", "rerun_basis")),
+    #  G186 review 1 - what the person asked the AI organisation's teams; a run for a business is that business's
+    ("org_cascade_runs.json", None, ("owner_id",),
+        ("run_id", "mission", "domain", "csuite_engaged", "created_at")),
+    ("proposed_catalogue.json", None, ("owner_id",),
+        ("run_id", "mission", "domain", "status", "items", "created_at")),
+    ("swarm_runs.json", None, ("owner_id",),
+        ("run_id", "task", "domain", "realm", "agents_requested", "ceo_synthesis", "created_at")),
+    ("qep_intel/adaptation_registry.json", None, ("owner_id",),
+        ("id", "pattern", "from", "to", "status", "ts")),
     ("forecasts_cache.json", "by_owner", ("<key>",),
         ("forecast", "served_by", "is_external", "generated_at", "portfolio_size", "evidence_level",
         "evidence_level_number", "evidence_basis")),
@@ -441,7 +450,7 @@ LEFT_OUT = {
         "economy_waterfall_overrides.json", "evolution_proposals.json", "science/gmp_*.json", "qms_state_*.json",
         "qms_state_vbs.json", "computed:agentic_core/vbs/qms.py:_load_state", "logs/*", "meta/gaas_v5_ueg.json",
         "meta/genome_ledger.json", "meta/ueg_graph.json", "method_amendments.json", "method_breaches.json",
-        "operations_outcomes.json", "org_cascade_runs.json", "proposals/*", "swarm_runs.json",
+        "operations_outcomes.json", "proposals/*", "qep_intel/recommendation_model.json",
         "transformation_runs/*", "ueg_audit.log", "ueg_native_ai.log", "review_misses.json",
         "review_calibration_runs.json", "review_tier_records.json", "quran_arabic_blocks.jsonl", "spend/ledger.jsonl",
         "spend/balance_record.json", "spend/ledger.lock", "spend/ledger.torn-*.jsonl", "spend/reconciliations.jsonl",
@@ -479,8 +488,8 @@ LEFT_OUT = {
         "governance/protected_entities.json.*", "frontier/platform_sessions.json", "genome_engine/constitution.json",
         "genomes/*", "integration/*", "l7_registry.json", "lab/STOP", "lab/runs", "lab/requests_signature.json",
         "model_baselines.json", "model_health_baselines.json", "model_lifecycle.json", "organism_autonomy.json",
-        "organism_config.json", "organism_config_history.json", "organism_suspension.json", "proposed_catalogue.json",
-        "qep_intel/*", "qep_lessons.json", "quran_cache/*", "sovereign_evolution_roadmap.json",
+        "organism_config.json", "organism_config_history.json", "organism_suspension.json",
+        "qep_lessons.json", "quran_cache/*", "sovereign_evolution_roadmap.json",
         "tier_development.json", "tier_identity.json", "recitation_model.json", "recitation_calibration_set.json",
         "recitation_calibration.json", "qep_platform_settings.json", "demo_seed.json", "science/egress_counts.json",
         "science/observatory_due.json", "PREVIEW_STORE.json", "preview_people.json",
@@ -1232,6 +1241,7 @@ def entity_partitions(root: pathlib.Path, vid: str, omissions: Dict[str, Dict[st
         yield {"snapshot": meta.get("snapshot"), "taken_at": meta.get("snapshot_taken_at"),
                "verified": meta.get("snapshot_verified"), "rpo": "not measured", "rto": "not measured"}
         yield {"times": dict(times), "said": TIMES_SAID}
+    omit(omissions, RUNS_WHAT, RUNS_SAID, 0)
     omit(omissions, "own_parts", "a person's own part of others' records is in that person's bundle", 0)
     meta["mandates"] = mids
     return {"authority": authority(), "sources": sources(), "data": data(), "organisation": organisation(),
@@ -1408,7 +1418,10 @@ def person_said(omissions: Dict[str, Dict[str, Any]]) -> None:
         omit(omissions, what, why, 0)
     omit(omissions, "a record of any store that names another person", OTHER_PERSON_SAID, 0)
     omit(omissions, "a record of any store that names a customer business the person does not own", OTHER_BUSINESS_SAID, 0)
-    omit(omissions, "a prompt or an answer that carries another person's words, or a business's the person does not own", ASKS_SAID, 0)
+    omit(omissions, ASKS_WHAT, ASKS_SAID, 0)
+    omit(omissions, "org_cascade_runs.json, proposed_catalogue.json, swarm_runs.json: a run with nobody's name on it",
+         OLD_RUNS_SAID, 0)
+    omit(omissions, RUNS_WHAT, RUNS_SAID, 0)
     omit(omissions, "interactions.db: an ask kept with no person's name on it", UNOWNED_SAID, 0)
     omit(omissions, "a field of any store that no rule names", OTHER_FIELD_SAID, 0)
     omit(omissions, "a record of any store kept under a name an earlier account held", EARLIER_SAID, 0)
@@ -1419,8 +1432,18 @@ def person_said(omissions: Dict[str, Dict[str, Any]]) -> None:
 #  G159 review 3: the platform writes a business's name, words and its owner's name into the prompts it composes about it, and
 #  keeps the prompt as the asker's (an administrator's board pack, a former owner's). Those words are the business's
 ASKS = ("interactions.db", "memory.json")
-ASKS_SAID = ("a prompt composed about a business that is not yours, or from another person's record, holds their words: it "
-             "is left out, and what you typed is carried where it was kept apart, whether or not there is one. " + ASK)
+ASKS_WHAT = "a prompt or an answer that carries another person's words, or a business's the person does not own"
+ASKS_SAID = ("words that stand in another person's or business's record too, and cannot be told to be yours alone, are left "
+             "out: the row says so where they stood, and what you typed is carried where it was kept apart. The count is of such rows. " + ASK)
+#  review 1, second part - nothing one person writes takes a row out of another's file unseen: this stands in its place
+ASK_LEFT_OUT = ("[LEFT OUT: these words stand in another person's or business's record too, so they cannot be told to be "
+                "yours alone. " + ASK + "]")
+RUNS_WHAT = "org_cascade_runs.json, proposed_catalogue.json: a run of the AI organisation's teams asked for a business"
+RUNS_SAID = ("a run asked for a business is that business's, whoever asked. Its owner reads it on the business's own page; it is "
+             "in no person's file, and in no business's yet. " + ASK)
+#  a run asked for before its asker was recorded (G186): shown to an administrator alone, guessed to be nobody's
+OLD_RUNS_SAID = ("runs of the AI organisation's teams kept by an earlier version have nobody's name on them. Such older runs may exist "
+                 "and cannot be told to be yours, so none is included. " + ASK)
 #  G186 - the fields of a PERSON_PARTS row, and of a Board directive, that hold what its writer wrote; a prompt is known to
 #  carry them by their first WORDS_LONG characters (a shorter text is never told apart from a common phrase)
 WORDS = ("title", "description", "rationale", "rollback_plan", "body", "words", "objective", "expertise", "text", "label",
@@ -1511,13 +1534,17 @@ def _anothers_words(root: pathlib.Path, account_id: str, keys: Dict[str, Optiona
                 put((x for v in at for w in PLAN_WORDS for x in (v.get(w) if isinstance(v.get(w), list) else [v.get(w)])),
                     businesses.get(f.rpartition("/")[2][:-5]) is True)
     begun -= mine
-    platforms: Dict[str, bool] = {}
+    platforms: Dict[str, bool] = {}                      # {a phrase: whether the platform's own code holds it}
 
     def carries(text: Any) -> bool:
         text = str(text or "")
-        if any(said and said not in own and said in text and (len(said) >= WORDS_LONG or name and name in text)
-               for said, name in theirs):
-            return True
+        for said, name in theirs:
+            if said and said not in own and said in text and (len(said) >= WORDS_LONG or name and name in text):
+                x = said if len(said) >= WORDS_LONG else name        # nor by a problem or a name in the platform's words
+                if x not in platforms:
+                    platforms[x] = _platforms_own(" ".join(x.split()))
+                if not platforms[x]:
+                    return True
         if short and any(h in text for h in DIRECTIVES) and any(
                 x in flat(text[text.index(h):][:1200]) for h in DIRECTIVES if h in text for x in short):
             return True
@@ -1567,21 +1594,49 @@ def _platforms_own(phrase: str) -> bool:
 _OWN_TEXT: Optional[str] = None
 
 
-def _ask_kept(row: Dict[str, Any], anothers: Any) -> Optional[Dict[str, Any]]:
-    """An ask as its asker's file may hold it: whole; or without the prompt or the answer that carries another's words,
-    what they typed still there; or None when nothing of it is left to carry."""
+def _typed(root: pathlib.Path, account_id: str, keys: Dict[str, Optional[str]]) -> List[str]:
+    """What this person typed, as the log keeps it beside their asks, the longest first: theirs wherever a prompt repeats
+    it. A shorter text is not read: a letter typed would be taken out of another's words all along."""
+    if not (root / "interactions.db").is_file():
+        return []
+    got = {str(r["record"].get("said") or "").strip() for r in person_rows(root, "interactions.db", account_id, keys)
+           if not str(r["record"].get("agent") or "").startswith(SAID_OF_A_RECORD)}
+    return sorted((x for x in got if len(x) >= WORDS_LONG), key=lambda x: (-len(x), x))
+
+
+def _ask_kept(row: Dict[str, Any], anothers: Any, typed: List[str]) -> Tuple[Dict[str, Any], bool]:
+    """(an ask as its asker's file may hold it, whether any of it was left out): whole, or with ASK_LEFT_OUT where the
+    prompt or the answer carries another's words, what the person typed still there. No row goes unsaid."""
     rec = row["record"] if isinstance(row.get("record"), dict) else {}
-    #  what the person typed is theirs whatever another's record says: only a `said` some composer reads from a record is read
-    #  (and so where the prompt repeats it: another's record saying the same takes no question of theirs away)
-    typed = not str(rec.get("agent") or "").startswith(SAID_OF_A_RECORD)
-    own = str(rec.get("said") or "").strip() if typed else ""
-    own = own if len(own) >= WORDS_LONG else ""          # a letter typed would be taken out of another's words all along
-    gone = [k for k in ("user_query", "ai_response", "text", "said") if k in rec and not (k == "said" and typed)
-            and anothers(str(rec[k] or "").replace(own, " ") if own else rec[k])]
+    of_a_record = str(rec.get("agent") or "").startswith(SAID_OF_A_RECORD)      # a `said` a composer reads from a record
+
+    def left(v: Any) -> bool:
+        v = str(v or "")
+        for own in typed:
+            v = v.replace(own, " ")
+        return anothers(v)
+    gone = [k for k in ("user_query", "ai_response", "text", "said") if rec.get(k) and (k != "said" or of_a_record)
+            and left(rec[k])]
     if not gone:
-        return row
-    out = {k: None if k in gone else v for k, v in rec.items()}      # the cell is empty: the row keeps its shape
-    return {**row, "record": out} if out.get("said") or out.get("ai_response") else None
+        return row, False
+    out = {k: ASK_LEFT_OUT if k in gone else v for k, v in rec.items()}
+    for at in (out, out.get("metadata")):                # an agent's name can hold the id of the business it was asked about
+        if isinstance(at, dict) and re.search(r"vsb-[0-9a-f]", str(at.get("agent") or "")):
+            new = {**at, "agent": None}
+            out = new if at is out else {**out, "metadata": new}
+    return {**row, "record": out}, True
+
+
+def same_ask(was: Any, now: Any) -> bool:
+    """Whether a kept ask is the one a bundle holds with some of its words left out: every other field equal. Whose words
+    stand beside it can have changed since, so what was left out is not compared (migration/restore.py)."""
+    if not isinstance(was, dict) or not isinstance(now, dict) or set(was) != set(now):
+        return False
+
+    def bare(v: Any) -> Any:
+        return {k: x for k, x in v.items() if k != "agent"} if isinstance(v, dict) else v
+    return ASK_LEFT_OUT in was.values() and all(
+        ASK_LEFT_OUT in (v, now[k]) or bare(v) == bare(now[k]) or k == "agent" for k, v in was.items())
 
 
 def person_partitions(root: pathlib.Path, account_id: str, names: List[str], others: Tuple[set, set],
@@ -1615,11 +1670,14 @@ def person_partitions(root: pathlib.Path, account_id: str, names: List[str], oth
             walked.append(f)
             parts = {r[1] for r in rules}
             anothers = _anothers_words(root, account_id, keys) if f in ASKS else None
+            typed = _typed(root, account_id, keys) if anothers else []
             place: Dict[str, int] = {}
             for row in owner_ids._walk(lambda: list(person_rows(root, f, account_id, keys))):
                 row = sifted(row, row["key"] if row["key"] in parts else None)
                 if row is not None and anothers:
-                    row = _ask_kept(row, anothers)
+                    row, out = _ask_kept(row, anothers, typed)
+                    if out:
+                        omit(omissions, ASKS_WHAT, ASKS_SAID)
                 if row is None:
                     continue
                 if str(row["key"]).startswith("sqlite:"):       # its place among the rows carried, as a restore reads it

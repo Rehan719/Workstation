@@ -505,6 +505,10 @@ def search(d, tag, out, expect=None, gone=()):
         whole = places["files/bundle/data.jsonl"] if "files/bundle/data.jsonl" in places else "".join(
             v for k, v in places.items() if k.startswith(("data.jsonl", "organisation.jsonl", "own_parts.jsonl")))
         for f, r in ruled.items():
+            #  CHANGED ON PURPOSE (G186 review 1): a run asked for a business is the business's, said so in every file
+            if f in ("org_cascade_runs.json", "proposed_catalogue.json") and not any(
+                    x.get("owner_account_id") == d.uid[who] for x in json.loads((data / f).read_text(encoding="utf-8"))):
+                continue
             if r and f not in whole and f != f"vsb_entities/{d.biz['bobby']}.json":   # it changed hands: the new owner's
                 lost[f"{tag} {who} {f}"] = "a rule names it, their mark is in it, and no row of it is in their file"
     out["found"].update(found)

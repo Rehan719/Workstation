@@ -19,6 +19,7 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 TYPED = "how should I price the honey this winter?"
+RECALLED = "the heather hives give the darkest honey of all"
 TEMPLATE = "You are the AI CEO of this Workstation IDBO enterprise"
 
 
@@ -109,14 +110,27 @@ def main(to):
     con.executemany("INSERT INTO logs (agent, user_query, ai_response, owner_id, said, timestamp) VALUES (?,?,?,?,?,?)",
                     [(*r, now if r[3] else "2020-01-01T00:00:00Z") for r in rows])
     con.commit()
+    #  bobby's recall: what he typed, which the log knows he typed; and a row whose only words are in carol's record too
+    held = json.loads((data / "memory.json").read_text(encoding="utf-8"))
+    mine = {"owner_id": n, "owner_account_id": d.uid["bobby"], "made_at": now, "agent": "avatar:general"}
+    held += [{"text": f"RECALL-8 {TYPED}", "metadata": {**mine, "row_id": "rc-8"}},
+             {"text": RECALLED, "metadata": {**mine, "row_id": "rc-9", "agent": "RECALL-9"}}]
+    (data / "memory.json").write_text(json.dumps(held), encoding="utf-8")
     #  carol, who knows how the platform's prompt begins and what bobby asks, writes both into a record of hers
-    for t in (TEMPLATE, TYPED):
+    for t in (TEMPLATE, TYPED, RECALLED):
         ask("craft", "carol", "POST", "/api/v1/cca/submit", {"title": t, "description": t, "change_type": "config_minor",
                                                              "rationale": t, "affected_systems": ["x"]})
     raw = ask("bundle", "bobby", "POST", "/api/v1/migrations/bundles/me").content
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
-        whole = "".join(z.read(x).decode("utf-8") for x in z.namelist())
-    out["file"] = {k: k in whole for k in ("OLD-1", "OLD-2", "OLD-3", "OLD-7", "KEPT-4", "KEPT-5", TYPED, "zqadamazq")}
+        whole = "\n".join(z.read(x).decode("utf-8") for x in z.namelist())
+        man = next(j for x in z.namelist() if x.endswith(".json") for j in [json.loads(z.read(x))]
+                   if isinstance(j, dict) and "omitted" in j)
+    from agentic_core.migration import bundle as B
+    out["file"] = {k: k in whole for k in ("OLD-1", "OLD-2", "OLD-3", "OLD-7", "KEPT-4", "KEPT-5", TYPED, "zqadamazq",
+                                           "RECALL-8", "RECALL-9")}
+    left = [json.loads(x)["record"] for x in whole.splitlines() if x.startswith("{") and "[LEFT OUT: these words" in x and '"record"' in x]
+    out["file"].update({"left out": len(left), "said": sum(o["count"] for o in man["omitted"] if o["why"] == B.ASKS_SAID),
+                        "old runs": sum(str(o["why"]).startswith("runs of the AI organisation") for o in man["omitted"])})
     #  the sweep runs as a call is kept: an old row under no name stays while the register's figure is not given
     from agentic_core import retention
     retention._SWEPT["at"] = 0.0
@@ -179,7 +193,10 @@ def test_g186_review1_what_an_administrator_composes_over_anothers_record_is_not
 def test_g186_review1_a_file_leaves_out_the_boards_words_however_short_and_no_one_can_take_a_row_out_of_it(drove):
     F = drove["file"]
     assert drove["codes"]["bundle bobby"] == 200 and drove["codes"]["craft carol"] == 200
-    assert (F["OLD-1"], F["OLD-2"], F["OLD-3"], F["OLD-7"], F["zqadamazq"]) == (False,) * 5
+    assert (F["OLD-1"], F["OLD-3"], F["OLD-7"], F["zqadamazq"]) == (False,) * 4
+    assert F["OLD-2"], "the row stands: its answer held the platform's words, its prompt did not"
+    #  carol's record holds a question bobby typed: his recall rows stand, and one that cannot be told to be his says so
+    assert F["RECALL-8"] and F["RECALL-9"] and F["left out"] >= 5 and F["said"] == F["left out"]
     assert F["KEPT-4"] and F["KEPT-5"] and F[TYPED]
 
 

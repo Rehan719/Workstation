@@ -1439,6 +1439,16 @@ ERASERS = {
     "legal/artefacts.json": ("the law artefacts the person assembled (W1974)", "the account's name (owner_id)",
                              _erase_law_artefacts),
     "forge_runs.json": ("the person's forge runs (W1974)", BY_ID, _erase_forge_runs),
+    #  G186 review 1 - a run's mission and a delegation's task are the asker's words. A run for a business bears no asker:
+    #  it is the business's record and is kept with it
+    "org_cascade_runs.json": ("the runs of the AI organisation the person asked for, for no business (G186)", BY_ID,
+                              _erase_rows_by_id("org_cascade_runs.json", "owner_id")),
+    "proposed_catalogue.json": ("the offerings such a run proposed (G186)", BY_ID,
+                                _erase_rows_by_id("proposed_catalogue.json", "owner_id")),
+    "swarm_runs.json": ("the person's delegations to the AI organisation (W1094)", BY_ID,
+                        _erase_rows_by_id("swarm_runs.json", "owner_id")),
+    "qep_intel": ("the patterns the person asked to have adapted (qep_intel/adaptation_registry.json, G186)", BY_ID,
+                  _erase_rows_by_id("qep_intel/adaptation_registry.json", "owner_id")),
     "forecasts_cache.json": ("the portfolio forecast the person composed (W1974)", FORECAST_KEY, _erase_forecasts),
     "agentic_core/api/v250/treaties.py:DRAFTS": ("the treaty drafts the person made, held in this process's memory "
                                                  "(W1974)", "the account's name (owner_id)", _erase_treaty_drafts),

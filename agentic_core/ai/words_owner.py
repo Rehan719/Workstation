@@ -142,9 +142,11 @@ def reads_anothers(user: Any, mine: Any, what: str, *words: Any) -> None:
         return
     from agentic_core.api._ai_provenance import request_account_id, request_user
     from agentic_core.auth.owner_ids import account_id_of
-    asked = request_user() and (request_account_id() or account_id_of({"username": request_user()}))
-    if not asked or asked != account_id_of(user):
-        return                                            # in code, outside the person's own request
+    if not request_user():
+        return                                            # in code, outside a person's request
+    ids = request_account_id() or account_id_of({"username": request_user()}), account_id_of(user)
+    if all(ids) and ids[0] != ids[1]:                     # another account's than the request's (one not known: as theirs)
+        return
     try:
         if mine():
             return

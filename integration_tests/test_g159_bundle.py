@@ -1332,10 +1332,12 @@ def test_g159_review3_a_prompt_written_about_anothers_business_is_not_the_askers
     z, man = _person(biz)
     whole = _whole(z)
     assert "KEEP" in whole and "DROP" not in whole
-    assert any(o["why"] == B.ASKS_SAID and o["count"] == 0 for o in man["omitted"])
+    #  CHANGED ON PURPOSE (G186 review 1): a row was left out unseen, so another person's record could take a row out of a
+    #  person's file and nothing told them. The row stands, and says that its words were left out and why; counted
+    assert any(o["why"] == B.ASKS_SAID and o["count"] == 3 for o in man["omitted"]) and whole.count(B.ASK_LEFT_OUT) == 3
     assert any(o["why"] == B.UNOWNED_SAID and o["count"] == 0 for o in man["omitted"])
-    #  its place among the rows carried: a gap told that one was left out, and the restore did not equal the bundle
-    assert [r["key"] for r in _held(z)["data"] if r["store"] == "interactions.db"] == ["sqlite:logs:1", "sqlite:logs:2"]
+    #  its place among the rows carried, so that the restore equals the bundle
+    assert [r["key"] for r in _held(z)["data"] if r["store"] == "interactions.db"] == [f"sqlite:logs:{n}" for n in (1, 2, 3)]
     assert __import__("agentic_core.migration.restore", fromlist=["x"]).restore(
         z, biz["tmp"] / "back", by=me)["round_trip"] == EQUAL
 

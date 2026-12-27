@@ -106,6 +106,9 @@ def _require_twin_access(model_id, user) -> dict:
     from agentic_core.auth import owner_ids as _oi2707      # W2707 - a twin's owner is its account id
     if not isinstance(m, dict) or not _oi2707.may_reach(user, m, "owner_id", _twin_path(model_id)):
         raise _not_found(model_id)
+    from agentic_core.ai import words_owner as _wo186          # G186 review 1 - whose words the twin holds
+    _wo186.reads_anothers(user, lambda: _oi2707.is_mine(user, m, "owner_id", _twin_path(model_id)), f"the twin {model_id}",
+                          m.get("system_name"), m.get("system_description"))
     return m
 
 

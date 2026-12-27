@@ -270,3 +270,12 @@ def test_g186_r2_the_platforms_plan_is_no_other_persons_words_in_an_administrato
             "so: Raise the reserve to six months")
     got = {w: [B._anothers_words(tmp_path, f"id-{w}", {w: None})(a) for a in asks] for w in ("adama", "hana", "alice")}
     assert got == {"adama": [False] * 3, "hana": [False, False, True], "alice": [True] * 3}
+
+
+def test_g186_r2_what_a_persons_download_leaves_out_is_said_in_no_rounds_number():
+    import re
+    from agentic_core.migration import bundle as B
+    out = {}
+    B.person_said(out)
+    said = [w for o in out.values() if "bundle" not in o["path"] for w in (o["path"], o["why"])]
+    assert B.OLD_RUNS_SAID in said and not [w for w in said if re.search(r"\b(?:G\d{2,3}|W\d{3,4}|FU-\d+)\b", w)]
