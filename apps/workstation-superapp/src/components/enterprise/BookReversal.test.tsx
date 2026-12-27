@@ -56,7 +56,7 @@ describe('BookReversal', () => {
   it('a reversal cut off between two books is said, and can be finished', async () => {
     serve({ status: 200, body: { ...BOOKS, entries: [{ ...BOOKS.entries[1], reversible: true, unfinished: true }] } });
     render(<BookReversal vsbId="v-made-up" />);
-    expect((await screen.findByTestId('reverse-entry-pay-0')).textContent).toBe('Finish the reversal');
+    await waitFor(() => expect(screen.getByTestId('reverse-entry-pay-0').textContent).toBe('Finish the reversal'));
     expect(screen.getByTestId('book-pay-0').textContent).toContain('is not finished');
     expect(screen.getByTestId('book-pay-0').textContent).not.toContain('Reversed by');
   });
@@ -64,7 +64,7 @@ describe('BookReversal', () => {
   it('a failed read is said, never drawn as empty books', async () => {
     serve({ status: 503, body: { detail: 'A book could not be read whole.' } });
     render(<BookReversal vsbId="v-made-up" />);
-    expect((await screen.findByTestId('books-unread')).textContent).toContain('A book could not be read whole.');
+    await waitFor(() => expect(screen.getByTestId('books-unread').textContent).toContain('A book could not be read whole.'));
     expect(screen.queryByTestId('books-empty')).toBeNull();
   });
 
