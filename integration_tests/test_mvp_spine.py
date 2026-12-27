@@ -63207,7 +63207,8 @@ def test_w679_no_prompt_in_any_domain_claims_a_professions_role():
     assert _prof.search('f"You are an Islamic scholar and Quranic exegete. "') and _prof.search('"You are a senior research scientist"')
     assert not _prof.search('"Claim no professional or scholarly role. "') and not _prof.search('"You are a career document classifier."')
     #  ...and each of the three domains now says, in its own prompts, that no role is claimed
-    for n, least in (("religion.py", 5), ("science.py", 4), ("employment.py", 6)):
+    #  G184 (W3543): the fifth of religion.py was the study notes' prompt. No model is asked about a verse now, so it is gone
+    for n, least in (("religion.py", 4), ("science.py", 4), ("employment.py", 6)):
         assert (_api / n).read_text(encoding="utf-8").count("Claim no professional") >= least, n
 
 

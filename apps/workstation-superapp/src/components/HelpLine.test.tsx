@@ -74,7 +74,8 @@ describe('G190 review 1, the line on every page', () => {
   it('is in both of the Shell\'s layouts, above the page, and every adult route is inside the Shell', () => {
     expect(shell.match(/<HelpLine \/>/g)).toHaveLength(1);
     expect(shell.match(/<HelpLine short \/>/g)).toHaveLength(1);
-    for (const part of shell.split(/<HelpLine (?:short )?\/>/).slice(1)) expect(part.indexOf('{children(activeTab)}')).toBeGreaterThan(0);
+    for (const part of shell.split(/<HelpLine (?:short )?\/>/).slice(1)) expect(part.indexOf('<KeptPlace kept={page} />')).toBeGreaterThan(0);   // G194: the one page both layouts show
+    expect(shell).toContain('<KeptContent kept={page}>{children(activeTab)}</KeptContent>');
     const routes = app.slice(app.indexOf('<Routes>'), app.indexOf('</Routes>'));
     expect(app.match(/<Routes>/g)).toHaveLength(1);
     expect(app.indexOf('<Shell>')).toBeLessThan(app.indexOf('<Routes>'));

@@ -526,8 +526,8 @@ async def quran_tafsir(req: QuranTafsirRequest):
         "translation_source": {"composed_here": False,
                                "sourced_route": f"/api/v1/qep/translation/{surah}/{ayah_start}",
                                "basis": _TRANSLATION_BASIS},
-        "ai_provenance": {"served_by": "none", "is_external": False, "composed": False, "routed_by": "verse_commentary",
-                          **no_reply_evidence(), "basis": _vc184.RULE, "review": review_said("religion_tafsir")},
+        "ai_provenance": _note_withheld659({"served_by": "none", "is_external": False, "composed": False, "routed_by": "verse_commentary",
+                                        **no_reply_evidence(), "basis": _vc184.RULE, "review": review_said("religion_tafsir")}, []),
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "disclaimer": (
             "The text of a passage, NOT a scholarly tafsir and NOT a ruling. "

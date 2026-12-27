@@ -76,7 +76,7 @@ describe('ReligionHub: the tafsir\'s sourced Arabic is hidden from a synthesised
     vi.spyOn(axios, 'post').mockImplementation(async () => ({ status: 200, data: {
       tafsir: 'Made-up study notes.', reference: 'Surah 2:1', arabic_text: null, arabic_source: HELD, arabic_held: HELD } }) as never);
     render(<MemoryRouter initialEntries={['/religion?tab=tafsir']}><AdaptiveUIProvider><ReligionHub /></AdaptiveUIProvider></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: /Generate tafsir/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Show the passage/ }));
     await waitFor(() => expect(screen.getByTestId('tafsir-arabic-held').textContent).toBe(HELD));
     expect(document.body.textContent?.split(HELD).length).toBe(2);
     expect(document.body.textContent).not.toContain('was not read from its source');

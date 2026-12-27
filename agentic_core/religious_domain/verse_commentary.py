@@ -51,9 +51,10 @@ _AR_ASK = "|".join((_A(0x62A, 0x641, 0x633, 0x6CC, 0x631), _A(0x62A, 0x641, 0x63
 _AR_VERSE = "|".join((_A(0x633, 0x648, 0x631), _A(0x622, 0x64A), _A(0x627, 0x64A, 0x629), _A(0x622, 0x6CC, 0x62A),
                       _A(0x642, 0x631, 0x622, 0x646), _A(0x627, 0x64A, 0x647)))
 _ARABIC = (re.compile(_AR_ASK), re.compile(_AR_VERSE))
-_MARKS = re.compile("[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]")
+_class = lambda *spans: re.compile("[" + "".join(f"{chr(a)}-{chr(b)}" for a, b in spans) + "]")               # noqa: E731
+_MARKS = _class((0x610, 0x61a), (0x64b, 0x65f), (0x670, 0x670), (0x6d6, 0x6ed))
 #  a line that carries the Qur'an's own signs, or its ornate brackets
-_VERSE_SIGNS = re.compile("[\u06d6-\u06dc\u06de-\u06e4\u06e7-\u06ed\ufd3e\ufd3f]")
+_VERSE_SIGNS = _class((0x6d6, 0x6dc), (0x6de, 0x6e4), (0x6e7, 0x6ed), (0xfd3e, 0xfd3f))
 
 _BOOK = r"(?:the\s+)?(?:holy\s+|noble\s+|glorious\s+)?(?:qur'?an(?:ic)?|koran(?:ic)?|quraan)\b"
 _CONTEXT = re.compile(r"\b(?:qur'?an\w*|koran\w*|quraan|surahs?|suras?|soorah|ayahs?|aya+t|allah)\b", re.I)

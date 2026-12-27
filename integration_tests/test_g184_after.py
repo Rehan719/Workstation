@@ -314,14 +314,33 @@ def test_g184a_r_every_model_is_told_and_a_models_words_about_a_verse_are_not_ha
     assert [t for t in PLAIN if vc.explains(t)] == [] and vc.explains(EXPLAINED)
     assert vc.told(vc.told("x")) == vc.told("x") and vc.ruled(EXPLAINED, "religion_hadith") == EXPLAINED
     got, floor = [], []
-
-    async def outside(name, prompt):
-        got.append(prompt)
-        return EXPLAINED
-    monkeypatch.setattr(o, "_run_outside2002", outside)
-    with gw._gated():
+    #  outside: what is typed is read for its class before the platform's own sentence is on it (the sentence names religious
+    #  content, and would keep every call in); then the money and the client see the sentence. Nothing is sent here
+    import httpx
+    from agentic_core.ai import spend_ledger
+    import importlib
+    om = importlib.import_module("agentic_core.ai.native.orchestrator")        # the module: the package's name is the object
+    monkeypatch.setattr(om, "_dc_send899", lambda name, prompt: got.append(("read", prompt)))
+    monkeypatch.setattr(spend_ledger, "admit_call", lambda name, prompt, **k: got.append(("asked", prompt)) or {
+        "send": False, "why": "made up", "evidence": {}})
+    with gw._gated(), pytest.raises(om.ResourceSkipped):
         run(o._run_model("openai", "a made-up prompt"))
-    assert got == [f"a made-up prompt\n\n{vc.TOLD}"]
+    assert got == [("read", "a made-up prompt"), ("asked", f"a made-up prompt\n\n{vc.TOLD}")]
+
+    class Client:                                        # the local runtime: what it would be sent, and no answer
+        def __init__(self, *a, **k): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): return False
+        def stream(self, method, url, json=None, **k):
+            got.append(("local", json["prompt"]))
+            raise RuntimeError("made up: not running")
+    with monkeypatch.context() as m, gw._gated():
+        m.setenv("AI_DISABLE_LOCAL", "0")
+        m.setattr(httpx, "AsyncClient", Client)
+        m.setattr(coverage, "admit_local", lambda model: {"admitted": True, "why": ""})
+        with pytest.raises(Exception):
+            run(o._run_model("ollama:made-up", "a made-up prompt"))
+    assert got[-1] == ("local", f"a made-up prompt\n\n{vc.TOLD}"), got
     real = native_engine.generate
     monkeypatch.setattr(native_engine, "generate", lambda p, *a, **k: floor.append(p) or real(p, *a, **k))
     run(gw.gateway.query_meta("Domain: x\nUser: hello", agent="made_up", augment=False, user_text="hello"))
