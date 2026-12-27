@@ -4,6 +4,7 @@ taken at each moment and restored with the live folder there, gone, partly there
 nobody who may not signs in as a child, records one or reads about one; what was deleted stays deleted; and where it cannot be
 known child mode is closed, says so, and is opened again one guardian at a time. All of it is made up."""
 import json
+import os
 import pathlib
 import shutil
 import sys
@@ -216,7 +217,7 @@ def test_g188r2_no_restore_of_a_backup_opens_a_child_that_was_shut(world):
     for name, frm, archive, edit in (
             ("gone", None, early, {}), ("consent gone", L, early, {"child_consent__json": None}),
             ("consent damaged", L, early, {"child_consent__json": "{"}), ("consent emptied", L, early, {"child_consent__json": "{}"}),
-            ("users damaged", L, early, {"users__json": "{"}),
+            ("users damaged", L, early, {"users__json": "{"}), ("users gone", L, early, {"users__json": None}),
             ("facts gone", L, early, {"child_facts__json": None}), ("facts damaged", L, early, {"child_facts__json": "["}),
             ("older than the backup", E, late, {}), ("older, and the consent the same", E, late, {"child_consent__json": None})):
         if name.endswith("the same"):
@@ -227,14 +228,6 @@ def test_g188r2_no_restore_of_a_backup_opens_a_child_that_was_shut(world):
     shutil.copytree(w.tmp / "closed-once", w.live)
     w.root = w.live
     look("closed before", w.restore(early, "closed-twice"), True)
-    #  the live accounts gone: the archive's are put aside, so nothing at all is served until the Owner repairs it
-    shutil.rmtree(w.live, ignore_errors=True)
-    shutil.copytree(L, w.live)
-    (w.live / "users.json").unlink()
-    w.serve(w.live)
-    assert BS.restore(early, w.tmp / "users-gone") == 0 and "CHILD MODE IS CLOSED" in w.log
-    w.serve(w.tmp / "users-gone")
-    assert EP.replay(via="the server's start").get("held") and CA.consent_may_be_older(w.K["stays"]["user_id"])
     bad = {k: v for k, v in found.items() if not v["ok"]}
     assert not bad, json.dumps(bad, indent=1, default=sorted)
     #  what only the archive knew is not lost: the later withdrawal, the erasure and the concerns sent
@@ -298,9 +291,9 @@ def test_g188r2_the_owner_opens_one_child_at_a_time_and_only_with_its_guardian(w
     assert run("close-child-mode")[0] == 0 and not _shut(w, *KIDS, "new")
     #  a backup of the closed folder, restored elsewhere: still closed, whoever was asked before it
     assert run("guardian-said", name["stays"], "yes", answers=(name["stays"], w.G["stays"]["username"]))[0] == 0
+    w.root = d
     again = w.backup("closed-and-one-asked")
     shutil.rmtree(d)
-    w.root = d
     w.restore(again, "elsewhere")
     assert not _shut(w, *KIDS, "new") and "CHILD MODE IS CLOSED" in w.log
 

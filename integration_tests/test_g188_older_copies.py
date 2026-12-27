@@ -483,15 +483,16 @@ def test_g188_the_one_database_loses_an_erased_persons_words_again_at_the_first_
     con.commit()
     con.close()
     _world(root, later=True)
-    monkeypatch.setattr(core, "_USER_STORE", str(root / "users.json"))
+    monkeypatch.setattr(core, "_USER_STORE", root / "users.json")
     _use(monkeypatch, root)
     from agentic_core.auth import names
-    names.record_removed("ended", "uid-ended") if hasattr(names, "record_removed") else None
+    names.record_removed("ended", "uid-ended")
     EP.journal_erased("ended", {"user_id": "uid-ended"}, {})
     into = tmp_path / "back"
     _restored(root, archive, into, monkeypatch, capsys)
     assert b"words of one erased" in (into / "interactions.db").read_bytes(), "the drive would not have seen them come back"
-    monkeypatch.setattr("agentic_core.ai.logger.DB_PATH", str(into / "interactions.db"), raising=False)
+    monkeypatch.setattr(core, "_USER_STORE", into / "users.json")
+    monkeypatch.setattr("agentic_core.ai.logger.interaction_logger.db_path", str(into / "interactions.db"))
     done = EP.replay(via="the server's start")
     raw = (into / "interactions.db").read_bytes()
     assert not done.get("held") and b"words of one erased" not in raw and b"words of one who stays" in raw, done
