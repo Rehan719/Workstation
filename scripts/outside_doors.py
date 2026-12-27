@@ -3,7 +3,6 @@ each request").
 
     python scripts/outside_doors.py list      each route whose code can reach a model call, and how it gets there
     python scripts/outside_doors.py check     agentic_core/ai/outside_doors.json against the code and the pages
-    python scripts/outside_doors.py before    what must be closed before the Owner turns the outside AI on: exit 1 while any is open
 
 A door is a route of the platform's app from which a call to a model can be reached by reading the source: the gateway's
 and the orchestrator's calls, and any function that builds an outside provider's client. The table says of each whether it
@@ -26,10 +25,6 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TABLE = ROOT / "agentic_core/ai/outside_doors.json"
-#  G181 - the register's rows that must be closed first: the screen's figures put to the Owner, and each page that shows an
-#  AI answer saying why a request stayed. Read before the switch is turned on (docs/DEPLOYMENT.md); it sets nothing, and the
-#  running platform does not read it
-BEFORE_THE_SWITCH = ("FU-9751", "FU-9755")
 SRC = ROOT / "apps/workstation-superapp/src"
 Fn = Tuple[str, str]
 G, O = "agentic_core.ai.gateway", "agentic_core.ai.native.orchestrator"
@@ -238,19 +233,7 @@ def problems(found: Dict[str, List[str]], table: Dict[str, Dict[str, Any]], show
     return out
 
 
-def still_open(items: List[Dict[str, Any]]) -> List[str]:
-    """The rows of BEFORE_THE_SWITCH not done, each with its title. One the register does not hold counts as open."""
-    rows = {r.get("id"): r for r in items}
-    return [f"{i}: {(rows.get(i) or {}).get('title', 'not in the register')}" for i in BEFORE_THE_SWITCH
-            if (rows.get(i) or {}).get("status") != "done"]
-
-
 def main(argv: List[str]) -> int:
-    if argv == ["before"]:
-        left = still_open(json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"])
-        print("\n".join(["Do not turn the outside AI on yet. Still open:", *left] if left else
-                        ["The register's rows are closed. The other conditions are in docs/DEPLOYMENT.md, and the switch is the Owner's."]))
-        return 1 if left else 0
     if argv not in (["list"], ["check"]):
         print(__doc__)
         return 2

@@ -1023,7 +1023,8 @@ Compute Engine", "fetches the credentials of the _service account_ associated wi
 cloud-platform is one of the scopes that page gives for Docker [ar-access]: the reader role on the repository and
 that scope are all the pull needs. NOT READ HERE: whether the platform's container reaches the metadata server.
 
-First run `python scripts/outside_doors.py before`. While it names a row still open, the external model is not turned on.
+First, while `python scripts/organism_preflight.py --role runtime_small` names FU-9751 or FU-9755 as unmet, the external model is
+not turned on.
 
 Then the three metadata keys, PROVIDER being anthropic or openai and SECRET_ID the secret's name, never the key (a
 value that begins as both providers' keys begin is refused without being logged), and the startup script run again
@@ -1129,9 +1130,9 @@ the word lists alone), and 50 of 100 ordinary ones were kept in. What left was s
 a late period, a drink-driving arrest). It is a small sample by an AI session, not by people. The Owner has still to be shown it.
 
 **What must be closed first (G181 review 2, 2026-12-27).** Two rows of the register: FU-9751 (the figures above, put to the
-Owner) and FU-9755 (each page that shows an AI answer says why a request stayed on the platform). `python
-scripts/outside_doors.py before` names those still open and answers 1 while there is one. It is a check for whoever turns the
-model on: the running platform does not read it, so it stops nothing by itself.
+Owner) and FU-9755 (each page that shows an AI answer says why a request stayed on the platform). The
+pre-flight for the role that answers people (`python scripts/organism_preflight.py --role runtime_small`) is red while either is
+open. It is a check for whoever turns the model on: the running platform does not read it, so it stops nothing by itself.
 
 **Each request is ticked by the person who types it (OWNER RULING 2026-12-27).** Asked "Should text that people type go to an
 outside AI only when they tick that request as OK to send?", the Owner said: "Yes, tick each request". It changes that part of
@@ -1280,7 +1281,8 @@ provider's key shape (presence and shape only: no part of the key is ever printe
 order, the role's model named (said as named, never by its name), the effort, the balance record whole, fresh, attested,
 with a ceiling, an unexpired balance and the role bound to an entered row, the ledger readable (read only, nothing
 repaired), the permitted-use and provider-feature registers read whole with the role's use permitted and its quoted
-terms read within the sources' review window, and the stop proved on a copy of the suspension record. It then prints
+terms read within the sources' review window, for the role that answers people the two rows of the register to close first
+(FU-9751 and FU-9755, G181), and the stop proved on a copy of the suspension record. It then prints
 the steps only the Console shows, which it cannot check. Any check unmet: it says REFUSED, exits 1 and sets nothing.
 It connects to nothing.
 

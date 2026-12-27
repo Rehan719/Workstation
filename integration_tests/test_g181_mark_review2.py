@@ -1,7 +1,6 @@
 """G181 (FU-9752), the second review of the person's tick on each request: what the box and the answers tell the person is so.
 The switch is turned on by a stand-in in these tests alone; nothing real is called and no key is set."""
 import asyncio
-import importlib.util
 import json
 import pathlib
 import sys
@@ -61,21 +60,28 @@ def test_g181mr2_a_section_not_composed_says_what_the_founder_can_do():
     assert "yourself" in _under(pm.Asked(door), lambda: vsb._unticked181(own))
 
 
-def test_g181mr2_the_rows_to_close_before_the_switch_are_checked_and_the_runbook_asks_first():
-    spec = importlib.util.spec_from_file_location("outside_doors_r2", ROOT / "scripts/outside_doors.py")
-    od = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(od)
-    rows = json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]
-    assert od.BEFORE_THE_SWITCH == ("FU-9751", "FU-9755") and {"FU-9751", "FU-9755"} <= {r["id"] for r in rows}
-    done = [{"id": i, "status": "done", "title": "t"} for i in od.BEFORE_THE_SWITCH]
-    assert od.still_open(done) == []
-    for i, r in enumerate(done):
-        for bad in ({**r, "status": "open"}, {**r, "status": "dropped"}, None):
-            left = od.still_open([*done[:i], *([bad] if bad else []), *done[i + 1:]])
-            assert len(left) == 1 and left[0].startswith(r["id"]), left
-    assert od.main(["before"]) == (1 if od.still_open(rows) else 0)
+def test_g181mr2_the_owners_preflight_is_red_for_the_role_that_answers_people_until_the_rows_are_closed(tmp_path, monkeypatch):
+    from scripts import organism_preflight as pf
+    assert pf.CLOSED_FIRST["runtime_small"] == ("FU-9751", "FU-9755")
+    real = {r["id"]: r for r in json.loads((ROOT / "docs/FOLLOWUPS.json").read_text(encoding="utf-8"))["items"]}
+    got = pf.run("runtime_small")
+    for i in pf.CLOSED_FIRST["runtime_small"]:
+        assert (f"rows.{i}" in got["unmet"]) == (real[i]["status"] != "done"), i
+    assert not [c for c in pf.run("development_principal")["checks"] if c["id"].startswith("rows.")]
+    #  each on its own, on a made-up register: open, dropped or not there is unmet
+    (tmp_path / "docs").mkdir()
+    monkeypatch.setattr(pf, "ROOT", tmp_path)
+
+    def unmet(rows):
+        (tmp_path / "docs/FOLLOWUPS.json").write_text(json.dumps({"items": rows}), encoding="utf-8")
+        return [c["id"] for c in pf._rows("runtime_small") if not c["ok"]]
+    done = [{"id": i, "status": "done", "title": "t"} for i in pf.CLOSED_FIRST["runtime_small"]]
+    assert unmet(done) == []
+    for n, r in enumerate(done):
+        for bad in ([{**r, "status": "open"}], [{**r, "status": "dropped"}], []):
+            assert unmet([*done[:n], *bad, *done[n + 1:]]) == [f"rows.{r['id']}"]
     guide = (ROOT / "docs/DEPLOYMENT.md").read_text(encoding="utf-8")
-    ask = "First run `python scripts/outside_doors.py before`"
+    ask = "First, while `python scripts/organism_preflight.py --role runtime_small` names FU-9751 or FU-9755 as unmet"
     assert guide.count(ask) == 1 and guide.index(ask) < guide.index("ai-allow-external=true\n")
 
 
