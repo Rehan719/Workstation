@@ -23266,7 +23266,8 @@ def test_w498_the_floor_does_not_grade_a_hadith_or_state_a_madhab_position(clien
     # ── the front door describes the output, not a lineage ──────────────────────────────────────────
     _reg = (app / "lib/toolRegistry.ts").read_text(encoding="utf-8")
     assert "drawing on the classical mufassirun" not in _reg
-    assert "read them against the classical tafasir" in _reg
+    #  G184 (W3543), CHANGED ON PURPOSE - the Owner's ruling of 27 December 2026: there are no study notes to read against anything
+    assert "No AI here explains or interprets a verse" in _reg and "AI-composed study notes" not in _reg
     assert "never generated" in _reg
     for _claim in ("Research a question of Islamic jurisprudence within a chosen madhab, with scholarly humility.",
                    "Research a hadith’s narration, isnad, grading and sharh."):
