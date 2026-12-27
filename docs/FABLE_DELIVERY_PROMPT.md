@@ -8074,7 +8074,8 @@ PHASE P4 — THE OWNER'S HAND (Tier 4; delivered_by: owner-switch; pre-flights b
       said. Every door that can reach a model is listed with its decision (agentic_core/ai/outside_doors.json;
       python scripts/outside_doors.py check), and a door not listed takes no tick. The pages show one box, only when a
       send is possible; Education's confirmation is part of it. Without the tick the platform answers from inside and says
-      so. Work nobody typed keeps the rules above. The switch stays off, and what is asked for above before it is turned on still holds.
+      so. By the coordinator's decision of that day (not the Owner's words) a prompt nobody typed anything in needs the tick
+      too, and one with no person behind it, a job or a schedule, stays inside. The switch stays off, and what is asked for above before it is turned on still holds.
  P4.4 ✅ DONE W1174 Managed Postgres — migration dry-run script and rollback proven on a copy first. DEFERRED BY THE OWNER
       (2026-10-12) AND RECORDED AS A BOUNDARY until a measured need exists: the file store with its locks is
       what runs, and nothing measured calls for more. The database dependencies that nothing imports are
