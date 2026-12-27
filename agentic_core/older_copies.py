@@ -184,7 +184,7 @@ def is_joint(rel: Any) -> bool:
     return not r.casefold().endswith((".lock", ".tmp")) and any(_match(r, p) for p in JOINT)
 
 
-#  review 2 of FU-9906 - the refusal's way out, by book. Two of them have a reversal of their own, and transfers a transfer back
+#  review 2 of FU-9906 - the refusal's way out, by book. Invoices alone have none of their own
 _HELD = "; a person decides it at Change Control"
 _BOOK = "(POST /api/v1/economy/{{entity}}/books/{}/{{entry}}/reverse)"
 REVERSED_BY = {
@@ -198,8 +198,8 @@ REVERSED_BY = {
                                            + _BOOK.format("accrual") + _HELD,
     "economy_ventures_portfolio.json": "a wrong return is reversed " + _BOOK.format("return") + _HELD,
     "token_ledger_snapshot.json": "a wrong sale is reversed whole, by its receipt " + _BOOK.format("sale") + _HELD,
-    "qep_trust/ledger.json": "a wrong gift or spend is answered by a spend that names its posting (POST /api/v1/qep/trust/spends, "
-                             "`reverses`), which the Owner approves; a wrong grant by a charge, and a wrong charge by a grant",
+    "qep_trust/ledger.json": "a wrong gift or spend is answered by a spend that names its posting (POST /api/v1/qep/trust/spends "
+                             "with `reverses`), which the Owner approves; a wrong grant by a charge, and a wrong charge by a grant",
     "economy/*": "a wrong posting is reversed in the entity's own books (POST /api/v1/economy/{entity}/postings/{posting}/reverse), and a "
                  "transfer is answered by a transfer back; a person decides each at Change Control",
     "capital_fund.json": "a wrong allocation is reversed (POST /api/v1/fund/allocations/{allocation}/reverse); a person "

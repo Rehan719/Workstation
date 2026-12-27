@@ -184,9 +184,9 @@ def plan(mandate_id: str, steps: Any, *, by: Any) -> Dict[str, Any]:
             if p not in out:
                 raise Refused(f"step {s['step_id']} waits on an unknown step")
     order = _acyclic(out)
-    def again() -> None:                                # G193 (FU-3580) - the same version still, its business not exited
-        now = _own(mandate_id, by)
-        if now["versions"][-1]["version"] != rec["versions"][-1]["version"] or M.lapsed(now) not in (None, M.lapsed(rec)):
+
+    def again() -> None:                                # G193 (FU-3580) - and the same version still
+        if _own(mandate_id, by)["versions"][-1]["version"] != rec["versions"][-1]["version"]:
             raise Refused("the mandate changed while this plan was made; nothing was written", 409)
     with M.acting(mandate_id, Refused, again, by), _lock(mandate_id):
         doc = _read(mandate_id)
