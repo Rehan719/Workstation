@@ -65,6 +65,7 @@ def test_g195_pull_the_representative_reads_one_named_source_and_the_checkpoint_
     for bad, code in (({**body, "source_id": made["bare"]}, 422), ({**body, "source_id": "nothing"}, 422),
                       ({**body, "kind": "sqlite"}, 422), ({**body, "config": {**body["config"], "url": "http://[::1]:9/c"}}, 403),
                       ({**body, "config": {**body["config"], "token": "x"}}, 422), ({**body, "object": ["x"]}, 422),
+                      ({**body, "object": "customers"}, 422),       # review 1: a name that would have been passed over in silence
                       ({"source_id": body["source_id"], "kind": "sql_server", "config": {
                           "dialect": "mysql", "host": "127.0.0.1", "database": "shop"}}, 422)):
         r = c.post(url, json=bad)

@@ -58080,7 +58080,7 @@
       "slot": "P3.30",
       "status": "open",
       "closed_by": null,
-      "note": "G195 (W3540, 2026-12-27): THE CUT IS CLOSED for what a later step is given: each figure marked is remembered for an hour, as a digest of it and the four words before it, and met again in a prompt without its mark it is made up still, unless the person's own words give it (test_g195_fu3491_). What it does not hold: a restart in between, and a figure with fewer than four words before it. LEFT OPEN: (1) the stand-in model put at EVERY model-served door, where G165 drove thirteen; (2) a call with no rule and no heading, where a sum in an answer about no business stays unmarked: to mark it there would mark the cost of a recipe or a price in a story, which the module leaves alone on purpose, so that half of the ACCEPT needs a decision on which doors carry the rule, not a wider pattern; (3) a page that shows the first part of an answer by itself.",
+      "note": "G195 (W3540, 2026-12-27): THE CUT IS CLOSED for what a later step is given: each figure marked is remembered for an hour, as a digest of it and the four words before it, and met again in a prompt without its mark it is made up still, unless the person's own words give it (test_g195_fu3491_). Review 1: it is remembered for the person signed in only, since one person's made-up figure had marked another's own; so with sign-in on, a job that runs for nobody known does not remember it. What it does not hold: a restart in between, and a figure with fewer than four words before it. LEFT OPEN: (1) the stand-in model put at EVERY model-served door, where G165 drove thirteen; (2) a call with no rule and no heading, where a sum in an answer about no business stays unmarked: to mark it there would mark the cost of a recipe or a price in a story, which the module leaves alone on purpose, so that half of the ACCEPT needs a decision on which doors carry the rule, not a wider pattern; (3) a page that shows the first part of an answer by itself.",
       "tier": 3
     },
     {
@@ -58411,7 +58411,7 @@
       "tier": 2,
       "because": "built",
       "because_means": "the work this row asked for was done in this round, not found already done",
-      "close_note": "G195: POST /api/v1/migrations/{mandate_id}/sources/pull, the representative's own act (anyone else meets an id that names nothing, a machine is refused), for a source the mandate names at that source's own hosts, through the one pull gate, which stays off until the Owner's word and opens the loopback alone in a test. What came is landed in the raw zone as one file, each record with its reference, and only then does the checkpoint move; a file held for a person leaves it. Found on the way and closed: a representative names both the host and the credential, so one customer could have had another's secret sent to a machine of their own; the operator now says whose each credential is (MIGRATION_CREDENTIALS_FOR, protected, unset: none is sent). Journey R pulls by the act. test_g195_pull_",
+      "close_note": "G195: POST /api/v1/migrations/{mandate_id}/sources/pull, the representative's own act (anyone else meets an id that names nothing, a machine is refused), for a source the mandate names at that source's own hosts, through the one pull gate, which stays off until the Owner's word and opens the loopback alone in a test. What came is landed in the raw zone as one file, each record with its reference, and only then does the checkpoint move; a file held for a person leaves it. Found on the way and closed: a representative names both the host and the credential, so one customer could have had another's secret sent to a machine of their own; the operator now says whose each credential is (MIGRATION_CREDENTIALS_FOR, protected, unset: none is sent). Journey R pulls by the act. An SFTP folder or a REST address is read whole; only a database source names one table (review 1). test_g195_pull_",
       "closed_on": "2026-12-27",
       "learned": "nothing new was learned"
     },
@@ -59011,7 +59011,7 @@
       "slot": "P2.40",
       "status": "open",
       "closed_by": null,
-      "note": "G195 (W3540, 2026-12-27), the same four after they were moved, same caps: /health 0.3 s beside /registers/sources (which still takes 17 s itself), 0.7 s beside /registers/coverage, 0.2 s beside /method/forecast and /method/appraise.",
+      "note": "G195 (W3540, 2026-12-27), the same four after they were moved, same caps: /health 0.3 s beside /registers/sources (which still takes 17 s itself), 0.7 s beside /registers/coverage, 0.2 s beside /method/forecast and /method/appraise. Review 1: those figures are for one such read at a time. The four were first lent threads from the pool that a child telling someone is also worked in, so a few at once would have held that up; they now take one thread of their own (agentic_core/off_loop.py), one after another. Not measured again since.",
       "slot_source": "the item FU-3436 rides, whose bound one such request defeats",
       "tier": 2
     }

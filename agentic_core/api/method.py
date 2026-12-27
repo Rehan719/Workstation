@@ -26,7 +26,6 @@ the method exists to remove, committed by the thing meant to prevent it.
 """
 from __future__ import annotations
 
-import asyncio
 import json
 import re
 import time
@@ -36,6 +35,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from agentic_core.auth.core import get_current_user
+from agentic_core.off_loop import long_read
 
 router = APIRouter(prefix="/method", tags=["Delivery Method"])
 
@@ -1130,7 +1130,7 @@ async def method_forecast(user: dict | None = Depends(get_current_user)):
         from agentic_core import plan_followups as _fu
         def projected():
             return _fu.forecast(_fu.load(), (_repo_root() / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8"))
-        f = await asyncio.to_thread(projected)      # G195 (FU-3662) - off the server's own loop
+        f = await long_read(projected)      # G195 (FU-3662) - off the server's own loop
         out["projection"] = {
             "rows": {"open": f.get("open_rows"), "rate_used": f.get("rate_used"),
                      "rounds_projected": f.get("all_rows_rounds_projected")},
@@ -1941,7 +1941,7 @@ def _appraisal_hand_off(scope: Optional[str]) -> Dict[str, Any]:
 async def appraise(scope: Optional[str] = None, hand_off: bool = True,
                    user: dict | None = Depends(get_current_user)):
     """Run the Appraisal Cell over a scope — a phase prefix ("P2"), an item ("P2.4"), or the whole plan."""
-    return await asyncio.to_thread(_appraised, scope, hand_off, user)      # G195 (FU-3662) - off the server's own loop
+    return await long_read(_appraised, scope, hand_off, user)      # G195 (FU-3662) - off the server's own loop
 
 
 def _appraised(scope: Optional[str], hand_off: bool, user: dict | None) -> Dict[str, Any]:

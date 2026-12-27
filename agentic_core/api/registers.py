@@ -10,7 +10,6 @@ read answers 503 and says so - never an empty list, which would read as "nothing
 """
 from __future__ import annotations
 
-import asyncio
 import importlib.util
 import logging
 import os
@@ -21,6 +20,7 @@ from typing import Any, Dict
 from fastapi import APIRouter, Depends, HTTPException
 
 from agentic_core.auth.core import get_current_user
+from agentic_core.off_loop import long_read
 
 router = APIRouter(prefix="/api/v1/registers", tags=["registers"])
 
@@ -197,7 +197,7 @@ async def sources() -> Dict[str, Any]:
         #  loop, so nobody was answered meanwhile. The loading stays here: _script sets the process's environment back
         sc = _script("sources_check")
         d = sc.load()
-        res = await asyncio.to_thread(sc.check, d)
+        res = await long_read(sc.check, d)
     except Exception as e:                      # noqa: BLE001 - reported to the reader, never swallowed
         raise HTTPException(status_code=503, detail=(
             f"The register of sources could not be read: {unread_said(e)}. Nothing can be said about whether the "
@@ -234,7 +234,7 @@ async def coverage(domain: str = "") -> Dict[str, Any]:
         #  W1251 - the image does not hold the test suite (.dockerignore leaves integration_tests/ out), so where it is
         #  absent each test a row names is taken as named, and the answer says that was not checked here
         suite_held = pathlib.Path(getattr(cr, "SUITE", "")).is_file()
-        res = await asyncio.to_thread(cr.check, d, None if suite_held else _tests_named(d))    # G195 (FU-3662)
+        res = await long_read(cr.check, d, None if suite_held else _tests_named(d))    # G195 (FU-3662)
     except Exception as e:                      # noqa: BLE001
         raise HTTPException(status_code=503, detail=(
             f"The coverage register could not be read: {unread_said(e)}. Nothing can be said here about what a "

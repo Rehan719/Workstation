@@ -1559,7 +1559,7 @@ P16.27).
 - `MIGRATION_CREDENTIALS_FOR` (G195, FU-3530): unset, so no credential is sent. The operator says whose each one is with an
   entry `<mandate id>|<host>|MIGRATION_SECRET_<NAME>` (comma-separated); any other mandate or host naming it is refused.
 - The representative starts a pull with `POST /api/v1/migrations/{mandate_id}/sources/pull` (`source_id`, `kind`, `config`,
-  and `object` for a database table or one file). What came is landed in the mandate's raw zone as one file, each record
+  and `object` for a database table only: a folder or an address is read whole). What came is landed in the mandate's raw zone as one file, each record
   with its own reference; the checkpoint moves only once that file is there. No page offers it yet (FU-3660).
 - The SFTP client and the PostgreSQL and MySQL/MariaDB drivers are not in the product's image, venv or lock: each
   would run in its own environment behind the worker runner, installed at a Sitting (FU-3042). Until then those pulls

@@ -869,14 +869,13 @@ async def source_pull(mandate_id: str, body: Dict[str, Any], user: dict | None =
     """G195 (FU-3530): the representative reads one source their mandate names ({source_id, kind, config, object}), through the
     one pull gate, which is off until the Owner's word. A credential is named, never given. To anyone else the id names
     nothing."""
-    import asyncio
-
+    from agentic_core import off_loop
     from agentic_core.migration.sources import remote as RS
     b = _body(body, {"source_id", "kind", "config", "object"}, {"source_id", "kind", "config"})
     _centre_hold(user)
     try:
-        return _said(mandate_id, await asyncio.to_thread(RS.pull_now, mandate_id, b["source_id"], b["kind"], b["config"],
-                                                         b.get("object"), by=user), "pull")
+        return _said(mandate_id, await off_loop.source_pull(lambda: RS.pull_now(
+            mandate_id, b["source_id"], b["kind"], b["config"], b.get("object"), by=user)), "pull")
     except RS.Refused as e:
         raise _g87_refused(e) from None
 

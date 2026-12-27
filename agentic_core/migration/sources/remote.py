@@ -308,15 +308,16 @@ def pull_now(mandate_id: str, source_id: Any, kind: Any, config: Any, obj: Any =
     host = _gate(G._split, src.config.get("url"))[1] if kind == "rest" else src.config.get("host")
     if str(host or "").lower() not in {h.lower() for h in named["hosts"] if isinstance(h, str)}:
         raise Refused(G.OFF_LIST, 403)
-    if obj is not None and (not isinstance(obj, str) or not obj) or kind == "sql_server" and obj is None:
-        raise Refused("a database source is read one table at a time: name it as object")
+    if (kind == "sql_server") != (isinstance(obj, str) and bool(obj)) or kind != "sql_server" and obj is not None:
+        raise Refused("object names the one table of a database source to read, and is given for no other kind: an SFTP folder "
+                      "or a REST address is read whole")
     one = (mandate_id, kind, src.source, obj)
     with _PULLING_LOCK:
         if one in _PULLING:
             raise Refused("this source is being read now: wait for that pull to end", 409)
         _PULLING.add(one)
     try:
-        got = src.read_changes(obj) if kind != "rest" else src.read_changes()
+        got = src.read_changes(obj)
         name = f"{re.sub(r'[^A-Za-z0-9_-]+', '-', src.source).strip('-') or kind}-{_now().replace(':', '')}.jsonl"
         out: Dict[str, Any] = {"kind": kind, "source": src.source, "records": len(got), "file": None, "item": None,
                                "checkpoint": "moved", "said": "nothing new since the last pull"}

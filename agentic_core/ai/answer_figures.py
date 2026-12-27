@@ -40,7 +40,8 @@ number words it does not hold; business said only in words it does not hold, in 
 
 A MARK CUT OFF (G195, FU-3491): a step that hands on the first part of an earlier answer can cut a figure from its mark. Each
 figure marked here is remembered for an hour, as a digest of it and the four words before it (no text is kept), and one met
-again in a later prompt with those words is made up still, mark or no mark, unless the person's own words give it. This
+again in a later prompt with those words is made up still, mark or no mark, unless the person's own words give it. It is remembered
+for the person signed in, never for another (review 1); with sign-in on and nobody known, it is not remembered. This
 process's memory only: after a restart, or with fewer than four words before the figure, a cut piece reads as given. A person
 who takes the mark off a kept document within the hour is told of the figure again.
 
@@ -399,12 +400,17 @@ _LATELY: Dict[bytes, float] = {}
 
 
 def _met(before: str, figure: str) -> Optional[bytes]:
-    """The digest of a figure and the four words before it, or None where fewer stand there."""
+    """The digest of a person, a figure and the four words before it, or None where fewer stand there or nobody is known."""
+    from agentic_core.api._ai_provenance import request_user
+    from agentic_core.auth.core import auth_enabled
+    who = request_user()
+    if not who and auth_enabled():
+        return None
     words = re.findall(r"[^\W\d_]+", re.sub(r"\[[^\]\n]{0,120}\]", " ", before[-400:]).casefold())[-4:]
     n = re.search(r"\d[\d.,]*", _digits(figure))
     if len(words) < 4 or not n:
         return None
-    return hashlib.sha256(f"{' '.join(words)}|{n.group().rstrip('.,').replace(',', '')}".encode("utf-8", "replace")).digest()
+    return hashlib.sha256(f"{who}|{' '.join(words)}|{n.group().rstrip('.,').replace(',', '')}".encode("utf-8", "replace")).digest()
 
 
 def _remember(before: str, figure: str) -> None:

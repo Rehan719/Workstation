@@ -286,6 +286,29 @@ def test_g195_fu3491_a_figure_cut_from_its_mark_is_made_up_still(monkeypatch):
     assert len(AF._LATELY) == 3
 
 
+def test_g195r1_one_persons_made_up_figure_never_marks_anothers_own(monkeypatch):
+    from agentic_core.ai import answer_figures as AF
+    from agentic_core.ai.forecast_rule import NO_FIGURES
+    from agentic_core.api import _ai_provenance as P
+    from agentic_core.auth import core
+    monkeypatch.setattr(AF, "_LATELY", {})
+    monkeypatch.setattr(core, "auth_enabled", lambda: True)
+    line, own = "A good start. The fee for the stall is \u00a349 a month.", "Keep \u00a349 for it."
+    kept = "Their plan: the fee for the stall is \u00a349\n" + NO_FIGURES
+    token = P._REQUEST_USER.set("made-up-a")
+    try:
+        assert AF.check(line, "Plan it." + NO_FIGURES, ("a bakery",))[1]["marked"] == 1
+        assert AF.check(own, kept, ("my plan",))[1]["marked"] == 1
+        P.set_request_user("made-up-b")
+        assert AF.check(own, kept, ("my plan",)) == (own, None), "another person's own figure was called made up"
+        P.set_request_user("")
+        AF._LATELY.clear()
+        AF.check(line, "Plan it." + NO_FIGURES, ("a bakery",))
+        assert AF._LATELY == {}, "remembered for nobody known"
+    finally:
+        P._REQUEST_USER.reset(token)
+
+
 def test_g165r2_a_figure_marked_at_one_step_is_not_given_to_the_next():
     from agentic_core.ai import answer_figures as AF
     from agentic_core.ai.forecast_rule import NO_FIGURES
