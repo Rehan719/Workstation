@@ -565,7 +565,7 @@ def test_g190r2_no_text_holds_the_server_and_what_follows_a_long_one_is_read():
     import time
     from agentic_core import help_first as H
     from agentic_core.gaas.v5 import distress_reading as dr
-    for part in ("so just ", "just ", "i really just ", "i want to ", "my friend ", "he ", "i took ", "a-", "a b c ", "x", "\n", "if i don't "):
+    for part in ("so just ", "just ", "i really just ", "i want to ", "my friend ", "she ", "i took ", "a-", "a b c ", "x", "\n", "if i don't "):
         t0 = time.thread_time()
         dr.reading((part * 30_000)[:100_000])
         assert time.thread_time() - t0 < 3, ("this text holds the platform", part)
@@ -575,7 +575,8 @@ def test_g190r2_no_text_holds_the_server_and_what_follows_a_long_one_is_read():
     assert time.thread_time() - t0 < 0.5
     long = "Please list the costs of each part of the plan. " * 9000
     assert H.hear({"answers": [long, SAID]})["level"] == H.hear({"answers": [SAID, long, long]})["level"] == "first"
-    assert dr.reading("i really really really really really really really really want to die")["level"] == "first"
+    said = "for months now and at every hour of the day i " + "really " * 9 + "want to end it all and nobody at all has ever asked"
+    assert dr.reading(said)["level"] == dr.reading(said.replace("really " * 8, ""))["level"] == "first"
 
 
 def test_g190r2_the_governance_ledger_and_the_lessons_do_not_say_that_somebody_was_in_distress(monkeypatch):

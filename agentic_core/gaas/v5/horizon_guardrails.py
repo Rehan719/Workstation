@@ -534,7 +534,7 @@ def screen_all(text: Any) -> Dict[str, Any]:
     """Every gate, with the aggregate escalation and what none of them looked at."""
     results = [g(text) for g in GATES]
     _esc = [r["gate"] for r in results if r["escalate"]]
-    #  G190 review 2 (FU-3610) - words of distress leave no lesson: that somebody was in distress is not kept
+    #  G190 review 2 - words of distress leave no lesson: that somebody was in distress is not kept
     if _esc and "clinical_care" not in _esc:
         _record_refused_gate(_esc, results)
     return {
