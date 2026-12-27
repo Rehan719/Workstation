@@ -100,7 +100,10 @@ BASIS = {
     "right_reseal_final": "a seal once made is not taken off; no other field changes",
     "right_step_final": "what the step changes is said in the plan; the earlier version of each record is kept",
     "right_no": "if either of you says no nothing changes, this request ends, and a new one can be asked for",
-    "right_until": "a yes cannot be taken back on this page; unused, it lapses at {id}",
+    "right_until": "you can take your yes back on this page until it is carried out; unused, it lapses at {id}",
+    #  G194 (FU-3581): a switch-over or a going live that both agreed to, still to be carried out
+    "approval_change_ready": "change {id} of kind {id}: both agreed, you for the customer and the Board; it is not carried "
+                             "out yet, and it lapses at {id}",
     "approval_change_agreed": "change {id} of kind {id}: both agreed, you for the customer and the Board; nothing is done "
                               "until you carry it out, before {id}",
     "right_reseal": "it seals {n} crosswalk entry(ies) made before seals were kept, and changes no other field",
@@ -421,6 +424,10 @@ def pending(mandate_id: str, user: Any = None) -> List[Dict[str, Any]]:
     from agentic_core.auth import owner_ids
     from agentic_core.migration import execute as X
     out = []
+    me = owner_ids.account_id_of(user) if isinstance(user, dict) else None
+
+    def _back(r: Dict[str, Any]) -> Dict[str, Any]:          # G194 (FU-3581): the yes is this reader's own to take back
+        return {"payload_sha256": r["payload_sha256"], "take_back": True} if me and r["yes_by"] == me else {}
     for r in CC.migration_pending(mandate_id):
         if r["kind"] in X.FILED_APART:
             uid = owner_ids.account_id_of(user) if isinstance(user, dict) else None
@@ -440,7 +447,7 @@ def pending(mandate_id: str, user: Any = None) -> List[Dict[str, Any]]:
                     "yours": r["tier"] == "medium" or r["kind"] in X.AGREED_KINDS,      # theirs to decide, here
                     "basis": BASIS[key].replace("{id}", r["cca_id"], 1).replace("{id}", r["kind"], 1)})
     for r in CC.migration_pending(mandate_id, half_agreed=True):
-        out.append({"kind": "half", "id": r["cca_id"], "action": r["kind"], "tier": r["tier"], "yours": False,
+        out.append({"kind": "half", "id": r["cca_id"], "action": r["kind"], "tier": r["tier"], "yours": False, **_back(r),
                     **({"what": _put_right(mandate_id, r["args"], user)} if r["kind"] in X.FILED_APART and user is not None else {}),
                     "basis": BASIS["approval_change_half"].replace("{id}", r["cca_id"], 1).replace("{id}", r["kind"], 1)})
     #  G180 review 2: a record put right that both agreed to and that is still open to be carried out: until now it left
@@ -449,7 +456,11 @@ def pending(mandate_id: str, user: Any = None) -> List[Dict[str, Any]]:
         what = _put_right(mandate_id, r["args"], user) if r["kind"] in X.FILED_APART else {}
         if what.get("ws_id"):                                # a join: the one such act this page carries out
             out.append({"kind": "agreed", "id": r["cca_id"], "action": r["kind"], "tier": r["tier"], "yours": False,
-                        "what": what, "basis": BASIS["approval_change_agreed"].replace("{id}", r["cca_id"], 1).replace(
+                        **_back(r), "what": what, "basis": BASIS["approval_change_agreed"].replace("{id}", r["cca_id"], 1).replace(
+                            "{id}", r["kind"], 1).replace("{id}", str(r["expires_at"]), 1)})
+        elif r["kind"] in X.AGREED_KINDS and not r["used"]:  # G194: anything else both agreed to, so that the yes can be taken back
+            out.append({"kind": "agreed", "id": r["cca_id"], "action": r["kind"], "tier": r["tier"], "yours": False,
+                        **_back(r), "basis": BASIS["approval_change_ready"].replace("{id}", r["cca_id"], 1).replace(
                             "{id}", r["kind"], 1).replace("{id}", str(r["expires_at"]), 1)})
     return out
 
