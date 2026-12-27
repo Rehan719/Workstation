@@ -679,7 +679,7 @@
    "guards": [
     "test_w786_"
    ],
-   "open_rows": 7
+   "open_rows": 6
   },
   {
    "id": "P2.41",
@@ -1173,7 +1173,7 @@
     "test_w1739_",
     "test_w1740_"
    ],
-   "open_rows": 8
+   "open_rows": 9
   },
   {
    "id": "P5.2",
@@ -1285,7 +1285,7 @@
     "test_w676_",
     "test_w1737_"
    ],
-   "open_rows": 2
+   "open_rows": 3
   },
   {
    "id": "P5.11",
@@ -3292,7 +3292,7 @@
     "test_w2917_",
     "test_w3024_"
    ],
-   "open_rows": 3
+   "open_rows": 2
   },
   {
    "id": "P14.11",
@@ -3820,12 +3820,12 @@
   {
    "id": "P16.21",
    "phase": "P16",
-   "done_by": "W3119",
+   "done_by": null,
    "guards": [
     "test_w3024_",
     "test_w3119_"
    ],
-   "open_rows": 0
+   "open_rows": 1
   },
   {
    "id": "P16.22",
@@ -3860,12 +3860,14 @@
   {
    "id": "P16.25",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3525",
    "guards": [
     "test_w3024_",
-    "test_w3123_"
+    "test_w3123_",
+    "test_w3335_",
+    "test_w3525_"
    ],
-   "open_rows": 7
+   "open_rows": 0
   },
   {
    "id": "P16.26",
@@ -3884,7 +3886,7 @@
    "guards": [
     "test_w3024_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P16.28",
@@ -4638,7 +4640,7 @@
    "guards": [
     "test_w2807_"
    ],
-   "open_rows": 1
+   "open_rows": 2
   },
   {
    "id": "P18.20",
@@ -5538,7 +5540,7 @@
     "E2 guard test_w2802_",
     "E2 guard test_w2803_",
     "E0 item P13.5",
-    "E2 record ev-e9b1bb57adfe"
+    "E2 record ev-e8c4163b6856"
    ]
   },
   {
@@ -5600,7 +5602,7 @@
     "E2 guard test_w2324_",
     "E2 guard test_w2307_",
     "E0 register docs/instruments/CUS.json",
-    "E2 record ev-b529404c2f24"
+    "E2 record ev-ef40c3af0129"
    ]
   }
  ],

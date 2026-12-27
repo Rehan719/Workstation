@@ -87197,6 +87197,7 @@
     "is": null,
     "imports": [
      "agentic_core/interop/a2a/types.py",
+     "agentic_core/interop/proto_schema.py",
      "agentic_core/interop/versions.py",
      "agentic_core/mcp/dispatch.py",
      "agentic_core/mcp/wire.py"
@@ -87468,6 +87469,7 @@
     "imports": [
      "agentic_core/ai/native/model_resource.py",
      "agentic_core/ai/native/tiers.py",
+     "agentic_core/api/registers.py",
      "agentic_core/lab/fixtures.py",
      "agentic_core/lab/signing.py",
      "agentic_core/migration/lab_scenarios.py",
@@ -88080,6 +88082,7 @@
      "agentic_core/interop/admit.py",
      "agentic_core/interop/peers.py",
      "agentic_core/mcp/dispatch.py",
+     "agentic_core/mcp/grants.py",
      "agentic_core/mcp/perimeter.py",
      "agentic_core/mcp/remote_auth.py",
      "agentic_core/mcp/server.py",
@@ -88302,6 +88305,7 @@
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
      "agentic_core/migration/crosswalk.py",
+     "agentic_core/migration/execute.py",
      "agentic_core/migration/fidelity.py",
      "agentic_core/migration/mandate.py",
      "agentic_core/migration/spec.py",
@@ -88310,6 +88314,7 @@
      "agentic_core/ops/contracts.py",
      "agentic_core/ops/snapshots.py",
      "agentic_core/privacy_exposure.py",
+     "agentic_core/religious_domain/api.py",
      "agentic_core/retention.py"
     ],
     "stores": [
@@ -88579,10 +88584,14 @@
      "agentic_core/auth/erase_person.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/config.py",
+     "agentic_core/migration/blueprint.py",
      "agentic_core/migration/bundle.py",
      "agentic_core/migration/crosswalk.py",
      "agentic_core/migration/fidelity.py",
+     "agentic_core/migration/finance.py",
      "agentic_core/migration/mandate.py",
+     "agentic_core/migration/products.py",
+     "agentic_core/migration/reconcile.py",
      "agentic_core/migration/screens.py",
      "agentic_core/migration/spec.py",
      "agentic_core/migration/staging.py",
@@ -89471,9 +89480,13 @@
     "is": null,
     "imports": [
      "agentic_core/api/change_control.py",
+     "agentic_core/api/commissions.py",
      "agentic_core/api/people.py",
      "agentic_core/api/swarm.py",
+     "agentic_core/auth/account_origin.py",
      "agentic_core/auth/core.py",
+     "agentic_core/auth/entity_service.py",
+     "agentic_core/auth/loop_principals.py",
      "agentic_core/auth/owner_ids.py",
      "agentic_core/auth/testers.py",
      "agentic_core/config.py",
@@ -89810,7 +89823,8 @@
      "agentic_core/org/design.py",
      "agentic_core/org/membership.py",
      "agentic_core/org/platform_org.py",
-     "agentic_core/org/role_duties.py"
+     "agentic_core/org/role_duties.py",
+     "agentic_core/org/role_run.py"
     ],
     "stores": [
      "store:computed:agentic_core/org/standing_order.py:_path"

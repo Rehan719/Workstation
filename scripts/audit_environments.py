@@ -65,14 +65,19 @@ def in_working_tree(root: Path) -> bool:
 
 
 def code_as_made(root: Path, said: Dict[str, Any]) -> bool:
-    """G120 review 1 - whether the copy still is the code its header names, and the commit's with no plant in it: digested
-    again here (byte caches aside, as launch-check leaves them), never the header's word."""
+    """G120 review 1 - whether the copy still is the code its header names, and the commit's with no plant in it."""
+    return code_as_named(root, said) and said.get("code") == said.get("code_clean")
+
+
+def code_as_named(root: Path, said: Dict[str, Any]) -> bool:
+    """Whether the copy still is the code its header names, a calibration's plants in it or not: digested again here (byte
+    caches aside, as launch-check leaves them), never the header's word."""
     from scripts import tester_sandbox as sb
     code = Path(root) / "code"
     now = hashlib.sha256("\n".join(sorted(
         f"{p.relative_to(code).as_posix()} {sb.file_digest(p)}" for p in code.rglob("*")
         if p.is_file() and "__pycache__" not in p.parts)).encode("utf-8")).hexdigest()
-    return now == said.get("code") == said.get("code_clean")
+    return now == said.get("code")
 
 
 def _same_place(a: Any, b: Path) -> bool:

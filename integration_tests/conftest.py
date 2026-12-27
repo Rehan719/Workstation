@@ -280,13 +280,16 @@ def _g95_no_test_leaves_remote_access_on():
 
 
 @pytest.fixture(autouse=True)
-def _w1900_older_guards_sign_in_as_an_administrator_with_no_second_factor(request, monkeypatch):
+def _w1900_older_guards_sign_in_as_an_administrator_with_no_second_factor(request):
     """W1900 (P6.1 clause 1) - an administrator's or a scholar's account with no second factor reaches only its
     enrolment (agentic_core/auth/second_factor.py REQUIRED_ENFORCED). The suite's older guards, written before it,
     sign in as an administrator made by hand with no factor; for them the requirement is turned off by monkeypatch,
     for the length of the test only. test_w1900_ runs with it on, as the product does: nothing in the tree turns it off.
     Its own MonkeyPatch (review 2, 5 Dec 2026): a test that calls monkeypatch.undo() part way (test_w2005_ does) undoes
-    only its own patches, so the requirement stays off for it to the end, and is restored after it."""
+    only its own patches, so the requirement stays off for it to the end, and is restored after it.
+    G189: it asks for no `monkeypatch`. It named one it did not use, so that one was made before the fixtures here and
+    undone after them: a test that set what they set (the hazard screen's pin) put THEIR value back when it ended, and the
+    worker's later tests, test_w2307_ among them, ran with the suite's placeholder as if it were the product."""
     mp = pytest.MonkeyPatch()
     if not request.node.name.startswith("test_w1900_"):
         from agentic_core.auth import second_factor as _sf1900
@@ -322,6 +325,11 @@ def _w2307_older_guards_run_with_a_test_only_hazard_pattern_file(request):
     screen reads the TEST-ONLY placeholder file integration_tests/fixtures/hazard_screen_test_patterns.json (inert
     tokens, no real pattern) by monkeypatch, for the length of the test only. test_w2307_ runs without it, as the
     product does: nothing in the tree configures the screen, and its guard drives the closed default."""
+    def _the_products_own(when):                    # G189: a pin left by a test configured the screen for the tests after it
+        from agentic_core.science import hazard as hz
+        left = [n for n in ("pattern_path", "pinned") if getattr(hz, n).__code__.co_filename != hz.__file__]
+        assert not left, f"the hazard screen's {left} is not the product's own {when}"
+    _the_products_own("before this test: an earlier test in this worker left it set")
     mp = pytest.MonkeyPatch()
     if not request.node.name.startswith("test_w2307_"):
         import hashlib as _hl2307
@@ -335,6 +343,7 @@ def _w2307_older_guards_run_with_a_test_only_hazard_pattern_file(request):
         yield
     finally:
         mp.undo()
+        _the_products_own("after this test")
 
 
 #  THE SUITE CALLS NO OUTSIDE SERVICE (fix of int-base, 2026-12-12). With an empty cache in the suite's own data root,
@@ -1081,6 +1090,8 @@ def pytest_testnodedown(node, error):
 def pytest_terminal_summary(terminalreporter, exitstatus, config):
     if hasattr(config, "workerinput"):
         return
+    #  G169 (FU-3006) - the run says whether it was sealed: a passing suite looks the same either way
+    terminalreporter.write_line(_net_seal.line())
     if _LIMITER_BY_WORKER:
         figures = dict(_LIMITER_BY_WORKER)
     elif config.pluginmanager.has_plugin("dsession"):

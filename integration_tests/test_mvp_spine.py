@@ -1572,7 +1572,7 @@ def test_pervsb_management_surfaces_tenant_isolated(client, monkeypatch):
     assert att.get("owner") == "alice-295"                    # the ENTITY's owner, not "made-up-owner"
 
 
-def test_capital_compounds_and_proposals_commercialise(client):
+def test_capital_compounds_and_proposals_commercialise(client, monkeypatch, tmp_path):
     # §12 (W294) — two loops closed: the waterfall's capital_fund stage COMPOUNDS into the shared
     # Sovereign Capital Fund (previously only a ledger row — three disconnected WST pools), and a
     # cascade-PROPOSED offering CURATES into the live marketplace by a deliberate act (§11-screened
@@ -1580,6 +1580,10 @@ def test_capital_compounds_and_proposals_commercialise(client):
     import uuid as _uuid
     from agentic_core.economy.living_vsbs import register, operate_one
     from agentic_core.economy.revenue import record_event
+    #  G189 (2026-12-26): a roster of its own, as test_economy_fed_by_real_work has. More than 40 entities other tests made
+    #  waited in the shared one, so 40 beats ended at another's visit and its 0.0 was read here as this one's
+    from agentic_core.economy import living_vsbs as _lv
+    monkeypatch.setattr(_lv, "_STORE", tmp_path / "living_vsbs.json")
     vid = f"vsb-w294-{_uuid.uuid4().hex[:6]}"
     register(vid, name="W294 Halal Ventures", domain="care")
     record_event(vid, "revenue", 1000.0, "marketplace_sale", ref="seed")
@@ -1589,7 +1593,7 @@ def test_capital_compounds_and_proposals_commercialise(client):
         op = operate_one() or {}
         if op.get("vsb_id") == vid:
             break
-    assert op.get("revenue_recognised_wst") == 1000.0
+    assert op.get("vsb_id") == vid and op.get("revenue_recognised_wst") == 1000.0, op
     after = client.get("/api/v1/fund/status").json()
     ta = after.get("total_capital") or (after.get("fund") or {}).get("total_capital") or 0
     assert ta > tb                                            # the endowment genuinely compounded
@@ -5476,6 +5480,7 @@ def test_invariants_sweep_the_never_tested_absolutes(client):
 
     # (5) SINGLE ROUTER-MOUNT POINT — every include_router call in the live tree belongs to
     # app_mvp (agent_hub is a helper the same app calls; _archive excluded).
+    import ast as _ast
     import re as _re
     import subprocess as _sp
     _files = _sp.run(["git", "grep", "-l", "include_router("], capture_output=True, text=True,
@@ -5486,6 +5491,11 @@ def test_invariants_sweep_the_never_tested_absolutes(client):
             continue
         _src = open(_p, encoding="utf-8", errors="replace").read()
         if _re.search(r"^\s*\w+\.include_router\(", _src, _re.M):
+            #  CHANGED ON PURPOSE (G166's landing, W3524): the lab's listener child is a program kept as text; it mounts sign-in
+            #  on its own app, in its own sandbox, never on the platform's. That one file passes while its own code mounts none
+            if _p == "agentic_core/lab/drives.py" and not any(
+                    isinstance(_n, _ast.Attribute) and _n.attr == "include_router" for _n in _ast.walk(_ast.parse(_src))):
+                continue
             _offenders.append(_p)
     assert _offenders == [], _offenders
 
@@ -120767,6 +120777,24 @@ _W1677_THIRD_PARTY = {
         why="its pledge, standards and enforcement paragraph follow the covenant's wording, credited in the file",
         holds=(_W1677_COVENANT, "In the interest of fostering an open and welcoming environment, we as contributors "
                "and maintainers pledge to making participation in our project")),
+    #  CHANGED ON PURPOSE (G166's landing, W3524): the payment publisher's own sample objects, kept with the notice its MIT
+    #  licence asks to go with every copy. The notice is the publisher's; the rest of the file is held to every check
+    "agentic_core/adapters/fixtures/processor_samples.json": dict(
+        kind="quoted", licence="Stripe, Inc., MIT (stripe/openapi)",
+        why="the publisher's own sample objects, kept so the stand-ins are held to their shape (G166, FU-3059); its licence asks "
+            "that its notice go with every copy",
+        notice=('The MIT License\\n\\nCopyright (c) 2011- Stripe, Inc. (https://stripe.com)\\n\\nPermission is hereby granted,'
+                ' free of charge, to any person obtaining a copy\\nof this software and associated documentation files (the'
+                ' \\"Software\\"), to deal\\nin the Software without restriction, including without limitation the rights\\nto'
+                ' use, copy, modify, merge, publish, distribute, sublicense, and/or sell\\ncopies of the Software, and to p'
+                'ermit persons to whom the Software is\\nfurnished to do so, subject to the following conditions:\\n\\nThe ab'
+                'ove copyright notice and this permission notice shall be included in\\nall copies or substantial portions '
+                'of the Software.\\n\\nTHE SOFTWARE IS PROVIDED \\"AS IS\\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\\nIMPLIED'
+                ', INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\\nFITNESS FOR A PARTICULAR PURPOSE AND N'
+                'ONINFRINGEMENT. IN NO EVENT SHALL THE\\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR O'
+                'THER\\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\\nOUT OF OR IN CONNECT'
+                'ION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\\nTHE SOFTWARE.\\n',),
+        holds=('"licence": "MIT",', '"repository": "stripe/openapi",')),
     "docs/CARE_REVIEW_CALIBRATION.json": dict(
         kind="quoted", licence="NICE's terms for its guidance",
         why="quotes NICE NG249 recommendation 1.1.1 word for word; whether that is within NICE's terms is a written "
@@ -129998,6 +130026,10 @@ def test_w1701_the_owners_archive_and_fields_stay_on_the_owners_install_and_each
                        for rel in [p_.relative_to(root.parent).as_posix()] if rel not in mine
                        for txt in [p_.read_text(encoding="utf-8", errors="replace")]
                        if door.search(txt) and door.search(_code_only(txt)))
+        #  G183: G159's bundle names the Horizon stores in the table of what it leaves out, and reads none (driven:
+        #  test_g183_the_stores_left_out_are_read_by_no_bundle_); a name anywhere else there is a door again
+        from bundle_left_out import only_left_out
+        doors = [d_ for d_ in doors if not only_left_out(d_, door.pattern)]
         assert doors == sorted(OTHER_DOORS), ("a module reads these stores and is not judged here", doors)
         #  the Horizon page says the route's sentence for a refused archive, and types none of it
         app_src = root.parent / "apps/workstation-superapp/src"
@@ -134166,6 +134198,8 @@ def test_w1740_the_owners_rulings_of_2026_11_28_from_about_14_15_to_22_20_are_re
                or "(G135; P18.4 and P18.8, a wave 4 gap round)" in h
                #  G44a (batch O's landing, 2026-12-26), ON PURPOSE: the reference journeys' entry, a later round's too
                or "(G44a; P17.35, P16.25 in part, P16.23's remainders)" in h
+               #  G159, ON PURPOSE: the bundle's entry, a later round's too
+               or "(G159; P16.25)" in h
                #  2026-12-26, ON PURPOSE: an entry of the 26th that opens with its merged round is a later round's
                or re.match(r"- \*\*2026-12-26 \(G\d", h)
                for h in re.findall(r"^- \*\*[^*]+\*\*", log[:_at1740],
@@ -136150,7 +136184,11 @@ def test_w1728_the_childrens_gate_opens_only_on_a_dated_owner_release_record_and
         #  still read above
         if ap.RELEASE_STORE in text and rel not in ("agentic_core/religious_domain/approval_pack.py",
                                                     "agentic_core/api/_waiting_census.py"):
-            named.append(rel)
+            #  G183: G159's bundle names it in the table of what it leaves out, and reads it nowhere (driven:
+            #  test_g183_the_stores_left_out_are_read_by_no_bundle_); its name anywhere else there is still named
+            from bundle_left_out import only_left_out
+            if not only_left_out(rel, re.escape(ap.RELEASE_STORE)):
+                named.append(rel)
     assert importers == [] and named == [], (importers, named)
     assert not [r_.path for r_ in app.routes if isinstance(r_, APIRoute)
                 and getattr(r_.endpoint, "__module__", "") == "agentic_core.owner_records"]
@@ -138957,6 +138995,9 @@ def test_w1673_the_eleven_tester_roles_are_reviewers_with_a_main_task_and_the_ch
         "agentic_core/auth/account_origin.py": "G146 (FU-3134) - a made-up tester an invitation sealed, or one in a "
                                                "marked tester sandbox, is not refused as an account no route made; it "
                                                "reads to refuse every other",
+        #  CHANGED ON PURPOSE (G169 review 1, FU-3256): whether an outside user can sign in, for a latent seat's condition
+        "agentic_core/org/design.py": "G169 review 1 (FU-3256) - an AI tester's account is no outside user, so it never "
+                                      "meets a seat's condition; it reads to leave out",
         #  CHANGED ON PURPOSE (2026-12-19, merged round G49, FU-2075): the vetting record refuses a tester's account
         "agentic_core/auth/teacher_vetting.py": "G49 (FU-2075) - no vetting record is kept for an AI tester's or a "
                                                 "tester-role account, so neither is linked to a child; it reads to refuse",
@@ -145095,6 +145136,11 @@ def test_w1729_nothing_about_a_signed_in_learner_is_kept_before_their_opt_in_and
         if "__pycache__" in f.parts or f.name == "consent.py":
             continue
         t = f.read_text(encoding="utf-8", errors="replace")
+        #  G183: G159's bundle names both in the table of what it leaves out, and reads neither (driven:
+        #  test_g183_the_stores_left_out_are_read_by_no_bundle_); a name anywhere else there is still refused
+        from bundle_left_out import only_left_out
+        if only_left_out(f.relative_to(root).as_posix(), f"{re.escape(_c.APPROVAL_STORE)}|{re.escape(_c.SIGNOFF_STORE)}"):
+            continue
         assert _c.APPROVAL_STORE not in t and _c.SIGNOFF_STORE not in t, f
     assert "def append(" in (root / "agentic_core/religious_domain/consent.py").read_text(encoding="utf-8")
     from agentic_core.app_mvp import app as _app
@@ -148018,8 +148064,10 @@ def test_w1717_an_administrators_erasure_of_one_made_up_person_reaches_every_sto
                        cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))), env=env, capture_output=True,
                        text=True, timeout=180)
     rep_text = (p.stdout + p.stderr).split("Type its name again to erase it: ", 1)[-1]
+    #  G183: this test's whole folder, not the first 20 letters of its path: those are any checkout's too when both lie under
+    #  one temporary folder, and a Python warning names the checkout
     assert p.returncode == 1 and "STOPPED at user_workspace" in rep_text and "w1717" not in rep_text and \
-        str(d)[:20] not in rep_text and \
+        str(tmp_path) not in rep_text and \
         "w1717-cy" in json.loads((d / "users.json").read_text()), (
         "L7: a stop names the person, or did not stop", p.returncode, rep_text[-600:])
     #  review 2: the account's access had ended before the first store was touched, so no live session of the person
@@ -170660,7 +170708,9 @@ def test_w1975_the_tester_passes_and_the_audits_opening_refuse_while_an_item_of_
     import re
     at = {m.group(1): m.start() for m in re.finditer(r"(P\d+\.\d+) \d+/\d+", order)}
     #  CHANGED ON PURPOSE (merged round G64 part 2): P6.1 is marked done, so Phase 6's first open item stands for it
-    assert "P5.22" in at and at["P5.22"] > max(v for k, v in at.items() if k.startswith("P12.")) > min(
+    #  CHANGED ON PURPOSE (G159's join, 2026-12-26): G164 (W3521) marked P12.10, Phase 12's last open item, so the last open
+    #  item of Phases 6 to 12 stands for it: every one of them is before P5.22
+    assert "P5.22" in at and at["P5.22"] > max(v for k, v in at.items() if 6 <= int(k[1:].split(".")[0]) <= 12) > min(
         v for k, v in at.items() if k.startswith("P6.")), order[:200]
     #  the tree's own gate holds now (Phases 6 to 12 open), so no pass begins and the audit does not open
     assert pf.audit_gate_refusals(), "the tree's plan has an open item of Phases 6 to 12 and the gate passes"
@@ -186893,6 +186943,8 @@ _W3024_MERGED = {"W3427": ("P14.8", "P14.9", "P14.13"), "W3430": ("P16.24",), "W
                  "W3446": ("P16.18",),
                  #  CHANGED ON PURPOSE (batch O's landing, 2026-12-26): G44a (W3500) closed P16.23's last row (FU-3458)
                  "W3500": ("P16.23",),
+                 #  CHANGED ON PURPOSE (G159's review, 2026-12-26): G159 (W3525) closed P16.25's own row (FU-2380)
+                 "W3525": ("P16.25",),
                  #  CHANGED ON PURPOSE (G164, 2026-12-26): P14.14 on the Owner's ruling of that day, done on its record that
                  #  the revision is not published
                  "W3521": ("P14.14",)}
@@ -191668,7 +191720,11 @@ def test_w2808_the_owners_command_alone_writes_either_kind(client, monkeypatch, 
             #  (test_g149_the_waiting_census_opens_no_store_); its imports and its calls are still read here
             if (H.MANIFEST_STORE in code or H.DOCUMENT_STORE in code) and rel not in (
                     "agentic_core/holds.py", "agentic_core/api/_waiting_census.py"):
-                named.append(rel)
+                #  G183: G159's bundle names both in the table of what it leaves out, and reads neither (driven:
+                #  test_g183_the_stores_left_out_are_read_by_no_bundle_)
+                from bundle_left_out import only_left_out
+                if not only_left_out(rel, f"{re.escape(H.MANIFEST_STORE)}|{re.escape(H.DOCUMENT_STORE)}"):
+                    named.append(rel)
             if rel != "agentic_core/holds.py" and re.search(r"\b(?:manifest|document)_path\(\)", code):
                 named.append(rel)
     assert importers == [] and named == [], (importers, named)
@@ -195582,6 +195638,9 @@ def test_w2114_a_snapshot_is_verified_by_a_restore_and_an_erased_person_stays_er
     #  L6 - nothing in the snapshot folder is served
     hits = [p.relative_to(root).as_posix() for p in (root / "agentic_core").rglob("*.py")
             if S.FOLDER in p.read_text(encoding="utf-8") and p.name != "snapshots.py" and "retention" not in p.name]
+    #  G183: G159's bundle names the folder in the table of what it leaves out, and its code names it nowhere else
+    from bundle_left_out import only_left_out
+    hits = [h for h in hits if not only_left_out(h, S.FOLDER)]
     assert hits == [], hits
     from starlette.routing import Mount
     dr = pathlib.Path(data_path()).resolve()
@@ -196583,9 +196642,15 @@ def test_w2805_five_gates_by_rule_each_driven_red_and_a_skipped_configuration_is
                                                 f"not on the list: every hold is refused"]
     matrix[H.MATRIX_ROWS[0]] = {**matrix[H.MATRIX_ROWS[0]], "status": H.MATRIX_RESOLVED[1]}
     assert ag.hold_release_refusals(["H1"]) == [] and ag.hold_release_refusals(["H2"]) == ["H2's item is not signed off"]
-    assert floor_of(release=None, manifest={"configurations": ["floor"], "holds": ["H1"]})[1]["state"].startswith(
-        "eligible by rule")
-    assert floor_of(release=None, manifest={"configurations": ["floor"], "holds": ["H2"]})[1]["state"] == "fail"
+    #  CHANGED ON PURPOSE (G182, W3519): a manifest names every kind of personal data its release keeps, so the made-up one
+    #  does; the same with one kind left out, or with no list, is refused for that
+    whole = {"configurations": ["floor"], "data_classes": list(H.RELEASE_KEEPS)}
+    assert floor_of(release=None, manifest={**whole, "holds": ["H1"]})[1]["state"].startswith("eligible by rule")
+    for short, words in (({"data_classes": list(H.RELEASE_KEEPS)[1:]}, "leaves out " + H.RELEASE_KEEPS[0]), ({"data_classes": None}, "no data list")):
+        e = floor_of(release=None, manifest={**whole, "holds": ["H1"], **short})[1]
+        assert e["state"] == "fail" and any(words in r for r in e["reasons"]), e
+    e = floor_of(release=None, manifest={**whole, "holds": ["H2"]})[1]
+    assert e["state"] == "fail" and e["reasons"] == ["H2's item is not signed off"], e
     lists["o"].append({"what": "g02 a list-wide item", "status": "open"})
     assert ag.hold_release_refusals(["H1"]) == ["an item that names no hold is not signed off: g02 a list-wide item"]
     monkeypatch.setattr(H, "rows", lambda: 1 / 0)

@@ -2,6 +2,7 @@
 
     python scripts/own_sentences.py write     gather them again into agentic_core/ai/own_sentences.json
     python scripts/own_sentences.py check     every sentence listed is still written in the code (a stale one is refused)
+    python scripts/own_sentences.py new       the lines the code holds and the list does not: said, not refused (about 20 seconds)
 
 A prompt is the platform's words round a person's. A fixed line of ours that holds "we" or "them" would keep every prompt that
 carries it on the platform, an ordinary one too. Only a line that would otherwise keep a text in is listed; none that names
@@ -83,6 +84,10 @@ def main(argv):
         gone = [s for s in json.loads(OUT.read_text(encoding="utf-8"))["sentences"] if s not in have]
         print("\n".join(["no longer in the code (run: python scripts/own_sentences.py write): " + s for s in gone]) or "every line is in the code")
         return 1 if gone else 0
+    if argv == ["new"]:
+        new = set(gathered()) - set(json.loads(OUT.read_text(encoding="utf-8"))["sentences"])
+        print("\n".join(sorted(new) + [f"{len(new)} line(s) in the code are not listed, so a prompt that carries one stays on the platform"]))
+        return 0
     print(__doc__)
     return 2
 

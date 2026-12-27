@@ -1901,8 +1901,10 @@ def _refuse_held_contract(c: dict, what: str) -> None:
         try:
             if _tr.debit_posted(c["client_vsb"], xid):
                 return
-        except Exception:                                # noqa: BLE001 - not known: not paid now, and a later settle asks again
-            pass
+        except Exception as err:                         # noqa: BLE001 - not known: nothing is paid, and it says which
+            raise HTTPException(status_code=503, detail=(
+                f"Not paid. The client's ledger could not be read ({type(err).__name__}), so whether an earlier attempt already "
+                f"paid this contract is not known, and nothing was done. {why['said']}")) from None
     raise HTTPException(status_code=409, detail=f"Not {what}. {why['said']}")
 
 

@@ -59,6 +59,7 @@ def segments(uri: Any) -> Optional[List[str]]:
 
 class PlatformSurface:
     """The surface dispatch.Dispatcher serves for one grant."""
+    CACHE_SCOPE = "private"          # G166 (FU-3051): each answer is one grant's own, never another's cache's
 
     def __init__(self, grant: Dict[str, Any]):
         kind, vid = grants.parse_scope(grant.get("scope"))

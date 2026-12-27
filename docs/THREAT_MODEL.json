@@ -2180,7 +2180,8 @@
    ],
    "guards": [
     "test_fu2814_",
-    "test_g37_",
+    "test_g159_",
+   "test_g37_",
     "test_g89_",
     "test_w3103_",
     "test_w3104_",
@@ -2251,7 +2252,10 @@
      "MIG-91",
      "MIG-92",
      "MIG-95",
-     "MIG-96"
+     "MIG-96",
+     "MIG-98",
+     "MIG-99",
+     "MIG-100"
     ]
    },
    "crosswalk": [

@@ -225,7 +225,13 @@ def main(argv=None) -> int:
     ap.add_argument("--environment", help="the reproducer's measured environment (audit_auditors.py prepare's statement.json)")
     ap.add_argument("--auditors", help="the reproducer's scan (audit_auditors.py scan)")
     a = ap.parse_args(argv)
-    run = json.loads(Path(a.run).read_text(encoding="utf-8"))
+    from scripts.audit_auditors import read                  # G183: a file that is missing or not whole is said in words
+    try:
+        run = read(a.run)
+        given = {p: read(p) for p in (a.repro, a.environment, a.auditors) if p and a.action == "record"}
+    except (OSError, ValueError) as why:
+        print(f"Refused, and nothing was written: {why}")
+        return 2
     if a.action == "roles":
         problems = roles_problems(run)
         for p in problems:
@@ -248,8 +254,7 @@ def main(argv=None) -> int:
         if not a.environment or not a.auditors:
             raise ValueError("a reproduction states the environment it was made on (--environment, G120) and carries the "
                              "scan of its reproducer's transcripts (--auditors, G120b)")
-        rec = record(run, json.loads(Path(a.repro).read_text(encoding="utf-8")),
-                     *(json.loads(Path(p).read_text(encoding="utf-8")) for p in (a.environment, a.auditors)))
+        rec = record(run, given[a.repro], given[a.environment], given[a.auditors])
         from scripts import audit_environments as ae
         bad = ae.reproduction_problems(rec)
         if bad:

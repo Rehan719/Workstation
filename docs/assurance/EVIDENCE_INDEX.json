@@ -471,6 +471,52 @@
    "added": "2026-12-26",
    "by": "W3508",
    "prev": "6087ca06754ef01e6ded67c67894e9f876ba3b823573638cf5120bfc220897b0"
+  },
+  {
+   "seq": 32,
+   "id": "ev-b122ecc22cdc",
+   "kind": "invalidation",
+   "invalidates": "ev-e9b1bb57adfe",
+   "reason": "digest mismatch: recorded b81db0c663a8, now 53903153df30",
+   "added": "2026-12-26",
+   "by": "G183",
+   "prev": "a88e48b27b0db552f24815adb7f808d95fc36372a45178fff81fc6012b8f457b"
+  },
+  {
+   "seq": 33,
+   "id": "ev-e8c4163b6856",
+   "kind": "platform",
+   "record_kind": "guard",
+   "pointer": "integration_tests/test_mvp_spine.py#test_w2805_five_gates_by_rule_each_driven_red_and_a_skipped_configuration_is_not_qualified",
+   "sha256": "53903153df305bdc4f762f245b77cb34fe07ddaac04071b48b55afc39cc3c365",
+   "class": "E2",
+   "says": "the guard AC07 already names as its evidence, by its own text after G183 changed it for G182's rule on a manifest's data list; its blind seen red again",
+   "added": "2026-12-26",
+   "by": "G183",
+   "prev": "f9eea1acfae415e60cccbdcbdf132f244b1cf7fbc9acdb02c522475d1e22f58e"
+  },
+  {
+   "seq": 34,
+   "id": "ev-7be30b7fa0be",
+   "kind": "invalidation",
+   "invalidates": "ev-b529404c2f24",
+   "reason": "digest mismatch: recorded 00d46ff496a4, now 18f86e34b3c1",
+   "added": "2026-12-26",
+   "by": "G183",
+   "prev": "e2f6687870fc54ec59958cfb168f01b4715b0b242050176f4b580110ba18fcd4"
+  },
+  {
+   "seq": 35,
+   "id": "ev-ef40c3af0129",
+   "kind": "platform",
+   "record_kind": "guard",
+   "pointer": "integration_tests/test_g11_evidence_requirements.py#test_w2324_only_the_owners_dated_record_clears_and_the_design_is_filed_high",
+   "sha256": "18f86e34b3c1b33d932e9b483279c382dae4bb05f0a14c6ff0d7123e213c1973",
+   "class": "E2",
+   "says": "the guard its case names as evidence, by its own text, cited again after it was told to tell a name in the bundle's left-out table from a read; its blind seen red again",
+   "added": "2026-12-26",
+   "by": "G183",
+   "prev": "4dbe0940b3252b0dacb289060086d3be48dcb47b35613105637aee1d4bad6aca"
   }
  ]
 }
