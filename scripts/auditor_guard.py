@@ -720,7 +720,8 @@ def start(ctx: Dict[str, Any], login: str, claude: str, args: List[str]) -> int:
         return 2
     _write(ctx, {"k": "start", "launch": ctx["launch_id"], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                  "asked": asked("\n".join(a for a in args if not a.startswith("-"))), **got})
-    return subprocess.run([claude, *session_arguments(ctx), *args], cwd=ctx["folder"], env=env).returncode
+    #  nothing on its input: Claude Code adds what is piped to it to the prompt, and the ledger would not know of it (G200)
+    return subprocess.run([claude, *session_arguments(ctx), *args], cwd=ctx["folder"], env=env, stdin=subprocess.DEVNULL).returncode
 
 
 def main(argv: Optional[List[str]] = None) -> int:

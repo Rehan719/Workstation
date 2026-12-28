@@ -43,7 +43,8 @@ on, C the reproducer's own fresh sandbox.
    key, and that a statement or a scan was not typed or changed by someone without it; not that the coordinator who holds it
    is honest.
 3. **Environment and launch.** `python scripts/audit_calibration.py backend --into ROOT --configuration CONFIGURATION`
-   makes the sandbox (`--kit KIT` for a calibration alone), a new one for each launch; then
+   makes the sandbox (`--kit KIT` for a calibration alone), a new one for each launch, ROOT and DIR in folders
+   named R1, R2 and L1, L2 (the auditors are told both paths, so `prepare` takes no other name); then
    `python scripts/audit_auditors.py serve ROOT` (the sandbox's server in a
    root of its own: an auditor signed in as its administrator must not reach the repository through it), then
    `python scripts/audit_auditors.py prepare ROOT CONFIGURATION --into DIR --run counted|calibration|reproduction
