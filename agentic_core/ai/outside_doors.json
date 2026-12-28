@@ -408,9 +408,6 @@
   "POST /api/v1/religion/interfaith": {
    "stays": "the Owner's ruling 4 of 27 November 2026 keeps it: religious content"
   },
-  "POST /api/v1/religion/quran-tafsir": {
-   "stays": "the Owner's ruling 4 of 27 November 2026 keeps it: religious content"
-  },
   "POST /api/v1/resources/compositions/{cid}/run": {
    "tick": [
     "pages/synthesis/ResourceFabric.tsx"

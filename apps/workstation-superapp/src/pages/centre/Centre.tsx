@@ -45,7 +45,7 @@ export type Status = {
   mandate_id: string; entry: { kind: string; word: string };
   mandate: { state: string; versions: { version: number; made_at: string; digest: string }[]; entity: string | null };
   restricted: string | null; steps: Step[]; levels: Level[];
-  approvals_waiting: { kind: string; id?: string; action?: string; tier?: string; payload_sha256?: string; yours?: boolean; asked_by_you?: boolean;
+  approvals_waiting: { kind: string; id?: string; action?: string; tier?: string; payload_sha256?: string; yours?: boolean; take_back?: boolean; asked_by_you?: boolean;
     what?: PutRight; until?: string; basis: string }[];
   sources: { items: { item_id: string; name: Fenced; zone: string; verdict: string; size: number;
     charset?: { waiting: number; basis: string };
@@ -209,6 +209,26 @@ function CarryOut({ mid, a, after }: { mid: string; a: Status['approvals_waiting
           { exception_id: w.exception_id, ws_id: w.ws_id, approval_id: a.id }, 'Joined to the existing record.', after)}>
         Join them now: this cannot be undone here</button>
       {said && <p role="status" data-testid={`centre-carry-said-${a.id}`} className="text-ink-secondary">{said}</p>}
+    </div>
+  );
+}
+
+/** G194 (FU-3581): the representative's own yes taken back, while the act is not made. One question first; the server's words after. */
+function TakeBack({ mid, a, after }: { mid: string; a: Status['approvals_waiting'][number]; after: After }) {
+  const [asking, setAsking] = useState(false);
+  const { said, send } = useAct();
+  const button = 'mr-2 rounded border border-subtle px-2 text-ink';
+  return (
+    <div className="pl-3 space-y-1">
+      {!asking ? <button type="button" data-testid={`centre-back-${a.id}`} className={button} onClick={() => setAsking(true)}>Take my yes back</button>
+        : <div role="group" aria-label={`Take your yes to ${a.id} back?`} className="space-y-1">
+          <p className="text-ink">Take your yes back? This request then ends for both of you. Nothing is carried out. If it is wanted later, a new request is made.</p>
+          <button type="button" autoFocus data-testid={`centre-back-no-${a.id}`} className={button} onClick={() => setAsking(false)}>Leave my yes as it is</button>
+          <button type="button" data-testid={`centre-back-yes-${a.id}`} className={button}
+            onClick={() => send(`/api/v1/migrations/${encodeURIComponent(mid)}/approvals/${encodeURIComponent(a.id || '')}/take-back`,
+              { payload_sha256: a.payload_sha256 }, got => (got as { taken_back: { said: string } }).taken_back.said, after)}>Yes, take it back</button>
+        </div>}
+      {said && <p role="status" data-testid={`centre-back-said-${a.id}`} className="text-ink-secondary">{said}</p>}
     </div>
   );
 }
@@ -449,7 +469,7 @@ function MandateStatus({ id }: { id: string }) {
       <p><button type="button" data-testid="centre-read-again" className="rounded border border-subtle px-2 text-xs text-ink" onClick={() => { void readAgain(); }}>
         Read this page again</button></p>
       {gone.length > 0 && <p role="status" data-testid="centre-gone" className="text-xs text-ink break-words">No longer waiting: {gone.join(', ')}. The Board
-        said no to it, it lapsed, or it was carried out in another window. A record still open below was not changed; a new request can be made.</p>}
+        said no to it, it lapsed, you took your yes back, or it was carried out in another window. A record still open below was not changed; a new request can be made.</p>}
       {stale && <p role="alert" data-testid="centre-stale" className="text-xs text-ink">{stale}</p>}
       <p className="text-xs text-ink-secondary">Mandate {s.mandate_id}: {s.entry.word}; {s.mandate.state};
         {' '}{s.mandate.versions.length} version(s){s.mandate.entity ? `; entity ${s.mandate.entity}` : ''}</p>
@@ -465,6 +485,7 @@ function MandateStatus({ id }: { id: string }) {
           {a.kind === 'change' && (a.yours ?? a.tier === 'medium') && a.id && <DecideStep mid={s.mandate_id} a={a} after={after('approvals', a.id, a.kind)} />}
           {(a.kind === 'half' || a.kind === 'agreed') && a.what && <WhatItDoes id={a.id} w={a.what} />}
           {a.kind === 'agreed' && <CarryOut mid={s.mandate_id} a={a} after={after('approvals', a.id, a.kind)} />}
+          {a.take_back && <TakeBack mid={s.mandate_id} a={a} after={after('approvals', a.id, a.kind)} />}
           {a.kind === 'step' && a.id && <AskApproval mid={s.mandate_id} of={{ step_id: a.id }} />}</li>)}</ul>
         {told('approvals')}
       </section>

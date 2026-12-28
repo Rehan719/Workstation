@@ -1339,7 +1339,8 @@ async def genesis_journey(req: JourneyRequest, request: Request = None,
     #  It sits HERE, after `_floor` is defined, and not beside the Develop call above: the first draft put
     #  it there and the stage raised UnboundLocalError on `_floor` at request time, which the guard caught.
     _develop_artefact, _develop_verified = _develop.record(
-        journey_id, develop, floor_served=bool(_blocked) or _floor("genesis_develop"))
+        journey_id, develop, floor_served=bool(_blocked) or _floor("genesis_develop"),
+        owner_id=entity_owner_stamp(user if isinstance(user, dict) else None, "")["owner_id"])      # G186 step 4
 
     stage_verifications = {
         "concept": _verify_stage(concept, list(_facts1830.CONCEPT_SECTIONS), floor_served=_floor("genesis_concept")),   # W1830
@@ -1913,6 +1914,9 @@ def _record_journey(journey_id: str, stage_5: Any, stage_verifications: Any, pro
     the signed-in person with sign-in on, the configured single-user owner with it off."""
     try:
         from agentic_core.config import atomic_write_json
+        from agentic_core import made_files
+        if made_files.asker_ended():               # G186 step 4 - erased while the journey ran: it is not written back
+            return
         s5 = stage_5 if isinstance(stage_5, dict) else {}
         atomic_write_json(_journey_store() / f"{journey_id}.json", {
             "journey_id": journey_id,
@@ -3129,8 +3133,9 @@ def journey_summary1825(rec: Dict[str, Any], user: Any) -> Dict[str, Any]:
     if isinstance(ent, dict):
         from agentic_core.economy import revenue as _rv1825
         evs = [e for e in _rv1825._read_rows() if e.get("vsb_id") == vid]
+        gone = _rv1825.answered(evs)             # G193 (W3545) - what a reversal answered is not on the books
         for e in evs:
-            if e.get("source") == "marketplace_sale_cost":
+            if e.get("source") == "marketplace_sale_cost" and e.get("id") not in gone:
                 cost_posted += float(e.get("amount_wst") or 0.0)
         for e in evs:
             if e.get("source") != "marketplace_sale":
@@ -3143,16 +3148,18 @@ def journey_summary1825(rec: Dict[str, Any], user: Any) -> Dict[str, Any]:
                 except Exception:               # noqa: BLE001 - a receipt that cannot be read is said
                     receipt = None
             sales.append({"receipt_id": rid or None, "revenue_wst": float(e.get("amount_wst") or 0.0),
-                          "consumed_by_a_cycle": bool(e.get("consumed")),
+                          "consumed_by_a_cycle": bool(e.get("consumed")), "reversed_by": gone.get(e.get("id")),
                           "receipt_read": isinstance(receipt, dict) and bool(receipt),
                           "currency": (receipt or {}).get("currency"),
                           "real_money": (receipt or {}).get("real_money")})
-    revenue_wst = round(sum(s["revenue_wst"] for s in sales), 2)
+    revenue_wst = round(sum(s["revenue_wst"] for s in sales if not s["reversed_by"]), 2)
+    undone = sum(1 for s in sales if s["reversed_by"])
     stages.append(_stage1825(
         "sale", "Its sale", "the revenue events (economy/revenue) and the marketplace's receipts", bool(sales),
         (f"{len(sales)} sale(s) through the marketplace, simulated in virtual WST between accounts on this platform "
          f"(no real money moved and no real buyer paid): {revenue_wst} WST of virtual revenue, each naming its "
-         f"receipt: " + ", ".join(str(s["receipt_id"]) for s in sales) if sales else
+         f"receipt: " + ", ".join(str(s["receipt_id"]) for s in sales)
+         + (f"; {undone} of them reversed since, and not in that figure" if undone else "") if sales else
          ("no sale of this entity's deliverables is recorded" if isinstance(ent, dict)
           else "there is no entity whose sales this account may read")),
         None, {"sales": len(sales), "revenue_wst": revenue_wst, "cost_posted_wst": round(cost_posted, 2), "items": sales},

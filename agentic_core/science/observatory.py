@@ -488,6 +488,22 @@ def _due_drop(key: str) -> None:
             atomic_write_json(p, doc)
 
 
+def erase_due(owner_id: str) -> int:
+    """FU-3826 - an erased person's rows of the index: each stands under a digest of their account's id, and one left behind
+    would stay for good while the Owner's switch is off."""
+    if not _due_path().exists():
+        return 0
+    keys = [k for k in _due_keys() if k.partition(":")[0] == evidence.owner_key(owner_id)]
+    for k in keys:
+        _due_drop(k)
+    return len(keys)
+
+
+def _due_keys() -> List[str]:
+    from agentic_core.config import read_json_strict
+    return list((read_json_strict(_due_path(), missing=dict, expect=dict).get("topics") or {}))
+
+
 def _due_push(key: str, days: int = 1) -> None:
     from agentic_core.config import atomic_write_json, read_json_strict, store_lock
     p = _due_path()

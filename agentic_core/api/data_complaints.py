@@ -20,7 +20,8 @@ page: every answer is JSON, never stored by a cache.
 from __future__ import annotations
 
 import json
-from typing import Any, Dict
+import threading
+from typing import Any, Dict, List
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
@@ -102,6 +103,7 @@ class AnswerRequest(BaseModel):
 class RemoveRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     confirm_reference: StrictStr
+    why: StrictStr = ""
 
 
 def _refused(exc: dc.Refused) -> HTTPException:
@@ -154,7 +156,8 @@ def _first() -> Dict[str, Any]:
             "routes": [by_id[i] for i in wanted],
             "a_child": "If you are worried about a child: in England, " + care.childrens_route() + ".",
             "a_child_elsewhere": care.ni_at_risk("child at risk"),
-            "if_you_are_a_child": "Are you a child? " + " ".join(child_accounts.URGENT)}
+            "if_you_are_a_child": "Are you a child? " + " ".join(child_accounts.URGENT),
+            "from_a_child": child_accounts.FROM_A_CHILD}
 
 
 def _regulator() -> Dict[str, Any]:
@@ -179,14 +182,24 @@ def about_data_complaints():
 @router.post("")
 async def make_data_complaint(request: Request):
     """Keep one complaint from anyone, and answer its reference and, once, its key."""
+    made = await keep_one(request)
+    return _said({**made, "first": _first(), "keep_these": KEEP_THESE, "what_happens": list(WHAT_HAPPENS[1:]),
+                  "no_date": NO_DATE, "regulator": _regulator()})
+
+
+async def keep_one(request: Request, from_a_child: bool = False) -> Dict[str, str]:
+    """One complaint read, counted and kept, for this door and for child mode's (api/child_mode.py, G194): the same bounds."""
     body = await _body(request)
-    if set(body) - {"words", "contact"}:
+    #  review 2 of G194: a child's takes no way to be reached. An erasure takes out each complaint whose way to be reached is
+    #  the erased account's, and a child who wrote a grown-up's name there would lose a complaint about that grown-up with them
+    if set(body) - ({"words"} if from_a_child else {"words", "contact"}):
         raise HTTPException(status_code=422, detail=NOT_JSON)
     who = overload.caller_of(request.scope)        # "account:..." for a sign-in this platform made, else "address:..."
     lane = who.split(":", 1)[0]
     addr, everyone = "datacomplaint:made:" + who, "datacomplaint:everyone:" + lane
     wait = core._attempt_wait(addr, MADE_PER_ADDRESS) or core._attempt_wait(everyone, MADE_BY_EVERYONE)
     if wait:
+        _turned_away("count")
         raise core._too_many("complaints just now", wait)
     try:
         text, reach = dc.typed(body.get("words"), body.get("contact"))      # a slip in what was typed is not counted
@@ -196,16 +209,20 @@ async def make_data_complaint(request: Request):
     core._attempt_count(addr)
     core._attempt_count(everyone)
     try:
-        made = await run_in_threadpool(dc.make, text, reach, lane == "account")
+        return await run_in_threadpool(dc.make, text, reach, lane == "account", from_a_child)
     except dc.Refused as exc:
+        if exc.status == 503 and exc.why == dc.FULL:
+            _turned_away("full")
         raise _refused(exc) from None
-    return _said({**made, "first": _first(), "keep_these": KEEP_THESE, "what_happens": list(WHAT_HAPPENS[1:]),
-                  "no_date": NO_DATE, "regulator": _regulator()})
 
 
 @router.post("/read")
 async def read_data_complaint(request: Request):
     """What happened to a complaint, for whoever holds its reference and its key. Wrong and missing answer the same."""
+    return _said({**await read_one(request), "regulator": _regulator(), "no_date": NO_DATE})
+
+
+async def read_one(request: Request) -> Dict[str, Any]:
     body = await _body(request)
     addr = "datacomplaint:read:" + overload.caller_of(request.scope)
     wait = core._attempt_wait(addr, READS_PER_ADDRESS)
@@ -218,7 +235,34 @@ async def read_data_complaint(request: Request):
         raise _refused(exc) from None
     if found is None:
         raise HTTPException(status_code=404, detail=dc.NO_SUCH, headers=dict(_NO_STORE))
-    return _said({**found, "regulator": _regulator(), "no_date": NO_DATE})
+    return found
+
+
+#  G194 (FU-3592) - AN ADMINISTRATOR IS SHOWN WHEN THE PAGE TURNS PEOPLE AWAY: how many times since this server started, and
+#  when last, by which bound. A number and a time, in memory; never who, from where or what was typed.
+_AWAY: Dict[str, Dict[str, Any]] = {}
+_AWAY_LOCK = threading.Lock()
+
+
+def _turned_away(why: str) -> None:
+    with _AWAY_LOCK:
+        was = _AWAY.get(why) or {"times": 0}
+        _AWAY[why] = {"times": was["times"] + 1, "last": dc._now()}
+
+
+def turned_away_said() -> List[str]:
+    with _AWAY_LOCK:
+        now = {k: dict(v) for k, v in _AWAY.items()}
+    words = {"full": ("because too many complaints are waiting. Answer or remove some: each one makes room",),
+             "count": ("because too many were sent in 15 minutes, by one sender or by everyone together. One person may have "
+                       "tried again and again, or somebody may be filling the count to shut others out",)}
+    return [f"This page turned people away {v['times']} time{'' if v['times'] == 1 else 's'} since this server started, last on "
+            f"{v['last'][:10]} at {v['last'][11:16]} UTC, {words[k][0]}." for k, v in sorted(now.items())]
+
+
+def _lead(admin: Any) -> bool:
+    from agentic_core.auth import child_accounts
+    return child_accounts.may_read_queue(admin)
 
 
 def _who(admin: Any) -> tuple:
@@ -233,7 +277,7 @@ def list_data_complaints(show: str = "waiting", offset: int = 0, _admin: dict = 
         raise HTTPException(status_code=422, detail="Show what is waiting, or what is finished.")
     try:
         from agentic_core.api import care
-        return _said({**dc.listed(show, offset), "outcomes": dc.OUTCOMES,
+        return _said({**dc.listed(show, offset, lead=_lead(_admin)), "turned_away": turned_away_said(), "outcomes": dc.OUTCOMES,
                       "first": [f"{care.RISK_URGENT} {ADMIN_FIRST}",
                                 "If it is about a child: in England, " + care.childrens_route() + ".", ADMIN_WHOSE]})
     except dc.Refused as exc:
@@ -244,7 +288,7 @@ def list_data_complaints(show: str = "waiting", offset: int = 0, _admin: dict = 
 def look_into_data_complaint(complaint_reference: str, req: LookRequest, admin: dict = Depends(_administrator)):
     """An administrator says they are looking into it; their note is the administrators' only."""
     try:
-        return _said(dc.look(complaint_reference, req.turn, req.note, *_who(admin)))
+        return _said(dc.look(complaint_reference, req.turn, req.note, *_who(admin), lead=_lead(admin)))
     except dc.Refused as exc:
         raise _refused(exc) from None
 
@@ -253,7 +297,7 @@ def look_into_data_complaint(complaint_reference: str, req: LookRequest, admin: 
 def answer_data_complaint(complaint_reference: str, req: AnswerRequest, admin: dict = Depends(_administrator)):
     """The outcome and the answer the person reads with their reference and key."""
     try:
-        return _said(dc.answer(complaint_reference, req.turn, req.outcome, req.answer, *_who(admin)))
+        return _said(dc.answer(complaint_reference, req.turn, req.outcome, req.answer, *_who(admin), lead=_lead(admin)))
     except dc.Refused as exc:
         raise _refused(exc) from None
 
@@ -262,6 +306,7 @@ def answer_data_complaint(complaint_reference: str, req: AnswerRequest, admin: d
 def remove_data_complaint(complaint_reference: str, req: RemoveRequest, admin: dict = Depends(_administrator)):
     """Take out what a complaint said, for good. The reference is typed again; the dated steps stay."""
     try:
-        return _said(dc.remove(complaint_reference, req.confirm_reference, *_who(admin)))
+        return _said(dc.remove(complaint_reference, req.confirm_reference, *_who(admin), why=req.why,
+                               lead=_lead(admin)))
     except dc.Refused as exc:
         raise _refused(exc) from None

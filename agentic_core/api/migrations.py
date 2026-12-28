@@ -41,6 +41,7 @@
   another's id the unknown id's 404; an act the current representative's, an administrator under a grant reads only):
   GET  /{id}/approvals, POST /{id}/approvals/{cca_id}/decide   Change Control's waiting migration approvals; a MEDIUM
                                               step decided by the representative, the payload's digest typed back
+  POST /{id}/approvals/{cca_id}/take-back     G194 (FU-3581): the representative's own yes taken back before the act
   POST /{id}/release, /{id}/crosswalk/decide, /{id}/spec/accept, /{id}/spec/run
   GET  /{id}/authority, /{id}/fidelity, /{id}/fidelity/{ledger_id}/lineage, /{id}/equivalence (never ordered by a
                                               measure); POST /{id}/authority/{register|plan|advance|revert},
@@ -623,6 +624,19 @@ async def decide_approval(mandate_id: str, cca_id: str, body: Dict[str, Any],
     return _said(mandate_id, done, "decision")
 
 
+@router.post("/{mandate_id}/approvals/{cca_id}/take-back")
+async def take_back_a_yes(mandate_id: str, cca_id: str, body: Dict[str, Any],
+                          user: dict | None = Depends(get_current_user)) -> dict:
+    """G194 (FU-3581): the representative takes back their own yes to a cutover, an activation or a sensitive record put
+    right, while it is not carried out ({payload_sha256}, the request the page showed)."""
+    from agentic_core.api import change_control as CCA
+    b = _body(body, {"payload_sha256"}, {"payload_sha256"})
+    _g87_enter(user, mandate_id, act=True)
+    with _kept_or_said():
+        done = CCA.representative_takes_back(cca_id, b["payload_sha256"], user, mandate_id)
+    return _said(mandate_id, done, "taken_back")
+
+
 # FU-2713 - release, a crosswalk exception decided, a spec line accepted, a spec run over the zones
 @router.post("/{mandate_id}/release")
 async def release_upload(mandate_id: str, body: Dict[str, Any], user: dict | None = Depends(get_current_user)) -> dict:
@@ -895,7 +909,7 @@ async def bundle_terms(user: dict | None = Depends(get_current_user)) -> dict:
         raise HTTPException(status_code=403, detail=why)
     _centre_hold(user)
     return {"api": M.API, "statement": B.STATEMENT,
-            "omissions": [B.CREDENTIAL_FIELD_SAID, B.OTHER_BUSINESS_SAID, B.OTHER_PERSON_SAID,
+            "omissions": [B.CREDENTIAL_FIELD_SAID, B.OTHER_BUSINESS_SAID, B.OTHERS_IN_YOURS_SAID,
                           B.ERASED_SAID.replace("{date}", "its date")],
             "exit": "kept: every record of the entity stays (decision 19); nothing is deleted",
             "restore": RESTORE_SAID, "sentence": SENTENCE}

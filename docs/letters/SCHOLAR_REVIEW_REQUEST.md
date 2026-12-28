@@ -34,7 +34,8 @@ What is held back now, for a scholar to review (the references in brackets are t
 1. The adult curriculum and tajweed items (A.12.3). The platform can draft a study-plan frame, a tajweed lesson and
    a translation of non-Arabic teaching text; each is held back, and nothing of it is shown, until a named scholar
    approves that exact text.
-2. The composed answers of the five religion research tools. Where a model composes part of an answer, that part is
+2. The composed answers of the four religion research tools (five until 2026-12-27, when the Owner stopped the fifth:
+   no AI writes commentary on a verse of the Quran here, so none is sent for review). Where a model composes part of an answer, that part is
    withheld until a named scholar approves that exact text; the tools already refer the reader to a qualified
    scholar.
 3. Contributions a person submits, such as tafsir annotations. Each is queued and shown to no learner until a scholar

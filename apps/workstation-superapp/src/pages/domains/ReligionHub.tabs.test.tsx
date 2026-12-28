@@ -52,7 +52,7 @@ describe('ReligionHub, each tool its own form', () => {
   it('the Dialogue button says what it needs, and is ready once the question is typed, with a tafsir still being composed', async () => {
     const post = serve();
     mount('/religion?tab=tafsir');
-    fireEvent.click(screen.getByRole('button', { name: /Generate tafsir/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Show the passage/ }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post.mock.calls[0][0]).toBe(TAFSIR);                     // still being composed
     fireEvent.click(screen.getByRole('button', { name: 'Dialogue' }));

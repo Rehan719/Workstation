@@ -91,7 +91,7 @@ CHANNEL_PURPOSE = {"zakat": "zakat", "sponsor_a_student": "sponsor_a_student"}
 #  of the purpose), each posted only by a person's approval in agentic_core/economy/qep_movements.py
 KINDS = {"held": "asset", "given": "income", "spent": "expense", "granted": "income", "charged": "expense"}
 CHART = {f"{k}:{p}": t for p in PURPOSES for k, t in KINDS.items()}
-SOURCES = ("trust_gift", "trust_spend", "trust_grant", "trust_charge")
+SOURCES = ("trust_gift", "trust_spend", "trust_grant", "trust_charge", "trust_reversal")
 MOVEMENT_KINDS = ("grant", "charge")
 MOVEMENTS_MOST = 2_000
 MOVEMENT_STATES = ("proposed", "approved", "declined")
@@ -357,16 +357,18 @@ def mine(user) -> Dict[str, Any]:
     """A giver's own statement: their own gifts, by purpose, and nothing of anyone else's."""
     giver = giver_of(user)
     doc = _read()
-    own = [{k: g[k] for k in ("gift_id", "at", "purpose", "amount_wst", "channel")}
+    back = {p["reverses"] for p in doc["postings"] if p.get("reverses")}
+    own = [{**{k: g[k] for k in ("gift_id", "at", "purpose", "amount_wst", "channel")},
+            **({"reversed": True} if g["posting_id"] in back else {})}
            for g in doc["gifts"] if g.get("given_by") == giver]
-    by = {p: round(sum(g["amount_wst"] for g in own if g["purpose"] == p), 2) for p in PURPOSES}
+    by = {p: round(sum(g["amount_wst"] for g in own if g["purpose"] == p and not g.get("reversed")), 2) for p in PURPOSES}
     return {"trust_id": TRUST_ID, "gifts": own, "by_purpose_wst": by, "total_wst": round(sum(by.values()), 2),
             "currency": VIRTUAL, "said": SAID, "status_said": NO_STATUS}
 
 
 # ── spending (clause 5: a person approves each spend) ─────────────────────────────────────────────────────────────
 def propose_spend(given: Any, who: str) -> Dict[str, Any]:
-    if not isinstance(given, dict) or set(given) - {"purpose", "spent_on", "amount_wst", "what_for"}:
+    if not isinstance(given, dict) or set(given) - {"purpose", "spent_on", "amount_wst", "what_for", "reverses"}:
         raise TrustRefused("A spend is {purpose, amount_wst, what_for}: the purpose whose money it draws, how much, and "
                            "what it is for.")
     purpose = _purpose(given.get("purpose"))
@@ -381,14 +383,34 @@ def propose_spend(given: Any, who: str) -> Dict[str, Any]:
                            field="what_for")
     sp = {"spend_id": "ts-" + uuid.uuid4().hex[:12], "purpose": purpose, "amount_wst": amount,
           "what_for": _no_person_named(what_for.strip()), "state": "proposed", "proposed_by": who,
-          "proposed_at": _now(), "decided_by": None, "decided_at": None, "posting_id": None}
+          "proposed_at": _now(), "decided_by": None, "decided_at": None, "posting_id": None,
+          **({"reverses": str(given["reverses"])[:64]} if given.get("reverses") is not None else {})}
     with store_lock(ledger_path()):
         doc = _read()
+        if "reverses" in sp:
+            _to_reverse(doc, sp)
         if len(doc["spends"]) >= SPENDS_MOST:
             raise TrustRefused(f"QEP's ledger holds {SPENDS_MOST} spends, the most it keeps.", 409)
         doc["spends"].append(sp)
         atomic_write_json(ledger_path(), doc)
     return sp
+
+
+def _to_reverse(doc: Dict[str, Any], sp: Dict[str, Any]) -> Dict[str, Any]:
+    """G193 (FU-3554) - the gift's or the spend's posting this one answers: once, whole, on the same purpose. A grant or a charge has its
+    other side in the host books, and is answered by the opposite movement, which moves both."""
+    p = next((x for x in doc["postings"] if x.get("posting_id") == sp["reverses"]), None)
+    if p is None:
+        raise TrustRefused(f"QEP's ledger holds no posting '{sp['reverses'][:40]}'. Nothing was posted.", 404, "reverses")
+    if p["source"] not in ("trust_gift", "trust_spend"):
+        raise TrustRefused("Only a gift or a spend is reversed here. A wrong grant is answered by a charge of the same amount, and a "
+                           "wrong charge by a grant, so that both books move. Nothing was posted.", 409, "reverses")
+    if any(x.get("reverses") == p["posting_id"] for x in doc["postings"]):
+        raise TrustRefused("That posting was already reversed. Nothing was posted.", 409, "reverses")
+    if sp["purpose"] != p["purpose"] or sp["amount_wst"] != p["amount_wst"]:
+        raise TrustRefused(f"A reversal is of the whole posting: {p['amount_wst']} WST, for {PURPOSES[p['purpose']]['label']}. Nothing "
+                           "was posted.", 409, "amount_wst")
+    return p
 
 
 def _spend(doc, spend_id) -> Dict[str, Any]:
@@ -407,7 +429,12 @@ def approve_spend(spend_id: Any, who: str) -> Dict[str, Any]:
     with store_lock(ledger_path()):
         doc = _read()
         sp = _spend(doc, spend_id)
-        p = _post(doc, f"spent:{sp['purpose']}", f"held:{sp['purpose']}", sp["amount_wst"], "trust_spend")
+        if sp.get("reverses"):
+            was = _to_reverse(doc, sp)
+            p = _post(doc, was["credit"], was["debit"], was["amount_wst"], "trust_reversal")
+            p["reverses"] = was["posting_id"]
+        else:
+            p = _post(doc, f"spent:{sp['purpose']}", f"held:{sp['purpose']}", sp["amount_wst"], "trust_spend")
         sp.update(state="approved", decided_by=who, decided_at=p["at"], posting_id=p["posting_id"])
         atomic_write_json(ledger_path(), doc)
     return sp
@@ -431,7 +458,8 @@ def ledger_view() -> Dict[str, Any]:
             "by_purpose_wst": by, "trial_balance": {"debits_wst": dr, "credits_wst": dr, "balanced": all(
                 round(v["held"] - v["given"] - v["granted"] + v["spent"] + v["charged"], 2) == 0 for v in by.values())},
             "spends": [{k: s[k] for k in ("spend_id", "purpose", "amount_wst", "what_for", "state", "proposed_at",
-                                          "decided_at")} for s in doc["spends"]],
+                                          "decided_at")} | ({"reverses": s["reverses"]} if s.get("reverses") else {})
+                       for s in doc["spends"]],
             "movements": [{k: m.get(k) for k in MOVEMENT_FIELDS} for m in doc["movements"]],
             "currency": VIRTUAL, "said": SAID, "status_said": NO_STATUS}
 
@@ -462,6 +490,7 @@ def published(today: Optional[str] = None) -> Dict[str, Any]:
     doc = _read()
     this_month = (today or _today())[:7]
     gifts = {g["posting_id"]: g for g in doc["gifts"]}
+    answered = {p["posting_id"]: p for p in doc["postings"]}
     months: Dict[str, Dict[str, Dict[str, Any]]] = {}
     moved: Dict[str, Dict[str, Dict[str, float]]] = {}
     for p in doc["postings"]:
@@ -476,10 +505,13 @@ def published(today: Optional[str] = None) -> Dict[str, Any]:
             cell[p["purpose"]] = round(cell.get(p["purpose"], 0.0) + p["amount_wst"], 2)
             continue
         row = months.setdefault(m, {"income": {}, "spending": {}})
+        #  G193 (FU-3554) - a reversal lowers its own month's figure and stands on the same giver or spend as what it answers, so a
+        #  month's figure once published never changes, and a cell under the minimum stays withheld
+        sign, p = (-1, {**p, **{k: answered[p["reverses"]][k] for k in ("source", "posting_id")}}) if p.get("reverses") else (1, p)
         side = "income" if p["source"] == "trust_gift" else "spending"
         c = row[side].setdefault(p["purpose"], {"amount_wst": 0.0, "count": 0, "keys": set()})
-        c["amount_wst"] = round(c["amount_wst"] + p["amount_wst"], 2)
-        c["count"] += 1
+        c["amount_wst"] = round(c["amount_wst"] + sign * p["amount_wst"], 2)
+        c["count"] += sign > 0
         c["keys"].add(gifts.get(p["posting_id"], {}).get("given_by") if side == "income" else p["posting_id"])
     out_months = []
     totals = {s: {q: 0.0 for q in PURPOSES} for s in ("income", "spending", "grants_in", "charges_out")}
@@ -867,6 +899,7 @@ class SpendProposal(BaseModel):
     amount_wst: float
     what_for: str
     spent_on: Optional[str] = None
+    reverses: Optional[str] = None               # G193 (FU-3554) - the posting this one answers, whole
 
 
 class RealGift(BaseModel):

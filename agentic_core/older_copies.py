@@ -89,10 +89,10 @@ ADDED_TO: Dict[str, Any] = {
     "scholar_review.json": lambda d: [{"key": k, "state": h.get("state"), "at": h.get("reviewed_at")} for k, r in d.items()
                                       if isinstance(r, dict) for h in [*(r.get("history") or []), r] if h.get("reviewed_at")],
 }
-#  FU-9906 - the books of money: a copy may go back over a later entry only when a person was told how many it loses
+#  FU-3821 - the books of money: a copy may go back over a later entry only when a person was told how many it loses
 BOOKS = ("sole_trader_pack/*", "economy/*", "economy_*", "economy_funding/*", "economy_obligations/*", "qep_trust/*",
          "capital_fund.json", "revenue_events.json", "people/pay_runs.json", "token_ledger_snapshot.json")
-#  review 1 of FU-9906 - the books that hold the two sides of one act (a pay run and its postings, a transfer and what it queued, an
+#  review 1 of FU-3821 - the books that hold the two sides of one act (a pay run and its postings, a transfer and what it queued, an
 #  allocation): one of them from another day than the rest is two books that disagree
 JOINT = ("economy/*", "economy_invoices.json", "economy_owner_payments.json", "economy_owner_accruals_pending.json",
          "economy_pending_transfers.json", "economy_ventures_portfolio.json", "qep_trust/ledger.json", "capital_fund.json",
@@ -104,7 +104,7 @@ PLATFORM_ALONE = ("scholar_*.json", "child_*.json", "ops_approvals.json", "organ
 #  looked at: the words are there, and the comparison with the live store, or another guard, answers for it
 LOOKED_AT: Dict[str, str] = {
     "people/seats.json": "a seat suspended, ended or given to another person since is read by the comparison (a snapshot must give "
-                         "the seats back after a loss: FU-9906); an erased person's place, by the journal's replay",
+                         "the seats back after a loss: FU-3821); an erased person's place, by the journal's replay",
     "agent_registry": "a retired agent keeps its row with retired_at, which the comparison with the live store reads",
     "computed:agentic_core/economy/obligations.py:_path": "a withdrawn entry keeps its row and its state, which the comparison "
                                                           "reads",
@@ -185,8 +185,22 @@ def is_joint(rel: Any) -> bool:
     return not r.casefold().endswith((".lock", ".tmp")) and any(_match(r, p) for p in JOINT)
 
 
-#  review 2 of FU-9906 - the refusal's way out, by book. Two of them have a reversal of their own, and transfers a transfer back
+#  review 2 of FU-3821 - the refusal's way out, by book. Invoices alone have none of their own
+_HELD = "; a person decides it at Change Control"
+_BOOK = "(POST /api/v1/economy/{{entity}}/books/{}/{{entry}}/reverse)"
 REVERSED_BY = {
+    #  G193 (FU-3554) - agentic_core/economy/book_reversals.py
+    "people/pay_runs.json": "a pay run needs no reversal of its own: each of its lines is a posting, reversed in the entity's own books "
+                            "(POST /api/v1/economy/{entity}/postings/{posting}/reverse)" + _HELD,
+    "revenue_events.json": "a wrong event is reversed " + _BOOK.format("event") + ", and a sale whole, by its receipt" + _HELD,
+    "economy_owner_payments.json": "a wrong payout is reversed " + _BOOK.format("payout") + ", and a wrong share with its posting "
+                                   + _BOOK.format("accrual") + _HELD,
+    "economy_owner_accruals_pending.json": "a share that waits is accrued by the next cycle, and is then reversed with its posting "
+                                           + _BOOK.format("accrual") + _HELD,
+    "economy_ventures_portfolio.json": "a wrong return is reversed " + _BOOK.format("return") + _HELD,
+    "token_ledger_snapshot.json": "a wrong sale is reversed whole, by its receipt " + _BOOK.format("sale") + _HELD,
+    "qep_trust/ledger.json": "a wrong gift or spend is answered by a spend that names its posting (POST /api/v1/qep/trust/spends "
+                             "with `reverses`), which the Owner approves; a wrong grant by a charge, and a wrong charge by a grant",
     "economy/*": "a wrong posting is reversed in the entity's own books (POST /api/v1/economy/{entity}/postings/{posting}/reverse), and a "
                  "transfer is answered by a transfer back; a person decides each at Change Control",
     "capital_fund.json": "a wrong allocation is reversed (POST /api/v1/fund/allocations/{allocation}/reverse); a person "
@@ -208,8 +222,12 @@ _GROWS = ("paid_out", "consumed_total_wst", "recycled_total_wst", "cycle_contrib
 _ROWS_OF_MONEY = ("postings", "allocations")
 
 
+def _reversals(v: Any) -> set:
+    return {r.get("id") for r in v if isinstance(r, dict) and r.get("reverses")} if isinstance(v, list) else set()
+
+
 def moved_since(was: Any, now: Any) -> Optional[str]:
-    """Review 1 of FU-9906 - whether money moved in a joint book after the copy was taken, so that the copy would hold it unspent, or
+    """Review 1 of FU-3821 - whether money moved in a joint book after the copy was taken, so that the copy would hold it unspent, or
     count it a second time, while its other side stands in another book. None when nothing moved."""
     said = "money was paid, posted or allocated"
     if isinstance(now, dict):
@@ -225,8 +243,13 @@ def moved_since(was: Any, now: Any) -> Optional[str]:
         for k in _ROWS_OF_MONEY:
             if isinstance(now.get(k), list) and _ids(now[k]) - _ids(was.get(k)):
                 return said
+        #  G193 (FU-3554) - a copy without a reversal would hold the wrong entry as if it stood, and let it be answered twice
+        if any(_reversals(v) - _reversals(was.get(k)) for k, v in now.items()):
+            return "an entry was reversed"
         return next((w for k, v in now.items() if isinstance(v, (dict, list)) for w in [moved_since(was.get(k), v)] if w), None)
     if isinstance(now, list):
+        if _reversals(now) - _reversals(was):
+            return "an entry was reversed"
         #  a recognised event waits until a cycle takes it; one that is taken may be dropped from the store later
         there = {r["id"]: r for r in now if isinstance(r, dict) and isinstance(r.get("id"), str)}
         for r in was if isinstance(was, list) else ():
@@ -245,7 +268,7 @@ def _ids(rows: Any) -> set:
 
 
 def held_again(was: Any, now: Any) -> Optional[str]:
-    """Review 1 of FU-9906 - whether the copy of the seats (people/seats.json) gives a seat back to a person who does not hold it
+    """Review 1 of FU-3821 - whether the copy of the seats (people/seats.json) gives a seat back to a person who does not hold it
     now: the holder is compared, not the length of the seat's past, which an erasure shortens."""
     for ent, seats in was.items() if isinstance(was, dict) and isinstance(now, dict) else ():
         for seat, a in seats.items() if isinstance(seats, dict) and isinstance(now.get(ent), dict) else ():

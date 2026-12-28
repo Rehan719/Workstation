@@ -30,8 +30,10 @@ G38_MODULES = ("migration/blueprint.py", "migration/assimilate.py")
 NEW_BUSINESS_PINS = {
     "agentic_core/api/genesis.py": {
         "JourneyRequest": "bec1ed17afd3be45", "genesis_status": "96bd142ebb7f2012",
-        "genesis_journey": "ac75acc051861eac", "EstablishRequest": "727e9a1b12246a20",
+        "genesis_journey": "957f8fa94bbea31a", "EstablishRequest": "727e9a1b12246a20",
         "_save_claimed1736": "344c0d43b8a39485", "genesis_establish": "a3b8e501f1fa89c2",
+        #  CHANGED ON PURPOSE (merged round G186, FU-3824, 2026-12-27): genesis_journey hands the bill's writer the journey's
+        #  owner; its stages, guards and machinery are unchanged; was ac75acc051861eac
         #  CHANGED ON PURPOSE (merged round G165, W3516, 2026-12-26; pinned at G164's join): the bill of materials' prompt
         #  says what a figure may be (_FIGURES); the journey's stages and machinery are unchanged; was a0ae233ff1eda1af
         #  CHANGED ON PURPOSE (merged round G108c, P18.2 clause 1, W3470, 2026-12-25): genesis_journey's engines_used
@@ -54,7 +56,10 @@ NEW_BUSINESS_PINS = {
         #  39a10a102233b0d2
         #  CHANGED ON PURPOSE (G165, FU-3443, landed W3516, 2026-12-26): a third prompt, the bill of materials', ends with the
         #  same rule on figures; its stages, guards and machinery are unchanged; was a0ae233ff1eda1af
-        "genesis_establish_stream": "bf536b063df4ba50", "journey_summary1825": "11aa0d368000c6e3"},
+        #  CHANGED ON PURPOSE (G193, FU-3781, W3545, 2026-12-27): the summary leaves a reversed sale and cost off the figures and
+        #  says how many, and each sale says what reversed it (no figure is typed in it); its stages and what it reads
+        #  are unchanged; journey_summary1825 was 11aa0d368000c6e3
+        "genesis_establish_stream": "bf536b063df4ba50", "journey_summary1825": "b59a2af4a1376c62"},
     "agentic_core/api/vsb.py": {"_CONCEPT_TO_COMMERCIALISE_STAGES": "183a0fc842d14a4b"},
 }
 REAL_STAGES = ("intake", "research", "design", "build", "validate", "commercialise", "genome", "launch")

@@ -475,12 +475,15 @@ def _accessibility(user: Any) -> Got:
     """G185 (FU-3514) - each barrier reported or format asked for and not yet answered, to an administrator. Its number is
     its only name here: the words, and any way to reply, are read on the page."""
     from agentic_core.api import accessibility as AX
+    from agentic_core.auth import child_accounts as ca
     if not _a_person(user) or (auth_enabled() and not (isinstance(user, dict) and user.get("role") == "admin")):
         return [], []
     return _part("accessibility reports", "The accessibility reports", "a barrier someone reported", lambda: [
         _item("accessibility", "barrier", r["id"], "an answer to a barrier someone reported" if r.get("about") == AX.BARRIER
               else "an answer to someone who asked for another format", "the platform's pages", WHERE["accessibility"],
-              r.get("left_at"), ref=r["id"]) for r in AX.kept_reports() if r.get("state") != AX.ANSWERED])
+              r.get("left_at"), ref=r["id"]) for r in AX.kept_reports() if r.get("state") != AX.ANSWERED
+        #  G194: a child's is the safeguarding lead's; while none is known an administrator is told that it waits
+        and (not r.get("from_a_child") or ca.may_read_queue(user) or not ca.lead_known())])
 
 
 def _operations(user: Any) -> Got:

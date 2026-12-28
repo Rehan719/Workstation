@@ -416,6 +416,7 @@ def test_g135_review2_the_duties_job_reads_each_scope_once_and_names_every_scope
     #  on the beat: a run that reaches nothing says so in the job's own record, and the next run starts there
     from agentic_core.org import role_duties as RD2
     monkeypatch.setattr(RD2, "RUN_SHARE", 0.0)
+    monkeypatch.setattr(RD2, "_clock", lambda: 0.0)                       # as on Windows, whose clock moves in steps
     monkeypatch.setattr(RD2, "any_due", lambda: True)
     _beat(jobs, DUTIES_ON)
     done = [j for j in jobs.fold(jobs.read_rows()).values() if j["kind"] == RD2.JOB_KIND]

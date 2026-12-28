@@ -25,8 +25,9 @@ reactions and in-platform sharing, every post reportable to P6.2's named moderat
    post is kept and shown to its author alone, a case is opened for a named moderator (moderation.open_word_check),
    and it goes on the board only when that person says so. No model reads it for this. What no list of words settles,
    and is therefore posted: a ruling asked with none of these words ("My teacher says I should stop. Are they right?"), or in
-   another language of Latin letters with neither a question mark nor one of a few opening words, or in one whose small
-   words are not listed (_ELSEWHERE) and that is short or shares words with English. A post that waits is not given to
+   another language of Latin letters with neither a question mark nor one of a few opening words that names no act of
+   worship this list knows (_WORSHIP_ELSEWHERE), or in one whose small words are not listed (_ELSEWHERE) and that is short
+   or shares words with English. A post that waits is not given to
    the flag-only assist either (to_the_assist): a person reads it, and no model. A
    scholar's list stays a scholar's: the moderator decides only whether the post may go up, never the question asked.
 5. REACTIONS are one of REACTIONS, one of each kind a person per post, given or taken back.
@@ -137,7 +138,7 @@ _ENGLISH = frozenset((
 _SHARED = frozenset("on in is was will so no me as an am all do come day we us use may be at first".split())
 _ELSEWHERE = frozenset((
     "je tu il nous vous peut peux puis est sont les des une pour avec dans sans que qui quand mon mes ou permis interdit "
-    "interdite puedo puede podemos es esta los las una para por con sin como cuando si se rezar pecado permitido "
+    "interdite puedo puede podemos es esta los las una para por con sin como cuando el del sobre necesito quiero si se rezar pecado permitido "
     "ich wenn und der das ein eine mit ist nicht kann darf muss auf beim oder wir verboten erlaubt "
     "che non sono posso puo della nel per sul lecito vietato het een mag ik niet met voor toegestaan "
     "posso pode podemos eu voce sem ve ile icin bir miyim misin midir "
@@ -148,10 +149,37 @@ _ASKS_ELSEWHERE = re.compile(
     r"si puo|e permesso|mag ik|bolehkah|adakah|apakah|kya)\b")
 
 
+#  G194 (FU-3469) - the same with no question mark and no opening word: a post in Latin letters that is not English and names
+#  an act of worship, or that something is allowed, forbidden or a sin. Two ways to know that it is not English: a small word of
+#  _ELSEWHERE and almost no English one; or, in a language nobody listed, four words or more of which not one looks English. A
+#  remark that names worship waits too: a person reads it, which costs a wait, and a ruling asked unread costs more.
+_WORSHIP_ELSEWHERE = re.compile(
+    r"\b(?:salaa?[htd]?|salla|swala|solat|shalat|namaz\w*|sembahyang|puasa|oruc\w*|abdest\w*|wud[hu]*k?|ghusl|gusul|hajj|haji|hadj|"
+    r"umrah?|zakaa?[ht]|ramad[ah]n|quran|koran|kuran|coran|corano|nikah|talaq|hijab|hidjab|alkohol\w*|alcool|"
+    r"prier|prieres?|jeuner|ablutions?|peche|licite|interdite?|permise?|"
+    r"rez(?:ar|o|a|amos)|orar|orac(?:ion|ao)|ayun\w+|abluc\w+|pecado|prohibido|permitid[ao]|proibid[ao]|jejum|jejuar|"
+    r"bete[nt]?|gebete?n?|gebed\w*|bidden|vasten|fasten|sunde|zonde|verboten|verboden|erlaubt|toegestaan|"
+    r"preg(?:are|hiera)|digiun\w+|peccato|vietat[ao]|lecit[ao]|permess[ao]|gunah|dosa)\b")
+_LOOKS_ENGLISH = re.compile(r"(?:ing|ed|ion|ions|ly|ness|ment|ments|able|ers?|ies|ful|ght|th|ck|sh|ll|s)$")
+
+
+def _worship_unread(whole: str, words: List[str]) -> bool:
+    if len(words) < 3 or not _WORSHIP_ELSEWHERE.search(whole):
+        return False
+    english = sum(w in _ENGLISH and w not in _SHARED for w in words)
+    if any(w in _ELSEWHERE and w not in _SHARED for w in words) and english * 5 < len(words):
+        return True
+    return len(words) >= 4 and not any(
+        (w in _ENGLISH and w not in _SHARED) or (len(w) > 3 and _LOOKS_ENGLISH.search(w) and not _WORSHIP_ELSEWHERE.fullmatch(w)) for w in words)
+
+
 def _not_english(raw: str) -> bool:
-    """Whether RAW asks something in Latin letters in which almost no word is a common English one."""
+    """Whether RAW asks something in Latin letters in which almost no word is a common English one, or names an act of
+    worship in such words (_worship_unread)."""
     whole = _folded(raw)
     words = [w for w in re.findall(r"[a-z]+", whole) if len(w) > 1]
+    if _worship_unread(whole, words):
+        return True
     asks = bool(re.search("[?\uff1f\u00bf]", raw)) or any(_ASKS_ELSEWHERE.search(x) for x in whole.split(" . "))
     if not asks:
         return False

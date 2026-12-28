@@ -30,7 +30,7 @@ BUNDLE = "agentic_core/migration/bundle.py"
 TABLE, LISTED_BY = "LEFT_OUT", {"census", "person_said"}
 MARK = "zqleftoutzq"
 #  the stores the guards name, each with the places of it a row is put
-MOVED = ("quran_cache/*.json", "horizon/intent.json", "horizon/lessons.json", "owner_release_manifests.json",
+MOVED = ("quran_cache/*.json", "owner_release_manifests.json",
          "owner_external_documents.json", "owner_instrument_clearances.json", "owner_release_records.json", "owner_qep_wording_records.json",
          "owner_qep_privacy_signoff_records.json", "child_consent.json", "child_facts.json", "child_codes.json")
 
@@ -150,10 +150,10 @@ def main(to):
             seen.update(on=True, files=set())
             places = MD.read(*MD.bundle(d, who, vid))
             seen["on"] = False
-            opened = {f for f in seen["files"] for pat in MOVED if fnmatch.fnmatchcase(f, "*/" + pat)}
+            opened = {pat for f in seen["files"] for pat in MOVED if fnmatch.fnmatchcase(f, "*/" + pat)}     # by name, never a count
             rows = [json.loads(x) for k, v in places.items() if k.startswith(("data.jsonl", "organisation.jsonl")) for x in v.splitlines()]
             got[f"{who} {'business' if vid else 'own'}"] = {
-                "marked": sorted(k for k, v in places.items() if MARK in v and k != "<raw>"), "opened": len(opened),
+                "marked": sorted(k for k, v in places.items() if MARK in v and k != "<raw>"), "opened": sorted(opened),
                 "read": len(seen["files"]), "stores": sorted({r["store"].split("/")[0] for r in rows if r.get("store")}),
                 "others": sorted(k for k, v in places.items() if any(
                     MD.MARK[p] + " a made-up note" in v for p in ("alice", "paren") if p != who)),

@@ -391,6 +391,15 @@ def _caller_may_see_change(c: dict | None, user: dict | None) -> bool:
     return False
 
 
+def _read_as186(c: dict, user: dict | None) -> None:
+    """G186 (FU-3517), review 1 - a change composed over by a person who did not ask for it: its words are kept in no log or
+    recall of theirs (ai/words_owner.py reads_anothers); what is composed is kept on the change itself."""
+    from agentic_core.ai import words_owner as _wo186
+    from agentic_core.auth import owner_ids as _oi186
+    _wo186.reads_anothers(user, lambda: bool(c.get("submitted_by_verified")) and _oi186.is_mine(
+        user, c, "submitted_by", _oi186.STATED_ONLY), f"the change {c.get('cca_id')}", c.get("title"), c.get("description"))
+
+
 #  W1763 (merged round M23; FU-1956, P3.30) - A DECISION BINDS TO THE BODY ITS DECIDER READ. A change was decided on
 #  what its record said at review and implemented, or ratified, on whatever the record said later: a second writer
 #  of the store could change the title, the description or the change itself between the two, and the approval was
@@ -2572,6 +2581,7 @@ async def twin_prevalidate(cca_id: str, req: Optional[TwinPrevalidateRequest] = 
         except _s2v.Refused as e:
             raise HTTPException(status_code=422, detail=f"the stage-2 model was not taken: {e}") from None
         c = {**c, "stage2_model": _model1925}
+    _read_as186(c, user)
     tp = await _twin_prevalidate(c)          # the await stays OUTSIDE the lock
     principal = _actor(user)
 
@@ -2621,6 +2631,7 @@ async def review_change(cca_id: str, req: ReviewDecision,
     if not c or not _caller_may_see_change(c, user):
         raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
     refuse_loop_principal(user)                          # W2005 - after the record is found, before anything else
+    _read_as186(c, user)
     #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
     from agentic_core.legal import specialist as _sp1975
     _sp1975.refuse_at_door("this review", "change_control", ("the reviewer's notes", req.reviewer_notes), ("the change's title", c.get("title")), ("the change's description", c.get("description")))
@@ -3087,8 +3098,8 @@ async def implement_change(cca_id: str, force: bool = False,
     §17.5 invariant: HIGH/CRITICAL changes REQUIRE a
     recorded pre-validation PASS (run at review-approval, or via POST /{cca_id}/twin-prevalidate); a
     FAIL blocks implementation unless an admin overrides with ?force=true (audit-trailed). With auth
-    enabled, a change that sets a governed live lever (or resets the config) is implemented only by an
-    admin — the same bar as /immune-reconfigure.
+    enabled, a change that sets any setting (or resets the config) is implemented only by an
+    admin — the same bar as /immune-reconfigure and /organism/config/update.
 
     W1763 (merged round M23) - another person's change is answered as one that does not exist (W1077), and a change
     whose body is no longer the body decided is refused 409 naming both digests, implementing nothing."""
@@ -3212,6 +3223,9 @@ def _implement_locked(cca_id: str, force: bool, principal: str, verified: bool,
         raise HTTPException(status_code=403, detail=(
             "Only an admin may implement a change to a governed live lever (or a config reset) — "
             "the same bar as the immune reflex that applies those levers."))
+    if c.get("config_change") and not is_admin:       # G186 - a setting nothing reads is an administrator's to change too
+        raise HTTPException(status_code=403, detail=(
+            "Only an administrator may implement a change to a setting. Nothing was applied."))
 
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     _major = effective_tier(c) in ("HIGH", "CRITICAL")   # W464 — the effective tier (a re-tiered type needs it too)
@@ -3626,6 +3640,77 @@ def representative_decision(cca_id: str, decision: str, typed_digest: Any, user:
             "impact_tier": effective_tier(c), DECISION_DIGEST_KEY: c.get(DECISION_DIGEST_KEY), "ueg_logged": logged}
 
 
+TAKEN_BACK_EVENT = "yes_taken_back"
+TAKEN_BACK = ("Your yes is taken back, with your name and the time. Nothing was done with it and nothing can be done with it now. "
+              "If it is wanted later, a new request is made.")
+NOT_KNOWN_IF_MADE = ("The record of what was carried out cannot be read now, so your yes was not taken back, and we cannot say here whether "
+                     "it was carried out. Nothing was changed. Try again later, or ask an administrator.")
+ACT_MADE = "It was carried out already, so your yes cannot be taken back. Nothing was changed."
+
+
+def representative_takes_back(cca_id: str, payload_sha256: Any, user: Any, mandate_id: str) -> dict:
+    """G194 (FU-3581) - the customer's own yes to an execute.AGREED_KINDS act taken back by the person who gave it, while the
+    act is not made: before the Board's answer or after its yes. The record ends as rejected, the yes and its taking back
+    both on it with who and when, so neither the Board nor the act takes it; and the approval's single use is ended first
+    (ops/approvals.end_unused), so an older copy of the record revives nothing. Raises HTTPException: 404 as an unknown id,
+    403 for anyone but the mandate's current representative at their own session who said that yes, 409 once the act is made."""
+    from agentic_core.auth import owner_ids as _oi
+    from agentic_core.migration import crosswalk as _XW, execute as _X, mandate as _M, spec as _S
+    from agentic_core.ops import approvals as _A
+    why = _S.person_refusal(user)
+    if why or not (auth_enabled() and _principal(user)):
+        raise HTTPException(status_code=403, detail=why or "a representative takes a yes back at a signed-in session")
+    unknown = HTTPException(status_code=404, detail="No such yes of yours for this mandate.")
+    rec = _M.current(mandate_id)
+    if not _valid_cca_id(cca_id) or rec is None or not _M.is_representative(user, rec):
+        raise unknown
+    uid = _oi.account_id_of(user)
+
+    def _theirs(c: dict | None) -> None:
+        p, _w = _A.payload_of(c or {})
+        said = [e for e in (c or {}).get("audit_trail") or [] if isinstance(e, dict) and e.get("event") == "approved"]
+        if p is None or p.get("action_id") not in _X.AGREED_KINDS or p.get("targets") != [mandate_id] \
+                or approval_source(c) != REPRESENTATIVE_SOURCE or not said or said[-1].get("user_id") != uid:
+            raise unknown
+        if payload_sha256 != _A.digest(p):
+            raise HTTPException(status_code=409, detail="This is not the request that is waiting now: read the page again. Nothing was changed.")
+        if c.get("status") == "implemented" or any(isinstance(e, dict) and e.get("event") == _A.USED_EVENT for e in c["audit_trail"]):
+            raise HTTPException(status_code=409, detail=ACT_MADE)
+        if c.get("status") != "approved":
+            raise unknown
+
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+    def _back(fresh: dict) -> None:
+        _theirs(fresh)
+        fresh["status"] = fresh["decision"] = "rejected"
+        fresh["reviewed_at"] = now
+        fresh["review_result"] = "The customer's yes was taken back by the mandate's representative who gave it."
+        stamp_decision_digest(fresh)
+        #  "rejected" as every ended request says it, and the taking back in its own words beside it
+        for event in (TAKEN_BACK_EVENT, "rejected"):
+            fresh["audit_trail"].append({"event": event, "ts": now, "by": _actor(user), "by_verified": True, "user_id": uid,
+                                         "mandate_id": mandate_id, "via": REPRESENTATIVE_SOURCE, "decided_by": REPRESENTATIVE_SOURCE})
+
+    _theirs(_load_change(cca_id))
+    #  the crosswalk's lock first: a join is written and its approval's use taken under it
+    with _X.held(mandate_id), _XW._lock(mandate_id):
+        if _XW.names_approval(mandate_id, cca_id):
+            raise HTTPException(status_code=409, detail=ACT_MADE)
+        try:
+            _A.end_unused(cca_id)
+        except _A.Refused as r:
+            #  review 2 of G194: a record of uses that is missing or cannot be read says nothing about whether the act is made
+            raise HTTPException(status_code=409 if r.code == "used" else 503,
+                                detail=ACT_MADE if r.code == "used" else NOT_KNOWN_IF_MADE) from None
+        c = _update_change(cca_id, _back)
+    logged = _log_decision_on(cca_id, {"type": "cca.change_yes_taken_back", **_decision_fields(c), "decision": "rejected",
+                                       "decision_source": REPRESENTATIVE_SOURCE, "decided_by": REPRESENTATIVE_SOURCE,
+                                       "via": REPRESENTATIVE_SOURCE, "by": _actor(user), "by_verified": True})
+    return {"cca_id": cca_id, "taken_back_at": now, "by": _actor(user), "status": c["status"], "said": TAKEN_BACK,
+            "ueg_logged": logged}
+
+
 CUSTOMERS_HALF = ("Change {id} is a customer's switch-over, going live or sensitive record put right: both must agree, so it is the customer's own "
                   "representative who says yes to it, at their own sign-in, on the Command Centre, and then the Board, another "
                   "person, confirms it. An administrator's yes does not stand for the customer. Nothing was changed.")
@@ -3705,7 +3790,11 @@ def migration_pending(mandate_id: str, half_agreed: bool = False, agreed: bool =
             continue
         out.append({"cca_id": row["cca_id"], "kind": p["action_id"], "tier": str(row.get("impact_tier")).lower(),
                     "payload_sha256": _A.digest(p), "args": p.get("args"),
-                    "expires_at": p.get("expires_at"), "filed_by": c.get("owner_account_id")})                              # G180: an id, for the page's yes
+                    "expires_at": p.get("expires_at"), "filed_by": c.get("owner_account_id"),
+                    #  G194 (FU-3581): whose yes stands on it (an account id), and whether it was carried out
+                    "yes_by": next((e.get("user_id") for e in reversed(c.get("audit_trail") or []) if isinstance(e, dict)
+                                    and e.get("event") == "approved" and e.get("via") == REPRESENTATIVE_SOURCE), None),
+                    "used": any(isinstance(e, dict) and e.get("event") == _A.USED_EVENT for e in c.get("audit_trail") or [])})                              # G180: an id, for the page's yes
     return sorted(out, key=lambda r: r["cca_id"])
 
 
@@ -3736,6 +3825,7 @@ async def compose_impact_assessment(cca_id: str, user: dict | None = Depends(get
     #  W1077 - another person's change is answered as one that does not exist, and nothing is composed for it
     if not _caller_may_see_change(c, user):
         raise HTTPException(status_code=404, detail=f"Change {cca_id} not found.")
+    _read_as186(c, user)
     #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
     from agentic_core.legal import specialist as _sp1975
     _sp1975.refuse_at_door("this impact assessment", "change_control", ("the change's title", c.get("title")), ("the change's description", c.get("description")))

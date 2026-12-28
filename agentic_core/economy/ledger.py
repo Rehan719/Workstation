@@ -58,7 +58,7 @@ REFUSED_SOURCE_ROOTS = ("migration", "migrations", "finance_import", "real_money
                         "payment_rail", "card", "payout_rail")
 LEDGER_CURRENCY = "WST"
 #  G56 (W1921) - the roots of QEP's own ledger's sources and its trust id: refused in every Workstation ledger
-QEP_TRUST_ROOTS = ("qep_trust", "trust_gift", "trust_spend", "trust_grant", "trust_charge")
+QEP_TRUST_ROOTS = ("qep_trust", "trust_gift", "trust_spend", "trust_grant", "trust_charge", "trust_reversal")
 QEP_TRUST_ID = "qep-trust"
 #  merged round G70 (FU-2921; the ruling of 2026-11-29, 13:10 UTC) - THE WORKSTATION'S HOST BOOKS for QEP's trust: the
 #  one Workstation ledger an approved, purpose-named grant to the trust or charge from it is posted in
@@ -574,7 +574,9 @@ class VirtualLedger:
                terms: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Record an entry (LEGACY single-sided surface — kept intact for existing readers). Also
         makes the corresponding BALANCED double-entry posting, so the real books stay double-entry
-        while the legacy balances/statement remain byte-compatible."""
+        while the legacy balances/statement remain byte-compatible.
+        G193 (FU-3554): last_posting_id then names the posting it made, None when it made none."""
+        self.last_posting_id = None
         with self._locked():
             if account not in self._data["balances"]:
                 self._data["balances"][account] = 0.0
@@ -596,7 +598,8 @@ class VirtualLedger:
                 or ((account, "cash") if kind == "debit" else ("cash", account))
             #  W759 (FU-876) - a zero record keeps its entry and makes no balanced posting (there is nothing to move)
             if abs(round(float(amount), 2)) >= 0.005:
-                self.post(dr, cr, amount, memo=memo or f"legacy:{account}", save=False, source=source, terms=terms)
+                self.last_posting_id = self.post(dr, cr, amount, memo=memo or f"legacy:{account}", save=False, source=source,
+                                                 terms=terms)["posting_id"]
             return entry
 
     def spend_from(self, account: str, amount: float, memo: str = "",

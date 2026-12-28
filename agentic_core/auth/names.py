@@ -22,6 +22,7 @@ write; the person's earlier records come back with the name.
 from __future__ import annotations
 
 import pathlib
+import re
 import time
 
 from fastapi import HTTPException
@@ -37,6 +38,41 @@ GIVEN_BACK = ("The name is given back to the person who held it: their earlier r
 
 def key(name) -> str:
     return " ".join(str(name or "").split()).casefold()
+
+
+def one_file(name) -> str:
+    """The name as a disk that does not tell capitals apart reads it (Windows; macOS, which also composes accents)."""
+    import unicodedata
+    return key(unicodedata.normalize("NFC", key(name)).upper())
+
+
+TWIN_REFUSED = ("An account already holds this name written another way (in capitals, blanks or accents). Some records are kept in a file "
+                "named after the account, and on Windows the two would share one, so one person would be shown the other's: choose another "
+                "name. Nothing was created.")
+TWIN_HELD = ("Another account's name differs from this one only in capitals, blanks or accents. On a Windows or macOS machine the two "
+             "share the files kept under a name, their practice records among them, so each may be shown the other's. Both are kept. "
+             "One of them can be removed on the machine (python -m agentic_core.auth.remove_account NAME) and that person made an account "
+             "under another name; on Windows or macOS that also removes the files the two share, so let both people download their own "
+             "file first.")
+
+
+def twin(users, name) -> "str | None":
+    """The name of another account that is NAME to such a disk, or None. Every route that makes an account asks it."""
+    want = one_file(name)
+    return next((str(k) for k in users if str(k) != str(name) and one_file(k) == want), None)
+
+
+#  The review of G186 on Windows - A NAME THAT IS ITSELF A KEY MADE FROM ANOTHER'S. A name that is no safe file name (an email
+#  address) keeps its practice under "u-" and 24 digits of its hash (religious_domain/api.py learner_key_for), and an account given
+#  a removed name keeps its own under that name and ".acct-" and 16 digits (owner_ids.acct_key). Both may be typed as a name, and the
+#  first is worked out from the address alone: whoever held it read and wrote that person's Quran practice, on any system.
+_A_KEY = re.compile(r"u-[0-9a-f]{24}|.*\.acct-[0-9a-f]{16}", re.DOTALL)
+A_KEY_REFUSED = ("That name has the form of the keys the platform keeps other people's records under, so an account under it could be "
+                 "shown another person's: choose another name. Nothing was created.")
+
+
+def is_a_key(name) -> bool:
+    return bool(_A_KEY.fullmatch(key(name)))
 
 
 def path() -> pathlib.Path:

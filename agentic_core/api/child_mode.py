@@ -88,6 +88,11 @@ class TellRequest(BaseModel):
     page: str = Field("", max_length=ca.PAGE_MOST)
 
 
+class HardRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    words: str
+
+
 class SwitchRequest(BaseModel):
     on: bool
 
@@ -150,6 +155,65 @@ async def child_tell_someone(req: TellRequest, user: dict | None = Depends(get_c
         if e.status_code < 500:
             raise
         raise HTTPException(status_code=503, detail=ca.MAY_NOT_BE_KEPT) from None
+
+
+#  ── G194 (FU-3594, FU-3561) - the two pages open to anyone, on the child's own screens and in a child's words ──
+#  The same stores, bounds and refusals as the open doors (api/data_complaints.py, api/accessibility.py); what a child writes
+#  is marked as a child's, and only the safeguarding lead reads it. Never kept: which child.
+def _in_a_childs_words(exc: HTTPException) -> HTTPException:
+    from agentic_core.auth import child_ways as cw
+    return HTTPException(status_code=exc.status_code, detail=cw.refused(exc.status_code), headers=exc.headers)
+
+
+@router.post("/my-information")
+async def child_complains(request: Request, user: dict | None = Depends(get_current_user)):
+    """A child says that this platform used something about them wrongly (a complaint about data)."""
+    from agentic_core.api import data_complaints as dca
+    from agentic_core.auth import child_ways as cw
+    _child(user if isinstance(user, dict) else None)
+    try:
+        made = await dca.keep_one(request, from_a_child=True)
+    except HTTPException as exc:
+        raise _in_a_childs_words(exc) from None
+    await _put_before_the_lead(made["reference"], ca.WHERE_COMPLAINT)
+    return dca._said({"number": made["reference"], "key": made["key"], **cw.kept(ca.can_be_read(), key=True)})
+
+
+async def _put_before_the_lead(number: str, where: str) -> None:
+    """The line in the safeguarding queue. One that cannot be written is never left as told: the child is told to tell a
+    grown-up now."""
+    try:
+        await _off(ca.a_child_wrote, number, where)
+    except (HTTPException, OSError):
+        raise HTTPException(status_code=503, detail=ca.MAY_NOT_BE_KEPT) from None
+
+
+@router.post("/my-information/answer")
+async def child_reads_the_answer(request: Request, user: dict | None = Depends(get_current_user)):
+    """What happened to it, by the number and the secret code the child was shown."""
+    from agentic_core.api import data_complaints as dca
+    from agentic_core.auth import child_ways as cw
+    _child(user if isinstance(user, dict) else None)
+    try:
+        found = await dca.read_one(request)
+    except HTTPException as exc:
+        raise _in_a_childs_words(exc) from None
+    return dca._said({"said": cw.stands(found["state"]), "answers": [f"{cw.decided(a['outcome'])} {a['answer']}".strip() for a in found["answers"]]})
+
+
+@router.post("/hard-to-use")
+async def child_says_what_is_hard(req: HardRequest, request: Request, user: dict | None = Depends(get_current_user)):
+    """A child says that something is hard to use, or that they need something in another way."""
+    from agentic_core.api import accessibility as ax
+    from agentic_core.auth import child_ways as cw
+    _child(user if isinstance(user, dict) else None)
+    try:
+        import asyncio
+        row = await asyncio.to_thread(ax.keep_one, ax.Report(about=ax.BARRIER, words=req.words), request, True)
+    except HTTPException as exc:
+        raise _in_a_childs_words(exc) from None
+    await _put_before_the_lead(row["id"], ca.WHERE_HARD)
+    return {"number": row["id"], **cw.kept(ca.can_be_read(), key=False)}
 
 
 @router.get("/guardian")

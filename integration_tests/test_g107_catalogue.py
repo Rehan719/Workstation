@@ -434,3 +434,16 @@ def test_g107r_a_centre_whose_officer_runs_in_every_cascade_is_not_a_charter(mon
     monkeypatch.setattr(swarm, "_DEFAULT_CSUITE", [k for k in swarm._DEFAULT_CSUITE if k != "CTO"])
     assert swarm.executes_now(next(s for s in seats if s["seat_id"] == "coe_engineering"))["how"] == "advises on request"
     assert sum(1 for s in seats if s["executes"]["how"] == "charter only") == 26
+
+
+def test_g107_the_census_is_read_once_until_its_file_changes(monkeypatch):
+    """Every page of a business asks what runs for each seat: the register is read whole once, and again when it is changed."""
+    import json
+    from agentic_core.api import swarm
+    real, reads = json.loads, []
+    monkeypatch.setattr(json, "loads", lambda *a, **k: (reads.append(1), real(*a, **k))[1])
+    monkeypatch.setattr(swarm, "_CENSUS_READ", {})
+    ids = swarm._census_ids()
+    assert ids and swarm._census_ids() == ids and len(reads) == 1
+    monkeypatch.setattr(swarm, "_CENSUS_READ", {(1, 1): frozenset({"what an older file held"})})
+    assert swarm._census_ids() == ids and len(reads) == 2 and len(swarm._CENSUS_READ) == 1

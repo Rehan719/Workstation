@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import time
 import uuid
 from pathlib import Path
@@ -44,7 +45,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from agentic_core.auth.core import get_current_user, require_admin
+from agentic_core.auth.core import auth_enabled, get_current_user, request_owner_id, require_admin
 from pydantic import BaseModel
 
 from agentic_core.ai.gateway import gateway
@@ -412,11 +413,72 @@ def apply_config_reset(reason: str = "", updated_by: str = "system") -> dict:
     return {"status": "reset", "config": defaults, "change": change}
 
 
+#  G186 review 2 - WHO READS WHO CHANGED A SETTING. The change history gave every signed-in person each change's reason, a
+#  person's own words, and the name of who made it; the settings gave the last one's name. An administrator reads all of
+#  it, as everyone does with sign-in off; anyone else reads which setting changed, when, and to what.
+_PLAIN_WORDS = frozenset({"auto", "claude", "openai", "ollama", "creative", "neutral", "precise", "high", "medium", "low"})
+_LISTED = ("change_id", "section", "key", "applied_at", "wired", "consumer", "governed")
+HISTORY_SAID = ("Who made each change, and the reason they gave, are shown to an administrator only. A setting's name or value "
+                "that someone typed in their own words is not shown here.")
+TYPED_NAME, TYPED_VALUE = "a setting named by a person", "a value not shown here"
+
+
+def _is_plain(value: Any, template: Any) -> bool:
+    """Whether a value of one of the platform's own settings is a yes or no, a number, or a word the platform lists; any
+    other text is somebody's typing."""
+    if isinstance(value, dict):
+        return isinstance(template, dict) and all(k in template and _is_plain(v, template[k]) for k, v in value.items())
+    if isinstance(value, str):
+        return value in _PLAIN_WORDS or value == template or bool(re.fullmatch(r"[0-9]+(\.[0-9]+)?(,[0-9]+(\.[0-9]+)?)*", value))
+    return value is None or isinstance(value, (bool, int, float))
+
+
+#  G186 - WHO CHANGES A SETTING: an administrator, whatever the setting and whichever door (POST /config/update here, and
+#  Change Control's implement step). Nothing reads most of these yet; one that is read later must not be anybody's.
+CHANGE_RULE = ("Only an administrator changes a setting. Anyone may propose a change to a governed one; an administrator "
+               "decides and applies it.")
+OFF_RULE = " Sign-in is off, so whoever uses this platform counts as an administrator."
+
+
+def _config_read_by(cfg: dict, whole: bool) -> dict:
+    """The settings as their reader is shown them: whole for an administrator and with sign-in off; for anyone else with no
+    name of who changed them last, and with a setting's name or value that a person typed taken out."""
+    if whole:
+        return cfg
+    out: dict = {}
+    for section, held in cfg.items():
+        template = _DEFAULT_CONFIG.get(section)
+        if section == "updated_by" or section not in _DEFAULT_CONFIG:
+            continue
+        if not isinstance(template, dict):
+            out[section] = held
+        elif isinstance(held, dict):
+            out[section] = {k: v if _is_plain(v, template[k]) else TYPED_VALUE for k, v in held.items() if k in template}
+            if any(k not in template for k in held):
+                out[section][TYPED_NAME] = TYPED_VALUE
+    return out
+
+
+def _without_who(change: dict) -> dict:
+    """One change as anyone who is no administrator reads it."""
+    out = {k: change[k] for k in _LISTED if k in change}
+    if (change.get("section"), change.get("key")) == ("all", "reset"):
+        return {**out, "new_value": "defaults"}
+    template = _DEFAULT_CONFIG.get(change.get("section"))
+    if not isinstance(template, dict) or change.get("key") not in template:
+        return {**out, "key": TYPED_NAME, "new_value": TYPED_VALUE}
+    plain = _is_plain(change.get("new_value"), template[change["key"]])
+    return {**out, "new_value": change.get("new_value") if plain else TYPED_VALUE}
+
+
 @router.get("/config")
-async def get_config():
+async def get_config(user: dict | None = Depends(get_current_user)):
     """Current organism configuration, with the wiring truth per key: which keys anything actually
     reads back (and what), which are stored-only, and which are CCA-governed live levers."""
     cfg = _load_config()
+    from agentic_core.ai.words_owner import platform_records_open
+    whole = platform_records_open(user)
+    cfg = _config_read_by(cfg, whole)
     _unread = _store_problem(_CONFIG_STORE, dict)          # W752 - said, never shown as the saved settings
     key_wiring = []
     #  W757 (FU-1139) - every typed section of the schema, not four named ones: the Quran platform's governed
@@ -427,6 +489,7 @@ async def get_config():
     return {"config": cfg,
             "key_wiring": key_wiring,
             "governed_keys": sorted(f"{s}.{k}" for s, k in _GOVERNED_KEYS),
+            "may_change": whole, "change_rule": CHANGE_RULE + ("" if auth_enabled() else OFF_RULE),
             "store_unreadable": (None if _unread is None else
                                  f"the saved settings could not be read whole ({_unread}), so what is shown may not "
                                  f"be what was saved, and no change can be saved until the store is repaired "
@@ -437,8 +500,9 @@ async def get_config():
 
 
 @router.get("/config/history")
-async def config_history():
-    """Return configuration change history."""
+async def config_history(user: dict | None = Depends(get_current_user)):
+    """The settings' change history: whole for an administrator (and with sign-in off); for anyone else which setting
+    changed, when and to what, with one line saying what is left out (G186)."""
     history = _load_history()
     #  W752 - an unreadable history is not an empty one. The page already says the read failed ("this is not 'no
     #  changes'") for a null history; it was handed [] and said no changes were recorded.
@@ -449,7 +513,12 @@ async def config_history():
                                      f"it is kept as it is, and no change can be saved until it is repaired "
                                                      f"(an admin: POST /api/v1/organism/config/repair?store=history)"),
                 "note": "history is capped at the last 100 changes"}
+    from agentic_core.ai.words_owner import platform_records_open
+    whole = platform_records_open(user)
+    if not whole:
+        history = [_without_who(c) for c in history if isinstance(c, dict)]
     return {"history": list(reversed(history)), "total": len(history), "store_unreadable": None,
+            **({} if whole else {"left_out": HISTORY_SAID}),
             "capacity": 100, "note": "history is capped at the last 100 changes"}
 
 
@@ -463,7 +532,7 @@ class ConfigUpdateRequest(BaseModel):
 @router.post("/config/update")
 async def update_config(req: ConfigUpdateRequest,
                         user: dict | None = Depends(get_current_user)):
-    """Apply a configuration change — UNGOVERNED keys only.
+    """Apply a configuration change — UNGOVERNED keys only, and by an administrator only (G186).
 
     The four wired live levers (rpm_limit, metabolic_throttle, immune_quarantine,
     evolution_auto_apply) are refused here and routed through the Change Control Agency: they
@@ -475,6 +544,7 @@ async def update_config(req: ConfigUpdateRequest,
             "example": {"title": f"Set {req.section}.{req.key}", "change_type": "config_major",
                         "description": req.reason or "organism lever change",
                         "config_change": {"section": req.section, "key": req.key, "value": req.value}}})
+    await require_admin(user)                    # G186 - every other key too: nothing is written for anyone else
     # W444 — updated_by was hardcoded "owner-ui-direct": an authorship claim nothing verified
     # (any anonymous caller's change carried the Owner's name in the audit trail).
     from agentic_core.auth.core import request_owner_id
@@ -522,14 +592,15 @@ class AISuggestRequest(BaseModel):
 
 
 @router.post("/config/ai-suggest")
-async def ai_suggest_config(req: AISuggestRequest):
+async def ai_suggest_config(req: AISuggestRequest, user: dict | None = Depends(get_current_user)):
     """AI analyses REAL gathered system state and suggests configuration changes — with the serving
     provenance disclosed, each suggestion validated against the schema, and its wiring truth
     attached (a suggestion for a stored-only key is labelled as changing nothing)."""
     #  W1975 (F05) - the reserved screen at this door, on the person's words, before anything is composed
     from agentic_core.legal import specialist as _sp1975
     _sp1975.refuse_at_door("these suggestions", "platform", ("the context", req.context))
-    config = _load_config()
+    from agentic_core.ai.words_owner import platform_records_open
+    config = _config_read_by(_load_config(), platform_records_open(user))      # G186 - nobody else's typing in the prompt
 
     # Gather system state — real readings, best-effort
     state_context = ""
@@ -576,7 +647,8 @@ async def ai_suggest_config(req: AISuggestRequest):
     #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the platform's state and the person's context
     from agentic_core.ai import data_class as _dc1754
     with _dc1754.by_rule(["platform operations"], prompt):
-        meta = await gateway.query_meta(prompt, agent="reconfiguration_engine", augment=False, user_text=(req.context or None))
+        meta = await gateway.query_meta(prompt, agent="reconfiguration_engine", augment=False, user_text=(req.context or None),
+                                        owner_id=request_owner_id(user if isinstance(user, dict) else None))
     raw = meta.get("output") or ""
 
     suggestions = []

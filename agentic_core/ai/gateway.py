@@ -261,7 +261,7 @@ def admit(agent: str) -> tuple:
     return None, t
 
 
-def forecast_halt(agent: str, user_text) -> "tuple | None":
+def forecast_halt(agent: str, user_text, carried=None) -> "tuple | None":
     """G149 (FU-3037) - THE FORECAST-FIGURE RULE AT THE ONE POINT EVERY AI DOOR PASSES (agentic_core/ai/forecast_rule.py):
     read on query_meta, on the stream and in run_admitted (complete, ensemble, swarm, tree), before any model or floor.
     (the refusal's own keys, the chained halt) when the person's words ask for a forecast figure, else None."""
@@ -274,6 +274,13 @@ def forecast_halt(agent: str, user_text) -> "tuple | None":
                 {"gate": _GATE_NAME, "pre_allowed": False, "refused_reason": _hf3610.in_words(_help3610), "help_first": True,
                  "post_checked": False, "recorded": False, "not_recorded_because": "help was given, and no note of it is kept"})
     from agentic_core.ai import forecast_rule as _fr
+    #  G184 (W3543) - and the rule that no AI writes commentary on a verse of the Qur'an (the Owner's ruling of 27 December
+    #  2026), read at the same one point and answered in the same shape (religious_domain/verse_commentary.py)
+    from agentic_core.religious_domain import verse_commentary as _vc
+    #  `carried` is the prompt as its door made it: the earlier turns of a conversation in it are read with a follow-up
+    verse = _vc.stopped(agent, user_text, *_fr.asked(), carried=carried)
+    if verse:
+        return verse, _record_halt(agent, {"allowed": False, "reason": _vc.SAID, "article": _vc.RULE})
     found = _fr.stopped(user_text)
     if not found:
         return None
@@ -327,7 +334,7 @@ async def run_admitted(ticket, kind: str, *args, **kw):
     if not isinstance(ticket, _Ticket) or ticket not in _TICKETS:
         return await fn(*args, **kw)
     _TICKETS.discard(ticket)
-    _fr3037 = forecast_halt(ticket.agent, kw.get("user_text"))
+    _fr3037 = forecast_halt(ticket.agent, kw.get("user_text"), _words_in((args, {k: v for k, v in kw.items() if k != "user_text"})))
     if _fr3037:                                 # G149 (FU-3037) - an ask for a forecast figure runs no model at any door
         found, halt = _fr3037
         return {**refusal_shape(kind, ticket.agent, halt), **found}
@@ -571,6 +578,50 @@ RECALL_CLOSE = "<<<END OF RECALLED INTERACTIONS>>>"
 #  nothing of it.
 NOT_KEPT_BASIS = ("this call carried a person's own words and no signed-in person owns it, so nothing of its text is "
                   "kept: nothing a person types is stored before sign-in")
+
+
+def _keep_call(agent, prompt, text, owner_id, keep_text: bool = True, said=None):
+    """G186 (FU-3517) - THE ONE PLACE A CALL'S WORDS ARE LOGGED, AND THE ONE PLACE THEIR OWNER IS READ
+    (agentic_core/ai/words_owner.py): the signed-in person of the request that began the work, whatever the caller
+    passed; the platform's own work said so; and with sign-in on, words nobody owns are not kept. Returns that owner,
+    its keep narrowed by the caller's keep_text, for the recall store. `said`: what the person typed, where the caller
+    says it, kept beside the prompt composed from it (a person's file carries it when the prompt holds others' words)."""
+    from agentic_core.ai import words_owner as _wo
+    who = _wo.of(owner_id)
+    who = who._replace(keep=who.keep and keep_text)
+    left, said = _wo.material(), _wo.typed(said)
+    if left and who.keep:                        # G186 - other people's material: named here, kept in its own store only
+        interaction_logger.log_interaction(agent, left, f"[NOT KEPT: {MATERIAL_BASIS}]", owner_id=who.owner_id,
+                                           basis=who.basis, said=said or None)
+        who = who._replace(keep=False)
+    elif who.keep:
+        interaction_logger.log_interaction(agent, prompt, text, owner_id=who.owner_id, basis=who.basis,
+                                           said=said or None)
+    else:                                        # W952 (FU-1189) - that the call was made, and not what was in it
+        interaction_logger.log_interaction(agent, not_kept(prompt), not_kept(text), owner_id=who.owner_id,
+                                           basis=who.basis)
+    from agentic_core.retention import sweep_unowned
+    sweep_unowned()                              # what an earlier version kept under nobody's name ages out by its rule
+    return who
+
+
+MATERIAL_BASIS = ("it was drafted from records other people wrote; it is kept where it was asked for, behind that "
+                  "record's own readers' rule, and nothing of it enters the recall store")
+
+
+def _material186():
+    from agentic_core.ai import words_owner as _wo
+    return _wo.material()
+
+
+def _recall_note(who) -> dict:
+    """G186 - the recall entry's word on an owner read from the request and not named by the caller: the person's own to
+    be given and erased, and recalled into no later call, as an entry with no owner never was (W496). An entry kept with
+    no owner while sign-in is off says so, as its row in the log does: it is the one person's, and is never aged out."""
+    from agentic_core.ai.words_owner import SIGN_IN_OFF
+    if who.owner_id is None and who.basis == SIGN_IN_OFF:
+        return {"owner_basis": SIGN_IN_OFF}
+    return {"owner_read_from_request": True} if who.from_request else {}
 
 
 def not_kept(text) -> str:
@@ -874,7 +925,7 @@ class ModelGateway:
                                                                    "article": "A.9.5: no AI gives a religious ruling"}),
                     "model_tokens": None, "model_tokens_basis": REFUSED_TOKENS_BASIS}   # W741 (S18.1)
         #  G149 (FU-3037) - and an ask for a forecast figure, by the one rule, in the same shape
-        _fr3037 = forecast_halt(agent, user_text)
+        _fr3037 = forecast_halt(agent, user_text, prompt)
         if _fr3037:
             _found3037, _halt3037 = _fr3037
             return {"output": _refused_words(_halt3037),
@@ -971,10 +1022,8 @@ class ModelGateway:
         if _unchecked2900:
             response = f"[CONSTITUTIONAL REFUSAL] {GATE_UNAVAILABLE}"
 
-        if keep_text:
-            interaction_logger.log_interaction(agent, prompt, response, owner_id=owner_id)
-        else:                                    # W952 (FU-1189) - that the call was made, and not what was in it
-            interaction_logger.log_interaction(agent, not_kept(prompt), not_kept(response), owner_id=owner_id)
+        _who186 = _keep_call(agent, prompt, response, owner_id, keep_text, user_text)      # G186 - whose words, read once
+        keep_text = _who186.keep
         # W505 (P2.1) — the FLOOR'S OUTPUT is not stored for recall; the USER'S OWN WORDS still are.
         # A first cut dropped the whole "User: … | AI: …" record when the floor served, which also threw
         # away the half recall exists for: what the person said. The interaction LOG above keeps both
@@ -991,13 +1040,14 @@ class ModelGateway:
                                         # W507 (FU-256c) — whether THIS row was produced from a prompt that
                                         # had another request's content prepended. Only a write can know it,
                                         # and without it no per-row disclosure is possible at all.
+                                        **_recall_note(_who186),
                                         **({"from_augmented_prompt": True} if augment else {})},
-                              owner_id=owner_id)   # W333 — tenant-stamped
+                              owner_id=_who186.owner_id)   # W333 — tenant-stamped
         else:
             memory.add_memory(f"User: {prompt} | AI: {response}",
-                              metadata={"agent": agent,
+                              metadata={"agent": agent, **_recall_note(_who186),
                                         **({"from_augmented_prompt": True} if augment else {})},
-                              owner_id=owner_id)   # W333 — tenant-stamped
+                              owner_id=_who186.owner_id)   # W333 — tenant-stamped
         # W428 — DISCLOSED, not silent. A profile that shapes output without the caller being able
         # to tell is the same opacity §10 spent this cycle removing from the quality record.
         return {"output": response, "served_by": served_by, "is_external": is_external,
@@ -1014,6 +1064,7 @@ class ModelGateway:
                     None if _stored else
                     f"{GATE_UNAVAILABLE}: the policy gate never checked this answer, so nothing of it was"
                     " stored for recall" if _unchecked2900 else
+                    MATERIAL_BASIS if _material186() else
                     NOT_KEPT_BASIS if not keep_text else
                     RECALL_OFF_BASIS if not recall else
                     "the deterministic floor served this, so its structured prose was withheld from the "
@@ -1202,7 +1253,7 @@ class ModelGateway:
                                                                    "article": "A.9.5: no AI gives a religious ruling"}),
                    "model_tokens": None, "model_tokens_basis": REFUSED_TOKENS_BASIS}   # W741 (S18.1)
             return
-        _fr3037 = forecast_halt(agent, user_text)      # G149 (FU-3037) - the one rule on the stream too: said in a
+        _fr3037 = forecast_halt(agent, user_text, prompt)      # G149 (FU-3037) - the one rule on the stream too: said in a
         if _fr3037:                                    # token as well, for a reader of tokens alone (stream())
             _found3037, _halt3037 = _fr3037
             _said3037 = _refused_words(_halt3037)
@@ -1229,23 +1280,23 @@ class ModelGateway:
 
         def _log(text: str, served_by: str | None = None) -> None:
             try:
-                interaction_logger.log_interaction(agent, prompt, text, owner_id=owner_id)
+                _who186 = _keep_call(agent, prompt, text, owner_id, said=user_text)      # G186 - whose words, read once
                 # W505 (P2.1) — the same rule as query_meta, at the second writer. A truth fix is done
                 # only when EVERY writer says the new truth (W475), and this path stores too: the user's
                 # words are kept, the floor's prose is not.
-                if not recall:
-                    pass                         # W1745 (M18) - a call kept for no recall
+                if not recall or not _who186.keep:
+                    pass                         # W1745 (M18) - a call kept for no recall; G186 - or not kept at all
                 elif self._is_floor(served_by):
                     memory.add_memory(f"User: {prompt}",
                                       metadata={"agent": agent, "ai_reply_withheld": "served by the "
-                                                "deterministic floor",
+                                                "deterministic floor", **_recall_note(_who186),
                                                 **({"from_augmented_prompt": True} if augment else {})},
-                                      owner_id=owner_id)
+                                      owner_id=_who186.owner_id)
                 else:
                     memory.add_memory(f"User: {prompt} | AI: {text}",
-                                      metadata={"agent": agent,
+                                      metadata={"agent": agent, **_recall_note(_who186),
                                                 **({"from_augmented_prompt": True} if augment else {})},
-                                      owner_id=owner_id)
+                                      owner_id=_who186.owner_id)
             except Exception:
                 pass
 
@@ -1316,6 +1367,10 @@ class ModelGateway:
         #  stays the model's own count of what it wrote
         from agentic_core.ai import answer_figures as _af8800, forecast_rule as _fr8800
         _figures8800: list = [None]
+        #  G184 (W3543, its review) - a model is told to comment on no verse, and its stream is held from the first words that
+        #  may name one until the answer is whole and read (religious_domain/verse_commentary.py). The floor is told nothing
+        from agentic_core.religious_domain import verse_commentary as _vc184
+        _told184 = _vc184.told(augmented)
         def _final(full: str, served_by: str, is_external: bool, model_tokens: int | None = None,
                    model_tokens_basis: str | None = None, unchecked_post: dict | None = None) -> dict:
             """The terminal frame — and the guardrail is applied BEFORE anything is persisted (refuter
@@ -1336,7 +1391,7 @@ class ModelGateway:
                     full if ok else _NOTICE.strip())
             if _unchecked:
                 try:
-                    interaction_logger.log_interaction(agent, prompt, _out, owner_id=owner_id)
+                    _keep_call(agent, prompt, _out, owner_id, said=user_text)
                 except Exception:
                     pass
             else:
@@ -1397,17 +1452,18 @@ class ModelGateway:
             try:
                 full = shown = ""
                 _read8800 = _af8800.Reader(augmented, (user_text, *_fr8800.asked()))
+                _verse184 = _vc184.Held(agent)
                 _count = None     # W741 (S18.1) - the zero-length CountedText the stream ends with, if any
-                async for token in self._stream_owned_model(augmented):
+                async for token in self._stream_owned_model(_told184):
                     if getattr(token, "model_tokens_basis", None):   # the server's count, not text
                         _count = token
                         continue
                     full += token
-                    _show = _read8800.feed(token)
+                    _show = _verse184.feed(_read8800.feed(token))
                     if _show:
                         shown += _show
                         yield {"token": _show}
-                _show = _read8800.close()
+                _show = _verse184.feed(_read8800.close()) + _verse184.close()
                 if _show:
                     shown += _show
                     yield {"token": _show}
@@ -1467,7 +1523,7 @@ class ModelGateway:
                     continue
                 if not (_key2002 and not self_healer.is_open(_srv2002) and _may_send899(_prov2002)):
                     continue                                       # W899 (FU-610) - the class first
-                _adm2003 = _sl2003.admit_call(_prov2002, outside, max_output=self.max_tokens,
+                _adm2003 = _sl2003.admit_call(_prov2002, _vc184.told(outside), max_output=self.max_tokens,
                                               features=("streaming",), keyed=_keyed2002, data_class=data_class)
                 _outside2002.append(_adm2003["evidence"])
                 if not _adm2003["send"]:
@@ -1483,6 +1539,7 @@ class ModelGateway:
                 try:
                     full = shown = ""
                     _read8800 = _af8800.Reader(outside, (user_text, *_fr8800.asked()))
+                    _verse184 = _vc184.Held(agent)
                     if _prov2002 == "anthropic":
                         import anthropic
                         client = anthropic.AsyncAnthropic(api_key=_key2002)
@@ -1491,11 +1548,11 @@ class ModelGateway:
                         async with client.messages.stream(
                             model=_adm2003["model"],
                             max_tokens=self.max_tokens,
-                            messages=[{"role": "user", "content": outside}],
+                            messages=[{"role": "user", "content": _vc184.told(outside)}],
                         ) as s:
                             async for chunk in s.text_stream:
                                 full += chunk
-                                _show = _read8800.feed(chunk)
+                                _show = _verse184.feed(_read8800.feed(chunk))
                                 if _show:
                                     shown += _show
                                     yield {"token": _show}
@@ -1515,7 +1572,7 @@ class ModelGateway:
                         _pm181.went(_prov2002)
                         async for chunk in await client.chat.completions.create(
                             model=_adm2003["model"],
-                            messages=[{"role": "user", "content": outside}],
+                            messages=[{"role": "user", "content": _vc184.told(outside)}],
                             stream=True,
                             stream_options={"include_usage": True},
                             max_tokens=self.max_tokens,
@@ -1527,11 +1584,11 @@ class ModelGateway:
                             #  the chunk that carries the usage carries no choices
                             delta = (chunk.choices[0].delta.content or "") if chunk.choices else ""
                             full += delta
-                            _show = _read8800.feed(delta) if delta else ""
+                            _show = _verse184.feed(_read8800.feed(delta)) if delta else ""
                             if _show:
                                 shown += _show
                                 yield {"token": _show}
-                    _show = _read8800.close()
+                    _show = _verse184.feed(_read8800.close()) + _verse184.close()
                     if _show:
                         shown += _show
                         yield {"token": _show}

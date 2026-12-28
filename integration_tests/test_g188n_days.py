@@ -1,4 +1,4 @@
-"""MQ10 (the Owner's ruling of 4 Dec 2026; G188, FU-9906) - A LOCAL SNAPSHOT IS KEPT 7 DAYS, WHETHER OR NOT A NEW ONE IS TAKEN, and a
+"""MQ10 (the Owner's ruling of 4 Dec 2026; G188, FU-3821) - A LOCAL SNAPSHOT IS KEPT 7 DAYS, WHETHER OR NOT A NEW ONE IS TAKEN, and a
 clock set wrong does not take them all. Every store and snapshot here is made up; the clock is this file's own."""
 import asyncio
 import json

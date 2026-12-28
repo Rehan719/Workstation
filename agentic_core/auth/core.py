@@ -581,6 +581,7 @@ REVIEWER_REFUSED = (
         ("POST", "/api/v1/people/{vsb_id}/pay-runs/{run_id}/release"),
         #  W1803 - a reversal posts a contra entry to an entity's books (virtual WST): moving money too
         ("POST", "/api/v1/economy/{vsb_id}/postings/{posting_id}/reverse"),
+        ("POST", "/api/v1/economy/{vsb_id}/books/{book}/{entry_id}/reverse"),        # G193 (FU-3554)
         #  W1804 - an invoice is a bill between two entities, and its settlement a transfer between them (virtual WST)
         ("POST", "/api/v1/economy/invoices"),
         ("PUT", "/api/v1/economy/invoices/{invoice_id}"),        # a draft bill's lines changed
@@ -590,9 +591,9 @@ REVIEWER_REFUSED = (
     ("change the platform's settings or switches", (
         ("POST", "/api/v1/organism/config/update"),
         ("POST", "/api/v1/organism/config/reset"),
-        #  review 1 - implementing an approved change applies the configuration it carries: a key no live consumer
-        #  reads is any account's to implement, and a LOW change is approved at its filing once the health gate can
-        #  decide, so this was the same act as config/update by another door
+        #  review 1 - implementing an approved change applies the configuration it carries, and a LOW change is approved at
+        #  its filing once the health gate can decide, so this was the same act as config/update by another door. Both ask
+        #  for an administrator for every setting since G186; a reviewer is refused here first, whatever the change carries
         ("POST", "/api/v1/cca/{cca_id}/implement"),
         #  review 1 - "Owner-invoked" by its own words: it changes which models the platform routes everyone's calls to
         ("POST", "/api/v1/operations/model-health/rebaseline"),
@@ -857,6 +858,13 @@ CHILD_CONSENT_WITHDRAWN = ("Access ended: the guardian withdrew consent for this
 #  route where an adult it does not know could reach it (a board, an event, a message, peer questions) answers it.
 CHILD_MODE_PREFIXES = ("/api/v1/child-mode/", "/api/v1/qep/children/")
 CHILD_MODE_CALLS = (("GET", "/api/v1/auth/me"), ("POST", "/api/v1/auth/sign-out-everywhere"))
+#  G193 (FU-3782) - what still answers a child whose practice record cannot be read: its page, which then holds the ways to get help and
+#  the two things it may say about the platform (G194: a child whose record is damaged can complain about that), telling someone, and
+#  the two calls above. Every other child route is refused, so child mode is not open to it
+CHILD_ALWAYS = (*CHILD_MODE_CALLS, ("GET", "/api/v1/child-mode/home"), ("POST", "/api/v1/child-mode/tell-someone"),
+                ("POST", "/api/v1/child-mode/moderation/tell-someone"),
+                ("POST", "/api/v1/child-mode/my-information"), ("POST", "/api/v1/child-mode/my-information/answer"),
+                ("POST", "/api/v1/child-mode/hard-to-use"))
 CHILD_MODE_ONLY = ("This is a child's account in child mode: it reaches only the child's own screens, so this part of "
                    "the platform is closed to it.")
 
@@ -887,6 +895,9 @@ def _refuse_outside_child_mode(user, request) -> None:
         return
     if not child_may_call(getattr(request, "method", ""), getattr(getattr(request, "url", None), "path", "")):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=CHILD_MODE_ONLY)
+    from agentic_core.auth import child_accounts as _ca193
+    if (str(request.method).upper(), request.url.path) not in CHILD_ALWAYS and _ca193.record_unread(user):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=_ca193.RECORD_SHUT_CHILD)
 
 
 def _signup_1958(acct) -> list:
@@ -1358,7 +1369,7 @@ def _note_loop_acting(user) -> None:
 async def require_admin(user: dict | None = Depends(get_current_user)) -> dict:
     if not auth_enabled():
         return {"username": "admin", "role": "admin"}
-    if not user or user.get("role") != "admin":
+    if not isinstance(user, dict) or user.get("role") != "admin":
         raise HTTPException(status_code=403, detail="Admin access required.")
     return user
 
@@ -1713,6 +1724,9 @@ def _reserved_name_refusal(username: str, *, admin_register: bool, returning: bo
                 f"would be shown every one of them: it cannot be an account's name. Nothing was created.")
     if name == SIGN_IN_OFF_ASKER:                # W1706 - at every path, the administrator's register too
         return ASKER_REFUSED
+    from agentic_core.auth import names as _names_key
+    if _names_key.is_a_key(username):            # at every path: a name that is a key made from another account's
+        return _names_key.A_KEY_REFUSED
     owner = str(single_user_owner().get("owner_id") or "").casefold()
     if not admin_register and owner and name == owner:
         return ("that is the name records made while sign-in was off are owned under (this deployment's single-user "
@@ -1743,9 +1757,14 @@ def reserved_name_held(username) -> str | None:
     return why[:-len(_NOTHING_CREATED)] if why and why.endswith(_NOTHING_CREATED) else why
 
 
-def _name_held_said(username) -> dict:
-    """W1706 - the account listing's mark on an account under a name no account may hold, or nothing at all."""
+def _name_held_said(username, twins=()) -> dict:
+    """W1706 - the account listing's mark on an account under a name no account may hold, or nothing at all. TWINS: the names, as
+    a Windows disk reads them, that more than one account holds; none can be made now, and one made before is said."""
     why = reserved_name_held(username)
+    if twins and not why:
+        from agentic_core.auth import names as _names_tw
+        if _names_tw.one_file(username) in twins:
+            return {"name_shared": _names_tw.TWIN_HELD}      # a mark of its own: this name may be held, beside no twin
     return {"name_reserved": NAME_HELD_SAID.format(why=why)} if why else {}
 
 
@@ -1781,6 +1800,9 @@ async def register(req: RegisterRequest, _admin: dict = Depends(require_admin)):
         users = _load_users_strict()             # W1710 - never written over a store not read whole
         if req.username in users:
             raise HTTPException(status_code=409, detail=f"Username '{req.username}' already exists.")
+        from agentic_core.auth import names as _names_tw
+        if _names_tw.twin(users, req.username):
+            raise HTTPException(status_code=409, detail=_names_tw.TWIN_REFUSED)
         users[req.username] = {
             "user_id": str(uuid.uuid4()),
             "username": req.username,
@@ -1911,6 +1933,9 @@ async def self_serve_signup(req: SignupRequest, request: Request = None):
         if _names_r2.removed_record(req.username) is not None:
             _attempt_count(_addr_su865)
             raise HTTPException(status_code=409, detail=_names_r2.REMOVED_REFUSED)
+        if _names_r2.twin(users, req.username):
+            _attempt_count(_addr_su865)          # it says a name is held, as the 409 above does
+            raise HTTPException(status_code=409, detail=_names_r2.TWIN_REFUSED)
         users[req.username] = {
             "user_id": str(uuid.uuid4()),
             "username": req.username.strip(),
@@ -2052,6 +2077,9 @@ async def list_users(_admin: dict = Depends(require_admin)):
     from agentic_core.auth import entity_service as _es111
     from agentic_core.auth import testers as _testers  # W1673
     users = _load_users_strict()                 # W1710 - an unreadable store is said, never listed as empty
+    from collections import Counter
+    from agentic_core.auth import names as _names_tw
+    _twins = {k for k, n in Counter(_names_tw.one_file(n) for n in users).items() if n > 1}
     return {
         "users": [
             {
@@ -2068,7 +2096,7 @@ async def list_users(_admin: dict = Depends(require_admin)):
                 #  W1950 - review 2: a review account is said as one in the list (its kind and mode), no key on any other
                 **({"review_account": f"{_review_kind_of(u)} {u.get('review_mode')}"} if _review_kind_of(u) else {}),
                 #  W1706 - an account under a name no account may hold is said, and kept (no key on any other)
-                **_name_held_said(u["username"]),
+                **_name_held_said(u["username"], _twins),
                 #  W1900 - a suspended account is said as one (no key on any other)
                 **({"suspended": True, "suspended_at": u.get("suspended_at")} if is_suspended(u) else {}),
                 #  G111 - a service identity is listed as one (its kind and scope), and never counted as a person

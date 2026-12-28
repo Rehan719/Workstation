@@ -14,7 +14,7 @@ import { useIdentity } from '../lib/useIdentity';
 const REPORTS = '/api/v1/support/accessibility-reports';
 const field = 'w-full rounded-lg bg-surface border border-subtle p-3 text-sm text-ink';
 type Receipt = { receipt: string; kept_at: string; said: string; reply_said: string };
-type Report = { id: string; about: string; words: string; page: string; reply_to: string; left_at: string; state: string; answered_at?: string; words_removed_at?: string };
+type Report = { id: string; about: string; words: string; page: string; reply_to: string; left_at: string; state: string; answered_at?: string; words_removed_at?: string; from_a_child?: boolean; for_the_lead?: string };
 const day = (iso: string) => new Date(iso).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }) + ' (UTC)';
 
 //  review 1 - another way, always shown and true when the form is closed: nothing here needs the form or a network
@@ -174,10 +174,11 @@ const Reports: React.FC = () => {
           <li key={r.id} className="rounded-xl border border-subtle bg-surface p-4 space-y-1 text-sm text-ink break-words">
             <p className="font-bold">{r.id}: {r.about === 'format' ? 'another format' : 'a barrier'}, {r.state}</p>
             <p className="text-xs text-ink-muted">Left {day(r.left_at)}{r.page ? `. Page: ${r.page}` : ''}{r.answered_at ? `. Answered ${day(r.answered_at)}` : ''}</p>
+            {r.for_the_lead ? <p data-testid="ax-for-the-lead">{r.for_the_lead}</p> : r.from_a_child && <p className="font-bold">A child wrote this. Only you, the safeguarding lead, can read it. Read it first for danger.</p>}
             <p className="whitespace-pre-wrap">{r.words_removed_at ? `What was written was removed on ${day(r.words_removed_at)}.` : r.words}</p>
             {r.reply_to && <p>Reply to: {r.reply_to}</p>}
-            {r.state !== 'answered' && <Button type="button" aria-label={`A person has answered ${r.id}`} onClick={() => { void answered(r.id); }} className="bg-surface-raised text-ink text-xs">A person has answered it</Button>}
-            {!r.words_removed_at && removing !== r.id && <Button type="button" aria-label={`Remove the words of ${r.id}`} onClick={() => setRemoving(r.id)} className="bg-surface-raised text-ink text-xs">Remove its words</Button>}
+            {r.state !== 'answered' && !r.for_the_lead && <Button type="button" aria-label={`A person has answered ${r.id}`} onClick={() => { void answered(r.id); }} className="bg-surface-raised text-ink text-xs">A person has answered it</Button>}
+            {!r.words_removed_at && !r.for_the_lead && removing !== r.id && <Button type="button" aria-label={`Remove the words of ${r.id}`} onClick={() => setRemoving(r.id)} className="bg-surface-raised text-ink text-xs">Remove its words</Button>}
             {removing === r.id && <AskPerson question={`Remove what was written in ${r.id}?`} kind="confirmation"
               options={[
                 { id: 'keep', label: 'Keep it', differs: 'Nothing changes.', undo: 'Nothing to undo.', recommended: true },

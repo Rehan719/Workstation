@@ -110,7 +110,20 @@ def _load() -> List[Dict[str, Any]]:
     return []
 
 
+def _add(run: Dict[str, Any]) -> None:
+    """FU-3800 - one run added: read whole or refused, added to and written under the lock an erasure takes."""
+    from agentic_core.config import StoreUnavailable, read_json_strict, store_lock
+    with store_lock(_STORE):
+        try:
+            rows = read_json_strict(_STORE, [], expect=list)
+        except StoreUnavailable as e:
+            raise HTTPException(status_code=503, detail=f"{e}; this run was not kept, and what the store held was left as it was") from e
+        _save([*rows, run])
+
+
 def _save(rows: List[Dict[str, Any]]) -> None:
+    from agentic_core import made_files
+    made_files.refuse_ended()                         # FU-3826 - erased while this ran: nothing of theirs comes back
     _STORE.parent.mkdir(parents=True, exist_ok=True)
     atomic_write_json(_STORE, rows[-100:])
 
@@ -371,9 +384,7 @@ async def _execute(req: ForgeRunRequest, owner_id: Optional[str] = None) -> Dict
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "next": "POST /api/v1/genesis/establish to commercialise this as a living VSB IDBO entity.",
     }
-    rows = _load()
-    rows.append(run)
-    _save(rows)
+    _add(run)
     return {k: v for k, v in run.items() if k not in _oi2707.KEYS}      # W2707 - the binding is never answered
 
 
@@ -434,6 +445,9 @@ async def forge_rerun(run_id: str, user: dict | None = Depends(get_current_user)
     """
     for r in _reachable(user):                                 # F04 (W1974) - another's run is no run
         if r["run_id"] == run_id:
+            from agentic_core.ai import words_owner as _wo186      # G186 review 1 - whose words the run holds
+            _wo186.reads_anothers(user, lambda: _oi2707.is_mine(user, r, "owner_id", _STORE), f"the run {run_id}",
+                                  r.get("objective"), r.get("name"))
             # the config as RUN, recovered from the stage outputs rather than from the type list
             #  W805 (FU-823) - BY POSITION: keyed by type, two stages of one type took the last one's configuration
             _outs805 = [o for o in (r.get("stage_outputs") or []) if isinstance(o, dict)]

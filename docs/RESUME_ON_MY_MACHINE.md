@@ -710,10 +710,19 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     three to five people who use the web differently to do three real tasks each, and pay them for their time. A page now
     says what is known to be hard and takes a report from anyone. Default if you say nothing: the page says that no trial
     is recorded, and the row stays open.
-  - FU-3561 (G185, 27 Dec 2026): a signed-in child sees child mode in place of every page, so cannot open the page that
-    takes a report of what is hard to use, nor the one that says what is kept in the browser. Before the children's hold
-    opens, say how a child, or their guardian for them, does both; G176 asks the same of the data complaint page. Default
-    if you say nothing: child mode stays as it is, the children's tools stay held, and the row stays open.
+  - FU-3561 (G185, G194, 27 Dec 2026): a signed-in child can now, on their own screens and in a child's words, complain about
+    what is known of them, say what is hard to use, and read what the device remembers, with the ways to get help first.
+    Only the safeguarding lead reads what a child writes there, never another administrator. Before the children's hold
+    opens, say whether that is how you want it. Default if you say nothing: it stays as built, the lead alone reads it,
+    the children's tools stay held, and the row stays open.
+  - FU-3477 (G162, G194, 27 Dec 2026): the safeguarding lead is told above every page that a concern waits and for how
+    long, but a lead who is not signed in is told nothing, however long it waits. Say whether anything is sent to them
+    away from the platform (an email, a text message or a call), and through which service. Default if you say nothing:
+    nothing is sent, and the row stays open.
+  - FU-3593 (G176, G194, 27 Dec 2026): a removal of a complaint now says why, and the person who complained reads it. Name
+    the second person who must agree when the complaint is about the administrator who answers it (FU-3590 asks who that
+    is). Default if you say nothing: any administrator answers and removes, dated, named and with a reason, and the row
+    stays open.
   - FU-3486 (G170, 26 Dec 2026): confirming the drafted fields takes 96 confirmations, one at a time. A quicker way is
     proposed, not built: each different wording shown once with the rows it stands on, and a dated record kept for
     each field. Say yes or no. Default if you say nothing: you confirm one at a time, as now.
@@ -738,6 +747,25 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     around them are the platform's own, and each says it is a draft. Ask a qualified person to read them, and to say
     whether it is right that a conversation then gives help and nothing else; the row has every sentence. Default if you
     say nothing: they stay as built, marked as a draft.
+  - FU-3820 (G186, 26 Dec 2026): how long to keep an older prompt with nobody's name on it. Every prompt is now kept under
+    the name of the person who sent it, and an erasure reaches it; what was kept before with no name may hold anyone's
+    words, so an erasure cannot reach it, and says so. Give the number of days. Recommended: 30, as an AG-UI run (the
+    same kind of record) is kept. Default if you say nothing: nothing ages them out, and every erasure and every
+    person's own file goes on saying that they may hold the person's words.
+  - FU-3822 (G186, 26 Dec 2026): what a person takes once they are no longer a child. While they are one, their records
+    go to their own guardian alone, and that ends with the guardian's link. Nothing on the platform turns a child's
+    account into an adult's yet, so nobody waits on this. Say whether the grown person takes their own old records.
+    Recommended: yes. Default if you say nothing: those records are in nobody's file. (Settled 27 Dec 2026, as recommended:
+    a guardian's file says recordings the child chose to keep are never in it, and not whether there are any.)
+  - FU-3830 (27 Dec 2026): whether the words of a change request a person filed go when that person is erased. Today
+    their name and account are taken off it and the title, reasons and plan they typed stay, and the erasure, the
+    register and the person's own file say so. Recommended: take the words out of a request that was refused or still
+    waits, and keep those of one that was approved for as long as the change it made is in use. Default if you say
+    nothing: the words stay, and each place goes on saying so.
+  - FU-2109 (28 Dec 2026): the Law and Education reviewers can be tested only with a local model on your machine that can
+    hold a long text at once (20,782 tokens for Law, 16,847 for Education). Your laptop has no such model, so nothing was
+    measured. It joins the check of the graphics card on the bigger machine. Default if you say nothing: both reviewers
+    stay untested and no figure of theirs is relied on.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.

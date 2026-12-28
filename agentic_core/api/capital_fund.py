@@ -1164,6 +1164,8 @@ async def generate_fund_report(req: FundReportRequest, user: dict | None = Depen
     _counted2644 = _oi2644.listed_rows(_caller, fund.get("allocations") or [])
     _named = (_counted2644 if everyone else
               [a for a in (fund.get("allocations") or []) if _yours(a, _caller, _seen)])
+    from agentic_core.ai import words_owner as _wo186         # G186 review 1 - an administrator's report names every one
+    _wo186.reads_anothers(_caller, lambda: all(_yours(a, _caller, _seen) for a in _named), "the fund's allocations")
     portfolio_summary = (
         f"Total capital: {fund['total_capital']} WST\n"
         f"Allocated: {fund['allocated']} WST ({round(fund['allocated']/fund['total_capital']*100, 1)}%)\n"

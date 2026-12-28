@@ -25,6 +25,7 @@ logger = logging.getLogger("workstation.mvp")
 from agentic_core import access_log as _access_log; _access_log.install()  # noqa: E402,E702 - W1746: no full address or query in the request log
 #  W3012 (P15.13): a worker-only library (locks/worker/) is refused if anything in this process imports it
 from agentic_core.lab import ext_runner as _ext3012; _ext3012.install_refusal()  # noqa: E402,E702
+from agentic_core import made_files  # noqa: E402 - FU-3801: a run whose asker has ended is refused in words
 
 from agentic_core.config import settings
 # W746 - imported at boot, so the one host observation opens its first sampling window with the process
@@ -70,6 +71,13 @@ def _json_safe(o):
 @app.exception_handler(RequestValidationError)
 async def _validation_error_survives_its_input(request, exc):
     return JSONResponse(status_code=422, content={"detail": _json_safe(exc.errors())})
+
+
+@app.exception_handler(made_files.Ended)
+async def _asked_by_an_account_that_has_ended(request, exc):
+    """FU-3801 - a run whose asker was erased while it ran: nothing was kept, and that is a refusal and no failure."""
+    return JSONResponse(status_code=401, headers={"WWW-Authenticate": "Bearer"},
+                        content={"detail": "This account has ended, so nothing of this request was kept."})
 
 
 # W583 (P3.25, OWNER ruling 2026-09-27) — WHAT THE PLATFORM RECORDS WHEN IT FAILS.
@@ -171,7 +179,7 @@ async def _horizon_observe(request, call_next):
     #  request and never grants anything: an unresolvable token leaves no user, and the route's own auth
     #  dependency, where it has one, still decides access.
     try:
-        from agentic_core.api._ai_provenance import set_request_user
+        from agentic_core.api._ai_provenance import set_request_account, set_request_user
         set_request_user("")
         _authz = request.headers.get("authorization") or ""
         if _authz.lower().startswith("bearer "):
@@ -194,6 +202,7 @@ async def _horizon_observe(request, call_next):
                         _u = None
                 if _u and _u.get("username"):
                     set_request_user(_u["username"])
+                    set_request_account(_u.get("user_id"))           # G186 (FU-3517)
     except Exception:          # noqa: BLE001 - an invalid token is the route's 401 to give, not this layer's
         pass
     _status, _raised = None, None
@@ -219,7 +228,9 @@ async def _horizon_observe(request, call_next):
     finally:
         try:
             from agentic_core.horizon import membrane as _membrane
-            _membrane.observe_request(request.method, request.url.path,
+            #  FU-3826 - the route's own words: an id or a word typed into the address is nobody's to keep here
+            _at = getattr(request.scope.get("route"), "path", None) or "/".join(request.url.path.split("/")[:4])
+            _membrane.observe_request(request.method, _at,
                                       status=_status, raised=_raised,
                                       wall_ms=round((_t.monotonic() - _t0) * 1000, 3))
         except Exception:             # noqa: BLE001 — a failure to OBSERVE is never a failure to SERVE
@@ -478,7 +489,7 @@ app.include_router(tools_api.router, prefix="/api", dependencies=[_Depends(_get_
 # 32. (W793, FU-984 R5[6]) the Cross-Platform Bridge (wearable, voice, AR scaffolding) is ARCHIVED
 #     (_archive/agentic_core/api/cross_platform.py): stubs nothing in the product called.
 
-# 33. Religion domain (fiqh research, Quran tafsir, halal review, interfaith)
+# 33. Religion domain (fiqh research, the Quran's text by its numbers, halal review, interfaith)
 from agentic_core.api import religion as religion_api
 app.include_router(religion_api.router, dependencies=[_Depends(_get_current_user)])
 
@@ -1422,7 +1433,7 @@ async def _startup():
             _ep2114h.hold(f"the replay at the server's start raised {type(exc).__name__}")
         except Exception:             # noqa: BLE001 - said; the hold layer fails closed when it cannot ask
             logger.error("erasure journal: the hold could not be made")
-    #  G188 (FU-9906; the Owner's ruling MQ10) - a local snapshot older than 7 days is removed at the start, whether or not a new
+    #  G188 (FU-3821; the Owner's ruling MQ10) - a local snapshot older than 7 days is removed at the start, whether or not a new
     #  one is taken (agentic_core/ops/snapshots.py); after the erasure journal, whose replay may still read one. Never raises.
     from agentic_core.ops import snapshots as _snpmq10
     logger.info("local snapshots past their 7 days: %s", _snpmq10.remove_old("the server's start"))
@@ -1433,6 +1444,12 @@ async def _startup():
         logger.info("marketplace sales left open: %s", await _mk156.recover_sales())
     except Exception as exc:          # noqa: BLE001 - said; the next purchase settles them
         logger.warning("marketplace sales left open: not settled (%s)", type(exc).__name__)
+    #  G186 - a bundle a killed restore had opened, a day old, goes from the temporary folder; beside the start, never before it
+    try:
+        from agentic_core.migration import restore as _rs186
+        asyncio.get_running_loop().run_in_executor(None, _rs186.sweep_opened)
+    except Exception as exc:          # noqa: BLE001 - said; the next restore sweeps them
+        logger.warning("bundles left opened: not swept (%s)", type(exc).__name__)
     asyncio.create_task(_vitals_loop())
     # Start the continuous-autonomy circadian heartbeat — the organism runs itself.
     try:

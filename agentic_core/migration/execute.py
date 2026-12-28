@@ -146,12 +146,17 @@ def _acyclic(steps: Dict[str, Dict[str, Any]]) -> List[str]:
     return order
 
 
-def plan(mandate_id: str, steps: Any, *, by: Any) -> Dict[str, Any]:
-    """The mandate's step graph, made by its representative. Refused: a cycle, an unknown predecessor, an autonomy
-    level above A2, an A2 step without a registered kind and digest."""
+def _own(mandate_id: str, by: Any) -> Dict[str, Any]:
     rec = M.current(mandate_id)
     if rec is None or not M.is_representative(by, rec):
         raise Refused("no such mandate", 404)
+    return rec
+
+
+def plan(mandate_id: str, steps: Any, *, by: Any) -> Dict[str, Any]:
+    """The mandate's step graph, made by its representative. Refused: a cycle, an unknown predecessor, an autonomy
+    level above A2, an A2 step without a registered kind and digest."""
+    rec = _own(mandate_id, by)
     try:
         M.refuse_if_exited(M.entity_of(rec))                # review 1 of G37: no new work for an exited business
     except M.Exited as e:
@@ -179,7 +184,11 @@ def plan(mandate_id: str, steps: Any, *, by: Any) -> Dict[str, Any]:
             if p not in out:
                 raise Refused(f"step {s['step_id']} waits on an unknown step")
     order = _acyclic(out)
-    with _lock(mandate_id):
+
+    def again() -> None:                                # G193 (FU-3580) - and the same version still
+        if _own(mandate_id, by)["versions"][-1]["version"] != rec["versions"][-1]["version"]:
+            raise Refused("the mandate changed while this plan was made; nothing was written", 409)
+    with M.acting(mandate_id, Refused, again, by), _lock(mandate_id):
         doc = _read(mandate_id)
         doc["steps"], doc["order"] = out, order
         doc["state"] = "planned"
@@ -189,10 +198,7 @@ def plan(mandate_id: str, steps: Any, *, by: Any) -> Dict[str, Any]:
 
 def move(mandate_id: str, to: str, *, by: Any) -> Dict[str, Any]:
     """The migration's own state, moved only along MOVES, by its representative."""
-    rec = M.current(mandate_id)
-    if rec is None or not M.is_representative(by, rec):
-        raise Refused("no such mandate", 404)
-    with _lock(mandate_id):
+    with M.acting(mandate_id, Refused, lambda: _own(mandate_id, by), by), _lock(mandate_id):
         doc = _read(mandate_id)
         if to not in MOVES.get(doc["state"], ()):
             raise Refused(f"the migration moves from {doc['state']} to one of {', '.join(MOVES[doc['state']]) or 'none'}")

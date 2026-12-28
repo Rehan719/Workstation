@@ -406,7 +406,7 @@ def _reviews(user) -> tuple:
         return [], []
     items, unread = [], []
     for key, r in recs.items():
-        if not isinstance(r, dict) or r.get("state") != sr.IN_REVIEW:
+        if not isinstance(r, dict) or r.get("state") != sr.IN_REVIEW or sr._closed(key, r):     # G184: closed waits on nobody
             continue
         since = str(r.get("submitted_at") or "")
         items.append({"source": "review", "kind": "review", "content_key": key,
@@ -593,7 +593,8 @@ def _data_complaints(user) -> tuple:
         return [], [{"store": "data complaints", "said": e.why}]
     return [{"source": "data_complaint", "kind": "data_complaint", "what": "an answer to a complaint about how a person's data is used",
              "on": f"the data complaint {r['reference']}", "ref": None, "where": WHERE["data_complaint"],
-             "since": r["since"], "said": _ago(r["since"])} for r in rows], []
+             "since": r["since"], "said": _ago(r["since"])} for r in rows
+            if not r["from_a_child"] or child_accounts.may_read_queue(user) or not child_accounts.lead_known()], []
 
 
 def _defects(user) -> tuple:
@@ -889,7 +890,7 @@ async def what_waits(within_days: int = 30, user: dict | None = Depends(get_curr
     if _decider(user):
         from agentic_core.api import method as _md
         try:
-            items += _amendments_waiting(await _md.list_amendments())
+            items += _amendments_waiting(await _md.list_amendments(user=user))
         except HTTPException as e:
             if e.status_code != 503:
                 raise

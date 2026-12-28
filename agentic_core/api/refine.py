@@ -294,6 +294,9 @@ def _approved1708(content) -> set:
 from agentic_core.ai import data_class as _dc1754   # W1754 (M27) - NEEDS_NO_CLASS
 
 
+STUDY_NOTES184 = "/api/v1/religion/quran-tafsir"
+
+
 @router.post("/refine")
 @_dc1754.needs_no_class          # W1754 (M27, its review 1) - listed, with why: kept, as test_w1708 holds
 async def refine(req: RefineRequest):
@@ -311,6 +314,18 @@ async def refine(req: RefineRequest):
     #  W1708 (P5.13 FU-2006) - A CARE PLAN, OR A CARE TOOL'S DRAFT, IS NOT REWRITTEN HERE: refused before anything is
     #  composed and sent to the Care page's form, which applies the Care checks and says its tier (_refuse_care1708)
     _refuse_care1708(req)
+    #  G184 (W3543) - NOR IS COMMENTARY ON A VERSE, before a model is called (the Owner's ruling of 27 December 2026): an
+    #  instruction that asks for it, of the draft's verse or another; a draft of the study notes page; or a draft that
+    #  carries that page's headings. The person's own draft is returned as it was, with what they can do
+    from agentic_core.religious_domain import verse_commentary as _vc184
+    if (str(req.source_endpoint or "").split("?")[0].rstrip("/") == STUDY_NOTES184 or _vc184.asks(req.instruction, req.previous)
+            or _vc184.is_commentary(req.previous)):
+        from agentic_core.api._ai_provenance import no_reply_evidence
+        prov = {"served_by": "none", "is_external": False, "composed": False, "routed_by": "verse_commentary",
+                **no_reply_evidence(), "basis": _vc184.RULE}
+        return {"refine_id": uuid.uuid4().hex[:10], "refined": req.previous, **_vc184.answer(), "refine_withheld": True,
+                "review_note": f"{_vc184.SAID} Your draft is as it was.", "ai_provenance": prov,
+                "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     what = f" ({req.context})" if req.context else ""
     prompt = (
         f"You are refining an existing draft{what}. Apply the user's instruction and return the FULL "

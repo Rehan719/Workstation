@@ -210,8 +210,22 @@ class GenerateRequest(BaseModel):
     output_types: list[str]
 
 
+def _files_of(file_ids: list, user: dict | None) -> list:
+    """G186 (FU-3517), review 1 - the uploads these ids name that the caller may reach, read by may_reach as every other
+    reader of the uploads reads them. Another person's CV was composed into the caller's document, and its file name
+    answered, for whoever named its id; now it is an id that names nothing."""
+    from agentic_core.ai import words_owner as _wo186
+    from agentic_core.auth import owner_ids as _oi186
+    from agentic_core.ingestion.api import ingestion_manager
+    u = user if isinstance(user, dict) else None
+    out = [e for e in ingestion_manager.registry if isinstance(e, dict) and e.get("file_id") in file_ids
+           and _oi186.may_reach(u, e)]
+    _wo186.reads_anothers(u, lambda: all(_oi186.is_mine(u, e) for e in out), "the uploads named")
+    return out
+
+
 @router.post("/generate", openapi_extra={"x-review-tool": "career_generator"})
-async def generate_career_docs(req: GenerateRequest):
+async def generate_career_docs(req: GenerateRequest, user: dict | None = Depends(get_current_user)):
     """
     Generate one or more career documents using uploaded file content + AI.
     Returns a list of generated documents.
@@ -240,20 +254,17 @@ async def generate_career_docs(req: GenerateRequest):
     _unread: List[Dict[str, Any]] = []
     if req.file_ids:
         try:
-            from agentic_core.ingestion.api import ingestion_manager
-            registry = ingestion_manager.registry
-            for entry in registry:
-                if entry.get("file_id") in req.file_ids:
-                    text = (entry.get("extracted_text") or "").strip()
-                    category = entry.get("category", "document")
-                    if text and entry.get("status") == "EXTRACTED":
-                        #  W856 (FU-1059) - the whole of what the candidate recorded (it was cut at 600 characters a
-                        #  file here, while the answer said it assembled only what the candidate recorded)
-                        profile_context += f"\n[{category.upper()}]\n{text}\n"
-                    else:
-                        _unread.append({"filename": entry.get("filename"),
-                                        "status": entry.get("status") or "NOT_EXTRACTED",
-                                        "basis": entry.get("extraction_basis") or ""})
+            for entry in _files_of(req.file_ids, user):
+                text = (entry.get("extracted_text") or "").strip()
+                category = entry.get("category") or "document"   # none named: it read as nothing recorded
+                if text and entry.get("status") == "EXTRACTED":
+                    #  W856 (FU-1059) - the whole of what the candidate recorded (it was cut at 600 characters a
+                    #  file here, while the answer said it assembled only what the candidate recorded)
+                    profile_context += f"\n[{category.upper()}]\n{text}\n"
+                else:
+                    _unread.append({"filename": entry.get("filename"),
+                                    "status": entry.get("status") or "NOT_EXTRACTED",
+                                    "basis": entry.get("extraction_basis") or ""})
         except Exception:
             pass
 
@@ -302,7 +313,7 @@ async def generate_career_docs(req: GenerateRequest):
         #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the candidate's record
         from agentic_core.ai import data_class as _dc1754
         with _dc1754.by_rule(["employment"], prompt, _record856.get("material")):
-            content, provenance = await ai_text(prompt, "career_generator",
+            content, provenance = await ai_text(prompt, "career_generator", owner_id=request_owner_id(user if isinstance(user, dict) else None),
             user_text=person_said(req.instructions), **_record856)
         _cut856 = material_cut_said(provenance, "THE CANDIDATE RECORD")
         if _cut856:
@@ -368,7 +379,7 @@ class JobSearchRequest(BaseModel):
 
 
 @router.post("/job-search", openapi_extra={"x-review-tool": "career_job_search"})
-async def job_search(req: JobSearchRequest):
+async def job_search(req: JobSearchRequest, user: dict | None = Depends(get_current_user)):
     """
     Synthesise ILLUSTRATIVE example listings tailored to the candidate's profile — AI synthesis, not a
     live job board (W454, ledger 1.6 / R5.0). The old prompt asked the model to invent a URL and a
@@ -382,13 +393,11 @@ async def job_search(req: JobSearchRequest):
     profile_summary = ""
     if req.file_ids:
         try:
-            from agentic_core.ingestion.api import ingestion_manager
-            for entry in ingestion_manager.registry:
-                if entry.get("file_id") in req.file_ids:
-                    text = entry.get("extracted_text", "")
-                    if text:
-                        #  W856 (FU-1059) - the whole document (it was cut at 300 characters here, silently)
-                        profile_summary += text + "\n"
+            for entry in _files_of(req.file_ids, user):
+                text = entry.get("extracted_text", "")
+                if text:
+                    #  W856 (FU-1059) - the whole document (it was cut at 300 characters here, silently)
+                    profile_summary += text + "\n"
         except Exception:
             pass
 
@@ -413,7 +422,7 @@ async def job_search(req: JobSearchRequest):
     #  W1754 (M27; W1508's row) - declares by the one rule (data_class.by_rule): the candidate's profile and search
     from agentic_core.ai import data_class as _dc1754
     with _dc1754.by_rule(["employment"], prompt, _search856.get("material")):
-        raw, provenance = await ai_text(prompt, "career_job_search",
+        raw, provenance = await ai_text(prompt, "career_job_search", owner_id=request_owner_id(user if isinstance(user, dict) else None),
             user_text=person_said(req.query, req.instructions), **_search856)
 
     # W574 (M1 R5.1) — THE PROMPT'S OWN FIELD TEMPLATE CAME BACK AS A JOB LISTING. The deterministic
@@ -488,7 +497,7 @@ class UseListingRequest(BaseModel):
 
 
 @router.post("/job-search/use")
-async def mark_listing_used(req: UseListingRequest):
+async def mark_listing_used(req: UseListingRequest, user: dict | None = Depends(get_current_user)):
     """W454 (refuter F1) — this returned `{"status": "saved"}` and persisted NOTHING while the page flipped
     the card to a green 'Set as Target Job Ad' and the generator never saw the role. Now the listing is
     INGESTED as a `job_ad` entry — the same registry the Studio's upload slots read and the generator
@@ -503,6 +512,8 @@ async def mark_listing_used(req: UseListingRequest):
             + (f"Salary estimate: {req.salary_estimate}\n" if req.salary_estimate else "")
             + f"\n{req.description}\n")
     entry = ingestion_manager.ingest_text(text, filename=f"illustrative-listing-{(req.title or 'role')[:40]}.md",
-                                          category="job_ad")
+                                          category="job_ad",
+                                          #  FU-3826 - whose it is: it was kept with no owner, so no erasure reached it
+                                          owner_id=request_owner_id(user) if isinstance(user, dict) else None)
     return {"status": "attached", "listing_id": req.listing_id or None, "file_id": entry.get("file_id"),
             "category": "job_ad", "title": req.title, "illustrative": True}

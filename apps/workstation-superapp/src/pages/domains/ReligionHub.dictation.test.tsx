@@ -23,7 +23,7 @@ function serve() {
     { ok: false, status: 404, statusText: '', json: async () => ({ detail: `not served in this test: ${url}` }) })));
 }
 
-const TOOLS: [string, string][] = [['dialogue', 'Research question'], ['tafsir', 'Generate tafsir'],
+const TOOLS: [string, string][] = [['dialogue', 'Research question'], ['tafsir', 'Show the passage'],
   ['halal', 'Screen ingredients'], ['hadith', 'Study hadith']];
 
 describe('ReligionHub: no tool takes religious text by voice (F02, W1971)', () => {
@@ -35,7 +35,7 @@ describe('ReligionHub: no tool takes religious text by voice (F02, W1971)', () =
   it('draws no dictation button on any of its four tools', async () => {
     serve();
     render(<MemoryRouter initialEntries={['/religion?tab=dialogue']}><AdaptiveUIProvider><ReligionHub /></AdaptiveUIProvider></MemoryRouter>);
-    const tabs: Record<string, string> = { dialogue: 'Dialogue', tafsir: 'Tafsir', halal: 'Halal Review', hadith: 'Hadith' };
+    const tabs: Record<string, string> = { dialogue: 'Dialogue', tafsir: 'Passages', halal: 'Halal Review', hadith: 'Hadith' };
     for (const [tab, submit] of TOOLS) {
       fireEvent.click(screen.getByRole('button', { name: tabs[tab] }));
       await waitFor(() => expect(screen.getByRole('button', { name: new RegExp(submit) })).toBeTruthy());

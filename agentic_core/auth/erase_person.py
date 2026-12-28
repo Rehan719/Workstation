@@ -60,13 +60,14 @@ def main(argv=None) -> int:
     if _es111.looks_like(acct):                                # G111 - not a person: revoked and kept, never erased
         return _ra._refuse(_es111.NOT_ERASED)
     from agentic_core import retention
-    print(retention.before_said(acct))                         # FU-9906 review 2: what goes, before the act
+    print(retention.before_said(acct))                         # FU-3821 review 2: what goes, before the act
     try:
         typed = input(f"{username}: role {acct.get('role', '-')}, made {acct.get('created_at', '-')}"
                       f"{' (removed before; its records stayed under the name)' if removed_before else ''}. Its "
                       "access ends first; then every store the retention register gives an erasure is erased of "
                       "this person, what the rules keep is listed, and so are the stores the register names that "
-                      "this erasure does not reach (M12 review 2). Type its name again to erase it: ")
+                      "this erasure does not reach (M12 review 2): older prompt rows with nobody's name, or under "
+                      "another person's, may hold this person's words and are not erased (G186). Type its name again to erase it: ")
     except (EOFError, KeyboardInterrupt):
         return _ra._refuse("the name was not typed again")
     if typed != username:
@@ -407,6 +408,8 @@ def _replay_self_deletes(lines, via: str, out: dict) -> None:
     """G58 (FU-2859) - every self_deleted line run again (always: a restore of one store brings records back while
     the account still exists). A row that cannot run stops the replay, which holds."""
     import importlib
+    from agentic_core.auth import one_delete
+    left = {}                                    # FU-3782 - each file that stays shut, once for what it holds
     for e in lines:
         if e.get("event") != "self_deleted" or e["store"] == "one_thing":
             continue
@@ -414,6 +417,9 @@ def _replay_self_deletes(lines, via: str, out: dict) -> None:
         mod, fn = target.split(":", 1)
         try:
             n = getattr(importlib.import_module(mod), fn)(e["name"], e["user_id"], e["at"], e.get("part") or "")
+        except one_delete.StaysShut as exc:
+            n = exc.done
+            left.update({(r["file"], r["what"]): r for r in exc.rows})
         except Exception as exc:                 # noqa: BLE001 - stopped, held
             out["stopped"] = f"a self-service delete could not be replayed ({type(exc).__name__})"
             return
@@ -422,10 +428,11 @@ def _replay_self_deletes(lines, via: str, out: dict) -> None:
             out["replayed"] += 1
             out["self_deletes_replayed"] = out.get("self_deletes_replayed", 0) + 1
             out["erased_again"].append(e.get("id"))
+    if left:
+        out["shut"] = list(left.values())
     ones = [e for e in lines if e.get("event") == "self_deleted" and e["store"] == "one_thing"]
     if not ones:
         return
-    from agentic_core.auth import one_delete
     try:
         again, shut = one_delete.replay(ones)
         for e in again:
@@ -434,7 +441,7 @@ def _replay_self_deletes(lines, via: str, out: dict) -> None:
         out["stopped"] = f"a self-service delete could not be replayed ({type(exc).__name__})"
         return
     if shut:
-        out["shut"] = shut
+        out["shut"] = [*out.get("shut", []), *shut]
     if again:
         out["replayed"] += len(again)
         out["self_deletes_replayed"] = out.get("self_deletes_replayed", 0) + len(again)
@@ -599,7 +606,11 @@ def shut_said(rows) -> str:
     by = {}
     for r in rows:
         by.setdefault(r["file"], []).append(r)
-    return " ".join(SHUT_SAID.format(file=pathlib.Path(f).name, why=rs[0]["why"], what="; ".join(r["what"] for r in rs)) + "."
+    from agentic_core.auth.one_delete import MANY
+
+    def named(f, rs):                            # one of many files is named with its folder, so it can be found
+        return "/".join(pathlib.Path(f).parts[-2 if rs[0]["kind"] in MANY else -1:])
+    return " ".join(SHUT_SAID.format(file=named(f, rs), why=rs[0]["why"], what="; ".join(r["what"] for r in rs)) + "."
                     for f, rs in by.items())
 
 
@@ -714,7 +725,10 @@ def journal_erased(name: str, acct, report) -> dict:
     """retention.erase's last step: the completed erasure's key and counts, one line."""
     done = {d["store"]: d["removed"] for d in ((report or {}).get("done") or []) + ((report or {}).get("hooks") or [])}
     return _append({"event": "erased", "name": str(name), "user_id": (acct or {}).get("user_id"), "counts": done,
-                    "access_log": access_log_note(name, acct)})
+                    "access_log": access_log_note(name, acct),
+                    #  G186 - what this erasure could not reach, in its own record: never read later as "all is erased"
+                    "not_reached": [s for s in ((report or {}).get("unowned"), (report or {}).get("left_behind"),
+                                              (report or {}).get("not_reached")) if s]})
 
 
 def access_log_note(name: str, acct) -> dict:

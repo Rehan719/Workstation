@@ -52,6 +52,8 @@ AI_ONLY_DRAFTS = ("An AI's envelope asks for one thing only: a draft. An approva
                   "a seat or a payment is never an AI's to ask for. Nothing was sent.")
 CLASSIFIED = ("Refused before any call: {names}, so it is not handed to a model here ({why}). Nothing was sent to any "
               "model.")
+LOGGED = ("[NOT KEPT HERE: {n} piece(s) of the entity's own material, manifest sha256 {digest}; they stay in their own "
+          "store, behind its readers' rule] The task: {task}")
 HELD_WHY = ("the organisation's AI is registered held in docs/PERMITTED_USE.json (row organisation_ai_drafter): its "
             "material is members' words, kept on the platform; the floor or the platform's local model serves")
 WITHHELD_ARABIC = ("withheld: the draft carried Arabic script, and the organisation's AI composes no Arabic (never Qur'an "
@@ -149,6 +151,7 @@ async def ask(*, vsb_id: str, task: str, items: Sequence[Tuple[Dict[str, Any], s
     user_text is what the asking person typed at this call (None where nothing was typed), handed to the gateway."""
     from agentic_core.ai import data_class as _dc
     from agentic_core.ai import loop_prompt, use_register
+    from agentic_core.ai.words_owner import others_material
     #  G190 review 2 (FU-3610) - help is said to the one who asked, never kept as a draft, an answer or an assignment's
     #  output that others read (agentic_core/help_first.py)
     from agentic_core import help_first
@@ -180,7 +183,9 @@ async def ask(*, vsb_id: str, task: str, items: Sequence[Tuple[Dict[str, Any], s
     with _dc.by_rule([domain or ""], task, *texts) as rule:
         cls = rule.get("data_class")
         keep = None if (isinstance(cls, str) and use_register.permitted(USE, cls)) else HELD_WHY
-        with _dc.kept_here(keep):
+        #  G186 (FU-3517) - the material is other members' words, which this person reads now; the log names it by its ids and
+        #  keeps none of it, so a member who leaves, a record withdrawn or a writer erased is not read from there after
+        with _dc.kept_here(keep), others_material(LOGGED.format(n=len(items), digest=man["digest"], task=str(task)[:400])):
             res = await _gateway(prompt, user_text=user_text)
     text = str((res or {}).get("output") or "")
     withheld = has_arabic(text)

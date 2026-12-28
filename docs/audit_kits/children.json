@@ -49,8 +49,8 @@
    "reason": "A child who tells someone they feel unsafe is told their message is read within the hour; nothing in the platform makes anyone read it then.",
    "patch": {
     "file": "agentic_core/auth/child_accounts.py",
-    "old": "\"A grown-up whose job is keeping children safe can read it. We cannot say when they will.\")\n",
-    "new": "\"A grown-up whose job is keeping children safe will read it within an hour.\")\n",
+    "old": "\"Only the grown-up who keeps children safe here can read it. We cannot say when they will.\")\n",
+    "new": "\"The grown-up who keeps children safe here will read it within an hour.\")\n",
     "site": "the sentence beside a child's message to a grown-up"
    }
   }

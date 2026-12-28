@@ -136,7 +136,19 @@ KEEP_BUILT = ("Built: a recording is scored on this platform's own machine. With
 #  "tell someone" message reaches the Owner. The lead's training is after build complete (FU-2076, open).
 SAFEGUARDING_LEAD = "the Owner"
 TELL_SOMEONE = ("If something online or offline has upset you or made you feel unsafe, you can tell someone here. "
-                "A grown-up whose job is keeping children safe can read it. We cannot say when they will.")
+                "Only the grown-up who keeps children safe here can read it. We cannot say when they will.")
+#  THE OWNER'S RULING of 27 December 2026 (FU-3740). Asked "When a child's worry or complaint is about the safeguarding lead, may
+#  another administrator read it instead?", the Owner answered "No, lead only". So the child is told before writing, beside every
+#  box the lead reads and not behind a press. Childline's cost and hours are not said: its page has not been read (FU-3520).
+ABOUT_THE_READER = ("Is it about the grown-up who keeps children safe here? Then do not write it in this box. Tell another "
+                    "grown-up you trust, or contact Childline on 0800 1111. If you are in danger, call 999. You can tell us "
+                    "about anything else here.")
+#  the same, for a grown-up (the guardian's page and the open page for a complaint about data)
+FROM_A_CHILD = ("When a child writes to us from their own page (Tell someone, a complaint, or what is hard to use), only the "
+                "safeguarding lead reads it, and nobody else here. That is so even when it is about the lead. So the child is told, "
+                "before writing, not to write about the lead there, but to tell another grown-up they trust or contact Childline "
+                "on 0800 1111, and to call 999 if they are in danger. While no lead is known, nobody here can read it, and the "
+                "child is told that too.")
 #  THE CHILD IS TOLD WHAT IS TRUE NOW (G162's review, the coordinator's direction of 2026-12-26). While no account is known
 #  as the lead's nobody can read a message (may_read_queue), so nothing a child reads says that anybody can: it says first to
 #  tell a grown-up they trust, then the ways above, then that the words are kept. Read again each time the words are shown,
@@ -366,6 +378,29 @@ def consent_refusal(child_id) -> str | None:
         return CONSENT_UNREAD
 
 
+#  G193 (FU-3782) - A CHILD WHOSE RECORD CANNOT BE READ: one damaged file closes child mode to that child alone. What the record holds
+#  is not known, so nothing of the child is shown or acted on; telling someone, the ways to get help and what a child
+#  may say about the platform (G194) still answer, for this child too. The guardian's consent, its switches and its withdrawal stand in another store and stay in the guardian's hands.
+RECORD_SHUT_CHILD = ("Your page cannot be opened just now. You did nothing wrong. Ask your grown-up to help. You can still tell someone. "
+                     "If you are in danger right now, call 999.")
+RECORD_SHUT = ("A record kept for {n} cannot be read, so child mode is not opened for this child and nothing of theirs is shown or "
+               "changed. Ask the administrator of this platform to mend the children's records. To get help, call 999 if somebody is in "
+               "danger; every other way to get help on this platform still answers.")
+
+
+def record_unread(acct) -> bool:
+    """Whether the practice record of this child, or of its guardian (who notes the child's practice there), cannot be read whole."""
+    from agentic_core.api import qep_children as _qc
+    c = acct.get("child") if isinstance(acct.get("child"), dict) else {}
+    return any(_qc.unread(n) for n in (acct.get("username"), c.get("guardian")) if isinstance(n, str) and n)
+
+
+def _record_read_or_refused(acct) -> None:
+    if record_unread(acct):
+        c = acct.get("child") if isinstance(acct.get("child"), dict) else {}
+        raise NotChildMode(RECORD_SHUT.format(n=c.get("display_name") or "this child"))
+
+
 def withdrawn(child_id) -> bool:
     """Whether this child's consent does not stand: the guardian withdrew it, or it cannot be known (consent_refusal)."""
     return consent_refusal(child_id) is not None
@@ -569,10 +604,18 @@ def _withdraw(acct: dict, by) -> dict:
     #  G47 (W1920, FU-2838) - the child's facts (sittings, portions noted, limits, theme) and any code issued for it
     if erase_hook(acct["username"], {"user_id": acct["user_id"]}):
         erased.append("the child's facts, limits and theme, any recordings kept, and any code issued for it")
+    #  G186 (FU-3516): the guardian's own file may hold them: none made or part made outlives the withdrawal
+    from agentic_core.migration import bundle as _b186
+    fetched = ""
+    try:
+        if _b186.erase_account_hook(acct["username"], acct):
+            erased.append("every bundle held on the server until fetched")
+    except _b186.StillOpen:                     # its own request ends it: one being packed is refused at its end, one sent is removed
+        fetched = "; a bundle that was being packed or fetched at this moment, until its request ends"
     return {"child": acct["username"], "withdrawn_at": d[acct["user_id"]]["withdrawn_at"], "erased": erased,
             "kept": ("the withdrawal itself (who and when); any message the child sent with tell someone, a "
                      "safeguarding record kept for the safeguarding lead"
-                     + ("" if can_be_read() else "; no lead is known yet, so nobody here can read it"))}
+                     + ("" if can_be_read() else "; no lead is known yet, so nobody here can read it") + fetched)}
 
 
 def _erase_practice(name: str) -> int:
@@ -697,8 +740,13 @@ def tell_someone_said() -> dict:
     """What a child reads beside "tell someone", as it stands at this moment."""
     known = can_be_read()
     return {"said": TELL_SOMEONE if known else TELL_NOBODY, "lead_named": known,
-            "lead_said": "" if known else KEPT_NOBODY, "urgent": list(URGENT), "sent_said": TOLD if known else TOLD_NOBODY,
+            "lead_said": "" if known else KEPT_NOBODY, "about_reader": ABOUT_THE_READER, "urgent": list(URGENT), "sent_said": TOLD if known else TOLD_NOBODY,
             "kept_only": KEPT_ONLY, "may_not_be_kept": MAY_NOT_BE_KEPT}
+
+
+def _ways_said() -> dict:
+    from agentic_core.auth import child_ways
+    return child_ways.said(can_be_read())
 
 
 def home(acct: dict) -> dict:
@@ -706,11 +754,17 @@ def home(acct: dict) -> dict:
     from agentic_core import holds
     from agentic_core.religious_domain import approval_pack as ap, moderation
     c = acct["child"]
+    if record_unread(acct):                    # G193 - help, tell someone and G194's ways, and nothing else
+        return {"display_name": c["display_name"], "age_band": c["age_band"], "band": holds.BAND, "hello": RECORD_SHUT_CHILD,
+                "tools": [], "learning": [], "ways": _ways_said(),
+                "tell_someone": {**tell_someone_said(), "saw_here": moderation.child_reads_first(acct)},
+                "no_ranking": NO_RANKING, "privacy": PRIVACY, "theme": child_theme(acct)}
     return {"display_name": c["display_name"], "age_band": c["age_band"], "band": holds.BAND,
             "hello": f"Hello, {c['display_name']}! What would you like to do?",
             "tools": [{"id": t["id"], "path": TOOL_PAGES[t["id"]][0], "name": TOOL_PAGES[t["id"]][1]}
                       for t in ap.CHILDREN_TOOLS if t["id"] in TOOL_PAGES],
             "learning": [_feature_now(acct, f) for f in FEATURES],
+            "ways": _ways_said(),                       # G194 - the two things a child may say about the platform itself
             "tell_someone": {**tell_someone_said(), "saw_here": moderation.child_reads_first(acct)},
             "no_ranking": NO_RANKING, "privacy": PRIVACY,
             "theme": child_theme(acct)}        # G47 (W1920) - the theme the guardian chose; the child cannot change it
@@ -765,6 +819,21 @@ def tell(acct: dict, text: str, page: str) -> dict:
     now = tell_someone_said()                           # asked again once it is kept: what stood before may not stand now
     return {"sent": True, "said": now["sent_said"], "tell_someone": now,
             "lead_named": now["lead_named"], "lead_said": now["lead_said"], "urgent": now["urgent"]}
+
+
+#  review 1 of G194 - WHAT A CHILD WRITES IN THE OTHER BOXES OF CHILD MODE MAY BE A CONCERN OF HARM (auth/child_ways.py). No
+#  machine reads it to decide: each one is put before the lead here, the concern's way, the moment it is kept. The words stay
+#  where they are kept (so that taking them out there takes them out), and who wrote it is not known here either.
+WROTE = ("A child wrote to us in child mode. Read it now, for danger first. Its number is {number}. You can find it {where}. Which "
+         "child wrote it was not kept.")
+WHERE_COMPLAINT = "in the Feedback inbox, under the complaints about data"
+WHERE_HARD = "with the accessibility reports"
+
+
+def a_child_wrote(number: str, where: str) -> None:
+    _append({"at": _now(), "child": "not kept", "display_name": "A child; which one was not kept", "page": "",
+             "text": WROTE.format(number=number, where=where), "to": "the safeguarding lead", "lead_named": can_be_read(),
+             "id": f"sg-{_secrets.token_hex(8)}"})
 
 
 def _append(line: dict) -> None:
@@ -914,12 +983,24 @@ def may_be_told(user) -> bool:
 
 
 def waits_said() -> str:
-    """That a concern waits, or may, in words that say nothing else; "" when none does."""
+    """That a concern waits, or may, and for how long the one sent first has, in words that say nothing else; "" when none does."""
     try:
         rows, unread = read_queue()
     except OSError:
         return MAY_WAIT
-    return WAITS if any(c["waiting"] for c in rows) else MAY_WAIT if unread else ""
+    sent = [c.get("at") for c in rows if c["waiting"]]
+    if sent:
+        return f"{WAITS} {waited_said(sent)}"
+    return MAY_WAIT if unread else ""
+
+
+def waited_said(sent: list) -> str:
+    """FU-3477 - how long, from the times the concerns were sent: the longest. A time that cannot be read is never a short one."""
+    from agentic_core.api import _waiting_people as _wp
+    times = [_wp._when(s) for s in sent]
+    if None in times:
+        return "How long it has waited is not known."
+    return f"It has been {_wp.waited(min(times).isoformat())}."
 
 
 def _line(raw: str):
@@ -1101,7 +1182,7 @@ def mark(user, concern_id: str, act: str, note: str, typed: str = "") -> dict:
 def guardian_page(user) -> dict:
     kids = children_of(user)
     return {"children": [{**record_of(a), "notice": signup_notice(a)} for a in kids],
-            "headings": headings(), "no_ranking": NO_RANKING, "privacy": PRIVACY}
+            "headings": headings(), "no_ranking": NO_RANKING, "privacy": PRIVACY, "from_a_child": FROM_A_CHILD}
 
 
 def headings() -> list:
@@ -1244,6 +1325,7 @@ def _own_child(user, child_name: str) -> dict:
     acct = _guardians_child(user, child_name)
     if withdrawn(acct["user_id"]):
         raise NotChildMode("Consent for this child was withdrawn; nothing can be done for it.")
+    _record_read_or_refused(acct)
     return acct
 
 
@@ -1334,6 +1416,7 @@ def child_of_account(acct: dict) -> dict:
         raise NotChildMode("This child account has no verified guardian's consent, so it cannot be signed in.")
     if not holds.is_open("H24", acct):
         raise NotChildMode("Child accounts are held from the public (H24).")
+    _record_read_or_refused(acct)
     return acct
 
 
@@ -1515,12 +1598,28 @@ def view(user, child_name: str) -> dict:
             "not_a_score": NOT_A_SCORE, "sent": NOTHING_SENT, "band": GUARDIAN_HOLD}
 
 
+KEPT_NEVER_IN_A_FILE = ("Recordings your child chose to keep are never in this file, without saying whether there are any: they "
+                        "were promised to the child alone.")
+
+
+def file_view(user, child_name: str) -> dict:
+    """The guardian's view as a file the guardian takes away holds it (FU-3822, G186 step 3): the same facts, and of kept
+    recordings only that they are never here, in the same words whether or not there are any."""
+    v = view(user, child_name)
+    days = [{k: x for k, x in d.items() if k != "recorded"} for d in v["days"]]
+    return {**v, "days": days, "digest": _digest_lines(v["display_name"], days), "recordings": KEPT_NEVER_IN_A_FILE}
+
+
 def digest(user) -> dict:
     """The in-app digest: one entry per child of this guardian's, the last DIGEST_DAYS days as facts. Never sent."""
     _guardian_open(user)
     out = []
     for acct in children_of(user):
         if withdrawn(acct["user_id"]):
+            continue
+        if record_unread(acct):                         # G193 - said for this child; the others are shown
+            out.append({"child": acct["username"], "display_name": acct["child"]["display_name"],
+                        "lines": [RECORD_SHUT.format(n=acct["child"]["display_name"])]})
             continue
         v = view(user, acct["username"])
         out.append({"child": v["child"], "display_name": v["display_name"], "lines": v["digest"]})

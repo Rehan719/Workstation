@@ -20,6 +20,12 @@ one run on a hosted runner's processor, not on the release machine.
                 55 s, inside WAIT_COMMON, and seven more of the heaviest's memory (58.5 MiB each, over the 328.4 MiB the
                 process stood at) is 738 MiB of the 1,024. One past it WAITS in the queue, for at most WAIT_MOST
                 seconds, and is then told the platform is busy. Signing in is not held behind them (NOT_A_HEAVY_WRITE).
+                SET AGAIN FROM A MEASUREMENT (G195, FU-3473), and still 7: docs/release_caps_together_2026-12-27.json, GitHub's
+                runner under the caps. The heaviest change took 4.9 s alone (founding an entity). Bare division gives 12, but
+                the run shows that work in a crowd costs more than its share: a composed journey is 2.4 s alone, and of 7 at
+                once the last ended at 21.7 s, 1.27 times the sum; of 10 at 33.9 s, 1.39 times; of 14 at 53.3 s, 1.56 times. So
+                seven of the heaviest would end at about 44 s, inside WAIT_COMMON, and ten at about 68 s, past it; 8 and 9 were
+                not tried. /health waited 3.4 s at most beside 7, 5.1 s beside 10. Memory is no bound (359.2 MiB at most).
 A read of a kind the record does not hold can be heavier than any it does: the limit bounds how many wait, never how long
 one request takes.
   ONE CALLER    at most half of either (CALLER_IN_HAND, CALLER_WRITES), so no one person fills the queue for everyone. A

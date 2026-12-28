@@ -5,6 +5,7 @@ import collections
 import time
 import json
 from typing import Dict, Any, List, Callable, Type, Optional
+from agentic_core.ai.words_owner import as_platform_work as _as_work186
 from .event_types import BiomimeticEvent
 from agentic_core.network.p2p_stack_v137 import Libp2pStack
 
@@ -59,6 +60,7 @@ class AsyncEventBus:
             self._worker_task = None
             logger.info("AsyncEventBus: Neural Bus processing stopped.")
 
+    @_as_work186("the event bus")                 # G186 (FU-3517) - one worker for every publisher's events
     async def _worker(self):
         while self._is_running:
             try:

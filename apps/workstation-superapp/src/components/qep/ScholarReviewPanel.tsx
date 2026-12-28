@@ -19,6 +19,7 @@ interface Item {
   submitted_at?: string; reviewer_id?: string | null; reviewed_at?: string | null; served_by?: string | null; served_by_basis?: string;
   decision_note?: string | null; entered_by?: string | null; attestation?: string | null;
   body_hash?: string;                       // review 2 of M36 - the fingerprint of the text shown
+  closed?: string;                          // G184 (W3543) - why nobody can approve it: a model's commentary on a verse
 }
 interface Footing { authentication: string; who_adds_a_scholar: string; who_decides: string }
 //  W1809 (merged round M40, P5.20 clause 8) - THE AUTOMATED SCREEN, BESIDE AN ITEM AND NEVER INTO IT. The queue's answer
@@ -229,11 +230,12 @@ const ScholarReviewPanel: React.FC = () => {
               </p>
             )}
             <EditionActNote contentKey={it.content_key} />
-            <div className="flex gap-2 mt-2">
+            {it.closed && <p className="text-xs text-warn font-semibold mt-2" data-testid="scholar-item-closed">{it.closed}</p>}
+            {!it.closed && <div className="flex gap-2 mt-2">
               <Button type="button" disabled={busy || !chosen} onClick={() => setDeciding(it.content_key)} className="text-xs">Approve</Button>
               <Button type="button" disabled={busy || !chosen} onClick={() => setDeciding(it.content_key)} className="text-xs">Reject</Button>
-            </div>
-            {deciding === it.content_key && chosen && (
+            </div>}
+            {deciding === it.content_key && chosen && !it.closed && (
               <DecisionCard question={`Decide this item as ${status?.roster?.[chosen]?.name || chosen}?`}
                 why="the decision is the scholar's own, on the text shown above; the platform neither approves nor leans either way"
                 options={[{ id: 'approve', label: 'Approve', differs: 'the text shown is recorded as approved by this scholar, on its fingerprint', undo: 'a later change to the text puts it to review again; the decision stays recorded' },

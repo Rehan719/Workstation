@@ -1,3 +1,5 @@
+import functools
+import inspect
 import logging
 import time
 import uuid
@@ -15,6 +17,25 @@ WRITES_REFUSED_BASIS = (
     "correction, re-verification or disposition recorded since is held in this process only and is lost when it "
     "ends. The store is read once, at first use, so the refusal lasts until the platform is restarted with the "
     "store repaired")
+
+
+def _locked(write):
+    """FU-3800 - a writer reads, changes and writes the QMS store under the lock an erasure of a person takes."""
+    def held(self):
+        from agentic_core.config import store_lock
+        self._load_state()                              # it says where the store is now; WRITE reads it again under the lock
+        return store_lock(self._at)
+
+    @functools.wraps(write)
+    def under(self, *a, **k):
+        with held(self):
+            return write(self, *a, **k)
+
+    @functools.wraps(write)
+    async def under_async(self, *a, **k):
+        with held(self):
+            return await write(self, *a, **k)
+    return under_async if inspect.iscoroutinefunction(write) else under
 
 
 def _now() -> str:
@@ -89,6 +110,7 @@ class QualityManagementSystem:
         self.controlled_documents = 0
         self._store_name = f"qms_state_{config_path}.json"
         self._state: Optional[Dict[str, Any]] = None
+        self._read_at: Optional[tuple] = None           # the file's size and time when _state was read or written
         # W534 (FU-298) — why the store could not be read WHOLE, or None. It travels onto defect_summary,
         # because a truncated store makes the non-conformance rate look BETTER: the defects that cannot be
         # read are exactly the ones missing from the numerator.
@@ -98,7 +120,15 @@ class QualityManagementSystem:
 
     # ── persistent state (lazy: data_path resolves the live DATA_DIR at first use) ──
     def _load_state(self) -> Dict[str, Any]:
+        #  FU-3826 - an erasure takes a person's words out of this file, in this process or by a command in another one: a
+        #  copy held in memory from before would write them back at the next defect, so a file that has changed is read again
+        from agentic_core.config import data_path
+        self._at = data_path(self._store_name)
+        now = self._signature(self._at)
+        if self._state is not None and self._read_at is not None and now != self._read_at:
+            self._state = None
         if self._state is None:
+            self._read_at = now
             # W534 (FU-298) — was load_json_tolerant, which returns a truncated store's recoverable prefix
             # and says NOTHING to the caller. read_json_reported keeps that tolerance (no listing becomes a
             # 500) and hands back WHY, so the figures built from it can disclose that they are partial.
@@ -106,6 +136,14 @@ class QualityManagementSystem:
             self._state, self._store_unreadable = read_json_reported(
                 data_path(self._store_name), {"gates_run": 0, "defects_total": 0, "defects": []})
         return self._state
+
+    @staticmethod
+    def _signature(path: Any) -> tuple:
+        try:
+            st = path.stat()
+        except OSError:
+            return (0, 0, 0)                            # no file is a state of its own
+        return st.st_mtime_ns, st.st_size, st.st_ino
 
     def _save_state(self) -> None:
         """Write _state whole. W1206 (FU-1846): refused with StoreUnavailable while the store could not be read
@@ -115,6 +153,7 @@ class QualityManagementSystem:
             if self._store_unreadable:
                 raise StoreUnavailable(data_path(self._store_name), self._store_unreadable)
             atomic_write_json(data_path(self._store_name), self._state)
+            self._read_at = self._signature(data_path(self._store_name))
 
     def _save_or_refuse(self, writer: str) -> Optional[str]:
         """W1206 (FU-1846) - save, or record why the save was refused and return it. A gate's verdict and a
@@ -135,6 +174,7 @@ class QualityManagementSystem:
     def defects(self) -> List[Dict[str, Any]]:
         return self._load_state()["defects"]
 
+    @_locked
     async def run_quality_gates(self, metadata: Dict[str, Any], label: str = "delivery",
                                 owner_id: str | None = None,
                                 delivery_ref: Dict[str, Any] | None = None,
@@ -224,6 +264,7 @@ class QualityManagementSystem:
             return 0                      # a modern store that has recorded only what-ifs
         return int(st.get("defects_total", 0))      # genuinely pre-W316 store
 
+    @_locked
     def open_reported_defect(self, description: str, severity: str, organisation: str = "",
                              vsb_id: str | None = None, owner_id: str | None = None) -> Dict[str, Any]:
         """W733 (FU-986) - a nonconformance a PERSON reports opens a defect here, in the same durable loop a
@@ -257,6 +298,7 @@ class QualityManagementSystem:
     #  it measured. One open record per row: the same row found again cites the record it has.
     IVVA_LABEL = "ivva-finding"
 
+    @_locked
     def open_ivva_finding(self, *, row: str, check: str, seat: str, commit: str, evidence_class: str, title: str,
                           run_id: str, verified: str, model: str = "") -> Dict[str, Any]:
         st = self._load_state()
@@ -310,6 +352,7 @@ class QualityManagementSystem:
             raise PermissionError(why)
 
     # ── §10 (W307) — the defect → correction → re-verify loop (ISO 9001 §8.7 / §10.2) ──
+    @_locked
     def correct_defect(self, defect_id: str, correction: str, actor: str = "owner") -> Optional[Dict[str, Any]]:
         """Record the correction taken for an OPEN defect. The defect is not closed here —
         closure requires re-verification against real metrics."""
@@ -326,6 +369,7 @@ class QualityManagementSystem:
                 return {**d, "write_refused": _refused} if _refused else d
         return None
 
+    @_locked
     def reverify_defect(self, defect_id: str, metadata: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         """Re-run the SAME gate on the corrected delivery's REAL metrics. Closes only on a genuine
         pass; a failed re-verification REOPENS the defect (the correction did not hold)."""
@@ -373,6 +417,7 @@ class QualityManagementSystem:
     #  W853 (FU-1038; OWNER RULING 2026-10-12) - a defect leaves the loop without a re-verification only as one of
     #  DISPOSITIONS: its own status (so `closed` still means re-verified and passed), `reverified` left false, no gate
     #  counter moved, and the person's reason, name and time kept on the row. Only an open or corrected defect.
+    @_locked
     def dispose_defect(self, defect_id: str, how: str, reason: str, by: str, by_verified: bool,
                        source_check: Optional[str] = None,
                        retired_route: Optional[str] = None) -> Optional[Dict[str, Any]]:

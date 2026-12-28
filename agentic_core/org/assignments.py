@@ -30,6 +30,7 @@ takes the person's account id out and blanks the words they wrote. Nothing is de
 """
 from __future__ import annotations
 
+import contextlib
 import logging
 import pathlib
 import re
@@ -480,13 +481,25 @@ def create_duties(vsb_id: str, me: str, here, specs: List[Dict[str, Any]], kinds
     return out
 
 
-def _change(vsb_id: str, assignment_id: str, me: str, here, act) -> Dict[str, Any]:
-    with _lock(vsb_id):
+@contextlib.contextmanager
+def _seated(vsb_id: str, here):
+    """G193 (FU-3580) - the entity's members read again under the locks a seat and an account end under, for an act that rests on who
+    holds a seat; the platform's own roster has no seat a person holds here, so its members are taken as given."""
+    from agentic_core.api import people
+    from agentic_core.auth import core
+    from agentic_core.config import store_lock
+    from agentic_core.org import comms
+    with store_lock(core._USER_STORE), store_lock(people._seats_path()):
+        yield comms.Here(vsb_id) if type(here) is comms.Here else here
+
+
+def _change(vsb_id: str, assignment_id: str, me: str, here, act, seats: bool = False) -> Dict[str, Any]:
+    with _lock(vsb_id), (_seated(vsb_id, here) if seats else contextlib.nullcontext(here)) as here:
         rows = read_all(vsb_id)
         a = next((x for x in rows if x.get("assignment_id") == assignment_id), None)
         if a is None or me not in _readers(a, here):
             raise NotYours()
-        act(a)
+        act(a, here) if seats else act(a)
         _write(vsb_id, rows)
     return a
 
@@ -592,7 +605,7 @@ def check(vsb_id: str, assignment_id: str, me: str, here, user: Any, met: bool, 
         raise Refused(403, AI_NEVER)
     note = _clean(note, "the check's note against the criterion")
 
-    def act(a):
+    def act(a, here):
         if a.get("state") != "delivered":
             raise Refused(409, CLOSED.format(state=a.get("state")) if a.get("state") in ("accepted", "failed")
                           else "There is no output to check yet. Nothing was written.")
@@ -602,7 +615,7 @@ def check(vsb_id: str, assignment_id: str, me: str, here, user: Any, met: bool, 
         a.setdefault("checks", []).append({"met": bool(met), "note": note, "by": me, "at": _now(),
                                            "criterion": a.get("acceptance_criterion")})
         a["state"] = "accepted" if met else "open"
-    done = _change(vsb_id, assignment_id, me, here, act)
+    done = _change(vsb_id, assignment_id, me, here, act, seats=True)
     #  G112 (P18.6; FU-3170, FU-3174) - a seat's draft accepted or sent back is an outcome on its commission, and a
     #  reason for sending it back is kept as the entity's lesson for that seat (agentic_core/org/learning.py)
     from agentic_core.org import learning as _l112

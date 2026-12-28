@@ -61,7 +61,8 @@ def test_g191r1_a_scholars_yes_to_how_the_signs_are_drawn_opens_no_text_to_anybo
 
 def test_g191r1_at_large_text_on_a_phone_the_margins_give_way_and_a_wide_word_can_be_scrolled_to():
     """A long word ran out of the reader's line to the left at 200% text, where a left-to-right page cannot be scrolled, and its last
-    letters were cut off (4:75, 52 pixels; measured in a browser, with the numbers in the row FU-3620). The rule is held here."""
+    letters were cut off (4:75, 52 pixels; measured in a browser, with the numbers in the row FU-3620). The rule is held here.
+    The card round the box and the verse's own margin give way too: on the tafsir page they left the verse 17 pixels."""
     css = " ".join((ROOT / "apps/workstation-superapp/src/index.css").read_text(encoding="utf-8").split())
-    assert css.count("@media (max-width: 16em) { .ws-short-scrolls > main, *:has(> .verse-text) { padding-inline: 0.25rem; } "
-                     ".verse-text { display: block; overflow-x: auto; padding-block: 0.5em; } }") == 1
+    assert css.count("@media (max-width: 16em) { .ws-short-scrolls > main, *:not(ol):has(> * > .verse-text), *:has(> .verse-text) "
+                     "{ padding-inline: 0.25rem; } .verse-text { display: block; padding-inline: 0; overflow-x: auto; padding-block: 0.5em; } }") == 1

@@ -299,7 +299,7 @@ async def palace_place(palace_id: str, locus_id: str, request: Request,
     with store_lock(_path()):
         d = _load()
         rec = _own(d, key, palace_id)
-        rec.setdefault("placements", {})[locus_id] = {**placed,
+        rec.setdefault("placements", {})[locus_id] = {**placed, "id": "pp-" + uuid.uuid4().hex[:16],      # G193: a delete is named by it
                                                       "placed_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
         _save(d)
     return _answer(rec, who)
@@ -318,9 +318,13 @@ async def palace_clear(palace_id: str, locus_id: str, user: dict | None = Depend
     with store_lock(_path()):
         d = _load()
         rec = _own(d, key, palace_id)
-        if (rec.get("placements") or {}).pop(locus_id, None) is not None:
+        gone = (rec.get("placements") or {}).pop(locus_id, None)
+        if gone is not None:
             _save(d)
-    return _answer(rec, who)
+    from agentic_core.auth import one_delete
+    #  a place filled before a passage had an id is not journalled: a restored copy brings it back
+    return {**_answer(rec, who), **({"journal": one_delete.journal("palace_place", gone["id"], who)}
+                                    if isinstance(gone, dict) and gone.get("id") else {})}
 
 
 # ── the learner's export, their delete and the account erasure ──────────────────────────────────────────────────

@@ -13,17 +13,17 @@
   "open_clause_legs_scan_only": 0,
   "scan_only_open_item": 0,
   "scan_only_no_open_clause": 0,
-  "pages": 334,
-  "rendered_test_files": 469,
-  "testids_declared": 3138,
-  "testids_exercised": 2573,
-  "testids_not_exercised": 565,
+  "pages": 338,
+  "rendered_test_files": 473,
+  "testids_declared": 3173,
+  "testids_exercised": 2606,
+  "testids_not_exercised": 567,
   "testids_acts_not_exercised": 0,
-  "testids_says_not_exercised": 201,
+  "testids_says_not_exercised": 203,
   "testids_control_not_exercised": 114,
   "testids_structure_not_exercised": 250,
-  "testid_templates": 221,
-  "testid_templates_exercised": 160
+  "testid_templates": 229,
+  "testid_templates_exercised": 168
  },
  "overrides": {
   "test_w931_no_call_ends_in_a_catch_that_says_nothing": {
@@ -6296,12 +6296,12 @@
    ]
   },
   {
-   "claim": "ReligionHub: the tafsir notes say what the floor withheld, with no Arabic composed",
+   "claim": "ReligionHub: the passage tab says that no AI writes commentary on a verse and what the person can do, with no Arabic composed",
    "scan": "test_w671_sacred_text_is_never_composed_and_a_page_shows_what_the_server_returned",
    "rendered": "apps/workstation-superapp/src/pages/domains/ReligionHub.floor.test.tsx",
-   "test": "the tafsir notes say what the floor withheld, with no Arabic composed",
+   "test": "the passage tab says that no AI writes commentary on a verse and what the person can do, with no Arabic composed",
    "testids": [
-    "tafsir-withheld"
+    "passage-own-notes"
    ]
   },
   {
@@ -6479,10 +6479,10 @@
    ]
   },
   {
-   "claim": "ReligionHub: a passage past the range cap: the reference served, the Arabic source line, the range note and the floor note, in the route's words",
+   "claim": "ReligionHub: a passage past the range cap: the reference served, the Arabic source line, the range note and that no commentary is written, in the route's words",
    "scan": "test_w456_tafsir_tab_completes_section_11_both_ways",
    "rendered": "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.test.tsx",
-   "test": "a passage past the range cap: the reference served, the Arabic source line, the range note and the floor note, in the route's words",
+   "test": "a passage past the range cap: the reference served, the Arabic source line, the range note and that no commentary is written, in the route's words",
    "testids": [
     "tafsir-extra"
    ]
@@ -7560,8 +7560,8 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 7,
-   "testids_exercised": 5
+   "testids": 10,
+   "testids_exercised": 8
   },
   "apps/workstation-superapp/src/components/DecisionCard.tsx": {
    "tests": 0,
@@ -7700,8 +7700,8 @@
    "unclassified": 1,
    "driving_a_route": 1,
    "rendered_tests": 3,
-   "testids": 25,
-   "testids_exercised": 17
+   "testids": 26,
+   "testids_exercised": 18
   },
   "apps/workstation-superapp/src/components/HearYourself.tsx": {
    "tests": 6,
@@ -8353,6 +8353,16 @@
    "testids": 13,
    "testids_exercised": 13
   },
+  "apps/workstation-superapp/src/components/enterprise/BookReversal.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 1,
+   "testids": 6,
+   "testids_exercised": 5
+  },
   "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.tsx": {
    "tests": 0,
    "seen": 0,
@@ -8472,6 +8482,16 @@
    "rendered_tests": 2,
    "testids": 6,
    "testids_exercised": 5
+  },
+  "apps/workstation-superapp/src/components/enterprise/QuestionHere.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 1,
+   "testids_exercised": 1
   },
   "apps/workstation-superapp/src/components/enterprise/SeatsPanel.tsx": {
    "tests": 1,
@@ -8669,7 +8689,7 @@
    "source": 5,
    "unclassified": 1,
    "driving_a_route": 6,
-   "rendered_tests": 4,
+   "rendered_tests": 5,
    "testids": 7,
    "testids_exercised": 5
   },
@@ -9199,9 +9219,9 @@
    "source": 1,
    "unclassified": 1,
    "driving_a_route": 8,
-   "rendered_tests": 5,
-   "testids": 23,
-   "testids_exercised": 21
+   "rendered_tests": 6,
+   "testids": 24,
+   "testids_exercised": 22
   },
   "apps/workstation-superapp/src/components/qep/ScreenFontNote.tsx": {
    "tests": 0,
@@ -9430,7 +9450,7 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 9,
+   "testids": 10,
    "testids_exercised": 8
   },
   "apps/workstation-superapp/src/pages/Accounts.tsx": {
@@ -9440,8 +9460,8 @@
    "unclassified": 0,
    "driving_a_route": 2,
    "rendered_tests": 3,
-   "testids": 7,
-   "testids_exercised": 6
+   "testids": 8,
+   "testids_exercised": 7
   },
   "apps/workstation-superapp/src/pages/BTOCatalog.tsx": {
    "tests": 8,
@@ -9500,8 +9520,8 @@
    "unclassified": 0,
    "driving_a_route": 0,
    "rendered_tests": 1,
-   "testids": 16,
-   "testids_exercised": 8
+   "testids": 17,
+   "testids_exercised": 9
   },
   "apps/workstation-superapp/src/pages/Deliverables.tsx": {
    "tests": 19,
@@ -9739,9 +9759,9 @@
    "source": 1,
    "unclassified": 1,
    "driving_a_route": 2,
-   "rendered_tests": 4,
-   "testids": 29,
-   "testids_exercised": 23
+   "rendered_tests": 5,
+   "testids": 31,
+   "testids_exercised": 26
   },
   "apps/workstation-superapp/src/pages/children/ChildRecitation.tsx": {
    "tests": 1,
@@ -9752,6 +9772,16 @@
    "rendered_tests": 0,
    "testids": 8,
    "testids_exercised": 7
+  },
+  "apps/workstation-superapp/src/pages/children/ChildWays.tsx": {
+   "tests": 0,
+   "seen": 0,
+   "source": 0,
+   "unclassified": 0,
+   "driving_a_route": 0,
+   "rendered_tests": 0,
+   "testids": 17,
+   "testids_exercised": 16
   },
   "apps/workstation-superapp/src/pages/children/ChildrenToolScreen.tsx": {
    "tests": 2,
@@ -10014,11 +10044,11 @@
    "testids_exercised": 9
   },
   "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx": {
-   "tests": 20,
-   "seen": 15,
+   "tests": 21,
+   "seen": 16,
    "source": 1,
    "unclassified": 4,
-   "driving_a_route": 14,
+   "driving_a_route": 15,
    "rendered_tests": 8,
    "testids": 16,
    "testids_exercised": 12
@@ -10360,8 +10390,8 @@
    "unclassified": 1,
    "driving_a_route": 13,
    "rendered_tests": 4,
-   "testids": 18,
-   "testids_exercised": 18
+   "testids": 20,
+   "testids_exercised": 20
   },
   "apps/workstation-superapp/src/pages/organism/OrganismDashboard.tsx": {
    "tests": 16,
@@ -11153,6 +11183,7 @@
     "apps/workstation-superapp/src/components/DomainTool.richtext.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.signin.test.tsx",
     "apps/workstation-superapp/src/components/DomainTool.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.closed.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
@@ -13179,6 +13210,7 @@
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.closed.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
@@ -13958,6 +13990,7 @@
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.turn.g194.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.nav.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.reviewer.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.test.tsx",
@@ -14409,6 +14442,7 @@
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.turn.g194.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g160.test.tsx",
@@ -15032,6 +15066,7 @@
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.closed.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
@@ -15078,7 +15113,8 @@
     "apps/workstation-superapp/src/pages/AIToolsCatalogue.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.tsx",
-    "apps/workstation-superapp/src/pages/domains/DomainsHub.tsx"
+    "apps/workstation-superapp/src/pages/domains/DomainsHub.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx"
    ],
    "drives_route": true,
    "kind": "seen",
@@ -15095,11 +15131,18 @@
     "apps/workstation-superapp/src/pages/Deliverables.richtext.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.urgent.test.tsx",
+    "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
-    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.arabic.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.dictation.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.floor.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tabs.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.test.tsx",
+    "apps/workstation-superapp/src/seen/religion.g168.test.tsx"
    ],
    "held_by_render": [
     "Deliverables: saves the rewrite with the refine's tier and checks, and the version says them",
@@ -15116,7 +15159,8 @@
     "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
-    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx"
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.turn.g194.test.tsx"
    ]
   },
   "test_w1714_with_sign_in_on_a_founder_instructs_their_own_entitys_chief_and_no_one_elses": {
@@ -15334,6 +15378,7 @@
     "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx",
     "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx",
     "apps/workstation-superapp/src/seen/unread.g168.test.tsx"
    ]
@@ -16380,6 +16425,7 @@
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.turn.g194.test.tsx",
     "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx"
    ]
   },
@@ -16541,6 +16587,7 @@
     "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.closed.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
@@ -16860,6 +16907,7 @@
     "apps/workstation-superapp/src/lib/sessionOnce.g62b.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
     "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx",
     "apps/workstation-superapp/src/pages/children/TellAModerator.test.tsx",
     "apps/workstation-superapp/src/seen/unread.g168.test.tsx"
    ],
@@ -16886,6 +16934,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.closed.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
@@ -17377,6 +17426,7 @@
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.turn.g194.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/pages/Deliverables.test.tsx",
     "apps/workstation-superapp/src/pages/developers/NativeAI.test.tsx",
@@ -17467,6 +17517,7 @@
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.turn.g194.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.signin.test.tsx",
     "apps/workstation-superapp/src/hooks/useAvatarSession.test.tsx",
     "apps/workstation-superapp/src/pages/FirstImpression.w2407.test.tsx",
@@ -17525,6 +17576,7 @@
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.turn.g194.test.tsx",
     "apps/workstation-superapp/src/components/qep/OfflinePack.test.tsx",
     "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
     "apps/workstation-superapp/src/components/ui/Dialog.test.tsx",
@@ -17590,6 +17642,7 @@
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.turn.g194.test.tsx",
     "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/CirclePicker.test.tsx",
     "apps/workstation-superapp/src/components/qep/CircleTeaching.test.tsx",
@@ -17671,6 +17724,7 @@
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.turn.g194.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.nav.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.reviewer.test.tsx",
     "apps/workstation-superapp/src/components/layout/Sidebar.test.tsx",
@@ -17811,7 +17865,8 @@
     "apps/workstation-superapp/src/components/layout/Shell.complaint.g176.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
-    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx"
+    "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.turn.g194.test.tsx"
    ]
   },
   "test_w2704_review2_ideas_and_websites_are_isolated_and_the_demo_path_reads_plainly": {
@@ -18004,6 +18059,7 @@
     "apps/workstation-superapp/src/components/layout/Shell.dock.w2406.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.overlays.w2405.test.tsx",
     "apps/workstation-superapp/src/components/layout/Shell.stated.g143.test.tsx",
+    "apps/workstation-superapp/src/components/layout/Shell.turn.g194.test.tsx",
     "apps/workstation-superapp/src/hooks/useWorkstationBiometrics.w2708.test.tsx",
     "apps/workstation-superapp/src/lib/agui.pages.g31.test.tsx",
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
@@ -18122,7 +18178,7 @@
     "apps/workstation-superapp/src/seen/religion.g168.test.tsx"
    ],
    "held_by_render": [
-    "ReligionHub: a passage past the range cap: the reference served, the Arabic source line, the range note and the floor note, in the route's words"
+    "ReligionHub: a passage past the range cap: the reference served, the Arabic source line, the range note and that no commentary is written, in the route's words"
    ]
   },
   "test_w457_care_scoring_computes_both_ways": {
@@ -22359,6 +22415,7 @@
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.test.tsx",
     "apps/workstation-superapp/src/components/organism/AgentHubPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/qep/PinnedText.g184.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.closed.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
@@ -22510,7 +22567,7 @@
     "apps/workstation-superapp/src/seen/scans.g168.test.tsx"
    ],
    "held_by_render": [
-    "ReligionHub: the tafsir notes say what the floor withheld, with no Arabic composed",
+    "ReligionHub: the passage tab says that no AI writes commentary on a verse and what the person can do, with no Arabic composed",
     "BusinessPlan: Generate says why nothing was written, names the fields pending the owned model, and the owner's edit opens",
     "SwarmIntelligence: a cascade's chips say the run's own figures: its axis, the intent gate, BMS, EMS, what operated, and the fabric",
     "SwarmIntelligence: on opening, the axis the cascade runs on, the delegate runs heading and the QMS chart's caption are said",
@@ -23121,6 +23178,7 @@
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.sections.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.test.tsx",
     "apps/workstation-superapp/src/components/qep/ChildrenApprovalPack.withheld.test.tsx",
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.closed.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
@@ -23631,6 +23689,7 @@
    "drives_route": true,
    "kind": "seen",
    "rendered_tests": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.closed.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
@@ -25964,6 +26023,15 @@
     "apps/workstation-superapp/src/pages/Accounts.reserved.test.tsx"
    ]
   },
+  "account-name-shared": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Accounts.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/Accounts.reserved.test.tsx"
+   ]
+  },
   "account-tester-role": {
    "pages": [
     "apps/workstation-superapp/src/pages/Accounts.tsx"
@@ -26958,6 +27026,7 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/AskPerson.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/BookReversal.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.test.tsx",
     "apps/workstation-superapp/src/pages/MyWork.test.tsx",
     "apps/workstation-superapp/src/pages/create/CreatorStudio.test.tsx"
@@ -27110,6 +27179,7 @@
    "queried_by": [
     "apps/workstation-superapp/src/components/KeptQuestions.test.tsx",
     "apps/workstation-superapp/src/components/employment/ApplicationStudio.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/BookReversal.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/CustomersPanel.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.test.tsx",
     "apps/workstation-superapp/src/components/qep/CirclePanel.test.tsx",
@@ -27815,6 +27885,14 @@
     "apps/workstation-superapp/src/pages/Accessibility.test.tsx"
    ]
   },
+  "ax-for-the-lead": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/Accessibility.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "says"
+  },
   "ax-kept": {
    "pages": [
     "apps/workstation-superapp/src/pages/Accessibility.tsx"
@@ -28371,6 +28449,23 @@
    "queried_by": [],
    "carries": "structure"
   },
+  "book-reversal": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/BookReversal.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "structure"
+  },
+  "books-empty": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/BookReversal.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/BookReversal.test.tsx"
+   ]
+  },
   "books-figures": {
    "pages": [
     "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.tsx"
@@ -28419,10 +28514,12 @@
   },
   "books-unread": {
    "pages": [
+    "apps/workstation-superapp/src/components/enterprise/BookReversal.tsx",
     "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.tsx"
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/BookReversal.test.tsx",
     "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.test.tsx"
    ]
   },
@@ -30936,6 +31033,51 @@
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
    ]
   },
+  "child-answer-key": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
+   ]
+  },
+  "child-answer-look": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
+   ]
+  },
+  "child-answer-number": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
+   ]
+  },
+  "child-answer-said": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
+   ]
+  },
+  "child-answer-wrong": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
+   ]
+  },
   "child-ask-input": {
    "pages": [
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
@@ -31046,7 +31188,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
    ]
   },
   "child-mode-back": {
@@ -31055,7 +31198,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
    ]
   },
   "child-mode-band": {
@@ -31109,9 +31253,10 @@
    "pages": [
     "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
    ],
-   "exercised": false,
-   "queried_by": [],
-   "carries": "structure"
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+   ]
   },
   "child-mode-refused": {
    "pages": [
@@ -31139,6 +31284,15 @@
    "exercised": false,
    "queried_by": [],
    "carries": "structure"
+  },
+  "child-mode-way": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
+   ]
   },
   "child-recitation": {
    "pages": [
@@ -31191,6 +31345,113 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/pages/children/ChildRecitation.test.tsx"
+   ]
+  },
+  "child-way": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.tsx"
+   ],
+   "exercised": false,
+   "queried_by": [],
+   "carries": "says"
+  },
+  "child-way-about-reader": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
+   ]
+  },
+  "child-way-kept": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
+   ]
+  },
+  "child-way-key": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
+   ]
+  },
+  "child-way-number": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
+   ]
+  },
+  "child-way-send": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
+   ]
+  },
+  "child-way-sent": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
+   ]
+  },
+  "child-way-told": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
+   ]
+  },
+  "child-way-unsafe": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
+   ]
+  },
+  "child-way-who": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
+   ]
+  },
+  "child-way-words": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
+   ]
+  },
+  "child-way-wrong": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
    ]
   },
   "children-approval-pack": {
@@ -33000,6 +33261,15 @@
     "apps/workstation-superapp/src/pages/Safeguarding.test.tsx"
    ]
   },
+  "config-change-rule": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.nested.test.tsx"
+   ]
+  },
   "config-edit-nested": {
    "pages": [
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx"
@@ -33010,6 +33280,15 @@
    ]
   },
   "config-edit-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.nested.test.tsx"
+   ]
+  },
+  "config-history-left-out": {
    "pages": [
     "apps/workstation-superapp/src/pages/organism/OrganismAnatomy.tsx"
    ],
@@ -33421,6 +33700,33 @@
    "queried_by": [],
    "carries": "structure"
   },
+  "data-complaint-for-the-lead": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.test.tsx"
+   ]
+  },
+  "data-complaint-from-a-child": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.test.tsx"
+   ]
+  },
+  "data-complaint-from-child-mode": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/DataComplaint.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/DataComplaint.test.tsx"
+   ]
+  },
   "data-complaint-if-a-child": {
    "pages": [
     "apps/workstation-superapp/src/pages/DataComplaint.tsx"
@@ -33591,6 +33897,15 @@
    "exercised": false,
    "queried_by": [],
    "carries": "structure"
+  },
+  "data-complaints-turned-away": {
+   "pages": [
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/DataComplaintsInbox.test.tsx"
+   ]
   },
   "ddpie-ran-with": {
    "pages": [
@@ -35279,6 +35594,33 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/EntityWorkReview.test.tsx"
+   ]
+  },
+  "entry-reversal-answer": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/BookReversal.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/BookReversal.test.tsx"
+   ]
+  },
+  "entry-reversal-reason": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/BookReversal.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/BookReversal.test.tsx"
+   ]
+  },
+  "entry-reversal-refused": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/BookReversal.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/BookReversal.test.tsx"
    ]
   },
   "equipment-arrangement": {
@@ -37366,6 +37708,15 @@
    "exercised": true,
    "queried_by": [
     "apps/workstation-superapp/src/components/qep/AiLabel.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+   ]
+  },
+  "guardian-from-a-child": {
+   "pages": [
+    "apps/workstation-superapp/src/components/GuardianPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
     "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
    ]
   },
@@ -43854,6 +44205,15 @@
     "apps/workstation-superapp/src/components/organism/SwarmIntelligence.test.tsx"
    ]
   },
+  "passage-own-notes": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.floor.test.tsx"
+   ]
+  },
   "password-set": {
    "pages": [
     "apps/workstation-superapp/src/pages/SetPassword.tsx"
@@ -47174,6 +47534,16 @@
     "apps/workstation-superapp/src/components/VBSSystemsPanel.test.tsx"
    ]
   },
+  "question-here": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/QuestionHere.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/enterprise/BookReversal.test.tsx",
+    "apps/workstation-superapp/src/components/enterprise/PostingReversal.test.tsx"
+   ]
+  },
   "quran-companion": {
    "pages": [
     "apps/workstation-superapp/src/components/QuranCompanion.tsx"
@@ -48058,7 +48428,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx"
+    "apps/workstation-superapp/src/pages/domains/CareHub.refine.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.floor.test.tsx"
    ]
   },
   "refine-withheld": {
@@ -49692,11 +50063,21 @@
    ],
    "exercised": true,
    "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.closed.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.lessons.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.screen.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.withheld.test.tsx",
     "apps/workstation-superapp/src/components/qep/ScreenFontNote.test.tsx"
+   ]
+  },
+  "scholar-item-closed": {
+   "pages": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/components/qep/ScholarReviewPanel.closed.test.tsx"
    ]
   },
   "scholar-item-flag": {
@@ -52168,15 +52549,6 @@
    "queried_by": [],
    "carries": "says"
   },
-  "tafsir-withheld": {
-   "pages": [
-    "apps/workstation-superapp/src/pages/domains/ReligionHub.tsx"
-   ],
-   "exercised": true,
-   "queried_by": [
-    "apps/workstation-superapp/src/pages/domains/ReligionHub.floor.test.tsx"
-   ]
-  },
   "teaching-held": {
    "pages": [
     "apps/workstation-superapp/src/components/qep/TeachingSession.tsx"
@@ -52274,7 +52646,17 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
+   ]
+  },
+  "tell-someone-about-reader": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/children/ChildMode.tsx"
+   ],
+   "exercised": true,
+   "queried_by": [
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
    ]
   },
   "tell-someone-first": {
@@ -52301,7 +52683,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
    ]
   },
   "tell-someone-said": {
@@ -52328,7 +52711,8 @@
    ],
    "exercised": true,
    "queried_by": [
-    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx"
+    "apps/workstation-superapp/src/pages/children/ChildMode.test.tsx",
+    "apps/workstation-superapp/src/pages/children/ChildWays.test.tsx"
    ]
   },
   "tell-someone-urgent": {
@@ -52399,6 +52783,8 @@
     "apps/workstation-superapp/src/pages/Seen.g150.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.test.tsx",
     "apps/workstation-superapp/src/pages/domains/CareHub.urgent.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.floor.test.tsx",
+    "apps/workstation-superapp/src/pages/domains/ReligionHub.tafsir.test.tsx",
     "apps/workstation-superapp/src/pages/domains/ScienceHub.test.tsx"
    ]
   },
@@ -54073,6 +54459,18 @@
    ],
    "exercised": true
   },
+  "book-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/BookReversal.tsx"
+   ],
+   "exercised": true
+  },
+  "book-run-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/BookReversal.tsx"
+   ],
+   "exercised": true
+  },
   "books-figure-": {
    "pages": [
     "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.tsx"
@@ -54082,6 +54480,12 @@
   "books-label-": {
    "pages": [
     "apps/workstation-superapp/src/components/enterprise/BooksFiguresPanel.tsx"
+   ],
+   "exercised": true
+  },
+  "books-without-id-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/BookReversal.tsx"
    ],
    "exercised": true
   },
@@ -54153,6 +54557,30 @@
    "exercised": true
   },
   "centre-ask-said-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-back-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-back-no-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-back-said-": {
+   "pages": [
+    "apps/workstation-superapp/src/pages/centre/Centre.tsx"
+   ],
+   "exercised": true
+  },
+  "centre-back-yes-": {
    "pages": [
     "apps/workstation-superapp/src/pages/centre/Centre.tsx"
    ],
@@ -55019,6 +55447,12 @@
   "reverse-": {
    "pages": [
     "apps/workstation-superapp/src/components/enterprise/PostingReversal.tsx"
+   ],
+   "exercised": true
+  },
+  "reverse-entry-": {
+   "pages": [
+    "apps/workstation-superapp/src/components/enterprise/BookReversal.tsx"
    ],
    "exercised": true
   },

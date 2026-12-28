@@ -44,6 +44,7 @@ import contextlib
 import contextvars
 import logging
 import os
+import re
 import time
 from datetime import datetime, timezone
 from typing import Any, Dict, Iterator, List, Optional
@@ -191,6 +192,10 @@ def add(owner_id: Any, vsb_id: Any, pieces: List[Dict[str, Any]]) -> str:
                 logger.error("model work was NOT tallied: the tally could not be read whole (%s); it is kept as found",
                              e)
                 return "not added: the tally could not be read whole, and it is kept as found"
+            from agentic_core.made_files import named_has_ended
+            if named_has_ended(owner_id):                # FU-3826 - erased while the run went on: counted as erase() counts
+                owner_id = ERASED
+                vsb_id = vsb_id if not vsb_id or re.fullmatch(r"vsb-[\w-]+", str(vsb_id)) else "[erased]"
             added = 0
             for p in work:
                 vid = str(vsb_id or p.get("entity") or "").strip()
@@ -357,6 +362,7 @@ def erase(name: str) -> Dict[str, Any]:
         dest = doc["owners"].setdefault(ERASED, {})
         n = 0
         for vid, months in mine.items():
+            vid = vid if re.fullmatch(r"vsb-[\w-]+", vid) else "[erased]"     # FU-3826 - a scope the person typed
             for m, cells in months.items():
                 for cls, c in cells.items():
                     d = dest.setdefault(vid, {}).setdefault(m, {}).setdefault(

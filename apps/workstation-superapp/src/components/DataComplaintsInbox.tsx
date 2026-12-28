@@ -10,12 +10,13 @@ import { apiJson, errorMessage } from '../lib/api';
 const COMPLAINTS = '/api/v1/support/data-complaints';
 type Complaint = {
   reference: string; received_at: string; words: string | null; contact: string | null; state: string; turn: number;
-  steps: { did: string; at: string; by: string; note?: string }[];
+  steps: { did: string; at: string; by: string; note?: string; why?: string }[];
   answers: { at: string; by: string; outcome: string; answer: string }[];
+  from_a_child?: boolean; for_the_lead?: string;      // G194 (FU-3594)
 };
 type Listed = {
   complaints: Complaint[]; waiting: number; finished: number; more_not_shown: number; offset: number; kept: number;
-  kept_most: number; outcomes: Record<string, string>; first: string[];
+  kept_most: number; outcomes: Record<string, string>; first: string[]; turned_away?: string[];
 };
 
 const field = 'block w-full mt-1 rounded bg-surface border border-subtle p-2 text-sm text-ink font-normal';
@@ -26,6 +27,7 @@ const One: React.FC<{ c: Complaint; outcomes: Record<string, string>; done: (sai
   const [outcome, setOutcome] = useState('');
   const [answer, setAnswer] = useState('');
   const [removing, setRemoving] = useState(false);
+  const [why, setWhy] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const act = async (what: string, body: object, said: string) => {
@@ -44,17 +46,19 @@ const One: React.FC<{ c: Complaint; outcomes: Record<string, string>; done: (sai
   return (
     <article data-testid="data-complaint-item" aria-label={`Complaint ${c.reference}`} className="border-t border-subtle pt-4 space-y-3 min-w-0">
       <h3 className="text-sm font-black text-ink break-words">{c.reference}: {c.state}</h3>
+      {c.for_the_lead ? <p data-testid="data-complaint-for-the-lead" className="text-sm text-ink">{c.for_the_lead}</p>
+        : c.from_a_child && <p data-testid="data-complaint-from-a-child" className="text-sm font-bold text-ink">A child wrote this. Only you, the safeguarding lead, can read it. Read it first for danger. Write your answer in short, plain words: the child reads it.</p>}
       {c.words !== null && <p data-testid="data-complaint-item-words" dir="auto" className="text-sm text-ink whitespace-pre-wrap break-words">{c.words}</p>}
       {c.contact && <p className="text-sm text-ink-secondary break-words">To reach them: <bdi>{c.contact}</bdi></p>}
       <ol className="text-xs text-ink-muted space-y-1">
         {c.steps.map((s, i) => (
-          <li key={i} className="break-words">{s.at}: {s.did} ({s.by}){s.note ? `. Note: ${s.note}` : ''}</li>
+          <li key={i} className="break-words">{s.at}: {s.did} ({s.by}){s.note ? `. Note: ${s.note}` : ''}{s.why ? `. Why: ${s.why}` : ''}</li>
         ))}
       </ol>
       {c.answers.map((a, i) => (
         <p key={i} className="text-sm text-ink-secondary whitespace-pre-wrap break-words">{outcomes[a.outcome] ?? a.outcome} {a.answer}</p>
       ))}
-      {c.state !== 'removed' && (
+      {c.state !== 'removed' && !c.for_the_lead && (
         <>
           {c.state !== 'answered' && (
             <div className="space-y-2">
@@ -82,6 +86,11 @@ const One: React.FC<{ c: Complaint; outcomes: Record<string, string>; done: (sai
           </div>
           {!removing && <button type="button" className={button} onClick={() => setRemoving(true)}>Remove what it said</button>}
           {removing && (
+            <label className="block text-xs font-bold text-ink">Why it is removed (the person reads this; do not repeat what they said)
+              <input value={why} onChange={e => setWhy(e.target.value)} maxLength={300} dir="auto" className={field} />
+            </label>
+          )}
+          {removing && (
             <AskPerson kind="confirmation" question={`Remove what complaint ${c.reference} said?`}
               options={[
                 { id: 'keep', label: 'Keep it', differs: 'Nothing changes.', undo: 'There is nothing to undo.', recommended: true },
@@ -91,7 +100,7 @@ const One: React.FC<{ c: Complaint; outcomes: Record<string, string>; done: (sai
               typeBack={{ optionId: 'remove', text: c.reference, label: `Type ${c.reference} to remove it` }}
               onChoose={id => {
                 setRemoving(false);
-                if (id === 'remove') void act('remove', { confirm_reference: c.reference }, 'what it said is removed.');
+                if (id === 'remove') void act('remove', { confirm_reference: c.reference, why }, 'what it said is removed.');
               }} />
           )}
         </>
@@ -134,6 +143,7 @@ export const DataComplaintsInbox: React.FC = () => {
           <div data-testid="data-complaints-first" className="text-sm text-ink space-y-1 break-words">
             {listed.first.map((s, i) => <p key={s} className={i === 0 ? 'font-bold text-danger' : ''}>{s}</p>)}
           </div>
+          {listed.turned_away?.map(s => <p key={s} role="alert" data-testid="data-complaints-turned-away" className="text-sm font-bold text-warn">{s}</p>)}
           <p data-testid="data-complaints-counts" className="text-xs text-ink-secondary">
             Waiting: {listed.waiting}. Answered or removed: {listed.finished}. Kept: {listed.kept}. At most {listed.kept_most} can wait
             at once; near that number the page takes no more until some are answered or removed.

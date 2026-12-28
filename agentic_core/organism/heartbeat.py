@@ -26,6 +26,8 @@ import logging
 import time
 from typing import Any, Dict, List, Optional
 
+from agentic_core.ai import words_owner as _wo186
+
 logger = logging.getLogger("organism.heartbeat")
 
 
@@ -308,6 +310,9 @@ class OrganismHeartbeat:
                 self._ueg = False
         return self._ueg or None
 
+    #  G186 (FU-3517) - a beat is the platform's own work whoever started it (POST /heartbeat/start and /beat run in an
+    #  administrator's request, whose person every later beat would otherwise carry)
+    @_wo186.as_platform_work("the heartbeat")
     async def beat(self) -> Dict[str, Any]:
         """One heartbeat — cheap, constitutionally logged, circadian-aware."""
         self.beats += 1
@@ -867,8 +872,10 @@ class OrganismHeartbeat:
                         _rec = _load_vsb(v.get("vsb_id")) or {}
                         return str(_rec.get("last_evolution_cycle") or _rec.get("last_evolved") or "")
                     _t = sorted(_live, key=_last_cycle)[0]
-                    _ev = await evolve_vsb(_t.get("vsb_id"),
-                                           EvolveRequest(trigger="autonomous heartbeat"), user=None)
+                    with _wo186.platform_work("the heartbeat", owner=_wo186.business_owner(
+                            _load_vsb(_t.get("vsb_id")))):             # G186 - its prompt holds the owner's words
+                        _ev = await evolve_vsb(_t.get("vsb_id"),
+                                               EvolveRequest(trigger="autonomous heartbeat"), user=None)
                     # W493 (refutation, via the pre-flight's `keys` lead) - this published
                     # `generation` alone for a cycle that only FILED proposals. The number is real but
                     # it did not move, so a caller reading the status saw "last VSB evolved - generation
@@ -949,7 +956,7 @@ class OrganismHeartbeat:
         except Exception as _swallowed:   # FU-461 — recorded, never swallowed
             self._step_failed("jobs", _swallowed)
 
-        #  G188 (FU-9906; MQ10) - the local snapshots past their 7 days, looked at once an hour: on the beat itself and no job's
+        #  G188 (FU-3821; MQ10) - the local snapshots past their 7 days, looked at once an hour: on the beat itself and no job's
         #  switch, for how long a person's records are kept hangs on none
         try:
             from agentic_core.ops import snapshots as _snpmq10

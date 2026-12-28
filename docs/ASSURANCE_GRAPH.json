@@ -679,7 +679,7 @@
    "guards": [
     "test_w786_"
    ],
-   "open_rows": 6
+   "open_rows": 3
   },
   {
    "id": "P2.41",
@@ -1107,7 +1107,7 @@
     "test_w1950_",
     "test_w1676b_"
    ],
-   "open_rows": 12
+   "open_rows": 13
   },
   {
    "id": "P4.3",
@@ -1372,7 +1372,7 @@
     "test_w1195c_",
     "test_w1195d_"
    ],
-   "open_rows": 3
+   "open_rows": 1
   },
   {
    "id": "P5.16",
@@ -1424,7 +1424,7 @@
     "test_w1951_",
     "test_w1955_"
    ],
-   "open_rows": 2
+   "open_rows": 1
   },
   {
    "id": "P5.18",
@@ -1476,7 +1476,7 @@
     "test_w1808_",
     "test_w1809_"
    ],
-   "open_rows": 4
+   "open_rows": 3
   },
   {
    "id": "P5.21",
@@ -1738,7 +1738,7 @@
     "test_w1955_",
     "test_w1956_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P6.18",
@@ -3821,12 +3821,12 @@
   {
    "id": "P16.21",
    "phase": "P16",
-   "done_by": null,
+   "done_by": "W3119",
    "guards": [
     "test_w3024_",
     "test_w3119_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P16.22",
@@ -5125,7 +5125,7 @@
   },
   {
    "id": "economy",
-   "routes": 96,
+   "routes": 98,
    "pages": 0
   },
   {
@@ -5140,7 +5140,7 @@
   },
   {
    "id": "entities",
-   "routes": 121,
+   "routes": 122,
    "pages": 7
   },
   {
@@ -5205,7 +5205,7 @@
   },
   {
    "id": "quran-children-and-scholar",
-   "routes": 59,
+   "routes": 62,
    "pages": 7
   },
   {
@@ -5235,7 +5235,7 @@
   }
  ],
  "census": {
-  "routes": 1379,
+  "routes": 1385,
   "pages": 79,
   "capability_kinds": {
    "agent_adapter": 5,
@@ -5257,10 +5257,10 @@
    "realm": 4,
    "resource": 88,
    "role": 81,
-   "route": 1379,
+   "route": 1385,
    "route_group": 153,
    "step": 30,
-   "store": 295,
+   "store": 296,
    "volume": 1
   }
  },
@@ -5287,7 +5287,7 @@
   }
  },
  "retention": {
-  "rows": 295,
+  "rows": 296,
   "erasure_hooks": [
    "agent_registry",
    "agui_runs",

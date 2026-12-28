@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import calendar
 import pathlib
+import re
 import time
 from typing import Any, Callable, Dict, List, Optional
 
@@ -338,6 +339,9 @@ def for_entity(vsb_id: str) -> Dict[str, Any]:
                         for k, v in ENTITY_ACTIONS.items()]}
 
 
+_AN_ACCOUNT = re.compile(r"(?:[0-9a-f]{8}[0-9a-f-]*|name:.+)\Z")
+
+
 def erase(account_id: Optional[str]) -> int:
     if not account_id or not store_path().exists():
         return 0
@@ -349,6 +353,8 @@ def erase(account_id: Optional[str]) -> int:
                                                                      for t in o.get("transitions") or []]:
             for k in keys:
                 if row.get(k) == account_id:
+                    if k == "by" and row.get("for") and not _AN_ACCOUNT.match(str(row["for"])):
+                        row["for"] = ERASED              # FU-3826 - words this person typed where an account's id goes
                     row[k] = ERASED
                     n += 1
         if n:

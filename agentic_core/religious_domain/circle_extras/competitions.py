@@ -143,8 +143,12 @@ def stop_challenge(user: dict) -> Dict[str, Any]:
         if not mine:
             raise _ci.Refusal(404, "You have set no challenge, so nothing was changed.")
         d["challenges"] = [x for x in d["challenges"] if not any(x is m for m in mine)]
-        return {"stopped": True}
-    return _ci._change(run)
+        return {"stopped": True}, [m.get("id") for m in mine if m.get("id")]
+    said, ids = _ci._change(run)
+    from agentic_core.auth import one_delete            # G193 (FU-3640) - a restored copy does not start it again
+    for i in ids:
+        said["journal"] = one_delete.journal("circle", i, user)
+    return said
 
 
 def challenge_of(d: Dict[str, Any], user: dict) -> Optional[Dict[str, Any]]:

@@ -98,10 +98,14 @@ SAID = ("a local snapshot on the same disk: it protects against a store corrupte
 ACTION = "snapshot.restore_store"
 #  never copied: a credential, a temporary file, a lock, a sandbox, the snapshots themselves
 CREDENTIAL = re.compile(r"(\.key$|\.pem$|secret|token|password|credential|(^|\.)env($|\.)|jwt)", re.IGNORECASE)
-#  review 2 of FU-9906 - and the one store that only sounds like one: the wallets (each account's virtual credits and the sales not yet
+#  review 2 of FU-3821 - and the one store that only sounds like one: the wallets (each account's virtual credits and the sales not yet
 #  closed). "token" in its name kept it out of every snapshot, as a credential; it holds a public key per wallet and no secret
 NO_CREDENTIAL = ("token_ledger_snapshot.json",)
 SKIP_DIRS = (FOLDER, "ops_sandbox", "sandbox", "__pycache__")
+#  G186 review 2 - folders whose files are named by an account's name, never by what they hold: an account called
+#  "secretary" or "passwordless" had its own records taken for a credential, so no snapshot and no bundle held them
+NAMED_AFTER_PEOPLE = ("user_workspace", "hifz_progress", "qep_gamification", "qep_consent", "qep_plan_imports",
+                      "qep_lesson_completions", "qep_explanation_requests")
 #  W2114 review 1 - stores that HOLD credentials, though their names do not say so: never copied (the users store keeps
 #  each account's password hash and API key hashes; the second factor's store each secret, encrypted, and the recovery
 #  codes' hashes). An older copy would also bring back a revoked key, an ended sign-in or a changed password, so who may
@@ -132,12 +136,12 @@ NEVER_COPIED = {
     #  G167 review 2 - a child's kept recordings (child_accounts.RECORDINGS_DIR; FU-2937)
     "child_recordings": "a child's kept recordings: kept in the child's own folder only and erased at once when the "
                         "guardian switches keeping off; a copy here would outlive that erasure",
-    #  FU-9906 review 2 - two stores no row of the register names, each found from the source
+    #  FU-3821 review 2 - two stores no row of the register names, each found from the source
     "capability_sidecar": "the plain model ids beside the K_local key (agentic_core/model_tag.py): never copied",
     "migration_bundle": "what a bundle's restore kept beside the stores: never copied; whoever the bundle was made for "
                         "holds it",
 }
-#  FU-9906 review 2 - a folder the walk does not enter was passed over in silence. Each is in the manifest now, with why
+#  FU-3821 review 2 - a folder the walk does not enter was passed over in silence. Each is in the manifest now, with why
 SKIP_SAID = {
     FOLDER: "the snapshots themselves",
     "ops_sandbox": "the synthetic sink of ATS's alerts: made-up deliveries, sent nowhere, no person's data",
@@ -151,7 +155,7 @@ SET_ASIDE = {
     "quarantine": "stores an Owner's command took out and set aside (scripts/purge_memory_contamination.py): never copied, "
                   "for they are in no store",
 }
-#  no reason: a store that is written has a row in the register (FU-9906; integration_tests/test_g188_stores_copied.py)
+#  no reason: a store that is written has a row in the register (FU-3821; integration_tests/test_g188_stores_copied.py)
 NOT_NAMED = "no retention register entry names it"
 OWNER_RECORDS_SAID = owner_stores.SAID
 #  ... and stores a restore of one store never puts back, though a snapshot copies them
@@ -332,15 +336,18 @@ def not_entered(rel: str) -> Optional[str]:
 
 def outlive_an_erasure() -> Dict[str, int]:
     """What on this disk may hold a person past their erasure, in counts: the local snapshots, the older copies a restore
-    kept beside a store, and the folders an Owner's command set aside. No erasure reaches one of them."""
+    kept beside a store, and the folders an Owner's command set aside. No erasure reaches the first two; it takes the person's
+    rows out of the JSON files and the logs of the third (person_rows.erase_set_aside), and "unread" counts the files there of another kind."""
     root = _root()
     beside = 0
     for _, dirs, files in os.walk(root):
         dirs[:] = [d for d in dirs if d != FOLDER]
         beside += sum(1 for f in files if ".before-restore-" in f or ".from-backup-" in f)
-    aside = sum(1 for d in root.iterdir() if d.is_dir() and any(fnmatch.fnmatchcase(d.name, p) for p in SET_ASIDE)) \
-        if root.is_dir() else 0
-    return {"snapshots": len(_ids()), "beside": beside, "aside": aside}
+    folders = [d for d in root.iterdir() if d.is_dir() and any(fnmatch.fnmatchcase(d.name, p) for p in SET_ASIDE)] \
+        if root.is_dir() else []
+    unread = sum(1 for d in folders for f in d.rglob("*") if f.is_file() and f.suffix not in (".json", ".lock")
+                 and f.name != "interactions.db")
+    return {"snapshots": len(_ids()), "beside": beside, "aside": len(folders), "unread": unread}
 
 
 def _owners():
@@ -391,7 +398,8 @@ def _candidates() -> Tuple[List[Tuple[pathlib.Path, str, List[str]]], List[Dict[
             if rel in CREDENTIAL_STORES:
                 omitted.append({"path": rel, "why": CREDENTIAL_STORES[rel]})
                 continue
-            if CREDENTIAL.search(name) and rel not in NO_CREDENTIAL:
+            if CREDENTIAL.search(name) and rel not in NO_CREDENTIAL and not (
+                    rel_dir.as_posix() in NAMED_AFTER_PEOPLE and name.endswith(".json")):
                 omitted.append({"path": rel, "why": "a credential (a key, a secret, a token or password file): never "
                                                     "copied; a restore keeps the live one"})
                 continue
@@ -878,7 +886,7 @@ def _lost_said(rel: str, n: Optional[int], taken: Any, back: Optional[int] = Non
 
 
 def _others_moved(m: Dict[str, Any], rel: str) -> List[str]:
-    """Review 1 of FU-9906 - the other books that hold the other side of this one's entries and are not as they were when the snapshot
+    """Review 1 of FU-3821 - the other books that hold the other side of this one's entries and are not as they were when the snapshot
     was taken: changed, gone, or begun since."""
     if not older_copies.is_joint(rel):
         return []
@@ -896,7 +904,7 @@ def ended_since(copy: pathlib.Path, live: pathlib.Path) -> Optional[str]:
     from agentic_core.config import StoreUnavailable, read_json_strict
     from agentic_core.migration.restore import _ended_in
     try:
-        #  "status" too: a pay run held in the copy and released or rejected since is not held again (FU-9906)
+        #  "status" too: a pay run held in the copy and released or rejected since is not held again (FU-3821)
         was, now = read_json_strict(copy, None), read_json_strict(live, None)
         return _ended_in(was, now, waits=("state", "status")) or (older_copies.held_again(was, now) if live.name == "seats.json" else None)
     except StoreUnavailable:
@@ -904,7 +912,7 @@ def ended_since(copy: pathlib.Path, live: pathlib.Path) -> Optional[str]:
 
 
 def _moved_since(rel: str, copy: pathlib.Path, live: pathlib.Path) -> Optional[str]:
-    """Review 1 of FU-9906 - a joint book whose live copy reads whole and says money moved since is not put back, as the spend ledger is
+    """Review 1 of FU-3821 - a joint book whose live copy reads whole and says money moved since is not put back, as the spend ledger is
     not (NEVER_RESTORED_COUNTS): the copy would hold the money again. One that is gone or damaged is what a restore is for."""
     if not older_copies.is_joint(rel) or not live.is_file() or not copy.is_file():
         return None
@@ -927,7 +935,7 @@ def _restore_args(m: Dict[str, Any], rel: str) -> Dict[str, Any]:
     _nothing_ended(rel, folder() / m["id"] / "files" / rel)
     args = {"snapshot": m["id"], "path": rel, "sha256": row["sha256"]}
     if older_copies.is_book(rel):
-        #  FU-9906 - money: how many later entries are lost is a part of what the person approves, so a book that took one
+        #  FU-3821 - money: how many later entries are lost is a part of what the person approves, so a book that took one
         #  more since is not restored under that approval
         args["entries_lost"], args["entries_back"] = _differ(folder() / m["id"] / "files" / rel, _root() / older_copies.norm(rel))
     return args
@@ -1005,7 +1013,7 @@ def _as_approved(lost: Optional[int], approved: Any) -> None:
 
 
 def _keep_beside(live: pathlib.Path, kept: pathlib.Path) -> None:
-    """Review 1 of FU-9906 - the live file under a second name, before the copy takes its first one in one step. It was moved away, and
+    """Review 1 of FU-3821 - the live file under a second name, before the copy takes its first one in one step. It was moved away, and
     a crash then left no store at all, which a book of money reads as a new, empty one."""
     try:
         os.link(live, kept)

@@ -318,7 +318,10 @@ def move(scope: str, vsb: Optional[Dict[str, Any]], cid: str, from_step: str, to
     machine = _is_machine(user)
     ev = _text(evidence)
     ps = parties(scope, customer_ids, inline)
-    with store_lock(cm._store()):
+    from agentic_core.org import design as _dz193
+    #  G193 (FU-3580) - a seat's state is read below under the design's own lock, so it is not made latent before the move is written. The
+    #  design's first: design.re_read opens a commission inside it
+    with store_lock(_dz193._path()), store_lock(cm._store()):
         d = cm.read_all()
         c = d["commissions"].get(str(cid))
         if not isinstance(c, dict) or c.get("scope") != scope or not isinstance(c.get("bd"), dict):

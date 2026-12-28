@@ -1202,8 +1202,9 @@ Owner's ruling of that day).** With sign-in on, the Owner's directives, instruct
 reach the Owner and administrators only, on the platform's own model as on an outside one. Anybody else's CEO chat or cascade
 that is no entity's is answered without them and says so. An entity's own records are read as before. The notes a cascade
 leaves for the next follow the same line: the platform's are the Owner's and administrators', an entity's come from its own
-earlier runs, and anybody else's cascade of the platform leaves none; the run history and the proposed offerings list a
-platform run to others only when it was made without those records. The sovereign directives' titles are the
+earlier runs, and anybody else's cascade of the platform leaves none. A platform run keeps the account id of the person who
+asked for it, with its proposed offerings: it is listed to that person and administrators only, it goes when that account is
+erased, and it is in that person's download. An older run says nobody's id and is the administrators'. The sovereign directives' titles are the
 administrators', and so is acting on the alignment (`POST /api/v1/cognition/align` with `execute`).
 
 ## The release machine's settings, as the code reads them (W1755)
@@ -1442,6 +1443,11 @@ and `/health` waits for one request, never for the line. One request that works 
 `heavy-caps` now also finds where the image refuses, for one person, for many and for changes, with `/health` asked
 meanwhile; then a second container, its shares lifted (`.github/heavy/caps_server.py`), works several heavy requests together, what
 WRITES_AT_ONCE is to be set from. In both, `GATEWAY_RPM` is lifted, so the work is measured and not the gateway's pace.
+RUN ON GITHUB'S RUNNER, not the release machine, the same day (`docs/release_caps_2026-12-27.json`, `docs/release_caps_busy_2026-12-27.json`
+and `docs/release_caps_together_2026-12-27.json`): told busy from 33 requests at once by one person, 49 by many not signed in,
+65 with the shares lifted, each with 10 s to try again, `/health` answering every time. Changes by people not signed in are told
+busy from somewhere between 9 and 16 at once, after waiting 30 s. The 7 changes at once is now measured, and stays 7: the
+reason stands beside it in agentic_core/overload.py. As shipped, the gateway's own pace is met first (FU-3661).
 
 CAPACITY AS AN IVVA CHECK (G127, P18.17 clause 4; FU-3226, FU-3227), 2026-12-25: the capped run is now IVVA's check
 `capacity` (agentic_core/ivva/capacity.py; class E3, seat ivva_release_readiness), started only by the Owner

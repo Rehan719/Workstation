@@ -1241,7 +1241,7 @@
     {
      "path": "agentic_core/api/economy.py",
      "exists": true,
-     "census_rows": 63
+     "census_rows": 65
     }
    ],
    "capability": "in the tree",
@@ -1777,7 +1777,7 @@
     {
      "path": "agentic_core/api/child_mode.py",
      "exists": true,
-     "census_rows": 20
+     "census_rows": 23
     },
     {
      "path": "agentic_core/auth/child_accounts.py",

@@ -463,7 +463,7 @@ def scheduled(check: Any = None, budget_seconds: Optional[float] = None, resume_
             raise J.JobStopped(observations.STOPPED)
         if check is not None:
             check()
-        if _clock() - started > budget_seconds:
+        if _clock() - started >= budget_seconds:             # at its share, not past it: a coarse clock (Windows) may not have moved
             not_reached = order[n:]
             break
         try:

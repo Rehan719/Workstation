@@ -504,12 +504,18 @@ def merge_args(exception_id: str, ws_id: str) -> Dict[str, Any]:
     return {"exception_id": exception_id, "ws_id": ws_id}
 
 
+def names_approval(mandate_id: str, aid: str, doc: Optional[Dict[str, Any]] = None) -> bool:
+    """Whether a write of this crosswalk names the approval it stood on: that act is made, whatever else was cut off."""
+    d = _read(mandate_id) if doc is None else doc
+    return any(r.get("approval_id") == aid for k in ("entries", "reseals") for r in d.get(k) or [])
+
+
 def _unused(ex: Dict[str, Any], doc: Dict[str, Any], what: str) -> None:
     """Review 1 of G180 - Refused where the approval was used: by the approvals' own record, or by this crosswalk's (each
     write names its approval, so an act cut off between its write and _use_up is still never done twice on one)."""
     from agentic_core.ops import approvals as A
     aid = ex["approval_id"]
-    if any(r.get("approval_id") == aid for k in ("entries", "reseals") for r in doc.get(k) or []):
+    if names_approval("", aid, doc):
         raise Refused(f"the {what}'s approval does not hold (used): it was used in this crosswalk already", 403)
     try:
         A.refuse_used(ex)

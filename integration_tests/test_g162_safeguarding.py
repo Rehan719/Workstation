@@ -67,23 +67,35 @@ HOSTILE = {"number words": "one hundred and one hundred and ", "digits apart": "
            "commas": "1,", "French": "cent deux mille "}
 
 
+def slower_by() -> float:
+    """How many times slower than an ordinary build machine this one is now, 1 at the least: a fixed piece of the same kind of
+    work, in processor time. A runner four times slower than the others (28 Dec 2026) failed a limit written in seconds."""
+    text, t = "made up words and 12 figures " * 4000, time.thread_time()
+    for _ in range(120):
+        sum(len(m.group()) for m in re.finditer(r"\b[a-z]+ (?:[a-z]+ )?\d*", text))
+    return min(8.0, max(1.0, (time.thread_time() - t) / 0.7))
+
+
 def test_fu3474_no_text_a_person_or_a_model_writes_holds_the_check_and_what_was_not_read_is_not_shown(monkeypatch):
     """T1 the reading stops at READING_LIMIT of the processor's time, whatever the ask and the answer hold; T2 an answer about a
     business that could not be read whole is cut short and says so, with no figure of the rest; T3 any other answer is as it
     came; T4 a document nested past reading is an answer like another, never an error."""
     from agentic_core.ai import answer_figures as AF
-    limit = 0.4
+    limit, beside = 0.4, 1.1 * slower_by()
     assert AF.READING_LIMIT <= 3.0 and AF.PIECE <= 2000
     monkeypatch.setattr(AF, "READING_LIMIT", limit)
+    #  a figure marked within the hour, as any answer leaves one: only then are the prompt's own looked up among the marked
+    monkeypatch.setitem(AF._LATELY, b"a figure marked before", __import__("time").monotonic())
     for name, part in HOSTILE.items():
         text = part * (30000 // len(part))
         for run in (lambda: AF.check("Sales will be \u00a35 and \u00a36. " + text, f"{ASK} \u00a31 \u00a32 {text}", (ASK + text,)),
+                    lambda: AF.check("Sales will be \u00a35. " + text, f"{ASK} {text} 9 [this figure", (text,)),
                     lambda: AF.check(text + " sales \u00a35", "p", ("hello",)),
                     lambda: _streamed(AF, ASK, "Sales. " + text, 400)):
             t = time.thread_time()
             run()
             #  the limit, one piece begun just before it, and the plain passes over the text
-            assert time.thread_time() - t < limit + 1.1, ("this text holds the platform", name)
+            assert time.thread_time() - t < limit + beside, ("this text holds the platform", name)
     monkeypatch.setattr(AF, "READING_LIMIT", 0.05)
     many = "Sales rose. " + " ".join(f"Year {i} sales will be \u00a3{i * 7919:,}." for i in range(1, 4000))
     said, found = AF.check(many, ASK, (ASK,))
@@ -216,9 +228,10 @@ def test_fu3475_an_administrator_is_told_without_opening_a_list_that_no_lead_is_
     ca.tell(CHILD, WORDS, "/p")
     before = ca.queue_path().read_bytes()
     cid = ca.queue()[0]["id"]
-    assert me("adm") == {"lead": False, "said": f"{ca.WAITS} {ca.LEAD_MISSING}"} and me("one") is None
+    waits = f"{ca.WAITS} It has been waiting less than a minute."      # G194 (FU-3477): and for how long
+    assert me("adm") == {"lead": False, "said": f"{waits} {ca.LEAD_MISSING}"} and me("one") is None
     r = c.get(Q, headers=H["adm"])
-    assert _got(r)["messages"] == [] and r.json()["waits"] == ca.WAITS and r.headers["cache-control"] == "no-store"
+    assert _got(r)["messages"] == [] and r.json()["waits"] == waits and r.headers["cache-control"] == "no-store"
     assert not [x for x in (*NAMED, cid) if x in r.text]
     for who in ("adm", "one", "ai", "rev", "lead"):         # the lead's own account too, until it is known as the lead's
         if who in H:
@@ -228,7 +241,7 @@ def test_fu3475_an_administrator_is_told_without_opening_a_list_that_no_lead_is_
     assert ca.queue_path().read_bytes() == before
     #  the Owner's own account, once named, is the lead at once: it reads, and is told on every page that one waits
     monkeypatch.setenv("WORKSTATION_OWNER_ID", "g155-lead")
-    assert me("lead") == {"lead": True, "said": ca.WAITS} and me("adm") is None
+    assert me("lead") == {"lead": True, "said": waits} and me("adm") is None
     assert c.get(Q, headers=H["adm"]).status_code == 403 and c.post(f"{Q}/{cid}/open", headers=H["adm"]).status_code == 403
     #  who read it is said by account and never by name (a reading by an account that is the lead no longer stays)
     ca._append({"act": ca.OPENED, "of": cid, "at": THEN, "by": "g155-adm-id-0001"})

@@ -50,7 +50,8 @@ def served():
 def test_g195_busy_the_refusal_point_is_found_to_the_caller_and_health_answers_while_others_are_refused(served):
     import release_caps_measure as R
     from agentic_core import overload as OV
-    ask = R.asker(served())
+    a_read = 1.5                         # whoever waits for a turn waits for a read to end: the refused must be told sooner
+    ask = R.asker(served(read_s=a_read))
     one, many = R.refusal_point(ask, lambda: 1.0, True, 128), R.refusal_point(ask, lambda: 1.0, False, 128)
     assert (one["most_all_answered"], one["refused_from"]) == (OV.CALLER_IN_HAND, OV.CALLER_IN_HAND + 1), one
     assert (many["most_all_answered"], many["refused_from"]) == (OV.OPEN_IN_HAND, OV.OPEN_IN_HAND + 1), many
@@ -58,7 +59,7 @@ def test_g195_busy_the_refusal_point_is_found_to_the_caller_and_health_answers_w
     told = [s for s in one["steps"] + many["steps"] if "refused" in s]
     for s in told:
         assert s["refused"]["all_said_busy"] and s["refused"]["retry_after"] == [str(OV.RETRY_AFTER)], s
-        assert s["refused"]["slowest_s"] < 0.5, "told busy only after a wait"
+        assert s["refused"]["slowest_s"] < 0.8 * a_read, "told busy only after a wait"
         assert s["health_meanwhile"]["answered"] == s["health_meanwhile"]["asked"] > 0
     assert R.load_problems({"a": one, "b": many}) == []
 
@@ -136,3 +137,28 @@ def test_g195_busy_the_lifted_server_changes_the_shares_alone():
     sets = [ln for ln in src.splitlines() if ln.startswith("overload.")]
     assert sets == ["overload.OPEN_IN_HAND = overload.IN_HAND", "overload.WRITES_AT_ONCE = overload.CALLER_WRITES = 64"]
     assert "os.environ[" not in src and "caps_server" not in (ROOT / "Dockerfile").read_text(encoding="utf-8")
+
+
+def test_g195_busy_the_kept_run_shows_the_refusals_and_the_changes_at_once_are_what_it_allows():
+    """The run of 2026-12-27 on GitHub's runner, as kept: where each kind is told busy, and WRITES_AT_ONCE by its stated rule."""
+    from agentic_core import overload as OV
+    plain, busy, together = (json.loads((ROOT / f"docs/release_caps_{n}2026-12-27.json").read_text(encoding="utf-8"))
+                             for n in ("", "busy_", "together_"))
+    for d in (plain, busy, together):
+        assert (d["caps"]["memory_limit_mib"], d["caps"]["cpu_share"], d["caps"]["oom_kills"]) == (1024.0, 0.25, 0)
+        assert "not the release machine" in d["machine"] and d["gateway_pacing"]["rpm"] == 6000
+    b, t = busy["parts"], together["parts"]
+    assert b["reads_by_one_person"]["refused_from"] == OV.CALLER_IN_HAND + 1
+    assert b["reads_by_many_people"]["refused_from"] == OV.OPEN_IN_HAND + 1
+    assert t["reads_by_many_people"]["refused_from"] == OV.IN_HAND + 1
+    for part in [*b.values(), t["reads_by_many_people"]]:
+        assert part["asked_again_after"] == 200
+        for s in part["steps"]:
+            assert s["health_meanwhile"]["answered"] == s["health_meanwhile"]["asked"] > 0
+            assert "refused" not in s or (s["refused"]["all_said_busy"] and s["refused"]["retry_after"] == [str(OV.RETRY_AFTER)])
+    alone = t["one_composed_alone"]["seconds"]
+    heaviest = max(s["seconds"] for s in t["one_entity_step_by_step"]["steps"])
+    #  how much longer than their sum N composed together took, laid on N of the heaviest change
+    ends = {s["at_once"]: heaviest * s["answered_slowest_s"] / (sum(alone) / len(alone)) for s in t["composed_at_once"]}
+    assert max(n for n, s in ends.items() if s < OV.WAIT_COMMON) == OV.WRITES_AT_ONCE == 7, ends
+    assert "SET AGAIN FROM A MEASUREMENT" in OV.__doc__ and round(ends[7]) == 44 and round(ends[10]) == 68
