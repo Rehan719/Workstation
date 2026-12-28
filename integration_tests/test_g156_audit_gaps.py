@@ -689,7 +689,9 @@ def test_g156_the_eleven_views_are_named_on_a_stated_basis_and_each_picture_is_o
     if not rec["kept_at"]:
         assert not done and row["status"] == "open", "the pictures have no lasting place"
     else:
-        assert not re.search(r"https?://|[A-Za-z]:\\|/home/|/Users/|@", rec["kept_at"]), rec["kept_at"]
+        #  CHANGED ON PURPOSE (W3550, 28 Dec 2026): the place is named, so the item and its row are closed with it
+        assert not re.search(r"https?://|[A-Za-z]:\\|/home/|/Users/|@", rec["kept_at"] + rec["kept_at_says"]), rec["kept_at"]
+        assert done and (row["status"], row["closed_by"]) == ("done", "W3550") and "22 of 22" in rec["kept_at_says"]
     look = _read("scripts/appearance_smoke.mjs")
     assert "pictured(route, appearance)" in look and "find('pictured'" in look and "design_drawn.mjs" in look
     assert "outside the repository" in _read("scripts/design_views.mjs")

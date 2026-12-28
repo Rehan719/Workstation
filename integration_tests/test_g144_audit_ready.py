@@ -72,9 +72,11 @@ def test_g144_records_every_marked_item_cites_guards_the_suite_holds_and_p94_wai
         assert "blind" in rec, ("L1: the record does not say its guards were seen red", slot)
         assert items[slot]["done"] and items[slot]["done_by"] == BY and f"Marked done {BY}." in rec, ("L2", slot)
         assert not [r["id"] for r in rows if r.get("slot") == slot and r.get("status") == "open"], ("L2", slot)
-    #  review of G144: P11.21's clause (4) is not met (no view named, no picture kept), so it is open with its row
-    assert not items["P11.21"]["done"] and [r["title"] for r in rows if r.get("slot") == "P11.21" and r.get("status") == "open"
-                                            and "eleven" in r["title"]], "L3: P11.21"
+    #  CHANGED ON PURPOSE (W3550, 28 Dec 2026): review of G144 found P11.21's clause (4) not met (no view named, no picture
+    #  kept) and kept it open with its row; both closed together once the place the pictures are kept was on record
+    kept = [r for r in rows if r.get("slot") == "P11.21" and "eleven" in r["title"]]
+    assert items["P11.21"]["done_by"] == "W3550" and [(r["status"], r["closed_by"]) for r in kept] == [("done", "W3550")], "L3: P11.21"
+    assert json.loads((ROOT / "docs/DESIGN_VIEWS.json").read_text(encoding="utf-8"))["kept_at"], "L3: P11.21 has no place"
     row = next(r for r in rows if r["id"] == "FU-3068")
     assert items["P9.4"]["done"] and items["P9.4"]["done_by"] == row["closed_by"] == "W3521", "L3"
     assert row["slot"] == "P9.4" and row["status"] == "done" and "only people in it" in row["close_note"], "L3"

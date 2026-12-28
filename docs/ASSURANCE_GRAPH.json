@@ -2820,11 +2820,11 @@
   {
    "id": "P11.21",
    "phase": "P11",
-   "done_by": null,
+   "done_by": "W3550",
    "guards": [
     "test_w2600_"
    ],
-   "open_rows": 1
+   "open_rows": 0
   },
   {
    "id": "P12.1",
