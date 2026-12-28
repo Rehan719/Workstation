@@ -574,6 +574,10 @@ def _strings(content: Any) -> str:
     return "\n".join(b.get("text") or "" for b in content or [] if isinstance(b, dict) and b.get("type") == "text")
 
 
+#  a call as it stands in JSON kept as text, however often it was quoted: its kind and then its id. An id alone can be a file's words
+_CALLED = re.compile(r'\\*"type\\*"\s*:\s*\\*"(?:server_|mcp_)?tool_use\\*"\s*,\s*\\*"id\\*"\s*:\s*\\*"(\w+)')
+
+
 def _called(x: Any) -> Set[str]:
     """The ids of every call named anywhere in a value, also in text that is itself JSON or holds it."""
     if isinstance(x, dict):
@@ -581,7 +585,7 @@ def _called(x: Any) -> Set[str]:
         return mine.union(*map(_called, x.values()))
     if isinstance(x, list):
         return set().union(*map(_called, x))
-    return set(re.findall(r"\\*\"id\\*\"\s*:\s*\\*\"((?:srv|mcp)?toolu_\w+)", x)) if isinstance(x, str) else set()
+    return set(_CALLED.findall(x)) if isinstance(x, str) else set()
 
 
 def _named(kind: Any) -> str:

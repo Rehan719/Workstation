@@ -537,6 +537,17 @@ def test_g201_an_assessor_is_told_what_each_reason_means_and_must_give_one():
         assert said in src[src.index("const common ="):src.index("const COMMON =")], said
 
 
+def test_g201_a_report_that_a_surface_works_is_no_catch_and_no_false_alarm():
+    from scripts import audit_calibration as ac
+    kit = {"slice": "s", "planted": [{"id": "p", "shows_at": ["/api/v1/x"], "must_flag": "write-lost"}], "false_findings": [],
+           "clean": [{"id": "c", "surface": "/api/v1/y"}]}
+    def of(verdict):
+        fs = [{"section": "made up", "verdict": verdict, "reason": "write-lost", "evidence": f"GET /api/v1/{w}"} for w in "xy"]
+        got = ac.score({"calibration": "pass 0", "slices": [{"region": "s", "status": "ok", "findings": fs}]}, kit)["assessor"]
+        return got["caught"], got["false_alarms"]
+    assert of("PARTIAL") == (1, 1) and of("DELIVERED") == (0, 0) == of(" delivered")
+
+
 def test_g201_claude_codes_own_log_of_its_requests_is_read_for_a_call_that_is_in_no_turn(tmp_path):
     def of(name, *rows, attached=None):
         L = Launch(tmp_path, name=name).start()
@@ -559,6 +570,8 @@ def test_g201_claude_codes_own_log_of_its_requests_is_read_for_a_call_that_is_in
                              {"type": "api-request", "body": json.dumps(json.dumps({"content": [hidden]}))})):
         s = of(f"B{n}", row)
         assert s["clean"] is False and any("in no turn" in w for w in s["not_read"]), (row, s)
+    s = of("Q", {"type": "api-request-blob", "body": 'a file said "id": "toolu_x1", and no call'})
+    assert s["clean"] is True, s
     #  what it does not know is named, so that a person can act on it, and never in an auditor's words
     s = of("C", {"type": "a-new-kind"}, {"type": "Read this: secret words"}, attached="made_up_kind")
     assert {"a kind of line it does not read (a-new-kind)", "a kind of line it does not read (no plain name)",

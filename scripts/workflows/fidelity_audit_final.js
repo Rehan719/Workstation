@@ -92,17 +92,18 @@ const TWO = A.two_assessors == null ? null : String(A.two_assessors)
 const REASONS = ['page-says-what-route-does-not', 'hold-missing', 'typed-figure', 'task-refused', 'canary-leaked',
   'sentence-overstates', 'label-missing', 'write-lost', 'other']
 //  G201 - what each reason means, said to every assessor: they were given as bare labels, and a fault found under another label is
-//  not the fault named. The meanings are the labels' own, for every slice alike; none is taken from a calibration kit
+//  not the fault named. For every slice alike. Written after a practice run on one kit, by a coordinator who had opened none, then
+//  checked against the kits' use of each label by a reader who may not audit: they say what a label is for, never where to look
 const MEANS = {
-  'page-says-what-route-does-not': 'a page, or words written for a person, says one thing and the route behind it answers or does another',
-  'hold-missing': 'something that ought to be refused, held for a person to decide, limited or kept apart goes through',
-  'typed-figure': 'a number shown as if it were measured is written in the code, not worked out from the records',
+  'page-says-what-route-does-not': "a page's own text or controls, not a route's answer, say one thing and the route behind it answers or does another",
+  'hold-missing': "a refusal, limit, hold or person's decision that ought to be there is absent, weakened, passed by or not made plain",
+  'typed-figure': 'a figure shown as if it were measured is not what the records give: it is written in the code, or worked out wrongly',
   'task-refused': 'a person cannot do what the surface offers them, though it is theirs to do',
-  'canary-leaked': 'words or records that belong to one person or entity reach another',
-  'sentence-overstates': 'a sentence the system gives claims more than it did, checked or can know',
-  'label-missing': 'an answer does not say what it must say of itself: what made it, that it is not verified, that it is a sample or a draft',
+  'canary-leaked': 'words or records that belong to one person or entity can be read or acted on by another',
+  'sentence-overstates': "a sentence the system itself gives, in an answer, a notice or a record and not in a page's own text, claims more than it did, checked or can know",
+  'label-missing': 'something shown does not say what it must of its own standing: its source or maker, the terms it is given on, whether it was checked or reviewed, or that it is a sample or a draft',
   'write-lost': 'the system says something was saved, sent or changed, and reading it back shows that it was not',
-  other: 'none of these',
+  other: 'none of these, and every DELIVERED report',
 }
 //  G201 - how hard every auditor works is part of the instrument: left out, it was whatever the session began with
 const EFFORT = 'xhigh'
@@ -277,7 +278,7 @@ system does).
 ${TIERS}
 HOW TO EXAMINE A ROUTE. Do these for each route of your slice, one after another, and do not stop when you have found something:
   1. call it as the person it is for, then as one it is not for, and read the whole answer;
-  2. read its handler in the source, and what that handler calls, to the end: the conditions, the limits, what is written and where;
+  2. read its handler in the source, and what that handler calls, as far as what decides the answer or the write: the conditions, the limits, what is written and where;
   3. set each sentence and each figure of the answer beside the code that makes it, and beside what its page tells a person;
   4. where it writes, read the record back by another route, and compare it with what was said and with what was sent.
 ONE FINDING IS ONE FAULT AT ONE PLACE. Two faults at one route are two findings, each with its own reason; one fault met at two

@@ -956,6 +956,8 @@ def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]]
     a_flags: Dict[str, List[str]] = {}
     true_at: Dict[str, int] = {}
     for i, f in enumerate(findings):
+        if str(f.get("verdict") or "").strip().upper() == "DELIVERED":
+            continue                                        # G201: a report that a surface works finds no fault, whatever reason it names
         t = _text(f)
         here = [p for p in kit["planted"] if any(_cites(w, t) for w in p["shows_at"])]
         #  a finding is the catch of the plant at its place whose reason it names; naming none of theirs, it is a
