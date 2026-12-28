@@ -9,7 +9,9 @@ Six parts, each READ from the record that holds it: (1) first-party authorship b
 (2) the licence boundary, FOUND by git (each commit whose LICENSE says all rights reserved and whose parent's gives the
 Apache License; when the change was committed more than once, every one is reported with its date), never typed here; (3) third-party packages, carried from the licence census
 (docs/CAPABILITY_CENSUS.json; its own check is scripts/capability_census.py --check-supply) and never scanned again;
-(4) vendored schemas, from the protocol register's records (docs/PROTOCOL_REGISTER.json); (5) the templates the
+(4) vendored schemas, from the protocol register's records (docs/PROTOCOL_REGISTER.json), and every other file that came
+whole or in part from an outside word list, data set or publication, with its licence, its source and whether it ships
+(FU-3773; a data file, or a Markdown document that ships, that carries a licence's words, or that cannot be read as text, and is not listed is red); (5) the templates the
 platform writes into an entity's repository and the terms statement they carry, read from the generator's source;
 (6) questions for the solicitor, with no answer given.
 
@@ -29,6 +31,7 @@ from __future__ import annotations
 import argparse
 import ast
 import collections
+import hashlib
 import json
 import os
 import pathlib
@@ -451,6 +454,186 @@ def vendored(root: pathlib.Path) -> Dict[str, Any]:
             "licence_or_notice_files_beside_them": len(notices), "pending": pending, "written_here": own}
 
 
+# ── the files that came from outside (FU-3773) ──────────────────────────────────────────────────────────────────────
+def _nidirect(d: Dict[str, Any]) -> str:
+    return re.sub(r",?\s*<[^>]*>", "", d["licence"])
+
+
+def _examples(rows: str):
+    """Each licence or access word the rows of a file of published worked examples state, with how many state it."""
+    def read(d: Dict[str, Any]) -> str:
+        n = collections.Counter(r.get("licence_or_access") or r["source"]["licence_or_access"] for r in d[rows])
+        return "; ".join(f"{k} ({v})" for k, v in sorted(n.items()))
+    return read
+
+
+#  Each file, what of it came from outside, its source and its licence. Where the file keeps its own record of either,
+#  the word is READ from it (a function of the parsed file); otherwise it is typed here, from the file's own page.
+#  None: the file states no licence, and the pack says so.
+OUTSIDE: Dict[str, Dict[str, Any]] = {
+    "agentic_core/ai/kept_vocabulary.json": {
+        "what": "terms for care and health words, chosen from the database by a stated rule",
+        "source": lambda d: d["source"]["name"],
+        "licence": lambda d: f"{d['source']['licence'][0]} licence, its whole notice kept in the file"},
+    "agentic_core/adapters/fixtures/processor_samples.json": {
+        "what": "a payment processor's own published sample objects, one member left out",
+        "source": lambda d: f"{d['source']['repository']}, {d['source']['path']}, at commit {d['source']['commit'][:SHOWN]}",
+        "licence": lambda d: f"{d['licence']}, its whole text kept in the file"},
+    "agentic_core/legal/nidirect_steps.json": {
+        "what": "the urgent steps of four pages, word for word",
+        "source": lambda d: f"nidirect, the four pages the file names ({d['nation']})", "licence": _nidirect},
+    "docs/owner_sitting1/stats_examples.json": {
+        "what": "the numbers of published worked examples of statistics methods; no passage",
+        "source": "the publication each row names", "licence": _examples("examples")},
+    "docs/SCIENCE_STATS_VALIDATION.json": {
+        "what": "the same published worked examples, as the methods' cases",
+        "source": "the publication each row names", "licence": _examples("published_worked_examples")},
+    "knowledge/Religion/General/Loving-Allahs-Beloved-by-Life-With-Allah.pdf": {
+        "what": "a whole publication, kept as reading", "source": "its publisher, Life With Allah", "licence": None},
+    "inputs/Business Model Canvas.pdf": {
+        "what": "the canvas as its publisher issues it", "source": "Strategyzer AG",
+        "licence": "Creative Commons Attribution-ShareAlike 3.0 Unported"},
+    "inputs/Business_Model_Canvas exp.png": {
+        "what": "the canvas as an image", "source": "Business Model Foundry AG (Strategyzer)",
+        "licence": "Creative Commons Attribution-ShareAlike 3.0 Unported"},
+    "inputs/Business-Model-Canvas-content.png": {
+        "what": "another publisher's version of the canvas, as an image", "source": "not shown in the image",
+        "licence": None},
+    "integration_tests/fixtures/statute_order_article_unapplied.xml": {
+        "what": "the publisher's data file of one article of a statutory order, word for word",
+        "source": "legislation.gov.uk, SI 1994/1624, article 7",
+        "licence": "Crown copyright, Open Government Licence v3.0"},
+    "CODE_OF_CONDUCT.md": {
+        "what": "the covenant's text, adapted", "source": "Contributor Covenant, version 1.4",
+        "licence": "Creative Commons Attribution 4.0"},
+    "docs/OWNER_SITTING_I_2026-12-26.md": {
+        "what": "the steps of nidirect's four urgent pages, word for word (its part b); the rest is the reader's own words",
+        "source": "nidirect, the four pages the file names (Northern Ireland)",
+        "licence": "Crown copyright, Open Government Licence v3.0"},
+}
+#  Data files that carry a licence's words, or that are not text, and hold nothing taken from outside: each with why.
+_ANSWER = "a test's captured answer of the platform, quoting the credit of a source this pack or docs/SOURCES.json lists"
+_REGISTER = "a register of this project that names licences; it holds no text or data under one"
+_PROSE = "this project's own document, which names the licences of tools, packages or sources; it holds no text under one"
+NOT_OUTSIDE: Dict[str, str] = {
+    "agentic_core/ai/own_sentences.json": "example sentences written for this project; some name a licence",
+    "agentic_core/ordinary_words.json": "words gathered from this repository's own prose; one is spelt as a licence is",
+    "apps/workstation-superapp/public/icon-192.png": "the application's own icon",
+    "apps/workstation-superapp/public/icon-512.png": "the application's own icon",
+    "apps/workstation-superapp/public/models/practice-bench.glb": "a model of a bench made for this project",
+    "meta/twins.db": "an empty store of this project's own tables",
+    "meta/workstation.db": "a store of this project's own tables",
+    "integration_tests/fixtures/scholarly_europepmc_search.json": "a made-up answer in a provider's shape",
+    "docs/agent_runs_2026-12-26.json": "this project's own record of its runs",
+    **{f"apps/workstation-superapp/src/{f}.fixture.json": _ANSWER for f in (
+        "components/HifzPractice.listen", "components/QEPStudio.consent", "components/QEPStudio",
+        "components/StatutePanel.provision", "components/law/LawSources", "pages/TransformationDashboard.held",
+        "pages/developers/NativeAI.configured", "pages/developers/NativeAI", "pages/developers/PoolPanel",
+        "pages/domains/CareHub", "pages/domains/CareHub.urgent", "pages/domains/ScienceHub.g33")},
+    **{f: _REGISTER for f in (
+        CENSUS, OUT_JSON, "docs/DEPENDENCY_AUDIT.json", "docs/FOLLOWUPS.json", "docs/LICENCE_ADMISSIONS.json",
+        "docs/MCP_CONFORMANCE.json", "docs/MODELS.json", "docs/PROTOCOL_REGISTER.json", "docs/SOURCES.json",
+        "docs/assurance/REVIEW_REQUESTS.json", ".github/heavy/a2a.requirements.txt",
+        ".github/heavy/ap2.requirements.txt", ".github/heavy/docling.layout.sha256", "locks/worker/a2ui.txt",
+        "docs/ATTACK_CENSUS.json", "docs/BEFORE_PUBLIC_RELEASE.json", "docs/PROTECTED_PATHS.json",
+        "docs/THREAT_MODEL.json", "docs/instruments/CUS.json")},
+    OUT_MD: "this pack's own page",
+    **{f: _PROSE for f in (
+        "docs/ACCELERATION_OPTIONS.md", "docs/DEPLOYMENT.md", "docs/FABLE_DELIVERY_PROMPT.md",
+        "docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md", "docs/OWNER_SITTINGS.md", "docs/QURAN_EDUCATION_PLATFORM_VISION.md",
+        "docs/REMAINING_WORK_MEASURED.md", "docs/RESUME_ON_MY_MACHINE.md", "docs/TRUTH_SWEEP_W477.md",
+        "docs/V44_ROUNDS_PREP.md", "docs/WORKSTATION_IDBO_LIVING_PLAN.md", "docs/assurance/REASSESSMENT_WORKLIST.md",
+        "docs/assurance/outside_review/pack-solicitor.md", "docs/business/FORMATION_WORKPACK.md",
+        "docs/business/NAME_AND_BRAND_SCREEN.md", "docs/letters/QUL_DATA_PERMISSION_REQUEST.md",
+        "docs/letters/QURANIC_AUDIO_DATASET_REQUEST.md")},
+}
+#  a program, a page or a package manager's lock (part 3 holds its packages) is no data file; the retired tree is not covered; the audit's own answer files are never opened
+_PROGRAM = re.compile(r"(?i)\.(?:py|tsx?|jsx?|[mc]js|css|html|sh|ya?ml|toml|sql|ps1|cfg|ini|tf|bat|lock|in|sol|proto)$|-lock\.json$")
+_NOT_READ = re.compile(r"^_archive/|^docs/audit_kits/|AUDIT_CALIBRATION|HOLDOUT|^docs/instruments/AUDIT_|TESTER_PASSES")
+#  the words of a licence or of a credit, short names and full ones; an acronym only as a word of its own, in capitals
+_LICENCE_WORDS = re.compile(
+    r"(?i:creative commons|\bCC[ -]?(?:BY|0|NC|SA|ND)\b|\bMIT\b|\bBSD\b|\b[AL]?GPL|general public licen|"
+    r"\bapache[- ]?(?:licen|software licen|2)|open government licen|open font licen|open database licen|"
+    r"open data commons|mozilla public|\bunlicense\b|wordnet|public domain|\u00a9|copyright \(c\)|crown copyright|"
+    r"princeton|project gutenberg|wikipedia)|\b(?:ISC|MPL|OGL|OFL|ODbL|ODC|EUPL|EPL|CDDL|CDLA)\b")
+
+
+def _files(root: pathlib.Path) -> List[str]:
+    return [f for f in _git(root, "ls-files", "-z").decode("utf-8").split("\0") if f and (root / f).is_file()]
+
+
+def _ships(root: pathlib.Path, files: List[str]) -> Any:
+    """Where a tracked file goes: the image's own copies, by scripts/supply_chain_checks.py, or the built pages."""
+    from scripts import supply_chain_checks as sc
+    image: Set[str] = set()
+    if (root / sc.DOCKERFILE).exists():
+        try:
+            image = set(sc.image_files(root, sc.last_stage((root / sc.DOCKERFILE).read_text(encoding="utf-8")),
+                                       files))
+        except sc.Refused as e:
+            raise Refused(f"what the image copies could not be read ({e}): examined nothing") from None
+
+    def where(f: str) -> str:
+        return "the release image" if f in image else "the built pages" if re.match(
+            r"apps/workstation-superapp/(?:public/|src/assets/)", f) else "the repository only"
+    return where
+
+
+def _listed_elsewhere(t: Dict[str, Any], v: Dict[str, Any]) -> Dict[str, str]:
+    """The outside files other tables of this pack hold, each with the table: fonts, vendored schemas and texts."""
+    return {**{f: "part 3, fonts" for r in t["font_files"] for f in (r["file"], *r["licence_files"])},
+            **{f["path"]: "part 4, schemas" for f in v["files"]}, **{x["path"]: "part 4, texts" for x in v["texts"]}}
+
+
+def outside(root: pathlib.Path, elsewhere: Dict[str, str]) -> Dict[str, Any]:
+    """Every file of the tree that came, whole or in part, from outside: its licence, its source and where it goes."""
+    where, rows = _ships(root, _files(root)), []
+    for f, r in sorted(OUTSIDE.items()):
+        p = root / f
+        if not p.is_file():                       # a listed file that is gone is found stale by the row it leaves
+            continue
+        raw = p.read_bytes()
+        try:
+            d = json.loads(raw) if any(callable(r[k]) for k in ("source", "licence")) else None
+            src, lic = (r[k](d) if callable(r[k]) else r[k] for k in ("source", "licence"))
+        except (ValueError, KeyError, TypeError, IndexError) as e:
+            raise Refused(f"{f} does not state its own source and licence ({type(e).__name__})", code=1) from None
+        rows.append({"file": f, "what": r["what"], "source": src, "licence": lic or "none stated in the file",
+                     "goes_to": where(f), "sha256": hashlib.sha256(raw).hexdigest()})
+    return {"basis": ("each file kept from an outside word list, data set or publication, its licence and source read from "
+                      "the file's own record where it keeps one; every tracked data file, and every Markdown document that "
+                      "ships, that carries a licence's words or is not text is listed, here or in the table named, or named "
+                      "in scripts/ip_licence_pack.py with why it is this project's own. What is not read for it: program, "
+                      "page, style, script and settings files; package locks; Markdown that does not ship; _archive/; and "
+                      "the audit's own answer files, which are not opened. A file taken from outside that names no licence "
+                      "and no source is not found by this, and a file named there as this project's own is not read again"),
+            "files": rows,
+            "listed_in_another_table": [{"file": f, "table": t, "goes_to": where(f)}
+                                        for f, t in sorted(elsewhere.items()) if (root / f).is_file()]}
+
+
+def unlisted(root: pathlib.Path, elsewhere: Dict[str, str]) -> List[str]:
+    """Every data file, and every shipped Markdown document, that carries a licence's words, or is not text, and that
+    no table of this pack accounts for."""
+    files = _files(root)
+    where, out = _ships(root, files), []
+    for f in files:
+        if f in OUTSIDE or f in elsewhere or f in NOT_OUTSIDE or f == LICENCE_FILE \
+                or _PROGRAM.search(f) or _NOT_READ.search(f):
+            continue
+        if f.lower().endswith(".md") and where(f) == "the repository only":
+            continue
+        try:
+            m = _LICENCE_WORDS.search((root / f).read_bytes().decode("utf-8"))
+        except UnicodeDecodeError:
+            out.append(f"{f} is not text and is not listed: say in scripts/ip_licence_pack.py where it came from")
+            continue
+        if m:
+            out.append(f"{f} carries a licence's words ({m.group(0)!r}) and is not listed: say in "
+                       "scripts/ip_licence_pack.py where it came from")
+    return out
+
+
 def templates(root: pathlib.Path) -> Dict[str, Any]:
     """The files the entity repository generators write and the terms statement they carry, read from the source of
     agentic_core/api/vsb.py as text (it is not run)."""
@@ -494,6 +677,8 @@ def _changed_at(b: Dict[str, Any]) -> str:
 def questions(d: Dict[str, Any]) -> List[Dict[str, str]]:
     a, b, t, v = (d[k] for k in ("authorship", "licence_boundary", "third_party", "vendored"))
     unknown = [r for r in t["not_permissive_or_unknown"] if r["class"] == "unknown"]
+    bare = [r["file"].rsplit("/", 1)[1] for r in v["outside_data"]["files"]
+            if r["licence"] == "none stated in the file" and r["goes_to"] == "the release image"]
     local = sum(a["groups"][f"local_build, {w} AI trailer"]["count"] for w in ("with", "no"))
     rows = [
         ("authorship", f"{a['ai_recorded_by_author_or_trailer']} of {a['commits']} commits record an AI assistant as "
@@ -527,6 +712,11 @@ def questions(d: Dict[str, Any]) -> List[Dict[str, str]]:
         ("vendored", f"{len(v['files'])} published schema files are kept in the repository, and "
          f"{v['licence_or_notice_files_beside_them']} licence or notice files are kept beside them. What notice, if any, "
          "must accompany each?"),
+        *([("vendored", f"The release image holds another party's work that states no licence ({', '.join(bare)}). "
+            "On what terms, if any, may the platform keep it there?")] if bare else []),
+        ("vendored", "Some data files were made from, or quote, an outside source under a licence that asks for a notice, or "
+         "that limits commercial use (the last table of part 4). What must accompany each, and may each stay in a product "
+         "that is offered for payment?"),
         ("templates", "Each entity repository's README carries the terms statement quoted in part 5. On what terms "
          "should a founder receive the files the platform writes, and the parts of them that are the platform's own "
          "templates?"),
@@ -555,6 +745,7 @@ def build(root: pathlib.Path = ROOT, rev: str = "HEAD") -> Tuple[Dict[str, Any],
         "vendored": vendored(root),
         "templates": templates(root),
     }
+    doc["vendored"]["outside_data"] = outside(root, _listed_elsewhere(doc["third_party"], doc["vendored"]))
     doc["questions"] = questions(doc)
     doc["timing"] = {"full_run_seconds": round(time.monotonic() - t0, 1), "history_read_seconds": round(t1 - t0, 1),
                      "basis": "one run on the machine that wrote this file; not compared by --check"}
@@ -655,6 +846,12 @@ def render(d: Dict[str, Any]) -> str:
     o += [f"Licence or notice files kept beside them: {v['licence_or_notice_files_beside_them']}. Named in the register "
           f"but not yet in the tree: {len(v['pending'])}. Written in this project, not vendored: "
           f"{len(v['written_here'])}.", "",
+          f"Files that came from an outside word list, data set or publication: {v['outside_data']['basis']}.", ""]
+    o += _md_table(["File", "What of it is from outside", "Source", "Licence", "Goes to"],
+                   [[x["file"], x["what"], x["source"], x["licence"], x["goes_to"]] for x in v["outside_data"]["files"]])
+    o += [f"Outside files listed in this pack's other tables: {len(v['outside_data']['listed_in_another_table'])}, of which "
+          f"{sum(x['goes_to'] != 'the repository only' for x in v['outside_data']['listed_in_another_table'])} ship; each "
+          f"is named in `{OUT_JSON}`.", "",
           "## 5. Templates the platform writes into an entity's repository", "", f"Read from {g['source']}; {g['basis']}.", "",
           *(f"- `{p}`" for p in g["files"]), "",
           f"The terms statement, carried in {', '.join(f'`{p}`' for p in g['statement_is_in']) or 'no file'}:", "",
@@ -708,6 +905,7 @@ def problems(root: pathlib.Path = ROOT, at_head: bool = False) -> Tuple[List[str
     later = int(_git(root, "rev-list", "--count", f"{rev}..HEAD"))
     doc, names = build(root, rev)
     out = [f"{OUT_JSON}: {k} is stale" for k in dict.fromkeys([*_same(doc), *_same(have)]) if doc.get(k) != have.get(k)]
+    out += unlisted(root, _listed_elsewhere(doc["third_party"], doc["vendored"]))
     #  the page is the stored register rendered: its text must follow from the register beside it and from the records
     try:
         shown = (root / OUT_MD).read_text(encoding="utf-8")
@@ -734,7 +932,7 @@ def write(root: pathlib.Path = ROOT, as_of: Optional[str] = None) -> Dict[str, A
         rev = _json(root, OUT_JSON)["as_of"]["commit"] if (root / OUT_JSON).exists() else "HEAD"
     doc, names = build(root, rev)
     made = texts(doc)
-    bad = [p for rel, text in made.items() for p in refusals(rel, text, names)]
+    bad = unlisted(root, _listed_elsewhere(doc["third_party"], doc["vendored"])) + [p for rel, text in made.items() for p in refusals(rel, text, names)]
     if bad:
         raise Refused("nothing was written: " + "; ".join(bad), code=1)
     for rel, text in made.items():

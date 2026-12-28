@@ -70,12 +70,17 @@ def test_g131_fu3257_the_check_is_green_on_the_tree_and_refuses_a_mark_without_a
         got = W.mark_problems(planted, f["defined"])
         assert any("P18.7" in p and says in p for p in got), (record, got)
     #  with a held guard and a blind the mark passes P18.19's clause 1 ...
-    #  CHANGED ON PURPOSE (G147, then G153): P18.11, P18.17 and (G146) P18.16 are marked; P18.19 is the open one
-    ok = _mark(text, "P18.19", "held by test_g124_fu3243_sent_is_refused_ (G124's: a blind seen red).")
+    #  CHANGED ON PURPOSE (W3549): every item is marked, so P18.7 without its mark is the open one
+    ok = _mark(bare, "P18.7", "held by test_g124_fu3243_sent_is_refused_ (G124's: a blind seen red).")
     assert W.mark_problems(ok, f["defined"]) == []
-    #  ... but the pass does not find P18.19 met (its clause 2 waits on every other item): refused
-    got = W.problems(prompt_text=ok)
-    assert any(p.startswith("P18.19 is marked done but this records pass") for p in got), got
+    #  ... but an item with a part unbuilt, or a clause no guard holds, is not found met by the pass: its mark is refused
+    rec = W.RECORDS["P18.19"]
+    for short in (dict(rec, unbuilt=["a part made up here"]),
+                  dict(rec, clauses=[rec["clauses"][0], (rec["clauses"][1][0], [], "")])):
+        with pytest.MonkeyPatch.context() as m:
+            m.setitem(W.RECORDS, "P18.19", short)
+            got = W.problems()
+        assert any(p.startswith("P18.19 is marked done but this records pass") for p in got), got
 
 
 MARKED_HERE = ("P18.5", "P18.10", "P18.15")

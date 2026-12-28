@@ -149,8 +149,10 @@ def test_g177_the_public_is_refused_at_each_items_surface(monkeypatch):
 
 def test_g177_no_other_item_is_let_by_and_a_forged_word_changes_nothing():
     """P6.18 and P18.19 with a forged word, in the very form the three carry, still hold the audit."""
-    text = PROMPT.read_text(encoding="utf-8")
+    #  CHANGED ON PURPOSE (W3549): P18.19 is marked, so it is read here with its mark taken off
+    text, n = re.subn(r"(?m)^( P18\.19 )✅ DONE W\d+ ", r"\1", PROMPT.read_text(encoding="utf-8"))
     base = _refused(text, pf.load())
+    assert n == 1 and "P18.19" in base
     reg = pf.load()
     forged = dict(reg, owner_words=reg["owner_words"] + [_word(s) for s in ("P6.18", "P18.19", "P9.4")])
     assert _refused(text, forged).keys() == base.keys()

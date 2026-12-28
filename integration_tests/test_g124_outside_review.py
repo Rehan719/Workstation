@@ -19,6 +19,7 @@ import ast
 import copy
 import json
 import pathlib
+import re
 import subprocess
 import sys
 import time
@@ -125,6 +126,7 @@ def test_g124_fu3242_the_solicitor_first_and_alone_before_launch_with_the_ip_pac
 
 def test_g124_fu3242_a_claim_a_name_or_a_host_in_a_draft_is_red(O, doc):
     for where, words in (("asks", "The platform is compliant."), ("not_asked", "it is exempt"),
+                         ("asks", "a licence is not required"), ("not_asked", "it is certified"),
                          ("asks", "this was approved"), ("asks", "write to Ms Smith"),
                          ("asks", "write to someone at counsel.example.com"), ("not_asked", "a.person@firm.co.uk"),
                          ("asks", "Harper Solicitors Limited")):
@@ -184,13 +186,20 @@ def test_g124_fu3242_a_pack_is_bound_to_an_exact_commit_by_its_files_digests(O):
 def test_g124_fu3243_sent_is_refused_before_the_product_is_complete_and_to_ivva(O, doc, store):
     from agentic_core import owner_records as W
     from agentic_core.auth import entity_service as es
-    done, still = O.product_complete()
-    assert done is False and "P18.19" in still              # G146: P18.16 is marked; P18.19 closes last
+    #  CHANGED ON PURPOSE (W3549): every Phase 18 item is marked, so the plan is read with one mark taken off
+    assert O.product_complete() == (True, [])
+    text, n = re.subn(r"(?m)^( P18\.19 )✅ DONE W\d+ ", r"\1",
+                      (ROOT / "docs/FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8"))
+    not_yet = O.product_complete(text)
+    assert n == 1 and not_yet == (False, ["P18.19"]) and O.product_complete("")[0] is False
     sol = json.loads((ROOT / O.RENDER).read_text(encoding="utf-8"))["packs"][0]
     sent = {"state": "sent", "pack": sol["id"], "pack_digest": sol["digest"]}
-    with pytest.raises(W.Refused) as e:
-        W.record("outside-review", "release", ATTEST, fields=dict(sent))
-    assert "nothing leaves" in str(e.value)
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(O, "product_complete", lambda *a: not_yet)
+        with pytest.raises(W.Refused) as e:
+            W.record("outside-review", "release", ATTEST, fields=dict(sent))
+        assert "nothing leaves" in str(e.value) and "P18.19" in str(e.value)
+    #  and with the product complete, IVVA is refused still
     with es.running_as(IVVA_ACCT):                          # ACCEPT 1: IVVA writing "sent" is refused
         with pytest.raises(W.Refused) as e:
             W.record("outside-review", "release", ATTEST, fields=dict(sent))

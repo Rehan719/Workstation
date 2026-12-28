@@ -6,8 +6,8 @@ Prepared by IVVA's Outside Review Preparer; rendered by scripts/dossier.py; do n
 
 - When: before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2)
 - State: prepared
-- Scope: 47 question(s): 19 regulatory row(s) and 69 hold(s) their answers unblock; G128's IP and licence questions; and those the sources' own rows hold
-- Measure (counts, never costs): 47 question(s), 19 row(s) and 69 hold(s) unblocked
+- Scope: 49 question(s): 19 regulatory row(s) and 69 hold(s) their answers unblock; G128's IP and licence questions; and those the sources' own rows hold
+- Measure (counts, never costs): 49 question(s), 19 row(s) and 69 hold(s) unblocked
 - Fee: to be quoted
 - Independence asked: a professional who had no part in building the platform answers in writing to the Owner; no AI answers any question
 - Requested work: a written answer to each question, on what is established here; nothing more
@@ -808,7 +808,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 
 The question as its register words it:
 
-> 2811 of 3602 commits record an AI assistant as author or co-author. For code and documents made that way at the Owner's direction, does copyright subsist, and if so who is the author and first owner?
+> 3523 of 4320 commits record an AI assistant as author or co-author. For code and documents made that way at the Owner's direction, does copyright subsist, and if so who is the author and first owner?
 
 Asked: The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.
 
@@ -822,7 +822,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 
 | Class | Pointer | What it says |
 |---|---|---|
-| E1 | docs/IP_LICENCE_PACK.json#authorship | read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7 |
+| E1 | docs/IP_LICENCE_PACK.json#authorship | read from git's own record and the registers by scripts/ip_licence_pack.py at 1db64fe60d03 |
 
 ### 31. Q-IP-S10 (IP and licence; register: docs/IP_LICENCE_PACK.json#S10)
 
@@ -842,7 +842,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 
 | Class | Pointer | What it says |
 |---|---|---|
-| E1 | docs/IP_LICENCE_PACK.json#third_party | read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7 |
+| E1 | docs/IP_LICENCE_PACK.json#third_party | read from git's own record and the registers by scripts/ip_licence_pack.py at 1db64fe60d03 |
 
 ### 32. Q-IP-S11 (IP and licence; register: docs/IP_LICENCE_PACK.json#S11)
 
@@ -862,7 +862,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 
 | Class | Pointer | What it says |
 |---|---|---|
-| E1 | docs/IP_LICENCE_PACK.json#third_party | read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7 |
+| E1 | docs/IP_LICENCE_PACK.json#third_party | read from git's own record and the registers by scripts/ip_licence_pack.py at 1db64fe60d03 |
 
 ### 33. Q-IP-S12 (IP and licence; register: docs/IP_LICENCE_PACK.json#S12)
 
@@ -882,7 +882,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 
 | Class | Pointer | What it says |
 |---|---|---|
-| E1 | docs/IP_LICENCE_PACK.json#third_party | read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7 |
+| E1 | docs/IP_LICENCE_PACK.json#third_party | read from git's own record and the registers by scripts/ip_licence_pack.py at 1db64fe60d03 |
 
 ### 34. Q-IP-S13 (IP and licence; register: docs/IP_LICENCE_PACK.json#S13)
 
@@ -902,9 +902,49 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 
 | Class | Pointer | What it says |
 |---|---|---|
-| E1 | docs/IP_LICENCE_PACK.json#vendored | read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7 |
+| E1 | docs/IP_LICENCE_PACK.json#vendored | read from git's own record and the registers by scripts/ip_licence_pack.py at 1db64fe60d03 |
 
 ### 35. Q-IP-S14 (IP and licence; register: docs/IP_LICENCE_PACK.json#S14)
+
+The question as its register words it:
+
+> The release image holds another party's work that states no licence (Loving-Allahs-Beloved-by-Life-With-Allah.pdf). On what terms, if any, may the platform keep it there?
+
+Asked: The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.
+
+Not asked: the commit record, the licence boundary and the package census, stated in the pack.
+
+Unblocks: rows none; holds none.
+
+When: before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2).
+
+Established in-house (classes are labels, never scores; below E4 is not independently verified):
+
+| Class | Pointer | What it says |
+|---|---|---|
+| E1 | docs/IP_LICENCE_PACK.json#vendored | read from git's own record and the registers by scripts/ip_licence_pack.py at 1db64fe60d03 |
+
+### 36. Q-IP-S15 (IP and licence; register: docs/IP_LICENCE_PACK.json#S15)
+
+The question as its register words it:
+
+> Some data files were made from, or quote, an outside source under a licence that asks for a notice, or that limits commercial use (the last table of part 4). What must accompany each, and may each stay in a product that is offered for payment?
+
+Asked: The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.
+
+Not asked: the commit record, the licence boundary and the package census, stated in the pack.
+
+Unblocks: rows none; holds none.
+
+When: before launch: the one engagement (decision B3, FU-1817), sent by the Owner once, after Phase 18 is built (decision 2).
+
+Established in-house (classes are labels, never scores; below E4 is not independently verified):
+
+| Class | Pointer | What it says |
+|---|---|---|
+| E1 | docs/IP_LICENCE_PACK.json#vendored | read from git's own record and the registers by scripts/ip_licence_pack.py at 1db64fe60d03 |
+
+### 37. Q-IP-S16 (IP and licence; register: docs/IP_LICENCE_PACK.json#S16)
 
 The question as its register words it:
 
@@ -922,9 +962,9 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 
 | Class | Pointer | What it says |
 |---|---|---|
-| E1 | docs/IP_LICENCE_PACK.json#templates | read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7 |
+| E1 | docs/IP_LICENCE_PACK.json#templates | read from git's own record and the registers by scripts/ip_licence_pack.py at 1db64fe60d03 |
 
-### 36. Q-IP-S15 (IP and licence; register: docs/IP_LICENCE_PACK.json#S15)
+### 38. Q-IP-S17 (IP and licence; register: docs/IP_LICENCE_PACK.json#S17)
 
 The question as its register words it:
 
@@ -942,9 +982,9 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 
 | Class | Pointer | What it says |
 |---|---|---|
-| E1 | docs/IP_LICENCE_PACK.json#templates | read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7 |
+| E1 | docs/IP_LICENCE_PACK.json#templates | read from git's own record and the registers by scripts/ip_licence_pack.py at 1db64fe60d03 |
 
-### 37. Q-IP-S2 (IP and licence; register: docs/IP_LICENCE_PACK.json#S2)
+### 39. Q-IP-S2 (IP and licence; register: docs/IP_LICENCE_PACK.json#S2)
 
 The question as its register words it:
 
@@ -962,9 +1002,9 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 
 | Class | Pointer | What it says |
 |---|---|---|
-| E1 | docs/IP_LICENCE_PACK.json#authorship | read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7 |
+| E1 | docs/IP_LICENCE_PACK.json#authorship | read from git's own record and the registers by scripts/ip_licence_pack.py at 1db64fe60d03 |
 
-### 38. Q-IP-S3 (IP and licence; register: docs/IP_LICENCE_PACK.json#S3)
+### 40. Q-IP-S3 (IP and licence; register: docs/IP_LICENCE_PACK.json#S3)
 
 The question as its register words it:
 
@@ -982,9 +1022,9 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 
 | Class | Pointer | What it says |
 |---|---|---|
-| E1 | docs/IP_LICENCE_PACK.json#authorship | read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7 |
+| E1 | docs/IP_LICENCE_PACK.json#authorship | read from git's own record and the registers by scripts/ip_licence_pack.py at 1db64fe60d03 |
 
-### 39. Q-IP-S4 (IP and licence; register: docs/IP_LICENCE_PACK.json#S4)
+### 41. Q-IP-S4 (IP and licence; register: docs/IP_LICENCE_PACK.json#S4)
 
 The question as its register words it:
 
@@ -1002,13 +1042,13 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 
 | Class | Pointer | What it says |
 |---|---|---|
-| E1 | docs/IP_LICENCE_PACK.json#licence_boundary | read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7 |
+| E1 | docs/IP_LICENCE_PACK.json#licence_boundary | read from git's own record and the registers by scripts/ip_licence_pack.py at 1db64fe60d03 |
 
-### 40. Q-IP-S5 (IP and licence; register: docs/IP_LICENCE_PACK.json#S5)
+### 42. Q-IP-S5 (IP and licence; register: docs/IP_LICENCE_PACK.json#S5)
 
 The question as its register words it:
 
-> What may a person who obtained an earlier version under the Apache License 2.0 still do with it, and with the same files where a later version contains them unchanged (2576 files)?
+> What may a person who obtained an earlier version under the Apache License 2.0 still do with it, and with the same files where a later version contains them unchanged (2542 files)?
 
 Asked: The question quoted here, as G128's inventory words it, on the records stated in the IP and licence pack.
 
@@ -1022,9 +1062,9 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 
 | Class | Pointer | What it says |
 |---|---|---|
-| E1 | docs/IP_LICENCE_PACK.json#licence_boundary | read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7 |
+| E1 | docs/IP_LICENCE_PACK.json#licence_boundary | read from git's own record and the registers by scripts/ip_licence_pack.py at 1db64fe60d03 |
 
-### 41. Q-IP-S6 (IP and licence; register: docs/IP_LICENCE_PACK.json#S6)
+### 43. Q-IP-S6 (IP and licence; register: docs/IP_LICENCE_PACK.json#S6)
 
 The question as its register words it:
 
@@ -1042,9 +1082,9 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 
 | Class | Pointer | What it says |
 |---|---|---|
-| E1 | docs/IP_LICENCE_PACK.json#licence_boundary | read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7 |
+| E1 | docs/IP_LICENCE_PACK.json#licence_boundary | read from git's own record and the registers by scripts/ip_licence_pack.py at 1db64fe60d03 |
 
-### 42. Q-IP-S7 (IP and licence; register: docs/IP_LICENCE_PACK.json#S7)
+### 44. Q-IP-S7 (IP and licence; register: docs/IP_LICENCE_PACK.json#S7)
 
 The question as its register words it:
 
@@ -1062,9 +1102,9 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 
 | Class | Pointer | What it says |
 |---|---|---|
-| E1 | docs/IP_LICENCE_PACK.json#licence_boundary | read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7 |
+| E1 | docs/IP_LICENCE_PACK.json#licence_boundary | read from git's own record and the registers by scripts/ip_licence_pack.py at 1db64fe60d03 |
 
-### 43. Q-IP-S8 (IP and licence; register: docs/IP_LICENCE_PACK.json#S8)
+### 45. Q-IP-S8 (IP and licence; register: docs/IP_LICENCE_PACK.json#S8)
 
 The question as its register words it:
 
@@ -1082,9 +1122,9 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 
 | Class | Pointer | What it says |
 |---|---|---|
-| E1 | docs/IP_LICENCE_PACK.json#licence_boundary | read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7 |
+| E1 | docs/IP_LICENCE_PACK.json#licence_boundary | read from git's own record and the registers by scripts/ip_licence_pack.py at 1db64fe60d03 |
 
-### 44. Q-IP-S9 (IP and licence; register: docs/IP_LICENCE_PACK.json#S9)
+### 46. Q-IP-S9 (IP and licence; register: docs/IP_LICENCE_PACK.json#S9)
 
 The question as its register words it:
 
@@ -1102,9 +1142,9 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 
 | Class | Pointer | What it says |
 |---|---|---|
-| E1 | docs/IP_LICENCE_PACK.json#third_party | read from git's own record and the registers by scripts/ip_licence_pack.py at 0b58830afbb7 |
+| E1 | docs/IP_LICENCE_PACK.json#third_party | read from git's own record and the registers by scripts/ip_licence_pack.py at 1db64fe60d03 |
 
-### 45. Q-SRC-europe-pmc-web-services-terms-1 (source read; register: docs/SOURCES.json#europe-pmc-web-services-terms)
+### 47. Q-SRC-europe-pmc-web-services-terms-1 (source read; register: docs/SOURCES.json#europe-pmc-web-services-terms)
 
 The question as its register words it:
 
@@ -1124,7 +1164,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 |---|---|---|
 | E0 | docs/SOURCES.json#europe-pmc-web-services-terms | a source read in-house, last on 2026-12-26 |
 
-### 46. Q-SRC-tanzil-text-licence-1 (source read; register: docs/SOURCES.json#tanzil-text-licence)
+### 48. Q-SRC-tanzil-text-licence-1 (source read; register: docs/SOURCES.json#tanzil-text-licence)
 
 The question as its register words it:
 
@@ -1144,7 +1184,7 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 |---|---|---|
 | E0 | docs/SOURCES.json#tanzil-text-licence | a source read in-house, last on 2026-12-26 |
 
-### 47. Q-SRC-tanzil-text-licence-2 (source read; register: docs/SOURCES.json#tanzil-text-licence)
+### 49. Q-SRC-tanzil-text-licence-2 (source read; register: docs/SOURCES.json#tanzil-text-licence)
 
 The question as its register words it:
 
@@ -1202,6 +1242,8 @@ Established in-house (classes are labels, never scores; below E4 is not independ
 - Q-IP-S13: a professional's answer
 - Q-IP-S14: a professional's answer
 - Q-IP-S15: a professional's answer
+- Q-IP-S16: a professional's answer
+- Q-IP-S17: a professional's answer
 - Q-IP-S2: a professional's answer
 - Q-IP-S3: a professional's answer
 - Q-IP-S4: a professional's answer

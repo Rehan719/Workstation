@@ -5,6 +5,7 @@
   test_g128_boundary_    the licence change is found by git (a made-up history with its own ids), never typed;
   test_g128_census_      the third-party part is the licence census's, not worked out again;
   test_g128_records_     the vendored part is the protocol register's; the templates part is the generator's source;
+  test_g128_outside_     every file kept from an outside word list, data set or publication is listed (FU-3773);
   test_g128_stale_       --check is red on each way the outputs go stale;
   test_g128_history_     the history is read by one bounded git command, and a clone without it is refused;
   test_g128_questions_   questions only: neutral, tied to a part, no answer given;
@@ -16,6 +17,7 @@ from __future__ import annotations
 import ast
 import builtins
 import copy
+import hashlib
 import importlib.util
 import json
 import os
@@ -277,6 +279,72 @@ def test_g128_records_the_templates_part_is_what_the_generator_writes(made):
     assert t["licence_files_written"] == ["LICENSE"] and "Made-up terms stand for this repository" in t["statement"]
 
 
+def test_g128_outside_every_file_that_came_from_outside_is_listed_with_its_licence_and_source(made):
+    """FU-3773: the WordNet terms the platform ships, and every other such file, by the file's own record of it."""
+    v = json.loads((ROOT / P.OUT_JSON).read_text(encoding="utf-8"))["vendored"]
+    rows = {r["file"]: r for r in v["outside_data"]["files"]}
+    assert set(rows) == set(P.OUTSIDE), "a listed file is gone from the tree, or the pack is stale"
+    word = rows["agentic_core/ai/kept_vocabulary.json"]
+    held = json.loads((ROOT / word["file"]).read_text(encoding="utf-8"))["source"]
+    assert word["source"] == held["name"] and "WordNet" in word["source"] and held["licence"][0] in word["licence"]
+    assert word["goes_to"] == "the release image"
+    assert "Princeton University" in " ".join(held["licence"]) and "All rights reserved" in " ".join(held["licence"])
+    sample = rows["agentic_core/adapters/fixtures/processor_samples.json"]
+    assert sample["licence"].startswith("MIT") and sample["goes_to"] == "the release image"
+    assert "Open Government Licence v3.0" in rows["agentic_core/legal/nidirect_steps.json"]["licence"]
+    for f in ("docs/SCIENCE_STATS_VALIDATION.json", "docs/owner_sitting1/stats_examples.json"):
+        assert "CC BY-NC 4.0" in rows[f]["licence"] and "CC BY-NC-SA 4.0" in rows[f]["licence"], f
+    #  the fonts, the schemas and the kept text stand in this pack's other tables, each named with the table
+    other = {x["file"]: x for x in v["outside_data"]["listed_in_another_table"]}
+    assert any(f.startswith("docs/quran/") for f in other) and any(f.endswith(".woff2") for f in other)
+    assert {f["path"] for f in v["files"]} <= set(other)
+    for r in rows.values():
+        assert r["licence"] and r["source"] and hashlib.sha256((ROOT / r["file"]).read_bytes()).hexdigest() == r["sha256"]
+    #  a file named as this project's own is there, and none is named twice
+    assert not [f for f in P.NOT_OUTSIDE if not (ROOT / f).is_file()] and not set(P.NOT_OUTSIDE) & set(P.OUTSIDE)
+    assert P.unlisted(ROOT, P._listed_elsewhere(*(json.loads((ROOT / P.OUT_JSON).read_text(encoding="utf-8"))[k]
+                                                  for k in ("third_party", "vendored")))) == []
+    #  a word list nobody listed, one that is not text, and a listed file that lost its licence: each is refused
+    root, _ = made
+    _commit(root, "words", **{"words.json": json.dumps({"from": "WordNet, Princeton University"})})
+    with pytest.raises(P.Refused) as e:
+        P.write(root)
+    assert "words.json carries a licence's words" in str(e.value) and not (root / P.OUT_JSON).exists()
+    (root / "words.json").write_bytes(b"\xff\xfe\x00")
+    with pytest.raises(P.Refused) as e:
+        P.write(root)
+    assert "words.json is not text and is not listed" in str(e.value)
+    #  W3549 review: each licence's word, short or whole, in a data file; and a document that ships, never one that does not
+    for says in ("BSD licence", "GPL-3.0", "LGPL", "AGPL-3.0-only", "GNU General Public License", "ISC", "MPL-2.0",
+                 "Mozilla Public License", "Apache-2.0", "Apache License", "Creative Commons Zero", "CC0", "CC BY 4.0",
+                 "CC-BY-SA-4.0", "CC BY-NC 4.0", "ODbL", "Open Database License", "OGL v3", "OFL-1.1", "MIT"):
+        (root / "words.json").write_text(json.dumps({"licence": says}), encoding="utf-8")
+        with pytest.raises(P.Refused) as e:
+            P.write(root)
+        assert "words.json carries a licence's words" in str(e.value), says
+    (root / "words.json").write_text("{}", encoding="utf-8")
+    _commit(root, "a page", **{"Dockerfile": "FROM x\nCOPY docs ./docs\n", ".dockerignore": "\n",
+                               "docs/page.md": "A table. CC BY 4.0.\n", "NOTES.md": "A table. CC BY 4.0.\n"})
+    with pytest.raises(P.Refused) as e:
+        P.write(root)
+    assert "docs/page.md carries a licence's words" in str(e.value) and "NOTES.md" not in str(e.value)
+    (root / "docs/page.md").write_text("A table.\n", encoding="utf-8")
+    #  what is not read is said in the pack's own words
+    basis = v["outside_data"]["basis"]
+    for part in ("Markdown that does not ship", "program, page, style, script and settings files", "package locks",
+                 "_archive/", "answer files", "names no licence"):
+        assert part in basis and part in (ROOT / P.OUT_MD).read_text(encoding="utf-8"), part
+    kept = root / word["file"]
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    kept.write_text(json.dumps({"source": {"name": "a list"}}), encoding="utf-8")
+    with pytest.raises(P.Refused) as e:
+        P.write(root)
+    assert "does not state its own source and licence" in str(e.value)
+    kept.unlink()
+    P.write(root)
+    assert P.problems(root) == ([], 0)
+
+
 # ── the check ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_g128_stale_the_check_is_red_on_each_way_the_outputs_go_stale(made, monkeypatch, capsys):
     root, ids = made
@@ -429,4 +497,5 @@ def test_g128_registered_and_reaches_no_network():
     assert not names & {"socket", "ssl", "http", "urllib", "requests", "httpx", "smtplib", "ftplib", "aiohttp"}
     git = {n.args[1].value for n in ast.walk(tree) if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "_git"
            and len(n.args) > 1 and isinstance(n.args[1], ast.Constant)}
-    assert git and git <= {"rev-parse", "log", "cat-file", "ls-tree", "rev-list"}, "git is only read"
+    #  CHANGED ON PURPOSE (W3549, FU-3773): ls-files too, a read, for the data files nobody listed
+    assert git and git <= {"rev-parse", "log", "cat-file", "ls-tree", "rev-list", "ls-files"}, "git is only read"
