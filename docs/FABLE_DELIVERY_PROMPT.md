@@ -18029,6 +18029,17 @@ PHASE P18 — THE LIVING ORGANISATION WORKS, AND IVVA RUNS IN-HOUSE (Tier 18; de
       plain words what waves 4 and 4b delivered, what stays open and why, and the Owner's own pending acts, every count
       computed (python scripts/wave4_records.py check). The re-plan's closing re-assessment itself is not built: the
       audit runs after this phase.
+      THE PASS RUN AGAIN BEFORE THE FREEZE (W3549, 2026-12-28; no mark taken at its word, and none made): the pass now
+      reads all 21 items, P18.1, P18.2, P18.3 and P18.9 with them. The guards their completion records cite were run and
+      passed. Then a defect was put back for each of the 103 clauses of their ACCEPTs, its guard run alone and seen red,
+      and the file restored: 101 clauses by the Python guards, and P18.9's clauses 2 and 6 by the rendered kits' test
+      (EntityKits.test.ts). Two older blinds of P18.6 no longer turn their guard red by themselves, because more stands
+      behind them now: a proposal's record is read twice (once more under its lock), and IVVA's reader by commission is
+      there. Each was driven again against what stands now and seen red. For this item: clause 1 by test_g131_fu3257_the_check_
+      (G131's B1 and B2, seen red again); clause 2 by test_g106_the_audit_gate_refuses_while_any_p18_item_is_open_, driven
+      red by a gate that passes over an open item and by one that names a marked item. The licence pack lists every file
+      that came from an outside word list, data set or publication, with its licence, its source and whether it ships
+      (test_g128_outside_; three blinds seen red). P18.19 open: its mark, and the close of its two rows, wait.
  P18.20 ✅ DONE W3492 PEOPLE AND THINGS, OPTIONAL.
       [chartered G106 · G132 · waves 4 and 4b, re-planned 24 Dec 2026; decision 8]
       STATEMENT: The default stays zero employees. By decision 8 a person's seat may state one word for the kind of

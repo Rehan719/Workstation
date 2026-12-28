@@ -45,6 +45,53 @@ TESTS = ROOT / "integration_tests"
 #  The pass. Each clause: (its words, the guards that hold it, the blinds on record or None). A clause with no guard,
 #  or with no blind on record, is not held. "unbuilt" names what the statement asks that is not built.
 RECORDS = {
+    #  W3549 - the four items marked before this pass was built, read here too: so it reads every one of the 21
+    "P18.1": {"rounds": "G107", "clauses": [
+        ("the matrix's check fails on a role it does not render", ["test_g107_fu3118_the_coverage_file_",
+         "test_g107_fu3118_the_check_is_red_"], "G107's B7, B16"),
+        ("every function names an owner, or EXCL or H with its ruling", ["test_g107_fu3118_red_on_an_unowned_"],
+         "G107's B8, B9"),
+        ("a claimed resource the census lacks is refused", ["test_g107_fu3117_a_claimed_resource_"], "G107's B3, B18"),
+        ("no remit implies a person, staff or hiring", ["test_g107_fu3117_a_remit_naming_"], "G107's B4"),
+        ("a second copy of a remit is refused", ["test_g107_fu3116_"], "G107's B1, B2"),
+        ("a roster change without its record is refused", ["test_g107_fu3119_a_roster_change_"], "G107's B10"),
+        ("an IVVA seat under the AI CEO, a CoE or the BTO is refused", ["test_g107_fu3122_"], "G107's B5, B17"),
+        ("a seat holding two duties kept apart is refused", ["test_g107_fu3119_one_ai_may_", "test_g107r_a_pair_"],
+         "G107's B11, B19")],
+        "unbuilt": []},
+    "P18.2": {"rounds": "G108a, G108b, G108c", "clauses": [
+        ("BDP's eight stages read back from a new entity's store", ["test_g108c_fu3189_bdps_eight_"],
+         "G108c's B1-B6, B10"),
+        ("a CBDO duty run produces a labelled draft", ["test_g108c_a_cbdo_duty_", "test_g108b_fu3188_a_seat_job_"],
+         "G108c's B8, B9; W3549's P18.2(2)"),
+        ("another entity's and account's ids get 404", ["test_g108a_isolation_", "test_g108c_fu3189_isolation_"],
+         "G108a's B9, B10; G108c's B7"),
+        ("a machine's move to won is refused", ["test_g108a_fu3164_", "test_g108b_fu3188_a_forged_"],
+         "G108a's B1, B5; G108b's B4c"),
+        ("no route has a contact or send verb", ["test_g108a_fu3166_"], "G108a's B3, B8"),
+        ("a figure without its mark, a benchmark without source and date, refused",
+         ["test_g108b_fu3185_", "test_g108b_fu3187_"], "G108b's B1, B5")],
+        "unbuilt": []},
+    "P18.3": {"rounds": "G109", "clauses": [
+        ("two archetypes give different rosters and stages", ["test_g109_fu3142_two_concepts_", "test_g109_fu3145_"],
+         "G109's B1, B6, B16"),
+        ("the same input gives the same digest", ["test_g109_fu3142_the_same_record_"], "G109's B2"),
+        ("a machine's activation is refused", ["test_g109_fu3147_a_machine_", "test_g109r1_"], "G109's B12"),
+        ("a Religion entity keeps its executive board; its role gives no ruling", ["test_g109_a_religion_domain_"],
+         "G109's B15, B17"),
+        ("an entity made before reads unchanged", ["test_g109_fu3144_an_entity_made_before_"], "G109's B9")],
+        "unbuilt": []},
+    "P18.9": {"rounds": "G115a, G115b", "clauses": [
+        ("workflow sets differ by archetype", ["test_g115a_fu3155_", "test_g115b_fu3177_three_kits_"],
+         "G115a's B1, B11; G115b's 1, 2"),
+        ("data survives a reload (EntityKits.test.ts, its page held by the guard cited)", ["test_g115b_fu3179_"],
+         "G115b's 17, 19"),
+        ("a planted fetch is refused", ["test_g115a_fu3158_"], "G115a's B7, B9"),
+        ("a planted testimonial is refused", ["test_g115b_fu3178_", "test_g115a_fu3156_"], "G115b's 10"),
+        ("a child's age is refused", ["test_g115b_fu3177_courses_", "test_g115b_review1_"], "G115b's 11, 13"),
+        ("a rendered test completes a workflow per kit (EntityKits.test.ts, its page held by the guard cited)",
+         ["test_g115b_fu3179_"], "G115b's 17, 19, 20")],
+        "unbuilt": []},
     "P18.5": {"rounds": "G111, G136c", "clauses": [
         ("a job carrying another entity's identity is refused", ["test_g111_fu3125_fu3126_"], "G131's R5"),
         ("a revoked identity's job is refused", ["test_g111_fu3125_fu3126_"], "G131's R6"),
@@ -69,11 +116,11 @@ RECORDS = {
         "unbuilt": []},
     "P18.6": {"rounds": "G112, G135, G145", "clauses": [
         ("a proposal or a re-read never applies itself", ["test_g112_fu3173_", "test_g145_fu3175_a_cadence_"],
-         "G112's B1, B2, B3; G145's B16, B17"),
+         "G112's B2, B3; G145's B16, B17; W3549's P18.6(1)"),
         ("a lesson is read by the next run and cited", ["test_g112_fu3174_"], "G112's B8"),
         ("the observation names no person", ["test_g112_fu3171_"], "G112's B10"),
         ("no IVVA evidence reads not independently verified", ["test_g112_fu3170_", "test_g145_fu3175_an_outcome_"],
-         "G112's B4, B5; G145's B14, B15")],
+         "G112's B4; G145's B14, B15; W3549's P18.6(4)")],
         "unbuilt": []},
     "P18.7": {"rounds": "G113, G136c, G145", "clauses": [
         ("rendered tests wait for text", ["test_w1014_"], "G145's B27"),
@@ -166,11 +213,11 @@ RECORDS = {
         ("an AI seat writing sent is refused", ["test_g130_fu3236_"], "G130's B5"),
         ("no personal data means no DPIA request", ["test_g130_fu3236_"], "G130's B7")],
         "unbuilt": []},                                                       # FU-3240's three parts built by G147
-    "P18.19": {"rounds": "G131", "clauses": [
+    "P18.19": {"rounds": "G131, W3549", "clauses": [
         ("a mark without a guard and a blind is refused", ["test_g131_fu3257_"], "G131's blinds note"),
         ("the gate guard is green with P18.1-P18.21 closed",
-         ["test_g106_the_audit_gate_refuses_while_any_p18_item_is_open_"], None)],
-        "unbuilt": ["clause 2 can be met only once every other Phase 18 item is marked"]},
+         ["test_g106_the_audit_gate_refuses_while_any_p18_item_is_open_"], "W3549's P18.19(2), P18.19(2b)")],
+        "unbuilt": ["the item's own mark: every other item is marked, and this one waits for the word to mark it"]},
     "P18.20": {"rounds": "G132, G136c, G146", "clauses": [
         ("a word outside the fixed list is refused", ["test_g132_a_seat_states_one_engagement_word_"],
          "G132's blinds note"),
@@ -236,7 +283,7 @@ WORK = {
     "FU-3261": ("the Owner", 0), "FU-3434": ("the Owner", 0), "FU-3435": ("AI", 1.5),
     "FU-3262": ("AI", 0.5), "FU-3255": ("AI", 1.0), "FU-3263": ("AI", 1.0), "FU-3256": ("AI", 0.75),
     "FU-3264": ("AI", 0.25), "FU-3265": ("AI", 0.75),
-    "FU-3773": ("AI", 0.25),          # G181 review 2: the licence pack lists the WordNet extract
+    "FU-3773": ("AI", 0),             # built by W3549 (test_g128_outside_); it waits to be closed
 }
 OWNERS = ("AI", "the Owner", "a professional", "hardware")
 #  G131 review: the Owner's pending acts that are not register rows (the coordinator's own reminders), said in the
@@ -401,8 +448,8 @@ def render_worklist(f: dict) -> str:
         title = str(r["title"]).replace("|", "/")
         L.append(f"| {n} | {r['id']} | {slot} | {who} | {_days(size)} | {title} |")
     L += ["", "## 2. The open Phase 18 items, clause by clause", "",
-          "A clause is held when a guard the suite holds drives it and a blind is on record. Items P18.4 to P18.8 and "
-          "P18.10 to P18.21 are read here (G131, with G145's reading of P18.4, P18.6, P18.7 and P18.8).", ""]
+          "A clause is held when a guard the suite holds drives it and a blind is on record. All 21 items are read here "
+          "(G131, with G145's reading of P18.4, P18.6, P18.7 and P18.8, and W3549's of P18.1, P18.2, P18.3 and P18.9).", ""]
     for it in open_items:
         rows = ", ".join(f["open_on"].get(it["slot"]) or []) or "none"
         L.append(f"### {it['slot']} {it['title'].strip().rstrip('.').capitalize()}")
