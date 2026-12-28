@@ -62,7 +62,7 @@ on, C the reproducer's own fresh sandbox.
    PERSON makes for it: a new folder is not signed in, and no session may pass its own on. On a machine without
    bubblewrap, use a separate account of the machine instead: serve and take launch-check there (`--launch LAUNCH.json`),
    give that account DIR to read and `DIR/agents` to write, and run `python3 -I DIR/guard.py start DIR/launch.json --login
-   FOLDER -- -p "..."` in it. The start says why when it refuses,
+   FOLDER` in it. The start says why when it refuses,
    and a refused start does not use the launch up, nor does a folder nobody is signed in in; one that began does.
    Pages: no page is built in the sandbox and an auditor has no browser and runs no test. That is the audit's method
    (P13.5's gate B: a page counts by citation, labelled E1, or by the browser smoke the repository already has): the

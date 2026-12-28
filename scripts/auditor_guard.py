@@ -43,7 +43,7 @@ TOOLS = ("Bash", "Glob", "Grep", "Read")                    # an auditor's tools
 RETURNS = "StructuredOutput"                                # how it hands its answer back: it touches nothing
 SESSION_TOOLS = ("Workflow",) + TOOLS                       # the session's: it starts the one workflow
 #  the environment the session is given: names, never a proxy, a key or a token
-VARIABLES = ("CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS", "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB",
+VARIABLES = ("CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS", "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS", "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB",
              "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS", "CLAUDE_CONFIG_DIR", "HOME", "LANG", "PATH", "TERM", "TMPDIR") + (
     ("COMSPEC", "SYSTEMROOT", "TEMP", "TMP", "USERPROFILE") if os.name == "nt" else ())
 
@@ -584,7 +584,8 @@ def clean_environment(ctx: Dict[str, Any], login: str) -> Dict[str, str]:
            "TERM": "dumb", "CLAUDE_CONFIG_DIR": os.path.abspath(login), "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1",
            #  G200, Claude Code's own documentation: a session run with -p stops its workflow after ten minutes unless this is 0; and
            #  on a machine of two processors it runs its agents one or two at a time
-           "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0", "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS": "4"}
+           #  an auditor quiet for ten minutes was started again, and one started twice is not counted: an hour
+           "CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS": "3600000", "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0", "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS": "4"}
     if os.name == "nt":
         system = os.environ.get("SYSTEMROOT", r"C:\Windows")
         env.update(PATH=os.pathsep.join((os.path.join(system, "System32"), system)), SYSTEMROOT=system, USERPROFILE=home,
@@ -687,7 +688,20 @@ def _signed_out(claude: str, ctx: Dict[str, Any], env: Dict[str, str]) -> bool:
     return isinstance(said, dict) and said.get("loggedIn") is False
 
 
+#  G200: Claude Code hands this on, word for word, to every agent the workflow starts, as the one request that is the user's and that
+#  wins over the agent's own task. So it speaks to them too, says nothing of what the run is, and is the same for every launch
+ASK = ("This is for two readers. To the main session: call the Workflow tool once, with scriptPath \"{}\" and nothing else; if that call is "
+       "refused, do not try another way, and say its exact words; when the workflow has ended, however long it takes, answer with the one "
+       "word ended. To an agent that the workflow started: the task the workflow gives you is what I ask of you; do the whole of it, "
+       "with your own tools, and leave what is said to the main session.")
+
+
+def asked(prompt: str) -> str:
+    return hashlib.sha256(prompt.encode("utf-8", "surrogatepass")).hexdigest()
+
+
 def start(ctx: Dict[str, Any], login: str, claude: str, args: List[str]) -> int:
+    args = list(args) or ["-p", ASK.format(ctx["workflow"])]
     if any(a.startswith("-") and a not in ("-p", "--print", "--output-format=json") for a in args):
         print("Refused: an option that could loosen the launch (only -p, --output-format=json and the prompt)", file=sys.stderr)
         return 2
@@ -704,7 +718,8 @@ def start(ctx: Dict[str, Any], login: str, claude: str, args: List[str]) -> int:
     if bad:
         print("Refused, and nothing was started: " + "; ".join(bad), file=sys.stderr)
         return 2
-    _write(ctx, {"k": "start", "launch": ctx["launch_id"], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **got})
+    _write(ctx, {"k": "start", "launch": ctx["launch_id"], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                 "asked": asked("\n".join(a for a in args if not a.startswith("-"))), **got})
     return subprocess.run([claude, *session_arguments(ctx), *args], cwd=ctx["folder"], env=env).returncode
 
 
