@@ -17965,6 +17965,14 @@ PHASE P18 — THE LIVING ORGANISATION WORKS, AND IVVA RUNS IN-HOUSE (Tier 18; de
       WHEN: before the final audit: a build item, wholly delivered before it; P5.22's gate waits for it (its dated
       line of G106). It is the last round before the audit.
       ROUNDS: G131 (one review).
+      COMPLETION RECORD (W3549, 2026-12-28; built by G131 and W3549, read in the records pass below): its ACCEPT read
+      clause by clause against the tree, each clause held by a guard the suite holds with a blind seen red. (1) a mark
+      without a guard and a blind is refused: test_g131_fu3257_the_check_ (blinds G131 B1, B2). (2) the plan's gate guard
+      is green with every item of the phase marked: test_g106_the_audit_gate_refuses_while_any_p18_item_is_open_ (blinds
+      W3549 B2, B2b: a gate that passes over an open item, and one that names a marked item). One independent review, its
+      findings mended. The Owner was asked on 28 December 2026 whether this item may be marked done and its two rows
+      closed, and answered "Mark it done". It starts no audit: the gate's other items, and the Owner's own acts, stand
+      as they were. The rows FU-3773 and FU-3094 closed under W3549. Marked done W3549.
       RECORDS PASS (G131, 2026-12-25, against the tree with the closing rounds G135, G136a, G136b and G136c applied;
       G64's method: each item read clause by clause, a mark only where every clause of its ACCEPT is held by a guard the
       suite holds and a blind on record, nothing its statement asks is unbuilt and no row rides it; the data is
@@ -18043,11 +18051,6 @@ PHASE P18 — THE LIVING ORGANISATION WORKS, AND IVVA RUNS IN-HOUSE (Tier 18; de
       (test_g111_fu3128_), and its clause 7 each completion-claim file; P18.16's clause 3 drives each of its five words.
       The licence pack's guard reads more licences' names, and the .md files that ship; the pack says what it
       does not read.
-      COMPLETION RECORD (W3549, 2026-12-28): clause 1 is held by test_g131_fu3257_the_check_ (blinds B1 and B2 seen
-      red); clause 2 by test_g106_the_audit_gate_refuses_while_any_p18_item_is_open_ (two blinds seen red), and every
-      item of the phase is marked. One independent review, its findings mended. The Owner was asked on 28 December 2026
-      whether this item may be marked done and its two rows closed, and answered "Mark it done". Marked done W3549. It
-      starts no audit: the gate's other items, and the Owner's own acts, stand as they were.
  P18.20 ✅ DONE W3492 PEOPLE AND THINGS, OPTIONAL.
       [chartered G106 · G132 · waves 4 and 4b, re-planned 24 Dec 2026; decision 8]
       STATEMENT: The default stays zero employees. By decision 8 a person's seat may state one word for the kind of
