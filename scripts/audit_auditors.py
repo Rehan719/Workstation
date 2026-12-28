@@ -193,7 +193,8 @@ _TELLS = re.compile(r"calib|plant|holdout|sealed|false|practice|rehears|(?<![a-z
 def plainly_named(root: Path, into: Path) -> None:
     """The command's own rule: a list of telling words cannot be whole, so a sandbox is R and a number and a launch L and one."""
     for p, letter in ((root, "R"), (into, "L")):
-        if not re.fullmatch(letter + r"\d{1,3}", Path(p).name):
+        p = Path(p).resolve()                                # what a link leads to is the path that is told
+        if not re.fullmatch(letter + r"\d{1,3}", p.name):
             raise ValueError(f"an auditor is told the path {p}, so its last folder is named {letter} and a number ({letter}1) and nothing else")
 
 
@@ -548,7 +549,10 @@ _RECORDS = {"user", "assistant", "attachment", "system", "data-flow-records", "s
 _ATTACHED = {"critical_system_reminder", "prompt_snapshot", "deferred_tools_record", "date", "deferred_tools_delta", "skill_listing",
              "environment", "mcp_instructions_delta", "model", "session_context", "credential_org", "remote_session_change",
              "auto_mode", "read_truncation_notice", "structured_output", "hook_success", "hook_permission_decision",
-             "hook_blocking_error", "hook_additional_context", "thinking_drop", "compact_file_reference"}
+             "hook_blocking_error", "hook_additional_context", "thinking_drop", "compact_file_reference",
+             "sandbox_instructions"}
+#  G201: the log Claude Code keeps of its own requests beside the turns, which repeats them: read for a call that is in no turn
+_REQUESTS = {"api-request", "api-request-shape", "api-request-blob"}
 _CALL = re.compile(r"AUDITOR CALL ([0-9a-f]{32})\n.*\nEND OF AUDITOR CALL \1", re.S)
 
 
@@ -570,6 +574,21 @@ def _strings(content: Any) -> str:
     return "\n".join(b.get("text") or "" for b in content or [] if isinstance(b, dict) and b.get("type") == "text")
 
 
+def _called(x: Any) -> Set[str]:
+    """The ids of every call named anywhere in a value, also in text that is itself JSON or holds it."""
+    if isinstance(x, dict):
+        mine = {str(x.get("id"))} if str(x.get("type")) in ("tool_use", "server_tool_use", "mcp_tool_use") else set()
+        return mine.union(*map(_called, x.values()))
+    if isinstance(x, list):
+        return set().union(*map(_called, x))
+    return set(re.findall(r"\\*\"id\\*\"\s*:\s*\\*\"((?:srv|mcp)?toolu_\w+)", x)) if isinstance(x, str) else set()
+
+
+def _named(kind: Any) -> str:
+    """The name of a kind, for a person to act on: never a word that could be an auditor's."""
+    return kind if isinstance(kind, str) and re.fullmatch(r"[a-z][a-z_-]{1,40}", kind) else "no plain name"
+
+
 def _hides_a_call(x: Any) -> bool:
     if isinstance(x, dict):
         return str(x.get("type")) in ("tool_use", "server_tool_use", "mcp_tool_use") or any(map(_hides_a_call, x.values()))
@@ -584,6 +603,7 @@ def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str,
     answers: Dict[str, Any] = {}
     seen: Set[str] = set()
     agents, first, relayed, shortened = set(), True, False, False
+    logged: Set[str] = set()                                # calls named in Claude Code's own log of its requests
     unheard: Set[str] = set()                               # calls Claude Code itself turned down before it asked the guard
 
     def not_known(why: str) -> None:
@@ -609,13 +629,16 @@ def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str,
             if (parent is None and seen) or (parent is not None and parent not in seen) or o["uuid"] in seen:
                 not_known("a line is missing, repeated or moved")
             seen.add(o["uuid"])
+        if kind in _REQUESTS:
+            logged |= _called({k: v for k, v in o.items() if k != "type"})
+            continue
         if kind not in _RECORDS:
-            not_known("a kind of line it does not read")
+            not_known(f"a kind of line it does not read ({_named(kind)})")
             continue
         content = (o.get("message") or {}).get("content") if isinstance(o.get("message"), dict) else None
         if kind == "attachment":
             if str((o.get("attachment") or {}).get("type")) not in _ATTACHED:
-                not_known("something was attached that it does not read")
+                not_known(f"something was attached that it does not read ({_named((o.get('attachment') or {}).get('type'))})")
         if kind not in ("user", "assistant"):
             shortened = shortened or (kind == "system" and o.get("subtype") == "compact_boundary")
             if _hides_a_call(o):
@@ -651,7 +674,7 @@ def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str,
                     not_known("the auditor was handed a request that is not the launch's own")
             elif first:
                 task = _handed(said, _TASK)
-                m = _CALL.search(said) if task is None else _CALL.fullmatch(task)
+                m = _CALL.fullmatch(said.strip() if task is None else task.strip())
                 if m:
                     out["call"], out["prompt_sha256"] = m[1], digest(m[0].encode("utf-8", "surrogatepass"))
                 first = False
@@ -686,6 +709,8 @@ def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str,
         for k in kinds:
             out["found"][k] = out["found"].get(k, 0) + 1
     out["ids"] = set(uses)
+    if logged - set(uses):
+        not_known("Claude Code's log of its requests names a call that is in no turn")
     if set(answers) - set(uses):
         not_known("an answer to a call that is not there")
     return out

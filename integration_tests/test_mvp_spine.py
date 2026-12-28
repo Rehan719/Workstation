@@ -150873,8 +150873,8 @@ def test_w1791_two_assessors_estimate_what_both_miss_edition_18_renders_by_slice
     #  CHANGED ON PURPOSE (G120b, W3502): every auditor starts through one function, which hands on the prompt it is given:
     #  the same words, or in a guarded launch the same words between two lines that carry the call's id
     one_ = wf.split("function auditor(body, opts) {", 1)[1].split("\n}\n", 1)[0]
-    assert "if (!AUDITORS) return agent(body, opts)" in one_ and "const told = framed(call, body)" in one_ and \
-        "return agent(told, opts)" in one_ and wf.count("agent(p, {") == 0, "an auditor's prompt is not handed on as given"
+    assert "if (!AUDITORS) return agent(body, { ...opts, effort: EFFORT })" in one_ and "const told = framed(call, body)" in one_ and \
+        "return agent(told, { ...opts, effort: EFFORT })" in one_ and wf.count("agent(p, {") == 0, "an auditor's prompt is not handed on as given"
     assert "label: `assess:${s.id}:a`" in two and "label: `assess:${s.id}:b`" in two and "Promise.all([" in two
     assert "findings_a: a.findings || [], findings_b: b.findings || []" in two
     assert "return [...assessed.findings, ...(CALIBRATION ? CALIBRATION.false_findings : [])]" in wf
