@@ -250,7 +250,10 @@ def test_w1901_an_institution_is_its_own_adults_only_space_and_another_instituti
     assert all(i["adults_only"] is True and i["free"] is True and i["made_by"] == ins.COMMAND and i["made_up"]
                for i in d["institutions"])
     assert ins.main(["make", "a child's", "--admin", K, "--confirm", K]) == 1, "I1: a child administers"
-    assert not re.search(r"price|fee|amount|subscription|wst", json.dumps(d), re.I), "I1: not free"
+    #  an id is random hex, which can spell "fee": the ids' values are left out, every field's name and other value read
+    paid = lambda x: re.search(r"price|fee|amount|subscription|wst", re.sub(r'"(?:in|id)-[0-9a-z]+"', '"id"', json.dumps(x)), re.I)  # noqa: E731
+    assert not paid(d), "I1: not free"
+    assert not paid({"id": "in-8b1aa649444a4fee"}) and paid({"id": "in-8b1a", "fee": 1}) and paid({"id": "in-8b1a", "note": "a fee"})
 
     #  I2. MEMBERS: ADULTS ONLY
     ok = client.post(f"/api/v1/qep/institutions/{i1}/members", json={"account": Q}, headers=H[M])
