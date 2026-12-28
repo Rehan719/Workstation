@@ -762,6 +762,10 @@ Resume the Workstation delivery from where the cloud session stopped, autonomous
     register and the person's own file say so. Recommended: take the words out of a request that was refused or still
     waits, and keep those of one that was approved for as long as the change it made is in use. Default if you say
     nothing: the words stay, and each place goes on saying so.
+  - FU-2109 (28 Dec 2026): the Law and Education reviewers can be tested only with a local model on your machine that can
+    hold a long text at once (20,782 tokens for Law, 16,847 for Education). Your laptop has no such model, so nothing was
+    measured. It joins the check of the graphics card on the bigger machine. Default if you say nothing: both reviewers
+    stay untested and no figure of theirs is relied on.
   - FU-3042 (G96, your word of 23 Dec 2026): at a sitting, if you choose, pin the SFTP client's and the PostgreSQL
     and MySQL/MariaDB drivers' own environments (`scripts/worker_lock.py`); a round then registers each adapter
     behind the worker runner. Default if you say nothing: no driver is installed and those pulls are refused.
