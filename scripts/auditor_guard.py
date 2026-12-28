@@ -43,7 +43,8 @@ TOOLS = ("Bash", "Glob", "Grep", "Read")                    # an auditor's tools
 RETURNS = "StructuredOutput"                                # how it hands its answer back: it touches nothing
 SESSION_TOOLS = ("Workflow",) + TOOLS                       # the session's: it starts the one workflow
 #  the environment the session is given: names, never a proxy, a key or a token
-VARIABLES = ("CLAUDE_CODE_SUBPROCESS_ENV_SCRUB", "CLAUDE_CONFIG_DIR", "HOME", "LANG", "PATH", "TERM", "TMPDIR") + (
+VARIABLES = ("CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS", "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB",
+             "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS", "CLAUDE_CONFIG_DIR", "HOME", "LANG", "PATH", "TERM", "TMPDIR") + (
     ("COMSPEC", "SYSTEMROOT", "TEMP", "TMP", "USERPROFILE") if os.name == "nt" else ())
 
 
@@ -543,13 +544,22 @@ SAY = ("Refused before it ran ({kinds}). An auditor reads the code copy it works
 
 
 def session_call(tool: Any, given: Any, ctx: Dict[str, Any]) -> Set[str]:
-    """The session's own call (no agent made it): the one workflow of this launch, or a file of the launch read."""
+    """The session's own call (no agent made it): the one workflow of this launch, once, or a file of the launch read."""
     given = given if isinstance(given, dict) else {}
-    if tool == "Workflow" and set(given) <= {"scriptPath", "args", "description"} and given.get("scriptPath") == ctx["workflow"]:
-        return set()
+    if tool == "Workflow" and set(given) <= {"scriptPath", "args", "description", "title"} and given.get("scriptPath") == ctx["workflow"]:
+        return {UNKNOWN} if _workflow_begun(ctx) else set()
     if tool == "Read" and _under(os.path.realpath(str(given.get("file_path") or "/")), os.path.realpath(ctx["dir"])):
         return set()
     return {UNKNOWN}
+
+
+def _workflow_begun(ctx: Dict[str, Any]) -> bool:
+    """Whether the ledger holds this launch's workflow already: a launch is one run, so a second is refused (G200)."""
+    try:
+        with open(ctx["ledger"], encoding="utf-8") as fh:
+            return any(x.get("k") == "call" and x.get("tool") == "Workflow" and x.get("ok") for x in map(json.loads, fh))
+    except FileNotFoundError:
+        return False
 
 
 def hook(ctx: Dict[str, Any], event: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -571,7 +581,10 @@ def clean_environment(ctx: Dict[str, Any], login: str) -> Dict[str, str]:
     home = os.path.join(os.path.dirname(ctx["ledger"]), "home")
     os.makedirs(home, exist_ok=True)
     env = {"PATH": os.pathsep.join(("/usr/local/bin", "/usr/bin", "/bin")), "HOME": home, "TMPDIR": home, "LANG": "C.UTF-8",
-           "TERM": "dumb", "CLAUDE_CONFIG_DIR": os.path.abspath(login), "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"}
+           "TERM": "dumb", "CLAUDE_CONFIG_DIR": os.path.abspath(login), "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1",
+           #  G200, Claude Code's own documentation: a session run with -p stops its workflow after ten minutes unless this is 0; and
+           #  on a machine of two processors it runs its agents one or two at a time
+           "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0", "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS": "4"}
     if os.name == "nt":
         system = os.environ.get("SYSTEMROOT", r"C:\Windows")
         env.update(PATH=os.pathsep.join((os.path.join(system, "System32"), system)), SYSTEMROOT=system, USERPROFILE=home,
@@ -580,8 +593,10 @@ def clean_environment(ctx: Dict[str, Any], login: str) -> Dict[str, str]:
 
 
 def session_arguments(ctx: Dict[str, Any]) -> List[str]:
-    """Claude Code's own limits: only these tools, only this launch's settings (its hook), no MCP server."""
-    return ["--settings", ctx["settings"], "--setting-sources", "", "--strict-mcp-config", "--tools", ",".join(SESSION_TOOLS)]
+    """Claude Code's own limits: only these tools, only this launch's settings (its hook), no MCP server. It starts a workflow
+    only from its working folder or one added to it (G200), so the folder that holds the workflow alone is added."""
+    return ["--settings", ctx["settings"], "--setting-sources", "", "--strict-mcp-config", "--tools", ",".join(SESSION_TOOLS),
+            "--add-dir", os.path.dirname(ctx["workflow"])]
 
 
 def measured_here(ctx: Dict[str, Any], env: Dict[str, str]) -> Dict[str, Any]:

@@ -53,8 +53,8 @@ on, C the reproducer's own fresh sandbox.
    administrator, a review account, and a made-up child where a slice covers children), each reached at a loopback address
    of its own that adds its sign-in. The auditors' prompt names them; the kept record holds them by digest. A holdout's run
    is launched as a calibration. Each launch is used once.
-4. **Start.** `python scripts/audit_auditors.py start DIR --login FOLDER --claude FILE -- -p "Run the workflow at
-   DIR/workflow.js with the args in DIR/args.json"`. It is a NEW session, never agents of the coordinator's own: those are
+4. **Start.** `python scripts/audit_auditors.py start DIR --login FOLDER --claude FILE`: with no prompt given it asks for the
+   launch's one workflow, which carries its own arguments (G200). It is a NEW session, never agents of the coordinator's own: those are
    the same process and user, nothing can be kept from them, and nothing of theirs counts. It runs in a root of its own
    (bubblewrap) that holds the system, the code copy read only and the launch: not the repository, the plants' header, the
    key, the passwords or another session's files. It gets a new environment (no key, token or proxy) and only Read, Grep,
@@ -72,6 +72,9 @@ on, C the reproducer's own fresh sandbox.
    launch still open is not clean. The transcripts lie in FOLDER, under `projects`: after the scan the person who signed
    in there copies them out if they are kept, ends the sign-in (`claude auth logout`, with CLAUDE_CONFIG_DIR that folder)
    and deletes the folder. No tool here does it: the sign-in is theirs.
+   **The record** is what Claude Code itself kept of the run, never what the session's answer says:
+   `python scripts/audit_auditors.py record DIR --login FOLDER > RECORD.json`, which names the transcripts' folder too. It
+   refuses when the run did not begin, did not end, was run twice or ran another script (G200).
 6. **Scan.** Seal the record, then in the coordinator's account
    `python scripts/audit_auditors.py scan SEALED.json DIR TRANSCRIPTS_FOLDER > SCAN.json`. It is clean (exit 0) or says why
    not, and "not known" is not clean. Do this on the dry pass 0 first: it is where a kind of line this version of Claude

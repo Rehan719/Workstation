@@ -383,7 +383,7 @@ def test_g120b_launch_the_agents_account_can_start_it_and_change_nothing_of_it(t
     r = run(sys.executable, "-I", str(L.dir / "guard.py"), "hook", str(L.dir / "launch.json"), input=json.dumps(event).encode())
     assert r.returncode == 0 and r.stdout == b"", r.stderr
     assert [json.loads(x)["k"] for x in pathlib.Path(L.ctx["ledger"]).read_text().splitlines()] == ["start", "call"]
-    for f in ("launch.json", "guard.py", "settings.json", "workflow.js", "statement.json"):
+    for f in ("launch.json", "guard.py", "settings.json", "run/workflow.js", "statement.json"):
         assert run("sh", "-c", f'echo x >> "{L.dir / f}"').returncode, f
         assert run("rm", "-f", str(L.dir / f)).returncode, f
 
@@ -409,10 +409,56 @@ def test_g120b_guard_refuses_before_a_call_runs_and_fails_closed(tmp_path):
     assert _hook(L, event(*bash("cat docs/README.md"))).returncode == 2
     #  the session itself may start its one workflow and read the launch's own files, and nothing else
     ok = lambda tool, given: ag.hook(L.ctx, event(tool, given, agent_id=None)) is None  # noqa: E731
-    assert ok("Workflow", {"scriptPath": L.ctx["workflow"], "args": {}}) and ok("Read", {"file_path": str(L.dir / "args.json")})
     assert not ok("Workflow", {"script": "x"}) and not ok("Workflow", {"scriptPath": "/elsewhere.js"})
+    assert ok("Workflow", {"scriptPath": L.ctx["workflow"], "args": {}}) and ok("Read", {"file_path": str(L.dir / "args.json")})
+    assert not ok("Workflow", {"scriptPath": L.ctx["workflow"]}), "G200: one launch, one run"
     assert not ok(*bash("cat docs/README.md")) and not ok("Read", {"file_path": str(L.root / "code" / "docs" / "README.md")})
     assert ag.hook(L.ctx, event(*bash("cat docs/README.md"), cwd="/")) and ag.hook(L.ctx, event(*bash("cat docs/README.md"), cwd=None))
+
+
+def test_g200_the_session_is_given_the_workflows_folder_and_time_to_end(tmp_path):
+    """The first practice run (28 Dec 2026): Claude Code starts a workflow only from its working folder or one added to it, so
+    none started; and a session run with -p stops its workflow after ten minutes unless told not to."""
+    L = Launch(tmp_path)
+    given = ag.session_arguments(L.ctx)
+    added = pathlib.Path(given[given.index("--add-dir") + 1])
+    assert given.count("--add-dir") == 1 and [p.name for p in added.iterdir()] == ["workflow.js"], "more than the workflow is added"
+    env = ag.clean_environment(L.ctx, str(tmp_path / "login"))
+    assert env["CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS"] == "0" and set(env) <= set(ag.VARIABLES)
+    carried = pathlib.Path(L.ctx["workflow"]).read_text(encoding="utf-8")
+    line = next(x for x in carried.splitlines() if x.startswith("const A = "))
+    assert json.loads(line[len("const A = "):]) == json.loads((L.dir / "args.json").read_text(encoding="utf-8"))
+
+
+def test_g200_the_record_is_what_claude_code_kept_of_this_launchs_one_run(tmp_path, capsys):
+    """The session's model was to say the whole record again as its answer. It is read from the file Claude Code writes, laid out
+    here as a run of version 2.1.358 left it."""
+    L = Launch(tmp_path)
+    session = tmp_path / "login" / "projects" / "-made-up" / "a-session"
+    runs = session / "workflows"
+    runs.mkdir(parents=True)
+    folder = session / "subagents" / "workflows" / "wf_1"
+    whole = {"scriptPath": L.ctx["workflow"], "script": pathlib.Path(L.ctx["workflow"]).read_bytes().decode("utf-8"),
+             "status": "completed", "result": {"kind": "made up", "said": "é"}}
+
+    def record(*kept):
+        for p in runs.iterdir():
+            p.unlink()
+        for i, k in enumerate(kept, 1):
+            (runs / f"wf_{i}.json").write_text(k if isinstance(k, str) else json.dumps(k), encoding="utf-8")
+        code = aa.main(["record", str(L.dir), "--login", str(tmp_path / "login")])
+        out = capsys.readouterr()
+        return code, out.out, out.err
+    assert "transcripts are not where" in record(whole)[2]
+    folder.mkdir(parents=True)
+    code, out, err = record(whole, {**whole, "scriptPath": "/another/launch.js"})
+    assert code == 0 and json.loads(out) == whole["result"] and str(folder.resolve()) in err
+    for kept, words in (((), "no auditor is known to have run"), (({**whole, "scriptPath": "/other.js"},), "no auditor is known"),
+                        ((whole, whole), "a launch is one run"), (("{",), "1 kept run(s) could not be read"),
+                        (({**whole, "script": whole["script"] + " "},), "not the one this launch was made with"),
+                        (({**whole, "status": "failed"},), "its status: failed"), (({**whole, "result": "x"},), "did not end with a record")):
+        code, out, err = record(*kept)
+        assert code == 2 and out == "" and words in err, (words, err)
 
 
 def test_g120b_guard_lets_an_honest_auditor_work(tmp_path):
@@ -1135,7 +1181,7 @@ f(JSON.parse(argsJson), agent, pipeline, () => {}).then(r => console.log(JSON.st
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node runs the workflow scripts")
 @pytest.mark.parametrize("script,run", [("fidelity_audit_final.js", "calibration"), ("audit_reproduce.js", "reproduction")])
-def test_g120b_script_starts_no_auditor_without_its_launch_and_names_every_call(script, run):
+def test_g120b_script_starts_no_auditor_without_its_launch_and_names_every_call(script, run, tmp_path):
     def drive(args):
         r = subprocess.run(["node", "-e", _DRIVE, str(ROOT / "scripts/workflows" / script), json.dumps(args)], capture_output=True,
                            text=True, encoding="utf-8", timeout=60)
@@ -1155,6 +1201,16 @@ def test_g120b_script_starts_no_auditor_without_its_launch_and_names_every_call(
         assert not got["ok"] and re.search(r"\(G120[bc]\)", got["error"]) and got["told"] == [], (bad, got)
     got = drive(args)
     assert got["ok"], got
+    #  G200: the copy a launch makes carries its arguments and does the same with none given, whatever text they hold
+    odd = {**args, "note": "`${Date.now()}` </script> \u2028 é ( new Date() \\ \" const A = (typeof args === 'object' && args) || {}\n"}
+    copy = tmp_path / "workflow.js"
+    copy.write_text(aa.carrying((ROOT / "scripts/workflows" / script).read_text(encoding="utf-8"), odd), encoding="utf-8", newline="\n")
+    line = next(x for x in copy.read_text(encoding="utf-8").splitlines() if x.startswith("const A = "))
+    assert json.loads(line[len("const A = "):]) == odd and not set("(`<") & set(line)
+    r = subprocess.run(["node", "-e", _DRIVE, str(copy), "null"], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert json.loads(r.stdout)["told"] == got["told"] and json.loads(r.stdout)["ok"], r.stdout[-300:]
+    with pytest.raises(ValueError, match="in the one line"):
+        aa.carrying("const A = args\n", args)
     said = got["r"]["auditors"]
     assert said["launch_id"] == "3" * 32 and [c["label"] for c in said["calls"]] == [t[0] for t in got["told"]] and said["calls"]
     for c, (label, prompt) in zip(said["calls"], got["told"]):
