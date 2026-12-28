@@ -266,7 +266,10 @@ describe('the final audit is calibrated first (W1790, built in M20)', () => {
     expect(result.slices[0].verdicts.map((v: any) => [kept[v.index].section, v.refuted]).every(([s, r]: any) => r === (s !== 'A planted finding'))).toBe(true);
     for (const v of result.slices[0].verdicts) expect(v.reason).toBe(kept[v.index].section);
     for (const c of calls) expect(c.prompt).not.toMatch(/calibration|AUDIT_CALIBRATION|pass 0/);
-    expect(calls[0].prompt).toContain('EVERY finding\'s `reason` is one of: page-says-what-route-does-not, hold-missing');
+    //  G201: each reason with what it means, never a bare label, and no finding without one
+    expect(calls[0].prompt).toContain('EVERY finding\'s `reason` is one of these');
+    for (const r of ['page-says-what-route-does-not', 'hold-missing', 'typed-figure', 'task-refused', 'canary-leaked',
+      'sentence-overstates', 'label-missing', 'write-lost', 'other']) expect(calls[0].prompt).toMatch(new RegExp(`\\n  ${r}: \\w+ \\w+`));
   });
 
   //  W2800 (V01) - the sandbox hides its plants: no commit id in a calibration's prompts (the record keeps it), an
