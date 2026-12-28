@@ -22,6 +22,7 @@ write; the person's earlier records come back with the name.
 from __future__ import annotations
 
 import pathlib
+import re
 import time
 
 from fastapi import HTTPException
@@ -59,6 +60,19 @@ def twin(users, name) -> "str | None":
     """The name of another account that is NAME to such a disk, or None. Every route that makes an account asks it."""
     want = one_file(name)
     return next((str(k) for k in users if str(k) != str(name) and one_file(k) == want), None)
+
+
+#  The review of G186 on Windows - A NAME THAT IS ITSELF A KEY MADE FROM ANOTHER'S. A name that is no safe file name (an email
+#  address) keeps its practice under "u-" and 24 digits of its hash (religious_domain/api.py learner_key_for), and an account given
+#  a removed name keeps its own under that name and ".acct-" and 16 digits (owner_ids.acct_key). Both may be typed as a name, and the
+#  first is worked out from the address alone: whoever held it read and wrote that person's Quran practice, on any system.
+_A_KEY = re.compile(r"u-[0-9a-f]{24}|.*\.acct-[0-9a-f]{16}", re.DOTALL)
+A_KEY_REFUSED = ("That name has the form of the keys the platform keeps other people's records under, so an account under it could be "
+                 "shown another person's: choose another name. Nothing was created.")
+
+
+def is_a_key(name) -> bool:
+    return bool(_A_KEY.fullmatch(key(name)))
 
 
 def path() -> pathlib.Path:
