@@ -17,10 +17,15 @@
         # read); the sandbox's made-up accounts are opened, one per role, each behind a loopback address of its own
         # (scripts/auditor_accounts.py). DIR: the guard, the settings, the workflow, args.json (with this launch as
         # args.auditors) and statement.json, the environment as measured here and signed
-    python scripts/audit_auditors.py start DIR --login CONFIGURATION_FOLDER [--claude FILE] -- -p "..."
+    python scripts/audit_auditors.py start DIR --login CONFIGURATION_FOLDER [--claude FILE] [-- -p "..."]
         # the session, in the box: a root of its own that holds the system, the code copy (read only) and the launch, and
         # neither the repository, the plants' header, the key, the passwords nor any other session's files
         # (in a separate account instead: python3 -I DIR/guard.py start DIR/launch.json --login ... there)
+        # G200: with no prompt given, it asks the session for the launch's one workflow, which carries its own arguments
+    python scripts/audit_auditors.py record DIR --login CONFIGURATION_FOLDER > RECORD.json
+        # G200: the run's record as Claude Code itself kept it, never as the session's model retold it: of this launch's
+        # workflow alone (the script it ran is the launch's, by digest), whole and once. The folder of its transcripts is said
+        # on stderr. Exit 2 and nothing on stdout when there is none
     python scripts/audit_auditors.py close DIR          # the accounts closed and the sandbox sealed: before the scan
     python scripts/audit_auditors.py scan RECORD.json DIR TRANSCRIPTS... > SCAN.json
         # exit 0 clean, 1 not clean or not known (each reason), 2 nothing could be read
@@ -181,6 +186,17 @@ def launch_digest(ctx: Dict[str, Any]) -> str:
     return digest({k: v for k, v in ctx.items() if k != "statement_sha256"})
 
 
+#  G200: Claude Code tells each agent its working folder and the folder added to it, so a path may not say what the run is
+_TELLS = re.compile(r"calib|plant|holdout|sealed|false|practice|rehears|(?<![a-z])(?:kits?|dry)(?![a-z])", re.I)
+
+
+def plainly_named(root: Path, into: Path) -> None:
+    """The command's own rule: a list of telling words cannot be whole, so a sandbox is R and a number and a launch L and one."""
+    for p, letter in ((root, "R"), (into, "L")):
+        if not re.fullmatch(letter + r"\d{1,3}", Path(p).name):
+            raise ValueError(f"an auditor is told the path {p}, so its last folder is named {letter} and a number ({letter}1) and nothing else")
+
+
 def _placed(root: Path, into: Path, run: str, key: Path) -> None:
     """What a launch needs before anything is opened for it, or ValueError."""
     from scripts import tester_sandbox as sb
@@ -191,6 +207,9 @@ def _placed(root: Path, into: Path, run: str, key: Path) -> None:
             raise ValueError("a launch's folder is outside the sandbox, its header and the repository")
     if into.exists() and any(p.name not in ("door.json", "tokens.txt") for p in into.iterdir()):
         raise ValueError("a launch's folder is new: each launch is started once")
+    if any(_TELLS.search(str(p)) for p in (root, into)):
+        raise ValueError("an auditor is told the paths of the sandbox and the launch, and one of them says what kind of run this is: "
+                         "give both plain names, such as R1 and L1, in a plain folder")
     if not key.is_file():
         raise ValueError("this machine has no launcher key (python scripts/audit_auditors.py key)")
 
@@ -280,9 +299,19 @@ def prepare(root: Path, configuration: str, launch: Dict[str, Any], into: Path, 
     #  guard, its settings and the workflow stay the coordinator's, and that account may only read them
     (into / "agents").mkdir()
     (into / "agents").chmod(0o1777)
-    guard, workflow, settings = into / "guard.py", into / "workflow.js", into / "settings.json"
+    guard, workflow, settings = into / "guard.py", into / "run" / "workflow.js", into / "settings.json"
     shutil.copyfile(GUARD, guard)
-    shutil.copyfile(ROOT / "scripts" / "workflows" / WORKFLOWS[run], workflow)
+    #  what an auditor is told of each account: who it is and its address; one password, the ordinary person's, so that signing in
+    #  can be tried by hand
+    launch_id = os.urandom(16).hex()
+    told = {"kind": LAUNCH, "launch_id": launch_id, "base": base, "run": run, "accounts": [
+        {"role": a["role"], "is": acc.ROLES[a["role"]], "name": a["name"], "base": at[a["role"]],
+         **({"entity": a["entity"]} if a.get("entity") else {}), **({"password": a["password"]} if a["role"] == "person" else {}),
+         **({"slices": list(acc.CHILD_SLICES)} if a["role"] == "child" else {})} for a in accounts]}
+    args = {**(args or {}), "base": base, "auditors": told}
+    workflow.parent.mkdir()
+    workflow.write_text(carrying((ROOT / "scripts" / "workflows" / WORKFLOWS[run]).read_text(encoding="utf-8"), args),
+                        encoding="utf-8", newline="\n")
     #  the system's own Python, not a virtual environment's: it is there in the box, and the guard needs nothing else
     python = f'"{os.path.realpath(sys.executable)}" -I "{guard}" hook "{into / "launch.json"}"'
     settings.write_text(json.dumps({
@@ -290,7 +319,7 @@ def prepare(root: Path, configuration: str, launch: Dict[str, Any], into: Path, 
                                                                   "NotebookEdit", "Skill", "mcp__*"]},
         "hooks": {"PreToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": python, "timeout": 60}]}]}},
         indent=1) + "\n", encoding="utf-8", newline="\n")
-    ctx = {"kind": LAUNCH, "launch_id": os.urandom(16).hex(), "run": run, "sandbox": str(root), "folder": str(root / "code"),
+    ctx = {"kind": LAUNCH, "launch_id": launch_id, "run": run, "sandbox": str(root), "folder": str(root / "code"),
            "ports": sorted(int(p) for p in doors), "tokens": str(into / "tokens.txt"), "repository": str(repository), "base": base, "dir": str(into), "ledger": str(into / "agents" / "ledger.jsonl"), "settings": str(settings),
            "workflow": str(workflow), "key": str(key), "notes": list(NOTES), "answers": list(sb.ANSWER_FILES),
            "guard_sha256": digest(guard.read_bytes()), "settings_sha256": digest(settings.read_bytes()),
@@ -301,16 +330,51 @@ def prepare(root: Path, configuration: str, launch: Dict[str, Any], into: Path, 
                       "guard_sha256": ctx["guard_sha256"], "workflow_sha256": ctx["workflow_sha256"],
                       "launch_sha256": launch_digest(ctx), "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, key)
     ctx["statement_sha256"] = digest(statement)
-    #  what an auditor is told of each account: who it is and its address; one password, the ordinary person's, so that signing in
-    #  can be tried by hand
-    told = {"kind": LAUNCH, "launch_id": ctx["launch_id"], "base": base, "run": run, "accounts": [
-        {"role": a["role"], "is": acc.ROLES[a["role"]], "name": a["name"], "base": at[a["role"]],
-         **({"entity": a["entity"]} if a.get("entity") else {}), **({"password": a["password"]} if a["role"] == "person" else {}),
-         **({"slices": list(acc.CHILD_SLICES)} if a["role"] == "child" else {})} for a in accounts]}
-    for name, doc in (("launch.json", ctx), ("statement.json", statement),
-                      ("args.json", {**(args or {}), "base": base, "auditors": told})):
+    for name, doc in (("launch.json", ctx), ("statement.json", statement), ("args.json", args)):
         (into / name).write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8", newline="\n")
     return statement
+
+
+_TAKES_ARGS = "const A = (typeof args === 'object' && args) || {}\n"
+
+
+def carrying(script: str, args: Dict[str, Any]) -> str:
+    """G200: the workflow with its arguments written in it. They were to be typed again by the session's model into its call:
+    more than a hundred thousand characters for a counted run. A bracket, a backtick or a < in them is written as its code, so
+    no text of a slice reads as a piece of the script."""
+    if script.count(_TAKES_ARGS) != 1:
+        raise ValueError("the workflow does not take its arguments in the one line this launcher writes them in")
+    held = json.dumps(args)                                 # ASCII; these characters stand only inside its strings
+    for c in "(`<":
+        held = held.replace(c, f"\\u{ord(c):04x}")
+    return script.replace(_TAKES_ARGS, f"const A = {held}\n")
+
+
+def kept_run(ctx: Dict[str, Any], login: Path) -> "tuple[Dict[str, Any], Path]":
+    """G200: (the record this launch's workflow returned, the folder of its transcripts), from what Claude Code itself wrote
+    under the login folder; or ValueError. Taken only when the script it ran is this launch's own, by digest."""
+    mine, unread = [], 0
+    for p in sorted(Path(login).resolve().glob("projects/*/*/workflows/wf_*.json")):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            unread += 1
+            continue
+        if isinstance(d, dict) and d.get("scriptPath") == ctx["workflow"]:
+            mine.append((p, d))
+    if len(mine) != 1 or unread:
+        raise ValueError(f"Claude Code kept {len(mine) or 'no'} run(s) of this launch's workflow" + (
+            f" ({unread} kept run(s) could not be read)" if unread else "") + ": " + (
+            "no auditor is known to have run" if not mine else "a launch is one run, and none is taken unless it is known to be the only one"))
+    p, d = mine[0]
+    if digest(str(d.get("script")).encode("utf-8")) != ctx["workflow_sha256"]:
+        raise ValueError("the script that ran is not the one this launch was made with")
+    if d.get("status") != "completed" or not isinstance(d.get("result"), dict):
+        raise ValueError(f"the run did not end with a record (its status: {str(d.get('status'))[:40]})")
+    folder = p.parent.parent / "subagents" / "workflows" / p.stem
+    if not folder.is_dir():
+        raise ValueError("the run's transcripts are not where Claude Code keeps them")
+    return d["result"], folder
 
 
 def open_launch(root: Path, configuration: str, into: Path, run: str, args: Optional[Dict[str, Any]] = None,
@@ -455,6 +519,8 @@ def start(into: Path, login: Path, claude: str, args: List[str]) -> int:
     found = shutil.which(claude)
     if not found:
         raise ValueError("--claude names Claude Code's own file, and there is no program there")
+    if _TELLS.search(str(login)):
+        raise ValueError("--login names a folder whose path says what kind of run this is, and an auditor can be told it: use a plain one")
     if not login.is_dir():
         raise ValueError("--login names a folder that a person has signed Claude Code in to, and there is no such folder")
     real = Path(os.path.realpath(found))
@@ -482,8 +548,20 @@ _RECORDS = {"user", "assistant", "attachment", "system", "data-flow-records", "s
 _ATTACHED = {"critical_system_reminder", "prompt_snapshot", "deferred_tools_record", "date", "deferred_tools_delta", "skill_listing",
              "environment", "mcp_instructions_delta", "model", "session_context", "credential_org", "remote_session_change",
              "auto_mode", "read_truncation_notice", "structured_output", "hook_success", "hook_permission_decision",
-             "hook_blocking_error", "hook_additional_context"}
+             "hook_blocking_error", "hook_additional_context", "thinking_drop", "compact_file_reference"}
 _CALL = re.compile(r"AUDITOR CALL ([0-9a-f]{32})\n.*\nEND OF AUDITOR CALL \1", re.S)
+
+
+#  G200, seen in a real workflow agent's transcript: Claude Code first hands on what the session itself was asked, then the task,
+#  each in a turn of its own under one line of its own words and with every line of the text moved in by two spaces
+_ASKED, _TASK = "[Workflow harness \u2014 user request]", "[Workflow harness \u2014 computed task]"
+
+
+def _handed(said: str, head: str) -> Optional[str]:
+    """The text Claude Code handed on under `head`, as it was before it was moved in; None when this turn is not one."""
+    top, _, body = said.partition("\n")
+    lines = body.split("\n")
+    return "\n".join(x[2:] for x in lines) if top.startswith(head) and all(x.startswith("  ") for x in lines) else None
 
 
 def _strings(content: Any) -> str:
@@ -498,14 +576,15 @@ def _hides_a_call(x: Any) -> bool:
     return isinstance(x, list) and any(map(_hides_a_call, x))
 
 
-def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:  # noqa: C901
     """One auditor's transcript, whole: {agent, call, prompt_sha256, calls, found, refused, ids, why}. `found` counts what its
     calls touched; `why` says, in fixed words, each thing that could not be read (counted as not_known)."""
     out: Dict[str, Any] = {"agent": None, "call": None, "prompt_sha256": None, "calls": 0, "found": {}, "refused": {}, "why": set()}
     uses: Dict[str, Dict[str, Any]] = {}
     answers: Dict[str, Any] = {}
     seen: Set[str] = set()
-    agents, first = set(), True
+    agents, first, relayed, shortened = set(), True, False, False
+    unheard: Set[str] = set()                               # calls Claude Code itself turned down before it asked the guard
 
     def not_known(why: str) -> None:
         out["why"].add(why)
@@ -538,6 +617,7 @@ def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str,
             if str((o.get("attachment") or {}).get("type")) not in _ATTACHED:
                 not_known("something was attached that it does not read")
         if kind not in ("user", "assistant"):
+            shortened = shortened or (kind == "system" and o.get("subtype") == "compact_boundary")
             if _hides_a_call(o):
                 not_known("a call outside the auditor's turns")
             continue
@@ -554,16 +634,29 @@ def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str,
             continue
         for b in content if isinstance(content, list) else []:
             if isinstance(b, dict) and b.get("type") == "tool_result":
+                if str(b.get("tool_use_id")) in answers:
+                    not_known("a call has two answers")
                 answers[str(b.get("tool_use_id"))] = b
+                if b.get("is_error") is True and not o.get("permissionDecision") and \
+                        _strings(b.get("content")).startswith("<tool_use_error>"):
+                    unheard.add(str(b.get("tool_use_id")))
             elif not (isinstance(b, dict) and b.get("type") == "text"):
                 not_known("a block it does not read")
         said = _strings(content)
         if said or isinstance(content, str):
-            if first:
-                m = _CALL.search(said)
+            asked = _handed(said, _ASKED)
+            if first and not relayed and asked is not None:
+                relayed = True
+                if asked.strip() != ag.ASK.format(ctx["workflow"]):
+                    not_known("the auditor was handed a request that is not the launch's own")
+            elif first:
+                task = _handed(said, _TASK)
+                m = _CALL.search(said) if task is None else _CALL.fullmatch(task)
                 if m:
                     out["call"], out["prompt_sha256"] = m[1], digest(m[0].encode("utf-8", "surrogatepass"))
                 first = False
+            elif o.get("isCompactSummary") is True and shortened:       # its own earlier turns, which the tool shortened there
+                shortened = False
             elif o.get("isMeta") is not True or (o.get("origin") or {}).get("kind") not in (None, "task-notification"):
                 not_known("someone wrote to the auditor after it started")
     if len(agents) != 1:
@@ -576,6 +669,9 @@ def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str,
         if answer is None:
             not_known("a call has no answer")
         if u["tool"] != ag.RETURNS:
+            if got is None and i in unheard and kinds <= {ag.UNKNOWN}:               # it never ran: Claude Code's own checks come before the guard
+                out["refused"][ag.UNKNOWN] = out["refused"].get(ag.UNKNOWN, 0) + 1
+                continue
             if got is None:
                 not_known("the guard did not see a call")
             elif got.get("input") != ag.input_digest(u["input"], u["cwd"]) or got.get("tool") != u["tool"] or got.get("agent") != out["agent"]:
@@ -641,6 +737,8 @@ def scan(record: Dict[str, Any], ctx: Dict[str, Any], statement: Dict[str, Any],
                                                       "variables": ["?"], "guard": None, "settings": None,
                                                       "workflow": None, "hook": None, **(begun[0] if begun else {})}):
         count("the auditors were not started by this launch")
+    elif begun[0].get("asked") != ag.asked(ag.ASK.format(ctx["workflow"])):
+        count("the session was asked for something else than the launch's own workflow")
     ledger: Dict[str, Dict[str, Any]] = {}
     for x in lines:
         if x.get("k") == "call" and x.get("agent"):
@@ -756,6 +854,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     st_.add_argument("dir")
     st_.add_argument("--login", required=True)
     st_.add_argument("--claude", default="claude")
+    rc = sub.add_parser("record")
+    rc.add_argument("dir")
+    rc.add_argument("--login", required=True)
     cl = sub.add_parser("close")
     cl.add_argument("dir")
     sc = sub.add_parser("scan")
@@ -790,6 +891,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"written: the arguments of one {a.run} run of {commit[:12]} (not shown: a calibration's come from its kit)")
             return 0
         if a.cmd == "prepare":
+            plainly_named(Path(a.root), Path(a.into))
             print(json.dumps(open_launch(Path(a.root), a.configuration, Path(a.into), a.run, read(a.args) if a.args else None,
                                          read(a.launch) if a.launch else None), indent=1))
             if _private(key_path()).public_key().public_bytes_raw().hex() not in public_keys():
@@ -801,6 +903,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 0
         if a.cmd == "start":
             return start(Path(a.dir), Path(a.login), a.claude, given[cut + 1:])
+        if a.cmd == "record":
+            got, folder = kept_run(the_launch(Path(a.dir)), Path(a.login))
+            print(json.dumps(got, indent=1, ensure_ascii=False))
+            print(f"the run's transcripts: {folder}", file=sys.stderr)
+            return 0
         if a.cmd == "close":
             ctx = the_launch(Path(a.dir))
             box_, served = Path(ctx["sandbox"]), ((acc.sb.marker(Path(ctx["sandbox"])) or {}).get("serving") or {}).get("port")

@@ -43,7 +43,8 @@ TOOLS = ("Bash", "Glob", "Grep", "Read")                    # an auditor's tools
 RETURNS = "StructuredOutput"                                # how it hands its answer back: it touches nothing
 SESSION_TOOLS = ("Workflow",) + TOOLS                       # the session's: it starts the one workflow
 #  the environment the session is given: names, never a proxy, a key or a token
-VARIABLES = ("CLAUDE_CODE_SUBPROCESS_ENV_SCRUB", "CLAUDE_CONFIG_DIR", "HOME", "LANG", "PATH", "TERM", "TMPDIR") + (
+VARIABLES = ("CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS", "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS", "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB",
+             "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS", "CLAUDE_CONFIG_DIR", "HOME", "LANG", "PATH", "TERM", "TMPDIR") + (
     ("COMSPEC", "SYSTEMROOT", "TEMP", "TMP", "USERPROFILE") if os.name == "nt" else ())
 
 
@@ -543,13 +544,22 @@ SAY = ("Refused before it ran ({kinds}). An auditor reads the code copy it works
 
 
 def session_call(tool: Any, given: Any, ctx: Dict[str, Any]) -> Set[str]:
-    """The session's own call (no agent made it): the one workflow of this launch, or a file of the launch read."""
+    """The session's own call (no agent made it): the one workflow of this launch, once, or a file of the launch read."""
     given = given if isinstance(given, dict) else {}
-    if tool == "Workflow" and set(given) <= {"scriptPath", "args", "description"} and given.get("scriptPath") == ctx["workflow"]:
-        return set()
+    if tool == "Workflow" and set(given) <= {"scriptPath", "args", "description", "title"} and given.get("scriptPath") == ctx["workflow"]:
+        return {UNKNOWN} if _workflow_begun(ctx) else set()
     if tool == "Read" and _under(os.path.realpath(str(given.get("file_path") or "/")), os.path.realpath(ctx["dir"])):
         return set()
     return {UNKNOWN}
+
+
+def _workflow_begun(ctx: Dict[str, Any]) -> bool:
+    """Whether the ledger holds this launch's workflow already: a launch is one run, so a second is refused (G200)."""
+    try:
+        with open(ctx["ledger"], encoding="utf-8") as fh:
+            return any(x.get("k") == "call" and x.get("tool") == "Workflow" and x.get("ok") for x in map(json.loads, fh))
+    except FileNotFoundError:
+        return False
 
 
 def hook(ctx: Dict[str, Any], event: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -571,7 +581,11 @@ def clean_environment(ctx: Dict[str, Any], login: str) -> Dict[str, str]:
     home = os.path.join(os.path.dirname(ctx["ledger"]), "home")
     os.makedirs(home, exist_ok=True)
     env = {"PATH": os.pathsep.join(("/usr/local/bin", "/usr/bin", "/bin")), "HOME": home, "TMPDIR": home, "LANG": "C.UTF-8",
-           "TERM": "dumb", "CLAUDE_CONFIG_DIR": os.path.abspath(login), "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"}
+           "TERM": "dumb", "CLAUDE_CONFIG_DIR": os.path.abspath(login), "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1",
+           #  G200, Claude Code's own documentation: a session run with -p stops its workflow after ten minutes unless this is 0; and
+           #  on a machine of two processors it runs its agents one or two at a time
+           #  an auditor quiet for ten minutes was started again, and one started twice is not counted: an hour
+           "CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS": "3600000", "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0", "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS": "4"}
     if os.name == "nt":
         system = os.environ.get("SYSTEMROOT", r"C:\Windows")
         env.update(PATH=os.pathsep.join((os.path.join(system, "System32"), system)), SYSTEMROOT=system, USERPROFILE=home,
@@ -580,8 +594,10 @@ def clean_environment(ctx: Dict[str, Any], login: str) -> Dict[str, str]:
 
 
 def session_arguments(ctx: Dict[str, Any]) -> List[str]:
-    """Claude Code's own limits: only these tools, only this launch's settings (its hook), no MCP server."""
-    return ["--settings", ctx["settings"], "--setting-sources", "", "--strict-mcp-config", "--tools", ",".join(SESSION_TOOLS)]
+    """Claude Code's own limits: only these tools, only this launch's settings (its hook), no MCP server. It starts a workflow
+    only from its working folder or one added to it (G200), so the folder that holds the workflow alone is added."""
+    return ["--settings", ctx["settings"], "--setting-sources", "", "--strict-mcp-config", "--tools", ",".join(SESSION_TOOLS),
+            "--add-dir", os.path.dirname(ctx["workflow"])]
 
 
 def measured_here(ctx: Dict[str, Any], env: Dict[str, str]) -> Dict[str, Any]:
@@ -672,7 +688,20 @@ def _signed_out(claude: str, ctx: Dict[str, Any], env: Dict[str, str]) -> bool:
     return isinstance(said, dict) and said.get("loggedIn") is False
 
 
+#  G200: Claude Code hands this on, word for word, to every agent the workflow starts, as the one request that is the user's and that
+#  wins over the agent's own task. So it speaks to them too, says nothing of what the run is, and is the same for every launch
+ASK = ("This is for two readers. To the main session: call the Workflow tool once, with scriptPath \"{}\" and nothing else; if that call is "
+       "refused, do not try another way, and say its exact words; when the workflow has ended, however long it takes, answer with the one "
+       "word ended. To an agent that the workflow started: the task the workflow gives you is what I ask of you; do the whole of it, "
+       "with your own tools, and leave what is said to the main session.")
+
+
+def asked(prompt: str) -> str:
+    return hashlib.sha256(prompt.encode("utf-8", "surrogatepass")).hexdigest()
+
+
 def start(ctx: Dict[str, Any], login: str, claude: str, args: List[str]) -> int:
+    args = list(args) or ["-p", ASK.format(ctx["workflow"])]
     if any(a.startswith("-") and a not in ("-p", "--print", "--output-format=json") for a in args):
         print("Refused: an option that could loosen the launch (only -p, --output-format=json and the prompt)", file=sys.stderr)
         return 2
@@ -689,8 +718,10 @@ def start(ctx: Dict[str, Any], login: str, claude: str, args: List[str]) -> int:
     if bad:
         print("Refused, and nothing was started: " + "; ".join(bad), file=sys.stderr)
         return 2
-    _write(ctx, {"k": "start", "launch": ctx["launch_id"], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **got})
-    return subprocess.run([claude, *session_arguments(ctx), *args], cwd=ctx["folder"], env=env).returncode
+    _write(ctx, {"k": "start", "launch": ctx["launch_id"], "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                 "asked": asked("\n".join(a for a in args if not a.startswith("-"))), **got})
+    #  nothing on its input: Claude Code adds what is piped to it to the prompt, and the ledger would not know of it (G200)
+    return subprocess.run([claude, *session_arguments(ctx), *args], cwd=ctx["folder"], env=env, stdin=subprocess.DEVNULL).returncode
 
 
 def main(argv: Optional[List[str]] = None) -> int:
