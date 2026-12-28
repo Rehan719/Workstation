@@ -195932,7 +195932,11 @@ def test_w2114_a_snapshot_is_verified_by_a_restore_and_an_erased_person_stays_er
     assert sorted(p.name for p in S.folder().iterdir()) == before
 
     #  L3 - verified by a restore into an isolated root; a cut store fails, named
+    #  in this test's own temp folder: a parallel test's own verify, in the shared one, read as a root of this one's
     import tempfile
+    _own_iso = tmp_path / "w2114_tmp"
+    _own_iso.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(_own_iso))
     iso_before = {x.name for x in pathlib.Path(tempfile.gettempdir()).glob(S.VERIFY_PREFIX + "*")}
     v = S.verify(sid, by="w2114")
     assert v["state"] == "verified" and v["isolated_root_removed"] is True, v

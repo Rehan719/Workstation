@@ -50,7 +50,8 @@ def served():
 def test_g195_busy_the_refusal_point_is_found_to_the_caller_and_health_answers_while_others_are_refused(served):
     import release_caps_measure as R
     from agentic_core import overload as OV
-    ask = R.asker(served())
+    a_read = 1.5                         # whoever waits for a turn waits for a read to end: the refused must be told sooner
+    ask = R.asker(served(read_s=a_read))
     one, many = R.refusal_point(ask, lambda: 1.0, True, 128), R.refusal_point(ask, lambda: 1.0, False, 128)
     assert (one["most_all_answered"], one["refused_from"]) == (OV.CALLER_IN_HAND, OV.CALLER_IN_HAND + 1), one
     assert (many["most_all_answered"], many["refused_from"]) == (OV.OPEN_IN_HAND, OV.OPEN_IN_HAND + 1), many
@@ -58,7 +59,7 @@ def test_g195_busy_the_refusal_point_is_found_to_the_caller_and_health_answers_w
     told = [s for s in one["steps"] + many["steps"] if "refused" in s]
     for s in told:
         assert s["refused"]["all_said_busy"] and s["refused"]["retry_after"] == [str(OV.RETRY_AFTER)], s
-        assert s["refused"]["slowest_s"] < 0.5, "told busy only after a wait"
+        assert s["refused"]["slowest_s"] < 0.8 * a_read, "told busy only after a wait"
         assert s["health_meanwhile"]["answered"] == s["health_meanwhile"]["asked"] > 0
     assert R.load_problems({"a": one, "b": many}) == []
 

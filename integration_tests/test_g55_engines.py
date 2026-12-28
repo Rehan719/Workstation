@@ -353,6 +353,8 @@ def test_w1923_the_chief_hears_a_voice_only_by_the_local_transcriber_and_keeps_n
     monkeypatch.setattr(media, "TRANSCRIBER_BINARIES", ("whisper-cli",))
     monkeypatch.setenv("PATH", f"{d}{os.pathsep}{os.environ.get('PATH', '')}")
     monkeypatch.setenv(media.TRANSCRIBER_SETTING, str(model))
+    (tmp_path / "own_tmp").mkdir()                     # its own temp folder: a parallel test's file is not read as one left here
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "own_tmp"))
     before = set(glob.glob(os.path.join(tempfile.gettempdir(), "describe-voice-*")))
     r = _post_file(client, _wav(), "v.wav", route="voice")
     assert r.status_code == 200, r.text[:400]
