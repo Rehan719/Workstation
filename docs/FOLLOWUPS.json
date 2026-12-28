@@ -57022,11 +57022,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P11.21",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3550",
       "note": "G156 (2026-12-26): the eleven are named on a stated, inferred basis and all 22 pictures are taken and on record (docs/DESIGN_VIEWS.json; guard test_g156_the_eleven_views_). LEFT: a place that outlives the session. A person puts the 22 files there, reads them back against the digests, and kept_at says where, in words; or, when the audit opens, takes them again on its own build (node scripts/design_views.mjs --take FOLDER) into such a place. SETTLED (2026-12-27): they are taken once, on the build the audit opens on, and the Owner names the place in their last sitting before it. The row stays open until then.",
       "slot_source": "P11.21 clause (4)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The 22 pictures were taken on the frozen build and are kept in a folder on the Owner's laptop, read back against their digests, 22 of 22. The Owner looked through them and on 28 December 2026 said: \"Yes, the pictures look right. You may record where they are kept, mark P11.21 done and close FU-3446.\" Learned: nothing new was learned",
+      "closed_on": "2026-12-28",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3447",
@@ -59846,6 +59851,31 @@
       "note": "",
       "slot_source": "found by the review of G186, whose rows ride P5.1",
       "tier": 3
+    },
+    {
+      "id": "FU-3843",
+      "title": "Eight old modules of agentic_core cannot load: what they import was archived",
+      "why": "Measured 28 Dec 2026 by importing every module beside the running app: evolution/evolution_engine, evolution/prompt_evolver, governance/gaas/gaas, governance/verifiable_governance, molecular/triad_integration, network/stack, orchestration/container_manager and synthesis/grand_synthesis_engine each stop on a missing module. The app loads none of them, so no page or route is touched. They read as working code and are not; the boot smoke lists them as not smoked. After the audit: archive each, or give it back what it needs. No entity is deleted by it.",
+      "source": "PR 507, full run 52336590322",
+      "found": "2026-12-28",
+      "files": [
+        "agentic_core/synthesis/grand_synthesis_engine.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.22",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "found while the version is frozen for the audit; its fix is a product change, so the audit's fix round takes it",
+      "reach": "internal",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3551",
+        "file": "agentic_core/synthesis/grand_synthesis_engine.py",
+        "by": "W3550",
+        "on": "2026-12-28"
+      }
     }
   ],
   "routes": [

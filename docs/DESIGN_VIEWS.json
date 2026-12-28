@@ -59,185 +59,185 @@
    "shows": "the board, with an entity's identity"
   }
  ],
- "kept_at": null,
- "kept_at_says": "not yet: no place that outlives a working session has been named by a person. When one is, it is written here in words (whose machine and which folder, no path of anyone's home), after the 22 files there are read back against the digests below.",
- "taken_on": "2026-12-27",
+ "kept_at": "a folder on the Owner's own laptop",
+ "kept_at_says": "The 22 pictures taken on the frozen build were put there on 2026-12-28 and read back against the digests below: 22 of 22 match. The Owner looked through them and said they look right, and said in the build's own session that their place may be recorded. No path or name is written here.",
+ "taken_on": "2026-12-28",
  "pictures": [
   {
    "view": "home",
    "theme": "light",
    "drawn": "79c46cb3c4aa03b5dcef16f2ca9f683036cc0fe7d1a3dcaa6bd1be22c2cb22eb",
    "file": "home-light.jpg",
-   "bytes": 92137,
-   "sha256": "402dc4b0e5be2a1f5901e06032af174c6fbc8e655bbe4f236962e5c60010fae8"
+   "bytes": 93203,
+   "sha256": "087a847632a38914305fe100f61be115a67ff2b05d883bcce8128e3407375613"
   },
   {
    "view": "domains",
    "theme": "light",
    "drawn": "f9e15654fc98b9dc6483f9045096eb70c2cdf96dbdd192d8ed68126f6c9fb720",
    "file": "domains-light.jpg",
-   "bytes": 70864,
-   "sha256": "9b93c16fbc258a7beaf92fc40b505f4cb609b4d5b642d81060d950d4ac1537fb"
+   "bytes": 75162,
+   "sha256": "065144b869dc081d5c4b0b24cc6fad73919053a49f1d9b0f7602a98ae06350eb"
   },
   {
    "view": "deliverables",
    "theme": "light",
    "drawn": "51c1aa0fb280c56b624adef0c5f8b34f2617926ec360e3b3e603f5182700ad11",
    "file": "deliverables-light.jpg",
-   "bytes": 74408,
-   "sha256": "2c12feb0b147833d155514bc375055657d0e0863bd4be5408b07c508463a63b9"
+   "bytes": 76707,
+   "sha256": "8b714aa551dbb80ac80057a331c7150d1adfffc00c5f12167d5df26fc79b5817"
   },
   {
    "view": "change-control",
    "theme": "light",
    "drawn": "a5977a93809f231c8fac54f100e4502c9b031b0a985ff078007eba64fea6fa5b",
    "file": "change-control-light.jpg",
-   "bytes": 94362,
-   "sha256": "291eeb60b42c50bb8c7be34172b94d282d0e623182e899a5763c95211cf57a72"
+   "bytes": 96746,
+   "sha256": "ee233fbd774a556d9b9ab506285595816921cbc49aac4f41ce6ca71e8644396e"
   },
   {
    "view": "genesis",
    "theme": "light",
    "drawn": "f093d90569067b0b99b9019300c0dda0bd1a862b4db8d09ff425823e49b493f7",
    "file": "genesis-light.jpg",
-   "bytes": 90966,
-   "sha256": "aaf84ba14e84e48098d0ea6c2ead862430bfaedc560921d22becc22d14b44acf"
+   "bytes": 94039,
+   "sha256": "f5b7c1383b9891d744c72735d979cc6d37f6509312a20163aa3a6e864eacbec6"
   },
   {
    "view": "economy",
    "theme": "light",
    "drawn": "9f821c8fc11a9e4ae64de3740feebaa1abfda9217ce32eceb6f994346e0fcbd5",
    "file": "economy-light.jpg",
-   "bytes": 78623,
-   "sha256": "31bd9b4d424c31b8e7fc85ecf29220d109810d35327f081cd45f4807010fc3a6"
+   "bytes": 79127,
+   "sha256": "41864ab0858d7248c59111dd03a809459a62426f1b08c7f7cb08fd3ec594c26e"
   },
   {
    "view": "my-work",
    "theme": "light",
    "drawn": "8d999bbe02241bc110114b254e9df95eb622b54c7d4fc1ba67bcf1abbc5603f5",
    "file": "my-work-light.jpg",
-   "bytes": 56499,
-   "sha256": "91f088063f09fd1cd27e7029d75eb1623f27e71941737edd8e4671f6deea834c"
+   "bytes": 59604,
+   "sha256": "264cf678d05f73c844d0ed156017c08f72467023309bd6879807af98601a01f0"
   },
   {
    "view": "governance-hub",
    "theme": "light",
    "drawn": "827c5a411a416876d96f22293686db3edad563ef1a7f688f025743c19111ef1f",
    "file": "governance-hub-light.jpg",
-   "bytes": 67526,
-   "sha256": "f5d50d0fc92629912556b7aebbd300d85041d2449c1c0fe78370129e830d4d46"
+   "bytes": 68487,
+   "sha256": "2838d3c7572df9442055037159308109fd25e45b68bde6ac9230e026df8bf86b"
   },
   {
    "view": "marketplace",
    "theme": "light",
    "drawn": "b058b11506c958ab46e0db8959f3080c8f30f6333670ce38150c3b86c8ee763d",
    "file": "marketplace-light.jpg",
-   "bytes": 64506,
-   "sha256": "b7d0da38ba770b0ce38360f8638fc7401d2ad74462ca4adb873ad5406f9801fb"
+   "bytes": 67174,
+   "sha256": "35ba204692356af24f9b233159fcca53a9b7001ab5b489ef3d77b974764adb05"
   },
   {
    "view": "vsb-cockpit",
    "theme": "light",
    "drawn": "6fb47e113252f811b6c629eed6606d69b093e0dfe207d934ff151ec405c67cad",
    "file": "vsb-cockpit-light.jpg",
-   "bytes": 84740,
-   "sha256": "ce433988a96472200d97b95b96663e7a6fdf70929d94ff5f3c52a1698c7afb2b"
+   "bytes": 84400,
+   "sha256": "51ba7b996eec8783d654463bef55b43856f47ed0bdd21d617e7b807fd0f57dfc"
   },
   {
    "view": "ceo-board",
    "theme": "light",
    "drawn": "f2a458575704b8be3201d52821add5744e3f5b093a6a87255bda85ae7a9dfdb5",
    "file": "ceo-board-light.jpg",
-   "bytes": 89124,
-   "sha256": "b102bd378fc69b6e822fdcdfdf31a7af1228071288b847d8b173fac7707f4055"
+   "bytes": 94691,
+   "sha256": "8adc36dcdd2533914d648de1035e113d82bc28c5ef5cc9c8d8b600ca6d48213f"
   },
   {
    "view": "home",
    "theme": "dark",
    "drawn": "084a7bb3994408781f36f70dcbaee9b7d3fbed73e2db252fed32396360f087a3",
    "file": "home-dark.jpg",
-   "bytes": 101448,
-   "sha256": "c177d0c9216f847e538e4557d40d911f16cf68b4aeb26633e35073652ecbf2f4"
+   "bytes": 102695,
+   "sha256": "68416fd8ecfa016204f2877f643a96f6ce3a7f8610604d82b807f681e4462356"
   },
   {
    "view": "domains",
    "theme": "dark",
    "drawn": "e2a6213e909488bbd02338fe1c78eecffc630127ab20e2b2fcee01a19dfd3fb0",
    "file": "domains-dark.jpg",
-   "bytes": 77116,
-   "sha256": "99a4caec800c8a4fe95e60c9d897277fdd9f12ff8e80245fd25ce93e46e3653a"
+   "bytes": 81468,
+   "sha256": "265f3bf127a5742b327954b2b144145ef6c31e045b8abdc2d1fc742c0e43a3c6"
   },
   {
    "view": "deliverables",
    "theme": "dark",
    "drawn": "173be27d47e1a57089ecfcd22198ca5a402a82abb0e5ed70a8a69ac7022f4275",
    "file": "deliverables-dark.jpg",
-   "bytes": 79301,
-   "sha256": "2b165f501832a90d15da47f30c0cb0665a2ebfd29afe6e05d28da5cd0b73a81a"
+   "bytes": 82206,
+   "sha256": "fc9131050922af895c36e769d2e6256d3485028af8cd0db50dfa50ef03354848"
   },
   {
    "view": "change-control",
    "theme": "dark",
    "drawn": "7c37824f8b0e10ee4229e862cda8dcff028b9f424730caf3e303c6002e2aeedb",
    "file": "change-control-dark.jpg",
-   "bytes": 102657,
-   "sha256": "58a1a02b1fad4ec42798e56f97f99c6d3d1bb64389611c2cec82b3b5c67184c8"
+   "bytes": 105212,
+   "sha256": "3025de14fe71ae8d09cb53da12b15972deebd72f0c4d4137d0636d2712934ff4"
   },
   {
    "view": "genesis",
    "theme": "dark",
    "drawn": "9c765d0fe09d23287c9bec5c6a8320be1764ea9e3b9ee5442aaee85b08951b49",
    "file": "genesis-dark.jpg",
-   "bytes": 97955,
-   "sha256": "fd1b9dae4921fb49f3695c70ed1fd4c84c080b7f0fed82416cb00a1776cd811f"
+   "bytes": 101199,
+   "sha256": "137df200146cfebb21a4753b7c79c0a75612c43252d75dba376d30ec04339cd2"
   },
   {
    "view": "economy",
    "theme": "dark",
    "drawn": "5f52aaf5511f63675145176375348052e1a4b6ee17551275e0c05df3620b1643",
    "file": "economy-dark.jpg",
-   "bytes": 84304,
-   "sha256": "f17767aba4feee255f3bd053215c7bd3ba273740c1d554177f63feeaed8a19f3"
+   "bytes": 84739,
+   "sha256": "93f86390c14a8462dd287eed90c34930080e1b2f6472197627d9a3cb295a59da"
   },
   {
    "view": "my-work",
    "theme": "dark",
    "drawn": "bbe336d3237f9f3ebb204add4b72fec71e002b1db52c40c1a4d4460e27893aee",
    "file": "my-work-dark.jpg",
-   "bytes": 60759,
-   "sha256": "f3cffc03631c64e2f550cfc6874dc3782b2d913712fd2ea07512f409c95f8f06"
+   "bytes": 64281,
+   "sha256": "1735649d6a6a65070c7148483b61a896a1baa3d92a1038f91212da24eb5b03d3"
   },
   {
    "view": "governance-hub",
    "theme": "dark",
    "drawn": "889e363701080d2481191fb185888ec01701a13a5267e771aed766c297cd20a9",
    "file": "governance-hub-dark.jpg",
-   "bytes": 71305,
-   "sha256": "7b02cca42faf6960aa99d44c087f77ef58b2899dfb909fb7f5802c2bf4b30581"
+   "bytes": 72813,
+   "sha256": "e2ccad6bfed38638a3fb1f0313bda258cea10e19f4685ea74b596889459aa028"
   },
   {
    "view": "marketplace",
    "theme": "dark",
    "drawn": "5f7e27acbe287b4a09dbea13441fb5162ec0768ef5053154615f9c4222079487",
    "file": "marketplace-dark.jpg",
-   "bytes": 69989,
-   "sha256": "e7cc0b03fdb3cc2b0bcb241ed4f76b4aafebe421d73dd6d1656609dc9926dd5d"
+   "bytes": 72688,
+   "sha256": "769552558ef1d2ef8614f507cb240819fa17c377c97ee4e5aca5fd69a6232d7a"
   },
   {
    "view": "vsb-cockpit",
    "theme": "dark",
    "drawn": "a713cb47fd92d4b83db7a43d3a8382663ec899a161f45c0231223555521612ab",
    "file": "vsb-cockpit-dark.jpg",
-   "bytes": 89113,
-   "sha256": "a78b43fef6588e6c3a4d7eefeece06c6f064b29b750afe4c15696574b98e129a"
+   "bytes": 89059,
+   "sha256": "140c013c16ab5dda43daad804d05d65ee4468485dfdabdaab76c5180117e7219"
   },
   {
    "view": "ceo-board",
    "theme": "dark",
    "drawn": "2e2b02422dc82733a238e6366fc03526cbc12baa042ca4f2d68aa13901facdc5",
    "file": "ceo-board-dark.jpg",
-   "bytes": 95643,
-   "sha256": "68db1028578a416559143dbe9dd5dfe37c80baa651569db32efe45dcc211c618"
+   "bytes": 101058,
+   "sha256": "7d9810bf427b549d497d50ac08e467b1943293dac0370b89ad4b78f9f6eb6047"
   }
  ]
 }

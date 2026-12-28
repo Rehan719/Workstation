@@ -449,7 +449,7 @@ def test_g64_fu2604_a_planted_copy_for_a_public_seed_boots_and_serves_each_touch
     unserved = {m["module"] for m in said["not_smoked"]}
     for m in said["modules"]:
         assert (m.get("route") and (int(m["status"]) < 500 or m["module"] in unserved)) or (
-            m.get("route") is None and m["imported"]), m
+            m.get("route") is None and (m["imported"] or m["module"] in unserved)), m
         assert m.get("route") is None or m["module"] in unserved or int(m["unplanted_status"]) < 500, m
     #  PR 498: the selection is keyed on the commit, so some commits select only modules with no GET the unplanted copy
     #  answers under 500 (all listed not smoked, honestly). The smoke is still shown not to be vacuous: either this
@@ -460,7 +460,19 @@ def test_g64_fu2604_a_planted_copy_for_a_public_seed_boots_and_serves_each_touch
            '                     user: dict | None = Depends(get_current_user)):\n')
     five = {"id": "g64-500", "file": "agentic_core/api/economy.py", "old": sig,
             "new": sig + '    raise __import__("fastapi").HTTPException(status_code=500, detail="g64 a planted 500")\n'}
-    hurt = am.boot_smoke(tmp_path / "g64-smoke-500", repo=ROOT, also=[five])
+    #  PR 507: a module that loads in no copy is listed not smoked, never a failure of the plant's; one that loads in the
+    #  unplanted copy and not in the planted one is a failure still
+    first = "import asyncio\nimport logging\n"
+    dead = {"id": "g64-dead", "file": "agentic_core/synthesis/grand_synthesis_engine.py", "old": first,
+            "new": first + "G64_DEAD = 1\n"}
+    lazy = {"id": "g64-lazy", "file": "agentic_core/ai/answer_figures.py", "old": "from __future__ import annotations\n",
+            "new": "from __future__ import annotations\nraise RuntimeError('g64 a planted stop')\n"}
+    hurt = am.boot_smoke(tmp_path / "g64-smoke-500", repo=ROOT, also=[five, dead, lazy])
+    listed = {m["module"]: m["said"] for m in hurt["not_smoked"]}
+    assert "does not load in the unplanted copy" in listed["agentic_core.synthesis.grand_synthesis_engine"], listed
+    assert not [f for f in hurt["failures"] if "grand_synthesis_engine" in f], hurt["failures"]
+    assert "agentic_core.ai.answer_figures" not in listed and [
+        f for f in hurt["failures"] if f.startswith("agentic_core.ai.answer_figures: it does not import")], hurt["failures"]
     assert hurt["booted"] and hurt["ok"] is False, hurt["failures"]
     eco = [m for m in hurt["modules"] if m["module"] == "agentic_core.api.economy"]
     assert smoked_here or (eco and eco[0].get("route") and int(eco[0]["unplanted_status"]) < 500), (
