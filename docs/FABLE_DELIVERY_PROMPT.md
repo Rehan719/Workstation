@@ -18039,7 +18039,13 @@ PHASE P18 — THE LIVING ORGANISATION WORKS, AND IVVA RUNS IN-HOUSE (Tier 18; de
       (G131's B1 and B2, seen red again); clause 2 by test_g106_the_audit_gate_refuses_while_any_p18_item_is_open_, driven
       red by a gate that passes over an open item and by one that names a marked item. The licence pack lists every file
       that came from an outside word list, data set or publication, with its licence, its source and whether it ships
-      (test_g128_outside_; three blinds seen red). P18.19 open: its mark, and the close of its two rows, wait.
+      (test_g128_outside_; three blinds seen red). A review of this pass then found five clauses whose guard or
+      record held less than the clause says, mended and each driven red: P18.2's clause 5 now reads the BD routes the
+      platform serves (a planted send route is red); P18.12's clause 3 reads the pages too (test_g119a_w3549_no_page_
+      offers_a_directing_act), its clause 4 drives every act of the row writer and every deciding writer
+      (test_g111_fu3128_), and its clause 7 each completion-claim file; P18.16's clause 3 drives each of its five words.
+      The licence pack's guard reads more licences' names, and the .md files that ship; the pack says what it
+      does not read. P18.19 open: its mark, and the close of its two rows, wait.
  P18.20 ✅ DONE W3492 PEOPLE AND THINGS, OPTIONAL.
       [chartered G106 · G132 · waves 4 and 4b, re-planned 24 Dec 2026; decision 8]
       STATEMENT: The default stays zero employees. By decision 8 a person's seat may state one word for the kind of

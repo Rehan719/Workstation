@@ -18,6 +18,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -233,6 +234,49 @@ def test_g119a_fu3202_the_ai_ceo_cannot_instruct_ivva_and_a_status_read_changes_
         assert client.get("/api/v1/ivva/status").status_code == 200
         assert client.get("/api/v1/ivva/agency").status_code == 200
     assert (iv["agency"].store_path().read_bytes(), (iv["tmp"] / "jobs" / "jobs.jsonl").read_bytes()) == before
+    #  W3549: the status read while a loop principal acts (the AI's own account), and in the AI CEO's name: the same
+    #  answer, nothing changed
+    from agentic_core.auth import loop_principals as lp
+    ceo = {"username": "a-made-up-loop-account", "user_id": "u-made-up-loop", "role": lp.LOOP_ROLE,
+           "account_kind": lp.ACCOUNT_KIND, "made_by": lp.COMMAND, "loop_role": sorted(lp.ROLES)[0]}
+    assert lp.is_loop_principal(ceo)
+    token = lp._ACTING.set(None)
+    try:
+        lp.note_acting(ceo)
+        assert lp.acting() is not None and iv["agency"].status()["directing_acts"] == []
+    finally:
+        lp._ACTING.reset(token)
+    assert client.get("/api/v1/ivva/status", params={"on_behalf_of": "cascade_ceo"}).json()["directing_acts"] == []
+    assert (iv["agency"].store_path().read_bytes(), (iv["tmp"] / "jobs" / "jobs.jsonl").read_bytes()) == before
+
+
+def _directs_ivva(files, tails):
+    """(file, the route's words) for each page's source that names an act on IVVA, or writes to any path of it."""
+    out = []
+    for name, src in files:
+        code = re.sub(r"(?s:/\*.*?\*/)|(?m:^[ \t]*//[^\n]*$)", "", src)
+        out += [(name, t) for t in tails if t in code]
+        out += [(name, "a write to IVVA") for m in re.finditer(r"/ivva\b[^;]{0,200}?method:\s*['\"](?!GET)", code)]
+    return out
+
+
+def test_g119a_w3549_no_page_offers_a_directing_act(client):
+    """P18.12 clause 3, second half: every act on IVVA the server has (each route that writes, with an ivva part in its
+    path) is read from the live routes, and no page's source names one. A page planted with one is found."""
+    acts = {r.path for r in client.app.routes for m in getattr(r, "methods", None) or ()
+            if m not in ("GET", "HEAD", "OPTIONS") and "ivva" in getattr(r, "path", "").split("/")}
+    assert {"/api/v1/ivva/start", "/api/v1/org/{vsb_id}/ivva/start", "/api/v1/org/{vsb_id}/ivva/switch"} <= acts, acts
+    tails = sorted({"/ivva/" + p.split("/ivva/", 1)[1].split("/")[0] for p in acts})
+    pages = [(p.relative_to(ROOT).as_posix(), p.read_text(encoding="utf-8"))
+             for p in sorted((ROOT / "apps" / "workstation-superapp" / "src").rglob("*.ts*"))
+             if ".test." not in p.name and ".fixture." not in p.name]
+    assert len(pages) > 100 and any("/ivva`" in s for _, s in pages), "the pages were not read"
+    assert _directs_ivva(pages, tails) == [], "a page offers an act that directs IVVA"
+    assert len(re.findall("apiJson|fetch", "".join(re.sub(r"(?s:/\*.*?\*/)|(?m:^[ \t]*//[^\n]*$)", "", s)
+                                                    for _, s in pages))) > 500, "the pages' own code was not read"
+    for bad in ("// a page\napiJson('/api/v1/ivva/start', { method: 'POST', body: { on_behalf_of: 'cascade_ceo' } })",
+                "apiJson(`/api/v1/org/${v}/ivva/switch`, { method: 'POST' })", "apiJson(`${b}/ivva`, { method: 'POST' })"):
+        assert _directs_ivva([("a made-up page", bad)], tails), bad
 
 
 def test_g119a_fu3202_ivva_never_closes_a_row_or_a_finding_and_decides_nothing(client, iv):
@@ -245,16 +289,25 @@ def test_g119a_fu3202_ivva_never_closes_a_row_or_a_finding_and_decides_nothing(c
     some = next(r["id"] for r in reg["items"] if r.get("status") == "open")
     before = iv["rows"].read_bytes()
     env = {**os.environ, "WORKSTATION_IVVA_RUN": "ivva-run-g119a"}
-    for args in (["close", some, "--by", "W3460"], ["drop", some, "--note", "made up"],
-                 ["reslot", some, "--slot", "auto"]):
+    acts = (["close", some, "--by", "W3460"], ["drop", some, "--note", "made up"], ["reslot", some, "--slot", "auto"],
+            ["reopen", some, "--because", "made up", "--by", "W3460"], ["done", "P0.0", "--by", "W3460"],
+            ["batch", some, "--round", "W3460", "--file", "x", "--by", "W3460"], ["reprioritise", some, "--tier", "3"],
+            ["route", "--slot", "P0.0"], ["render"],
+            ["owner-word", "P0.0", "--date", "2026-12-25", "--said", "made up", "--by", "W3460"])
+    #  W3549: every act the row writer has but `add` and its reads, by its own list, so a new one is driven here too
+    src = (ROOT / "scripts" / "followups.py").read_text(encoding="utf-8")
+    named = set(re.findall(r'sub\.add_parser\("([a-z-]+)"', src))
+    reads = set(re.findall(r'"([a-z-]+)"', re.search(r"_reads = \(([^)]*)\)", src).group(1)))
+    assert len(named) > 15 and {a[0] for a in acts} == named - reads - {"add"}, named - reads - {"add"}
+    for args in acts:
         done = subprocess.run([sys.executable, str(ROOT / "scripts" / "followups.py"), *args], env=env,
                               capture_output=True, text=True, timeout=120)
-        assert done.returncode != 0 and "never" in (done.stdout + done.stderr), (args, done.stdout[-300:])
+        assert done.returncode != 0 and "an IVVA run registers findings" in done.stderr, (args, done.stderr[-300:])
     done = subprocess.run([sys.executable, str(ROOT / "scripts" / "followups.py"), "close", some, "--by", "IVVA"],
                           capture_output=True, text=True, timeout=120)
     assert done.returncode != 0 and "IVVA never" in (done.stdout + done.stderr), done.stdout[-300:]
     assert iv["rows"].read_bytes() == before, "a row was closed in IVVA's name"
-    d = qms.open_ivva_finding(row="FU-0", check="g119a", seat="ivva_reproducer", commit="a" * 40,
+    d = qms.open_ivva_finding(row="FU-0-g119a", check="g119a", seat="ivva_reproducer", commit="a" * 40,
                               evidence_class="E1", title="a made-up finding", run_id="ivva-run-g119a",
                               verified="not independently verified")
     with es.running_as(acct):
@@ -268,6 +321,10 @@ def test_g119a_fu3202_ivva_never_closes_a_row_or_a_finding_and_decides_nothing(c
         with pytest.raises(verify.Refused) as e:                # a VerificationResult
             verify.record("closure", "inc-g119a", {}, acct)
         assert "never verifies" in str(e.value)
+        #  W3549: the one place a VerificationResult is written is the one refused above
+        writers = [p.relative_to(ROOT).as_posix() for p in (ROOT / "agentic_core").rglob("*.py")
+                   if 'C.check("VerificationResult"' in p.read_text(encoding="utf-8", errors="replace")]
+        assert writers == ["agentic_core/ops/verify.py"], writers
         sys.path.insert(0, str(ROOT / "scripts"))
         import dependency_audit
         with pytest.raises(dependency_audit.Refused):            # dependency acceptance
@@ -282,6 +339,8 @@ def test_g119a_fu3200_a_request_refuses_an_answer_or_a_claim_and_an_ingest_keeps
     jobs, agency = iv["jobs"], iv["agency"]
     head = "b" * 40
     for packet in (["docs/AUDIT_CALIBRATION.json"], ["docs/audit_kits/x.json"], ["S/plan/G119a.notes.md"],
+                   ["S/plan/G119a.blinds.md"], ["S/plan/G119a.review1.txt"], ["docs/ASSURANCE_GRAPH.json"],
+                   ["docs/FABLE_DELIVERY_PROMPT.md"], ["docs/WORKSTATION_IDBO_LIVING_PLAN.md"],
                    ["docs/FOLLOWUPS.json"], ["../outside.txt"], []):
         r = client.post("/api/v1/ivva/start", json={"kind": "request", "request": {
             "kind": "assess", "commit": head, "slices": ["ivva"], "packet": packet}})

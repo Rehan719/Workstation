@@ -303,6 +303,21 @@ def test_g108a_fu3166_nothing_contacts_anyone_and_a_real_party_is_refused(client
     assert not {"contacted", "sent", "emailed", "posted", "called"} & set(bd.STEP_IDS)
     assert not any(re.search(r"\b(send|post|mail|publish)\w*\(", line) for line in src.splitlines()
                    if not line.lstrip().startswith("#"))
+    #  the routes the platform serves, read whole (W3549: bd.py alone was read, so a send route in api/org.py passed):
+    #  the BD routes are these six, and no word of one, in its path or its function's name, contacts or sends
+    from agentic_core.api import org as org_api
+    bd_routes = {(m, r.path, r.endpoint.__name__) for r in [*client.app.routes, *org_api.router.routes]
+                 if {"bd", "bdp"} & set(getattr(r, "path", "").split("/")) for m in getattr(r, "methods", None) or ()}
+    outward = re.compile(r"^(?:send|sent|contact|email|mail|message|sms|text|call|dial|ring|phone|invite|outreach|reach|"
+                         r"publish|post|share|notify|deliver|dispatch|submit|forward|reply|approach|pitch)")
+    for m, path, name in bd_routes:
+        words = [w for w in re.split(r"[^a-z]+", re.sub(r"\{[^}]*\}", "", path).lower() + " " + name.lower()) if w]
+        assert not [w for w in words if outward.match(w)], f"a BD route contacts or sends: {m} {path} ({name})"
+    assert {(m, p) for m, p, _ in bd_routes if "/bd" in p and "/bdp" not in p} == {
+        ("GET", "/api/v1/org/{vsb_id}/bd"), ("POST", "/api/v1/org/{vsb_id}/bd"),
+        ("POST", "/api/v1/org/{vsb_id}/bd/{commission_id}/move"),
+        ("POST", "/api/v1/org/{vsb_id}/bd/{commission_id}/records"),
+        ("GET", "/api/v1/org/{vsb_id}/bd/measures"), ("POST", "/api/v1/org/{vsb_id}/bd/plan")}, "a BD route is new: read it"
 
 
 # ══ isolation: an entity's path to its founder; Workstation's to an administrator ══════════════════════════════════

@@ -11,7 +11,7 @@ Apache License; when the change was committed more than once, every one is repor
 (docs/CAPABILITY_CENSUS.json; its own check is scripts/capability_census.py --check-supply) and never scanned again;
 (4) vendored schemas, from the protocol register's records (docs/PROTOCOL_REGISTER.json), and every other file that came
 whole or in part from an outside word list, data set or publication, with its licence, its source and whether it ships
-(FU-3773; a data file that carries a licence's words, or that cannot be read as text, and is not listed is red); (5) the templates the
+(FU-3773; a data file, or a Markdown document that ships, that carries a licence's words, or that cannot be read as text, and is not listed is red); (5) the templates the
 platform writes into an entity's repository and the terms statement they carry, read from the generator's source;
 (6) questions for the solicitor, with no answer given.
 
@@ -506,10 +506,15 @@ OUTSIDE: Dict[str, Dict[str, Any]] = {
     "CODE_OF_CONDUCT.md": {
         "what": "the covenant's text, adapted", "source": "Contributor Covenant, version 1.4",
         "licence": "Creative Commons Attribution 4.0"},
+    "docs/OWNER_SITTING_I_2026-12-26.md": {
+        "what": "the steps of nidirect's four urgent pages, word for word (its part b); the rest is the reader's own words",
+        "source": "nidirect, the four pages the file names (Northern Ireland)",
+        "licence": "Crown copyright, Open Government Licence v3.0"},
 }
 #  Data files that carry a licence's words, or that are not text, and hold nothing taken from outside: each with why.
 _ANSWER = "a test's captured answer of the platform, quoting the credit of a source this pack or docs/SOURCES.json lists"
 _REGISTER = "a register of this project that names licences; it holds no text or data under one"
+_PROSE = "this project's own document, which names the licences of tools, packages or sources; it holds no text under one"
 NOT_OUTSIDE: Dict[str, str] = {
     "agentic_core/ai/own_sentences.json": "example sentences written for this project; some name a licence",
     "agentic_core/ordinary_words.json": "words gathered from this repository's own prose; one is spelt as a licence is",
@@ -524,19 +529,33 @@ NOT_OUTSIDE: Dict[str, str] = {
         "components/HifzPractice.listen", "components/QEPStudio.consent", "components/QEPStudio",
         "components/StatutePanel.provision", "components/law/LawSources", "pages/TransformationDashboard.held",
         "pages/developers/NativeAI.configured", "pages/developers/NativeAI", "pages/developers/PoolPanel",
-        "pages/domains/CareHub", "pages/domains/CareHub.urgent")},
+        "pages/domains/CareHub", "pages/domains/CareHub.urgent", "pages/domains/ScienceHub.g33")},
     **{f: _REGISTER for f in (
         CENSUS, OUT_JSON, "docs/DEPENDENCY_AUDIT.json", "docs/FOLLOWUPS.json", "docs/LICENCE_ADMISSIONS.json",
         "docs/MCP_CONFORMANCE.json", "docs/MODELS.json", "docs/PROTOCOL_REGISTER.json", "docs/SOURCES.json",
         "docs/assurance/REVIEW_REQUESTS.json", ".github/heavy/a2a.requirements.txt",
-        ".github/heavy/ap2.requirements.txt")},
+        ".github/heavy/ap2.requirements.txt", ".github/heavy/docling.layout.sha256", "locks/worker/a2ui.txt",
+        "docs/ATTACK_CENSUS.json", "docs/BEFORE_PUBLIC_RELEASE.json", "docs/PROTECTED_PATHS.json",
+        "docs/THREAT_MODEL.json", "docs/instruments/CUS.json")},
+    OUT_MD: "this pack's own page",
+    **{f: _PROSE for f in (
+        "docs/ACCELERATION_OPTIONS.md", "docs/DEPLOYMENT.md", "docs/FABLE_DELIVERY_PROMPT.md",
+        "docs/INSTRUMENT_CELL_BRIEF_ASSESSMENT.md", "docs/OWNER_SITTINGS.md", "docs/QURAN_EDUCATION_PLATFORM_VISION.md",
+        "docs/REMAINING_WORK_MEASURED.md", "docs/RESUME_ON_MY_MACHINE.md", "docs/TRUTH_SWEEP_W477.md",
+        "docs/V44_ROUNDS_PREP.md", "docs/WORKSTATION_IDBO_LIVING_PLAN.md", "docs/assurance/REASSESSMENT_WORKLIST.md",
+        "docs/assurance/outside_review/pack-solicitor.md", "docs/business/FORMATION_WORKPACK.md",
+        "docs/business/NAME_AND_BRAND_SCREEN.md", "docs/letters/QUL_DATA_PERMISSION_REQUEST.md",
+        "docs/letters/QURANIC_AUDIO_DATASET_REQUEST.md")},
 }
 #  a program, a page or a package manager's lock (part 3 holds its packages) is no data file; the retired tree is not covered; the audit's own answer files are never opened
-_PROGRAM = re.compile(r"(?i)\.(?:py|tsx?|jsx?|[mc]js|css|html|sh|ya?ml|toml|md|sql|ps1|cfg|ini|tf|bat|lock|in|sol|proto)$|-lock\.json$")
+_PROGRAM = re.compile(r"(?i)\.(?:py|tsx?|jsx?|[mc]js|css|html|sh|ya?ml|toml|sql|ps1|cfg|ini|tf|bat|lock|in|sol|proto)$|-lock\.json$")
 _NOT_READ = re.compile(r"^_archive/|^docs/audit_kits/|AUDIT_CALIBRATION|HOLDOUT|^docs/instruments/AUDIT_|TESTER_PASSES")
+#  the words of a licence or of a credit, short names and full ones; an acronym only as a word of its own, in capitals
 _LICENCE_WORDS = re.compile(
-    r"(?i)creative commons|\bCC[ -](?:BY|0)|\bMIT\b|apache licen|open government licen|wordnet|public domain|\u00a9|"
-    r"copyright \(c\)|crown copyright|open font licen|\bODbL\b|princeton|project gutenberg|wikipedia")
+    r"(?i:creative commons|\bCC[ -]?(?:BY|0|NC|SA|ND)\b|\bMIT\b|\bBSD\b|\b[AL]?GPL|general public licen|"
+    r"\bapache[- ]?(?:licen|software licen|2)|open government licen|open font licen|open database licen|"
+    r"open data commons|mozilla public|\bunlicense\b|wordnet|public domain|\u00a9|copyright \(c\)|crown copyright|"
+    r"princeton|project gutenberg|wikipedia)|\b(?:ISC|MPL|OGL|OFL|ODbL|ODC|EUPL|EPL|CDDL|CDLA)\b")
 
 
 def _files(root: pathlib.Path) -> List[str]:
@@ -582,21 +601,27 @@ def outside(root: pathlib.Path, elsewhere: Dict[str, str]) -> Dict[str, Any]:
         rows.append({"file": f, "what": r["what"], "source": src, "licence": lic or "none stated in the file",
                      "goes_to": where(f), "sha256": hashlib.sha256(raw).hexdigest()})
     return {"basis": ("each file kept from an outside word list, data set or publication, its licence and source read from "
-                      "the file's own record where it keeps one; every tracked data file that carries a licence's words or "
-                      "is not text is listed, here or in the table named, or named in scripts/ip_licence_pack.py with why "
-                      "it is this project's own. Programs, pages, package locks and _archive/ are not read for it, and the audit's own "
-                      "answer files are not opened"),
+                      "the file's own record where it keeps one; every tracked data file, and every Markdown document that "
+                      "ships, that carries a licence's words or is not text is listed, here or in the table named, or named "
+                      "in scripts/ip_licence_pack.py with why it is this project's own. What is not read for it: program, "
+                      "page, style, script and settings files; package locks; Markdown that does not ship; _archive/; and "
+                      "the audit's own answer files, which are not opened. A file taken from outside that names no licence "
+                      "and no source is not found by this, and a file named there as this project's own is not read again"),
             "files": rows,
             "listed_in_another_table": [{"file": f, "table": t, "goes_to": where(f)}
                                         for f, t in sorted(elsewhere.items()) if (root / f).is_file()]}
 
 
 def unlisted(root: pathlib.Path, elsewhere: Dict[str, str]) -> List[str]:
-    """Every data file that carries a licence's words, or is not text, and that no table of this pack accounts for."""
-    out = []
-    for f in _files(root):
+    """Every data file, and every shipped Markdown document, that carries a licence's words, or is not text, and that
+    no table of this pack accounts for."""
+    files = _files(root)
+    where, out = _ships(root, files), []
+    for f in files:
         if f in OUTSIDE or f in elsewhere or f in NOT_OUTSIDE or f == LICENCE_FILE \
                 or _PROGRAM.search(f) or _NOT_READ.search(f):
+            continue
+        if f.lower().endswith(".md") and where(f) == "the repository only":
             continue
         try:
             m = _LICENCE_WORDS.search((root / f).read_bytes().decode("utf-8"))

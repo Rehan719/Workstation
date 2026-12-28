@@ -314,7 +314,26 @@ def test_g128_outside_every_file_that_came_from_outside_is_listed_with_its_licen
     with pytest.raises(P.Refused) as e:
         P.write(root)
     assert "words.json is not text and is not listed" in str(e.value)
+    #  W3549 review: each licence's word, short or whole, in a data file; and a document that ships, never one that does not
+    for says in ("BSD licence", "GPL-3.0", "LGPL", "AGPL-3.0-only", "GNU General Public License", "ISC", "MPL-2.0",
+                 "Mozilla Public License", "Apache-2.0", "Apache License", "Creative Commons Zero", "CC0", "CC BY 4.0",
+                 "CC-BY-SA-4.0", "CC BY-NC 4.0", "ODbL", "Open Database License", "OGL v3", "OFL-1.1", "MIT"):
+        (root / "words.json").write_text(json.dumps({"licence": says}), encoding="utf-8")
+        with pytest.raises(P.Refused) as e:
+            P.write(root)
+        assert "words.json carries a licence's words" in str(e.value), says
     (root / "words.json").write_text("{}", encoding="utf-8")
+    _commit(root, "a page", **{"Dockerfile": "FROM x\nCOPY docs ./docs\n", ".dockerignore": "\n",
+                               "docs/page.md": "A table. CC BY 4.0.\n", "NOTES.md": "A table. CC BY 4.0.\n"})
+    with pytest.raises(P.Refused) as e:
+        P.write(root)
+    assert "docs/page.md carries a licence's words" in str(e.value) and "NOTES.md" not in str(e.value)
+    (root / "docs/page.md").write_text("A table.\n", encoding="utf-8")
+    #  what is not read is said in the pack's own words
+    basis = v["outside_data"]["basis"]
+    for part in ("Markdown that does not ship", "program, page, style, script and settings files", "package locks",
+                 "_archive/", "answer files", "names no licence"):
+        assert part in basis and part in (ROOT / P.OUT_MD).read_text(encoding="utf-8"), part
     kept = root / word["file"]
     kept.parent.mkdir(parents=True, exist_ok=True)
     kept.write_text(json.dumps({"source": {"name": "a list"}}), encoding="utf-8")

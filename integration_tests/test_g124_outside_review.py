@@ -125,6 +125,7 @@ def test_g124_fu3242_the_solicitor_first_and_alone_before_launch_with_the_ip_pac
 
 def test_g124_fu3242_a_claim_a_name_or_a_host_in_a_draft_is_red(O, doc):
     for where, words in (("asks", "The platform is compliant."), ("not_asked", "it is exempt"),
+                         ("asks", "a licence is not required"), ("not_asked", "it is certified"),
                          ("asks", "this was approved"), ("asks", "write to Ms Smith"),
                          ("asks", "write to someone at counsel.example.com"), ("not_asked", "a.person@firm.co.uk"),
                          ("asks", "Harper Solicitors Limited")):

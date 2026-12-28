@@ -7694,7 +7694,7 @@
    }
   ],
   "outside_data": {
-   "basis": "each file kept from an outside word list, data set or publication, its licence and source read from the file's own record where it keeps one; every tracked data file that carries a licence's words or is not text is listed, here or in the table named, or named in scripts/ip_licence_pack.py with why it is this project's own. Programs, pages, package locks and _archive/ are not read for it, and the audit's own answer files are not opened",
+   "basis": "each file kept from an outside word list, data set or publication, its licence and source read from the file's own record where it keeps one; every tracked data file, and every Markdown document that ships, that carries a licence's words or is not text is listed, here or in the table named, or named in scripts/ip_licence_pack.py with why it is this project's own. What is not read for it: program, page, style, script and settings files; package locks; Markdown that does not ship; _archive/; and the audit's own answer files, which are not opened. A file taken from outside that names no licence and no source is not found by this, and a file named there as this project's own is not read again",
    "files": [
     {
      "file": "CODE_OF_CONDUCT.md",
@@ -7727,6 +7727,14 @@
      "licence": "Contains public sector information licensed under the Open Government Licence v3.0. Source: nidirect, © Crown copyright.",
      "goes_to": "the release image",
      "sha256": "5062fef0eb9a6ac4febea5aea4075a90302ef836be2b0fa27fe45d80b73fc9cd"
+    },
+    {
+     "file": "docs/OWNER_SITTING_I_2026-12-26.md",
+     "what": "the steps of nidirect's four urgent pages, word for word (its part b); the rest is the reader's own words",
+     "source": "nidirect, the four pages the file names (Northern Ireland)",
+     "licence": "Crown copyright, Open Government Licence v3.0",
+     "goes_to": "the release image",
+     "sha256": "aff211d5fc34cdd4e037c097d92f1f50e062a9db8b204ffe8bed8d097e22f549"
     },
     {
      "file": "docs/SCIENCE_STATS_VALIDATION.json",

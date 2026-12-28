@@ -243,6 +243,10 @@ def test_g119b_fu3207_a_session_request_naming_the_builders_session_is_refused(c
     acct = iv["es"].live("platform", iv["es"].IVVA_KIND)
     with iv["es"].running_as(acct), pytest.raises(R.RequestRefused):
         R.record_session_start(run["id"], "session_madeUpVerifier01")
+    with monkeypatch.context() as mp:                    # W3549: nor inside one of its runs, whoever asks
+        mp.setenv("WORKSTATION_IVVA_RUN", run["id"])
+        with pytest.raises(R.RequestRefused):
+            R.record_session_start(run["id"], "session_madeUpVerifier01")
     assert agency.run_of(run["id"])["state"] == "prepared"
     rec = R.record_session_start(run["id"], "session_madeUpVerifier01")
     assert rec["by"].startswith("the Owner") and agency.run_of(run["id"])["state"] == "session started"
