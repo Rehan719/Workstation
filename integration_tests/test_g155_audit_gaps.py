@@ -42,6 +42,8 @@ def people(client, monkeypatch, tmp_path):  # noqa: F811
     monkeypatch.setattr(ca, "queue_path", lambda: tmp_path / "queue.jsonl")
     users = core._load_users()
     before = json.dumps(users)
+    #  a child's account left by another test closes child mode, and an administrator is told so: none stands here
+    users = {k: a for k, a in users.items() if not core.is_child_account(a)}
     roles = {"lead": "admin", "adm": "admin", "one": "user", "two": "user", "rev": "reviewer", "ai": "admin"}
     for k, role in roles.items():
         users[f"g155-{k}"] = {"user_id": f"g155-{k}-id-0001", "username": f"g155-{k}", "role": role, "api_keys": [],
