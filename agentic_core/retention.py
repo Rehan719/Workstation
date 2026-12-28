@@ -442,6 +442,7 @@ PROCESS_MEMORY = {
     "agentic_core/api/native_ai.py:_LEVEL_STATED": _pm(False, _COUNTS),
     "agentic_core/api/native_ai.py:_RIGOR_BY_ACCOUNT": _pm(False, "per account: a rigour setting, no words"),
     "agentic_core/api/sole_trader_pages.py:FIGURES": _pm(False, "published figures read once; no person"),
+    "agentic_core/api/swarm.py:_CENSUS_READ": _pm(False, "the capability census's ids, read again when its file changes; no person"),
     "agentic_core/api/ueg.py:_STAMPED": _pm(False, "per account: where its stamped lines begin; no words"),
     "agentic_core/api/v250/treaties.py:DRAFTS": _pm(True, "per owner: a treaty draft's text, read and signed only by "
                                                           "its maker or an administrator (W1974); emptied by a "

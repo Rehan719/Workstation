@@ -33654,8 +33654,8 @@
         "docs/DEPLOYMENT.md"
       ],
       "severity": "low",
-      "owner_gated": false,
-      "slot": "P5.15",
+      "owner_gated": true,
+      "slot": "OWNER",
       "status": "open",
       "closed_by": null,
       "note": "G92 (2026-12-23), the Owner's laptop sitting F, part 2: this laptop cannot run the Law or Education calibration with a model of 7 to 8 billion parameters: no such model is installed, so the model's own context report and the test load at a 21,000 context were not done, and there is no measured maximum context or memory figure. The report's estimate, NOT MEASURED: such a model at 4-bit needs roughly 5 GB for itself and 2.7 GB more for a 21,000 context. Confirmed from the code at the sitting: Law 20,782 (case K06), Education 16,847 (case K07). Open: nothing was measured.",
