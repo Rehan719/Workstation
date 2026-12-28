@@ -42,7 +42,12 @@
    }
   }
  },
- "launcher_keys": [],
+ "launcher_keys": [
+  {
+   "key": "12d6ed774103d7fd078c67dafcbc404e4a0a621bf36a06876f197f55ea357fd6",
+   "signature": "66b8dbd824bce16521c22255abae6b6e29c8aeaa8a6b29b6a919ea281b258352a5214193e00b7d28353ddec5517738faa9db0b53a469b1c4dbfbeef7947ac808"
+  }
+ ],
  "launcher_keys_said": "G120b: the public halves of the audit launcher's signing keys, one per machine that launches auditors, each {\"key\", \"signature\"}: python scripts/audit_auditors.py key prints the public half and a digest; the Owner signs that digest on their own laptop with their one signing key (python -m agentic_core.owner_signing sign), before the calibration, and only the signature comes back. A key the pinned key (docs/OWNER_SIGNING_KEY.json) did not sign counts for nothing, whoever committed it. Never remove one a kept record was signed with. The signature shows that the Owner accepted the key, not that whoever holds its private half told the truth. With none recorded, no counted run, reproduction or calibration is taken as E3, E4 or E5.",
  "auditors": {
   "auditor_tools": ["Bash", "Glob", "Grep", "Read"],
