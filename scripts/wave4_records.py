@@ -222,7 +222,7 @@ RECORDS = {
         ("a mark without a guard and a blind is refused", ["test_g131_fu3257_"], "G131's blinds note"),
         ("the gate guard is green with P18.1-P18.21 closed",
          ["test_g106_the_audit_gate_refuses_while_any_p18_item_is_open_"], "W3549's P18.19(2), P18.19(2b)")],
-        "unbuilt": ["the item's own mark: every other item is marked, and this one waits for the word to mark it"]},
+        "unbuilt": []},                                       # marked on the Owner's word of 28 December 2026
     "P18.20": {"rounds": "G132, G136c, G146", "clauses": [
         ("a word outside the fixed list is refused", ["test_g132_a_seat_states_one_engagement_word_"],
          "G132's blinds note"),
@@ -288,7 +288,7 @@ WORK = {
     "FU-3261": ("the Owner", 0), "FU-3434": ("the Owner", 0), "FU-3435": ("AI", 1.5),
     "FU-3262": ("AI", 0.5), "FU-3255": ("AI", 1.0), "FU-3263": ("AI", 1.0), "FU-3256": ("AI", 0.75),
     "FU-3264": ("AI", 0.25), "FU-3265": ("AI", 0.75),
-    "FU-3773": ("AI", 0),             # built by W3549 (test_g128_outside_); it waits to be closed
+    "FU-3773": ("AI", 0),             # built and closed by W3549 (test_g128_outside_)
 }
 OWNERS = ("AI", "the Owner", "a professional", "hardware")
 #  G131 review: the Owner's pending acts that are not register rows (the coordinator's own reminders), said in the

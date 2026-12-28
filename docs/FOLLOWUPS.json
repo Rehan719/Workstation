@@ -52398,10 +52398,15 @@
       "severity": "medium",
       "owner_gated": false,
       "slot": "P18.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3549",
       "note": "G131 (2026-12-25): the records pass, the reviewer checklist's dossier link, the worklist and the briefing are built (FU-3257..FU-3260); the item stays open: its ACCEPT clause 2 holds only once every other Phase 18 item is marked, and the round's one review has not run.",
-      "slot_source": "G106 charters P18.19 and registers this row so the plan's tooling measures it; the item's own round closes it"
+      "slot_source": "G106 charters P18.19 and registers this row so the plan's tooling measures it; the item's own round closes it",
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "Both ACCEPT clauses are held, each with a blind seen red: 103 clauses of the phase driven, then one independent review and its mends. The Owner was asked on 28 December 2026 whether the item may be marked done and its two rows closed, and answered \"Mark it done\". Learned: nothing new was learned",
+      "closed_on": "2026-12-28",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3095",
@@ -59169,11 +59174,16 @@
       "severity": "low",
       "owner_gated": false,
       "slot": "P18.19",
-      "status": "open",
-      "closed_by": null,
+      "status": "done",
+      "closed_by": "W3549",
       "note": "",
       "slot_source": "the records pass for the licence pack's items (P18.16)",
-      "tier": 2
+      "tier": 2,
+      "because": "built",
+      "because_means": "the work this row asked for was done in this round, not found already done",
+      "close_note": "The licence pack lists each file kept from an outside word list, data set or publication, with its licence, source and whether it ships, WordNet's terms among them; guard test_g128_outside_, its blinds seen red, reviewed 2026-12-28. Learned: nothing new was learned",
+      "closed_on": "2026-12-28",
+      "learned": "nothing new was learned"
     },
     {
       "id": "FU-3774",
