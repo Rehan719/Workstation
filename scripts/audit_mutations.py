@@ -534,6 +534,9 @@ def score_holdout(record: Dict[str, Any], plan: Dict[str, Any]) -> Dict[str, Any
 #  and, for each touched module, the first of its GETs that answers under 500 there is the route served in the planted
 #  copy; a 5xx there is a failure only when the unplanted copy answered it under 500. A module none of whose GETs
 #  answers under 500 unplanted is listed in not_smoked with the status, never passed as smoked.
+#  PR 507: the same for an import. A few old modules load in no copy (what they import is archived), so a commit whose
+#  selection fell on one failed with no plant to blame. One that does not load in the UNPLANTED copy is listed in
+#  not_smoked with the error; one that loads there and not in the planted copy is a failure still.
 SMOKE_SEED = hashlib.sha256(b"G64 FU-2604 the boot smoke's public seed: never an Owner's").digest()
 _SMOKE_CHILD = r"""
 import json, sys, pathlib, re
@@ -634,11 +637,15 @@ def boot_smoke(into: Path, commit: Optional[str] = None, seed: bytes = SMOKE_SEE
     not_smoked = [{"module": g["module"], "route": g["route"], "unplanted_status": g["unplanted_status"],
                    "said": "no GET of this module answers under 500 in the unplanted copy, so no plant is read here"}
                   for g in got if g.get("route") and int(g["unplanted_status"] or 500) >= 500]
+    no_load = {m: g.get("said") for m, g in base.items() if not g.get("imported")}
+    not_smoked += [{"module": g["module"], "route": None, "unplanted_status": None,
+                    "said": f"it does not load in the unplanted copy either, so no plant is read here: "
+                            f"{no_load[g['module']]}"} for g in got if g["module"] in no_load]
     failures = [f"{g['module']}: {g['route']} answered {g['status']} (the unplanted copy {g['unplanted_status']})"
                 for g in got if g.get("route") and int(g.get("status") or 500) >= 500
                 and int(g["unplanted_status"] or 500) < 500]
     failures += [f"{g['module']}: it does not import in the copy's app: {g.get('said')}" for g in got
-                 if not g.get("imported")]
+                 if not g.get("imported") and g["module"] not in no_load]
     pages = sorted({m["file"] for m in plan["mutated"] if not m["file"].endswith(".py")})
     return {"booted": True, "ok": not failures, "sites": sites, "modules": got, "failures": failures,
             "not_smoked": not_smoked,

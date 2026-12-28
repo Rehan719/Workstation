@@ -59851,6 +59851,24 @@
       "note": "",
       "slot_source": "found by the review of G186, whose rows ride P5.1",
       "tier": 3
+    },
+    {
+      "id": "FU-3843",
+      "title": "Eight old modules of agentic_core cannot load: what they import was archived",
+      "why": "Measured 28 Dec 2026 by importing every module beside the running app: evolution/evolution_engine, evolution/prompt_evolver, governance/gaas/gaas, governance/verifiable_governance, molecular/triad_integration, network/stack, orchestration/container_manager and synthesis/grand_synthesis_engine each stop on a missing module. The app loads none of them, so no page or route is touched. They read as working code and are not; the boot smoke lists them as not smoked. After the audit: archive each, or give it back what it needs. No entity is deleted by it.",
+      "source": "PR 507, full run 52336590322",
+      "found": "2026-12-28",
+      "files": [
+        "agentic_core/synthesis/grand_synthesis_engine.py"
+      ],
+      "severity": "low",
+      "owner_gated": false,
+      "slot": "P5.22",
+      "status": "open",
+      "closed_by": null,
+      "note": "",
+      "slot_source": "found while the version is frozen for the audit; its fix is a product change, so the audit's fix round takes it",
+      "reach": "internal"
     }
   ],
   "routes": [
