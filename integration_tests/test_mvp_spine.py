@@ -194968,7 +194968,18 @@ def test_w2903_an_entity_grant_answers_its_own_entity_only_and_every_other_id_by
     assert can not in good[0].decode() + good[1].decode(), "L4: a person's words in an answer"
     opened = []
     real_strict = _cfg.read_json_strict
-    monkeypatch.setattr(_cfg, "read_json_strict", lambda *a, **k: (opened.append(str(a[0])), real_strict(*a, **k))[1])
+    #  the reads of the threads that answer: the operations sweep reads its own incidents on another, whenever it is due
+    import threading as _th2903
+    answers = lambda: _th2903.current_thread() is _th2903.main_thread() or _th2903.current_thread().name == "mcp-request"  # noqa: E731
+    monkeypatch.setattr(_cfg, "read_json_strict",
+                        lambda *a, **k: (opened.append(str(a[0])) if answers() else None, real_strict(*a, **k))[1])
+    _g03_frames(sa, [_g03_read("workstation://platform/plan/status")])
+    assert opened == [], opened
+    _cfg.read_json_strict(runs, [])
+    asker = _th2903.Thread(target=lambda: _cfg.read_json_strict(runs, []), name="mcp-request")
+    asker.start(), asker.join()
+    assert len(opened) == 2, "a read on an answering thread was not seen"
+    opened.clear()
     asks = [f"workstation://entity/{vb}/overview", f"workstation://entity/{vb}/cascades",
             f"workstation://entity/{va}/runs/run-g03a", "workstation://platform/resources/capital_fund/contract",
             "workstation://platform/resources/form_care_plan/availability", f"workstation://entity/../{va}/overview",
