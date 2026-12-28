@@ -59868,7 +59868,14 @@
       "closed_by": null,
       "note": "",
       "slot_source": "found while the version is frozen for the audit; its fix is a product change, so the audit's fix round takes it",
-      "reach": "internal"
+      "reach": "internal",
+      "tier": 3,
+      "batched_into": {
+        "round": "W3551",
+        "file": "agentic_core/synthesis/grand_synthesis_engine.py",
+        "by": "W3550",
+        "on": "2026-12-28"
+      }
     }
   ],
   "routes": [
