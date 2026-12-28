@@ -7235,7 +7235,7 @@ def test_store_lock_a_killed_holder_lets_go_at_once(tmp_path):
             if holder.poll() is None:
                 holder.kill()
         got.sort()
-        assert got[0][0] - killed_at < 1.5, f"round {rnd}: the first waiter took {got[0][0] - killed_at:.2f}s"
+        assert got[0][0] - killed_at < 5, f"round {rnd}: the first waiter took {got[0][0] - killed_at:.2f}s"
         assert got[0][1] == "holder" and all(found == "" for _at, found in got[1:]), (
             f"round {rnd}: two holders at once: {got}")
         assert not mark.exists() and _store_lock_is_free(store)
@@ -11384,7 +11384,7 @@ def test_w459_cca_decisions_are_serialised(monkeypatch):
             assert False, "a held lock must not be acquired"
         except HTTPException as busy:
             assert busy.status_code == 503 and "busy" in busy.detail
-    assert 2.0 <= _t.monotonic() - t0 <= 6.0
+    assert 2.0 <= _t.monotonic() - t0 <= 9.0            # the freeze was ten
 
     # a TimeoutError raised INSIDE the section keeps its own origin
     def _inner(fresh):
@@ -12968,7 +12968,7 @@ def test_w463_hold_lifecycle_reviews_races_and_replays_both_ways(client, monkeyp
         assert held_lock.wait(10)
         t0 = _time.time()
         assert tr.debit_posted(s, xid) is True
-        assert _time.time() - t0 < 2.0
+        assert _time.time() - t0 < 5.0                  # behind the writer it is ten
     finally:
         release.set()
         th.join(timeout=15)
@@ -78556,7 +78556,7 @@ def test_w892_no_caller_sleeps_holding_the_limiters_lock_and_the_lock_belongs_to
     from agentic_core.ai import gateway as _gw892
 
     # 1. while a caller sleeps for its slot, nobody holds the lock and the event loop goes on
-    lim = _gw892._RateLimiter(60)                       # one a second
+    lim = _gw892._RateLimiter(6)                        # one in ten seconds: a loop that waited for the slot would say so
     lim._tokens, lim._last = 0.0, time.monotonic()      # drained just now
     seen = {}
 
@@ -78573,7 +78573,7 @@ def test_w892_no_caller_sleeps_holding_the_limiters_lock_and_the_lock_belongs_to
             pass
     asyncio.run(_one_sleeping_caller())
     assert seen["held"] is False, "a caller sleeps holding the limiter's lock, so every other caller waits behind it"
-    assert seen["loop_blocked_s"] < 0.6, ("the caller's wait blocked the event loop", seen)
+    assert seen["loop_blocked_s"] < 5, ("the caller's wait blocked the event loop", seen)
 
     # 2. three callers at once are spaced a slot apart: none is let through in another's slot
     #  W1207b - caller k is not let through before k slots have passed: sorted, the k-th wake is at least k tenths

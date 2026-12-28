@@ -30,7 +30,7 @@ def a_slow_test_that_only_works(seconds):
             hashlib.sha256(p.relative_to(root).as_posix().encode()).hexdigest()
             if time.monotonic() > end:
                 break
-a_slow_test_that_only_works(4)
+a_slow_test_that_only_works(9)
 ended = time.monotonic()
 class Session: config = Cfg()
 cf.pytest_sessionfinish(Session(), 0)
@@ -45,13 +45,13 @@ print("CHILD OK")
 
 
 def test_g150_a_slow_test_is_dumped_by_a_thread_that_holds_the_gil_and_never_by_the_native_timer(tmp_path):
-    env = {**os.environ, "WORKSTATION_STALL_DUMP": str(tmp_path / "d"), "WORKSTATION_STALL_DUMP_S": "1",
+    env = {**os.environ, "WORKSTATION_STALL_DUMP": str(tmp_path / "d"), "WORKSTATION_STALL_DUMP_S": "3",
            "WORKSTATION_RUN_PROGRESS": "", "DATA_DIR": str(tmp_path / "data"),
            "WORKSTATION_DATA_DIR": str(tmp_path / "data")}
     r = subprocess.run([sys.executable, "-c", CHILD, str(ROOT), str(tmp_path)], cwd=str(ROOT), env=env,
                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
     assert r.returncode == 0 and "CHILD OK" in r.stdout, (r.returncode, r.stdout[-1500:], r.stderr[-3000:])
     said = (tmp_path / "d" / "stall-gw7.txt").read_text(encoding="utf-8")
-    assert said.count("Timeout: no test finished for 1s") == 1, ("not one dump for one slow test", said[:1500])
+    assert said.count("Timeout: no test finished for 3s") == 1, ("not one dump for one slow test", said[:1500])
     assert "a_slow_test_that_only_works" in said, ("the dump does not name what was running", said[:3000])
     assert "# disarmed: the session finished" in said

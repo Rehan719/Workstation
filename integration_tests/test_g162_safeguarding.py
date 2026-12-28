@@ -67,12 +67,21 @@ HOSTILE = {"number words": "one hundred and one hundred and ", "digits apart": "
            "commas": "1,", "French": "cent deux mille "}
 
 
+def slower_by() -> float:
+    """How many times slower than an ordinary build machine this one is now, 1 at the least: a fixed piece of the same kind of
+    work, in processor time. A runner four times slower than the others (28 Dec 2026) failed a limit written in seconds."""
+    text, t = "made up words and 12 figures " * 4000, time.thread_time()
+    for _ in range(120):
+        sum(len(m.group()) for m in re.finditer(r"\b[a-z]+ (?:[a-z]+ )?\d*", text))
+    return min(8.0, max(1.0, (time.thread_time() - t) / 0.7))
+
+
 def test_fu3474_no_text_a_person_or_a_model_writes_holds_the_check_and_what_was_not_read_is_not_shown(monkeypatch):
     """T1 the reading stops at READING_LIMIT of the processor's time, whatever the ask and the answer hold; T2 an answer about a
     business that could not be read whole is cut short and says so, with no figure of the rest; T3 any other answer is as it
     came; T4 a document nested past reading is an answer like another, never an error."""
     from agentic_core.ai import answer_figures as AF
-    limit = 0.4
+    limit, beside = 0.4, 1.1 * slower_by()
     assert AF.READING_LIMIT <= 3.0 and AF.PIECE <= 2000
     monkeypatch.setattr(AF, "READING_LIMIT", limit)
     #  a figure marked within the hour, as any answer leaves one: only then are the prompt's own looked up among the marked
@@ -86,7 +95,7 @@ def test_fu3474_no_text_a_person_or_a_model_writes_holds_the_check_and_what_was_
             t = time.thread_time()
             run()
             #  the limit, one piece begun just before it, and the plain passes over the text
-            assert time.thread_time() - t < limit + 1.1, ("this text holds the platform", name)
+            assert time.thread_time() - t < limit + beside, ("this text holds the platform", name)
     monkeypatch.setattr(AF, "READING_LIMIT", 0.05)
     many = "Sales rose. " + " ".join(f"Year {i} sales will be \u00a3{i * 7919:,}." for i in range(1, 4000))
     said, found = AF.check(many, ASK, (ASK,))

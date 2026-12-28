@@ -569,14 +569,16 @@ def test_g190r2_no_text_holds_the_server_and_what_follows_a_long_one_is_read():
     import time
     from agentic_core import help_first as H
     from agentic_core.gaas.v5 import distress_reading as dr
+    from integration_tests.test_g162_safeguarding import slower_by
+    slow = slower_by()
     for part in ("so just ", "just ", "i really just ", "i want to ", "my friend ", "she ", "i took ", "a-", "a b c ", "x", "\n", "if i don't "):
         t0 = time.thread_time()
         dr.reading((part * 30_000)[:100_000])
-        assert time.thread_time() - t0 < 3, ("this text holds the platform", part)
+        assert time.thread_time() - t0 < 3 * slow, ("this text holds the platform", part)
     part = b'content-disposition: form-data; name="a"\r\n\r\n'
     t0 = time.thread_time()
     assert H._beside(part * 3000) == []
-    assert time.thread_time() - t0 < 0.5
+    assert time.thread_time() - t0 < 0.5 * slow
     long = "Please list the costs of each part of the plan. " * 9000
     assert H.hear({"answers": [long, SAID]})["level"] == H.hear({"answers": [SAID, long, long]})["level"] == "first"
     assert dr.reading("my dad is " + "really " * 9 + "going to kill me")["level"] == "first"
