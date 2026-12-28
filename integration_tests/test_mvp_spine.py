@@ -171091,8 +171091,21 @@ def test_w1975_the_tester_passes_and_the_audits_opening_refuse_while_an_item_of_
     #  item of Phases 6 to 12 stands for it: every one of them is before P5.22
     assert "P5.22" in at and at["P5.22"] > max(v for k, v in at.items() if 6 <= int(k[1:].split(".")[0]) <= 12) > min(
         v for k, v in at.items() if k.startswith("P6.")), order[:200]
-    #  the tree's own gate holds now (Phases 6 to 12 open), so no pass begins and the audit does not open
-    assert pf.audit_gate_refusals(), "the tree's plan has an open item of Phases 6 to 12 and the gate passes"
+    #  CHANGED ON PURPOSE (W3550, 28 Dec 2026): the last item that held the tree's own gate is marked, so the gate names
+    #  nothing; with the mark of the last item marked, or of one item of each phase, taken off, it names that item (Phase
+    #  18's are each read so by test_g106_the_audit_gate_); and without the Owner's dated words those carried are named
+    reg = pf.load()
+    assert pf.audit_gate_refusals(prompt, reg) == []
+    first = {}
+    for it in pf.plan_items(prompt):
+        if it["done"] and 6 <= pf._phase_number(it["slot"]) <= 12:
+            first.setdefault(it["phase"], it["slot"])
+    assert len(first) == 7, first
+    for s in (*first.values(), "P11.21"):
+        off, n = re.subn(rf"(?m)^( {re.escape(s)} )✅ DONE W\d+[a-z]? ", r"\1", prompt)
+        assert n == 1, (s, n)
+        assert {r.split(" ", 1)[0] for r in pf.audit_gate_refusals(off, reg)} == {s}, s
+    assert {"P6.9", "P6.16", "P6.17"} <= {r.split(" ", 1)[0] for r in pf.audit_gate_refusals(prompt, dict(reg, owner_words=[]))}
     _w1975_closed("Nothing in code holds the final audit or the AI tester passes until every item of Phases 6 to 12",
                   W1975_GATE_GUARD)
 
