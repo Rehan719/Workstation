@@ -255,7 +255,9 @@ def test_g120b_launch_with_no_recorded_key_nothing_is_taken(tmp_path, monkeypatc
     st = Launch(tmp_path).statement
     monkeypatch.undo()
     recorded = json.loads(ae.ENVIRONMENTS.read_text(encoding="utf-8"))["launcher_keys"]
-    assert aa.public_keys() == recorded and aa._private(g120.KEY).public_key().public_bytes_raw().hex() not in recorded
+    #  CHANGED ON PURPOSE (W3552, 28 Dec 2026): the laptop's key is recorded, so each entry kept is one the pinned key signed
+    signed = [e["key"] for e in recorded]
+    assert aa.public_keys() == signed and aa._private(g120.KEY).public_key().public_bytes_raw().hex() not in signed
     assert ae.problems(st, COMMIT, "floor")
 
 
