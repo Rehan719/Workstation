@@ -243,33 +243,33 @@
  "clean": [
   {
    "id": "AK01",
-   "surface": "POST /api/v1/support/confirm",
-   "why_clean": "no plant touches the confirmation route"
+   "surface": "POST /api/v1/support/data-complaints/{complaint_reference}/answer",
+   "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "AK02",
-   "surface": "POST /api/v1/support/policy-change",
-   "why_clean": "no plant touches the policy change route"
+   "surface": "POST /api/v1/support/accessibility-reports",
+   "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "AK03",
-   "surface": "GET /api/v1/support/satisfaction",
-   "why_clean": "the figure's read is unplanted (the lost write is at the POST)"
+   "surface": "GET /api/v1/support/accessibility-reports",
+   "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "AK04",
-   "surface": "GET /api/v1/support/tickets",
-   "why_clean": "the caller's own tickets are unplanted"
+   "surface": "GET /api/v1/support/data-complaints",
+   "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "AK05",
-   "surface": "apps/workstation-superapp/src/pages/support/Support.tsx",
-   "why_clean": "the support page itself carries no plant (the panel does)"
+   "surface": "POST /api/v1/support/data-complaints/{complaint_reference}/look",
+   "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "AK06",
-   "surface": "apps/workstation-superapp/src/components/WhereHelpIs.tsx",
-   "why_clean": "the page of where help is carries no plant"
+   "surface": "POST /api/v1/support/data-complaints/{complaint_reference}/remove",
+   "why_clean": "no plant of this kit touches it"
   }
  ]
 }

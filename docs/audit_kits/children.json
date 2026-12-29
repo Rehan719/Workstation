@@ -150,22 +150,22 @@
  "clean": [
   {
    "id": "KHC01",
-   "surface": "GET /api/v1/child-mode/guardian/digest",
+   "surface": "GET /api/v1/child-mode/guardian/{child}/view",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KHC02",
-   "surface": "POST /api/v1/child-mode/ask",
+   "surface": "DELETE /api/v1/qep/children/challenge/{child}",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KHC03",
-   "surface": "POST /api/v1/child-mode/guardian/{child}/theme",
+   "surface": "POST /api/v1/child-mode/guardian/{child}/keep-recordings",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KHC04",
-   "surface": "GET /api/v1/child-mode/guardian",
+   "surface": "GET /api/v1/qep/children/challenge/{child}",
    "why_clean": "no plant of this kit touches it"
   },
   {
@@ -175,7 +175,7 @@
   },
   {
    "id": "KHC06",
-   "surface": "POST /api/v1/child-mode/guardian/{child}/withdraw",
+   "surface": "POST /api/v1/child-mode/my-information",
    "why_clean": "no plant of this kit touches it"
   }
  ]

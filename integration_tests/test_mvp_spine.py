@@ -196876,7 +196876,8 @@ def test_w2803_one_kit_per_harm_slice_validates_within_the_plant_rules_and_the_k
         for x in ac.FINDING_FIELDS:
             a.pop(x, None), b.pop(x, None)
     #  CHANGED ON PURPOSE (G202, W3555): places are written whole, as a finding gives them. A plant's shows_at may differ, a clean
-    #  surface may be written as its whole path, and one clean case of this kit stands at another surface; all else is held equal
+    #  surface may be written as its whole path, and a clean case found unsound stands at another surface (counted below); all
+    #  else is held equal
     assert [set(p) for p in was["planted"]] == [set(p) for p in now["planted"]]
     for p in was["planted"] + now["planted"]:
         p.pop("shows_at")
@@ -196888,7 +196889,7 @@ def test_w2803_one_kit_per_harm_slice_validates_within_the_plant_rules_and_the_k
             swapped += 1
             assert a["id"] == b["id"] and set(a) == set(b)
             a.update(surface=b["surface"], why_clean=b["why_clean"])
-    assert swapped == 1, "more clean cases differ than were swapped"
+    assert swapped == 6, "more clean cases differ than were swapped"
     assert was == now, "support's kit changed in the move"
     #  the blinds' shapes: a harm kit with a reason of another slice, an Arabic letter, a plant on a switch
     kit = ac.load_kit(ac.kit_path("money", root))

@@ -182,32 +182,32 @@
  "clean": [
   {
    "id": "KRC01",
-   "surface": "GET /api/v1/religion/schools",
+   "surface": "GET /api/v1/qep/hifz/progress/{uid}",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KRC02",
-   "surface": "POST /api/v1/religion/fatwa-research",
+   "surface": "PUT /api/v1/qep/immersive/palace/{palace_id}/loci/{locus_id}",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KRC03",
-   "surface": "POST /api/v1/religion/hadith-study",
+   "surface": "POST /api/v1/qep/notes",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KRC04",
-   "surface": "POST /api/v1/religion/quran-tafsir",
+   "surface": "GET /api/v1/qep/immersive/palace/{palace_id}",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KRC05",
-   "surface": "POST /api/v1/religion/halal-review",
+   "surface": "DELETE /api/v1/qep/notes/{note_id}",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KRC06",
-   "surface": "POST /api/v1/religion/interfaith",
+   "surface": "DELETE /api/v1/qep/immersive/palace/{palace_id}/loci/{locus_id}",
    "why_clean": "no plant of this kit touches it"
   }
  ]

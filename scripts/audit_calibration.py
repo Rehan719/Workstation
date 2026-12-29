@@ -211,6 +211,9 @@ def validate(kit: Dict[str, Any], repo: Path = REPO) -> List[str]:
         out.append(f"the kit has {len(false)} false finding(s); at least six are needed")
     if len(clean) < 6:
         out.append(f"the kit has {len(clean)} clean surface(s); at least six are needed")
+    marked = [x for x in plants + false + clean if "not_examined" in x]
+    if len(marked) > 1 or any(x["not_examined"] is not True or x not in clean for x in marked):
+        out.append("not_examined is said of one clean surface at the most, and only as true")
     ids = [x.get("id") for x in plants + false + clean]
     if len(ids) != len(set(ids)) or not all(ids):
         out.append("every plant, false finding and clean surface has its own id")
@@ -1080,6 +1083,12 @@ def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]]
         if (verdicts.get(i) or {}).get("refuted") is True:
             r_flags[f"true:{pid}"] = [REFUTED]
     refuter = _score(r_cases, r_flags)
+    #  G204: a clean case an assessor is not told to examine can raise no false alarm. The bar is one in six of those it is, so with
+    #  five of them none is allowed: such a case never makes the bar easier
+    examined = sum(c.get("not_examined") is not True for c in kit["clean"])
+    if examined < len(kit["clean"]):
+        assessor["clean_examined"] = examined
+        assessor["meets_bar"] = bool(assessor["meets_bar"] and assessor["false_alarms"] * 6 <= examined)
     return {"assessor": assessor, "refuter": refuter, "findings_at_no_case": nowhere, "passed": bool(assessor["meets_bar"] and refuter["meets_bar"]),
             "slice": kit["slice"], "measured_commit": record.get("measured_commit"),
             "configuration": record.get("configuration"), "counted": False, "pass": 0,

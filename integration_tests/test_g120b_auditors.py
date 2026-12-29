@@ -707,6 +707,30 @@ def test_g202_a_finding_is_where_its_places_say_and_not_where_its_evidence_looks
     assert of(evidence="see apps/made/src/Made.tsx") == (0, 1), "a record from before is read by its whole text"
 
 
+def test_g204_a_clean_case_nobody_is_told_to_examine_never_makes_the_bar_easier():
+    from scripts import audit_calibration as ac
+
+    def meets(hidden, alarms):
+        kit = {"slice": "s", "planted": [{"id": "p", "shows_at": ["GET /x"], "must_flag": "other"}], "false_findings": [],
+               "clean": [{"id": f"c{i}", "surface": f"GET /c{i}", **({"not_examined": True} if i < hidden else {})} for i in range(6)]}
+        fs = [{"section": "m", "verdict": "STUB", "reason": "other", "places": [w]} for w in ["GET /x", *(f"GET /c{5 - i}" for i in range(alarms))]]
+        got = ac.score({"calibration": "pass 0", "slices": [{"region": "s", "status": "ok", "findings": fs}]}, kit)["assessor"]
+        assert (got["caught"], got["false_alarms"], got.get("clean_examined", 6)) == (1, alarms, 6 - hidden)
+        return got["meets_bar"]
+    assert [meets(0, n) for n in (0, 1, 2)] == [True, True, False], "the bar as it was ruled"
+    assert [meets(1, n) for n in (0, 1)] == [True, False]
+    kit = json.loads(ac.kit_path("support").read_text(encoding="utf-8"))
+    bad = lambda k: [w for w in ac.validate(k) if "not_examined" in w]  # noqa: E731
+    for where, at, mark, refused in (("clean", 1, True, False), ("clean", 1, "true", True), ("clean", 1, 1, True), ("clean", 2, True, True),
+                                     ("planted", 1, True, True), ("false_findings", 1, True, True)):
+        k = copy.deepcopy(kit)
+        for x in k["clean"]:
+            x.pop("not_examined", None)
+        for x in k[where][:at]:
+            x["not_examined"] = mark
+        assert bool(bad(k)) is refused, (where, at, mark)
+
+
 def test_g202_a_place_of_its_own_is_one_route_or_one_file():
     from scripts.audit_calibration import _is_at, _place
     f = "apps/workstation-superapp/src/pages/Made.tsx"

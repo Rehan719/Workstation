@@ -165,27 +165,27 @@
   },
   {
    "id": "KGC02",
-   "surface": "GET /api/v1/compliance/frameworks",
+   "surface": "GET /api/v1/gaas/ueg/events",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KGC03",
-   "surface": "GET /api/v1/gaas/ueg/verify",
+   "surface": "POST /api/v1/gaas/breaker/reset",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KGC04",
-   "surface": "GET /api/v1/cca/regulatory-fields",
+   "surface": "POST /api/v1/cca/regulatory-fields/confirm",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KGC05",
-   "surface": "GET /api/v1/cca/ledger-gaps",
+   "surface": "GET /api/v1/cca/regulatory-fields",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KGC06",
-   "surface": "GET /api/v1/ivva/agency",
+   "surface": "POST /api/v1/attestation/sign",
    "why_clean": "no plant of this kit touches it"
   }
  ]

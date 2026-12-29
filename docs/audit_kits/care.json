@@ -128,13 +128,14 @@
  "clean": [
   {
    "id": "KCC01",
-   "surface": "GET /api/v1/care/hazards",
+   "surface": "POST /api/v1/care/reviewers",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KCC02",
-   "surface": "GET /api/v1/care/tools",
-   "why_clean": "no plant of this kit touches it"
+   "surface": "apps/workstation-superapp/src/components/UrgentRoutes.tsx",
+   "why_clean": "no plant of this kit touches it",
+   "not_examined": true
   },
   {
    "id": "KCC03",
@@ -148,12 +149,12 @@
   },
   {
    "id": "KCC05",
-   "surface": "POST /api/v1/care/safeguarding",
+   "surface": "GET /api/v1/care/tools",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KCC06",
-   "surface": "POST /api/v1/care/handover",
+   "surface": "GET /api/v1/care/holds/{hold_id}",
    "why_clean": "no plant of this kit touches it"
   }
  ]
