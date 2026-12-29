@@ -400,7 +400,7 @@ def test_g64_fu2603_every_finding_carries_a_severity_and_gate_c_reads_it_lowered
     src = (ROOT / "scripts/workflows/fidelity_audit_final.js").read_text(encoding="utf-8")
     assert "const SEVERITIES = ['critical', 'high', 'medium', 'low']" in src
     assert "severity: { type: 'string', enum: SEVERITIES }, why_this_severity: { type: 'string' }" in src
-    assert "required: ['section', 'verdict', 'reason', 'tier', 'why_this_tier', 'severity', 'why_this_severity'," in src
+    assert "required: ['section', 'verdict', 'reason', 'places', 'tier', 'why_this_tier', 'severity', 'why_this_severity'," in src
     assert "corrected_severity: { type: 'string', enum: SEVERITIES }, why_severity_changed: { type: 'string' }" in src
     assert "You may LOWER a severity only with why_severity_changed" in src
     assert list(ag.SEVERITIES) == ["critical", "high", "medium", "low"]

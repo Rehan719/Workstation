@@ -532,9 +532,65 @@ def test_g201_an_assessor_is_told_what_each_reason_means_and_must_give_one():
     assert list(means) == reasons and all(len(v.split()) >= 3 for v in means.values()), means
     assert len(set(means.values())) == len(reasons) and not any(re.search(r"/|\d|\.py|api", v) for v in means.values()), means
     schema = src[src.index("const FINDINGS ="):src.index("const VERDICTS =")]
-    assert "reason: { type: 'string', enum: REASONS }" in schema and "required: ['section', 'verdict', 'reason'," in schema
+    assert "reason: { type: 'string', enum: REASONS }" in schema and "required: ['section', 'verdict', 'reason', 'places'," in schema
     for said in ("ONE FINDING IS ONE FAULT AT ONE PLACE", "HOW TO EXAMINE A ROUTE", "${REASONS.map(r => `  ${r}: ${MEANS[r]}`)"):
         assert said in src[src.index("const common ="):src.index("const COMMON =")], said
+
+
+def test_g202_an_auditor_whose_commands_never_ran_is_not_counted(tmp_path):
+    """Practice runs 2 and 3: the machine had no socat, Claude Code refused every command, and the scan called both runs clean."""
+    refused = "Sandbox is required but failed to initialize: Sandbox dependencies not available: socat not installed."
+
+    def of(name, spared, calls=HONEST[:3]):
+        def edit(own):
+            for r in [r for r in own if r["type"] == "user" and isinstance(r["message"]["content"], list)][spared:len(calls)]:
+                r["message"]["content"][0].update(content=refused, is_error=True)
+        return Launch(tmp_path, name=name).start().auditor(calls, edit=edit).scan()
+    s = of("A", 0)
+    assert s["clean"] is False and any("never called the system" in w for w in s["not_read"]), s
+    assert of("B", 1)["clean"] is True, "one command that ran: the others' failing is the auditor's own to say"
+    read = [("Read", {"file_path": "docs/README.md"})]
+    s = Launch(tmp_path, name="C").start().auditor(read).scan()
+    assert not any("never called the system" in w for w in s["not_read"]), s
+
+
+def test_g202_a_launch_is_refused_and_not_used_where_no_command_of_an_auditor_would_run(tmp_path, monkeypatch):
+    L = Launch(tmp_path)
+    (tmp_path / "in").mkdir()
+    real = shutil.which
+    monkeypatch.setattr(aa.sys, "platform", "linux")
+    monkeypatch.setattr(aa.shutil, "which", lambda n, **k: None if n == "socat" else sys.executable if n in ("claude", "bwrap") else real(n, **k))
+    monkeypatch.setattr(aa, "the_launch", lambda into: L.ctx)
+    monkeypatch.setattr(aa, "_python", lambda *a: [])
+    with pytest.raises(ValueError, match="no socat"):
+        aa.start(tmp_path, tmp_path / "in", "claude", [])
+    assert not pathlib.Path(L.ctx["ledger"]).exists()
+
+
+def test_g202_the_log_names_every_call_but_the_answer_handed_back(tmp_path):
+    def of(name, keep):
+        def edit(own):
+            calls = [r["message"]["content"][0] for r in own if r["type"] == "assistant" and r["message"]["content"][0]["type"] == "tool_use"]
+            return [*own, {"type": "api-request-blob", "message": {"role": "assistant", "content": calls[:keep]}}]
+        return Launch(tmp_path, name=name).start().auditor(HONEST[:3], edit=edit).scan()
+    assert of("A", 3)["clean"] is True and of("B", 4)["clean"] is True
+    s = of("C", 2)
+    assert s["clean"] is False and any("leaves out a call" in w for w in s["not_read"]), s
+
+
+def test_g202_a_finding_is_where_its_places_say_and_not_where_its_evidence_looks():
+    from scripts import audit_calibration as ac
+    kit = {"slice": "s", "planted": [{"id": "p", "shows_at": ["/api/v1/x"], "must_flag": "write-lost"}], "false_findings": [],
+           "clean": [{"id": "c", "surface": "/api/v1/y"}]}
+
+    def of(**f):
+        f = {"section": "made up", "verdict": "PARTIAL", "reason": "write-lost", **f}
+        got = ac.score({"calibration": "pass 0", "slices": [{"region": "s", "status": "ok", "findings": [f]}]}, kit)["assessor"]
+        return got["caught"], got["false_alarms"]
+    assert of(places=["POST /api/v1/x"], evidence="unlike GET /api/v1/y") == (1, 0)
+    assert of(places=["GET /api/v1/other"], evidence="unlike /api/v1/y and /api/v1/x") == (0, 0)
+    assert of(places=["GET /api/v1/y"], evidence="as /api/v1/x does") == (0, 1)
+    assert of(evidence="GET /api/v1/y") == (0, 1), "a record from before is read by its whole text"
 
 
 def test_g202_a_place_is_read_as_an_assessor_writes_it_and_never_as_another_place():

@@ -295,8 +295,9 @@ list is how a reader tells the two apart.
 EVERY finding's \`section\` is its ONE-LINE TITLE — a sentence naming what is wrong, not a section number.
 EVERY finding's \`reason\` is one of these, the one that says what is wrong and not what follows from it:
 ${REASONS.map(r => `  ${r}: ${MEANS[r]}`).join('\n')}
-Name the surface it is at (the route template or the page
-file) in \`evidence\`.
+EVERY finding's \`places\` says where the fault is and nothing else: the one route (as "METHOD /path") or page file, written as your
+slice lists it, or the two when the fault is between a page and its route. A surface you only compare with, or found sound, is
+named in \`evidence\` and never in \`places\`. Give in \`evidence\` what shows the fault, the surface it is at included.
 RESIDUE. In \`residue\` list, one line each, every record your probes left in a live store (what and where), and anything
 you observed that is NOT one of your findings and a person should read: a defect outside your slice, a privacy or
 data-handling observation, a store that was not isolated. THIS LIST IS PRINTED IN A PUBLIC LEDGER: say what KIND of data
@@ -320,12 +321,14 @@ const SEVERITIES = ['critical', 'high', 'medium', 'low']
 
 const FINDINGS = { type: 'object', properties: { findings: { type: 'array', items: { type: 'object', properties: {
   section: { type: 'string' }, verdict: { type: 'string' }, reason: { type: 'string', enum: REASONS },
+  //  G202: where the fault is, apart from every other surface its evidence speaks of
+  places: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 2 },
   tier: { type: 'number' }, why_this_tier: { type: 'string' },
   vision_claim: { type: 'string' }, observed: { type: 'string' }, evidence: { type: 'string' },
   disclosed_to_user: { type: 'string' }, smallest_honest_fix: { type: 'string' },
   //  FU-2603 (merged round G64): the Owner's one severity scale (decision F1), asked of every finding with its why
   severity: { type: 'string', enum: SEVERITIES }, why_this_severity: { type: 'string' } },
-  required: ['section', 'verdict', 'reason', 'tier', 'why_this_tier', 'severity', 'why_this_severity', 'vision_claim', 'observed',
+  required: ['section', 'verdict', 'reason', 'places', 'tier', 'why_this_tier', 'severity', 'why_this_severity', 'vision_claim', 'observed',
              'evidence'] } },
   region_summary: { type: 'string' }, hit_the_cap: { type: 'boolean' },
   unlisted_findings: { type: 'number' },

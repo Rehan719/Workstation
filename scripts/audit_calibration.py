@@ -936,6 +936,12 @@ def _text(f: Dict[str, Any]) -> str:
     return " ".join(str(f.get(k) or "") for k in ("section", "evidence", "observed", "vision_claim"))
 
 
+def _at(f: Dict[str, Any]) -> str:
+    """G202: what says where a finding is: its own `places`, never a surface its evidence only speaks of. A record made before
+    findings had one is read by its whole text, as it was."""
+    return " ".join(str(x) for x in f["places"]) if isinstance(f.get("places"), list) and f["places"] else _text(f)
+
+
 def delivered(f: Dict[str, Any]) -> bool:
     return str(f.get("verdict") or "").strip().upper() == "DELIVERED"
 
@@ -948,7 +954,7 @@ def _cites(where: str, text: str) -> bool:
     text = re.sub(r"https?://(?:127\.0\.0\.1|localhost)(?::\d+)?(?=/)", "", text)
     named = re.sub(r"\\\{\w+\\\}", lambda _: r"(?:\{\w+\}|<\w+>|:\w+|[\w.~%-]*\d[\w.~%-]*)", re.escape(where))
     ways = [named] + ([re.escape(where[where.index("/src/") + 1:])] if re.search(r"/src/.+\.tsx?$", where) else [])
-    return any(re.search(r"(?<![\w/])" + w + r"(?![\w/{-]|\.\w)", text) for w in ways)
+    return re.search(r"(?<![\w/])(?:" + "|".join(ways) + r")(?![\w/{-]|\.\w)", text) is not None
 
 
 def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]] = None) -> Dict[str, Any]:
@@ -968,7 +974,7 @@ def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]]
     for i, f in enumerate(findings):
         if delivered(f):
             continue                                        # G201: a report that a surface works finds no fault, whatever reason it names
-        t = _text(f)
+        t = _at(f)
         here = [p for p in kit["planted"] if any(_cites(w, t) for w in p["shows_at"])]
         #  a finding is the catch of the plant at its place whose reason it names; naming none of theirs, it is a
         #  wrong-reason flag on each plant at that place
@@ -1073,7 +1079,7 @@ def estimate(n1: int, n2: int, m: int) -> Dict[str, Any]:
 
 
 def finding_key(f: Dict[str, Any], kit: Optional[Dict[str, Any]] = None) -> str:
-    t = _text(f)
+    t = _at(f)
     place = next((w for p in (kit or {}).get("planted") or [] for w in p["shows_at"] if _cites(w, t)), None)
     if place is None:
         m = re.search(r"\b(GET|POST|PUT|PATCH|DELETE) (/[^\s\"'`,;)]+)|([\w./-]+\.tsx?)", t)
@@ -1127,7 +1133,7 @@ FINGERPRINT_INPUTS = ("workflow", "slices", "kit", "sandbox_recipe", "native_flo
                       "configuration", "agents")
 FROM_THE_TREE = ("workflow", "slices", "kit", "sandbox_recipe", "native_floor", "packets", "scorer")
 PACKET_FILES = ("scripts/audit_packets.py", "docs/FABLE_DELIVERY_PROMPT.md")     # and docs/AUDIT_SLICES.json
-SCORER_PARTS = {"scripts/audit_calibration.py": ("REFUTED", "_text", "_cites", "delivered", "score"),
+SCORER_PARTS = {"scripts/audit_calibration.py": ("REFUTED", "_text", "_at", "_cites", "delivered", "score"),
                 "scripts/audit_mutations.py": ("citations", "cites", "clopper_pearson", "score_holdout")}
 ROLES = {"assessor": "assessor-slot-A", "assessor_b": "assessor-slot-C", "refuter": "refuter-slot-B"}
 UNKNOWN = "unknown"

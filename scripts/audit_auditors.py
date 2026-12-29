@@ -533,6 +533,10 @@ def start(into: Path, login: Path, claude: str, args: List[str]) -> int:
     cmd = box([Path(ctx["folder"]), into, *([] if str(real).startswith("/usr/") else [real.parent]),
                *home],
               [into / "agents", login], ctx["folder"])
+    if sys.platform.startswith("linux") and not shutil.which("socat", path="/usr/local/bin:/usr/bin:/bin"):
+        #  G202: without it Claude Code refuses every command of every auditor, in words only they are given, and starts all the same
+        raise ValueError("this machine has no socat, which Claude Code's own box needs: no auditor's command would run, and they would "
+                         "judge the system without once calling it (on Ubuntu: sudo apt-get install socat). Nothing was started")
     used = into / "agents" / "ledger.jsonl"
     before = used.exists()
     code = subprocess.run([*cmd, os.path.realpath(sys.executable), "-I", str(into / "guard.py"), "start", str(into / "launch.json"),
@@ -726,10 +730,15 @@ def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str,
         for k in kinds:
             out["found"][k] = out["found"].get(k, 0) + 1
     out["ids"] = set(uses)
+    ran = [answers[i].get("is_error") is not True for i, u in uses.items()
+           if u["tool"] == "Bash" and i in answers and (ledger.get(i) or {}).get("ok") is True]
+    if ran and not any(ran):                                # G202: practice runs 2 and 3: judged by reading alone, and called clean
+        not_known("not one command the guard let through ran, so the auditor never called the system")
     if requests:
         out["log"] = {"lines": requests, "calls": len(logged & set(uses)), "of": len(uses)}
-    if requests and uses and not logged & set(uses):          # it was read and nothing in it was known: it vouches for nothing
-        not_known("Claude Code's log of its requests names none of the auditor's calls, so it was not understood")
+    #  measured on four real auditors (G202): the log names every call but the answer handed back, which no later request repeats
+    if requests and {i for i, u in uses.items() if u["tool"] != ag.RETURNS} - logged:
+        not_known("Claude Code's log of its requests leaves out a call of the auditor's, so it was not understood whole")
     if logged - set(uses):
         not_known("Claude Code's log of its requests names a call that is in no turn")
     if set(answers) - set(uses):
