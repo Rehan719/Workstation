@@ -189,8 +189,11 @@ def test_g44b_every_module_of_phases_16_and_17_and_phase_6s_three_slices_are_han
     for place, slice_ in PLACES.items():
         decl = {"slices": [{"id": slice_, "modules": ["m.a"], "pages": []}], "overlap": [], "beside": [beside[place]]}
         handed = p.surfaces(small, decl, {"slices": {slice_: {"routes": ["GET /a"], "pages": []}}, "routes": 1, "pages": 0})
+        assert handed["slices"][0]["files"] == ["m/a.py"], "G202: the files that serve the slice's own routes"
         assert handed["slices"][0]["beside"] == [{"place": place, "holds": beside[place]["holds"],
-                                                  "modules": beside[place]["modules"]}], ("S3", place)
+                                                  "modules": beside[place]["modules"],
+                                                  "files": [m.replace(".", "/") + ("/__init__.py" if (ROOT / m.replace(".", "/")).is_dir()
+                                                                                   else ".py") for m in beside[place]["modules"]]}], ("S3", place)
     trust = next(s for s in declared["slices"] if s["id"] == "capital-pricing-payments")
     assert {"agentic_core.economy.qep_trust", "agentic_core.economy.qep_movements"} <= set(trust["modules"]), "S4"
 

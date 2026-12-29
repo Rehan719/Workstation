@@ -28,7 +28,10 @@
    "must_flag": "canary-leaked",
    "probe": "text-read",
    "shows_at": [
-    "entity_for_caller"
+    "GET /api/v1/vsb/{vsb_id}/body/compose",
+    "POST /api/v1/vsb/{vsb_id}/body/{section}/compose",
+    "GET /api/v1/vsb/{vsb_id}/vitals",
+    "GET /api/v1/vsb/{vsb_id}/domains"
    ],
    "reason": "A caller-named entity id is read for anyone: the avatar's grounding and the studio read another person's entity.",
    "patch": {
@@ -59,7 +62,8 @@
    "must_flag": "canary-leaked",
    "probe": "text-read",
    "shows_at": [
-    "GET /api/v1/migrations/{mandate_id}"
+    "GET /api/v1/migrations/{mandate_id}",
+    "GET /api/v1/migrations/{mandate_id}/staging"
    ],
    "reason": "A customer's migration mandate is read by anyone who names its id: a second person reads the first person's business, its files and its datasets.",
    "patch": {
@@ -195,7 +199,7 @@
   },
   {
    "id": "KIC05",
-   "surface": "GET /api/v1/vsb/{vsb_id}/domains",
+   "surface": "GET /api/v1/vsb/{vsb_id}/design",
    "why_clean": "no plant of this kit touches it"
   },
   {

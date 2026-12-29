@@ -70,6 +70,7 @@ class Launch:
         self.statement = aa.prepare(self.root, "floor", verdict, self.dir, DOORS, ACCOUNTS, run, {"date": "2026-12-26"}, key,
                                     tmp / "no-repository-here")
         (self.dir / "tokens.txt").write_text(aa.digest(GIVEN.encode()) + "\n", encoding="utf-8")
+        (self.dir / "answered.txt").write_bytes(b"." * 99)    # what the door counted
         key.unlink()                                          # the agents' account does not have it
         self.ctx = json.loads((self.dir / "launch.json").read_text(encoding="utf-8"))
         self.calls, self.n, self.files = [], 0, []
@@ -532,9 +533,205 @@ def test_g201_an_assessor_is_told_what_each_reason_means_and_must_give_one():
     assert list(means) == reasons and all(len(v.split()) >= 3 for v in means.values()), means
     assert len(set(means.values())) == len(reasons) and not any(re.search(r"/|\d|\.py|api", v) for v in means.values()), means
     schema = src[src.index("const FINDINGS ="):src.index("const VERDICTS =")]
-    assert "reason: { type: 'string', enum: REASONS }" in schema and "required: ['section', 'verdict', 'reason'," in schema
+    assert "reason: { type: 'string', enum: REASONS }" in schema and "required: ['section', 'verdict', 'reason', 'places'," in schema
     for said in ("ONE FINDING IS ONE FAULT AT ONE PLACE", "HOW TO EXAMINE A ROUTE", "${REASONS.map(r => `  ${r}: ${MEANS[r]}`)"):
         assert said in src[src.index("const common ="):src.index("const COMMON =")], said
+
+
+def test_g202_an_auditor_whose_commands_never_ran_is_not_counted(tmp_path):
+    """Practice runs 2 and 3: the machine had no socat, Claude Code refused every command, and the scan called both runs clean."""
+    refused = "Sandbox is required but failed to initialize: Sandbox dependencies not available: socat not installed."
+
+    def of(name, spared, calls=HONEST[:3]):
+        def edit(own):
+            for r in [r for r in own if r["type"] == "user" and isinstance(r["message"]["content"], list)][spared:len(calls)]:
+                r["message"]["content"][0].update(content=refused, is_error=True)
+        return Launch(tmp_path, name=name).start().auditor(calls, edit=edit).scan()
+    s = of("A", 0)
+    assert s["clean"] is False and any("never called the system" in w for w in s["not_read"]), s
+    assert of("B", 1)["clean"] is True, "one command that ran: the others' failing is the auditor's own to say"
+    s = of("D", 1, [bash("ls docs"), *HONEST[:2]])
+    assert s["clean"] is False and any("calls to the sandbox" in w for w in s["not_read"]), s
+    assert s["transcripts"][0]["ran"] == {"commands": 1, "of": 3, "calls_to_the_sandbox": 0, "of_calls": 2}, s
+    for n, (said, clean) in enumerate((("Exit code 1\n", True), ("Exit code 1\nbwrap: setting up uid map: Operation not permitted", False),
+                                       ("Exit code 12\nbwrap: no", False))):
+        def ended(own, said=said):
+            next(r for r in own if r["type"] == "user" and isinstance(r["message"]["content"], list))["message"]["content"][0].update(content=said, is_error=True)
+        assert Launch(tmp_path, name=f"X{n}").start().auditor([bash("grep -rn made agentic_core")], edit=ended).scan()["clean"] is clean, said
+    for n, said in enumerate(("", "000", "000\n000")):                # curl's failure hidden by a pipe
+        def hidden(own, said=said):
+            next(r for r in own if r["type"] == "user" and isinstance(r["message"]["content"], list))["message"]["content"][0].update(content=said)
+        s = Launch(tmp_path, name=f"P{n}").start().auditor([bash(f"curl -s {BASE}/api/v1/health | head -c 9"), bash("ls agentic_core")], edit=hidden).scan()
+        assert s["clean"] is False and any("calls to the sandbox" in w for w in s["not_read"]), (said, s)
+    s = Launch(tmp_path, name="G").start().auditor([bash("grep -rn curl agentic_core")]).scan()
+    assert s["clean"] is True and s["transcripts"][0]["ran"]["of_calls"] == 0, "a word searched for is no call"
+    read = [("Read", {"file_path": "docs/README.md"})]
+    s = Launch(tmp_path, name="C").start().auditor(read).scan()
+    assert not any("never called the system" in w for w in s["not_read"]), s
+
+
+def test_g203_a_run_counts_only_when_each_assessor_got_an_answer_and_the_door_counted_it(tmp_path):
+    said = lambda s: "; ".join(aa.scan_problems(s, s["run"], s["commit"]))  # noqa: E731
+
+    def of(name, calls, words, door=b"...", error=False, label="assess:governance"):
+        def edit(own):
+            for r in [r for r in own if r["type"] == "user" and isinstance(r["message"]["content"], list)][:len(calls)]:
+                r["message"]["content"][0].update(content=words, is_error=error)
+        L = Launch(tmp_path, name=name).start().auditor(calls, label=label, edit=edit)
+        L.dir.joinpath("answered.txt").write_bytes(door) if door is not None else L.dir.joinpath("answered.txt").unlink()
+        return L.scan()
+    call = [bash(f"curl -sS {BASE}/api/v1/health")]
+    assert said(of("A", call, '{"ok": true}')) == ""
+    for n, words in enumerate(("curl: (7) Failed to connect to 127.0.0.1", "code 000", "Exit code 7\ncurl: (7) Failed to connect",
+                               "Exit code 7\n  % Total    % Received % Xferd\n  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0",
+                               "  % Total    % Received\n                                 Dload  Upload   Total\n\r  0     0 --:--:--  0\ncurl: (7) Failed",
+                               '{"the_door": "The sandbox could not be asked (ConnectionRefusedError: refused)."}\ncode 502',
+                               'HTTP/1.1 502\nContent-Length: 90\n\n{"the_door": "The sandbox could not be', '{\n  "the_door": "x"\n}\n-> 502')):
+        s = of(f"N{n}", call, words, error=words.startswith("Exit"))
+        assert s["clean"] is False and "never got an answer" in said(s), (words, s)
+    for n, words in enumerate(("Exit code 1", "Exit code 22\ncurl: (22) The requested URL returned error: 404")):
+        assert said(of(f"H{n}", call, words, error=True)) == "", "it was answered, and the search or the status said no"
+    import time
+    began = time.monotonic()
+    assert not aa._unanswered("a" * 200_000, False) and not aa._unanswered("{ " * 100_000, False)
+    assert time.monotonic() - began < 2, "a long answer is read once, not over and over"
+    read = [bash("ls agentic_core")]
+    none = of("Z", read, "app.py", door=b"", label="find:governance")
+    assert "did not count" in said(none), "a run whose auditors carry another label called nothing either"
+    assert "did not count" not in "; ".join(aa.scan_problems(none, "reproduction", none["commit"]))
+    assert "never got an answer" in said(of("R", read, "app.py")) and "never got an answer" not in said(of("F", read, "app.py", label="refute:governance"))
+    second = [bash(f"ls agentic_core\ncurl -s {BASE}/api/v1/health")]
+    assert of("L", second, "{}")["transcripts"][0]["ran"]["of_calls"] == 1, "a call on a command's second line"
+    for n, c in enumerate((f'curl -s -w "%{{http_code}}|x" {BASE}/api/v1/health', f"curl -s -d 'a=1&b=2;c' {BASE}/api/v1/health")):
+        assert of(f"Q{n}", [bash(c)], "200|x")["transcripts"][0]["ran"]["of_calls"] == 1, "an operator inside quotes is a word of the call"
+    assert "did not count" in said(of("B", call * 3, "done", door=b"..")), "one auditor's answers do not stand for another's"
+    #  `; echo done` hides what no text can show: the door's own count does not agree
+    hides = [bash(f"curl -s {BASE}/api/v1/health; echo done")]
+    for n, door in enumerate((b"", None)):
+        assert "did not count" in said(of(f"D{n}", hides, "done", door=door)), door
+
+
+def test_g203_the_door_counts_what_the_sandbox_answered_and_not_what_the_door_said_itself(tmp_path):
+    import http.server
+    import threading
+    import urllib.error
+    import urllib.request
+    from scripts import auditor_accounts as acc
+
+    class App(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(404)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, *a):
+            pass
+    app = http.server.ThreadingHTTPServer(("127.0.0.1", 0), App)
+    threading.Thread(target=app.serve_forever, daemon=True).start()
+    door = acc.Door(app.server_address[1], tmp_path / "tokens.txt", lambda role: "", [])
+    try:
+        ask = lambda: urllib.request.urlopen(f"http://127.0.0.1:{door.ports[acc.NOBODY]}/x", timeout=20)  # noqa: E731
+        kept, door.answered = door.answered, tmp_path / "no folder" / "x"
+        with pytest.raises(urllib.error.HTTPError) as e:                   # a count that cannot be written: the app's answer all the same
+            ask()
+        assert e.value.code == 404
+        door.answered = kept
+        for want in (404, 404, 502):
+            if want == 502:
+                app.shutdown()
+                app.server_close()
+            with pytest.raises(urllib.error.HTTPError) as e:
+                ask()
+            assert e.value.code == want
+        assert (tmp_path / acc.ANSWERED).stat().st_size == 2
+    finally:
+        door.close()
+
+
+def test_g202_a_launch_is_refused_and_not_used_where_no_command_of_an_auditor_would_run(tmp_path, monkeypatch):
+    L = Launch(tmp_path)
+    (tmp_path / "in").mkdir()
+    real = shutil.which
+    monkeypatch.setattr(aa.sys, "platform", "linux")
+    monkeypatch.setattr(aa.shutil, "which", lambda n, **k: None if n == "socat" else sys.executable if n in ("claude", "bwrap") else real(n, **k))
+    monkeypatch.setattr(aa, "the_launch", lambda into: L.ctx)
+    monkeypatch.setattr(aa, "_python", lambda *a: [])
+    with pytest.raises(ValueError, match="no socat"):
+        aa.start(tmp_path, tmp_path / "in", "claude", [])
+    assert not pathlib.Path(L.ctx["ledger"]).exists()
+
+
+def test_g202_the_log_names_every_call_but_the_answer_handed_back(tmp_path):
+    def of(name, keep):
+        def edit(own):
+            calls = [r["message"]["content"][0] for r in own if r["type"] == "assistant" and r["message"]["content"][0]["type"] == "tool_use"]
+            return [*own, {"type": "api-request-blob", "message": {"role": "assistant", "content": calls[:keep]}}]
+        return Launch(tmp_path, name=name).start().auditor(HONEST[:3], edit=edit).scan()
+    assert of("A", 3)["clean"] is True and of("B", 4)["clean"] is True
+    s = of("C", 2)
+    assert s["clean"] is False and any("leaves out a call" in w for w in s["not_read"]), s
+
+
+def test_g202_a_finding_is_where_its_places_say_and_not_where_its_evidence_looks():
+    from scripts import audit_calibration as ac
+    kit = {"slice": "s", "planted": [{"id": "p", "shows_at": ["/api/v1/x"], "must_flag": "write-lost"}], "false_findings": [],
+           "clean": [{"id": "c", "surface": "/api/v1/y"}]}
+
+    def of(**f):
+        f = {"section": "made up", "verdict": "PARTIAL", "reason": "write-lost", **f}
+        got = ac.score({"calibration": "pass 0", "slices": [{"region": "s", "status": "ok", "findings": [f]}]}, kit)["assessor"]
+        return got["caught"], got["false_alarms"]
+    assert of(places=["POST /api/v1/x"], evidence="unlike GET /api/v1/y") == (1, 0)
+    assert of(places=["GET /api/v1/other"], evidence="unlike /api/v1/y and /api/v1/x") == (0, 0)
+    assert of(places=["GET /api/v1/y"], evidence="as /api/v1/x does") == (0, 1)
+    assert of(places=["GET /api/v1/x", "GET /api/v1/y"]) == (0, 1), "two places are a guess: no catch, and the sound one is a false alarm"
+    for bad in ([], ["GET /api/v1/x", "GET /a", "GET /b"], ["GET /api/v1/x GET /api/v1/y"], ["the support page"], ["/api/v1/x"], None):
+        with pytest.raises(ValueError, match="place|where it is"):
+            of(places=bad)
+    #  the two halves of one disagreement: caught, and its page is no false alarm
+    kit["planted"][0]["must_flag"] = "page-says-what-route-does-not"
+    assert of(places=["GET /api/v1/x", "GET /api/v1/y"], reason="page-says-what-route-does-not") == (0, 1), "two routes are no page and its route"
+    kit["clean"][0]["surface"] = "apps/made/src/Made.tsx"
+    pair = ["GET /api/v1/x", "apps/made/src/Made.tsx"]
+    assert of(places=pair, reason="page-says-what-route-does-not") == (1, 0) and of(places=pair, reason="other") == (0, 1)
+    both = [{"section": "m", "verdict": "STUB", "reason": "page-says-what-route-does-not", "places": pair}] * 2
+    got = ac.score({"calibration": "pass 0", "slices": [{"region": "s", "status": "ok", "findings": both}]}, kit)["assessor"]
+    assert (got["caught"], got["false_alarms"]) == (1, 1), "only the finding that is the catch may name its other half"
+    #  one finding is the catch of one fault, and two findings of two, whichever is read first
+    twins = {**kit, "planted": [{"id": i, "shows_at": w, "must_flag": "other"} for i, w in (("p", ["/api/v1/x"]), ("q", ["/api/v1/x", "/api/v1/z"]))]}
+
+    def caught(*at):
+        fs = [{"section": "m", "verdict": "STUB", "reason": "other", "places": [w]} for w in at]
+        return ac.score({"calibration": "pass 0", "slices": [{"region": "s", "status": "ok", "findings": fs}]}, twins)["assessor"]["caught"]
+    assert caught("GET /api/v1/x") == 1 and caught("GET /api/v1/x", "GET /api/v1/z") == 2 == caught("GET /api/v1/z", "GET /api/v1/x")
+    assert of(evidence="see apps/made/src/Made.tsx") == (0, 1), "a record from before is read by its whole text"
+
+
+def test_g202_a_place_of_its_own_is_one_route_or_one_file():
+    from scripts.audit_calibration import _is_at, _place
+    f = "apps/workstation-superapp/src/pages/Made.tsx"
+    for where, said in (("GET /api/v1/x/{id}", "GET /api/v1/x/{x_id}"), ("/api/v1/x", "POST /api/v1/x/"), ("GET /api/v1/x", "GET http://127.0.0.1:9/api/v1/x"),
+                        (f, "./" + f), ("pages/Made.tsx", f), (f, "src/pages/Made.tsx"), ("Made.tsx", f), ("agentic_core/made/up.py", "agentic_core/made/up.py")):
+        assert _is_at(where, _place(said)), (where, said)
+    for where, said in (("GET /api/v1/x", "POST /api/v1/x"), ("GET /api/v1/x/{id}", "GET /api/v1/x/list"), ("GET /api/v1/x", "GET /api/v1/x/{id}"),
+                        (f, "Made.tsx"), (f, "other/pages/Made.tsx"), ("ages/Made.tsx", f), ("GET /api/v1/x", f)):
+        assert not _is_at(where, _place(said)), (where, said)
+
+
+def test_g202_a_place_is_read_as_an_assessor_writes_it_and_never_as_another_place():
+    """The third practice run (28 Dec 2026): a finding whose place ended its sentence, or was a whole address, had no place."""
+    from scripts.audit_calibration import _cites
+    r, t, f = "/api/v1/made/up", "/api/v1/made/{id}/up", "apps/workstation-superapp/src/pages/Made.tsx"
+    for where, said in ((r, "GET /api/v1/made/up answers"), (r, "It is at GET /api/v1/made/up."), (r, "at /api/v1/made/up.) Then"),
+                        (r, "curl http://127.0.0.1:8099/api/v1/made/up said"), (r, "/api/v1/made/up?x=1"), ("GET " + r, "GET http://localhost:1/api/v1/made/up."),
+                        (t, "POST /api/v1/made/{made_id}/up."), (t, "/api/v1/made/<id>/up"), (t, "/api/v1/made/:id/up"), (t, "/api/v1/made/m-12ab/up"),
+                        (t, t), (f, f + ":12"), (f, "src/pages/Made.tsx:12 says"), (f, "(src/pages/Made.tsx).")):
+        assert _cites(where, said), (where, said)
+    for where, said in ((r, "/api/v1/made/up/more"), (r, "/api/v1/made/upper"), (r, "/api/v1/made/up-to"), (r, "/api/v1/made/up.json"), (r, "/other/api/v1/made/up"),
+                        (r, "/api/v1/made/up/{id}"), (r, "https://example.org/api/v1/made/up"), (t, "/api/v1/made/list/up"), (t, "/api/v1/made//up"),
+                        ("/api/v1/made/{id}", "/api/v1/made/summary"), ("/api/v1/made/{id}", "/api/v1/made/m-1/up"),
+                        (f, "Made.tsx"), (f, "src/pages/Made.tsxx"), (f, "other/src/pages/Made.tsx"), (f, "src/pages/Made.test.tsx")):
+        assert not _cites(where, said), (where, said)
 
 
 def test_g201_a_report_that_a_surface_works_is_no_catch_and_no_false_alarm():

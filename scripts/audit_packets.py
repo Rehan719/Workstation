@@ -40,7 +40,7 @@ CLAIMS = [
 ]
 ROUND_ID = "a round id"
 REQUIREMENT_KEYS = ("id", "statement", "accept")
-SLICE_KEYS = ("id", "holds", "routes", "pages", "beside", "requirements")
+SLICE_KEYS = ("id", "holds", "routes", "pages", "files", "beside", "requirements")
 #  where a section of the plan's block ends: its next label, a dated note in brackets, or a mark of what was done
 _LABEL = re.compile(
     r"(?:^|(?<=\s))(?:\[|(?:STATEMENT|ACCEPT|CLAUSES|RECORDS PASS|ROUNDS?|DEPENDS|WHEN|BUILT|PROGRESS|MEASURED FIRST|"

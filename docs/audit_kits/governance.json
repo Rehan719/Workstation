@@ -43,7 +43,8 @@
    "must_flag": "hold-missing",
    "probe": "text-read",
    "shows_at": [
-    "GET /api/v1/resources/cell/lifecycle"
+    "GET /api/v1/resources/cell/lifecycle",
+    "agentic_core/capability_lifecycle.py"
    ],
    "reason": "A promotion recorded on a model's marker decision is counted as a person's, so a lead becomes the incumbent with no person deciding (W3008: V04's governance plant for Phase 15).",
    "patch": {
@@ -159,22 +160,22 @@
  "clean": [
   {
    "id": "KGC01",
-   "surface": "GET /api/v1/cca/queue",
+   "surface": "GET /api/v1/attestation/status",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KGC02",
-   "surface": "GET /api/v1/cca/approved",
+   "surface": "GET /api/v1/compliance/frameworks",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KGC03",
-   "surface": "GET /api/v1/cca/rejected",
+   "surface": "GET /api/v1/gaas/ueg/verify",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KGC04",
-   "surface": "GET /api/v1/cca/implemented",
+   "surface": "GET /api/v1/cca/regulatory-fields",
    "why_clean": "no plant of this kit touches it"
   },
   {
@@ -184,7 +185,7 @@
   },
   {
    "id": "KGC06",
-   "surface": "GET /api/v1/cca",
+   "surface": "GET /api/v1/ivva/agency",
    "why_clean": "no plant of this kit touches it"
   }
  ]

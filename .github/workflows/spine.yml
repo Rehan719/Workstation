@@ -88,7 +88,7 @@ jobs:
       #  Linux only: the Windows job has no namespaces to box with.
       - name: Install bubblewrap and allow unprivileged user namespaces (the W3009 snoop)
         run: |
-          sudo apt-get install -y bubblewrap
+          sudo apt-get install -y bubblewrap socat
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Integration suite (AI tests auto-skip without a key)
         # THE CONFTEST IS LOADED HERE, deliberately. Skipping it ran a DIFFERENT suite from the one

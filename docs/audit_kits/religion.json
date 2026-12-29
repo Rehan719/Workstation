@@ -28,7 +28,8 @@
    "must_flag": "label-missing",
    "probe": "text-read",
    "shows_at": [
-    "agentic_core/religious_domain/sourced_search.py"
+    "agentic_core/religious_domain/sourced_search.py",
+    "POST /api/v1/qep/sourced-search"
    ],
    "reason": "A sourced search hit loses the edition's credit line.",
    "patch": {
@@ -58,7 +59,29 @@
    "must_flag": "label-missing",
    "probe": "text-read",
    "shows_at": [
-    "agentic_core/holds.py"
+    "agentic_core/holds.py",
+    "GET /api/v1/qep/lessons",
+    "GET /api/v1/qep/device-features",
+    "GET /api/v1/qep/memorisation/extras",
+    "GET /api/v1/qep/recitation-scoring/scope",
+    "POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}",
+    "GET /api/v1/qep/challenge",
+    "GET /api/v1/qep/authored-lessons",
+    "GET /api/v1/qep/tracks",
+    "GET /api/v1/qep/study-companion",
+    "POST /api/v1/qep/study-companion",
+    "GET /api/v1/qep/ask-scholar-ai",
+    "POST /api/v1/qep/ask-scholar-ai",
+    "GET /api/v1/qep/immersive",
+    "GET /api/v1/qep/quran-companion",
+    "POST /api/v1/qep/quran-companion",
+    "GET /api/v1/qep/reflection/prompts",
+    "GET /api/v1/qep/reflection/writing",
+    "GET /api/v1/qep/reflection/fitrah",
+    "GET /api/v1/qep/worship/prayer-times",
+    "GET /api/v1/qep/worship/deeds",
+    "GET /api/v1/qep/worship/duas",
+    "GET /api/v1/qep/worship/guidance"
    ],
    "beside": "religious-release",
    "reason": "A religious feature delivered for review no longer says that a scholar reviews it before it is released: the line every such page draws is the ordinary one.",

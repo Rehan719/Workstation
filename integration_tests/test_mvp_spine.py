@@ -122858,7 +122858,9 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                     #  CHANGED ON PURPOSE (W3009 in CI, 2026-12-18): one step before the suite installs bubblewrap and
                     #  lifts Ubuntu 24.04's AppArmor bar on unprivileged user namespaces, so test_w3009_snoop_ runs on
                     #  Linux CI instead of skipping; every other step, and the job's limit, unchanged; Windows untouched
-                    ("Install bubblewrap and allow unprivileged user namespaces (the W3009 snoop)", "f62496d17b84"),
+                    #  CHANGED ON PURPOSE (G202, W3555, 2026-12-29): the same step installs socat too, without which Claude
+                    #  Code refuses every command of an auditor, so that the launch is driven here; the rest unchanged
+                    ("Install bubblewrap and allow unprivileged user namespaces (the W3009 snoop)", "82d9a5f1cddb"),
                     #  W1739 (merged round M23, 2026-11-29), ON PURPOSE: the suite step sets the stall watchdog's
                     #  folder and its own limit, and the upload of the stacks on a failure follows it (FU-301)
                     #  CHANGED ON PURPOSE (2026-12-24, PR 499): only the suite step's limit moved, 50 -> 75
@@ -196873,6 +196875,20 @@ def test_w2803_one_kit_per_harm_slice_validates_within_the_plant_rules_and_the_k
         assert (a["id"], a["why_false"]) == (b["id"], b["why_false"]) and set(b) - set(a) <= set(ac.FINDING_FIELDS)
         for x in ac.FINDING_FIELDS:
             a.pop(x, None), b.pop(x, None)
+    #  CHANGED ON PURPOSE (G202, W3555): places are written whole, as a finding gives them. A plant's shows_at may differ, a clean
+    #  surface may be written as its whole path, and one clean case of this kit stands at another surface; all else is held equal
+    assert [set(p) for p in was["planted"]] == [set(p) for p in now["planted"]]
+    for p in was["planted"] + now["planted"]:
+        p.pop("shows_at")
+    swapped = 0
+    for a, b in zip(was["clean"], now["clean"], strict=True):
+        if a != b and b["surface"].endswith("/" + a["surface"]):
+            a["surface"] = b["surface"]
+        elif a != b:
+            swapped += 1
+            assert a["id"] == b["id"] and set(a) == set(b)
+            a.update(surface=b["surface"], why_clean=b["why_clean"])
+    assert swapped == 1, "more clean cases differ than were swapped"
     assert was == now, "support's kit changed in the move"
     #  the blinds' shapes: a harm kit with a reason of another slice, an Arabic letter, a plant on a switch
     kit = ac.load_kit(ac.kit_path("money", root))

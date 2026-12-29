@@ -206,7 +206,7 @@ def _placed(root: Path, into: Path, run: str, key: Path) -> None:
     for a, b in ((into, root), (into, ROOT), (into, sb.header_dir(root))):
         if a == b or b in a.parents or a in b.parents:
             raise ValueError("a launch's folder is outside the sandbox, its header and the repository")
-    if into.exists() and any(p.name not in ("door.json", "tokens.txt") for p in into.iterdir()):
+    if into.exists() and any(p.name not in ("door.json", "tokens.txt", acc.ANSWERED) for p in into.iterdir()):
         raise ValueError("a launch's folder is new: each launch is started once")
     if any(_TELLS.search(str(p)) for p in (root, into)):
         raise ValueError("an auditor is told the paths of the sandbox and the launch, and one of them says what kind of run this is: "
@@ -533,6 +533,10 @@ def start(into: Path, login: Path, claude: str, args: List[str]) -> int:
     cmd = box([Path(ctx["folder"]), into, *([] if str(real).startswith("/usr/") else [real.parent]),
                *home],
               [into / "agents", login], ctx["folder"])
+    if sys.platform.startswith("linux") and not shutil.which("socat", path="/usr/local/bin:/usr/bin:/bin"):
+        #  G202: without it Claude Code refuses every command of every auditor, in words only they are given, and starts all the same
+        raise ValueError("this machine has no socat, which Claude Code's own box needs: no auditor's command would run, and they would "
+                         "judge the system without once calling it (on Ubuntu: sudo apt-get install socat). Nothing was started")
     used = into / "agents" / "ledger.jsonl"
     before = used.exists()
     code = subprocess.run([*cmd, os.path.realpath(sys.executable), "-I", str(into / "guard.py"), "start", str(into / "launch.json"),
@@ -572,6 +576,36 @@ def _strings(content: Any) -> str:
     if isinstance(content, str):
         return content
     return "\n".join(b.get("text") or "" for b in content or [] if isinstance(b, dict) and b.get("type") == "text")
+
+
+#  G203 - curl's words for a connection or an answer that never came: its message, its exit codes, the 000 it gives for a status
+_NOBODY = "(?:5|6|7|28|35|52|56)"
+_NO_ANSWER = re.compile(rf"curl: \({_NOBODY}\)|(?:[A-Za-z_]{{1,40}}[ :=]{{0,3}})?(?<!\d)000(?!\d)")
+_PROGRESS = ("% Total  ", "Dload  Upload", "--:--:--")
+
+
+def _asks_the_sandbox(command: Any) -> bool:
+    """Whether a command runs curl on a loopback address, read as the guard reads it."""
+    try:
+        return any(words and words[0][0] == "curl" and any(re.search(r"(?:127\.0\.0\.1|localhost):\d+", w) for w, _ in words)
+                   for _op, words in ag.split(str(command)))
+    except ag.NotRead:
+        return False
+
+
+def _unanswered(said: str, failed: bool) -> bool:
+    """Whether a call to the sandbox shows no answer. An exit code of another kind (a search that found nothing, a refusal by status)
+    came after an answer; what no text can show, the door counts."""
+    if failed and (not re.match(r"Exit code \d+\b(?!\s*bwrap:)", said) or re.match(rf"Exit code {_NOBODY}\b", said)):
+        return True
+    if '"the_door"' in said:                                # the door's own reply, however it is cut or printed: nobody else answered
+        return True
+    for line in re.split(r"[\r\n]+", said):                 # curl's message takes its line with it; a progress line says nothing
+        if not any(w in line for w in _PROGRESS) and not line.startswith("Exit code "):
+            left = "" if line.startswith("curl: (") and _NO_ANSWER.match(line) else _NO_ANSWER.sub("", line)
+            if left.strip():
+                return False
+    return not (failed and re.match(r"Exit code \d+\b", said))
 
 
 #  a call as it stands in JSON kept as text that does not itself read as JSON, however often it was quoted: its kind beside its id,
@@ -668,7 +702,7 @@ def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str,
             for b in content if isinstance(content, list) else []:
                 t = b.get("type") if isinstance(b, dict) else None
                 if t == "tool_use" and isinstance(b.get("id"), str) and b["id"] not in uses:
-                    uses[b["id"]] = {"tool": b.get("name"), "input": b.get("input"), "cwd": o.get("cwd")}
+                    uses[b["id"]] = {"tool": b.get("name"), "input": b.get("input"), "cwd": o.get("cwd"), "turn": (o.get("message") or {}).get("id")}
                 elif t not in ("text", "thinking", "redacted_thinking"):
                     not_known("a block it does not read")
             continue
@@ -726,10 +760,26 @@ def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str,
         for k in kinds:
             out["found"][k] = out["found"].get(k, 0) + 1
     out["ids"] = set(uses)
+    #  G202: practice runs 2 and 3 were judged by reading alone, and called clean: no command had run. A command that ended with an
+    #  exit code ran, but for the box's own failure to begin; a call to the sandbox is answered only when it did not fail
+    let = {i: answers[i] for i, u in uses.items() if u["tool"] == "Bash" and i in answers and (ledger.get(i) or {}).get("ok") is True}
+    failed = {i: _strings(x.get("content")) for i, x in let.items() if x.get("is_error") is True}
+    asks = {i for i in let if _asks_the_sandbox((uses[i]["input"] or {}).get("command"))}
+    unanswered = {i for i in asks if _unanswered(_strings(let[i].get("content")), i in failed)}
+    out["ran"] = {"commands": sum(i not in failed or re.match(r"Exit code \d+\b(?!\s*bwrap:)", failed[i]) is not None for i in let), "of": len(let),
+                  "calls_to_the_sandbox": len(asks - unanswered), "of_calls": len(asks)}
+    if let and not out["ran"]["commands"]:
+        not_known("not one command the guard let through ran, so the auditor never called the system")
+    elif asks and not asks - unanswered:
+        not_known("not one of the auditor's calls to the sandbox was answered")
     if requests:
         out["log"] = {"lines": requests, "calls": len(logged & set(uses)), "of": len(uses)}
+    #  measured on four real auditors (G202): the log names every call but the answer handed back, which no later request repeats
+    last = {u["turn"] for u in uses.values() if u["tool"] == ag.RETURNS and u["turn"]}      # nor what was asked in that same turn
     if requests and uses and not logged & set(uses):          # it was read and nothing in it was known: it vouches for nothing
         not_known("Claude Code's log of its requests names none of the auditor's calls, so it was not understood")
+    elif requests and {i for i, u in uses.items() if u["tool"] != ag.RETURNS and u["turn"] not in last} - logged:
+        not_known("Claude Code's log of its requests leaves out a call of the auditor's, so it was not understood whole")
     if logged - set(uses):
         not_known("Claude Code's log of its requests names a call that is in no turn")
     if set(answers) - set(uses):
@@ -819,14 +869,23 @@ def scan(record: Dict[str, Any], ctx: Dict[str, Any], statement: Dict[str, Any],
         for into, got in ((found, t["found"]), (refused, t["refused"])):
             for k, n in got.items():
                 into[k] = into.get(k, 0) + n
-        rows.append({"call": t["call"] if t["call"] in expected else None, "sha256": sha, "calls": t["calls"],
+        rows.append({"call": t["call"] if t["call"] in expected else None, "sha256": sha, "calls": t["calls"], "ran": t["ran"],
                      **({"log": t["log"]} if "log" in t else {})})
     for c in expected:
         if c not in seen:
             count("an auditor's transcript is missing")
     if set(ledger) - ids:
         count("a call the guard saw is in no transcript")
-    return seal({"kind": SCAN, "run": ctx["run"], "launch_id": ctx["launch_id"], "run_id": record.get("run_id"),
+    #  G203: an auditor asked to assess surfaces has called the app, and the door answered at least as many requests as the calls they had answers to
+    reached = {r["call"] for r in rows if r["ran"]["calls_to_the_sandbox"]}
+    labels = {c.get("call"): str(c.get("label")) for c in said.get("calls") or [] if isinstance(c, dict)}
+    try:
+        answered = (Path(ctx["dir"]) / acc.ANSWERED).stat().st_size
+    except OSError:
+        answered = None
+    used = {"auditors": len(reached), "assessors_who_never_called": sum(
+        c not in reached for c in expected if labels[c].startswith("assess:")), "answered_calls": sum(r["ran"]["calls_to_the_sandbox"] for r in rows), "answered_at_the_door": answered}
+    return seal({"kind": SCAN, "run": ctx["run"], "used_the_app": used, "launch_id": ctx["launch_id"], "run_id": record.get("run_id"),
                  "sandbox_id": statement.get("sandbox_id"), "commit": statement.get("commit"),
                  "configuration": statement.get("configuration"), "statement_sha256": digest(statement),
                  "work_sha256": work_digest(record), "ledger_sha256": digest(raw_ledger), "accounts": statement.get("accounts"), "guard_sha256": ctx["guard_sha256"],
@@ -850,6 +909,12 @@ def scan_problems(s: Any, run: str, commit: Any, statement: Any = None, work: Op
     if s.get("clean") is not True or s.get("found") or s.get("not_read"):
         out.append("its auditors' scan is not clean: " + ", ".join(
             f"{k} {n}" for k, n in sorted({**(s.get("found") or {}), **(s.get("not_read") or {})}.items()))[:300])
+    used = s.get("used_the_app") if isinstance(s.get("used_the_app"), dict) else {}
+    if used.get("assessors_who_never_called") != 0:
+        out.append("an auditor who assessed a slice never got an answer from the app")
+    if not isinstance(used.get("answered_at_the_door"), int) or used["answered_at_the_door"] < max(
+            0 if run == "reproduction" else 1, used.get("answered_calls") or 0):       # a finding may be made again by reading alone
+        out.append("the accounts' door did not count the answers its auditors say they had")
     if not s.get("auditors") or len({r.get("call") for r in rows if r.get("call")}) != s["auditors"]:
         out.append("a transcript of its auditors is missing")
     if s.get("run") != run:

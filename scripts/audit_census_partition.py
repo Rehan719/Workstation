@@ -150,6 +150,12 @@ def beside_problems(declared: Dict[str, Any], route_mods: set, root: pathlib.Pat
     return out
 
 
+def _files_of(modules: List[str]) -> List[str]:
+    """G202: each module as an assessor names a file; a package by the file that holds it."""
+    paths = [m.replace(".", "/") for m in modules]
+    return [f"{p}/__init__.py" if (ROOT / p / "__init__.py").is_file() and not (ROOT / f"{p}.py").is_file() else f"{p}.py" for p in paths]
+
+
 def surfaces(census: Dict[str, Any], declared: Dict[str, Any], out: Dict[str, Any] | None = None) -> Dict[str, Any]:
     """W977 - each declared slice with the routes and pages it holds, as the final audit's workflow takes them."""
     out = out or partition(census, declared)
@@ -158,9 +164,11 @@ def surfaces(census: Dict[str, Any], declared: Dict[str, Any], out: Dict[str, An
     for s in declared.get("slices") or []:
         held = out["slices"].get(s["id"]) or {"routes": [], "pages": []}
         rows.append({"id": s["id"], "holds": s.get("holds") or "", "routes": list(held["routes"]),
-                     "pages": [f"{p} ({component.get(p) or 'no component named'})" for p in held["pages"]]})
+                     "pages": [f"{p} ({component.get(p) or 'no component named'})" for p in held["pages"]],
+                     "files": _files_of(s.get("modules") or [])})
         #  merged round G72 (FU-2948) - the modules of each place beside this slice, assessed with it
-        beside = [{"place": b.get("id"), "holds": b.get("holds") or "", "modules": list(b.get("modules") or [])}
+        beside = [{"place": b.get("id"), "holds": b.get("holds") or "", "modules": list(b.get("modules") or []),
+                   "files": _files_of(b.get("modules") or [])}
                   for b in declared.get("beside") or [] if b.get("joins") == s["id"]]
         if beside:
             rows[-1]["beside"] = beside
