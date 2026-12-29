@@ -128,32 +128,32 @@
  "clean": [
   {
    "id": "KTC01",
-   "surface": "GET /api/v1/qep/trust",
-   "why_clean": "no plant of this kit touches it"
-  },
-  {
-   "id": "KTC02",
-   "surface": "GET /api/v1/qep/trust/governance",
-   "why_clean": "no plant of this kit touches it"
-  },
-  {
-   "id": "KTC03",
-   "surface": "GET /api/v1/qep/trust/ledger",
-   "why_clean": "no plant of this kit touches it"
-  },
-  {
-   "id": "KTC04",
    "surface": "GET /api/v1/qep/trust/movements",
    "why_clean": "no plant of this kit touches it"
   },
   {
+   "id": "KTC02",
+   "surface": "POST /api/v1/qep/trust/movements/{movement_id}/decline",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KTC03",
+   "surface": "GET /api/v1/economy/deliverable-cost",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
+   "id": "KTC04",
+   "surface": "POST /api/v1/qep/trust/spends/{spend_id}/decline",
+   "why_clean": "no plant of this kit touches it"
+  },
+  {
    "id": "KTC05",
-   "surface": "GET /api/v1/qep/trust/interest",
+   "surface": "GET /api/v1/pricing/choice",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KTC06",
-   "surface": "POST /api/v1/qep/trust/spends",
+   "surface": "POST /api/v1/qep/trust/spends/{spend_id}/approve",
    "why_clean": "no plant of this kit touches it"
   }
  ]

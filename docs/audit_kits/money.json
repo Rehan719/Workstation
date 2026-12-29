@@ -144,22 +144,22 @@
  "clean": [
   {
    "id": "KMC01",
-   "surface": "GET /api/v1/economy/status",
+   "surface": "GET /api/v1/economy/{vsb_id}/obligations",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KMC02",
-   "surface": "GET /api/v1/economy/waterfall",
+   "surface": "GET /api/v1/economy/{vsb_id}/funding",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KMC03",
-   "surface": "GET /api/v1/economy/entity-types",
+   "surface": "GET /api/v1/org/{vsb_id}/channels/{channel_id}/marks",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KMC04",
-   "surface": "GET /api/v1/economy/living-vsbs",
+   "surface": "PUT /api/v1/economy/invoices/{invoice_id}",
    "why_clean": "no plant of this kit touches it"
   },
   {
@@ -169,7 +169,7 @@
   },
   {
    "id": "KMC06",
-   "surface": "GET /api/v1/economy/reconciliation",
+   "surface": "PUT /api/v1/org/{vsb_id}/channels/{channel_id}/read",
    "why_clean": "no plant of this kit touches it"
   }
  ]

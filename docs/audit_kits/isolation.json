@@ -179,7 +179,7 @@
  "clean": [
   {
    "id": "KIC01",
-   "surface": "GET /api/v1/vsb/{vsb_id}/mobile",
+   "surface": "GET /api/v1/vsb/{vsb_id}/customers",
    "why_clean": "no plant of this kit touches it"
   },
   {
@@ -189,22 +189,22 @@
   },
   {
    "id": "KIC03",
-   "surface": "GET /api/v1/vsb/{vsb_id}/board",
+   "surface": "GET /api/v1/vsb/{vsb_id}/customers/requests",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KIC04",
-   "surface": "GET /api/v1/vsb/{vsb_id}/website",
+   "surface": "POST /api/v1/vsb/{vsb_id}/customers",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KIC05",
-   "surface": "GET /api/v1/vsb/{vsb_id}/design",
+   "surface": "POST /api/v1/access-grants/{grant_id}/revoke",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KIC06",
-   "surface": "GET /api/v1/vsb/{vsb_id}/review-gates",
+   "surface": "GET /api/v1/vsb/{vsb_id}/review-gates/{stage}",
    "why_clean": "no plant of this kit touches it"
   }
  ]
