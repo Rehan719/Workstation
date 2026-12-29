@@ -70,6 +70,7 @@ class Launch:
         self.statement = aa.prepare(self.root, "floor", verdict, self.dir, DOORS, ACCOUNTS, run, {"date": "2026-12-26"}, key,
                                     tmp / "no-repository-here")
         (self.dir / "tokens.txt").write_text(aa.digest(GIVEN.encode()) + "\n", encoding="utf-8")
+        (self.dir / "answered.txt").write_bytes(b"." * 9)     # what the door counted
         key.unlink()                                          # the agents' account does not have it
         self.ctx = json.loads((self.dir / "launch.json").read_text(encoding="utf-8"))
         self.calls, self.n, self.files = [], 0, []
@@ -567,6 +568,65 @@ def test_g202_an_auditor_whose_commands_never_ran_is_not_counted(tmp_path):
     read = [("Read", {"file_path": "docs/README.md"})]
     s = Launch(tmp_path, name="C").start().auditor(read).scan()
     assert not any("never called the system" in w for w in s["not_read"]), s
+
+
+def test_g203_a_run_counts_only_when_each_assessor_got_an_answer_and_the_door_counted_it(tmp_path):
+    said = lambda s: "; ".join(aa.scan_problems(s, s["run"], s["commit"]))  # noqa: E731
+
+    def of(name, calls, words, door=b"...", error=False, label="assess:governance"):
+        def edit(own):
+            for r in [r for r in own if r["type"] == "user" and isinstance(r["message"]["content"], list)][:len(calls)]:
+                r["message"]["content"][0].update(content=words, is_error=error)
+        L = Launch(tmp_path, name=name).start().auditor(calls, label=label, edit=edit)
+        L.dir.joinpath("answered.txt").write_bytes(door) if door is not None else L.dir.joinpath("answered.txt").unlink()
+        return L.scan()
+    call = [bash(f"curl -sS {BASE}/api/v1/health")]
+    assert said(of("A", call, '{"ok": true}')) == ""
+    for n, words in enumerate(("curl: (7) Failed to connect to 127.0.0.1", "code 000", "Exit code 7\ncurl: (7) Failed to connect")):
+        s = of(f"N{n}", call, words, error=words.startswith("Exit"))
+        assert s["clean"] is False and "never got an answer" in said(s), (words, s)
+    for n, words in enumerate(("Exit code 1", "Exit code 22\ncurl: (22) The requested URL returned error: 404")):
+        assert said(of(f"H{n}", call, words, error=True)) == "", "it was answered, and the search or the status said no"
+    read = [bash("ls agentic_core")]
+    assert "never got an answer" in said(of("R", read, "app.py")) and "never got an answer" not in said(of("F", read, "app.py", label="refute:governance"))
+    second = [bash(f"ls agentic_core\ncurl -s {BASE}/api/v1/health")]
+    assert of("L", second, "{}")["transcripts"][0]["ran"]["of_calls"] == 1, "a call on a command's second line"
+    #  `; echo done` hides what no text can show: the door's own count does not agree
+    hides = [bash(f"curl -s {BASE}/api/v1/health; echo done")]
+    for n, door in enumerate((b"", None)):
+        assert "did not count" in said(of(f"D{n}", hides, "done", door=door)), door
+
+
+def test_g203_the_door_counts_what_the_sandbox_answered_and_not_what_the_door_said_itself(tmp_path):
+    import http.server
+    import threading
+    import urllib.error
+    import urllib.request
+    from scripts import auditor_accounts as acc
+
+    class App(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(404)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, *a):
+            pass
+    app = http.server.ThreadingHTTPServer(("127.0.0.1", 0), App)
+    threading.Thread(target=app.serve_forever, daemon=True).start()
+    door = acc.Door(app.server_address[1], tmp_path / "tokens.txt", lambda role: "", [])
+    try:
+        ask = lambda: urllib.request.urlopen(f"http://127.0.0.1:{door.ports[acc.NOBODY]}/x", timeout=20)  # noqa: E731
+        for want in (404, 404, 502):
+            if want == 502:
+                app.shutdown()
+                app.server_close()
+            with pytest.raises(urllib.error.HTTPError) as e:
+                ask()
+            assert e.value.code == want
+        assert (tmp_path / acc.ANSWERED).stat().st_size == 2
+    finally:
+        door.close()
 
 
 def test_g202_a_launch_is_refused_and_not_used_where_no_command_of_an_auditor_would_run(tmp_path, monkeypatch):

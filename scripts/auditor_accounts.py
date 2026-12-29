@@ -153,6 +153,9 @@ _HOP = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization",
         "content-length"}
 
 
+ANSWERED = "answered.txt"                                   # one byte for each request the sandbox itself answered through the door
+
+
 class Door:
     """One loopback address per account, each passing requests on to 127.0.0.1:PORT as that account."""
 
@@ -162,6 +165,8 @@ class Door:
         self.locks = {r: threading.Lock() for r in roles}
         self.write = threading.Lock()
         self.tokens.touch(mode=0o644)
+        self.answered = self.tokens.with_name(ANSWERED)
+        self.answered.touch(mode=0o644)
         self.servers = {r: self._open(None if r == NOBODY else r) for r in [NOBODY, *roles]}
         self.ports = {r: s.server_address[1] for r, s in self.servers.items()}
 
@@ -202,6 +207,8 @@ class Door:
                         if not (own and again and status == 401):
                             break
                         door.drop(role, token)              # a password changed or a sitting ended: signed in again, once
+                    with door.write, open(door.answered, "ab") as fh:       # G203: the count no auditor's own words can make
+                        fh.write(b".")
                 except (OSError, ValueError, sb.Refused) as why:
                     return self._say(502, f"The sandbox could not be asked ({type(why).__name__}: {why}).")
                 if "/auth/" in self.path or "/child-mode/" in self.path:
