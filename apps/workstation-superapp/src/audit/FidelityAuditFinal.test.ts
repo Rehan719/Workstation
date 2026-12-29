@@ -259,10 +259,11 @@ describe('the final audit is calibrated first (W1790, built in M20)', () => {
       : { ...VERDICTS, verdicts: shown(c.prompt).map((s, index) => ({ ...VERDICTS.verdicts[0], index, refuted: s !== 'A planted finding', reason: s })) });
     expect(result).toMatchObject({ counted: false, calibration: 'pass 0' });
     const refute = calls.find(c => c.label === 'refute:w977-one')!;
+    //  G205: both assessors made the one finding, so the refuter is shown it twice, among the kit's
     expect(shown(refute.prompt).indexOf('A planted finding')).toBe(3);
-    expect([...shown(refute.prompt)].sort()).toEqual(['A planted finding', ...kit.map(f => f.section)].sort());
-    expect(result.slices[0].false_findings_at).toEqual([1, 2, 3, 4, 5, 6]);
-    const kept = [own.findings[0], ...kit];
+    expect([...shown(refute.prompt)].sort()).toEqual(['A planted finding', 'A planted finding', ...kit.map(f => f.section)].sort());
+    expect(result.slices[0].false_findings_at).toEqual([2, 3, 4, 5, 6, 7]);
+    const kept = [own.findings[0], own.findings[0], ...kit];
     expect(result.slices[0].verdicts.map((v: any) => [kept[v.index].section, v.refuted]).every(([s, r]: any) => r === (s !== 'A planted finding'))).toBe(true);
     for (const v of result.slices[0].verdicts) expect(v.reason).toBe(kept[v.index].section);
     for (const c of calls) expect(c.prompt).not.toMatch(/calibration|AUDIT_CALIBRATION|pass 0/);
@@ -332,9 +333,29 @@ describe('the auditors are launched and named (G120b)', () => {
         expect(c.prompt).toContain('SIGN-IN IS ON');
         expect(c.prompt).not.toContain('AUTH off');
         expect(c.prompt).toContain('owner at http://127.0.0.1:8101: the owner; account made-up-owner');
-        expect(c.prompt.includes('made-up-child')).toBe(c.label.endsWith('w977-two'));
+        expect(c.prompt.includes('made-up-child')).toBe(c.label.split(':')[1] === 'w977-two');
       }
       expect(new Set(result.auditors.calls.map((c: { call: string }) => c.call)).size).toBe(calls.length);
+    }
+  });
+
+  it('G205: every slice of a counted run and of a calibration and of the holdout gets two assessors told the same, whatever the caller says', async () => {
+    const counted = { ...ARGS, counted: true, instrument: { digest: DIGEST }, calibrations: [await madeWithThesePrompts()] };
+    const holdout = { ...ARGS };                      // neither counted nor a calibration, with auditors launched as for one
+    for (const base of [counted, CAL_ARGS, holdout]) {
+      const auditors = { ...AUDITORS, run: base === counted ? 'counted' : 'calibration' };
+      for (const said of [{}, { two_assessors: null }, { two_assessors: base.slices.slices[0].id }]) {
+        const { result, calls } = await run({ ...base, auditors, ...said }, plantedRun);
+        const ids = base.slices.slices.map((s: { id: string }) => s.id);
+        const assess = calls.filter(c => c.phase === 'Assess');
+        expect(assess.map(c => c.label).sort()).toEqual(ids.flatMap((id: string) => [`assess:${id}:a`, `assess:${id}:b`]).sort());
+        const words = (l: string) => assess.find(c => c.label === l)!.prompt.split('\n').slice(1, -1).join('\n');
+        for (const id of ids) expect(words(`assess:${id}:a`)).toBe(words(`assess:${id}:b`));
+        expect(result.slices.every((s: { two_assessors: boolean }) => s.two_assessors === true)).toBe(true);
+        expect(result.agents.map((a: { role: string }) => a.role)).toEqual(['assessor', 'assessor_b', 'refuter']);
+      }
+      const one = await run({ ...base, auditors }, c => (c.label.endsWith(':b') ? null : plantedRun(c)));
+      expect(one.result.slices.every((s: { status: string }) => s.status === 'failed')).toBe(true);
     }
   });
 
@@ -408,7 +429,8 @@ describe('the record names its agents by slot, never by a model it was not given
   it('a calibration and a counted run of one configuration carry the same prompt digests; another configuration does not', async () => {
     const cal = await run(CAL_ARGS, plantedRun);
     const counted = await run({ ...ARGS, head: 'b'.repeat(40), date: '2026-12-20', base: 'http://127.0.0.1:8100' }, plantedRun);
-    const digests = (r: { agents: { prompt_sha256: string }[] }) => r.agents.map(a => a.prompt_sha256);
+    const digests = (r: { agents: { role: string; prompt_sha256: string }[] }) =>
+      ['assessor', 'refuter'].map(role => r.agents.find(a => a.role === role)!.prompt_sha256);
     expect(digests(cal.result)).toEqual(digests(counted.result));
     const local = await run({ ...ARGS, configuration: 'local_model' }, plantedRun);
     expect(digests(local.result)[0]).not.toBe(digests(counted.result)[0]);

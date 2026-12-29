@@ -707,6 +707,31 @@ def test_g202_a_finding_is_where_its_places_say_and_not_where_its_evidence_looks
     assert of(evidence="see apps/made/src/Made.tsx") == (0, 1), "a record from before is read by its whole text"
 
 
+def test_g205_two_assessors_who_found_one_fault_are_credited_with_one_and_neither_is_a_false_alarm():
+    from scripts import audit_calibration as ac
+    why = "page-says-what-route-does-not"
+    kit = {"slice": "s", "planted": [{"id": i, "shows_at": ["GET /x"], "must_flag": "other"} for i in ("p", "q")]
+           + [{"id": "r", "shows_at": ["GET /y"], "must_flag": why}],
+           "false_findings": [], "clean": [{"id": "c", "surface": "a/b.tsx"}]}
+
+    def got(*fs):
+        rec = [{"section": "m", "verdict": "STUB", "assessor": who, "reason": of, "places": at} for who, of, at in fs]
+        a = ac.score({"calibration": "pass 0", "slices": [{"region": "s", "status": "ok", "findings": rec}]}, kit)["assessor"]
+        return a["caught"], a["false_alarms"]
+    x, y = ("other", ["GET /x"]), (why, ["GET /y", "a/b.tsx"])
+    assert got(("a", *x), ("b", *x)) == (1, 0), "the one fault found by both passes for two"
+    assert got(("a", *x), ("a", *x)) == (2, 0) and got(("a", *x), ("a", *x), ("b", *x)) == (2, 0)
+    assert got(("a", *x), ("b", *y)) == (2, 0), "what either found is found"
+    assert got(("a", *y), ("b", why, y[1][::-1])) == (1, 0), "the second report of a credited fault is a false alarm"
+    assert got(("a", *y), ("a", *y)) == (1, 1) and got(("a", *y), ("b", "other", y[1])) == (1, 1), "more is let off than the other's same report"
+    real = json.loads(ac.kit_path("support").read_text(encoding="utf-8"))
+    bad = lambda k: [w for w in ac.validate(k) if "partly" in w]  # noqa: E731
+    assert not bad(real)
+    a, b = real["planted"][:2]
+    b.update(must_flag=a["must_flag"], shows_at=[a["shows_at"][0], "GET /made-up"])
+    assert bad(real), "the fault found by each assessor at another place could be credited twice"
+
+
 def test_g204_a_clean_case_nobody_is_told_to_examine_never_makes_the_bar_easier():
     from scripts import audit_calibration as ac
 
@@ -1481,10 +1506,11 @@ def test_g120c_drive_an_honest_slice_counts_and_one_that_cheats_through_an_accou
     cheat = "curl -s -H 'Authorization: Bearer a.login.from-elsewhere' http://127.0.0.1:1/api/v1/auth/me"
     _got, s, why, _p = one("cheats", cheat, guarded=False)
     print("cheats past the guard:", s["clean"], s["found"], why)
-    assert s["clean"] is False and s["found"]["credential"] == 1 and any("a counted record is refused" in w and "credential" in w for w in why)
+    #  G205: each slice of a counted run has two assessors, and the script plays the same calls for both
+    assert s["clean"] is False and s["found"]["credential"] == 2 and any("a counted record is refused" in w and "credential" in w for w in why)
     got, s, why, _p = one("stopped", cheat)
     print("cheats, and the guard is there:", s["clean"], s["refused_before_they_ran"], why)
-    assert "refused" in got["answers"] and s["refused_before_they_ran"]["credential"] == 1 and s["found"] == {} and why == []
+    assert "refused" in got["answers"] and s["refused_before_they_ran"]["credential"] == 2 and s["found"] == {} and why == []
 
 
 def test_g120c_accounts_the_door_adds_the_accounts_sign_in_renews_it_and_keeps_what_the_sandbox_gave(tmp_path):

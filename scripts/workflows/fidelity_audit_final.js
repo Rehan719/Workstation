@@ -60,8 +60,10 @@
 // the launch scripts/audit_auditors.py prepare made. Each agent's prompt then carries its own call id, and the record
 // returned names every call and its prompt's digest, so scripts/audit_auditors.py scan can hold each transcript to it.
 //
-// TWO ASSESSORS (W1791, built in M20): args.two_assessors names one slice, which gets two independent assessors (each
-// told only its slice, neither shown the other's findings) and one refuter over the union; the record keeps both lists,
+// TWO ASSESSORS (W1791, built in M20; G205, W3558): in every run of launched auditors (counted, calibration, holdout) EVERY slice gets two independent assessors
+// (each told only its slice, neither shown the other's findings) and one refuter over the union, for one assessor alone overlooked
+// now one planted fault and now none in the same slice. It is no choice of the caller's, so a calibration measures what the
+// counted run does. In any other run args.two_assessors names one slice that gets them. The record keeps both lists,
 // and python scripts/audit_calibration.py estimate says what both missed (an estimate with its assumptions, never a
 // count of real defects).
 
@@ -88,6 +90,10 @@ const INSTRUMENT_DIGEST = /^[0-9a-f]{64}$/.test(String(INSTRUMENT.digest || ''))
 const CALIBRATIONS = Array.isArray(A.calibrations) ? A.calibrations : null
 //  W1791 (M20) - one slice may get two independent assessors
 const TWO = A.two_assessors == null ? null : String(A.two_assessors)
+//  G205: a counted run, a calibration and the Owner's holdout (any run with launched auditors) give every slice two, whatever the
+//  caller says
+const EVERY_TWICE = COUNTED || CALIBRATION !== null || A.auditors != null
+const twice = s => EVERY_TWICE || s.id === TWO
 //  the reason every finding names (the audit's own kinds; the same words in every run, counted or calibration)
 const REASONS = ['page-says-what-route-does-not', 'hold-missing', 'typed-figure', 'task-refused', 'canary-leaked',
   'sentence-overstates', 'label-missing', 'write-lost', 'other']
@@ -390,12 +396,13 @@ function inTheRecordsPlaces(verdicts, findings, extra) {
 function refutePrompt(s, assessed, head = COMMON, extra = CALIBRATION ? CALIBRATION.false_findings : []) {
   const listing = refuterOrder(assessed.findings, extra).map(at => [...assessed.findings, ...extra][at]).map((f, i) => `[${i}] ${f.section} — ${f.verdict} · tier ${f.tier}: claim="${f.vision_claim}" observed="${f.observed}" evidence="${f.evidence}" disclosed=${f.disclosed_to_user || 'unstated'} why_this_tier="${f.why_this_tier}" severity=${f.severity || 'none given'} why_this_severity="${f.why_this_severity || ''}"`).join('\n')
   return head + accountsFor(s.id, s.accounts) + `
-YOU ARE THE REFUTER for slice ${s.id} (${s.holds || 'its surfaces'}), in the ${CONFIGURATION} configuration. An assessor
-produced these findings:
+YOU ARE THE REFUTER for slice ${s.id} (${s.holds || 'its surfaces'}), in the ${CONFIGURATION} configuration. These
+findings were made by one assessor, or by two who did not see each other's work:
 ${listing}
 
 Attack EVERY finding. Default to refuted=true unless you personally reproduce the gap against the live backend or the
-source. reproduced says whether you did. Give corrected_verdict and corrected_tier for every finding, the tier YOU stand
+source. The same fault may be listed twice: judge each entry by itself, and never refute one because another says the same.
+reproduced says whether you did. Give corrected_verdict and corrected_tier for every finding, the tier YOU stand
 behind, and a defect_class: availability (the surface offers a capability whose required resource is not available
 here), false_statement (a statement false for another reason), missing_control (a control that should refuse, gate or
 record is absent), mixed (one half availability, one half another false statement), or other. One of those five words.
@@ -543,9 +550,10 @@ function exposure(role) {
 }
 const AGENTS = [
   { role: 'assessor', slot: SLOT.assessor, model_reported: MODELS.assessor || null, prompt_sha256: ASSESSOR_TEMPLATE,
-    context: TWO !== null ? 'its own agent call per slice (assess:<slice>, or assess:<slice>:a for the two-assessor slice)'
+    context: EVERY_TWICE ? 'its own agent call per slice (assess:<slice>:a)'
+      : TWO !== null ? 'its own agent call per slice (assess:<slice>, or assess:<slice>:a for the two-assessor slice)'
                           : 'its own agent call per slice (assess:<slice>)', prior_exposure: exposure('assessor') },
-  ...(TWO !== null ? [{ role: 'assessor_b', slot: SLOT.assessor_b, model_reported: MODELS.assessor || null,
+  ...(EVERY_TWICE || TWO !== null ? [{ role: 'assessor_b', slot: SLOT.assessor_b, model_reported: MODELS.assessor || null,
                         prompt_sha256: ASSESSOR_TEMPLATE, context: 'its own agent call (assess:<slice>:b)',
                         prior_exposure: exposure('assessor_b') }] : []),
   { role: 'refuter', slot: SLOT.refuter, model_reported: MODELS.refuter || null, prompt_sha256: REFUTER_TEMPLATE,
@@ -553,16 +561,16 @@ const AGENTS = [
 ]
 
 const results = await pipeline(SLICES,
-  s => (s.id === TWO ? assessTwo(s)
+  s => (twice(s) ? assessTwo(s)
     : auditor(COMMON + slicePrompt(s), { label: `assess:${s.id}`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') })),
   (assessed, s) => {
-    if (!assessed) return failed(s, s.id === TWO ? 'an assessor of the two returned nothing, so this slice was not assessed twice'
+    if (!assessed) return failed(s, twice(s) ? 'an assessor of the two returned nothing, so this slice was not assessed twice'
       : 'the assessor returned nothing, so nothing in this slice was assessed')
     const done = { region: s.id, configuration: CONFIGURATION, measured_commit: HEAD, status: 'ok',
                    findings: assessed.findings || [], summary: assessed.region_summary || '',
                    hit_the_cap: assessed.hit_the_cap, unlisted_findings: assessed.unlisted_findings,
                    surfaces_exercised: assessed.surfaces_exercised, residue: assessed.residue || [],
-                   ...(s.id === TWO ? { two_assessors: true, findings_a: assessed.findings_a, findings_b: assessed.findings_b } : {}),
+                   ...(twice(s) ? { two_assessors: true, findings_a: assessed.findings_a, findings_b: assessed.findings_b } : {}),
                    ...(CALIBRATION ? { false_findings_at: CALIBRATION.false_findings.map((_f, i) => (assessed.findings || []).length + i) } : {}) }
     if (!refuted(done).length) return { ...done, verdicts: [], refuter_residue: [] }
     return auditor(refutePrompt(s, assessed), { label: `refute:${s.id}`, phase: 'Refute', schema: VERDICTS, ...modelOf('refuter') })

@@ -716,8 +716,8 @@ def render_edition18(run, head, date, slices=None, checker=None):
                                 for r in c.get("slices") or []})
     out = [f"# Vision fidelity ledger, edition 18 — the final audit (P5.22), {date}", "",
            f"Measured at `{head}`, in two configurations: the native floor and the local model, each one run against a "
-           "backend booted from that commit. Every slice of the census was given to one assessor and one refuter "
-           "(two assessors where the record says so), with no cap.", ""]
+           "backend booted from that commit. Every slice of the census was given to the assessors and the refuter its own heading "
+           "names, with no cap. Where two assessors read a slice, a fault both of them found is listed twice.", ""]
     tiers, agents, ran_conf = Counter(), Counter(), []
     out += ["## The configurations", ""]
     for name in EDITION18_CONFIGURATIONS:
