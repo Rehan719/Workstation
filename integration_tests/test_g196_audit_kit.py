@@ -29,7 +29,9 @@ def test_g196_the_fields_a_kit_is_asked_for_are_the_workflows_own():
     prompt = WORKFLOW[WORKFLOW.index("function refutePrompt"):].split("\n")[1]
     printed = set(re.findall(r"\$\{f\.(\w+)", prompt))
     assert len(required) >= 9 and len(printed) >= 9
-    assert set(ac.FINDING_FIELDS) == required | printed
+    #  G201: every finding gives its reason too, for the score alone. The refuter is never shown one, so a kit's needs none
+    assert "reason" in required and "reason" not in printed
+    assert set(ac.FINDING_FIELDS) == (required - {"reason"}) | printed
 
 
 def test_g196_every_false_finding_of_every_kit_is_whole_and_handed_on_in_its_own_words():

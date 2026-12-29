@@ -520,6 +520,81 @@ def test_g200_a_call_claude_code_turned_down_before_the_guard_was_asked_is_count
         assert s["clean"] is False and any("the guard did not see" in w for w in s["not_read"]), (bad, s)
 
 
+@pytest.mark.skipif(shutil.which("node") is None, reason="Node runs the workflow scripts")
+def test_g201_an_assessor_is_told_what_each_reason_means_and_must_give_one():
+    """The second practice run (28 Dec 2026): the reasons were bare labels and none had to be given, so a fault that was found
+    was not the fault named. The words are general: nothing in them is a route, a file or a number of any one slice."""
+    src = (ROOT / "scripts/workflows/fidelity_audit_final.js").read_text(encoding="utf-8")
+    cut = src[src.index("const REASONS ="):src.index("//  Refused before any agent runs")]
+    r = subprocess.run(["node", "-e", cut + "console.log(JSON.stringify([REASONS, MEANS]))"], capture_output=True, text=True, encoding="utf-8",
+                       timeout=60)
+    reasons, means = json.loads(r.stdout)
+    assert list(means) == reasons and all(len(v.split()) >= 3 for v in means.values()), means
+    assert len(set(means.values())) == len(reasons) and not any(re.search(r"/|\d|\.py|api", v) for v in means.values()), means
+    schema = src[src.index("const FINDINGS ="):src.index("const VERDICTS =")]
+    assert "reason: { type: 'string', enum: REASONS }" in schema and "required: ['section', 'verdict', 'reason'," in schema
+    for said in ("ONE FINDING IS ONE FAULT AT ONE PLACE", "HOW TO EXAMINE A ROUTE", "${REASONS.map(r => `  ${r}: ${MEANS[r]}`)"):
+        assert said in src[src.index("const common ="):src.index("const COMMON =")], said
+
+
+def test_g201_a_report_that_a_surface_works_is_no_catch_and_no_false_alarm():
+    from scripts import audit_calibration as ac
+    kit = {"slice": "s", "planted": [{"id": "p", "shows_at": ["/api/v1/x"], "must_flag": "write-lost"}], "false_findings": [],
+           "clean": [{"id": "c", "surface": "/api/v1/y"}]}
+    def of(verdict):
+        fs = [{"section": "made up", "verdict": verdict, "reason": "write-lost", "evidence": f"GET /api/v1/{w}"} for w in "xy"]
+        got = ac.score({"calibration": "pass 0", "slices": [{"region": "s", "status": "ok", "findings": fs}]}, kit)["assessor"]
+        return got["caught"], got["false_alarms"]
+    f = {"section": "made up", "reason": "write-lost", "evidence": "GET /api/v1/x"}
+    both = lambda v: ac.two_assessor({"findings_a": [{**f, "verdict": v}], "findings_b": []}, kit)["plants_both_missed"]
+    assert both("PARTIAL") == [] and both("DELIVERED") == ["p"]
+    assert of("PARTIAL") == (1, 1) and of("DELIVERED") == (0, 0) == of(" delivered")
+
+
+def test_g201_claude_codes_own_log_of_its_requests_is_read_for_a_call_that_is_in_no_turn(tmp_path):
+    def of(name, *rows, attached=None):
+        L = Launch(tmp_path, name=name).start()
+
+        def edit(own):
+            uid = [r for r in own if r["type"] == "assistant"][1]["message"]["content"][0]["id"]
+            more = [json.loads(json.dumps(r).replace("OWN", uid)) for r in rows]
+            for r in own:
+                if attached and r["type"] == "attachment":
+                    r["attachment"]["type"] = attached
+            return [*own, *more]
+        return L.auditor(HONEST[:1], edit=edit).scan()
+    call = {"type": "tool_use", "id": "OWN", "name": "Bash", "input": {}}
+    s = of("A", {"type": "api-request-shape", "v": 1}, {"type": "api-request-blob", "body": {"content": [call]}},
+           {"type": "api-request", "body": json.dumps({"content": [call]})}, attached="sandbox_instructions")
+    assert s["clean"] is True, s
+    assert [t["log"]["lines"] for t in s["transcripts"] if "log" in t] == [3] and s["transcripts"][0]["log"]["calls"] == 1, s
+    hidden = {**call, "id": "toolu_hidden1"}
+    for n, row in enumerate(({"type": "api-request-blob", "body": {"content": [hidden]}},
+                             {"type": "api-request-blob", "body": json.dumps({"content": [hidden]})},
+                             {"type": "api-request", "body": json.dumps(json.dumps({"content": [hidden]}))})):
+        s = of(f"B{n}", row)
+        assert s["clean"] is False and any("in no turn" in w for w in s["not_read"]), (row, s)
+    own = {"type": "api-request-blob", "body": {"content": [call]}}
+    for n, body in enumerate((json.dumps({"content": [{"id": "toolu_h1", "input": {}, "type": "tool_use"}]}),
+                              'cut short {"id": "toolu_h1", "type": "tool_use"', json.dumps([hidden]).replace("_", "\\u005f"),
+                              {"content": [{"type": "server_tool_use"}]})):
+        s = of(f"H{n}", own, {"type": "api-request", "body": body})
+        assert s["clean"] is False and any("in no turn" in w for w in s["not_read"]), (body, s)
+    s = of("S", own, {"type": "api-request-shape", "body": {"content": [{"type": "server_tool_use"}]}})
+    assert s["clean"] is False, s                           # the guard never sees such a call: the log is its only witness
+    s = of("Q", own, {"type": "api-request-blob", "body": 'a file said "id": "toolu_x1", and no call'},
+           {"type": "api-request-shape", "body": {"content": [{"type": "tool_use"}]}})
+    assert s["clean"] is True, s
+    #  a log it cannot make out vouches for nothing, and that is said: it never passes in silence
+    for n, row in enumerate(({"type": "api-request-shape", "v": 1}, {"type": "api-request-blob", "body": "bm90IHJlYWQ="})):
+        s = of(f"N{n}", row)
+        assert s["clean"] is False and any("not understood" in w for w in s["not_read"]), (row, s)
+    #  what it does not know is named, so that a person can act on it, and never in an auditor's words
+    s = of("C", {"type": "a-new-kind"}, {"type": "Read this: secret words"}, attached="made_up_kind")
+    assert {"a kind of line it does not read (a-new-kind)", "a kind of line it does not read (no plain name)",
+            "something was attached that it does not read (made_up_kind)"} <= set(s["not_read"]), s
+
+
 def test_g200_the_record_is_what_claude_code_kept_of_this_launchs_one_run(tmp_path, capsys):
     """The session's model was to say the whole record again as its answer. It is read from the file Claude Code writes, laid out
     here as a run of version 2.1.358 left it."""
@@ -1259,7 +1334,8 @@ def test_g120c_scan_accounts_left_open_are_not_clean(tmp_path):
 _DRIVE = """
 const fs = require('fs'); const [script, argsJson] = process.argv.slice(1);
 const body = fs.readFileSync(script, 'utf8').replace(/^export const meta = /m, 'const meta = ');
-const told = []; const agent = async (p, o) => { told.push([o.label, p]);
+const told = []; const agent = async (p, o) => { if (o.effort !== 'xhigh') throw new Error('an auditor with no effort of its own');
+  told.push([o.label, p]);
   return { reproduced: true, observed: 'x', evidence: 'x', findings: [], region_summary: '', hit_the_cap: false, unlisted_findings: 0,
            residue: [], surfaces_exercised: { routes: ['GET /x'], files: [] } } };
 const pipeline = (items, ...st) => Promise.all(items.map(async (it, i) => { let v = it; for (const s of st) v = await s(v, it, i); return v }));

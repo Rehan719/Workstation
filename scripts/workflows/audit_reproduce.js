@@ -104,7 +104,7 @@ function auditor(body, opts) {
   const call = sha256(`${AUDITORS.launch_id}|${opts.label}`).slice(0, 32)
   const told = `AUDITOR CALL ${call}\n${body}\nEND OF AUDITOR CALL ${call}`
   CALLS.push({ call, label: opts.label, prompt_sha256: sha256(told) })
-  return agent(told, opts)
+  return agent(told, { ...opts, effort: 'xhigh' })          // G201: as the run's own auditors, never what the session began with
 }
 
 const RESULT = {
