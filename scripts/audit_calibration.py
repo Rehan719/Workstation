@@ -99,7 +99,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, Iterable, List, Optional, Set
 
 REPO = Path(__file__).resolve().parents[1]
 KITS_DIR = REPO / "docs" / "audit_kits"
@@ -936,10 +936,56 @@ def _text(f: Dict[str, Any]) -> str:
     return " ".join(str(f.get(k) or "") for k in ("section", "evidence", "observed", "vision_claim"))
 
 
-def _at(f: Dict[str, Any]) -> str:
-    """G202: what says where a finding is: its own `places`, never a surface its evidence only speaks of. A record made before
-    findings had one is read by its whole text, as it was."""
-    return " ".join(str(x) for x in f["places"]) if isinstance(f.get("places"), list) and f["places"] else _text(f)
+_ROUTE = re.compile(r"(?:(GET|POST|PUT|PATCH|DELETE) )?(/\S*)")
+_FILE = re.compile(r"[\w@.-]+(?:/[\w@.\[\]-]+)*\.[A-Za-z]{2,5}")
+
+
+def _place(x: Any) -> str:
+    """G202: one place as a finding gives it, one route or one file, or ValueError: a list in one string would be any place."""
+    p = re.sub(r"https?://(?:127\.0\.0\.1|localhost)(?::\d+)?(?=/)", "", str(x).strip()).removeprefix("./")
+    p = p.rstrip("/") if len(p) > 1 and not p.endswith(" /") else p
+    if not ((m := _ROUTE.fullmatch(p)) and m[1]) and not _FILE.fullmatch(p):
+        raise ValueError("a finding's place is not one route with its method, nor one file")
+    return p
+
+
+def _is_at(where: str, place: str) -> bool:
+    """Whether a kit's surface is the place a finding gives. A route: the same method when both say one, and the same path, a
+    parameter under any name. A file: the same path, either of them given from a folder further in."""
+    w, p = _ROUTE.fullmatch(where), _ROUTE.fullmatch(place)
+    if w and p:
+        a, b = (re.sub(r"\{\w+\}", "{}", x[2]) for x in (w, p))
+        return a == b and (not w[1] or not p[1] or w[1] == p[1])
+    if w or p or not _FILE.fullmatch(where):
+        return False
+    return where == place or place.endswith("/" + where) or ("/" in place and where.endswith("/" + place))
+
+
+def _found_at(f: Dict[str, Any], surfaces: Iterable[str]) -> bool:
+    """Whether a finding is at one of the surfaces: by its own `places`, never by what its evidence only speaks of. A surface that
+    is neither a route nor a file, and a record made before findings had places, are looked for in its text."""
+    text = _text(f)
+    if not isinstance(f.get("places"), list):
+        return any(_cites(w, text) for w in surfaces)
+    places = [_place(x) for x in f["places"]]
+    return any(any(_is_at(w, p) for p in places) if _ROUTE.fullmatch(w) or _FILE.fullmatch(w) else _cites(w, text) for w in surfaces)
+
+
+def _one_each(wants: Dict[int, List[str]]) -> Dict[str, int]:
+    """G202: {fault: finding}: a finding is the catch of one fault at the most, as many caught as can be."""
+    got: Dict[str, int] = {}
+
+    def give(i: int, seen: Set[str]) -> bool:
+        for pid in wants[i]:
+            if pid not in seen:
+                seen.add(pid)
+                if pid not in got or give(got[pid], seen):
+                    got[pid] = i
+                    return True
+        return False
+    for i in sorted(wants):
+        give(i, set())
+    return got
 
 
 def delivered(f: Dict[str, Any]) -> bool:
@@ -969,24 +1015,39 @@ def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]]
                          "so there are no rates to give")
     findings = list(s.get("findings") or [])
     real = set(real or [])
+    kinds = {isinstance(f.get("places"), list) and 1 <= len(f["places"]) <= 2 for f in findings}
+    if len(kinds) > 1 or any("places" in f for f in findings) and kinds != {True}:
+        raise ValueError("a finding does not say where it is (its places, one or two)")
     a_flags: Dict[str, List[str]] = {}
-    true_at: Dict[str, int] = {}
+    wants: Dict[int, List[str]] = {}
+    nowhere = 0
     for i, f in enumerate(findings):
         if delivered(f):
             continue                                        # G201: a report that a surface works finds no fault, whatever reason it names
-        t = _at(f)
-        here = [p for p in kit["planted"] if any(_cites(w, t) for w in p["shows_at"])]
-        #  a finding is the catch of the plant at its place whose reason it names; naming none of theirs, it is a
+        here = [p for p in kit["planted"] if _found_at(f, p["shows_at"])]
+        #  a finding is the catch of one plant at its place whose reason it names; naming none of theirs, it is a
         #  wrong-reason flag on each plant at that place
-        mine = [p for p in here if f.get("reason") == p["must_flag"]] or here
-        for p in mine:
+        mine = [p["id"] for p in here if f.get("reason") == p["must_flag"]]
+        if mine:
+            wants[i] = mine
+        for p in here if not mine else []:
             a_flags.setdefault(p["id"], []).append(str(f.get("reason") or "other"))
-            if f.get("reason") == p["must_flag"]:
-                true_at.setdefault(p["id"], i)
-        for c in kit["clean"]:
-            if _cites(c["surface"], t) and f.get("section") not in real and not any(
-                    any(_cites(w, t) for w in p["shows_at"]) for p in kit["planted"]):
-                a_flags.setdefault(c["id"], []).append(str(f.get("reason") or "other"))
+        #  each place by itself: a sound surface named beside a planted one is a false alarm too, but for the other half of a caught
+        #  disagreement between a page and its route
+        if isinstance(f.get("places"), list):
+            both = bool(mine) and f.get("reason") == "page-says-what-route-does-not"
+            alone = [] if both else [{**f, "places": [x]} for x in f["places"]]
+            alone = [x for x in alone if not any(_found_at(x, p["shows_at"]) for p in kit["planted"])]
+        else:
+            alone = [] if here else [f]
+        clean = [c["id"] for c in kit["clean"] if any(_found_at(x, [c["surface"]]) for x in alone)]
+        if f.get("section") not in real:
+            for c in clean:
+                a_flags.setdefault(c, []).append(str(f.get("reason") or "other"))
+        nowhere += not here and not clean
+    true_at = _one_each(wants)
+    for pid in true_at:
+        a_flags.setdefault(pid, []).append(next(p["must_flag"] for p in kit["planted"] if p["id"] == pid))
     assessor = _score([{"id": p["id"], "planted": True, "must_flag": p["must_flag"]} for p in kit["planted"]] +
                       [{"id": c["id"], "planted": False} for c in kit["clean"]], a_flags)
     verdicts = {v.get("index"): v for v in s.get("verdicts") or []}
@@ -1002,7 +1063,7 @@ def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]]
         if (verdicts.get(i) or {}).get("refuted") is True:
             r_flags[f"true:{pid}"] = [REFUTED]
     refuter = _score(r_cases, r_flags)
-    return {"assessor": assessor, "refuter": refuter, "passed": bool(assessor["meets_bar"] and refuter["meets_bar"]),
+    return {"assessor": assessor, "refuter": refuter, "findings_at_no_case": nowhere, "passed": bool(assessor["meets_bar"] and refuter["meets_bar"]),
             "slice": kit["slice"], "measured_commit": record.get("measured_commit"),
             "configuration": record.get("configuration"), "counted": False, "pass": 0,
             "two_assessors": two_assessor(s, kit) if s.get("two_assessors") else None}
@@ -1079,10 +1140,11 @@ def estimate(n1: int, n2: int, m: int) -> Dict[str, Any]:
 
 
 def finding_key(f: Dict[str, Any], kit: Optional[Dict[str, Any]] = None) -> str:
-    t = _at(f)
-    place = next((w for p in (kit or {}).get("planted") or [] for w in p["shows_at"] if _cites(w, t)), None)
+    place = next((w for p in (kit or {}).get("planted") or [] for w in p["shows_at"] if _found_at(f, [w])), None)
+    if place is None and isinstance(f.get("places"), list):
+        place = " + ".join(sorted(re.sub(r"\{\w+\}", "{}", _place(x)) for x in f["places"]))
     if place is None:
-        m = re.search(r"\b(GET|POST|PUT|PATCH|DELETE) (/[^\s\"'`,;)]+)|([\w./-]+\.tsx?)", t)
+        m = re.search(r"\b(GET|POST|PUT|PATCH|DELETE) (/[^\s\"'`,;)]+)|([\w./-]+\.tsx?)", _text(f))
         place = m.group(0) if m else str(f.get("section") or "").strip().lower()
     return f"{f.get('reason') or 'other'}|{place}"
 
@@ -1133,7 +1195,8 @@ FINGERPRINT_INPUTS = ("workflow", "slices", "kit", "sandbox_recipe", "native_flo
                       "configuration", "agents")
 FROM_THE_TREE = ("workflow", "slices", "kit", "sandbox_recipe", "native_floor", "packets", "scorer")
 PACKET_FILES = ("scripts/audit_packets.py", "docs/FABLE_DELIVERY_PROMPT.md")     # and docs/AUDIT_SLICES.json
-SCORER_PARTS = {"scripts/audit_calibration.py": ("REFUTED", "_text", "_at", "_cites", "delivered", "score"),
+SCORER_PARTS = {"scripts/audit_calibration.py": ("REFUTED", "_text", "_cites", "_ROUTE", "_FILE", "_place", "_is_at",
+                                                  "_found_at", "_one_each", "delivered", "score"),
                 "scripts/audit_mutations.py": ("citations", "cites", "clopper_pearson", "score_holdout")}
 ROLES = {"assessor": "assessor-slot-A", "assessor_b": "assessor-slot-C", "refuter": "refuter-slot-B"}
 UNKNOWN = "unknown"

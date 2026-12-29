@@ -467,7 +467,7 @@ jobs:
       #  as spine.yml's backend job makes the box possible on a throwaway runner
       - name: Install bubblewrap and allow unprivileged user namespaces
         run: |
-          sudo apt-get install -y bubblewrap > /dev/null
+          sudo apt-get install -y bubblewrap socat > /dev/null
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       #  G157 (FU-2950): each release file from its maker's own release page, at the pin's version, held to the pin's sha256
       #  before anything opens it (locks/worker/agents.json; the driver compares it again). OpenHands is not fetched (one of

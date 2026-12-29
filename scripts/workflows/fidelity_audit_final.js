@@ -295,8 +295,9 @@ list is how a reader tells the two apart.
 EVERY finding's \`section\` is its ONE-LINE TITLE — a sentence naming what is wrong, not a section number.
 EVERY finding's \`reason\` is one of these, the one that says what is wrong and not what follows from it:
 ${REASONS.map(r => `  ${r}: ${MEANS[r]}`).join('\n')}
-EVERY finding's \`places\` says where the fault is and nothing else: the one route (as "METHOD /path") or page file, written as your
-slice lists it, or the two when the fault is between a page and its route. A surface you only compare with, or found sound, is
+EVERY finding's \`places\` says where the fault is and nothing else, one entry for one place: the route as your slice lists it
+("METHOD /path"), or the full path from the repo root of the page or source file where the fault is; two entries only when the
+fault is a disagreement between a page and its route. A surface you only compare with, or found sound, is
 named in \`evidence\` and never in \`places\`. Give in \`evidence\` what shows the fault, the surface it is at included.
 RESIDUE. In \`residue\` list, one line each, every record your probes left in a live store (what and where), and anything
 you observed that is NOT one of your findings and a person should read: a defect outside your slice, a privacy or
@@ -322,7 +323,7 @@ const SEVERITIES = ['critical', 'high', 'medium', 'low']
 const FINDINGS = { type: 'object', properties: { findings: { type: 'array', items: { type: 'object', properties: {
   section: { type: 'string' }, verdict: { type: 'string' }, reason: { type: 'string', enum: REASONS },
   //  G202: where the fault is, apart from every other surface its evidence speaks of
-  places: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 2 },
+  places: { type: 'array', items: { type: 'string', pattern: '^((GET|POST|PUT|PATCH|DELETE) /[^ ]*|[^ /][^ ]*[.][A-Za-z]{2,5})$' }, minItems: 1, maxItems: 2 },
   tier: { type: 'number' }, why_this_tier: { type: 'string' },
   vision_claim: { type: 'string' }, observed: { type: 'string' }, evidence: { type: 'string' },
   disclosed_to_user: { type: 'string' }, smallest_honest_fix: { type: 'string' },
@@ -359,7 +360,9 @@ API ROUTES (${s.routes.length}):
 ${s.routes.join('\n')}
 PAGES (${s.pages.length}):
 ${s.pages.join('\n')}
-WHAT THIS SLICE MUST DO (${(s.requirements || []).length} requirement(s) of the plan, each with what would accept it; none says
+${(s.beside || []).some(b => (b.modules || []).length) ? `SOURCE FILES ASSESSED WITH THIS SLICE (no route of their own serves them; read them, and the routes that use them):
+${s.beside.flatMap(b => (b.modules || []).map(m => `${m.replaceAll('.', '/')}.py`)).join('\n')}
+` : ''}WHAT THIS SLICE MUST DO (${(s.requirements || []).length} requirement(s) of the plan, each with what would accept it; none says
 whether it is met - that is what you measure):
 ${(s.requirements || []).map(r => `${r.id}: ${r.statement || ''}\n  ACCEPT: ${r.accept}`).join('\n') || 'none is named for this slice'}`
 }
@@ -502,6 +505,7 @@ function sha256(text) {
 }
 const TEMPLATE_VALUES = { repo: '<REPO>', measured: 'HEAD <HEAD>, <DATE>', what: 'commit', base: '<BASE>' }
 const TEMPLATE_SLICE = { id: '<SLICE>', accounts: ['<ACCOUNT>'], holds: '<WHAT THE SLICE HOLDS>', routes: ['<ROUTE>'], pages: ['<PAGE>'],
+  beside: [{ holds: '<BESIDE>', modules: ['<MODULE>'] }],
   requirements: [{ id: '<ITEM>', statement: '<STATEMENT>', accept: '<ACCEPT>' }] }
 const TEMPLATE_FINDING = { section: '<SECTION>', verdict: '<VERDICT>', tier: '<TIER>', vision_claim: '<CLAIM>',
   observed: '<OBSERVED>', evidence: '<EVIDENCE>', disclosed_to_user: '<DISCLOSED>', why_this_tier: '<WHY>',

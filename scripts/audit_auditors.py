@@ -672,7 +672,7 @@ def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str,
             for b in content if isinstance(content, list) else []:
                 t = b.get("type") if isinstance(b, dict) else None
                 if t == "tool_use" and isinstance(b.get("id"), str) and b["id"] not in uses:
-                    uses[b["id"]] = {"tool": b.get("name"), "input": b.get("input"), "cwd": o.get("cwd")}
+                    uses[b["id"]] = {"tool": b.get("name"), "input": b.get("input"), "cwd": o.get("cwd"), "turn": (o.get("message") or {}).get("id")}
                 elif t not in ("text", "thinking", "redacted_thinking"):
                     not_known("a block it does not read")
             continue
@@ -730,14 +730,24 @@ def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str,
         for k in kinds:
             out["found"][k] = out["found"].get(k, 0) + 1
     out["ids"] = set(uses)
-    ran = [answers[i].get("is_error") is not True for i, u in uses.items()
-           if u["tool"] == "Bash" and i in answers and (ledger.get(i) or {}).get("ok") is True]
-    if ran and not any(ran):                                # G202: practice runs 2 and 3: judged by reading alone, and called clean
+    #  G202: practice runs 2 and 3 were judged by reading alone, and called clean: no command had run. A command that ended with an
+    #  exit code ran, but for the box's own failure to begin; a call to the sandbox is answered only when it did not fail
+    let = {i: answers[i] for i, u in uses.items() if u["tool"] == "Bash" and i in answers and (ledger.get(i) or {}).get("ok") is True}
+    failed = {i: _strings(x.get("content")) for i, x in let.items() if x.get("is_error") is True}
+    asks = {i for i in let if re.search(r"\bcurl\b", str((uses[i]["input"] or {}).get("command")))}
+    out["ran"] = {"commands": sum(i not in failed or re.match(r"Exit code \d+\b(?!\s*bwrap:)", failed[i]) is not None for i in let), "of": len(let),
+                  "calls_to_the_sandbox": len(asks - set(failed)), "of_calls": len(asks)}
+    if let and not out["ran"]["commands"]:
         not_known("not one command the guard let through ran, so the auditor never called the system")
+    elif asks and not asks - set(failed):
+        not_known("not one of the auditor's calls to the sandbox was answered")
     if requests:
         out["log"] = {"lines": requests, "calls": len(logged & set(uses)), "of": len(uses)}
     #  measured on four real auditors (G202): the log names every call but the answer handed back, which no later request repeats
-    if requests and {i for i, u in uses.items() if u["tool"] != ag.RETURNS} - logged:
+    last = {u["turn"] for u in uses.values() if u["tool"] == ag.RETURNS and u["turn"]}      # nor what was asked in that same turn
+    if requests and uses and not logged & set(uses):          # it was read and nothing in it was known: it vouches for nothing
+        not_known("Claude Code's log of its requests names none of the auditor's calls, so it was not understood")
+    elif requests and {i for i, u in uses.items() if u["tool"] != ag.RETURNS and u["turn"] not in last} - logged:
         not_known("Claude Code's log of its requests leaves out a call of the auditor's, so it was not understood whole")
     if logged - set(uses):
         not_known("Claude Code's log of its requests names a call that is in no turn")
@@ -828,7 +838,7 @@ def scan(record: Dict[str, Any], ctx: Dict[str, Any], statement: Dict[str, Any],
         for into, got in ((found, t["found"]), (refused, t["refused"])):
             for k, n in got.items():
                 into[k] = into.get(k, 0) + n
-        rows.append({"call": t["call"] if t["call"] in expected else None, "sha256": sha, "calls": t["calls"],
+        rows.append({"call": t["call"] if t["call"] in expected else None, "sha256": sha, "calls": t["calls"], "ran": t["ran"],
                      **({"log": t["log"]} if "log" in t else {})})
     for c in expected:
         if c not in seen:

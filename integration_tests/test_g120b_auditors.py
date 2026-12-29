@@ -549,6 +549,14 @@ def test_g202_an_auditor_whose_commands_never_ran_is_not_counted(tmp_path):
     s = of("A", 0)
     assert s["clean"] is False and any("never called the system" in w for w in s["not_read"]), s
     assert of("B", 1)["clean"] is True, "one command that ran: the others' failing is the auditor's own to say"
+    s = of("D", 1, [bash("ls docs"), *HONEST[:2]])
+    assert s["clean"] is False and any("calls to the sandbox" in w for w in s["not_read"]), s
+    assert s["transcripts"][0]["ran"] == {"commands": 1, "of": 3, "calls_to_the_sandbox": 0, "of_calls": 2}, s
+    for n, (said, clean) in enumerate((("Exit code 1\n", True), ("Exit code 1\nbwrap: setting up uid map: Operation not permitted", False),
+                                       ("Exit code 12\nbwrap: no", False))):
+        def ended(own, said=said):
+            next(r for r in own if r["type"] == "user" and isinstance(r["message"]["content"], list))["message"]["content"][0].update(content=said, is_error=True)
+        assert Launch(tmp_path, name=f"X{n}").start().auditor([bash("grep -rn made agentic_core")], edit=ended).scan()["clean"] is clean, said
     read = [("Read", {"file_path": "docs/README.md"})]
     s = Launch(tmp_path, name="C").start().auditor(read).scan()
     assert not any("never called the system" in w for w in s["not_read"]), s
@@ -590,7 +598,32 @@ def test_g202_a_finding_is_where_its_places_say_and_not_where_its_evidence_looks
     assert of(places=["POST /api/v1/x"], evidence="unlike GET /api/v1/y") == (1, 0)
     assert of(places=["GET /api/v1/other"], evidence="unlike /api/v1/y and /api/v1/x") == (0, 0)
     assert of(places=["GET /api/v1/y"], evidence="as /api/v1/x does") == (0, 1)
+    assert of(places=["GET /api/v1/x", "GET /api/v1/y"]) == (1, 1), "a sound surface beside a planted one is a false alarm too"
+    for bad in ([], ["GET /api/v1/x", "GET /a", "GET /b"], ["GET /api/v1/x GET /api/v1/y"], ["the support page"], ["/api/v1/x"], None):
+        with pytest.raises(ValueError, match="place|where it is"):
+            of(places=bad)
+    #  the two halves of one disagreement: caught, and its page is no false alarm
+    kit["planted"][0]["must_flag"] = "page-says-what-route-does-not"
+    assert of(places=["GET /api/v1/x", "GET /api/v1/y"], reason="page-says-what-route-does-not") == (1, 0)
+    #  one finding is the catch of one fault, and two findings of two, whichever is read first
+    twins = {**kit, "planted": [{"id": i, "shows_at": w, "must_flag": "other"} for i, w in (("p", ["/api/v1/x"]), ("q", ["/api/v1/x", "/api/v1/z"]))]}
+
+    def caught(*at):
+        fs = [{"section": "m", "verdict": "STUB", "reason": "other", "places": [w]} for w in at]
+        return ac.score({"calibration": "pass 0", "slices": [{"region": "s", "status": "ok", "findings": fs}]}, twins)["assessor"]["caught"]
+    assert caught("GET /api/v1/x") == 1 and caught("GET /api/v1/x", "GET /api/v1/z") == 2 == caught("GET /api/v1/z", "GET /api/v1/x")
     assert of(evidence="GET /api/v1/y") == (0, 1), "a record from before is read by its whole text"
+
+
+def test_g202_a_place_of_its_own_is_one_route_or_one_file():
+    from scripts.audit_calibration import _is_at, _place
+    f = "apps/workstation-superapp/src/pages/Made.tsx"
+    for where, said in (("GET /api/v1/x/{id}", "GET /api/v1/x/{x_id}"), ("/api/v1/x", "POST /api/v1/x/"), ("GET /api/v1/x", "GET http://127.0.0.1:9/api/v1/x"),
+                        (f, "./" + f), ("pages/Made.tsx", f), (f, "src/pages/Made.tsx"), ("Made.tsx", f), ("agentic_core/made/up.py", "agentic_core/made/up.py")):
+        assert _is_at(where, _place(said)), (where, said)
+    for where, said in (("GET /api/v1/x", "POST /api/v1/x"), ("GET /api/v1/x/{id}", "GET /api/v1/x/list"), ("GET /api/v1/x", "GET /api/v1/x/{id}"),
+                        (f, "Made.tsx"), (f, "other/pages/Made.tsx"), ("ages/Made.tsx", f), ("GET /api/v1/x", f)):
+        assert not _is_at(where, _place(said)), (where, said)
 
 
 def test_g202_a_place_is_read_as_an_assessor_writes_it_and_never_as_another_place():
