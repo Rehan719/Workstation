@@ -537,6 +537,22 @@ def test_g201_an_assessor_is_told_what_each_reason_means_and_must_give_one():
         assert said in src[src.index("const common ="):src.index("const COMMON =")], said
 
 
+def test_g202_a_place_is_read_as_an_assessor_writes_it_and_never_as_another_place():
+    """The third practice run (28 Dec 2026): a finding whose place ended its sentence, or was a whole address, had no place."""
+    from scripts.audit_calibration import _cites
+    r, t, f = "/api/v1/made/up", "/api/v1/made/{id}/up", "apps/workstation-superapp/src/pages/Made.tsx"
+    for where, said in ((r, "GET /api/v1/made/up answers"), (r, "It is at GET /api/v1/made/up."), (r, "at /api/v1/made/up.) Then"),
+                        (r, "curl http://127.0.0.1:8099/api/v1/made/up said"), (r, "/api/v1/made/up?x=1"), ("GET " + r, "GET http://localhost:1/api/v1/made/up."),
+                        (t, "POST /api/v1/made/{made_id}/up."), (t, "/api/v1/made/<id>/up"), (t, "/api/v1/made/:id/up"), (t, "/api/v1/made/m-12ab/up"),
+                        (t, t), (f, f + ":12"), (f, "src/pages/Made.tsx:12 says"), (f, "(src/pages/Made.tsx).")):
+        assert _cites(where, said), (where, said)
+    for where, said in ((r, "/api/v1/made/up/more"), (r, "/api/v1/made/upper"), (r, "/api/v1/made/up-to"), (r, "/api/v1/made/up.json"), (r, "/other/api/v1/made/up"),
+                        (r, "/api/v1/made/up/{id}"), (r, "https://example.org/api/v1/made/up"), (t, "/api/v1/made/list/up"), (t, "/api/v1/made//up"),
+                        ("/api/v1/made/{id}", "/api/v1/made/summary"), ("/api/v1/made/{id}", "/api/v1/made/m-1/up"),
+                        (f, "Made.tsx"), (f, "src/pages/Made.tsxx"), (f, "other/src/pages/Made.tsx"), (f, "src/pages/Made.test.tsx")):
+        assert not _cites(where, said), (where, said)
+
+
 def test_g201_a_report_that_a_surface_works_is_no_catch_and_no_false_alarm():
     from scripts import audit_calibration as ac
     kit = {"slice": "s", "planted": [{"id": "p", "shows_at": ["/api/v1/x"], "must_flag": "write-lost"}], "false_findings": [],

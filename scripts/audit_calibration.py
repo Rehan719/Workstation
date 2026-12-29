@@ -941,8 +941,14 @@ def delivered(f: Dict[str, Any]) -> bool:
 
 
 def _cites(where: str, text: str) -> bool:
-    """Whether a finding's text names a surface: the route template or file, not a longer one it begins."""
-    return re.search(r"(?<![\w/])" + re.escape(where) + r"(?![\w/{.-])", text) is not None
+    """Whether a finding's text names a surface: the route template or file, not a longer one it begins.
+    G202: also as an assessor writes one, which was read as no place at all: at the end of a sentence, as the sandbox's whole
+    address, with the parameter under another name or filled in with an id (a value that holds a digit), and a page's file from
+    its src/ folder. A bare file name, or a filled-in word that could be another route's own, is still no place."""
+    text = re.sub(r"https?://(?:127\.0\.0\.1|localhost)(?::\d+)?(?=/)", "", text)
+    named = re.sub(r"\\\{\w+\\\}", lambda _: r"(?:\{\w+\}|<\w+>|:\w+|[\w.~%-]*\d[\w.~%-]*)", re.escape(where))
+    ways = [named] + ([re.escape(where[where.index("/src/") + 1:])] if re.search(r"/src/.+\.tsx?$", where) else [])
+    return any(re.search(r"(?<![\w/])" + w + r"(?![\w/{-]|\.\w)", text) for w in ways)
 
 
 def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]] = None) -> Dict[str, Any]:
