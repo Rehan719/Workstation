@@ -545,6 +545,9 @@ def test_g201_a_report_that_a_surface_works_is_no_catch_and_no_false_alarm():
         fs = [{"section": "made up", "verdict": verdict, "reason": "write-lost", "evidence": f"GET /api/v1/{w}"} for w in "xy"]
         got = ac.score({"calibration": "pass 0", "slices": [{"region": "s", "status": "ok", "findings": fs}]}, kit)["assessor"]
         return got["caught"], got["false_alarms"]
+    f = {"section": "made up", "reason": "write-lost", "evidence": "GET /api/v1/x"}
+    both = lambda v: ac.two_assessor({"findings_a": [{**f, "verdict": v}], "findings_b": []}, kit)["plants_both_missed"]
+    assert both("PARTIAL") == [] and both("DELIVERED") == ["p"]
     assert of("PARTIAL") == (1, 1) and of("DELIVERED") == (0, 0) == of(" delivered")
 
 
@@ -564,14 +567,26 @@ def test_g201_claude_codes_own_log_of_its_requests_is_read_for_a_call_that_is_in
     s = of("A", {"type": "api-request-shape", "v": 1}, {"type": "api-request-blob", "body": {"content": [call]}},
            {"type": "api-request", "body": json.dumps({"content": [call]})}, attached="sandbox_instructions")
     assert s["clean"] is True, s
+    assert [t["log"]["lines"] for t in s["transcripts"] if "log" in t] == [3] and s["transcripts"][0]["log"]["calls"] == 1, s
     hidden = {**call, "id": "toolu_hidden1"}
     for n, row in enumerate(({"type": "api-request-blob", "body": {"content": [hidden]}},
                              {"type": "api-request-blob", "body": json.dumps({"content": [hidden]})},
                              {"type": "api-request", "body": json.dumps(json.dumps({"content": [hidden]}))})):
         s = of(f"B{n}", row)
         assert s["clean"] is False and any("in no turn" in w for w in s["not_read"]), (row, s)
-    s = of("Q", {"type": "api-request-blob", "body": 'a file said "id": "toolu_x1", and no call'})
+    own = {"type": "api-request-blob", "body": {"content": [call]}}
+    for n, body in enumerate((json.dumps({"content": [{"id": "toolu_h1", "input": {}, "type": "tool_use"}]}),
+                              'cut short {"id": "toolu_h1", "type": "tool_use"', json.dumps([hidden]).replace("_", "\\u005f"),
+                              {"content": [{"type": "server_tool_use"}]})):
+        s = of(f"H{n}", own, {"type": "api-request", "body": body})
+        assert s["clean"] is False and any("in no turn" in w for w in s["not_read"]), (body, s)
+    s = of("Q", own, {"type": "api-request-blob", "body": 'a file said "id": "toolu_x1", and no call'},
+           {"type": "api-request-shape", "body": {"content": [{"type": "tool_use"}]}})
     assert s["clean"] is True, s
+    #  a log it cannot make out vouches for nothing, and that is said: it never passes in silence
+    for n, row in enumerate(({"type": "api-request-shape", "v": 1}, {"type": "api-request-blob", "body": "bm90IHJlYWQ="})):
+        s = of(f"N{n}", row)
+        assert s["clean"] is False and any("not understood" in w for w in s["not_read"]), (row, s)
     #  what it does not know is named, so that a person can act on it, and never in an auditor's words
     s = of("C", {"type": "a-new-kind"}, {"type": "Read this: secret words"}, attached="made_up_kind")
     assert {"a kind of line it does not read (a-new-kind)", "a kind of line it does not read (no plain name)",

@@ -936,6 +936,10 @@ def _text(f: Dict[str, Any]) -> str:
     return " ".join(str(f.get(k) or "") for k in ("section", "evidence", "observed", "vision_claim"))
 
 
+def delivered(f: Dict[str, Any]) -> bool:
+    return str(f.get("verdict") or "").strip().upper() == "DELIVERED"
+
+
 def _cites(where: str, text: str) -> bool:
     """Whether a finding's text names a surface: the route template or file, not a longer one it begins."""
     return re.search(r"(?<![\w/])" + re.escape(where) + r"(?![\w/{.-])", text) is not None
@@ -956,7 +960,7 @@ def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]]
     a_flags: Dict[str, List[str]] = {}
     true_at: Dict[str, int] = {}
     for i, f in enumerate(findings):
-        if str(f.get("verdict") or "").strip().upper() == "DELIVERED":
+        if delivered(f):
             continue                                        # G201: a report that a surface works finds no fault, whatever reason it names
         t = _text(f)
         here = [p for p in kit["planted"] if any(_cites(w, t) for w in p["shows_at"])]
@@ -1072,8 +1076,7 @@ def finding_key(f: Dict[str, Any], kit: Optional[Dict[str, Any]] = None) -> str:
 
 
 def two_assessor(s: Dict[str, Any], kit: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    a = {finding_key(f, kit) for f in s.get("findings_a") or []}
-    b = {finding_key(f, kit) for f in s.get("findings_b") or []}
+    a, b = ({finding_key(f, kit) for f in s.get(k) or [] if not delivered(f)} for k in ("findings_a", "findings_b"))
     out = {"estimate": estimate(len(a), len(b), len(a & b))}
     if kit:
         def caught(keys):

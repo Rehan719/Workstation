@@ -574,18 +574,27 @@ def _strings(content: Any) -> str:
     return "\n".join(b.get("text") or "" for b in content or [] if isinstance(b, dict) and b.get("type") == "text")
 
 
-#  a call as it stands in JSON kept as text, however often it was quoted: its kind and then its id. An id alone can be a file's words
-_CALLED = re.compile(r'\\*"type\\*"\s*:\s*\\*"(?:server_|mcp_)?tool_use\\*"\s*,\s*\\*"id\\*"\s*:\s*\\*"(\w+)')
+#  a call as it stands in JSON kept as text that does not itself read as JSON, however often it was quoted: its kind beside its id,
+#  either first. An id alone can be a file's words
+_KIND, _ID = (r'\\*"type\\*"\s*:\s*\\*"(?:server_|mcp_)?tool_use\\*"', r'\\*"id\\*"\s*:\s*\\*"(\w+)\\*"')
+_CALLED = re.compile(rf"{_KIND}\s*,\s*{_ID}|{_ID}\s*,\s*{_KIND}")
 
 
 def _called(x: Any) -> Set[str]:
-    """The ids of every call named anywhere in a value, also in text that is itself JSON or holds it."""
+    """The ids of every call named anywhere in a value, also in text that is itself JSON or holds it; "" for a call with no id."""
     if isinstance(x, dict):
-        mine = {str(x.get("id"))} if str(x.get("type")) in ("tool_use", "server_tool_use", "mcp_tool_use") else set()
+        mine = {str(x.get("id") or "")} if str(x.get("type")) in ("tool_use", "server_tool_use", "mcp_tool_use") else set()
         return mine.union(*map(_called, x.values()))
     if isinstance(x, list):
         return set().union(*map(_called, x))
-    return set(_CALLED.findall(x)) if isinstance(x, str) else set()
+    if not isinstance(x, str):
+        return set()
+    if x.lstrip()[:1] in ("{", "[", '"'):
+        try:
+            return _called(json.loads(x))
+        except (ValueError, RecursionError):
+            pass
+    return {i or j for i, j in _CALLED.findall(x)}
 
 
 def _named(kind: Any) -> str:
@@ -607,6 +616,7 @@ def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str,
     answers: Dict[str, Any] = {}
     seen: Set[str] = set()
     agents, first, relayed, shortened = set(), True, False, False
+    requests = 0
     logged: Set[str] = set()                                # calls named in Claude Code's own log of its requests
     unheard: Set[str] = set()                               # calls Claude Code itself turned down before it asked the guard
 
@@ -634,7 +644,9 @@ def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str,
                 not_known("a line is missing, repeated or moved")
             seen.add(o["uuid"])
         if kind in _REQUESTS:
-            logged |= _called({k: v for k, v in o.items() if k != "type"})
+            requests += 1
+            named = _called({k: v for k, v in o.items() if k != "type"})
+            logged |= named - {""} if kind == "api-request-shape" else named        # a shape may leave the ids out
             continue
         if kind not in _RECORDS:
             not_known(f"a kind of line it does not read ({_named(kind)})")
@@ -713,6 +725,10 @@ def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str,
         for k in kinds:
             out["found"][k] = out["found"].get(k, 0) + 1
     out["ids"] = set(uses)
+    if requests:
+        out["log"] = {"lines": requests, "calls": len(logged & set(uses)), "of": len(uses)}
+    if requests and uses and not logged & set(uses):          # it was read and nothing in it was known: it vouches for nothing
+        not_known("Claude Code's log of its requests names none of the auditor's calls, so it was not understood")
     if logged - set(uses):
         not_known("Claude Code's log of its requests names a call that is in no turn")
     if set(answers) - set(uses):
@@ -802,7 +818,8 @@ def scan(record: Dict[str, Any], ctx: Dict[str, Any], statement: Dict[str, Any],
         for into, got in ((found, t["found"]), (refused, t["refused"])):
             for k, n in got.items():
                 into[k] = into.get(k, 0) + n
-        rows.append({"call": t["call"] if t["call"] in expected else None, "sha256": sha, "calls": t["calls"]})
+        rows.append({"call": t["call"] if t["call"] in expected else None, "sha256": sha, "calls": t["calls"],
+                     **({"log": t["log"]} if "log" in t else {})})
     for c in expected:
         if c not in seen:
             count("an auditor's transcript is missing")
