@@ -214,6 +214,10 @@ def validate(kit: Dict[str, Any], repo: Path = REPO) -> List[str]:
     marked = [x for x in plants + false + clean if "not_examined" in x]
     if len(marked) > 1 or any(x["not_examined"] is not True or x not in clean for x in marked):
         out.append("not_examined is said of one clean surface at the most, and only as true")
+    #  G205: two such plants could be credited for one fault, reported by each of two assessors at another of its places
+    if any(a.get("must_flag") == b.get("must_flag") and set(a.get("shows_at") or []) != set(b.get("shows_at") or [])
+           and set(a.get("shows_at") or []) & set(b.get("shows_at") or []) for a in plants for b in plants):
+        out.append("two plants with one reason share their places only partly")
     ids = [x.get("id") for x in plants + false + clean]
     if len(ids) != len(set(ids)) or not all(ids):
         out.append("every plant, false finding and clean surface has its own id")
@@ -1052,7 +1056,16 @@ def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]]
         for p in here if not mine else []:
             a_flags.setdefault(p["id"], []).append(str(f.get("reason") or "other") if _one_fault(f) else "two places")
         nowhere += not here and not any(_found_at(f, [c["surface"]]) for c in kit["clean"])
-    true_at = _one_each(wants)
+    #  G205: each assessor's list by itself. The same fault found by both is one catch: where two plants share a place and a reason,
+    #  counted together it would pass for the other too
+    true_at: Dict[str, int] = {}
+    for who in sorted({str(findings[i].get("assessor") or "") for i in wants}):
+        for pid, i in _one_each({i: w for i, w in wants.items() if str(findings[i].get("assessor") or "") == who}).items():
+            true_at.setdefault(pid, i)
+    #  and the other assessor's finding of a credited fault, with its very reason and places, is read as that one is
+    credited = set(true_at.values()) | {i for i, f in enumerate(findings) if any(
+        f.get("assessor") != findings[t].get("assessor") and f.get("reason") == findings[t].get("reason")
+        and isinstance(f.get("places"), list) and set(f["places"]) == set(findings[t].get("places") or []) for t in true_at.values())}
     for pid in true_at:
         a_flags.setdefault(pid, []).append(next(p["must_flag"] for p in kit["planted"] if p["id"] == pid))
     #  each place by itself: a sound surface named beside a planted one is a false alarm too, but for the other half of the one
@@ -1061,7 +1074,7 @@ def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]]
         if delivered(f) or f.get("section") in real:
             continue
         if isinstance(f.get("places"), list):
-            alone = [] if i in true_at.values() else [{**f, "places": [x]} for x in f["places"]]
+            alone = [] if i in credited else [{**f, "places": [x]} for x in f["places"]]
             alone = [x for x in alone if not any(_found_at(x, p["shows_at"]) for p in kit["planted"])]
         else:
             alone = [] if any(_found_at(f, p["shows_at"]) for p in kit["planted"]) else [f]

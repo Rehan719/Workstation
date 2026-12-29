@@ -191606,7 +191606,9 @@ f(JSON.parse(argsJson), agent, pipeline, () => {}).then(r => console.log(JSON.st
                      "kind": "auditor-launch", "launch_id": "3" * 32, "base": "http://127.0.0.1:8024", "run": "calibration",
                     "accounts": [{"role": r, "is": r, "name": r, "base": f"http://127.0.0.1:{8100 + i}"} for i, r in enumerate(
                         ("person", "owner", "other", "administrator", "review"))]}})
-    assert cal["ok"] and [a["prompt_sha256"] for a in cal["r"]["agents"]] == [a["prompt_sha256"] for a in agents], \
+    #  CHANGED ON PURPOSE (G205, W3558): a calibration's slice has a second assessor, told the same as the first
+    of = {a["role"]: a["prompt_sha256"] for a in cal["r"]["agents"]} if cal["ok"] else {}
+    assert of == {**{a["role"]: a["prompt_sha256"] for a in agents}, "assessor_b": agents[0]["prompt_sha256"]}, \
         "a calibration and a counted run of one script carry different prompt digests"
     named = drive({**base, "models": {"assessor": "w2801-stand-in-one", "refuter": "w2801-stand-in-two"}})
     assert named["ok"] and [c["model"] for c in named["calls"]] == ["w2801-stand-in-one", "w2801-stand-in-two"]
