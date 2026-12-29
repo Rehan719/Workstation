@@ -176,6 +176,15 @@ class Door:
             with self.write, open(self.tokens, "ab") as fh:
                 fh.write((hashlib.sha256(token.encode()).hexdigest() + "\n").encode())
 
+    def count(self) -> None:
+        """G203: the count no auditor's own words can make. One not written leaves it short, which refuses the run; the answer is
+        still passed on, for the sandbox gave it."""
+        try:
+            with self.write, open(self.answered, "ab") as fh:
+                fh.write(b".")
+        except OSError:
+            pass
+
     def token(self, role: str) -> str:
         with self.locks[role]:
             if _expiry(self.now.get(role, "")) < time.time() + 120:
@@ -207,8 +216,7 @@ class Door:
                         if not (own and again and status == 401):
                             break
                         door.drop(role, token)              # a password changed or a sitting ended: signed in again, once
-                    with door.write, open(door.answered, "ab") as fh:       # G203: the count no auditor's own words can make
-                        fh.write(b".")
+                    door.count()
                 except (OSError, ValueError, sb.Refused) as why:
                     return self._say(502, f"The sandbox could not be asked ({type(why).__name__}: {why}).")
                 if "/auth/" in self.path or "/child-mode/" in self.path:

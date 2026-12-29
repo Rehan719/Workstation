@@ -90,7 +90,7 @@ def scan_of(run, record, statement=None, commit=COMMIT, launch="3", **over):
                     "sandbox_id": st.get("sandbox_id", "1" * 16), "statement_sha256": aa.digest(st),
                     "work_sha256": aa.work_digest(record), "auditors": 1, "transcripts": [
                         {"call": "4" * 32, "sha256": "5" * 64, "calls": 3}], "found": {}, "not_read": {}, "clean": True,
-                    "used_the_app": {"auditors": 1, "assessors_who_never_called": 0, "answered_at_the_door": 3}, **over}, KEY)
+                    "used_the_app": {"auditors": 1, "assessors_who_never_called": 0, "answered_calls": 3, "answered_at_the_door": 3}, **over}, KEY)
 
 
 def counted_run(env=None, **over):

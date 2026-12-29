@@ -70,7 +70,7 @@ class Launch:
         self.statement = aa.prepare(self.root, "floor", verdict, self.dir, DOORS, ACCOUNTS, run, {"date": "2026-12-26"}, key,
                                     tmp / "no-repository-here")
         (self.dir / "tokens.txt").write_text(aa.digest(GIVEN.encode()) + "\n", encoding="utf-8")
-        (self.dir / "answered.txt").write_bytes(b"." * 9)     # what the door counted
+        (self.dir / "answered.txt").write_bytes(b"." * 99)    # what the door counted
         key.unlink()                                          # the agents' account does not have it
         self.ctx = json.loads((self.dir / "launch.json").read_text(encoding="utf-8"))
         self.calls, self.n, self.files = [], 0, []
@@ -582,7 +582,10 @@ def test_g203_a_run_counts_only_when_each_assessor_got_an_answer_and_the_door_co
         return L.scan()
     call = [bash(f"curl -sS {BASE}/api/v1/health")]
     assert said(of("A", call, '{"ok": true}')) == ""
-    for n, words in enumerate(("curl: (7) Failed to connect to 127.0.0.1", "code 000", "Exit code 7\ncurl: (7) Failed to connect")):
+    for n, words in enumerate(("curl: (7) Failed to connect to 127.0.0.1", "code 000", "Exit code 7\ncurl: (7) Failed to connect",
+                               "Exit code 7\n  % Total    % Received % Xferd\n  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0",
+                               "  % Total    % Received\n                                 Dload  Upload   Total\n\r  0     0 --:--:--  0\ncurl: (7) Failed",
+                               '{"the_door": "The sandbox could not be asked (ConnectionRefusedError: refused)."}\ncode 502')):
         s = of(f"N{n}", call, words, error=words.startswith("Exit"))
         assert s["clean"] is False and "never got an answer" in said(s), (words, s)
     for n, words in enumerate(("Exit code 1", "Exit code 22\ncurl: (22) The requested URL returned error: 404")):
@@ -591,6 +594,9 @@ def test_g203_a_run_counts_only_when_each_assessor_got_an_answer_and_the_door_co
     assert "never got an answer" in said(of("R", read, "app.py")) and "never got an answer" not in said(of("F", read, "app.py", label="refute:governance"))
     second = [bash(f"ls agentic_core\ncurl -s {BASE}/api/v1/health")]
     assert of("L", second, "{}")["transcripts"][0]["ran"]["of_calls"] == 1, "a call on a command's second line"
+    for n, c in enumerate((f'curl -s -w "%{{http_code}}|x" {BASE}/api/v1/health', f"curl -s -d 'a=1&b=2;c' {BASE}/api/v1/health")):
+        assert of(f"Q{n}", [bash(c)], "200|x")["transcripts"][0]["ran"]["of_calls"] == 1, "an operator inside quotes is a word of the call"
+    assert "did not count" in said(of("B", call * 3, "done", door=b"..")), "one auditor's answers do not stand for another's"
     #  `; echo done` hides what no text can show: the door's own count does not agree
     hides = [bash(f"curl -s {BASE}/api/v1/health; echo done")]
     for n, door in enumerate((b"", None)):
@@ -617,6 +623,11 @@ def test_g203_the_door_counts_what_the_sandbox_answered_and_not_what_the_door_sa
     door = acc.Door(app.server_address[1], tmp_path / "tokens.txt", lambda role: "", [])
     try:
         ask = lambda: urllib.request.urlopen(f"http://127.0.0.1:{door.ports[acc.NOBODY]}/x", timeout=20)  # noqa: E731
+        kept, door.answered = door.answered, tmp_path / "no folder" / "x"
+        with pytest.raises(urllib.error.HTTPError) as e:                   # a count that cannot be written: the app's answer all the same
+            ask()
+        assert e.value.code == 404
+        door.answered = kept
         for want in (404, 404, 502):
             if want == 502:
                 app.shutdown()

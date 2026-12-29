@@ -578,10 +578,28 @@ def _strings(content: Any) -> str:
     return "\n".join(b.get("text") or "" for b in content or [] if isinstance(b, dict) and b.get("type") == "text")
 
 
-_TO_THE_SANDBOX = re.compile(r"(?:^|[|;&\n]\s*)curl\b[^|;&]*(?:127\.0\.0\.1|localhost):\d+")
-#  what is left of an answer when curl's own word that nobody answered is taken out (its message for a connection or an answer that
-#  never came, and the 000 it gives for a status)
-_NO_ANSWER = re.compile(r"curl: \((?:5|6|7|28|35|52|56)\)[^\n]*|(?:\b[A-Za-z_]+[ :=]*)?(?<!\d)000(?!\d)|Exit code (?:5|6|7|28|35|52|56)\b")
+#  G203 - what is left of an answer when every word for no answer is taken out: the door's own reply for a sandbox that could not be
+#  asked, curl's message and exit code for a connection or an answer that never came, the 000 it gives for a status, its progress table
+_NOBODY = "(?:5|6|7|28|35|52|56)"
+_NO_ANSWER = re.compile(r'\{"the_door":[^\n}]*\}\s*(?:(?:[A-Za-z_]+[ :=]*)?50[12]\b)?|curl: \(' + _NOBODY + r"\)[^\n]*|"
+                        r"(?:\b[A-Za-z_]+[ :=]*)?(?<!\d)000(?!\d)|[^\n\r]*(?:% Total  |Dload  Upload|--:--:--)[^\n\r]*")
+
+
+def _asks_the_sandbox(command: Any) -> bool:
+    """Whether a command runs curl on a loopback address, read as the guard reads it."""
+    try:
+        return any(words and words[0][0] == "curl" and any(re.search(r"(?:127\.0\.0\.1|localhost):\d+", w) for w, _ in words)
+                   for _op, words in ag.split(str(command)))
+    except ag.NotRead:
+        return False
+
+
+def _unanswered(said: str, failed: bool) -> bool:
+    """Whether a call to the sandbox shows no answer. An exit code of another kind (a search that found nothing, a refusal by status)
+    came after an answer; what no text can show, the door counts."""
+    if failed and (not re.match(r"Exit code \d+\b(?!\s*bwrap:)", said) or re.match(rf"Exit code {_NOBODY}\b", said)):
+        return True
+    return not _NO_ANSWER.sub("", said).strip()
 
 
 #  a call as it stands in JSON kept as text that does not itself read as JSON, however often it was quoted: its kind beside its id,
@@ -740,11 +758,8 @@ def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str,
     #  exit code ran, but for the box's own failure to begin; a call to the sandbox is answered only when it did not fail
     let = {i: answers[i] for i, u in uses.items() if u["tool"] == "Bash" and i in answers and (ledger.get(i) or {}).get("ok") is True}
     failed = {i: _strings(x.get("content")) for i, x in let.items() if x.get("is_error") is True}
-    asks = {i for i in let if _TO_THE_SANDBOX.search(str((uses[i]["input"] or {}).get("command")))}
-    #  through a pipe a call that reached nobody ends well: it says nothing, or only curl's own word for no answer. An exit code of
-    #  another kind (a search that found nothing, a refusal by status) came after an answer; what no text can show, the door counts
-    unanswered = {i for i in asks if (i in failed and not re.match(r"Exit code \d+\b(?!\s*bwrap:)", failed[i]))
-                  or not _NO_ANSWER.sub("", _strings(let[i].get("content"))).strip()}
+    asks = {i for i in let if _asks_the_sandbox((uses[i]["input"] or {}).get("command"))}
+    unanswered = {i for i in asks if _unanswered(_strings(let[i].get("content")), i in failed)}
     out["ran"] = {"commands": sum(i not in failed or re.match(r"Exit code \d+\b(?!\s*bwrap:)", failed[i]) is not None for i in let), "of": len(let),
                   "calls_to_the_sandbox": len(asks - unanswered), "of_calls": len(asks)}
     if let and not out["ran"]["commands"]:
@@ -855,7 +870,7 @@ def scan(record: Dict[str, Any], ctx: Dict[str, Any], statement: Dict[str, Any],
             count("an auditor's transcript is missing")
     if set(ledger) - ids:
         count("a call the guard saw is in no transcript")
-    #  G203: an auditor asked to assess surfaces has called the app, and the door answered at least as many as those who say it did
+    #  G203: an auditor asked to assess surfaces has called the app, and the door answered at least as many requests as the calls they had answers to
     reached = {r["call"] for r in rows if r["ran"]["calls_to_the_sandbox"]}
     labels = {c.get("call"): str(c.get("label")) for c in said.get("calls") or [] if isinstance(c, dict)}
     try:
@@ -863,7 +878,7 @@ def scan(record: Dict[str, Any], ctx: Dict[str, Any], statement: Dict[str, Any],
     except OSError:
         answered = None
     used = {"auditors": len(reached), "assessors_who_never_called": sum(
-        c not in reached for c in expected if labels[c].startswith("assess:")), "answered_at_the_door": answered}
+        c not in reached for c in expected if labels[c].startswith("assess:")), "answered_calls": sum(r["ran"]["calls_to_the_sandbox"] for r in rows), "answered_at_the_door": answered}
     return seal({"kind": SCAN, "run": ctx["run"], "used_the_app": used, "launch_id": ctx["launch_id"], "run_id": record.get("run_id"),
                  "sandbox_id": statement.get("sandbox_id"), "commit": statement.get("commit"),
                  "configuration": statement.get("configuration"), "statement_sha256": digest(statement),
@@ -891,7 +906,7 @@ def scan_problems(s: Any, run: str, commit: Any, statement: Any = None, work: Op
     used = s.get("used_the_app") if isinstance(s.get("used_the_app"), dict) else {}
     if used.get("assessors_who_never_called") != 0:
         out.append("an auditor who assessed a slice never got an answer from the app")
-    if not isinstance(used.get("answered_at_the_door"), int) or used["answered_at_the_door"] < max(1, used.get("auditors") or 0):
+    if not isinstance(used.get("answered_at_the_door"), int) or used["answered_at_the_door"] < (used.get("answered_calls") or 0):
         out.append("the accounts' door did not count the answers its auditors say they had")
     if not s.get("auditors") or len({r.get("call") for r in rows if r.get("call")}) != s["auditors"]:
         out.append("a transcript of its auditors is missing")
