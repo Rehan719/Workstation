@@ -1121,7 +1121,7 @@ FINGERPRINT_INPUTS = ("workflow", "slices", "kit", "sandbox_recipe", "native_flo
                       "configuration", "agents")
 FROM_THE_TREE = ("workflow", "slices", "kit", "sandbox_recipe", "native_floor", "packets", "scorer")
 PACKET_FILES = ("scripts/audit_packets.py", "docs/FABLE_DELIVERY_PROMPT.md")     # and docs/AUDIT_SLICES.json
-SCORER_PARTS = {"scripts/audit_calibration.py": ("REFUTED", "_text", "_cites", "score"),
+SCORER_PARTS = {"scripts/audit_calibration.py": ("REFUTED", "_text", "_cites", "delivered", "score"),
                 "scripts/audit_mutations.py": ("citations", "cites", "clopper_pearson", "score_holdout")}
 ROLES = {"assessor": "assessor-slot-A", "assessor_b": "assessor-slot-C", "refuter": "refuter-slot-B"}
 UNKNOWN = "unknown"

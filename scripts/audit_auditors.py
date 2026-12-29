@@ -581,9 +581,10 @@ _CALLED = re.compile(rf"{_KIND}\s*,\s*{_ID}|{_ID}\s*,\s*{_KIND}")
 
 
 def _called(x: Any) -> Set[str]:
-    """The ids of every call named anywhere in a value, also in text that is itself JSON or holds it; "" for a call with no id."""
+    """The ids of every call named anywhere in a value, also in text that is itself JSON or holds it; a call with no id is
+    named by its kind."""
     if isinstance(x, dict):
-        mine = {str(x.get("id") or "")} if str(x.get("type")) in ("tool_use", "server_tool_use", "mcp_tool_use") else set()
+        mine = {str(x.get("id") or x["type"])} if str(x.get("type")) in ("tool_use", "server_tool_use", "mcp_tool_use") else set()
         return mine.union(*map(_called, x.values()))
     if isinstance(x, list):
         return set().union(*map(_called, x))
@@ -646,7 +647,7 @@ def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str,
         if kind in _REQUESTS:
             requests += 1
             named = _called({k: v for k, v in o.items() if k != "type"})
-            logged |= named - {""} if kind == "api-request-shape" else named        # a shape may leave the ids out
+            logged |= named - {"tool_use"} if kind == "api-request-shape" else named  # a shape may leave ids out: the guard sees those calls
             continue
         if kind not in _RECORDS:
             not_known(f"a kind of line it does not read ({_named(kind)})")

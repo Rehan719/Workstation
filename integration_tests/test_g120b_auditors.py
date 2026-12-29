@@ -580,6 +580,8 @@ def test_g201_claude_codes_own_log_of_its_requests_is_read_for_a_call_that_is_in
                               {"content": [{"type": "server_tool_use"}]})):
         s = of(f"H{n}", own, {"type": "api-request", "body": body})
         assert s["clean"] is False and any("in no turn" in w for w in s["not_read"]), (body, s)
+    s = of("S", own, {"type": "api-request-shape", "body": {"content": [{"type": "server_tool_use"}]}})
+    assert s["clean"] is False, s                           # the guard never sees such a call: the log is its only witness
     s = of("Q", own, {"type": "api-request-blob", "body": 'a file said "id": "toolu_x1", and no call'},
            {"type": "api-request-shape", "body": {"content": [{"type": "tool_use"}]}})
     assert s["clean"] is True, s
