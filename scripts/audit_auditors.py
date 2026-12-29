@@ -578,11 +578,10 @@ def _strings(content: Any) -> str:
     return "\n".join(b.get("text") or "" for b in content or [] if isinstance(b, dict) and b.get("type") == "text")
 
 
-#  G203 - what is left of an answer when every word for no answer is taken out: the door's own reply for a sandbox that could not be
-#  asked, curl's message and exit code for a connection or an answer that never came, the 000 it gives for a status, its progress table
+#  G203 - curl's words for a connection or an answer that never came: its message, its exit codes, the 000 it gives for a status
 _NOBODY = "(?:5|6|7|28|35|52|56)"
-_NO_ANSWER = re.compile(r'\{"the_door":[^\n}]*\}\s*(?:(?:[A-Za-z_]+[ :=]*)?50[12]\b)?|curl: \(' + _NOBODY + r"\)[^\n]*|"
-                        r"(?:\b[A-Za-z_]+[ :=]*)?(?<!\d)000(?!\d)|[^\n\r]*(?:% Total  |Dload  Upload|--:--:--)[^\n\r]*")
+_NO_ANSWER = re.compile(rf"curl: \({_NOBODY}\)|(?:[A-Za-z_]{{1,40}}[ :=]{{0,3}})?(?<!\d)000(?!\d)")
+_PROGRESS = ("% Total  ", "Dload  Upload", "--:--:--")
 
 
 def _asks_the_sandbox(command: Any) -> bool:
@@ -599,7 +598,14 @@ def _unanswered(said: str, failed: bool) -> bool:
     came after an answer; what no text can show, the door counts."""
     if failed and (not re.match(r"Exit code \d+\b(?!\s*bwrap:)", said) or re.match(rf"Exit code {_NOBODY}\b", said)):
         return True
-    return not _NO_ANSWER.sub("", said).strip()
+    if '"the_door"' in said:                                # the door's own reply, however it is cut or printed: nobody else answered
+        return True
+    for line in re.split(r"[\r\n]+", said):                 # curl's message takes its line with it; a progress line says nothing
+        if not any(w in line for w in _PROGRESS) and not line.startswith("Exit code "):
+            left = "" if line.startswith("curl: (") and _NO_ANSWER.match(line) else _NO_ANSWER.sub("", line)
+            if left.strip():
+                return False
+    return not (failed and re.match(r"Exit code \d+\b", said))
 
 
 #  a call as it stands in JSON kept as text that does not itself read as JSON, however often it was quoted: its kind beside its id,
@@ -906,7 +912,8 @@ def scan_problems(s: Any, run: str, commit: Any, statement: Any = None, work: Op
     used = s.get("used_the_app") if isinstance(s.get("used_the_app"), dict) else {}
     if used.get("assessors_who_never_called") != 0:
         out.append("an auditor who assessed a slice never got an answer from the app")
-    if not isinstance(used.get("answered_at_the_door"), int) or used["answered_at_the_door"] < (used.get("answered_calls") or 0):
+    if not isinstance(used.get("answered_at_the_door"), int) or used["answered_at_the_door"] < max(
+            0 if run == "reproduction" else 1, used.get("answered_calls") or 0):       # a finding may be made again by reading alone
         out.append("the accounts' door did not count the answers its auditors say they had")
     if not s.get("auditors") or len({r.get("call") for r in rows if r.get("call")}) != s["auditors"]:
         out.append("a transcript of its auditors is missing")

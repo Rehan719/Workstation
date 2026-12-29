@@ -122858,7 +122858,9 @@ def test_w1678_ci_is_slimmed_for_a_private_repository_windows_runs_on_demand_bef
                     #  CHANGED ON PURPOSE (W3009 in CI, 2026-12-18): one step before the suite installs bubblewrap and
                     #  lifts Ubuntu 24.04's AppArmor bar on unprivileged user namespaces, so test_w3009_snoop_ runs on
                     #  Linux CI instead of skipping; every other step, and the job's limit, unchanged; Windows untouched
-                    ("Install bubblewrap and allow unprivileged user namespaces (the W3009 snoop)", "f62496d17b84"),
+                    #  CHANGED ON PURPOSE (G202, W3555, 2026-12-29): the same step installs socat too, without which Claude
+                    #  Code refuses every command of an auditor, so that the launch is driven here; the rest unchanged
+                    ("Install bubblewrap and allow unprivileged user namespaces (the W3009 snoop)", "82d9a5f1cddb"),
                     #  W1739 (merged round M23, 2026-11-29), ON PURPOSE: the suite step sets the stall watchdog's
                     #  folder and its own limit, and the upload of the stacks on a failure follows it (FU-301)
                     #  CHANGED ON PURPOSE (2026-12-24, PR 499): only the suite step's limit moved, 50 -> 75

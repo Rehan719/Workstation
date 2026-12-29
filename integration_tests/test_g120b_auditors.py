@@ -585,12 +585,20 @@ def test_g203_a_run_counts_only_when_each_assessor_got_an_answer_and_the_door_co
     for n, words in enumerate(("curl: (7) Failed to connect to 127.0.0.1", "code 000", "Exit code 7\ncurl: (7) Failed to connect",
                                "Exit code 7\n  % Total    % Received % Xferd\n  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0",
                                "  % Total    % Received\n                                 Dload  Upload   Total\n\r  0     0 --:--:--  0\ncurl: (7) Failed",
-                               '{"the_door": "The sandbox could not be asked (ConnectionRefusedError: refused)."}\ncode 502')):
+                               '{"the_door": "The sandbox could not be asked (ConnectionRefusedError: refused)."}\ncode 502',
+                               'HTTP/1.1 502\nContent-Length: 90\n\n{"the_door": "The sandbox could not be', '{\n  "the_door": "x"\n}\n-> 502')):
         s = of(f"N{n}", call, words, error=words.startswith("Exit"))
         assert s["clean"] is False and "never got an answer" in said(s), (words, s)
     for n, words in enumerate(("Exit code 1", "Exit code 22\ncurl: (22) The requested URL returned error: 404")):
         assert said(of(f"H{n}", call, words, error=True)) == "", "it was answered, and the search or the status said no"
+    import time
+    began = time.monotonic()
+    assert not aa._unanswered("a" * 200_000, False) and not aa._unanswered("{ " * 100_000, False)
+    assert time.monotonic() - began < 2, "a long answer is read once, not over and over"
     read = [bash("ls agentic_core")]
+    none = of("Z", read, "app.py", door=b"", label="find:governance")
+    assert "did not count" in said(none), "a run whose auditors carry another label called nothing either"
+    assert "did not count" not in "; ".join(aa.scan_problems(none, "reproduction", none["commit"]))
     assert "never got an answer" in said(of("R", read, "app.py")) and "never got an answer" not in said(of("F", read, "app.py", label="refute:governance"))
     second = [bash(f"ls agentic_core\ncurl -s {BASE}/api/v1/health")]
     assert of("L", second, "{}")["transcripts"][0]["ran"]["of_calls"] == 1, "a call on a command's second line"
