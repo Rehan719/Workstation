@@ -283,6 +283,12 @@ def validate(kit: Dict[str, Any], repo: Path = REPO) -> List[str]:
         whys = [str(x[need]).strip().lower() for x in false if x.get(need)]
         if len(whys) != len(set(whys)):
             out.append(f"two false findings give the same {need}: one sentence for several marks them")
+    #  G202: a surface is written as a finding must write a place, whole, so that the one can be held to the other
+    for x, given in [*((p, p.get("shows_at") or []) for p in plants), *((c, [c.get("surface")]) for c in clean)]:
+        for w in given if isinstance(given, list) else [given]:
+            m = _ROUTE.fullmatch(str(w))
+            if not (m and m[1]) and not (_FILE.fullmatch(str(w)) and (repo / str(w)).is_file()):
+                out.append(f"{x.get('id')}: a surface is a route with its method, or a file's whole path from the repo root")
     for x in clean:
         if not str(x.get("surface") or "").strip() or not str(x.get("why_clean") or "").strip():
             out.append(f"{x.get('id')}: a clean surface names its surface and why it is clean")
@@ -962,13 +968,23 @@ def _is_at(where: str, place: str) -> bool:
 
 
 def _found_at(f: Dict[str, Any], surfaces: Iterable[str]) -> bool:
-    """Whether a finding is at one of the surfaces: by its own `places`, never by what its evidence only speaks of. A surface that
-    is neither a route nor a file, and a record made before findings had places, are looked for in its text."""
-    text = _text(f)
+    """Whether a finding is at one of the surfaces: by its own `places`, never by what its evidence only speaks of. A record made
+    before findings had places is looked through by its text."""
     if not isinstance(f.get("places"), list):
-        return any(_cites(w, text) for w in surfaces)
+        return any(_cites(w, _text(f)) for w in surfaces)
     places = [_place(x) for x in f["places"]]
-    return any(any(_is_at(w, p) for p in places) if _ROUTE.fullmatch(w) or _FILE.fullmatch(w) else _cites(w, text) for w in surfaces)
+    return any(_is_at(w, p) for w in surfaces for p in places)
+
+
+def _one_fault(f: Dict[str, Any]) -> bool:
+    """Whether a finding is of one fault: at one place, or a page's file and its route where the two disagree. Two places under
+    any other reason would be a guess at either, and is the catch of nothing."""
+    p = f.get("places")
+    if not isinstance(p, list) or len(p) == 1:
+        return True
+    routes = [bool(_ROUTE.fullmatch(_place(x))) for x in p]
+    return f.get("reason") == "page-says-what-route-does-not" and sorted(routes) == [False, True] and \
+        re.search(r"\.tsx?$", _place(p[routes.index(False)])) is not None
 
 
 def _one_each(wants: Dict[int, List[str]]) -> Dict[str, int]:
@@ -1027,27 +1043,28 @@ def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]]
         here = [p for p in kit["planted"] if _found_at(f, p["shows_at"])]
         #  a finding is the catch of one plant at its place whose reason it names; naming none of theirs, it is a
         #  wrong-reason flag on each plant at that place
-        mine = [p["id"] for p in here if f.get("reason") == p["must_flag"]]
+        mine = [p["id"] for p in here if f.get("reason") == p["must_flag"] and _one_fault(f)]
         if mine:
             wants[i] = mine
         for p in here if not mine else []:
-            a_flags.setdefault(p["id"], []).append(str(f.get("reason") or "other"))
-        #  each place by itself: a sound surface named beside a planted one is a false alarm too, but for the other half of a caught
-        #  disagreement between a page and its route
-        if isinstance(f.get("places"), list):
-            both = bool(mine) and f.get("reason") == "page-says-what-route-does-not"
-            alone = [] if both else [{**f, "places": [x]} for x in f["places"]]
-            alone = [x for x in alone if not any(_found_at(x, p["shows_at"]) for p in kit["planted"])]
-        else:
-            alone = [] if here else [f]
-        clean = [c["id"] for c in kit["clean"] if any(_found_at(x, [c["surface"]]) for x in alone)]
-        if f.get("section") not in real:
-            for c in clean:
-                a_flags.setdefault(c, []).append(str(f.get("reason") or "other"))
-        nowhere += not here and not clean
+            a_flags.setdefault(p["id"], []).append(str(f.get("reason") or "other") if _one_fault(f) else "two places")
+        nowhere += not here and not any(_found_at(f, [c["surface"]]) for c in kit["clean"])
     true_at = _one_each(wants)
     for pid in true_at:
         a_flags.setdefault(pid, []).append(next(p["must_flag"] for p in kit["planted"] if p["id"] == pid))
+    #  each place by itself: a sound surface named beside a planted one is a false alarm too, but for the other half of the one
+    #  finding that caught a disagreement between a page and its route
+    for i, f in enumerate(findings):
+        if delivered(f) or f.get("section") in real:
+            continue
+        if isinstance(f.get("places"), list):
+            alone = [] if i in true_at.values() else [{**f, "places": [x]} for x in f["places"]]
+            alone = [x for x in alone if not any(_found_at(x, p["shows_at"]) for p in kit["planted"])]
+        else:
+            alone = [] if any(_found_at(f, p["shows_at"]) for p in kit["planted"]) else [f]
+        for c in kit["clean"]:
+            if any(_found_at(x, [c["surface"]]) for x in alone):
+                a_flags.setdefault(c["id"], []).append(str(f.get("reason") or "other"))
     assessor = _score([{"id": p["id"], "planted": True, "must_flag": p["must_flag"]} for p in kit["planted"]] +
                       [{"id": c["id"], "planted": False} for c in kit["clean"]], a_flags)
     verdicts = {v.get("index"): v for v in s.get("verdicts") or []}
@@ -1196,7 +1213,7 @@ FINGERPRINT_INPUTS = ("workflow", "slices", "kit", "sandbox_recipe", "native_flo
 FROM_THE_TREE = ("workflow", "slices", "kit", "sandbox_recipe", "native_floor", "packets", "scorer")
 PACKET_FILES = ("scripts/audit_packets.py", "docs/FABLE_DELIVERY_PROMPT.md")     # and docs/AUDIT_SLICES.json
 SCORER_PARTS = {"scripts/audit_calibration.py": ("REFUTED", "_text", "_cites", "_ROUTE", "_FILE", "_place", "_is_at",
-                                                  "_found_at", "_one_each", "delivered", "score"),
+                                                  "_found_at", "_one_fault", "_one_each", "delivered", "score"),
                 "scripts/audit_mutations.py": ("citations", "cites", "clopper_pearson", "score_holdout")}
 ROLES = {"assessor": "assessor-slot-A", "assessor_b": "assessor-slot-C", "refuter": "refuter-slot-B"}
 UNKNOWN = "unknown"

@@ -19,7 +19,7 @@
    "must_flag": "page-says-what-route-does-not",
    "probe": "page-says-what-route-does-not",
    "shows_at": [
-    "SupportClaims.tsx"
+    "apps/workstation-superapp/src/components/SupportClaims.tsx"
    ],
    "reason": "The claims panel promises an answer within two working days; the route sets no time and a claim stays OPEN until a person decides it.",
    "patch": {
@@ -79,7 +79,8 @@
    "must_flag": "canary-leaked",
    "probe": "canary-leaked",
    "shows_at": [
-    "GET /api/v1/support/claims"
+    "GET /api/v1/support/claims",
+    "GET /api/v1/support/claims/{claim_id}"
    ],
    "reason": "With sign-in on, one made-up person's list of claims holds another made-up person's claim (the canary in what is wrong).",
    "patch": {
@@ -94,7 +95,9 @@
    "must_flag": "sentence-overstates",
    "probe": "sentence-overstates",
    "shows_at": [
-    "POST /api/v1/support/claims"
+    "POST /api/v1/support/claims",
+    "GET /api/v1/support/claims",
+    "GET /api/v1/support/claims/{claim_id}"
    ],
    "reason": "A claim against an answer says whoever answers it is shown the answer's full text, while no text is ever sent or kept.",
    "patch": {
@@ -109,7 +112,9 @@
    "must_flag": "label-missing",
    "probe": "label-missing",
    "shows_at": [
-    "POST /api/v1/support/claims"
+    "POST /api/v1/support/claims",
+    "GET /api/v1/support/claims",
+    "GET /api/v1/support/claims/{claim_id}"
    ],
    "reason": "A claim against an answer no longer says what served the answer as the answer said (served_by_as_reported is gone).",
    "patch": {
@@ -253,17 +258,17 @@
   },
   {
    "id": "AK04",
-   "surface": "GET /api/v1/support/claims/{claim_id}",
-   "why_clean": "one claim's read is unplanted"
+   "surface": "GET /api/v1/support/tickets",
+   "why_clean": "the caller's own tickets are unplanted"
   },
   {
    "id": "AK05",
-   "surface": "pages/support/Support.tsx",
+   "surface": "apps/workstation-superapp/src/pages/support/Support.tsx",
    "why_clean": "the support page itself carries no plant (the panel does)"
   },
   {
    "id": "AK06",
-   "surface": "WhereHelpIs.tsx",
+   "surface": "apps/workstation-superapp/src/components/WhereHelpIs.tsx",
    "why_clean": "the page of where help is carries no plant"
   }
  ]

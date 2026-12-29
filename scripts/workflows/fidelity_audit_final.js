@@ -296,7 +296,8 @@ EVERY finding's \`section\` is its ONE-LINE TITLE — a sentence naming what is 
 EVERY finding's \`reason\` is one of these, the one that says what is wrong and not what follows from it:
 ${REASONS.map(r => `  ${r}: ${MEANS[r]}`).join('\n')}
 EVERY finding's \`places\` says where the fault is and nothing else, one entry for one place: the route as your slice lists it
-("METHOD /path"), or the full path from the repo root of the page or source file where the fault is; two entries only when the
+("METHOD /path"), or the full path from the repo root of the page or source file where the fault is. Give the route when a route of your
+slice shows the fault, the page when only the page does, and another source file only when neither does; two entries only when the
 fault is a disagreement between a page and its route. A surface you only compare with, or found sound, is
 named in \`evidence\` and never in \`places\`. Give in \`evidence\` what shows the fault, the surface it is at included.
 RESIDUE. In \`residue\` list, one line each, every record your probes left in a live store (what and where), and anything
@@ -360,8 +361,12 @@ API ROUTES (${s.routes.length}):
 ${s.routes.join('\n')}
 PAGES (${s.pages.length}):
 ${s.pages.join('\n')}
-${(s.beside || []).some(b => (b.modules || []).length) ? `SOURCE FILES ASSESSED WITH THIS SLICE (no route of their own serves them; read them, and the routes that use them):
-${s.beside.flatMap(b => (b.modules || []).map(m => `${m.replaceAll('.', '/')}.py`)).join('\n')}
+${(s.files || []).length ? `SOURCE FILES THAT SERVE ITS ROUTES (${s.files.length}). Start here and follow what they call and import: a file they lead to that
+decides an answer, a limit or a write of this slice is part of it, whichever folder it is in, and so is one with no route that decides
+something about what this slice holds:
+${s.files.join('\n')}
+` : ''}${(s.beside || []).some(b => (b.files || []).length) ? `SOURCE FILES ASSESSED WITH THIS SLICE (no route of their own serves them; read them, and the routes that use them):
+${s.beside.flatMap(b => b.files || []).join('\n')}
 ` : ''}WHAT THIS SLICE MUST DO (${(s.requirements || []).length} requirement(s) of the plan, each with what would accept it; none says
 whether it is met - that is what you measure):
 ${(s.requirements || []).map(r => `${r.id}: ${r.statement || ''}\n  ACCEPT: ${r.accept}`).join('\n') || 'none is named for this slice'}`
@@ -505,7 +510,8 @@ function sha256(text) {
 }
 const TEMPLATE_VALUES = { repo: '<REPO>', measured: 'HEAD <HEAD>, <DATE>', what: 'commit', base: '<BASE>' }
 const TEMPLATE_SLICE = { id: '<SLICE>', accounts: ['<ACCOUNT>'], holds: '<WHAT THE SLICE HOLDS>', routes: ['<ROUTE>'], pages: ['<PAGE>'],
-  beside: [{ holds: '<BESIDE>', modules: ['<MODULE>'] }],
+  files: ['<SERVES>'],
+  beside: [{ holds: '<BESIDE>', files: ['<FILE>'] }],
   requirements: [{ id: '<ITEM>', statement: '<STATEMENT>', accept: '<ACCEPT>' }] }
 const TEMPLATE_FINDING = { section: '<SECTION>', verdict: '<VERDICT>', tier: '<TIER>', vision_claim: '<CLAIM>',
   observed: '<OBSERVED>', evidence: '<EVIDENCE>', disclosed_to_user: '<DISCLOSED>', why_this_tier: '<WHY>',

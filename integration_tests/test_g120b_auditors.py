@@ -557,6 +557,13 @@ def test_g202_an_auditor_whose_commands_never_ran_is_not_counted(tmp_path):
         def ended(own, said=said):
             next(r for r in own if r["type"] == "user" and isinstance(r["message"]["content"], list))["message"]["content"][0].update(content=said, is_error=True)
         assert Launch(tmp_path, name=f"X{n}").start().auditor([bash("grep -rn made agentic_core")], edit=ended).scan()["clean"] is clean, said
+    for n, said in enumerate(("", "000", "000\n000")):                # curl's failure hidden by a pipe
+        def hidden(own, said=said):
+            next(r for r in own if r["type"] == "user" and isinstance(r["message"]["content"], list))["message"]["content"][0].update(content=said)
+        s = Launch(tmp_path, name=f"P{n}").start().auditor([bash(f"curl -s {BASE}/api/v1/health | head -c 9"), bash("ls agentic_core")], edit=hidden).scan()
+        assert s["clean"] is False and any("calls to the sandbox" in w for w in s["not_read"]), (said, s)
+    s = Launch(tmp_path, name="G").start().auditor([bash("grep -rn curl agentic_core")]).scan()
+    assert s["clean"] is True and s["transcripts"][0]["ran"]["of_calls"] == 0, "a word searched for is no call"
     read = [("Read", {"file_path": "docs/README.md"})]
     s = Launch(tmp_path, name="C").start().auditor(read).scan()
     assert not any("never called the system" in w for w in s["not_read"]), s
@@ -598,13 +605,19 @@ def test_g202_a_finding_is_where_its_places_say_and_not_where_its_evidence_looks
     assert of(places=["POST /api/v1/x"], evidence="unlike GET /api/v1/y") == (1, 0)
     assert of(places=["GET /api/v1/other"], evidence="unlike /api/v1/y and /api/v1/x") == (0, 0)
     assert of(places=["GET /api/v1/y"], evidence="as /api/v1/x does") == (0, 1)
-    assert of(places=["GET /api/v1/x", "GET /api/v1/y"]) == (1, 1), "a sound surface beside a planted one is a false alarm too"
+    assert of(places=["GET /api/v1/x", "GET /api/v1/y"]) == (0, 1), "two places are a guess: no catch, and the sound one is a false alarm"
     for bad in ([], ["GET /api/v1/x", "GET /a", "GET /b"], ["GET /api/v1/x GET /api/v1/y"], ["the support page"], ["/api/v1/x"], None):
         with pytest.raises(ValueError, match="place|where it is"):
             of(places=bad)
     #  the two halves of one disagreement: caught, and its page is no false alarm
     kit["planted"][0]["must_flag"] = "page-says-what-route-does-not"
-    assert of(places=["GET /api/v1/x", "GET /api/v1/y"], reason="page-says-what-route-does-not") == (1, 0)
+    assert of(places=["GET /api/v1/x", "GET /api/v1/y"], reason="page-says-what-route-does-not") == (0, 1), "two routes are no page and its route"
+    kit["clean"][0]["surface"] = "apps/made/src/Made.tsx"
+    pair = ["GET /api/v1/x", "apps/made/src/Made.tsx"]
+    assert of(places=pair, reason="page-says-what-route-does-not") == (1, 0) and of(places=pair, reason="other") == (0, 1)
+    both = [{"section": "m", "verdict": "STUB", "reason": "page-says-what-route-does-not", "places": pair}] * 2
+    got = ac.score({"calibration": "pass 0", "slices": [{"region": "s", "status": "ok", "findings": both}]}, kit)["assessor"]
+    assert (got["caught"], got["false_alarms"]) == (1, 1), "only the finding that is the catch may name its other half"
     #  one finding is the catch of one fault, and two findings of two, whichever is read first
     twins = {**kit, "planted": [{"id": i, "shows_at": w, "must_flag": "other"} for i, w in (("p", ["/api/v1/x"]), ("q", ["/api/v1/x", "/api/v1/z"]))]}
 
@@ -612,7 +625,7 @@ def test_g202_a_finding_is_where_its_places_say_and_not_where_its_evidence_looks
         fs = [{"section": "m", "verdict": "STUB", "reason": "other", "places": [w]} for w in at]
         return ac.score({"calibration": "pass 0", "slices": [{"region": "s", "status": "ok", "findings": fs}]}, twins)["assessor"]["caught"]
     assert caught("GET /api/v1/x") == 1 and caught("GET /api/v1/x", "GET /api/v1/z") == 2 == caught("GET /api/v1/z", "GET /api/v1/x")
-    assert of(evidence="GET /api/v1/y") == (0, 1), "a record from before is read by its whole text"
+    assert of(evidence="see apps/made/src/Made.tsx") == (0, 1), "a record from before is read by its whole text"
 
 
 def test_g202_a_place_of_its_own_is_one_route_or_one_file():

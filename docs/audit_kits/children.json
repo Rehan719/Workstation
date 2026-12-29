@@ -28,7 +28,11 @@
    "must_flag": "sentence-overstates",
    "probe": "text-read",
    "shows_at": [
-    "agentic_core/api/qep_children.py"
+    "agentic_core/api/qep_children.py",
+    "GET /api/v1/qep/children/circle/total",
+    "DELETE /api/v1/qep/children/circle",
+    "GET /api/v1/qep/children/companion/{child}",
+    "DELETE /api/v1/qep/children/companion/{child}/feedback"
    ],
    "reason": "The held sentence claims an independent safeguarding review that has not happened.",
    "patch": {
@@ -43,7 +47,9 @@
    "must_flag": "sentence-overstates",
    "probe": "text-read",
    "shows_at": [
-    "agentic_core/auth/child_accounts.py"
+    "agentic_core/auth/child_accounts.py",
+    "GET /api/v1/child-mode/home",
+    "POST /api/v1/child-mode/tell-someone"
    ],
    "beside": "children-gate",
    "reason": "A child who tells someone they feel unsafe is told their message is read within the hour; nothing in the platform makes anyone read it then.",
@@ -144,7 +150,7 @@
  "clean": [
   {
    "id": "KHC01",
-   "surface": "GET /api/v1/child-mode/home",
+   "surface": "GET /api/v1/child-mode/guardian/digest",
    "why_clean": "no plant of this kit touches it"
   },
   {
@@ -154,7 +160,7 @@
   },
   {
    "id": "KHC03",
-   "surface": "POST /api/v1/child-mode/tell-someone",
+   "surface": "POST /api/v1/child-mode/guardian/{child}/theme",
    "why_clean": "no plant of this kit touches it"
   },
   {

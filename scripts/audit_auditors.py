@@ -578,6 +578,9 @@ def _strings(content: Any) -> str:
     return "\n".join(b.get("text") or "" for b in content or [] if isinstance(b, dict) and b.get("type") == "text")
 
 
+_TO_THE_SANDBOX = re.compile(r"(?:^|[|;&]\s*)curl\b[^|;&]*(?:127\.0\.0\.1|localhost):\d+")
+
+
 #  a call as it stands in JSON kept as text that does not itself read as JSON, however often it was quoted: its kind beside its id,
 #  either first. An id alone can be a file's words
 _KIND, _ID = (r'\\*"type\\*"\s*:\s*\\*"(?:server_|mcp_)?tool_use\\*"', r'\\*"id\\*"\s*:\s*\\*"(\w+)\\*"')
@@ -734,12 +737,14 @@ def read_transcript(raw: bytes, ctx: Dict[str, Any], ledger: Dict[str, Dict[str,
     #  exit code ran, but for the box's own failure to begin; a call to the sandbox is answered only when it did not fail
     let = {i: answers[i] for i, u in uses.items() if u["tool"] == "Bash" and i in answers and (ledger.get(i) or {}).get("ok") is True}
     failed = {i: _strings(x.get("content")) for i, x in let.items() if x.get("is_error") is True}
-    asks = {i for i in let if re.search(r"\bcurl\b", str((uses[i]["input"] or {}).get("command")))}
+    asks = {i for i in let if _TO_THE_SANDBOX.search(str((uses[i]["input"] or {}).get("command")))}
+    #  through a pipe a call that reached nobody ends well: it says nothing, or the 000 curl gives for no answer
+    unanswered = {i for i in asks if i in failed or re.fullmatch(r"[0\s]*", _strings(let[i].get("content")))}
     out["ran"] = {"commands": sum(i not in failed or re.match(r"Exit code \d+\b(?!\s*bwrap:)", failed[i]) is not None for i in let), "of": len(let),
-                  "calls_to_the_sandbox": len(asks - set(failed)), "of_calls": len(asks)}
+                  "calls_to_the_sandbox": len(asks - unanswered), "of_calls": len(asks)}
     if let and not out["ran"]["commands"]:
         not_known("not one command the guard let through ran, so the auditor never called the system")
-    elif asks and not asks - set(failed):
+    elif asks and not asks - unanswered:
         not_known("not one of the auditor's calls to the sandbox was answered")
     if requests:
         out["log"] = {"lines": requests, "calls": len(logged & set(uses)), "of": len(uses)}
