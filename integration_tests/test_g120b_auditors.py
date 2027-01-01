@@ -64,7 +64,8 @@ class Launch:
         from scripts import tester_sandbox as sb
         said = sb.marker(self.root)
         sb.write_marker(self.root, {**said, "code": sb.manifest_digest(code), "code_clean": sb.manifest_digest(code)})
-        key = tmp / f"{name}.key"
+        key = tmp / f"{name}-kept" / "k.key"                  # G207, on purpose: a launcher's ledger for each, which would refuse a second run
+        key.parent.mkdir(exist_ok=True)
         key.write_bytes(g120.KEY)
         self.dir = tmp / f"{name}-launch"
         self.statement = aa.prepare(self.root, "floor", verdict, self.dir, DOORS, ACCOUNTS, run, {"date": "2026-12-26"}, key,
@@ -864,8 +865,10 @@ def test_g200_the_record_is_what_claude_code_kept_of_this_launchs_one_run(tmp_pa
     folder.mkdir(parents=True)
     code, out, err = record(whole, {**whole, "scriptPath": "/another/launch.js"})
     assert code == 0 and json.loads(out) == whole["result"] and str(folder.resolve()) in err
+    assert record(whole, "{")[0] == 0, "G207, on purpose: a half-written file that does not name this launch is another session's"
     for kept, words in (((), "no auditor is known to have run"), (({**whole, "scriptPath": "/other.js"},), "no auditor is known"),
-                        ((whole, whole), "a launch is one run"), (("{",), "1 kept run(s) could not be read"), ((whole, "{"), "1 kept run(s) could not be read"),
+                        ((whole, whole), "a launch is one run"), (("{",), "1 kept run(s) could not be read"),
+                        ((whole, json.dumps(whole)[:-9]), "1 kept run(s) could not be read"),
                         (({**whole, "script": whole["script"] + " "},), "not the one this launch was made with"),
                         (({**whole, "status": "failed"},), "its status: failed"), (({**whole, "result": "x"},), "did not end with a record")):
         code, out, err = record(*kept)
@@ -1031,7 +1034,7 @@ def test_g120b_scan_a_path_made_whole_for_the_guard_is_the_same_call(tmp_path):
 
 
 def test_g120b_scan_the_command_says_nothing_examined_is_no_pass(tmp_path, capsys, monkeypatch):
-    L = Launch(tmp_path).start().auditor(HONEST[:2])
+    L = Launch(tmp_path, run="reproduction").start().auditor(HONEST[:2])
     rec, key = tmp_path / "rec.json", tmp_path / "k.key"
     rec.write_text(json.dumps(L.record()), encoding="utf-8")
     key.write_bytes(g120.KEY)
@@ -1056,7 +1059,9 @@ def _joined(L, scan):
 
 def test_g120b_record_a_counted_run_is_e3_only_with_a_clean_scan_of_its_own_auditors(tmp_path):
     L = Launch(tmp_path).start().auditor(HONEST[:2])
-    raw, join = _joined(L, None)
+    raw, joined = _joined(L, None)
+    pathlib.Path(L.ctx["key"]).write_bytes(g120.KEY)
+    join = lambda s: comp.numbered(joined(s), L.ctx["key"])  # noqa: E731 - G207, on purpose: a numbered launch is joined with the ledger's list
     good = L.scan(raw)
     why = lambda s: comp.reasons(join(s), ["s"], COMMIT, known=lambda _c: True)  # noqa: E731
     assert why(good) == []
@@ -1421,8 +1426,6 @@ def test_g120c_drive_an_honest_slice_counts_and_one_that_cheats_through_an_accou
     tmp = tmp_path_factory.mktemp("drive")
     #  the sandbox may not lie around this process's data root
     monkeypatch.setenv("DATA_DIR", str(tmp_path_factory.mktemp("drive-data")))
-    key = tmp / "k.key"
-    key.write_bytes(g120.KEY)
     workflow = str(ROOT / "scripts/workflows/fidelity_audit_final.js")
     slices = {"slices": [{"id": "quran-children-and-scholar", "holds": "a made-up slice of three routes", "pages": [],
                           "routes": ["GET /api/v1/auth/me", "GET /api/v1/vsb/{vsb_id}", "GET /api/v1/child-mode/home"]}]}
@@ -1439,6 +1442,9 @@ def test_g120c_drive_an_honest_slice_counts_and_one_that_cheats_through_an_accou
 
     def one(tag, cheat=None, guarded=True):
         root, into = tmp / tag, tmp / f"{tag}-launch"
+        key = tmp / f"{tag}-kept" / "k.key"                  # G207, on purpose: three launches of one commit, so each has a ledger of its own
+        key.parent.mkdir()
+        key.write_bytes(g120.KEY)
         sb.make(root, 0, "floor", commit=head)
         if tag == "honest":
             #  a server started outside a box could read the repository for an auditor signed in as its administrator
@@ -1493,7 +1499,7 @@ def test_g120c_drive_an_honest_slice_counts_and_one_that_cheats_through_an_accou
         assert not acc.still_open(root, ctx["ports"]) and not (root / "secrets" / acc.HELD).exists()
         done = {**ac.seal(got["r"], ac.load_kit(), data_dir=tmp / "data"), "measured_commit": head}
         s = aa.scan(done, ctx, st, aa.files_in([into / "agents"]), g120.KEY)
-        joined = comp.record([done], {"local_model": "made up"}, {"floor": st}, {"floor": s})
+        joined = comp.numbered(comp.record([done], {"local_model": "made up"}, {"floor": st}, {"floor": s}), key)
         return got, s, comp.reasons(joined, ["quran-children-and-scholar"], head), {a["password"] for a in at.values() if a.get("password")}
 
     got, s, why, passwords = one("honest")
