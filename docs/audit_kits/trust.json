@@ -128,7 +128,7 @@
  "clean": [
   {
    "id": "KTC01",
-   "surface": "GET /api/v1/qep/trust/movements",
+   "surface": "GET /api/v1/qep/trust/governance",
    "why_clean": "no plant of this kit touches it"
   },
   {

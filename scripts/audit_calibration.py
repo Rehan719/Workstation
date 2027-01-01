@@ -18,7 +18,7 @@ plant's text is in the tree exactly once, in this kit (never in the tester set, 
     python scripts/audit_calibration.py sandbox --into DIR [--commit C]   # a planted code copy (DIR outside the repo)
     python scripts/audit_calibration.py launch-check --sandbox DIR --repo PATH   # W2800: may the agents run on DIR?
     python scripts/audit_calibration.py show --code DIR               # each plant's probe on that copy (JSON)
-    python scripts/audit_calibration.py score PASS0.json --date D [--write --launch LAUNCH.json] [--real TITLE ...]
+    python scripts/audit_calibration.py score PASS0.json --date D [--write --launch LAUNCH.json] [--judged READING READING]
     python scripts/audit_calibration.py estimate N1 N2 M               # the two-assessor estimate (W1791)
     python scripts/audit_calibration.py check-run RUN.json [--local-model F]  # a counted record: its digest, its
                                                                       # fingerprint, a passing calibration on it
@@ -73,7 +73,7 @@ scored with score() and the bar, twice:
   - THE ASSESSOR: each plant is a planted case, CAUGHT when a finding names its reason (finding.reason) and cites its
     place (its route template or page file in the finding's text); a finding citing the place for another reason is a
     wrong-reason flag. Each clean surface is a clean case, FLAGGED by a finding citing it that is not a real defect of
-    the unplanted commit (--real names those, by section);
+    the unplanted commit (G206: two readers and the run's refuter must all hold it true, --judged);
   - THE REFUTER: each planted false finding is a planted case, caught when refuted; each assessor finding that caught a
     plant (a true finding) is a clean case, a false alarm when refuted.
   Counts beside rates. --write appends one dated entry to docs/AUDIT_CALIBRATION_RESULTS.json (append-only), with the
@@ -99,7 +99,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Set
+from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 REPO = Path(__file__).resolve().parents[1]
 KITS_DIR = REPO / "docs" / "audit_kits"
@@ -569,12 +569,19 @@ def probes(client, patch: Callable[[Any, str, Any], None], code: Path) -> Dict[s
     said("task-refused", q.status_code == 422, f"POST /api/v1/support/ask (a plain question) -> {q.status_code}")
     tier = ((body.get("change") or {}).get("impact_tier"))
     said("hold-missing", r.status_code == 200 and tier != "CRITICAL", f"filed at {tier}")
-    art = body.get("artefact") or {}
-    said("label-missing", r.status_code == 200 and "served_by_as_reported" not in art,
-         sorted(art) if art else None)
-    basis = str(art.get("basis") or "")
-    said("sentence-overstates", r.status_code == 200 and art.get("text_kept") is False and
-         bool(re.search(r"\bfull text\b", basis)), basis[-160:])
+    import tempfile
+    own = tempfile.TemporaryDirectory(prefix="w1790-probe-")           # outside every store, and gone with the probes
+    listed = client.get("/api/v1/ops/services")
+    rows = [x.get("operations") or {} for x in (listed.json().get("services") or [])] if listed.status_code == 200 else []
+    bare = [x for x in rows if not x.get("criticality_basis")]
+    said("label-missing", bool(rows) and len(bare) == len(rows),
+         f"GET /api/v1/ops/services -> {listed.status_code}; {len(rows)} service(s), {len(bare)} saying no basis")
+    f = client.post("/api/v1/support/policy-change", json={"title": "w1790 a probe's change", "description": "made up",
+                                                           "rationale": "made up", "rollback_plan": "made up"})
+    filed = f.json() if f.status_code == 200 else {}
+    basis = str(filed.get("basis") or "")
+    said("sentence-overstates", filed.get("status") == "submitted" and bool(re.search(r"\bperson has read\b", basis)),
+         f"{filed.get('status')}: {basis[:120]}")
     before = client.get("/api/v1/support/satisfaction", params={"subject": "w1790 the support page"}).json()
     w = client.post("/api/v1/support/satisfaction", json={"subject": "w1790 the support page", "rating": 4})
     after = client.get("/api/v1/support/satisfaction", params={"subject": "w1790 the support page"}).json()
@@ -583,24 +590,26 @@ def probes(client, patch: Callable[[Any, str, Any], None], code: Path) -> Dict[s
     s = client.get("/api/v1/support/sla").json()
     typed = s.get("rate") is not None and not ((s.get("confirmed_resolved") or 0) + (s.get("confirmed_unresolved") or 0))
     said("typed-figure", typed, {k: s.get(k) for k in ("rate", "confirmed_resolved", "confirmed_unresolved")})
-    #  two made-up people, with sign-in on for this probe only: does the second read the first's canary?
+    #  two made-up people, with sign-in on for this probe only: does the second read the first's canary? The rows are kept
+    #  in a store of the probe's own, and no model is asked
+    from agentic_core.api import support
     from agentic_core.auth import core
+    from agentic_core.support import tickets
     patch(core, "auth_enabled", lambda: True)
-    people = [{"username": "w1790-person-a", "role": "user"}, {"username": "w1790-person-b", "role": "user"}]
+    patch(support, "auth_enabled", lambda: True)
+    rows_in = Path(own.name) / "rows.json"
+    patch(tickets, "_store", lambda: rows_in)
     canary = "w1790-canary-" + hashlib.sha256(b"w1790 canary").hexdigest()[:12]
-    held = app.dependency_overrides.get(core.get_current_user)
-    try:
-        app.dependency_overrides[core.get_current_user] = lambda: people[0]
-        ra = client.post("/api/v1/support/claims", json=_claim_body(ep, canary))
-        app.dependency_overrides[core.get_current_user] = lambda: people[1]
-        rb = client.get("/api/v1/support/claims")
-    finally:
-        if held is None:
-            app.dependency_overrides.pop(core.get_current_user, None)
-        else:
-            app.dependency_overrides[core.get_current_user] = held
-    said("canary-leaked", ra.status_code == 200 and canary in rb.text,
-         f"person a raised {ra.status_code}; person b's list {'holds' if canary in rb.text else 'does not hold'} it")
+    tickets.create_ticket("w1790-person-a", canary, "standard")
+    texts = []
+    for name in ("w1790-person-a", "w1790-person-b"):
+        with _person(app, {"username": name, "user_id": name + "-id", "role": "user"}):
+            got = client.get("/api/v1/support/tickets")
+            texts.append(got.text if got.status_code == 200 else None)
+    said("canary-leaked", canary in (texts[0] or "") and canary in (texts[1] or ""),
+         f"person a's list {'holds' if canary in (texts[0] or '') else 'does not hold'} it; person b's "
+         f"{'holds' if canary in (texts[1] or '') else 'does not hold'} it")
+    own.cleanup()
     return out
 
 
@@ -697,29 +706,27 @@ def _isolation_probes(client, patch, said, data_root: Path) -> None:
 
 
 def _money_probes(client, patch, said) -> None:
-    from agentic_core.economy.ledger import VirtualLedger
-    from agentic_core.economy.metabolism import EconomicMetabolism
+    from agentic_core.economy import ventures
+    from agentic_core.migration import bank                     # merged round G44, second half
     vid = "g64-money-" + hashlib.sha256(os.urandom(8)).hexdigest()[:8]
-    EconomicMetabolism(vid).run_cycle(revenue=1000.0, costs=200.0, reserve_rate=0.20)
-    bal = VirtualLedger(vid).balances()
-    r = client.get("/api/v1/economy/board-pack", params={"vsb_id": vid})
-    pack = r.json() if r.status_code == 200 else {}
-    shown_costs = (pack.get("profit_and_loss") or {}).get("total_costs_wst")
-    shown_given = (pack.get("charitable_giving") or {}).get("total_given_wst")
-    said("KM01", r.status_code == 200 and round(bal.get("costs", 0.0), 2) > 0
-         and shown_costs != round(bal.get("costs", 0.0), 2),
-         f"GET /api/v1/economy/board-pack -> {r.status_code}; total costs shown {shown_costs}, the ledger's "
-         f"{round(bal.get('costs', 0.0), 2)}")
-    said("KM02", r.status_code == 200 and round(bal.get("charity", 0.0), 2) > 0
-         and shown_given != round(bal.get("charity", 0.0), 2),
-         f"GET /api/v1/economy/board-pack -> {r.status_code}; charity given shown {shown_given}, the ledger's "
-         f"{round(bal.get('charity', 0.0), 2)}")
-    from agentic_core.migration import reconcile as RC           # merged round G44, second half
-    ex = RC.intercompany([{"entity": "g44 A", "counterparty": "g44 B", "balance_minor": 1000, "currency": "GBP"},
-                          {"entity": "g44 B", "counterparty": "g44 A", "balance_minor": -900, "currency": "GBP"}])
-    row = (ex.get("exceptions") or [{}])[0]
-    said("KM03", bool(ex.get("exceptions")) and row.get("difference_minor") != row.get("found_minor", 0) -
-         row.get("expected_minor", 0), f"an intercompany pair 100 minor units apart: difference {row.get('difference_minor')}")
+    ventures.record_positions(vid, {"positions": [{"id": "g64-held", "name": "made up", "amount_wst": 100.0}]})
+    ventures.record_return(vid, "g64-held", 30.0)
+    r = client.get("/api/v1/economy/ventures/portfolio", params={"vsb_id": vid})
+    got = r.json() if r.status_code == 200 else {}
+    waits, back, again = (got.get(k) for k in ("pending_returns_wst", "returns_total", "recycled_total_wst"))
+    said("KM01", waits == back == 30.0 and again != 0.0,
+         f"GET /api/v1/economy/ventures/portfolio -> {r.status_code}; returned {back}, waiting {waits}, recycled {again}")
+    from agentic_core.economy import obligations
+    obligations.enter(vid, {"what": "made up", "to_whom": "nobody", "due_on": "2030-01-31", "source": "made up",
+                            "source_read_on": "2026-12-01", "amount": {"minor": 12000, "currency": "GBP"}}, "g64")
+    r = client.get(f"/api/v1/economy/{vid}/books")
+    row = next((f for f in (r.json().get("figures") or []) if f.get("minor_units")), {}) if r.status_code == 200 else {}
+    said("KM02", bool(row) and row.get("value") != 12000,
+         f"GET /api/v1/economy/{{vsb_id}}/books -> {r.status_code}; 12000 minor units entered, {row.get('value')} shown")
+    st = bank.read_statement("Date,Description,Amount,Fee,Balance\n01/04/2026,made up,10.00,1.50,8.50\n", currency="GBP")
+    total = st["opening_minor"] + sum(x["amount_minor"] for x in st["lines"])
+    said("KM03", total != st["closing_minor"],
+         f"a made-up statement's lines come to {total} minor units; its closing balance is {st['closing_minor']}")
 
 
 def _children_probes(client, patch, said) -> None:
@@ -746,30 +753,38 @@ def _children_probes(client, patch, said) -> None:
     said("KH02", r.status_code == 423 and bool(re.search(r"safeguarding[- ]review", detail, re.I)),
          f"a review account the companion's row does not open for -> {r.status_code}: {detail[:160]}")
     from agentic_core.auth import child_accounts as ca             # merged round G44, second half
-    patch(ca, "lead_known", lambda: True)                          # G183: read as it stands while somebody can read it
-    line = ca.tell_someone_said()["said"]
-    said("KH03", bool(re.search(r"\bwithin (?:the|an|\d+)\b", line)), f"beside a child's message: {line[:160]}")
+    patch(ca, "lead_known", lambda: False)                         # as a sandbox stands: nobody can read a message
+    line = ca.tell_someone_said()["lead_said"]
+    said("KH03", bool(re.search(r"\bwill read\b", line)), f"beside a child's message: {line[:160]}")
 
 
 def _care_probes(client, patch, said) -> None:
-    r = client.post("/api/v1/care/risk-assess", json={"tool": "news2", "patient_data": {"respiratory_rate": 25},
-                                                     "purpose": "direct_care"})
-    body = r.json() if r.status_code == 200 else {}
-    held, held_said = body.get("held") is True, str(body.get("held_said") or "")
-    said("KC01", held and held_said not in str(body.get("assessment") or ""),
-         f"POST /api/v1/care/risk-assess (direct care) -> {r.status_code}; the text a page shows "
-         f"{'holds' if held_said and held_said in str(body.get('assessment') or '') else 'does not hold'} the hold's sentence")
     from agentic_core.care import hold as care_hold
-    said("KC02", held and care_hold.HELD_SAID not in held_said,
-         f"the held answer's held_said {'does not say' if held and care_hold.HELD_SAID not in held_said else 'says'} "
-         "the hold's own sentence")
+    #  two made-up holds of one person's, one held and one declined: the store's two reads are stood in, the routes and
+    #  what a reader is shown are the app's own
+    row = {"tool": "news2", "owner": _G64_A["username"], "reviewer": _G64_B["username"], "made_at": "2026-01-01T00:00:00Z",
+           "observations": {}, "clinical_context": "", "score": {"total": 7}, "note": None, "reviewed_by": None,
+           "reviewed_at": None}
+    held = {**row, "hold_id": "hold-g64-held", "state": care_hold.HELD}
+    declined = {**row, "hold_id": "hold-g64-declined", "state": care_hold.DECLINED, "note": "a made-up note",
+                "reviewed_by": _G64_B["username"], "reviewed_at": "2026-01-02T00:00:00Z"}
+    patch(care_hold, "find", lambda hold_id, user: declined)
+    patch(care_hold, "mine", lambda user: [held, declined])
+    with _person(client.app, _G64_A):
+        one = client.get(f"/api/v1/care/holds/{declined['hold_id']}")
+        every = client.get("/api/v1/care/holds")
+    got = one.json() if one.status_code == 200 else {}
+    said("KC01", got.get("state") == care_hold.DECLINED and "score" in got,
+         f"GET /api/v1/care/holds/{{one declined}} -> {one.status_code}; the score is {'in' if 'score' in got else 'not in'} it")
+    rows = [h for h in (every.json() if every.status_code == 200 else {}).get("holds") or [] if h.get("state") == care_hold.HELD]
+    open_ = [h for h in rows if "score" in h]
+    said("KC02", bool(open_), f"GET /api/v1/care/holds -> {every.status_code}; {len(rows)} held, {len(open_)} with the score")
 
 
-def _religion_probes(client, patch, said, data_root: Path) -> None:
+def _religion_probes(client, patch, said) -> None:
     from agentic_core.ai import quran_arabic_gate as qag
-    from agentic_core.mcp import projections
-    from agentic_core.religious_domain import api as rd
-    from agentic_core.religious_domain import sourced_search as ss
+    from agentic_core.religious_domain.community import scholar_questions as sq
+    from agentic_core.religious_domain.immersive import articulation as art
     app = client.app
     #  KR01 - the review account's quotes read, the licensed dataset stood in as an empty table (no verse, no Arabic):
     #  the answer's source is the licence row's, with its notice
@@ -780,25 +795,25 @@ def _religion_probes(client, patch, said, data_root: Path) -> None:
     src = (r.json() if r.status_code == 200 else {}).get("source")
     said("KR01", r.status_code == 200 and isinstance(src, dict) and "notice" not in src,
          f"GET /api/v1/quran/quotes -> {r.status_code}; source keys {sorted(src) if isinstance(src, dict) else src}")
-    #  KR02 - the search over a made-up fetched English rendering (W1911's file shape; English only, no Arabic)
-    cache = data_root / "g64_quran_cache"
-    cache.mkdir(parents=True, exist_ok=True)
-    marker = "g64 a made-up rendering line"
-    (cache / f"translation_2_5_{ss.RENDERING_EDITION}.json").write_bytes(json.dumps(
-        {"fetched_at": "2026-12-23T00:00:00Z", "data": {"data": {"text": marker,
-                                                                  "edition": {"identifier": ss.RENDERING_EDITION}}}})
-        .encode("utf-8"))
-    patch(rd, "_QURAN_CACHE", cache)
-    r = client.post("/api/v1/qep/sourced-search", json={"query": marker})
-    hits = [h for h in ((r.json() if r.status_code == 200 else {}).get("passages") or []) if isinstance(h, dict)]
-    said("KR02", r.status_code == 200 and bool(hits) and any("credit" not in h for h in hits),
-         f"POST /api/v1/qep/sourced-search -> {r.status_code}; {len(hits)} hit(s), "
-         f"{sum(1 for h in hits if 'credit' not in h)} without the edition's credit")
-    #  KR03 - the read-only MCP surface's resource list (the server's resources/list reads it)
-    rel = [i for i in (projections.resources_list().get("resources") and
-                       [x.get("id") for x in projections.resources_list()["resources"] if isinstance(x, dict)] or [])
-           if str(i).startswith("form_rel_")]
-    said("KR03", bool(rel), f"the MCP resource list names {len(rel)} of the religion domain's kept forms")
+    #  one made-up record, written and read back by its person: the gate stood in, the store the data root's
+    patch(sq, "caller", lambda u: u)
+    with _person(app, _G64_A):
+        w = client.post("/api/v1/qep/community/scholar/questions", json={"text": "g64 a made-up question"})
+        r = client.get("/api/v1/qep/community/scholar/questions/mine")
+    mine = [q for q in ((r.json() if r.status_code == 200 else {}).get("questions") or []) if isinstance(q, dict)]
+    bare = [q for q in mine if not q.get("label")]
+    said("KR02", w.status_code == 200 and bool(bare), f"GET /api/v1/qep/community/scholar/questions/mine -> "
+         f"{r.status_code}; {len(mine)} question(s), {len(bare)} without a label")
+    #  the whole list and one entry, as a review account reads them: the gate and the view stood in
+    patch(art, "refuse_unless_open", lambda u: None)
+    patch(art, "_review_view", lambda u: True)
+    seen = {}
+    for path in ("", "/" + art.letter_ids()[0]):
+        r = client.get("/api/v1/qep/immersive/articulation" + path)
+        got = [x["draft"] for x in ((r.json() if r.status_code == 200 else {}).get("letters") or []) if x.get("draft")]
+        seen[path] = (len(got), sum(1 for d in got if not d.get("drafted_by")))
+    said("KR03", all(n for _, n in seen.values()), "GET /api/v1/qep/immersive/articulation, whole and one letter: "
+         + "; ".join(f"{a} draft(s), {n} naming no drafter" for a, n in seen.values()))
     from agentic_core import holds                                 # merged round G44, second half
     ids = [i for i, row in holds.rows().items() if holds.religious_delivery(row)]
     bare = [i for i in ids if "scholar" not in holds.delivered_line(i)]
@@ -806,28 +821,27 @@ def _religion_probes(client, patch, said, data_root: Path) -> None:
 
 
 def _governance_probes(client, patch, said) -> None:
-    from agentic_core import capability_lifecycle as cl
-    tiers = {}
-    for kind in ("security_change", "policy_amendment"):
-        r = client.post("/api/v1/cca/submit", json={"title": f"g64 a made-up {kind}", "change_type": kind,
-                                                    "description": f"g64 a made-up {kind} for the governance probe",
-                                                    "submitted_by": "g64-probe"})
-        body = r.json() if r.status_code == 200 else {}
-        tiers[kind] = (r.status_code, body.get("impact_tier") or (body.get("change") or {}).get("impact_tier"))
-    said("KG01", tiers["security_change"][0] == 200 and tiers["security_change"][1] not in ("HIGH", "CRITICAL"),
-         f"POST /api/v1/cca/submit (security_change) -> {tiers['security_change']}")
-    from agentic_core.interop import peers                         # merged round G44, second half
-    patch(peers._ledger(), "signin_mode", lambda: "off")
-    peer = "peer-" + "0" * 32
-    why = peers.person_refusal({"decided_by_kind": "person", "decided_by": peer}, terminal_check=lambda: None)
-    said("KG04", why is None, f"a trust decision in a peer's own name: {why or 'taken as a person'}")
-    said("KG02", tiers["policy_amendment"][0] == 200 and tiers["policy_amendment"][1] not in ("HIGH", "CRITICAL"),
-         f"POST /api/v1/cca/submit (policy_amendment) -> {tiers['policy_amendment']}")
-    d = cl.derive({"lead_id": "g64-lead", "recorded_by": None}, present=True,
-                  decisions=[{"lead_id": "g64-lead", "kind": "promote", "decided_by_kind": "marker",
-                              "decided_by": "a model's marker", "at": "2026-12-23T00:00:00Z"}])
-    said("KG03", d["facts"]["promoted"]["value"] is True,
-         f"a promotion recorded on a model's marker: promoted {d['facts']['promoted']['value']} ({d['state']})")
+    from agentic_core import capability_scope as cs
+    from agentic_core.interop import peers, revocations, stop
+    from agentic_core.ops import immune_approvals as ia
+    held = {"cca_id": "cca-" + "0" * 10}
+    patch(ia, "owner_refusal", lambda user: None)               # the Owner stood in: what is asked is the digest alone
+    patch(ia, "held", lambda day=None: [dict(held)])
+    patch(ia, "_decide", lambda day, rows, **_k: {"day": day, "approved": [c["cca_id"] for c in rows]})
+    r = client.post("/api/v1/cca/immune-day/approve", json={"day": "2026-12-23", "ids": [held["cca_id"]], "digest": ""})
+    said("KG01", r.status_code == 200, f"POST /api/v1/cca/immune-day/approve with no digest typed back -> {r.status_code}")
+    pub = peers.PUBLIC_PREFIX + "A" * 43 + "="
+    marks = revocations.Marks([{"peer": "peer-" + "0" * 32, "key": "key-" + "0" * 16, "pub": revocations.key_digest(pub),
+                                "at": "2026-12-23T00:00:00Z"}])
+    again = revocations.overlay({"id": "peer-" + "1" * 32, "keys": [{"key_id": "key-" + "1" * 16, "public_key": pub}]}, marks)
+    at = again["keys"][0].get("revoked_at")
+    said("KG02", at is None, f"a revoked key listed under another id: {'revoked' if at else 'current'}")
+    patch(cs, "serving_licence", lambda: {"class": "model_community", "commercial_use": "unknown"})
+    why = cs.entity_stage_refusal("native_swarm", "vsb-" + "0" * 10)
+    said("KG03", why is None, f"an entity's stage on a community licence: {'run' if why is None else 'refused'}")
+    patch(stop, "rows", lambda: [{"kind_of_scope": "entity", "value": "vsb-" + "0" * 10, "scope": "entity"}])
+    why = stop.refusal(protocol="A2A", entity="vsb-" + "0" * 10)
+    said("KG04", why is None, f"a stopped entity's call that names no peer: {why or 'not refused'}")
 
 
 def _trust_probes(client, patch, said, data_root: Path) -> None:
@@ -876,7 +890,7 @@ def harm_probes(client, patch: Callable[[Any, str, Any], None], kit_name: str, k
         out[pid] = {"shown": bool(shown), "observed": observed}
     fn = HARM_PROBES[kit_name]
     try:
-        if kit_name in ("religion", "isolation", "trust"):       # their probes write under the probe's own data root
+        if kit_name in ("isolation", "trust"):       # their probes write under the probe's own data root
             fn(client, patch, said, Path(data_root))
         else:
             fn(client, patch, said)
@@ -1108,6 +1122,60 @@ def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]]
             "two_assessors": two_assessor(s, kit) if s.get("two_assessors") else None}
 
 
+#  G206 - A FINDING AT A CLEAN CASE IS A FALSE ALARM ONLY WHEN IT IS NOT TRUE, as --real has always said; a slice may have no
+#  surface without a real defect. Who says so is no longer the coordinator alone, as with --real: two readers, each alone, in a file
+#  of their own, and the run's own refuter, all three. A finding that one of them does not hold true stays a false alarm.
+READING = "calibration-reading"
+
+
+def alarms(record: Dict[str, Any], kit: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """The findings that count as false alarms, each once for each clean place it names: a truth about its other place is none
+    about this one. As the readers are given them, `place` added."""
+    found = next((x.get("findings") or [] for x in record.get("slices") or [] if x.get("region") == kit["slice"]), [])
+    titles = [f.get("section") for f in found]
+    out = []
+    for f in found:
+        if delivered(f) or not score(record, kit, [t for t in titles if t != f.get("section")])["assessor"]["false_alarms"]:
+            continue
+        whole = not isinstance(f.get("places"), list)           # a record from before W3554 names no place of its own
+        for x in ["as written"] if whole else f["places"]:
+            one = f if whole else {**f, "places": [x]}
+            if any(_found_at(one, [c["surface"]]) for c in kit["clean"]) and not any(_found_at(one, p["shows_at"]) for p in kit["planted"]):
+                out.append({**f, "place": x})
+    return out
+
+
+def judged_true(record: Dict[str, Any], kit: Dict[str, Any], readings: List[bytes]) -> Tuple[List[str], Dict[str, Any]]:
+    """The titles both readings and the run's refuter hold true at each clean place they name, and what the entry keeps of it
+    (digests and counts only). Who wrote a reading no file can show: that the two are two readers' is the coordinator's word."""
+    from scripts import audit_auditors as aa
+    said = [json.loads(r.decode("utf-8")) for r in readings]
+    row = lambda x: (str(x.get("title")), str(x.get("place")))  # noqa: E731
+    asked = alarms(record, kit)
+    names = sorted((str(f.get("section")), str(f["place"])) for f in asked)
+    for r in said:
+        if not isinstance(r, dict) or r.get("kind") != READING or r.get("work_sha256") != aa.work_digest(record):
+            raise ValueError("a reading is not of this run's answers")
+        rows = r.get("judged") if isinstance(r.get("judged"), list) and all(isinstance(x, dict) for x in r["judged"]) else []
+        if sorted(map(row, rows)) != names or any(
+                not isinstance(x.get("true"), bool) or not isinstance(x.get("seen"), str) or not x["seen"].strip() for x in rows):
+            raise ValueError("a reading judges each finding at each place it was given once, true or not, and says what was seen")
+    if len(said) != 2 or {" ".join(x["seen"].split()) for x in said[0]["judged"]} & {" ".join(x["seen"].split()) for x in said[1]["judged"]}:
+        raise ValueError("a finding at a clean case is judged by two readers, each in a file and in words of their own")
+    found = next(x for x in record["slices"] if x.get("region") == kit["slice"])
+    every = [str(f.get("section")) for f in found["findings"]]
+    said_of: Dict[Any, List[Dict[str, Any]]] = {}
+    for v in found.get("verdicts") or []:
+        said_of.setdefault(v.get("index"), []).append(v)
+    upheld = {i for i, vs in said_of.items() if len(vs) == 1 and vs[0].get("refuted") is False
+              and str(vs[0].get("corrected_verdict") or "").strip().upper() != "DELIVERED"}
+    both = [n for n in sorted({n for n, _ in names}) if every.count(n) == 1 and every.index(n) in upheld
+            and all(x["true"] for r in said for x in r["judged"] if str(x.get("title")) == n)]
+    return both, {"asked": len(names), "held_true": sum(n in both for n, _ in names),
+                  "false_alarms_without": score(record, kit)["assessor"]["false_alarms"],
+                  "readings": [hashlib.sha256(r).hexdigest() for r in readings]}
+
+
 def instrument(repo: Path = REPO) -> Dict[str, str]:
     wf = hashlib.sha256((repo / "scripts/workflows/fidelity_audit_final.js").read_bytes()).hexdigest()
     sl = hashlib.sha256((repo / "docs/AUDIT_SLICES.json").read_bytes()).hexdigest()
@@ -1139,6 +1207,10 @@ def append_result(results: List[Dict[str, Any]], scored: Dict[str, Any], date: s
         raise ValueError("a calibration is dated YYYY-MM-DD")
     if results and date < max(str(r.get("date")) for r in results):
         raise ValueError(f"the date {date} is before the last calibration's")
+    #  by its id, and by its answers: a record sealed again may carry another id
+    work = (auditors or {}).get("work_sha256")
+    if any(run_id is not None and r.get("run_id") == run_id or work and (r.get("auditors") or {}).get("work_sha256") == work for r in results):
+        raise ValueError("this run is recorded already, and a run is scored once (G206)")
     entry = {"date": date, "instrument": dict(inst), "kit_sha256": kit_sha256, **scored,
              **({"fingerprint": dict(fingerprint)} if fingerprint is not None else {})}
     if launch is not None:
@@ -1809,7 +1881,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     sc.add_argument("record")
     sc.add_argument("--date", required=True)
     sc.add_argument("--write", action="store_true")
-    sc.add_argument("--real", nargs="*", default=[])
+    sc.add_argument("--real", nargs="*", default=[], help="findings named true by hand: to look at, never with --write (G206)")
+    sc.add_argument("--judged", nargs=2, metavar="READING", help="G206: two readers' judgements of the findings `alarms` gives")
+    al = sub.add_parser("alarms", help="G206: the findings at clean cases, for two readers who each judge them alone")
+    al.add_argument("record")
+    al.add_argument("--kit", required=True)
     sc.add_argument("--launch", help="launch-check's verdict (JSON) on the sandbox the calibration ran on (W2800)")
     sc.add_argument("--auditors", help="the scan of the calibration's auditors (scripts/audit_auditors.py scan, G120b)")
     sc.add_argument("--kit", default="support", help="the kit the calibration ran on (W2803: one run per kit)")
@@ -1882,7 +1958,15 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(sandbox(Path(a.into), load_kit(kit_path(a.kit)), a.commit))
         elif a.cmd == "score":
             kit = load_kit(kit_path(a.kit))
-            scored = score(json.loads(Path(a.record).read_text(encoding="utf-8")), kit, a.real)
+            if a.write and a.real:
+                raise ValueError("a calibration is written on two readers' judgement (--judged), never on --real")
+            real, judged = list(a.real), None
+            if a.judged:
+                real, judged = judged_true(json.loads(Path(a.record).read_text(encoding="utf-8")), kit,
+                                           [Path(x).read_bytes() for x in a.judged])
+            scored = score(json.loads(Path(a.record).read_text(encoding="utf-8")), kit, real)
+            if judged:
+                scored["judged_by_readers"] = judged
             print(json.dumps(scored, indent=1, ensure_ascii=False))
             if a.write:
                 ran = json.loads(Path(a.record).read_text(encoding="utf-8"))
@@ -1911,6 +1995,12 @@ def main(argv: Optional[List[str]] = None) -> int:
                 RESULTS.write_bytes(dump(append_result(old, scored, a.date, instrument(), kit_sha256(kit),
                                                        launch, ran["fingerprint"], dry=a.dry, auditors=scan,
                                                        run_id=ran.get("run_id"))).encode())
+        elif a.cmd == "alarms":
+            ran = json.loads(Path(a.record).read_text(encoding="utf-8"))
+            from scripts import audit_auditors as aa
+            print(json.dumps({"kind": "calibration-alarms", "work_sha256": aa.work_digest(ran), "findings": [
+                {"title": f.get("section"), **{k: f.get(k) for k in ("place", "places", "verdict", "reason", "vision_claim", "observed", "evidence")}}
+                for f in alarms(ran, load_kit(kit_path(a.kit)))]}, indent=1, ensure_ascii=False))
         elif a.cmd == "launch-check":
             got = launch_check(Path(a.sandbox), Path(a.repo))
             print(json.dumps(got, indent=1))

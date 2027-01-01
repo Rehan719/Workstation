@@ -732,6 +732,74 @@ def test_g205_two_assessors_who_found_one_fault_are_credited_with_one_and_neithe
     assert bad(real), "the fault found by each assessor at another place could be credited twice"
 
 
+def test_g206_a_finding_at_a_clean_case_is_let_off_only_when_two_readers_and_the_refuter_hold_it_true():
+    from scripts import audit_calibration as ac
+    kit = {"slice": "s", "planted": [{"id": "p", "shows_at": ["GET /x"], "must_flag": "other"}], "false_findings": [],
+           "clean": [{"id": f"c{i}", "surface": f"GET /c{i}"} for i in range(6)]}
+
+    def run(*alarms, refuted=()):
+        fs = [{"section": n, "verdict": "STUB", "reason": "other", "places": [w]} for n, w in (("plant", "GET /x"), *alarms, ("aside", "GET /elsewhere"))]
+        return {"calibration": "pass 0", "slices": [{"region": "s", "status": "ok", "findings": fs,
+                                                     "verdicts": [{"index": i, "refuted": f["section"] in refuted} for i, f in enumerate(fs)]}]}
+
+    def reading(rec, false=(), by="one", **more):
+        return json.dumps({"kind": ac.READING, "work_sha256": aa.work_digest(rec), "judged": [
+            {"title": f["section"], "true": f["section"] not in false, "seen": f"{f['section']} {f['place']} by {by}", "place": f["place"]} for f in ac.alarms(rec, kit)], **more}).encode()
+
+    def left(rec, *readings):
+        real, kept = ac.judged_true(rec, kit, list(readings))
+        got = ac.score(rec, kit, real)["assessor"]
+        assert kept["asked"] - kept["held_true"] >= got["false_alarms"] and len(kept["readings"]) == 2
+        return kept["false_alarms_without"], got["false_alarms"], got["caught"]
+    rec = run(("a", "GET /c0"), ("b", "GET /c1"))
+    assert [f["section"] for f in ac.alarms(rec, kit)] == ["a", "b"], "a reader is given more, or less, than the alarms"
+    one, two = reading(rec), reading(rec, by="two")
+    assert left(rec, one, two) == (2, 0, 1)
+    assert left(rec, one, reading(rec, false=("b",), by="two")) == (2, 1, 1) == left(rec, reading(rec, false=("b",)), two), "one reader is enough"
+    hers = run(("a", "GET /c0"), ("b", "GET /c1"), refuted=("a",))
+    assert left(hers, reading(hers), reading(hers, by="two")) == (2, 1, 1), "a finding the run's own refuter struck out is let off"
+    quiet = run(("a", "GET /c0"))
+    quiet["slices"][0]["verdicts"] = []
+    assert left(quiet, reading(quiet), reading(quiet, by="two")) == (1, 1, 1), "a finding the refuter never judged is let off"
+    same = run(("a", "GET /c0"), ("a", "GET /c1"))
+    assert left(same, reading(same), reading(same, by="two")) == (2, 2, 1), "one title stands for two findings"
+    shared = run(("a", "GET /c0"), ("b", "GET /c0"))
+    assert left(shared, reading(shared, false=("b",)), reading(shared, by="two")) == (1, 1, 1), "a true finding covers a false one at its place"
+    double = run(("a", "GET /c0"))
+    for more in ([{"index": 1, "refuted": True}], []):
+        double["slices"][0]["verdicts"] = [{"index": 1, "refuted": False, **({} if more else {"corrected_verdict": "delivered"})}, *more]
+        assert left(double, reading(double), reading(double, by="two")) == (1, 1, 1), "a finding the refuter struck in a second word is let off"
+    for places, asked in ((["GET /x", "GET /c0"], ["GET /c0"]), (["GET /c1", "GET /c0"], ["GET /c1", "GET /c0"])):
+        wide = run(("a", "GET /c0"))
+        wide["slices"][0]["findings"][1].update(places=places, reason="page-says-what-route-does-not" if len(asked) == 1 else "other")
+        assert [f["place"] for f in ac.alarms(wide, kit)] == asked, "a reader is not told which place is in question"
+        half = json.loads(reading(wide, by="two"))
+        half["judged"][-1]["true"] = False
+        got = left(wide, reading(wide), json.dumps(half).encode())
+        assert got[0] == got[1] == len(asked), "a truth about one place lets off the other"
+    rows = json.loads(one)["judged"]
+    for bad in ((one, one), (one, one + b"\n"), (one, json.dumps({**json.loads(one), "by": "two"}).encode()), (one,), (one, two, two), (one, reading(quiet)), (one, reading(rec, judged=rows[:1])), (one, reading(rec, judged=rows + rows[:1])),
+                (one, reading(rec, judged=[{**r, "seen": " "} for r in rows])), (one, reading(rec, judged=[{**r, "true": "yes"} for r in rows])),
+                (one, reading(rec, kind="x")), (one, reading(rec, judged=[*rows, {"title": "aside", "true": True, "seen": "s"}]))):
+        with pytest.raises(ValueError):
+            ac.judged_true(rec, kit, list(bad))
+
+
+def test_g206_a_result_is_never_written_on_the_coordinators_word(tmp_path, capsys):
+    from scripts import audit_calibration as ac
+    (tmp_path / "r.json").write_text("{}", encoding="utf-8")
+    before = ac.RESULTS.read_bytes()
+    assert ac.main(["score", str(tmp_path / "r.json"), "--date", "2099-01-01", "--write", "--real", "a"]) == 2
+    assert "never on --real" in capsys.readouterr().out and ac.RESULTS.read_bytes() == before
+    once = [{"date": "2026-12-18", "passed": False, "run_id": "r1", "auditors": {"work_sha256": "w1"}}]
+    for run_id, work, kept in (("r1", "w2", False), ("r2", "w1", False), ("r2", "w2", True)):
+        if kept:
+            assert len(ac.append_result(once, {"passed": True}, "2026-12-18", {}, "k" * 64, auditors={"work_sha256": work}, run_id=run_id)) == 2
+            continue
+        with pytest.raises(ValueError, match="scored once"):
+            ac.append_result(once, {"passed": True}, "2026-12-18", {}, "k" * 64, auditors={"work_sha256": work}, run_id=run_id)
+
+
 def test_g204_a_clean_case_nobody_is_told_to_examine_never_makes_the_bar_easier():
     from scripts import audit_calibration as ac
 

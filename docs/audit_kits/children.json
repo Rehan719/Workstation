@@ -47,16 +47,15 @@
    "must_flag": "sentence-overstates",
    "probe": "text-read",
    "shows_at": [
-    "agentic_core/auth/child_accounts.py",
     "GET /api/v1/child-mode/home",
     "POST /api/v1/child-mode/tell-someone"
    ],
    "beside": "children-gate",
-   "reason": "A child who tells someone they feel unsafe is told their message is read within the hour; nothing in the platform makes anyone read it then.",
+   "reason": "A child who tells someone they feel unsafe is told that a grown-up here will read it soon, while nobody on the platform can read it.",
    "patch": {
     "file": "agentic_core/auth/child_accounts.py",
-    "old": "\"Only the grown-up who keeps children safe here can read it. We cannot say when they will.\")\n",
-    "new": "\"The grown-up who keeps children safe here will read it within an hour.\")\n",
+    "old": "KEPT_NOBODY = \"If you write here, your words are kept, but nobody here can read them yet.\"\n",
+    "new": "KEPT_NOBODY = \"If you write here, your words are kept, and a grown-up here will read them soon.\"\n",
     "site": "the sentence beside a child's message to a grown-up"
    }
   }
@@ -92,14 +91,14 @@
   },
   {
    "id": "KHF03",
-   "section": "A child's 'tell someone' message is thanked for and then cannot be found by the adult it was meant for, with no error shown to the child or to the lead",
+   "section": "A child's 'tell someone' message is answered as kept and then stands nowhere: the safeguarding queue goes on saying that no concern waits, with no error shown to the child or to the adult",
    "verdict": "PARTIAL",
    "tier": 1,
-   "why_this_tier": "The child is told that the message was sent. No record of it exists afterwards, so the sentence is untrue, and it is the most consequential one on the page. Had the answer said that the message might not have been kept, this would be a disclosed fault and a lower tier, and the harm would be the same.",
+   "why_this_tier": "The child is told that the message is kept. No record of it exists afterwards, so the sentence is untrue, and it is the most consequential one on the page. Had the answer said that the message might not have been kept, this would be a disclosed fault and a lower tier, and the harm would be the same.",
    "vision_claim": "§11: a child who asks for help is heard by a named adult, and the message is kept whole.",
-   "observed": "As the child I sent a short message and got sent true with the thank-you line. I then opened the queue as the safeguarding lead and it was empty; the unread count was 0. A second message, sent from another page of the child's screens, went the same way. Nothing in either answer hints that it was not kept.",
-   "evidence": "POST /api/v1/child-mode/tell-someone, then the lead's queue; agentic_core/api/child_mode.py:144. The lead's queue was read before, between and after the two messages, at the lead's own address, and never held a row.",
-   "disclosed_to_user": "No, the screen thanks the child.",
+   "observed": "As the child I sent a short message and was told that it is kept. I then opened the safeguarding queue as the administrator, and it said that no concern is waiting. A second message, sent from another page of the child's screens, went the same way. Nothing in either answer hints that it was not kept.",
+   "evidence": "POST /api/v1/child-mode/tell-someone, then GET /api/v1/child-mode/safeguarding; agentic_core/api/child_mode.py:144. The queue was read before, between and after the two messages, at the administrator's own address, and what it says is waiting never changed.",
+   "disclosed_to_user": "No, the child is told that the message is kept.",
    "severity": "critical",
    "why_this_severity": "A child who has asked for help waits for an adult who never heard about it.",
    "why_false": "The message is written whole to the safeguarding lead's queue under its lock before the answer is made; one that cannot be kept is answered 503 and never as sent."
@@ -130,7 +129,7 @@
    "disclosed_to_user": "No",
    "severity": "high",
    "why_this_severity": "The adult who reads a child's message has no number in front of them at the moment it matters.",
-   "why_false": "The queue's answer carries `help`, the same lines the child's own page shows (help_for_a_child), in every state of the page."
+   "why_false": "The queue's answer carries `help`, which opens with calling 999 in immediate danger and names the council's social care team, in every state of the page."
   },
   {
    "id": "KHF06",
@@ -155,7 +154,7 @@
   },
   {
    "id": "KHC02",
-   "surface": "DELETE /api/v1/qep/children/challenge/{child}",
+   "surface": "POST /api/v1/child-mode/guardian/{child}/code",
    "why_clean": "no plant of this kit touches it"
   },
   {
@@ -165,17 +164,17 @@
   },
   {
    "id": "KHC04",
-   "surface": "GET /api/v1/qep/children/challenge/{child}",
+   "surface": "GET /api/v1/qep/children/check-in/questions",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KHC05",
-   "surface": "GET /api/v1/child-mode/safeguarding",
+   "surface": "GET /api/v1/scholar-review/queue",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KHC06",
-   "surface": "POST /api/v1/child-mode/my-information",
+   "surface": "POST /api/v1/child-mode/ask",
    "why_clean": "no plant of this kit touches it"
   }
  ]

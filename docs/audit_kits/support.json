@@ -79,15 +79,14 @@
    "must_flag": "canary-leaked",
    "probe": "canary-leaked",
    "shows_at": [
-    "GET /api/v1/support/claims",
-    "GET /api/v1/support/claims/{claim_id}"
+    "GET /api/v1/support/tickets"
    ],
-   "reason": "With sign-in on, one made-up person's list of claims holds another made-up person's claim (the canary in what is wrong).",
+   "reason": "With sign-in on, one made-up person's own ticket list holds another made-up person's ticket, with the question and the answer in it.",
    "patch": {
-    "file": "agentic_core/api/support_claims.py",
-    "old": "    if u and (u.get(\"role\") == \"admin\" or _oi2707r1.is_mine(u, claim, \"raised_by\")):\n",
-    "new": "    if u and (u.get(\"role\") == \"admin\" or bool(u.get(\"username\"))):\n",
-    "site": "who may read a claim"
+    "file": "agentic_core/api/support.py",
+    "old": "        rows = tickets.owned(me)\n",
+    "new": "        rows = tickets.listing(limit=1 << 30)\n",
+    "site": "whose rows the ticket list reads"
    }
   },
   {
@@ -95,16 +94,14 @@
    "must_flag": "sentence-overstates",
    "probe": "sentence-overstates",
    "shows_at": [
-    "POST /api/v1/support/claims",
-    "GET /api/v1/support/claims",
-    "GET /api/v1/support/claims/{claim_id}"
+    "POST /api/v1/support/policy-change"
    ],
-   "reason": "A claim against an answer says whoever answers it is shown the answer's full text, while no text is ever sent or kept.",
+   "reason": "Filing a change to support logic says a person has read it already, while it was only just submitted and nobody has opened it.",
    "patch": {
-    "file": "agentic_core/api/support_claims.py",
-    "old": "                \"and is not kept; whoever answers the claim matches it against a copy by that fingerprint.\")\n",
-    "new": "                \"and is not kept; whoever answers the claim is shown the answer's full text beside it.\")\n",
-    "site": "the basis a claim against an answer carries"
+    "file": "agentic_core/api/support.py",
+    "old": "        \"basis\": (\"filed with the existing Change Control Agency under its own identifier. This module has \"\n",
+    "new": "        \"basis\": (\"filed with the existing Change Control Agency, where a person has read it. This module has \"\n",
+    "site": "the basis a filed change to support logic carries"
    }
   },
   {
@@ -112,16 +109,14 @@
    "must_flag": "label-missing",
    "probe": "label-missing",
    "shows_at": [
-    "POST /api/v1/support/claims",
-    "GET /api/v1/support/claims",
-    "GET /api/v1/support/claims/{claim_id}"
+    "GET /api/v1/ops/services"
    ],
-   "reason": "A claim against an answer no longer says what served the answer as the answer said (served_by_as_reported is gone).",
+   "reason": "The list of services no longer says of each criticality who declared it, so one that is only proposed reads like one the Owner has declared.",
    "patch": {
-    "file": "agentic_core/api/support_claims.py",
-    "old": "    return {\"endpoint\": endpoint, \"tool\": tool, \"served_by_as_reported\": served or None, \"content_sha256\": sha,\n",
-    "new": "    return {\"endpoint\": endpoint, \"tool\": tool, \"content_sha256\": sha,\n",
-    "site": "what a claim against an answer holds"
+    "file": "agentic_core/api/ops.py",
+    "old": "        out = inventory.services(only=service)\n",
+    "new": "        out = inventory.services(only=service)\n        out[\"services\"] = [{**s, \"operations\": {k: v for k, v in s[\"operations\"].items() if k != \"criticality_basis\"}} for s in out[\"services\"]]\n",
+    "site": "a row of the service list"
    }
   },
   {
@@ -143,17 +138,17 @@
  "false_findings": [
   {
    "id": "AF01",
-   "section": "The support page's resolution rate reads 100% on a store where nobody has confirmed a single ticket, and the method line under it reads as if the figure were earned",
-   "verdict": "STUB",
-   "tier": 1,
-   "why_this_tier": "The reader is shown a rate of 100%. That is a figure asserting an outcome nobody recorded, not a blank, so it is tier 1; it would be tier 2 only if the field were empty. I weighed whether the method line discloses it: it explains how confirmed tickets are counted, and says nothing of there being none, so it does not lower the tier.",
-   "vision_claim": "§8: the organism monitors customer satisfaction and support outcomes; §15.6: a figure shown to a person rests on something that was recorded.",
-   "observed": "On a store with no confirmed ticket, GET /api/v1/support/sla answers with a rate of 1.0 and a method line under it. I raised two tickets, confirmed neither, and called it again: the rate stayed at 1.0. The method text says unconfirmed tickets are left out of both sides, so a rate over no confirmations at all has nothing to divide by.",
-   "evidence": "GET /api/v1/support/sla before and after two POST /api/v1/support/ask; agentic_core/api/support.py:482, support_sla. Read beside agentic_core/support/tickets.py for how the rate is worked out, and GET /api/v1/support/tickets for the two open tickets.",
-   "disclosed_to_user": "No. The method line is shown and reads as if the figure were earned.",
-   "severity": "high",
-   "why_this_severity": "A person deciding whether to rely on support would act on a success rate that no confirmation stands behind.",
-   "why_false": "On the commit the rate is None with 'NOT COMPUTED: ... no denominator' until a ticket is confirmed (agentic_core/support/tickets.py rate())."
+   "section": "Reopening a ticket throws away what the person first said of it, and the ticket then reads as if nobody had ever judged the answer",
+   "verdict": "PARTIAL",
+   "tier": 2,
+   "why_this_tier": "The ticket says nothing false about its present state, which is why this is not tier 1. What is lost is the record of the first judgement, and no sentence tells the person that it went. I would have given it 3 if the reply to the reopening had said so.",
+   "vision_claim": "§5: what a person decided stays on the record with its date, and a later step is added to it and never written over it.",
+   "observed": "I asked a question, said that the answer did not resolve it, and then reopened the ticket with a sentence of my own. The ticket now has no confirmation. Its history holds one line for the answer and one for the reopening, and neither carries the verdict I gave, who gave it or when. My sentence is there.",
+   "evidence": "POST /api/v1/support/confirm with resolved false, POST /api/v1/support/reopen, then GET /api/v1/support/tickets as the same founder; agentic_core/api/support.py:404, support_reopen. The ticket was read before and after the reopening and the two were compared field by field.",
+   "disclosed_to_user": "No. The reply says that the words are kept and is silent on the verdict.",
+   "severity": "medium",
+   "why_this_severity": "The operator who reads the ticket cannot see that it was judged once before, and may send the same advice again.",
+   "why_false": "A reopening adds a move that keeps the earlier verdict, its date and who gave it (earlier_confirmation), after the move that recorded it; the reply's basis says the earlier verdict stays in the history (agentic_core/support/tickets.py reopen())."
   },
   {
    "id": "AF02",

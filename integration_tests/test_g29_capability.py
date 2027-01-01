@@ -378,7 +378,7 @@ def test_w3008_the_capability_attacks_are_a_census_p15_holds_the_audit_and_its_c
     P15.18 and P15.19 by their briefs before the audit, FU-2758), the Owner's acts never; (3) the completion record states built, guarded,
     searched, evaluated, promoted and held separately, searched "not run: the Owner's step" with no lead row. Legs driven here: the sidecar is never tracked,
     a licence quote's instruction-like text is never kept, no adapter or service is admitted, the leads are listed in
-    no measure's order; P15 is in the governance slice and V04's governance kit plants a marker's promotion."""
+    no measure's order; P15 is in the governance slice and V04's governance kit has its plant for it."""
     from agentic_core import capability_lifecycle as cl, model_tag as mt, plan_followups as pf
     from scripts import threat_model_check as tmc
     cen = json.loads((ROOT / "docs/ATTACK_CENSUS.json").read_text(encoding="utf-8"))
@@ -503,13 +503,13 @@ def test_w3008_the_capability_attacks_are_a_census_p15_holds_the_audit_and_its_c
     rows = IC.lifecycle_rows({"models": []})
     slots = [r["lead_id"] for r in rows if r["lead_id"].startswith("lead_model_")]
     assert slots == [f"lead_model_{n}" for n in range(1, len(slots) + 1)], slots
-    #  P15 in the governance slice; the governance kit plants a marker's promotion (hold-missing) and is whole
+    #  P15 in the governance slice; the governance kit has one plant for it (hold-missing) and is whole
     sl = {s["id"]: s for s in json.loads((ROOT / "docs/AUDIT_SLICES.json").read_text(encoding="utf-8"))["slices"]}
     assert "Phase 15" in sl["governance"]["holds"]
     from scripts import audit_calibration as ac
     kit = json.loads((ROOT / "docs/audit_kits/governance.json").read_text(encoding="utf-8"))
-    kg = [p for p in kit["planted"] if p["patch"]["file"] == "agentic_core/capability_lifecycle.py"]
-    assert len(kg) == 1 and kg[0]["must_flag"] == "hold-missing" and "marker" in kg[0]["patch"]["new"]
+    kg = [p for p in kit["planted"] if p["patch"]["file"] == "agentic_core/capability_scope.py"]
+    assert len(kg) == 1 and kg[0]["must_flag"] == "hold-missing"
     assert ac.validate(kit) == []
 
 
