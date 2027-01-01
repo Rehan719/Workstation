@@ -692,9 +692,15 @@ def test_g163_what_a_command_started_is_ended_with_what_it_started_and_one_left_
         assert kids, "the made-up program's own child was not running"
         return p, kids
 
+    def runs(q):
+        try:
+            return q.is_running() and q.status() != psutil.STATUS_ZOMBIE
+        except psutil.NoSuchProcess:                                       # it ended between the two questions
+            return False
+
     def gone(ps):
         for _ in range(100):
-            if not any(q.is_running() and q.status() != psutil.STATUS_ZOMBIE for q in ps):
+            if not any(runs(q) for q in ps):
                 return True
             time.sleep(0.1)
         return False
