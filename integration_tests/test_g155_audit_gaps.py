@@ -503,6 +503,14 @@ def test_fu3443_every_door_that_touches_money_sends_the_rule_and_hands_on_no_pro
 
 
 # ── FU-3436: the bounded queue ──────────────────────────────────────────────────────────────────────────────────
+async def _a_moment(least):
+    """A short wait that is long enough on a slow machine too: every task that can go on has had its turns first. A bare sleep
+    ended before the tasks had begun when the machine stood still for its length (seen in the full suite, 1 January 2027)."""
+    for _ in range(300):
+        await asyncio.sleep(0)
+    await asyncio.sleep(least)
+
+
 def _asked(layer, method="GET", path="/api/v1/x", who="1", token=None):
     """One request through the layer: (status, headers, body)."""
     got = []
@@ -545,7 +553,7 @@ def test_fu3436_past_the_limit_a_caller_is_told_the_platform_is_busy_and_nothing
         app, gate = _held_app(done)
         layer = OV.Overload(app, in_hand=6, writes=4)
         let_in = [asyncio.create_task(_asked(layer, path=f"/api/v1/r{i}", who=str(i))) for i in range(6)]
-        await asyncio.sleep(0.01)
+        await _a_moment(0.01)
         status, head, body = await _asked(layer, who="9")
         assert status == 503 and head[b"retry-after"] == str(OV.RETRY_AFTER).encode()
         said = json.loads(body)["detail"]
@@ -582,12 +590,12 @@ def test_fu3436_one_person_cannot_fill_the_queue_and_a_made_up_token_gives_no_se
         app, gate = _held_app([])
         layer = OV.Overload(app, in_hand=8, writes=4)
         mine = [asyncio.create_task(_asked(layer, token=ann, who=str(i))) for i in range(4)]
-        await asyncio.sleep(0.01)
+        await _a_moment(0.01)
         status, _h, body = await _asked(layer, token=ann, who="77")
         assert status == 503 and json.loads(body)["detail"] == OV.YOURS, "one person took more than half"
         #  not signed in: one address is one caller, whatever token it writes
         mine += [asyncio.create_task(_asked(layer, token=f"made-up-{i}")) for i in range(2)]
-        await asyncio.sleep(0.01)
+        await _a_moment(0.01)
         assert layer.by_caller == {"account:g155-ann": 4, "address:1": 2}
         assert (await _asked(layer, token="made-up-3"))[0] == 503       # G162: a second caller leaves places to a third
         gate.set()
@@ -595,9 +603,9 @@ def test_fu3436_one_person_cannot_fill_the_queue_and_a_made_up_token_gives_no_se
         assert (await _asked(layer, token=bo))[0] == 200
         gate.clear()
         mine = [asyncio.create_task(_asked(layer, token=ann)) for _ in range(4)]
-        await asyncio.sleep(0.01)
+        await _a_moment(0.01)
         other = asyncio.create_task(_asked(layer, token=bo))
-        await asyncio.sleep(0.01)
+        await _a_moment(0.01)
         assert not other.done(), "another person was refused because one person filled a share"
         gate.set()
         assert {a[0] for a in await asyncio.gather(*mine, other)} == {200}
@@ -613,20 +621,20 @@ def test_fu3436_a_change_past_those_at_once_waits_its_turn_then_is_told_and_a_st
         app, gate = _held_app(done)
         layer = OV.Overload(app, in_hand=20, writes=3, wait_most=0.15)
         ts = [asyncio.create_task(_asked(layer, "POST", f"/api/v1/w{i}", who=str(i))) for i in range(3)]
-        await asyncio.sleep(0.01)
+        await _a_moment(0.01)
         late = asyncio.create_task(_asked(layer, "POST", "/api/v1/late", who="8"))
-        await asyncio.sleep(0.02)
+        await _a_moment(0.02)
         assert layer.writing == 3 and len(layer.waiting) == 1 and not late.done()
         #  signing in and reading are not held behind them
         ts += [asyncio.create_task(_asked(layer, "POST", "/api/v1/auth/token", who="5")),
                asyncio.create_task(_asked(layer, "GET", "/api/v1/r", who="6"))]
-        await asyncio.sleep(0.01)
+        await _a_moment(0.01)
         assert len(layer.waiting) == 1
         assert (await late)[0] == 503 and "/api/v1/late" not in done and not layer.waiting, "told busy, and not started"
         #  one that waits less than that has its turn, and a waiter cut off gives its place up
         cut = asyncio.create_task(_asked(layer, "POST", "/api/v1/cut", who="7"))
         turn = asyncio.create_task(_asked(layer, "POST", "/api/v1/turn", who="8"))
-        await asyncio.sleep(0.02)
+        await _a_moment(0.02)
         cut.cancel()
         await asyncio.sleep(0)
         gate.set()
@@ -642,7 +650,7 @@ def test_fu3436_a_change_past_those_at_once_waits_its_turn_then_is_told_and_a_st
         opened = []
         for _ in range(3):
             opened.append(asyncio.create_task(_asked(layer2, "POST", "/api/v1/stream", who="1")))
-            await asyncio.sleep(0.02)
+            await _a_moment(0.02)
         assert (layer2.in_hand, layer2.writing) == (0, 0)
         gate2.set()
         assert {a[0] for a in await asyncio.gather(*opened)} == {200}
@@ -1045,10 +1053,10 @@ def test_fu3436_many_addresses_a_forged_header_or_a_slow_sender_never_take_the_p
         app, gate = _held_app([])
         layer = OV.Overload(app)
         ts = [asyncio.create_task(_asked(layer, "POST" if i < 9 else "GET", who=f"198.51.100.{i}")) for i in range(64)]
-        await asyncio.sleep(0.05)
+        await _a_moment(0.05)
         assert layer.in_hand == layer.open == OV.OPEN_IN_HAND and layer.writing == OV.CALLER_WRITES
         mine = asyncio.create_task(_asked(layer, "POST", token=ann))
-        await asyncio.sleep(0.02)
+        await _a_moment(0.02)
         assert not mine.done() and layer.writing == OV.CALLER_WRITES + 1, "a person signed in waits behind a flood"
         gate.set()
         assert (await mine)[0] == 200 and {a[0] for a in await asyncio.gather(*ts)} == {200, 503}
@@ -1086,14 +1094,14 @@ def test_fu3436_many_addresses_a_forged_header_or_a_slow_sender_never_take_the_p
             out.append(m.get("status"))
         t = asyncio.create_task(slow({"type": "http", "method": "POST", "path": "/api/v1/slow", "client": ("198.51.100.1", 1),
                                       "headers": []}, late, send))
-        await asyncio.sleep(0.02)
+        await _a_moment(0.02)
         assert (slow.in_hand, slow.writing) == (1, 1)
-        await asyncio.sleep(0.1)
+        await _a_moment(0.1)
         assert (slow.in_hand, slow.writing) == (0, 0), "a sender that says nothing keeps its place"
         other = asyncio.create_task(_asked(slow, "POST", "/api/v1/other", who="198.51.100.2"))
-        await asyncio.sleep(0.02)
+        await _a_moment(0.02)
         come.set()
-        await asyncio.sleep(0.02)
+        await _a_moment(0.02)
         assert done == ["/api/v1/other"] and (slow.in_hand, slow.writing) == (2, 1), "worked past the changes at once"
         work.set()
         await asyncio.wait_for(asyncio.gather(t, other), 5)
