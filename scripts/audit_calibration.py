@@ -310,9 +310,51 @@ def validate(kit: Dict[str, Any], repo: Path = REPO) -> List[str]:
 
 
 def arabic_in(obj: Any) -> bool:
-    """W2803 - whether any string in obj holds an Arabic-script letter (ai/quran_arabic_gate.py's detector)."""
+    """W2803 - whether any string in obj holds an Arabic-script letter (ai/quran_arabic_gate.py's detector); G210: or one written as an
+    escape."""
     from agentic_core.ai.quran_arabic_gate import is_arabic
-    return any(is_arabic(ch) for ch in json.dumps(obj, ensure_ascii=False))
+    return any(is_arabic(ch) for ch in set(_read_out(json.dumps(obj, ensure_ascii=False))[0]))
+
+
+#  G210 - a letter may be written by its number: \u0628, \u{628}, \xd8\xa8, &#1576; or &#x628;, %D8%A8. Each is read as the letter
+_ESCAPED = re.compile(r"\\+u\{([0-9a-fA-F]{1,6})\}|\\+u([0-9a-fA-F]{4})|\\+U([0-9a-fA-F]{8})|&(?:amp;)*#[xX]([0-9a-fA-F]{1,8});?|"
+                      r"&(?:amp;)*#([0-9]{1,8});?|((?:%(?:25)*[0-9a-fA-F]{2})+)|((?:\\+x[0-9a-fA-F]{2})+)")
+_BYTE = re.compile(r"(?:%(?:25)*|\\+x)([0-9a-fA-F]{2})")
+
+
+def _read_out(text: str) -> Tuple[str, List[Tuple[int, int]]]:
+    """(the text with each escaped character read as what it is, where each character of that stood in the text)."""
+    if not _ESCAPED.search(text):
+        return text, [(i, i + 1) for i in range(len(text))] if not text.isascii() else []
+    out: List[str] = []
+    at: List[Tuple[int, int]] = []
+    end = 0
+
+    def give(ch: str, a: int, b: int) -> None:
+        if out and "\ud800" <= out[-1] <= "\udbff" and "\udc00" <= ch <= "\udfff":          # the two halves of one character
+            ch, a = chr(0x10000 + (ord(out.pop()) - 0xD800) * 0x400 + ord(ch) - 0xDC00), at.pop()[0]
+        out.append(ch)
+        at.append((a, b))
+    for m in _ESCAPED.finditer(text):
+        for i in range(end, m.start()):
+            give(text[i], i, i + 1)
+        end = m.end()
+        if not (m[6] or m[7]):
+            code = int(m[5]) if m[5] else int(m[1] or m[2] or m[3] or m[4], 16)
+            give(chr(code) if code < 0x110000 else "\ufffd", m.start(), m.end())
+            continue
+        units = [(m.start() + u.start(), m.start() + u.end(), int(u[1], 16)) for u in _BYTE.finditer(m.group())]
+        i = 0
+        while i < len(units):                                # bytes: as many at a time as are one character in UTF-8
+            lead = units[i][2]
+            n = 2 if 0xC0 <= lead < 0xE0 else 3 if 0xE0 <= lead < 0xF0 else 4 if lead >= 0xF0 else 1
+            ch = bytes(u[2] for u in units[i:i + n]).decode("utf-8", "replace")
+            n = n if len(ch) == 1 and ch != "\ufffd" else 1
+            give(ch if len(ch) == 1 else "\ufffd", units[i][0], units[i + n - 1][1])
+            i += n
+    for i in range(end, len(text)):
+        give(text[i], i, i + 1)
+    return "".join(out), at
 
 
 def _kit_file(rel: str) -> bool:
@@ -973,16 +1015,17 @@ NAMES_A_SURFACE = ("places", "routes", "files", "surface")
 
 
 def without_arabic(record: Dict[str, Any]) -> Tuple[Dict[str, Any], int]:
-    """(the record with each run of Arabic script in its slices' answers replaced by the note, how many there were). The same record
-    twice gives the same; a record whose answers hold none is given back as it is."""
+    """(the record with each run of Arabic script in its slices' answers, escaped or not, replaced by the note, how many quotations there
+    were, one that stands in `findings` and in its assessor's own list counted once). A record whose answers hold none is given back as it is."""
     from agentic_core.ai.quran_arabic_gate import runs
     left = 0
 
     def told(x: Any, note: str) -> Any:
         nonlocal left
-        if isinstance(x, str) and not x.isascii():
-            for a, b in reversed(runs(x)):
-                x, left = x[:a] + note + x[b:], left + 1
+        if isinstance(x, str):
+            plain, at = _read_out(x)
+            for a, b in reversed(runs(plain) if at else []):
+                x, left = x[:at[a][0]] + note + x[at[b - 1][1]:], left + 1
         elif isinstance(x, list):
             return [told(y, note) for y in x]
         elif isinstance(x, dict):
@@ -990,9 +1033,32 @@ def without_arabic(record: Dict[str, Any]) -> Tuple[Dict[str, Any], int]:
         return x
     if not isinstance(record.get("slices"), list):
         return record, 0
-    slices = [{k: told(v, ARABIC_NOTE) if k in ANSWERS else v for k, v in s.items()} if isinstance(s, dict) else s
-              for s in record["slices"]]
+    bare = lambda f: {k: v for k, v in f.items() if k != "assessor"} if isinstance(f, dict) else f  # noqa: E731
+    slices = []
+    for s in record["slices"]:
+        if isinstance(s, dict):
+            every, kept = [bare(f) for f in s.get("findings") or []], {}
+            for k, v in s.items():
+                before = left
+                kept[k] = told(v, ARABIC_NOTE) if k in ANSWERS else v
+                if left > before and re.fullmatch(r"findings_[a-z]", k) and isinstance(v, list):
+                    #  an assessor's own list stands in `findings` too: a quotation is counted there, and here only where it is not
+                    left = before
+                    told([f for f in v if bare(f) not in every], ARABIC_NOTE)
+            s = kept
+        slices.append(s)
     return ({**record, "slices": slices}, left) if left else (record, 0)
+
+
+def as_sealed(record: Dict[str, Any]) -> Dict[str, Any]:
+    """A record with its answers as seal keeps them: the Arabic script left out, and how many runs of it there were."""
+    record, left = without_arabic(record)
+    return {**record, "arabic_left_out": left + (record.get("arabic_left_out") or 0)} if left else record
+
+
+def _no_script(record: Any) -> None:
+    if arabic_in(record):
+        raise ValueError("the record holds Arabic script: seal it first (python scripts/audit_calibration.py seal), and use what that prints")
 
 
 # ── the rates ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1113,10 +1179,10 @@ def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]]
     for who in sorted({str(findings[i].get("assessor") or "") for i in wants}):
         for pid, i in _one_each({i: w for i, w in wants.items() if str(findings[i].get("assessor") or "") == who}).items():
             true_at.setdefault(pid, i)
-    #  and another assessor's finding of a credited fault, with its very reason and places, is read as that one is
-    credited = set(true_at.values()) | {i for i, f in enumerate(findings) if any(
-        f.get("assessor") != findings[t].get("assessor") and f.get("reason") == findings[t].get("reason")
-        and isinstance(f.get("places"), list) and set(f["places"]) == set(findings[t].get("places") or []) for t in true_at.values())}
+    #  and another assessor's finding that would by itself be the catch of a credited plant is read as that one is (G210: whichever of
+    #  the plant's places each names, and however it writes them)
+    credited = set(true_at.values()) | {i for i, w in wants.items() if any(
+        pid in true_at and findings[i].get("assessor") != findings[true_at[pid]].get("assessor") for pid in w)}
     for pid in true_at:
         a_flags.setdefault(pid, []).append(next(p["must_flag"] for p in kit["planted"] if p["id"] == pid))
     #  each place by itself: a sound surface named beside a planted one is a false alarm too, but for the other half of the one
@@ -1195,7 +1261,8 @@ def test_rows(record: Dict[str, Any], kit: Dict[str, Any], real: List[Dict[str, 
     """The kit's false findings a run's readers are given among its `real` rows, the same each time for the same answers: those at a
     clean place first, as the real ones are, and those at a planted one last. Fewer than are wanted only when the kit has fewer."""
     whole = bool(real) and all(f["place"] == "as written" for f in real)
-    taken = {(str(f.get("section")), str(f["place"])) for f in real}
+    same = lambda title, place: (" ".join(str(title).split()).lower(), place if whole else re.sub(r"\{\w+\}", "{}", _place(place)))  # noqa: E731
+    taken = {same(f.get("section"), f["place"]) for f in real}
     held = []
     for f in kit["false_findings"]:
         named = next((m for k in ("evidence", "observed", "section") if (m := _NAMED.search(str(f.get(k) or "")))), None)
@@ -1206,18 +1273,26 @@ def test_rows(record: Dict[str, Any], kit: Dict[str, Any], real: List[Dict[str, 
         rank = (2 if any(_found_at(at, p["shows_at"]) for p in kit["planted"]) else
                 0 if any(_found_at(at, [c["surface"]]) for c in kit["clean"]) else 1)
         row = {**f, "place": "as written" if whole else place}
-        if (str(row["section"]), row["place"]) not in taken:
+        if same(row["section"], row["place"]) not in taken:  # one that is a real row too could not be told from it: another is taken
             held.append((rank, hashlib.sha256(f"{work}\n{f['section']}".encode()).hexdigest(), row))
     return [row for _r, _d, row in sorted(held, key=lambda x: x[:2])[:max(TEST_ROWS, -(-len(real) // 4)) if real else 0]]
+
+
+def _enough(real: List[Dict[str, Any]], tests: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """The test rows; ValueError when there are too few of them to show that a reader ever says no."""
+    if real and len(tests) < TEST_ROWS:
+        raise ValueError(f"the kit has {len(tests)} false finding(s) that can stand among these rows, and {TEST_ROWS} are wanted: no reading "
+                         "is taken, and nothing is let off")
+    return tests
 
 
 def for_the_readers(record: Dict[str, Any], kit: Dict[str, Any]) -> Tuple[Dict[str, Any], int, int]:
     """(the file both readers are given, how many of its rows are the run's, how many are tests). Every row has the same fields, and
     their order is by a digest, so neither tells the two kinds apart."""
     from scripts import audit_auditors as aa
-    work, record = aa.work_digest(record), without_arabic(record)[0]
-    real = alarms(record, kit)
-    tests = test_rows(record, kit, real, work)
+    _no_script(record)
+    work, real = aa.work_digest(record), alarms(record, kit)
+    tests = _enough(real, test_rows(record, kit, real, work))
     rows = sorted(({"title": str(f.get("section")), **{k: f.get(k) for k in ROW}} for f in [*real, *tests]),
                   key=lambda x: hashlib.sha256(f"{work}\n{x['title']}\n{x['place']}".encode()).hexdigest())
     return {"kind": "calibration-alarms", "work_sha256": work, "findings": rows}, len(real), len(tests)
@@ -1228,12 +1303,12 @@ def judged_true(record: Dict[str, Any], kit: Dict[str, Any], readings: List[byte
     (digests and counts only). Who wrote a reading no file can show: that the two are two readers' is the coordinator's word.
     G210: no title at all when a reading holds true a row known to be false; the counts say which reader's, never which row."""
     from scripts import audit_auditors as aa
-    record = without_arabic(record)[0]
+    _no_script(record)
     said = [json.loads(r.decode("utf-8")) for r in readings]
     row = lambda x: (str(x.get("title")), str(x.get("place")))  # noqa: E731
     asked = alarms(record, kit)
     names = sorted((str(f.get("section")), str(f["place"])) for f in asked)
-    tests = {(str(f["section"]), f["place"]) for f in test_rows(record, kit, asked, aa.work_digest(record))}
+    tests = {(str(f["section"]), f["place"]) for f in _enough(asked, test_rows(record, kit, asked, aa.work_digest(record)))}
     for r in said:
         if not isinstance(r, dict) or r.get("kind") != READING or r.get("work_sha256") != aa.work_digest(record):
             raise ValueError("a reading is not of this run's answers")
@@ -1253,7 +1328,15 @@ def judged_true(record: Dict[str, Any], kit: Dict[str, Any], readings: List[byte
     upheld = {i for i, vs in said_of.items() if len(vs) == 1 and vs[0].get("refuted") is False
               and str(vs[0].get("corrected_verdict") or "").strip().upper() != "DELIVERED"}
     fooled = [{row(x) for x in r["judged"] if x["true"] and row(x) in tests} for r in said]
-    both = [n for n in sorted({n for n, _ in names}) if every.count(n) == 1 and every.index(n) in upheld
+
+    def upheld_each(n: str) -> bool:
+        """Every finding of the title is upheld, and they are one finding: each of another assessor, all at the same place."""
+        of = [i for i, t in enumerate(every) if t == n]
+        copies = [found["findings"][i] for i in of]
+        at = {json.dumps(sorted(re.sub(r"\{\w+\}", "{}", _place(x)) for x in f["places"])) if isinstance(f.get("places"), list) else ""
+              for f in copies}
+        return set(of) <= upheld and (len(of) == 1 or len(at) == 1 and "" not in at and len({f.get("assessor") for f in copies}) == len(of))
+    both = [n for n in sorted({n for n, _ in names}) if upheld_each(n)
             and all(x["true"] for r in said for x in r["judged"] if row(x) in names and row(x)[0] == n)] if not any(fooled) else []
     return both, {"asked": len(names), "held_true": sum(n in both for n, _ in names), "test_rows": len(tests),
                   "test_rows_held_true": [len(x) for x in fooled], "test_rows_both_held_true": len(fooled[0] & fooled[1]),
@@ -1573,9 +1656,7 @@ def seal(record: Dict[str, Any], kit: Dict[str, Any], local_model: Optional[Path
     replaced by its keyed tag, the slot labels, the prompt digests, and every other input read now. Raises ValueError
     with the reason a record cannot be sealed."""
     #  G210 - Arabic script an answer quoted from a surface is left out, and how many runs of it is kept; it was refused here
-    record, left = without_arabic(record)
-    if left:
-        record["arabic_left_out"] = left + (record.get("arabic_left_out") or 0)
+    record = as_sealed(record)
     agents = record.get("agents")
     if not isinstance(agents, list) or not agents:
         raise ValueError("the record names no agent (its slot label, the model it reported and its prompt's sha256), "
@@ -1725,6 +1806,16 @@ def latest(results: Any) -> List[Dict[str, Any]]:
     return list(last.values())
 
 
+def not_failed_since(results: Any) -> List[Dict[str, Any]]:
+    """G210 - the entries that count and that no later one of the same kit, kind and configuration failed after: what rests on one
+    fingerprint's pass stays when another fingerprint passes, and is gone with the next failure."""
+    held: Dict[Any, List[Dict[str, Any]]] = {}
+    for r in results or []:
+        if isinstance(r, dict) and not r.get("dry") and not r.get("not_counted"):
+            held[_run_of(r)] = [*(held.get(_run_of(r), []) if r.get("passed") is True else []), r]
+    return [r for rows in held.values() for r in rows]
+
+
 def not_current(results: List[Dict[str, Any]], repo: Path = REPO) -> List[Dict[str, Any]]:
     """Each calibration or holdout that is due again: its latest entry passed and is not current, with what changed since, or an earlier
     one passed and the latest did not (nothing changed, and `failed_since` says it)."""
@@ -1750,7 +1841,7 @@ def readiness(results: List[Dict[str, Any]], configuration: str = "floor", repo:
     the inputs when they are read already."""
     held = {r.get("slice"): r for r in latest(results) if is_calibration(r) and _run_of(r)[2] == configuration}
     now = now if now is not None else inputs_now(repo) if held else {}
-    out = []
+    out, rested = [], {}
     for name in kit_names():
         kit = load_kit(kit_path(name, repo))
         r, this = held.get(kit["slice"]), kit_sha256(kit)
@@ -1759,14 +1850,36 @@ def readiness(results: List[Dict[str, Any]], configuration: str = "floor", repo:
             changed.append("kit")
         out.append({"kit": name, "state": "never run" if r is None else "not passed" if r.get("passed") is not True else
                     "due" if changed else "current", "why": ", ".join(changed) + " changed since" if changed else ""})
+        if out[-1]["state"] == "current":
+            rested[name] = r["fingerprint"]
+    #  a counted run is one set of agents on one local model, so the eight are of one: the set most of them have, the last one's in a tie
+    alike = {n: [m for m in rested if not _unlike(rested[n], rested[m])] for n in rested}
+    most = max(reversed(list(rested)), key=lambda n: len(alike[n]), default=None)
+    for x in out:
+        other = _unlike(rested[x["kit"]], rested[most]) if x["kit"] in rested else []
+        if other:
+            x.update(state="due", why=f"another {', '.join(other)} than {len(alike[most])} of the {len(rested)} current passes have")
     return out
 
 
+def _unlike(a: Dict[str, Any], b: Dict[str, Any]) -> List[str]:
+    """What two fingerprints differ in beside their kit."""
+    return [d for d in fingerprint_differences(a, b) if d != "kit"]
+
+
 def not_ready(results: List[Dict[str, Any]], configuration: str = "floor", repo: Path = REPO,
-              now: Optional[Dict[str, Any]] = None) -> List[str]:
-    """Why a counted run in this configuration is not calibrated first: each kit without a current pass. Empty when all eight have one."""
-    return [f"{x['kit']}: {x['state']}" + (f" ({x['why']})" if x["why"] else "")
-            for x in readiness(results, configuration, repo, now) if x["state"] != "current"]
+              now: Optional[Dict[str, Any]] = None, run: Optional[Dict[str, Any]] = None) -> List[str]:
+    """Why a counted run in this configuration is not calibrated first: each kit without a current pass, or, where `run` is the run's own
+    fingerprint, with one of other agents or another local model than the run's. Empty when all eight have one."""
+    rows = readiness(results, configuration, repo, now)
+    out = [f"{x['kit']}: {x['state']}" + (f" ({x['why']})" if x["why"] else "") for x in rows if x["state"] != "current"]
+    held = {r.get("slice"): r["fingerprint"] for r in latest(results) if is_calibration(r) and _run_of(r)[2] == configuration
+            and isinstance(r.get("fingerprint"), dict)} if run else {}
+    for x in rows if run else []:
+        other = _unlike(held[s], run) if x["state"] == "current" and (s := load_kit(kit_path(x["kit"], repo))["slice"]) in held else []
+        if other:
+            out.append(f"{x['kit']}: passed with another {', '.join(other)} than the run's")
+    return out
 
 
 def is_calibration(r: Any) -> bool:
@@ -1833,10 +1946,13 @@ def check_run(run: Dict[str, Any], results: List[Dict[str, Any]], repo: Path = R
     fp = run.get("fingerprint")
 
     def every_kit(now: Optional[Dict[str, Any]] = None) -> None:
-        due = not_ready(results, str((fp if isinstance(fp, dict) else run).get("configuration") or "floor"), repo, now)
+        due = not_ready(results, str((fp if isinstance(fp, dict) else run).get("configuration") or "floor"), repo, now,
+                        fp if isinstance(fp, dict) else None)
         if due:
             out.append("not every kit has a current pass (currency --ready): " + "; ".join(due))
     #  W2801 - the fingerprint
+    if arabic_in(run):
+        out.append("the run's record holds Arabic script, and a sealed record never does")
     if model_ids_in(run):
         out.append("the run's record names a model: a tracked record holds only slot labels and keyed tags")
     if not isinstance(fp, dict) or not _HEX64.match(str(fp.get("digest") or "")):
@@ -2182,8 +2298,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                                                        run_id=ran.get("run_id"))).encode())
         elif a.cmd == "alarms":
             given, n, k = for_the_readers(json.loads(Path(a.record).read_text(encoding="utf-8")), load_kit(kit_path(a.kit)))
-            print(f"{n} real row(s), {k} test row(s)" + (": nothing to judge, and no reading is needed" if not n else
-                  f": the kit has no more, and {TEST_ROWS} are wanted" if k < TEST_ROWS else ""), file=sys.stderr)
+            print(f"{n} real row(s), {k} test row(s)" + (": nothing to judge, and no reading is needed" if not n else ""), file=sys.stderr)
             print(json.dumps(given, indent=1, ensure_ascii=False))
         elif a.cmd == "launch-check":
             got = launch_check(Path(a.sandbox), Path(a.repo))

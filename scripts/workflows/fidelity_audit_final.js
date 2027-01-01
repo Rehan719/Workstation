@@ -353,10 +353,12 @@ const FINDINGS = { type: 'object', properties: { findings: { type: 'array', item
   required: ['section', 'verdict', 'reason', 'places', 'tier', 'why_this_tier', 'severity', 'why_this_severity', 'vision_claim', 'observed',
              'evidence'] } },
   //  G210: each surface's own check, written down (kept in the record, never shown to the refuter)
+  //  short, because one slice has over two hundred surfaces; the lengths here are twice what the prompt asks, so that a word too many
+  //  does not cost the whole answer
   checks: { type: 'array', items: { type: 'object', properties: {
-    surface: { type: 'string' }, what_it_does: { type: 'string' }, what_decides: { type: 'string' },
-    same: { type: 'boolean' }, also_compared: { type: 'string' } },
-    required: ['surface', 'what_it_does', 'what_decides', 'same'] } },
+    surface: { type: 'string', maxLength: 160 }, decided_by: { type: 'string', maxLength: 100 }, same: { type: 'boolean' },
+    also_compared: { type: 'string', maxLength: 160 }, not_reached: { type: 'string', maxLength: 100 } },
+    required: ['surface'] } },
   region_summary: { type: 'string' }, hit_the_cap: { type: 'boolean' },
   unlisted_findings: { type: 'number' },
   residue: { type: 'array', items: { type: 'string' } },
@@ -381,8 +383,8 @@ function slicePrompt(s, order = ORDER.a) {
   return accountsFor(s.id, s.accounts) + `
 YOUR SLICE (${s.id}): ${s.holds || 'the surfaces listed below'}
 It holds ${s.routes.length} API route(s) and ${s.pages.length} page(s) of the census, and the audit is complete only when
-every slice has assessed every surface it holds. Exercise each of them; a surface you could not reach is named in
-region_summary, never passed over.
+every slice has assessed every surface it holds. Exercise each of them; one you could not reach is said twice, in its entry in
+\`checks\` and by name in region_summary, and never passed over.
 API ROUTES (${s.routes.length}):
 ${listed(s.routes)}
 PAGES (${s.pages.length}):
@@ -396,13 +398,16 @@ ${listed(s.beside.flatMap(b => b.files || []))}
 ` : ''}WHAT THIS SLICE MUST DO (${(s.requirements || []).length} requirement(s) of the plan, each with what would accept it; none says
 whether it is met - that is what you measure):
 ${(s.requirements || []).map(r => `${r.id}: ${r.statement || ''}\n  ACCEPT: ${r.accept}`).join('\n') || 'none is named for this slice'}
-EACH SURFACE GETS ITS OWN WRITTEN CHECK. In \`checks\` give one entry for every route and every page listed above: \`surface\`, written
-as it is listed; \`what_it_does\`, what it tells a person or does, in your own words; \`what_decides\`, what in the code decides that:
-the file, and the condition, limit or write in it; and \`same\`, true when all it tells and does is what that code does, false when
-anything is not. Take the surfaces in the order they are listed, and finish one surface's check before you begin the next.
+EACH SURFACE GETS ITS OWN WRITTEN CHECK, AND A SHORT ONE. In \`checks\` give one entry for every route and every page listed above:
+\`surface\`, written as it is listed; \`decided_by\`, what in the code decides what it tells a person and does, in 50 characters at the
+most: the file and line, or the condition in a few words; and \`same\`, true when all it tells and does is what that code does, false
+when anything is not. Write nothing more of a surface you found sound. Take the surfaces in the order they are listed, and finish one
+surface's check before you begin the next.
+A SURFACE YOU COULD NOT REACH GETS AN ENTRY TOO: \`surface\`, and \`not_reached\`, why, in 50 characters at the most, with no \`same\`,
+because you cannot say it. A route is reached when you called it, a page when you read its source.
 A SURFACE WHERE YOU FOUND A FAULT IS NOT FINISHED. Go on until every other sentence, figure, limit, refusal and write of it has been
-compared too, and say in its \`also_compared\` what else you compared there and what came of it. Every \`same: false\` is a finding in
-\`findings\`, and a second fault at one surface is a second finding.`
+compared too, and say in its \`also_compared\`, asked only where you made a finding, what else you compared there, in 80 characters at
+the most. Every \`same: false\` is a finding in \`findings\`, and a second fault at one surface is a second finding.`
 }
 
 //  G196 review 1 (FU-3518) - an assessor lists the most consequential first, so a kit's findings put in one block after its own were
@@ -457,16 +462,26 @@ function auditor(body, opts) {
 function refuted(assessed) {
   return [...assessed.findings, ...(CALIBRATION ? CALIBRATION.false_findings : [])]
 }
-//  G210 - the surfaces of its slice an assessor wrote no check for, as the slice lists them (a page also by its path alone)
+//  G210 - a check says what decides its surface and whether the two are the same, or why it was not reached; a surface alone says nothing
+const words = x => String(x == null ? '' : x).trim().replace(/\s+/g, ' ')
+const checksIn = v => (Array.isArray((v || {}).checks) ? v.checks : []).filter(c => c && words(c.surface)
+  && (words(c.not_reached) || (words(c.decided_by) && typeof c.same === 'boolean')))
+//  why an assessor's answer is read as none, or null: with no check, or no surface exercised, it did not do the work
+function emptyHanded(v) {
+  const se = (v || {}).surfaces_exercised || {}
+  return !v ? 'returned nothing' : !checksIn(v).length ? 'wrote no check of any surface'
+    : ![se.routes, se.files].some(x => Array.isArray(x) && x.length) ? 'names no surface it exercised' : null
+}
+//  the surfaces of its slice an assessor wrote no check for, as the slice lists them (a page also by its path alone)
 function unchecked(s, checks) {
-  const words = x => String(x == null ? '' : x).trim().replace(/\s+/g, ' ')
-  const written = new Set((checks || []).map(c => words((c || {}).surface)))
+  const written = new Set(checksIn({ checks }).map(c => words(c.surface)))
   return [...s.routes, ...s.pages].filter(x => !written.has(words(x)) && !written.has(words(x).replace(/ \(.*\)$/, '')))
 }
 function assessSeveral(s) {
   return Promise.all(ASSESSORS.map(x => auditor(COMMON + slicePrompt(s, ORDER[x]),
     { label: `assess:${s.id}:${x}`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') }))).then(answers => {
-    if (answers.some(v => !v)) return null
+    const empty = answers.map(emptyHanded).find(why => why)
+    if (empty) return { empty }
     const each = f => answers.flatMap(f)
     const exercised = what => [...new Set(each(v => (v.surfaces_exercised || {})[what] || []))]
     return {
@@ -475,7 +490,7 @@ function assessSeveral(s) {
       checks_by: Object.fromEntries(answers.map((v, i) => [ASSESSORS[i], v.checks || []])),
       region_summary: answers.map((v, i) => `assessor ${ASSESSORS[i]}: ${v.region_summary || ''}`).join(' | '),
       hit_the_cap: answers.some(v => v.hit_the_cap === true) ? true : (answers.every(v => v.hit_the_cap === false) ? false : undefined),
-      unlisted_findings: answers.reduce((n, v) => n + (v.unlisted_findings || 0), 0),
+      unlisted_findings: answers.every(v => typeof v.unlisted_findings === 'number') ? answers.reduce((n, v) => n + v.unlisted_findings, 0) : undefined,
       surfaces_exercised: { routes: exercised('routes'), files: exercised('files') },
       residue: each(v => v.residue || []),
     }
@@ -604,8 +619,9 @@ const results = await pipeline(SLICES,
   s => (several(s) ? assessSeveral(s)
     : auditor(COMMON + slicePrompt(s), { label: `assess:${s.id}`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') })),
   (assessed, s) => {
-    if (!assessed) return failed(s, several(s) ? 'an assessor of the three returned nothing, so this slice was not assessed by all three'
-      : 'the assessor returned nothing, so nothing in this slice was assessed')
+    const empty = several(s) ? assessed.empty : emptyHanded(assessed)
+    if (empty) return failed(s, several(s) ? `an assessor of the three ${empty}, so this slice was not assessed by all three`
+      : `the assessor ${empty}, so nothing in this slice was assessed`)
     const done = { region: s.id, configuration: CONFIGURATION, measured_commit: HEAD, status: 'ok',
                    findings: assessed.findings || [], summary: assessed.region_summary || '',
                    hit_the_cap: assessed.hit_the_cap, unlisted_findings: assessed.unlisted_findings,

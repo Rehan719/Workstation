@@ -43,8 +43,8 @@ TOOLS = ("Bash", "Glob", "Grep", "Read")                    # an auditor's tools
 RETURNS = "StructuredOutput"                                # how it hands its answer back: it touches nothing
 SESSION_TOOLS = ("Workflow",) + TOOLS                       # the session's: it starts the one workflow
 #  the environment the session is given: names, never a proxy, a key or a token
-VARIABLES = ("CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS", "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS", "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB",
-             "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS", "CLAUDE_CONFIG_DIR", "HOME", "LANG", "PATH", "TERM", "TMPDIR") + (
+VARIABLES = ("CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS", "CLAUDE_CODE_MAX_OUTPUT_TOKENS", "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS",
+             "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB", "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS", "CLAUDE_CONFIG_DIR", "HOME", "LANG", "PATH", "TERM", "TMPDIR") + (
     ("COMSPEC", "SYSTEMROOT", "TEMP", "TMP", "USERPROFILE") if os.name == "nt" else ())
 
 
@@ -585,6 +585,8 @@ def clean_environment(ctx: Dict[str, Any], login: str) -> Dict[str, str]:
            #  G200, Claude Code's own documentation: a session run with -p stops its workflow after ten minutes unless this is 0; and
            #  on a machine of two processors it runs its agents one or two at a time
            #  an auditor quiet for ten minutes was started again, and one started twice is not counted: an hour
+           #  G210: an assessor of the largest slice writes a check of some two hundred surfaces beside its findings in one answer
+           "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "64000",
            "CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS": "3600000", "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0", "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS": "4"}
     if os.name == "nt":
         system = os.environ.get("SYSTEMROOT", r"C:\Windows")

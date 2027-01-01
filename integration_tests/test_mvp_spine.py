@@ -190707,8 +190707,9 @@ const fs = require('fs');
 const [src, argsJson] = [fs.readFileSync(process.argv[2], 'utf8'), process.argv[3]];
 const body = src.replace(/^export const meta = /m, 'const meta = ');
 const prompts = [];
+// CHANGED ON PURPOSE (G210, W3561): an answer with no check, or no surface exercised, is read as none
 const FOUND = { findings: [], region_summary: 's', hit_the_cap: false, unlisted_findings: 0, residue: [],
-  surfaces_exercised: { routes: [], files: [] } };
+  checks: [{ surface: 'GET /x', decided_by: 'x.py:1', same: true }], surfaces_exercised: { routes: ['GET /x'], files: [] } };
 const agent = async (p, o) => { prompts.push(p); return o.phase === 'Assess' ? FOUND : { verdicts: [], residue: [] }; };
 const pipeline = (items, ...stages) => Promise.all(items.map(async (it) => { let v = it;
   for (const s of stages) v = await s(v, it); return v; }));
@@ -191580,8 +191581,8 @@ const body = src.replace(/^export const meta = /m, 'const meta = ');
 const calls = [];
 const FOUND = { findings: [{ section: 'w2801 a finding', verdict: 'PARTIAL', tier: 2, why_this_tier: 'w',
   vision_claim: 'c', observed: 'o', evidence: 'GET /api/v1/w2801' }], region_summary: 's', hit_the_cap: false,
-  unlisted_findings: 0, residue: [],
-  surfaces_exercised: { routes: [], files: [] } };
+  unlisted_findings: 0, residue: [], // CHANGED ON PURPOSE (G210, W3561): an answer with no check, or no surface exercised, is read as none
+  checks: [{ surface: 'GET /x', decided_by: 'x.py:1', same: true }], surfaces_exercised: { routes: ['GET /x'], files: [] } };
 const agent = async (p, o) => { calls.push({ label: o.label, model: o.model || null });
   return o.phase === 'Assess' ? FOUND : { verdicts: [], residue: [] }; };
 const pipeline = (items, ...stages) => Promise.all(items.map(async (it) => { let v = it;

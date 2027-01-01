@@ -26,6 +26,8 @@ const ARGS = { head: HEAD, date: '2026-11-13', configuration: 'floor', slices: S
 const FOUND = {
   findings: [{ section: 'A planted finding', verdict: 'PARTIAL', tier: 2, why_this_tier: 'planted', vision_claim: 'the claim',
                observed: 'what was seen', evidence: 'where' }],
+  //  CHANGED ON PURPOSE (G210, W3561): an answer with no check of any surface is read as none
+  checks: [{ surface: 'GET /api/v1/w977/elsewhere', decided_by: 'w977.py:1', same: true }],
   region_summary: 'planted', hit_the_cap: false, unlisted_findings: 0, residue: [],
   surfaces_exercised: { routes: ['GET /api/v1/w977/one'], files: [] },
 };
@@ -431,7 +433,7 @@ describe('several independent assessors on one slice (W1791, built in M20; three
 
 //  G210 (W3561) - each surface's own written check, and no Arabic script in an answer
 describe('each surface gets its own written check (G210)', () => {
-  const check = (surface: string, same = true) => ({ surface, what_it_does: 'w3561 says a thing', what_decides: 'w3561.py: a limit', same });
+  const check = (surface: string, same = true) => ({ surface, decided_by: 'w3561.py:12, a limit', same });
 
   it('asks every assessor for a check of each route and page, keeps them, names those missing, and never shows them to the refuter', async () => {
     const { result, calls } = await run({ ...ARGS, two_assessors: 'w977-one' }, c => (c.label === 'assess:w977-one:a'
@@ -443,7 +445,18 @@ describe('each surface gets its own written check (G210)', () => {
         'A SURFACE WHERE YOU FOUND A FAULT IS NOT FINISHED', 'every other sentence, figure, limit, refusal and write of it has been compared too',
         'Every `same: false` is a finding']) expect(told).toContain(need);
       expect(c.schema.required).toContain('checks');
-      expect(c.schema.properties.checks.items.required).toEqual(['surface', 'what_it_does', 'what_decides', 'same']);
+      //  each field is short by the prompt and by the schema, so the largest slice's checks fit in one answer
+      const item = c.schema.properties.checks.items;
+      expect(item.required).toEqual(['surface']);
+      expect(Object.keys(item.properties)).toEqual(['surface', 'decided_by', 'same', 'also_compared', 'not_reached']);
+      for (const [k, most] of [['decided_by', 50], ['also_compared', 80], ['not_reached', 50]] as [string, number][]) {
+        expect(item.properties[k].maxLength).toBe(most * 2);
+        expect(told.slice(told.indexOf(`\`${k}\`, `))).toMatch(new RegExp(`^[^;]*?in ${most} characters at the most`));
+      }
+      expect(item.properties.surface.maxLength).toBeGreaterThanOrEqual(160);
+      //  a surface that was not reached has an entry without `same`, and a name in region_summary, wherever the prompt speaks of it
+      expect(told).toContain('one you could not reach is said twice, in its entry in `checks` and by name in region_summary');
+      expect(told).toContain('`not_reached`, why, in 50 characters at the most, with no `same`');
     }
     const refute = calls.find(c => c.label === 'refute:w977-one')!;
     for (const not of ['w3561', 'WRITTEN CHECK', '`checks`']) expect(refute.prompt).not.toContain(not);
@@ -453,6 +466,37 @@ describe('each surface gets its own written check (G210)', () => {
     expect(one.checks_missing).toEqual({ a: [], b: SLICES.slices[0].routes, c: SLICES.slices[0].routes });
     expect(two.checks_missing).toEqual({ a: [] });
     expect(three.checks_missing).toEqual({ a: ['GET /api/v1/w977/three'] });
+  });
+
+  it('the checks of a slice of 219 surfaces, each as long as it may be, stay under 30,000 characters', () => {
+    const all = Array.from({ length: 219 }, () => ({ surface: 'x'.repeat(41), decided_by: 'd'.repeat(50), same: true }));
+    expect(JSON.stringify(all).length).toBeLessThan(30000);
+  });
+
+  it('a check says what decides and whether it is the same, or why it was not reached; a surface alone is none', async () => {
+    const [get, post] = SLICES.slices[0].routes;
+    const of = async (...checks: unknown[]) => (await run(ARGS, c => (c.label === 'assess:w977-one' ? { ...CLEAN, checks } : plantedRun(c)))).result.slices[0];
+    expect((await of(check(get), { surface: post, not_reached: 'it answered 503' })).checks_missing).toEqual({ a: [] });
+    expect((await of(check(get), { surface: post })).checks_missing).toEqual({ a: [post] });
+    expect((await of(check(get), { surface: post, decided_by: 'w3561.py:1' })).checks_missing).toEqual({ a: [post] });
+    expect((await of(check(get), { surface: post, decided_by: 'w3561.py:1' })).status).toBe('ok');
+  });
+
+  it('an assessor with no check, or no surface it exercised, returned nothing: the slice failed', async () => {
+    const empty: [Record<string, unknown>, string][] = [[{ checks: [] }, 'wrote no check of any surface'], [{ checks: undefined }, 'wrote no check of any surface'],
+      [{ checks: [{ surface: 'GET /api/v1/w977/one' }] }, 'wrote no check of any surface'],
+      [{ surfaces_exercised: { routes: [], files: [] } }, 'names no surface it exercised'], [{ surfaces_exercised: undefined }, 'names no surface it exercised']];
+    for (const [over, why] of empty) {
+      const one = await run(ARGS, c => (c.label === 'assess:w977-one' ? { ...FOUND, ...over } : plantedRun(c)));
+      expect(one.result.slices[0]).toMatchObject({ status: 'failed', error: `the assessor ${why}, so nothing in this slice was assessed` });
+      expect(one.calls.some(c => c.label === 'refute:w977-one')).toBe(false);
+      for (const x of ['a', 'b', 'c']) {
+        const { result } = await run({ ...ARGS, two_assessors: 'w977-one' }, c => (c.label === `assess:w977-one:${x}` ? { ...FOUND, ...over } : plantedRun(c)));
+        expect(result.slices[0]).toMatchObject({ status: 'failed', error: `an assessor of the three ${why}, so this slice was not assessed by all three` });
+      }
+    }
+    const unsaid = await run({ ...ARGS, two_assessors: 'w977-one' }, c => (c.label === 'assess:w977-one:b' ? { ...FOUND, unlisted_findings: undefined } : plantedRun(c)));
+    expect(unsaid.result.slices[0].unlisted_findings).toBeUndefined();
   });
 
   it('tells the assessors and the refuter never to write Arabic script', async () => {

@@ -133,6 +133,10 @@ def reasons(run: dict, declared: List[str], ledger_commit: str,
                 continue
             if _exercised(r) == 0:
                 out.append(f"{name}: slice {sid} examined nothing: it lists no route or page it exercised")
+            #  G210: an assessor who wrote no check of any surface did not do the work, whatever the slice says of itself
+            for who, checks in sorted(r["checks"].items()) if isinstance(r.get("checks"), dict) else []:
+                if not checks:
+                    out.append(f"{name}: slice {sid}: assessor {who} wrote no check of any surface")
             #  (3) no region is capped
             cap = r.get("hit_the_cap")
             if cap is True:
@@ -150,11 +154,24 @@ def reasons(run: dict, declared: List[str], ledger_commit: str,
                            f"{commit[:12]}")
         for sid in sorted(set(by_slice) - set(declared)):
             out.append(f"{name}: there is a result for {sid}, which is not a declared slice")
+    _environments()                                          # the repository on the path
+    from scripts.audit_calibration import arabic_in
+    if arabic_in(run):
+        out.append("the run record holds Arabic script, and a run record never does")
     #  G120 (P18.13 clause 1) - a counted record is taken on environment B, and one rooted in a working tree is refused
     #  (an uncounted run is judged by the reasons above alone, and gate D counts nothing not marked counted)
     if run.get("counted") is True or any(isinstance(c, dict) and c.get("counted") is True for c in configs.values()):
         out += _environments().run_problems(run)
     return out
+
+
+def unwritten(run: dict) -> List[str]:
+    """G210 - the surfaces an assessor wrote no check for, a line for each assessor of a slice that left one out. Said, and refusing nothing."""
+    configs = run.get("configurations") if isinstance(run.get("configurations"), dict) else {}
+    return [f"{name}: slice {r.get('region')}: assessor {who} wrote no check of {len(gone)} surface(s): {', '.join(map(str, gone))}"
+            for name, c in sorted(configs.items()) if isinstance(c, dict)
+            for r in c.get("slices") or [] if isinstance(r, dict) and isinstance(r.get("checks_missing"), dict)
+            for who, gone in sorted(r["checks_missing"].items()) if gone]
 
 
 def _environments():
@@ -223,7 +240,9 @@ def record(runs: List[dict], not_run: Dict[str, str],
     #  W2801 - the run-record writer refuses a model id: a tracked record holds slot labels and keyed tags only
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
-    from scripts.audit_calibration import model_ids_in
+    from scripts.audit_calibration import arabic_in, model_ids_in
+    if arabic_in(joined):                                    # G210: seal leaves it out, and nothing may put it back
+        raise ValueError("a record holds Arabic script, and a run record never does: seal each configuration's record first")
     if model_ids_in(joined):
         raise ValueError("a record names a model, and a run record holds only opaque slot labels and keyed model "
                          "tags: seal each configuration's record first (python scripts/audit_calibration.py seal)")
@@ -287,7 +306,8 @@ def parts(given: List[tuple], not_run: Dict[str, str], slices: dict, key: Any) -
                 raise ValueError(f"counted launch {', '.join(loose)} is neither given nor void: give it, or, if it broke off, declare it "
                                  "void (python scripts/audit_auditors.py void its folder)")
             own[name] = {"parts": [{"run_id": r.get("run_id"), "slices": [str(s.get("region")) for s in r.get("slices") or []],
-                                    "environment": st, "auditors": scan} for r, st, scan in held],
+                                    "environment": st, "auditors": scan,
+                                    **({"arabic_left_out": r["arabic_left_out"]} if "arabic_left_out" in r else {})} for r, st, scan in held],
                          "void": [void[m["launch_id"]] for m in left],
                          "launches": aa.launches(rows, first.get("measured_commit"), key)}
             left = sum(r.get("arabic_left_out") or 0 for r, _st, _scan in held)          # G210: every part's
@@ -382,6 +402,8 @@ def main(argv: List[str] | None = None) -> int:
                                                  "no configuration ran a slice")
               + ", so there is no audit to call complete or incomplete. That is not a verdict.")
         return 2
+    for r in unwritten(run):
+        _say(f"  note: {r}")
     found = reasons(run, declared, argv[1].strip())
     if found:
         for r in found:

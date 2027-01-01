@@ -429,6 +429,7 @@ def test_g200_the_session_is_given_the_workflows_folder_and_time_to_end(tmp_path
     assert given.count("--add-dir") == 1 and [p.name for p in added.iterdir()] == ["workflow.js"], "more than the workflow is added"
     env = ag.clean_environment(L.ctx, str(tmp_path / "login"))
     assert env["CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS"] == "0" and set(env) <= set(ag.VARIABLES)
+    assert env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] == "64000"   # G210: room for a check of each surface of the largest slice
     carried = pathlib.Path(L.ctx["workflow"]).read_text(encoding="utf-8")
     line = next(x for x in carried.splitlines() if x.startswith("const A = "))
     assert json.loads(line[len("const A = "):]) == json.loads((L.dir / "args.json").read_text(encoding="utf-8"))
@@ -740,7 +741,9 @@ def test_g205_two_assessors_who_found_one_fault_are_credited_with_one_and_neithe
 
 def test_g206_a_finding_at_a_clean_case_is_let_off_only_when_two_readers_and_the_refuter_hold_it_true():
     from scripts import audit_calibration as ac
-    kit = {"slice": "s", "planted": [{"id": "p", "shows_at": ["GET /x"], "must_flag": "other"}], "false_findings": [],
+    kit = {"slice": "s", "planted": [{"id": "p", "shows_at": ["GET /x"], "must_flag": "other"}],
+           #  CHANGED ON PURPOSE (G210, W3561): the readers are given rows known to be false too, and without two of them no reading is taken
+           "false_findings": [{"section": f"known {i}", "evidence": f"GET /c{i}"} for i in (4, 5)],
            "clean": [{"id": f"c{i}", "surface": f"GET /c{i}"} for i in range(6)]}
 
     def run(*alarms, refuted=()):
@@ -750,7 +753,8 @@ def test_g206_a_finding_at_a_clean_case_is_let_off_only_when_two_readers_and_the
 
     def reading(rec, false=(), by="one", **more):
         return json.dumps({"kind": ac.READING, "work_sha256": aa.work_digest(rec), "judged": [
-            {"title": f["section"], "true": f["section"] not in false, "seen": f"{f['section']} {f['place']} by {by}", "place": f["place"]} for f in ac.alarms(rec, kit)], **more}).encode()
+            {"title": f["title"], "true": f["title"] not in false and not f["title"].startswith("known"), "seen": f"{f['title']} {f['place']} by {by}",
+             "place": f["place"]} for f in ac.for_the_readers(rec, kit)[0]["findings"]], **more}).encode()
 
     def left(rec, *readings):
         real, kept = ac.judged_true(rec, kit, list(readings))
@@ -780,7 +784,7 @@ def test_g206_a_finding_at_a_clean_case_is_let_off_only_when_two_readers_and_the
         wide["slices"][0]["findings"][1].update(places=places, reason="page-says-what-route-does-not" if len(asked) == 1 else "other")
         assert [f["place"] for f in ac.alarms(wide, kit)] == asked, "a reader is not told which place is in question"
         half = json.loads(reading(wide, by="two"))
-        half["judged"][-1]["true"] = False
+        next(x for x in half["judged"] if x["true"])["true"] = False
         got = left(wide, reading(wide), json.dumps(half).encode())
         assert got[0] == got[1] == len(asked), "a truth about one place lets off the other"
     rows = json.loads(one)["judged"]
@@ -1224,7 +1228,8 @@ const agent = async (p, o) => {
     row('user', { role: 'user', content: [{ type: 'tool_result', tool_use_id: use, content: out, is_error: bad }] });
   });
   fs.writeFileSync(`${plan.dir}/agents/agent-${id}.jsonl`, rows.map(r => JSON.stringify(r) + '\\n').join(''));
-  return o.phase === 'Assess' ? { findings: [plan.finding], region_summary: '', hit_the_cap: false, unlisted_findings: 0, residue: [],
+  // CHANGED ON PURPOSE (G210, W3561): an answer with no check of any surface is read as none
+  return o.phase === 'Assess' ? { findings: [plan.finding], region_summary: '', hit_the_cap: false, unlisted_findings: 0, residue: [], checks: [{ surface: 'GET /x', decided_by: 'x.py:1', same: true }],
       surfaces_exercised: { routes: ['GET /api/v1/auth/me'], files: [] } }
     : { verdicts: [{ index: 0, refuted: false, reproduced: true, corrected_verdict: 'PARTIAL', corrected_tier: 2, defect_class: 'other', reason: 'made up' }], residue: [] };
 };
@@ -1662,7 +1667,8 @@ const fs = require('fs'); const [script, argsJson] = process.argv.slice(1);
 const body = fs.readFileSync(script, 'utf8').replace(/^export const meta = /m, 'const meta = ');
 const told = []; const agent = async (p, o) => { if (o.effort !== 'xhigh') throw new Error('an auditor with no effort of its own');
   told.push([o.label, p]);
-  return { reproduced: true, observed: 'x', evidence: 'x', findings: [], region_summary: '', hit_the_cap: false, unlisted_findings: 0,
+  // CHANGED ON PURPOSE (G210, W3561): an answer with no check of any surface is read as none
+  return { reproduced: true, observed: 'x', evidence: 'x', findings: [], region_summary: '', hit_the_cap: false, unlisted_findings: 0, checks: [{ surface: 'GET /x', decided_by: 'x.py:1', same: true }],
            residue: [], surfaces_exercised: { routes: ['GET /x'], files: [] } } };
 const pipeline = (items, ...st) => Promise.all(items.map(async (it, i) => { let v = it; for (const s of st) v = await s(v, it, i); return v }));
 const f = new Function('args', 'agent', 'pipeline', 'log', 'return (async () => {' + body + '})()');

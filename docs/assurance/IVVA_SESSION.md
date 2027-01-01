@@ -87,8 +87,9 @@ on, C the reproducer's own fresh sandbox.
    `--auditors SCAN.json` too, and a calibration's `--launch DIR/launch-check.json`, the verdict `prepare` took in the box.
    A finding at a clean case is let off only when two readers, each alone in a sandbox of their own, and the run's refuter hold it
    true: `python scripts/audit_calibration.py alarms SEALED.json --kit KIT > ALARMS.json` is what both are given, and
-   `score --judged READING READING` takes their answers. Some of its rows are known to be false. It prints how many and never which,
-   and no reader is told. A reader who holds one true is not taken, and then nothing is let off (G210).
+   `score --judged READING READING` takes their answers. Each reader's sandbox is made without `--kit`, served as any other, and given
+   its accounts by `python scripts/auditor_accounts.py open ROOT DIR`; `close ROOT DIR` ends it. Some rows of ALARMS.json are known to
+   be false. The command prints how many and never which, and no reader is told. A reader who holds one true is not taken, and then nothing is let off (G210).
 8. **Reproduce.** `python scripts/audit_reproduce.py packet RUN.json --into PACKET.json`, then steps 3 to 6 on a new sandbox
    with `--run reproduction` (its args: head, date and the packet), then
    `python scripts/audit_reproduce.py record RUN.json REPRO.json --environment DIR/statement.json

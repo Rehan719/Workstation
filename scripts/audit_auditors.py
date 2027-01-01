@@ -1028,8 +1028,8 @@ def work_digest(record: Dict[str, Any]) -> str:
     """The digest of what a record's auditors answered: a run's slices, or a reproduction's results."""
     if record.get("kind") in ("reproduction-result", "reproduction"):
         return digest([[r.get("finding"), r.get("reproduced") is True] for r in record.get("results") or []])
-    from scripts.audit_calibration import without_arabic     # G210: the same digest before and after seal left a quotation out
-    return digest(without_arabic(record)[0].get("slices") or [])
+    #  G210: as they stand, so what seal left out cannot be put back after the scan, nor its count changed
+    return digest([record.get("slices") or [], record["arabic_left_out"]] if "arabic_left_out" in record else record.get("slices") or [])
 
 
 def scan(record: Dict[str, Any], ctx: Dict[str, Any], statement: Dict[str, Any], transcripts: List[Path],
@@ -1167,13 +1167,8 @@ _SEALED = ("agents", "run_id", "fingerprint", "correlation")
 
 
 def left_digest(ctx: Dict[str, Any], record: Dict[str, Any], transcripts: List[Path]) -> str:
-    """One digest of what a launch's session left and its scan reads: its whole record, its transcripts and the guard's ledger. G210: the
-    record as seal keeps it, its Arabic script left out and how many runs there were, so what the session left and the sealed record are
-    compared by one rule, and nothing else may differ."""
-    from scripts.audit_calibration import without_arabic
-    record, left = without_arabic(record)
-    left += record.get("arabic_left_out") or 0
-    record = {**{k: v for k, v in record.items() if k != "arabic_left_out"}, **({"arabic_left_out": left} if left else {})}
+    """One digest of what a launch's session left and its scan reads: its whole record, its transcripts and the guard's ledger. G210: what
+    the session itself left is given here as seal keeps it (as_sealed); the record someone shows is read as it stands."""
     return digest([{k: v for k, v in record.items() if k not in _SEALED}, sorted(digest(p.read_bytes()) for p in transcripts),
                    digest(Path(ctx["ledger"]).read_bytes())])
 
@@ -1183,6 +1178,7 @@ TRIES = 5                                                    # of a kept run tha
 
 def _ended(ctx: Dict[str, Any], login: Path, door: Optional[int]) -> Dict[str, Any]:
     """The row of a session that ended: whether it began, the answers the door gave, and its whole record by digest, or why there is none."""
+    from scripts.audit_calibration import as_sealed
     row = {"ended": ctx["launch_id"], "answered": _answered(ctx), "left": None}
     row["begun"] = Path(ctx["ledger"]).exists() or row["answered"] != door or bool(_kept(ctx, login)[0])
     for n in range(TRIES if row["begun"] else 0):
@@ -1191,7 +1187,7 @@ def _ended(ctx: Dict[str, Any], login: Path, door: Optional[int]) -> Dict[str, A
             files = _left(ctx, folder)
             _synced([*files[0], *files[1]], login)
             _synced([*files[2], Path(ctx["dir"]) / acc.ANSWERED], Path(ctx["dir"]))
-            return {**row, "left": left_digest(ctx, got, files[1]), "kept": str(folder), "sizes": _sizes(files)}
+            return {**row, "left": left_digest(ctx, as_sealed(got), files[1]), "kept": str(folder), "sizes": _sizes(files)}
         except (OSError, ValueError) as why:
             row["why"] = str(why)
             if not isinstance(why, Unread):
@@ -1265,6 +1261,7 @@ def _not_counted(record: Dict[str, Any], st: Dict[str, Any], s: Dict[str, Any]) 
 def _why_void(ctx: Dict[str, Any], st: Dict[str, Any], rows: List[Dict[str, Any]], damage: List[str],
               key: Any) -> "tuple[List[str], List[List[str]]]":
     """(why it does not count, each slice of its record with its status). No reason means that it counts."""
+    from scripts.audit_calibration import as_sealed
     last = (_sessions(rows, ctx) or [None])[-1]
     unbegun = last is None or last.get("begun") is False
     door = last["answered"] if last and "ended" in last and not unbegun else _answered(ctx)
@@ -1280,7 +1277,7 @@ def _why_void(ctx: Dict[str, Any], st: Dict[str, Any], rows: List[Dict[str, Any]
     else:
         files = _left(ctx, Path(last["kept"]))
         try:
-            record = json.loads(files[0][0].read_bytes())["result"]
+            record = as_sealed(json.loads(files[0][0].read_bytes())["result"])
             as_it_ended(rows, ctx, record, files[1])
         except (OSError, ValueError, LookupError, TypeError, AttributeError) as not_it:
             if not any(now < then for now, then in zip(_sizes(files), last["sizes"])):
@@ -1467,6 +1464,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             bad = verify(read(a.scan), files)
         else:
             rec, ctx, st = read(a.record), the_launch(Path(a.dir)), read(Path(a.dir) / "statement.json")
+            if isinstance(rec, dict) and isinstance(rec.get("slices"), list):
+                from scripts.audit_calibration import _no_script
+                _no_script(rec)                              # G210: the scan is of the sealed record's answers as they stand
             if ctx["run"] == "counted":
                 with ledger(key_path()) as (rows, add):
                     if ctx["launch_id"] in voided(rows):

@@ -291,7 +291,7 @@ def calibration_refusals(cfg: Dict[str, Any], results: List[Dict[str, Any]], con
                and isinstance(r.get("fingerprint"), dict) and r["fingerprint"].get("digest") == fp.get("digest")
                and r.get("commitment_sha256") in committed and r.get("dry") is not True
                and r.get("measured_commit") == (measured or cfg.get("measured_commit"))
-               for r in results):
+               for r in ac.not_failed_since(results)):        # G210: a later holdout that failed takes the pass away
         out.append("no passing holdout is recorded on the run's fingerprint for this configuration (the Owner's "
                    "holdout run and score)")
     return out

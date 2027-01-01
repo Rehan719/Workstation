@@ -609,6 +609,29 @@
    "added": "2027-01-01",
    "by": "G210",
    "prev": "62cdfab2b38dbd6a7d057ce927a982fdd823e6b835a79342cfb8117418bd613d"
+  },
+  {
+   "seq": 44,
+   "id": "ev-ebf7017c782c",
+   "kind": "invalidation",
+   "invalidates": "ev-b69bb0829245",
+   "reason": "digest mismatch: recorded 985108e9ce47, now a51d64d6e92f",
+   "added": "2027-01-01",
+   "by": "G210",
+   "prev": "5131e5decee2140154e42900c0645c74857c722b4a27a356be6fbb97bc8c48ca"
+  },
+  {
+   "seq": 45,
+   "id": "ev-d2c6688ea577",
+   "kind": "platform",
+   "record_kind": "guard",
+   "pointer": "integration_tests/test_mvp_spine.py#test_w2800_the_launcher_refuses_a_readable_pristine_tree_and_a_not_counted_calibration_opens_nothing",
+   "sha256": "a51d64d6e92fb0e0fd31e967dd4e181ab33fa74f5b438b906f551d0e68b192ab",
+   "class": "E2",
+   "says": "the guard AC08 already names as its evidence, by its own text after G210's mending round changed it; its blind seen red again",
+   "added": "2027-01-01",
+   "by": "G210",
+   "prev": "e70d106f6e77fdfd9225142cdd7e2583a4ad5d6ce28628072e5101d80e606770"
   }
  ]
 }

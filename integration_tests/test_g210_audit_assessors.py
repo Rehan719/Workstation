@@ -26,7 +26,9 @@ import test_g207_audit_parts as g207  # noqa: E402
 
 from scripts import audit_auditors as aa  # noqa: E402
 from scripts import audit_calibration as ac  # noqa: E402
+from scripts import audit_completeness as comp  # noqa: E402
 from scripts import audit_gates as gates  # noqa: E402
+from scripts import evidence_index as ei  # noqa: E402
 
 w, tree = g207.w, g120.tree                                  # two fixtures: a made-up launcher's world, a copy of a fingerprint's files
 SCRIPT = "\u0628\u0633\u0645 \u0627\u0644\u0644\u0647"       # two words of Arabic script, one run of it
@@ -104,15 +106,129 @@ def test_g210_arabic_is_left_out_of_an_answer_which_stays_what_it_was_otherwise(
     assert same is plain and n == 0
     quoted = copy.deepcopy(plain)
     quoted["slices"][0]["findings"][0].update(observed=f"it says {SCRIPT}, then {LETTER}.", places=[f"GET /x/{SCRIPT.split()[0]}"])
-    quoted["slices"][0].update(residue=[SCRIPT], checks={"a": [{"surface": "GET /x", "what_it_does": f"({SCRIPT})", "same": True}]})
+    quoted["slices"][0].update(residue=[SCRIPT], checks={"a": [{"surface": "GET /x", "decided_by": f"({SCRIPT})", "same": True}]})
     before = copy.deepcopy(quoted)
     got, n = ac.without_arabic(quoted)
     assert quoted == before and n == 5 and not ac.arabic_in(got)
     f = got["slices"][0]["findings"][0]
     assert f["observed"] == f"it says {ac.ARABIC_NOTE}, then {ac.ARABIC_NOTE}." and f["tier"] == 2 and got["auditors"] == plain["auditors"]
     assert ac._place(f["places"][0]) == f"GET /x/{ac.ARABIC_IN_A_PLACE}", "a place that quoted the script is no place any more"
-    assert ac.without_arabic(got) == (got, 0) and aa.work_digest(got) == aa.work_digest(quoted)
-    assert aa.work_digest(quoted) != aa.work_digest(plain)
+    assert ac.without_arabic(got) == (got, 0)
+    #  the digest is of the answers as they stand: what was left out put back, or its count changed or taken away, is another
+    sealed = ac.as_sealed(quoted)
+    assert sealed == {**got, "arabic_left_out": 5} and ac.as_sealed(sealed) is sealed
+    others = [plain, quoted, got, sealed, {**sealed, "arabic_left_out": 4}, {**sealed, "arabic_left_out": True}, {**quoted, "arabic_left_out": 5}]
+    assert len({aa.work_digest(x) for x in others}) == len(others)
+
+
+@pytest.mark.parametrize("as_text", ["\\u0628\\u0633", "\\\\u0628", "\\u{628}", "\\U00000628", "\\xd8\\xa8", "&#1576;&#1587;", "&#x628;", "&amp;#1576;", "&#1576",
+                                     "%D8%A8%D8%B3", "%d8%a8", "%25D8%25A8", "\\ud83b\\ude00", "\u0628\\u0633"])
+def test_g210_arabic_written_as_an_escape_is_the_script_too(as_text, tmp_path, monkeypatch):
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    rec = lambda t, **k: {"configuration": "floor", "slices": [{"region": "s", "findings": [  # noqa: E731
+        {"section": "x", "observed": f"100% of a\\b {t} &#38; caf%C3%A9", "places": [f"GET /x/{t}"]}]}], "agents": [
+            {"role": "assessor", "slot": ac.ROLES["assessor"], "model_reported": None, "prompt_sha256": "1" * 64}], **k}
+    assert ac.arabic_in(rec(as_text)) and not ac.arabic_in(rec("\\u0041 %20 &#65; \\x41"))
+    sealed = ac.seal(rec(as_text), ac.load_kit())
+    f = sealed["slices"][0]["findings"][0]
+    assert f["observed"] == f"100% of a\\b {ac.ARABIC_NOTE} &#38; caf%C3%A9" and f["places"] == [f"GET /x/{ac.ARABIC_IN_A_PLACE}"]
+    assert sealed["arabic_left_out"] == 2 and not ac.arabic_in(sealed)
+    with pytest.raises(ValueError, match="Arabic-script"):
+        ac.seal(rec("x", date=as_text), ac.load_kit())
+
+
+def test_g210_arabic_quoted_once_is_counted_once():
+    f = {"section": "x", "observed": SCRIPT}
+    s = {"region": "s", "findings": [{**f, "assessor": "a"}], "findings_a": [f], "findings_b": []}
+    got, n = ac.without_arabic({"slices": [s]})
+    assert n == 1 and not ac.arabic_in(got)
+    assert ac.without_arabic({"slices": [{**s, "findings_b": [{"section": SCRIPT}]}]})[1] == 2, "one that stands in no other list is counted where it is"
+    assert ac.without_arabic({"slices": [dict(reversed(list(s.items())))]})[1] == 1
+
+
+def _quoting(w):
+    class Quoting(g207.Part):
+        def result(self, status):
+            got = super().result(status)
+            got["slices"][0]["findings"][0]["observed"] = f"the page showed {SCRIPT}"
+            return got
+    return Quoting(w, 1, 2).run()
+
+
+def _put_back(r):
+    r["slices"][0]["findings"][0]["observed"] = f"the page showed {SCRIPT}"
+
+
+def test_g210_arabic_put_back_after_the_scan_is_refused_by_every_reader(w, monkeypatch):
+    a, b = _quoting(w), g207.Part(w, 2, 2).run()
+    one, two = a.scan(), b.scan()
+    assert g207.why(w.join(one, two)) == []
+    for change in (_put_back, lambda r: r.update(arabic_left_out=2), lambda r: r.pop("arabic_left_out"), lambda r: r.update(arabic_left_out=True),
+                   lambda r: r["slices"][0]["findings"][0].update(observed="the page showed"),
+                   lambda r: (r["slices"][0]["findings"][0].update(observed="the page showed \\u0628"))):
+        other = copy.deepcopy(one)
+        change(other[0])
+        with pytest.raises(ValueError, match="another run's answers|Arabic script"):
+            w.join(other, two)
+    #  and in the joined record, where nothing is joined any more: the completeness check, check-run, the ledger and the gates' own check
+    whole = w.join(one, two)
+    cfg = whole["configurations"]["floor"]
+    assert [p.get("arabic_left_out") for p in cfg["parts"]] == [1, None] and cfg["arabic_left_out"] == 1
+    for change in (lambda c: c.pop("arabic_left_out"), lambda c: c.update(arabic_left_out=3), lambda c: c["parts"][0].pop("arabic_left_out"),
+                   lambda c: (c.update(arabic_left_out=2), c["parts"][0].update(arabic_left_out=2))):
+        other = copy.deepcopy(whole)
+        change(other["configurations"]["floor"])
+        assert g207.why(other), "the count was changed and nothing says so"
+    bad = copy.deepcopy(whole)
+    _put_back(bad["configurations"]["floor"])
+    assert any("another run's answers" in x for x in g207.why(bad)) and any("holds Arabic script" in x for x in g207.why(bad))
+    assert any("holds Arabic script" in x for x in ac.check_run(bad["configurations"]["floor"], [])) and not any(
+        "Arabic" in x for x in ac.check_run(cfg, []))
+    from scripts import render_fidelity_ledger as rl
+    with pytest.raises(SystemExit, match="Arabic script"):
+        rl.render_edition18(bad, g207.COMMIT, "2027-01-01", None, lambda c: [])
+    #  a run that is not counted has no scan to compare: its record is refused for what it holds
+    loose = {"configuration": "floor", "measured_commit": g207.COMMIT, "slices": [{"region": "one", "findings": [{"observed": SCRIPT}]}]}
+    with pytest.raises(ValueError, match="Arabic script"):
+        comp.record([loose], {"local_model": "made up"})
+    assert any("holds Arabic script" in x for x in comp.reasons({"configurations": {"floor": {"ran": True, "slices": loose["slices"]}}}, ["one"], "x"))
+
+
+def test_g210_arabic_a_record_that_was_not_sealed_is_not_scanned_nor_read_for_its_alarms(w):
+    a = _quoting(w)
+    got, folder = aa.kept_run(a.ctx, w.login)
+    raw = w.tmp / "raw.json"
+    raw.write_text(json.dumps(got), encoding="utf-8")
+    assert aa.main(["scan", str(raw), str(a.dir), str(folder)]) == 2 and "seal it first" in w.capsys.readouterr().err
+    assert not [r for r in w.rows() if "counted" in r]
+    with pytest.raises(ValueError, match="counts"):
+        aa.void(a.dir, w.key)                                # looked at as its session left it: it is whole and clean
+    rec = copy.deepcopy(REAL)
+    rec["slices"][0]["findings"][0]["observed"] = SCRIPT
+    with pytest.raises(ValueError, match="seal it first"):
+        ac.for_the_readers(rec, _kit())
+
+
+def test_g210_checks_that_are_missing_are_said_and_an_assessor_with_none_is_refused(w, capsys, monkeypatch, tmp_path):
+    class Silent(g207.Part):
+        def result(self, status):
+            got = super().result(status)
+            for s in got["slices"]:
+                done = [{"surface": "GET /x", "decided_by": "x.py:1", "same": True}]
+                s.update(assessors=3, checks={"a": done, "b": done if s["region"] != "two" else [], "c": done},
+                         checks_missing={"a": [], "b": [f"GET /{s['region']}"], "c": []})
+            return got
+    whole = w.join(Silent(w, 1, 2).run().scan(), g207.Part(w, 2, 2).run().scan())
+    ids = [s["region"] for s in whole["configurations"]["floor"]["slices"] if "checks" in s]
+    assert comp.unwritten(whole) == [f"floor: slice {i}: assessor b wrote no check of 1 surface(s): GET /{i}" for i in ids] and ids
+    assert [x for x in g207.why(whole)] == [f"floor: slice {i}: assessor b wrote no check of any surface" for i in ids if i == "two"]
+    (tmp_path / "run.json").write_text(json.dumps(whole), encoding="utf-8")
+    monkeypatch.setattr(comp, "in_repository", lambda *a: True)
+    comp.main([str(tmp_path / "run.json"), g207.COMMIT])
+    assert f"note: floor: slice {ids[0]}: assessor b wrote no check of 1 surface(s)" in capsys.readouterr().out
+    from scripts import render_fidelity_ledger as rl
+    out = "\n".join(rl.render_edition18(whole, g207.COMMIT, "2027-01-01", None, lambda c: []))
+    assert f"- assessor b wrote no check of 1 surface(s): GET /{ids[0]}" in out and "assessor a wrote" not in out
 
 
 def test_g210_arabic_in_a_calibrations_finding_leaves_it_to_be_scored(tmp_path, monkeypatch):
@@ -129,19 +245,14 @@ def test_g210_arabic_in_a_calibrations_finding_leaves_it_to_be_scored(tmp_path, 
 
 
 def test_g210_arabic_left_out_it_is_still_what_its_session_left_and_nothing_else_may_differ(w):
-    class Quoting(g207.Part):
-        def result(self, status):
-            got = super().result(status)
-            got["slices"][0]["findings"][0]["observed"] = f"the page showed {SCRIPT}"
-            return got
-    a, b = Quoting(w, 1, 2).run(), g207.Part(w, 2, 2).run()
+    a, b = _quoting(w), g207.Part(w, 2, 2).run()
     one, two = a.scan(), b.scan()
     assert a.code == 0 and one[0]["arabic_left_out"] == 1 and "arabic_left_out" not in two[0] and not ac.arabic_in(one)
     joined = w.join(one, two)
     assert joined["configurations"]["floor"]["arabic_left_out"] == 1 and g207.why(joined) == []
     rows, files = w.rows(), aa.files_in([a.folder])
     assert aa.as_it_ended(rows, a.ctx, one[0], files) == 99
-    for change in (lambda r: r.update(arabic_left_out=2), lambda r: r.pop("arabic_left_out"),
+    for change in (_put_back, lambda r: r.update(arabic_left_out=2), lambda r: r.pop("arabic_left_out"),
                    lambda r: r["slices"][0]["findings"][0].update(observed="the page showed"),
                    lambda r: r["slices"][0]["findings"][0].update(observed=f"the page showed {ac.ARABIC_NOTE}{ac.ARABIC_NOTE}"),
                    lambda r: r["slices"][0]["findings"][0].update(section=ac.ARABIC_NOTE)):
@@ -195,6 +306,69 @@ def test_g210_ready_only_when_the_latest_of_each_of_the_eight_passed_and_is_curr
     assert _states([*again, crossed], tree)[names[3]] == "due"
 
 
+def _with(rows, at, **agent):
+    """The results with these entries' first agent changed, or their local model, each fingerprint its own digest still."""
+    rows = copy.deepcopy(rows)
+    for i in at:
+        fp = rows[i]["fingerprint"]
+        fp.update({k: agent.pop(k) for k in ("local_model",) if k in agent and i == at[-1]}) if len(at) == 1 else None
+        fp["agents"][0].update(agent)
+        fp["digest"] = ac.fingerprint_digest(fp)
+    return rows
+
+
+def test_g210_ready_only_when_the_eight_are_of_one_set_of_agents_and_the_runs_own(tree, monkeypatch):
+    names, rows = ac.kit_names(), _all_eight(tree)
+    for change, said in (({"model_tag": "b" * 16}, "agents.assessor.model_tag"), ({"prompt_sha256": "2" * 64}, "agents.assessor.prompt_sha256"),
+                         ({"local_model": "c" * 64}, "local_model")):
+        other = _with(rows, [3], **change)
+        due = ac.readiness(other, repo=tree)
+        assert [x["kit"] for x in due if x["state"] != "current"] == [names[3]] and said in due[3]["why"] and "7 of the 8" in due[3]["why"]
+        #  run again as the others were, it is one of them; and where all the rest are run again, they are the set
+        assert g120.NOT_READY([*other, rows[3]], repo=tree) == []
+    moved = _with(rows, list(range(1, 8)), model_tag="b" * 16)
+    assert [x["kit"] for x in ac.readiness(moved, repo=tree) if x["state"] != "current"] == [names[0]]
+    #  the run's own agents are compared too: what gate D refuses, check-run has refused before it
+    monkeypatch.setattr(ac, "not_ready", lambda results, configuration="floor", _repo=None, now=None, run=None: g120.NOT_READY(
+        results, configuration, tree, None, run))
+    monkeypatch.setattr(gates, "_committed_digests", lambda: set())
+    ours = lambda fp, held: [x for x in ac.check_run({"counted": True, "configuration": "floor", "fingerprint": fp}, held) if "--ready" in x]  # noqa: E731
+    assert ours(rows[0]["fingerprint"], rows) == []
+    theirs = _with(rows, [0], model_tag="b" * 16)[0]["fingerprint"]
+    got = ours(theirs, rows)
+    assert len(got) == 1 and all(f"{n}: passed with another agents.assessor.model_tag than the run's" in got[0] for n in names)
+
+
+def test_g210_ready_a_later_failure_takes_a_pass_and_a_holdout_away_everywhere(tree, tmp_path, monkeypatch):
+    rows = _all_eight(tree)
+    fp = rows[0]["fingerprint"]
+    hold = {"kind": "holdout", "configuration": "floor", "passed": True, "fingerprint": fp, "commitment_sha256": "z", "measured_commit": "m", "date": "2027-01-01"}
+    lost = ([*rows, hold, {**rows[0], "passed": False}], [*rows, hold, {**hold, "passed": False}])
+    other = {**fp, "workflow": "9" * 64}
+    lost += ([*lost[0], {**rows[0], "fingerprint": {**other, "digest": ac.fingerprint_digest(other)}}],)      # and passed since on another only
+    (tmp_path / "docs").mkdir()
+
+    def e5(results):
+        (tmp_path / ei.RESULTS).write_text(json.dumps(results), encoding="utf-8")
+        return ei._e5_supported(f"{ei.RESULTS}#{fp['digest']}", tmp_path)
+    assert e5([*rows, hold]) and e5([*lost[0], rows[0]]) and e5([*rows, hold, lost[2][-1]]) and not any(map(e5, lost))
+    #  the burn mark rests on the same entries
+    from scripts import audit_mutations as am
+    c = {"seed_sha256": "5" * 64, "made_on": "2026-12-31"}
+    monkeypatch.setattr(am, "load_commitments", lambda *a: {"commitments": [c], "burned": [{"seed_sha256": "5" * 64, "burned_on": "2027-01-02"}]})
+    monkeypatch.setattr(am, "validate_commitments", lambda d: [])
+    monkeypatch.setattr(am, "commitment_digest", lambda c: "z")
+    monkeypatch.setattr(ei, "auditors_kept", lambda r: True)
+
+    def burnt(results):
+        (tmp_path / ei.RESULTS).write_text(json.dumps(results), encoding="utf-8")
+        return ei.burn_marked(f"{ei.RESULTS}#{fp['digest']}", tmp_path)
+    assert burnt([*rows, hold]) and not any(map(burnt, lost))
+    monkeypatch.setattr(gates, "_committed_digests", lambda: {"z"})
+    gate = lambda results: [x for x in gates.calibration_refusals({"fingerprint": fp, "measured_commit": "m"}, results, "floor") if "holdout" in x]  # noqa: E731
+    assert gate([*rows, hold]) == [] and len(gate(lost[1])) == 1 and gate([*lost[1], hold]) == []
+
+
 def test_g210_ready_the_command_has_a_line_for_each_kit_and_passes_only_with_all_eight(tree, monkeypatch, capsys):
     rows, held = _all_eight(tree), tree / "results.json"
     monkeypatch.setattr(ac, "RESULTS", held)
@@ -214,7 +388,7 @@ def test_g210_ready_the_command_has_a_line_for_each_kit_and_passes_only_with_all
 def test_g210_ready_a_counted_run_is_refused_at_its_arguments_its_launch_and_its_check_until_all_eight_are(w, tree, monkeypatch):
     rows, held = _all_eight(tree), tree / "results.json"
     monkeypatch.setattr(ac, "RESULTS", held)
-    monkeypatch.setattr(ac, "not_ready", lambda results, configuration="floor", *_a: g120.NOT_READY(results, configuration, tree))
+    monkeypatch.setattr(ac, "not_ready", lambda results, configuration="floor", *_a, **_k: g120.NOT_READY(results, configuration, tree))
     args = lambda: aa.arguments("counted", "floor", g207.COMMIT, "2027-01-01", g207.SLICES)  # noqa: E731
     held.write_text(json.dumps([{**rows[0], "passed": False}, *rows, {**rows[1], "dry": True}]), encoding="utf-8")
     assert args()["calibrations"] == rows, "the workflow is handed more than the calibrations it may rest on"
@@ -276,12 +450,74 @@ def test_g210_readers_are_given_rows_known_to_be_false_that_nothing_marks():
         at |= {i for i, x in enumerate(rows) if not honest(x["title"])}
     assert at == set(range(5))
     many = _run(*((f"true {i}", f"GET /c{i % 3}") for i in range(17)))
-    assert ac.for_the_readers(many, kit)[1:] == (17, 5) and ac.for_the_readers(REAL, _kit(1))[1:] == (3, 1)
+    assert ac.for_the_readers(many, kit)[1:] == (17, 5)
     assert ac.for_the_readers(_run(("aside", "GET /elsewhere")), kit)[1:] == (0, 0)
     old = copy.deepcopy(REAL)
     for f in old["slices"][0]["findings"]:
         f["evidence"] = f.pop("places")[0]
     assert {x["place"] for x in ac.for_the_readers(old, kit)[0]["findings"]} == {"as written"}, "a place of its own marks the test rows"
+
+
+def test_g210_readers_too_few_test_rows_refuse_the_readings_and_one_like_a_real_row_gives_way_to_another():
+    given = lambda kit, n: [json.dumps({"kind": ac.READING, "work_sha256": aa.work_digest(REAL), "judged": [  # noqa: E731
+        {"title": t, "place": p, "true": True, "seen": f"{t} by {by}"} for t, p in [*((f"true {i}", f"GET /c{i}") for i in range(3)),
+                                                                                   *[("untrue 0", "GET /c5")][:n]]]}).encode() for by in "12"]
+    for n in (0, 1):
+        for asked in (lambda: ac.for_the_readers(REAL, _kit(n)), lambda: ac.judged_true(REAL, _kit(n), given(_kit(n), n))):
+            with pytest.raises(ValueError, match=f"{n} false finding.*2 are wanted.*nothing is let off"):
+                asked()
+    #  the run made the kit's own false findings itself, one written another way: neither is a test row, and two others are
+    alike = _run(("true 0", "GET /c0"), ("untrue 0", "GET /c5"), (" Untrue 1", "GET /c4"), ("true 1", "GET /c1"))
+    rows = ac.for_the_readers(alike, _kit())[0]["findings"]
+    assert sorted(x["title"] for x in rows) == [" Untrue 1", "true 0", "true 1", "untrue 0", "untrue 2", "untrue 3"]
+    with pytest.raises(ValueError, match="1 false finding"):
+        ac.for_the_readers(alike, _kit(3))
+
+
+PAIR = {"slice": "s", "planted": [{"id": "r", "shows_at": ["GET /y/{id}"], "must_flag": "page-says-what-route-does-not"}], "false_findings": [],
+        "clean": [{"id": "c", "surface": "a/b.tsx"}, *({"id": f"c{i}", "surface": f"GET /c{i}"} for i in range(5))]}
+
+
+def test_g210_readers_another_assessors_own_catch_of_a_plant_is_no_false_alarm_and_nothing_else_is_let_off():
+    both = ["GET /y/{id}", "a/b.tsx"]
+
+    def got(*found):
+        fs = [{"section": f"m{i}", "verdict": "STUB", "assessor": who, "reason": why or PAIR["planted"][0]["must_flag"], "places": at}
+              for i, (who, at, why) in enumerate(found)]
+        a = ac.score({"calibration": "pass 0", "slices": [{"region": "s", "status": "ok", "findings": fs}]}, PAIR)["assessor"]
+        return a["caught"], a["false_alarms"]
+    for one, other in ((both[:1], both), (both, both[:1]), (both, ["GET /y/{x_id}", "a/b.tsx"]), (both, ["GET /y/{id}", "./a/b.tsx"]), (both, both[::-1])):
+        assert got(("a", one, None), ("c", other, None)) == (1, 0), (one, other)
+    #  one that would not catch it by itself stays what it is: another reason, another place beside it, the clean place alone
+    for who, at, why, n in (("c", both, "other", 1), ("c", ["GET /c1", "a/b.tsx"], None, 2), ("c", ["a/b.tsx"], None, 1),
+                            ("c", ["GET /y/{id}", "GET /c1"], None, 1), ("a", both, None, 1)):
+        assert got(("a", both[:1], None), (who, at, why)) == (1, n), (who, at, why)
+
+
+def test_g210_readers_one_finding_of_several_assessors_is_let_off_only_when_every_copy_stands():
+    kit, n = _kit(), 3
+
+    def run(at=("GET /c0",) * n, who="abc", refuted=()):
+        r = _run(*(("true 0", p) for p in at))
+        s = r["slices"][0]
+        for f, x in zip(s["findings"], who):
+            f["assessor"] = x
+        for i in refuted:
+            s["verdicts"][i]["refuted"] = True
+        return r
+
+    def let(r, *holds):
+        return ac.judged_true(r, kit, [_reading(r, kit, by, h) for by, h in zip("12", holds or (honest, honest))])[0]
+    same = run()
+    titles = let(same)
+    assert titles == ["true 0"] and ac.score(same, kit)["assessor"]["false_alarms"] == 1 and ac.score(same, kit, titles)["assessor"]["false_alarms"] == 0
+    assert let(run(at=("GET /c0", " GET /c0", "GET /c0/"))) == ["true 0"], "a place written another way is another place"
+    for r in (*(run(refuted=[i]) for i in range(n)), run(at=("GET /c0", "GET /c0", "GET /c1")), run(who="aab")):
+        assert let(r) == []
+    #  a reader who holds one of the copies untrue
+    some = json.loads(_reading(same, kit, "2", honest))
+    next(x for x in some["judged"] if x["title"] == "true 0")["true"] = False
+    assert ac.judged_true(same, kit, [_reading(same, kit, "1", honest), json.dumps(some).encode()])[0] == []
 
 
 def test_g210_readers_one_who_holds_a_test_row_true_lets_nothing_off():
@@ -320,7 +556,10 @@ def test_g210_readers_the_commands_say_counts_and_never_which(tmp_path, monkeypa
     (tmp_path / "kit.json").write_text(json.dumps(kit), encoding="utf-8")
     monkeypatch.setattr(ac, "kit_path", lambda name, *a: tmp_path / "kit.json")
     rec = copy.deepcopy(REAL)
-    rec["slices"][0]["findings"][0]["observed"] = SCRIPT     # a record that was not sealed yet
+    rec["slices"][0]["findings"][0]["observed"] = SCRIPT
+    (tmp_path / "r.json").write_text(json.dumps(rec), encoding="utf-8")
+    assert ac.main(["alarms", str(tmp_path / "r.json"), "--kit", "support"]) == 2 and "seal it first" in capsys.readouterr().out
+    rec = ac.as_sealed(rec)
     (tmp_path / "r.json").write_text(json.dumps(rec), encoding="utf-8")
     assert ac.main(["alarms", str(tmp_path / "r.json"), "--kit", "support"]) == 0
     out = capsys.readouterr()
@@ -332,10 +571,45 @@ def test_g210_readers_the_commands_say_counts_and_never_which(tmp_path, monkeypa
     out = capsys.readouterr()
     assert "reader 2's reading is not taken" in out.err and "untrue" not in out.err + out.out
     assert json.loads(out.out)["judged_by_readers"]["test_rows_held_true"] == [0, 2]
-    for real, k, words in ((_run(("aside", "GET /elsewhere")), 6, "0 real row(s), 0 test row(s): nothing to judge"), (REAL, 1, "1 test row(s): the kit has no more")):
+    for real, k, words in ((_run(("aside", "GET /elsewhere")), 6, "0 real row(s), 0 test row(s): nothing to judge"), (REAL, 1, "no reading is taken")):
         (tmp_path / "r.json").write_text(json.dumps(real), encoding="utf-8")
         (tmp_path / "kit.json").write_text(json.dumps(_kit(k)), encoding="utf-8")
-        assert ac.main(["alarms", str(tmp_path / "r.json"), "--kit", "support"]) == 0 and words in capsys.readouterr().err
+        assert ac.main(["alarms", str(tmp_path / "r.json"), "--kit", "support"]) == (0 if k == 6 else 2) and words in "".join(capsys.readouterr())
+
+
+def test_g210_readers_have_accounts_in_a_sandbox_with_no_plant_and_a_way_to_stop(tmp_path, monkeypatch, capsys):
+    """The two commands a reader's sandbox is opened and closed with; driven on a real sandbox by hand, here with its server made up."""
+    from scripts import auditor_accounts as acc
+    root, into, told, live = tmp_path / "RR1", tmp_path / "AA1", [], {7, 8, 9}
+    heads = {"kind": "tester-sandbox", "serving": {"port": 7, "pid": 0}}
+    (acc.sb.header_dir(root)).mkdir(parents=True)
+    root.mkdir()
+    monkeypatch.setattr(acc.sb, "marker", lambda r: heads)
+    monkeypatch.setattr(acc.sb, "answers", lambda p: p in live)
+    monkeypatch.setattr(acc.time, "sleep", lambda s: None)
+    monkeypatch.setattr(acc, "open_accounts", lambda r, base, slices: told.append((base, slices)) or [
+        {"role": "owner", "name": "auditor-owner-1", "password": "made-up-word", "entity": "E1"}])
+
+    def door(r, port, d):
+        (d / "door.json").write_text(json.dumps({"pid": 0, "ports": {"8": "nobody", "9": "owner"}}), encoding="utf-8")
+        return {8: "nobody", 9: "owner"}
+    monkeypatch.setattr(acc, "open_door", door)
+    monkeypatch.setattr(acc, "close_accounts", lambda r, d: told.append("closed") or live.clear())
+    ask = lambda what: (acc.main([what, str(root), str(into)]), "".join(capsys.readouterr()))  # noqa: E731
+    planted = acc.sb.header_dir(root) / "kit_plants.json"
+    planted.write_text("[]", encoding="utf-8")
+    assert ask("open")[0] == 2 and not told and not into.exists(), "a reader was given a sandbox with plants"
+    planted.unlink()
+    assert ask("close")[0] == 2 and not told
+    code, out = ask("open")
+    assert code == 0 and "nobody at http://127.0.0.1:8" in out and "owner at http://127.0.0.1:9" in out and "entity E1" in out
+    assert "made-up-word" not in out and told == [("http://127.0.0.1:7", list(acc.CHILD_SLICES))]
+    assert ask("open")[0] == 2, "its folder is new each time"
+    monkeypatch.setattr(acc, "close_accounts", lambda r, d: None)
+    assert ask("close")[0] == 2, "what still answers is said"
+    monkeypatch.setattr(acc, "close_accounts", lambda r, d: live.clear())
+    assert ask("close")[0] == 0 and not live
+    assert ask("open")[0] == 2
 
 
 def test_g210_readers_every_kit_has_test_rows_enough():
