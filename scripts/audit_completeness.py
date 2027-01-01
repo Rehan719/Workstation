@@ -201,7 +201,7 @@ def record(runs: List[dict], not_run: Dict[str, str],
             configurations[n].update(counted=r.get("counted") is True, instrument_digest=r.get("instrument_digest"))
         #  W2801 (V02) - and its sealed fingerprint (scripts/audit_calibration.py seal): its run id, its agents' slot
         #  labels and keyed tags, and the correlation it states, for check-run and gate D
-        for k in ("run_id", "fingerprint", "agents", "correlation"):
+        for k in ("run_id", "fingerprint", "agents", "correlation", "arabic_left_out"):
             if k in r:
                 configurations[n][k] = r[k]
     #  G120 (P18.13 clause 1) - the environment each configuration was taken on; a counted one in a working tree is no
@@ -290,7 +290,9 @@ def parts(given: List[tuple], not_run: Dict[str, str], slices: dict, key: Any) -
                                     "environment": st, "auditors": scan} for r, st, scan in held],
                          "void": [void[m["launch_id"]] for m in left],
                          "launches": aa.launches(rows, first.get("measured_commit"), key)}
-            merged.append({**{k: v for k, v in first.items() if k != "run_id"}, "slices": [s for r, _st, _scan in held for s in r["slices"]]})
+            left = sum(r.get("arabic_left_out") or 0 for r, _st, _scan in held)          # G210: every part's
+            merged.append({**{k: v for k, v in first.items() if k not in ("run_id", "arabic_left_out")},
+                           **({"arabic_left_out": left} if left else {}), "slices": [s for r, _st, _scan in held for s in r["slices"]]})
     joined = record(merged, not_run)
     for name, x in own.items():
         joined["configurations"][name].update(x)

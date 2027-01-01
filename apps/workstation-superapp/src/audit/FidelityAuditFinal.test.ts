@@ -259,11 +259,12 @@ describe('the final audit is calibrated first (W1790, built in M20)', () => {
       : { ...VERDICTS, verdicts: shown(c.prompt).map((s, index) => ({ ...VERDICTS.verdicts[0], index, refuted: s !== 'A planted finding', reason: s })) });
     expect(result).toMatchObject({ counted: false, calibration: 'pass 0' });
     const refute = calls.find(c => c.label === 'refute:w977-one')!;
-    //  G205: both assessors made the one finding, so the refuter is shown it twice, among the kit's
+    //  G205: each assessor made the one finding, so the refuter is shown it once for each, among the kit's. CHANGED ON PURPOSE
+    //  (G210, W3561): they are three
     expect(shown(refute.prompt).indexOf('A planted finding')).toBe(3);
-    expect([...shown(refute.prompt)].sort()).toEqual(['A planted finding', 'A planted finding', ...kit.map(f => f.section)].sort());
-    expect(result.slices[0].false_findings_at).toEqual([2, 3, 4, 5, 6, 7]);
-    const kept = [own.findings[0], own.findings[0], ...kit];
+    expect([...shown(refute.prompt)].sort()).toEqual(['A planted finding', 'A planted finding', 'A planted finding', ...kit.map(f => f.section)].sort());
+    expect(result.slices[0].false_findings_at).toEqual([3, 4, 5, 6, 7, 8]);
+    const kept = [own.findings[0], own.findings[0], own.findings[0], ...kit];
     expect(result.slices[0].verdicts.map((v: any) => [kept[v.index].section, v.refuted]).every(([s, r]: any) => r === (s !== 'A planted finding'))).toBe(true);
     for (const v of result.slices[0].verdicts) expect(v.reason).toBe(kept[v.index].section);
     for (const c of calls) expect(c.prompt).not.toMatch(/calibration|AUDIT_CALIBRATION|pass 0/);
@@ -339,7 +340,8 @@ describe('the auditors are launched and named (G120b)', () => {
     }
   });
 
-  it('G205: every slice of a counted run and of a calibration and of the holdout gets two assessors told the same, whatever the caller says', async () => {
+  //  CHANGED ON PURPOSE (G210, W3561): three assessors and not two, each with its slice's lists in an order of its own
+  it('G205, G210: every slice of a counted run and of a calibration and of the holdout gets three assessors told the same, whatever the caller says', async () => {
     const counted = { ...ARGS, counted: true, instrument: { digest: DIGEST }, calibrations: [await madeWithThesePrompts()] };
     const holdout = { ...ARGS };                      // neither counted nor a calibration, with auditors launched as for one
     for (const base of [counted, CAL_ARGS, holdout]) {
@@ -348,14 +350,18 @@ describe('the auditors are launched and named (G120b)', () => {
         const { result, calls } = await run({ ...base, auditors, ...said }, plantedRun);
         const ids = base.slices.slices.map((s: { id: string }) => s.id);
         const assess = calls.filter(c => c.phase === 'Assess');
-        expect(assess.map(c => c.label).sort()).toEqual(ids.flatMap((id: string) => [`assess:${id}:a`, `assess:${id}:b`]).sort());
-        const words = (l: string) => assess.find(c => c.label === l)!.prompt.split('\n').slice(1, -1).join('\n');
-        for (const id of ids) expect(words(`assess:${id}:a`)).toBe(words(`assess:${id}:b`));
-        expect(result.slices.every((s: { two_assessors: boolean }) => s.two_assessors === true)).toBe(true);
-        expect(result.agents.map((a: { role: string }) => a.role)).toEqual(['assessor', 'assessor_b', 'refuter']);
+        expect(assess.map(c => c.label).sort()).toEqual(ids.flatMap((id: string) => ['a', 'b', 'c'].map(x => `assess:${id}:${x}`)).sort());
+        const words = (l: string) => assess.find(c => c.label === l)!.prompt.split('\n').slice(1, -1).sort().join('\n');
+        for (const id of ids) for (const x of ['b', 'c']) expect(words(`assess:${id}:${x}`)).toBe(words(`assess:${id}:a`));
+        expect(result.slices.every((s: { assessors: number }) => s.assessors === 3)).toBe(true);
+        expect(result.agents.map((a: { role: string; slot: string }) => [a.role, a.slot])).toEqual([['assessor', 'assessor-slot-A'],
+          ['assessor_b', 'assessor-slot-C'], ['assessor_c', 'assessor-slot-D'], ['refuter', 'refuter-slot-B']]);
+        expect(new Set(result.agents.slice(0, 3).map((a: { prompt_sha256: string }) => a.prompt_sha256)).size).toBe(1);
       }
-      const one = await run({ ...base, auditors }, c => (c.label.endsWith(':b') ? null : plantedRun(c)));
-      expect(one.result.slices.every((s: { status: string }) => s.status === 'failed')).toBe(true);
+      for (const gone of [':a', ':b', ':c']) {
+        const one = await run({ ...base, auditors }, c => (c.label.startsWith('assess:') && c.label.endsWith(gone) ? null : plantedRun(c)));
+        expect(one.result.slices.every((s: { status: string }) => s.status === 'failed')).toBe(true);
+      }
     }
   });
 
@@ -368,36 +374,91 @@ describe('the auditors are launched and named (G120b)', () => {
   });
 });
 
-//  W1791 (M20) - TWO ASSESSORS on one slice: both lists kept, the refuter over the union, neither shown the other's
-describe('two independent assessors on one slice (W1791, built in M20)', () => {
-  const A_FOUND = { ...FOUND, findings: [{ ...FOUND.findings[0], section: 'w1791 found by a' }] };
-  const B_FOUND = { ...FOUND, findings: [{ ...FOUND.findings[0], section: 'w1791 found by b' },
-                                         { ...FOUND.findings[0], section: 'w1791 also by b' }] };
-  const two: Planted = c => (c.label === 'assess:w977-one:a' ? A_FOUND : c.label === 'assess:w977-one:b' ? B_FOUND
-    : c.label.startsWith('assess:') ? CLEAN : VERDICTS);
+//  W1791 (M20) - SEVERAL ASSESSORS on one slice: every list kept, the refuter over the union, none shown another's.
+//  CHANGED ON PURPOSE (G210, W3561): three of them, told the same but for the order of the slice's own lists
+describe('several independent assessors on one slice (W1791, built in M20; three since G210)', () => {
+  const found = (...names: string[]) => ({ ...FOUND, findings: names.map(section => ({ ...FOUND.findings[0], section })) });
+  const BY: Record<string, unknown> = { 'assess:w977-one:a': found('w1791 found by a'),
+    'assess:w977-one:b': found('w1791 found by b', 'w1791 also by b'), 'assess:w977-one:c': found('w1791 found by c') };
+  const several: Planted = c => BY[c.label] ?? (c.label.startsWith('assess:') ? CLEAN : VERDICTS);
 
-  it('gives the slice two assessors with the same prompt, neither holding the other\'s findings, and the refuter the union', async () => {
-    const { result, calls } = await run({ ...ARGS, two_assessors: 'w977-one' }, two);
+  it('gives the slice three assessors with the same words, none holding another\'s findings, and the refuter the union', async () => {
+    const { result, calls } = await run({ ...ARGS, two_assessors: 'w977-one' }, several);
     const assess = calls.filter(c => c.phase === 'Assess').map(c => c.label);
-    expect(assess).toEqual(['assess:w977-one:a', 'assess:w977-one:b', 'assess:w977-two', 'assess:w977-three']);
-    const [a, b] = calls.filter(c => c.label.startsWith('assess:w977-one:'));
-    expect(a.prompt).toBe(b.prompt);
-    expect(a.prompt).not.toContain('w1791 found by');
-    const refute = calls.find(c => c.label === 'refute:w977-one')!;
-    for (const s of ['[0] w1791 found by a', '[1] w1791 found by b', '[2] w1791 also by b']) expect(refute.prompt).toContain(s);
+    expect(assess).toEqual(['assess:w977-one:a', 'assess:w977-one:b', 'assess:w977-one:c', 'assess:w977-two', 'assess:w977-three']);
+    const [a, b, c] = calls.filter(x => x.label.startsWith('assess:w977-one:'));
+    const words = (x: Call) => x.prompt.split('\n').sort();
+    for (const x of [b, c]) expect(words(x)).toEqual(words(a));
+    for (const x of [a, b, c]) expect(x.prompt).not.toContain('w1791 found by');
+    const refute = calls.find(x => x.label === 'refute:w977-one')!;
+    for (const s of ['[0] w1791 found by a', '[1] w1791 found by b', '[2] w1791 also by b', '[3] w1791 found by c']) expect(refute.prompt).toContain(s);
     const one = result.slices[0];
-    expect(one).toMatchObject({ two_assessors: true, status: 'ok' });
-    expect(one.findings_a.map((f: { section: string }) => f.section)).toEqual(['w1791 found by a']);
-    expect(one.findings_b.map((f: { section: string }) => f.section)).toEqual(['w1791 found by b', 'w1791 also by b']);
-    expect(one.findings.map((f: { assessor: string }) => f.assessor)).toEqual(['a', 'b', 'b']);
-    expect(result.slices[1].two_assessors).toBeUndefined();
+    expect(one).toMatchObject({ assessors: 3, status: 'ok' });
+    expect(one.two_assessors).toBeUndefined();
+    const named = (l: { section: string }[]) => l.map(f => f.section);
+    expect([named(one.findings_a), named(one.findings_b), named(one.findings_c)]).toEqual(
+      [['w1791 found by a'], ['w1791 found by b', 'w1791 also by b'], ['w1791 found by c']]);
+    expect(one.findings.map((f: { assessor: string }) => f.assessor)).toEqual(['a', 'b', 'b', 'c']);
+    expect(result.slices[1].assessors).toBeUndefined();
   });
 
-  it('refuses a two-assessor slice the run does not hold, and fails the slice when either assessor returns nothing', async () => {
-    await expect(run({ ...ARGS, two_assessors: 'w977-none' }, two)).rejects.toThrow('which is not a slice of this run');
-    const { result } = await run({ ...ARGS, two_assessors: 'w977-one' }, c => (c.label === 'assess:w977-one:b' ? null : two(c)));
-    expect(result.slices[0]).toMatchObject({ status: 'failed',
-      error: 'an assessor of the two returned nothing, so this slice was not assessed twice' });
+  it('lists the slice to a as given, to b in reverse and to c from the middle, and says a cap or an unlisted finding of any', async () => {
+    const routes = [1, 2, 3, 4, 5].map(n => `GET /api/v1/w3561/r${n}`);
+    const pages = [1, 2, 3, 4].map(n => `/w3561/p${n} (W3561Page${n})`);
+    const files = [1, 2, 3].map(n => `agentic_core/w3561_f${n}.py`);
+    const slices = { slices: [{ id: 'w3561', holds: 'five routes', routes, pages, files }] };
+    const given = JSON.stringify(slices);
+    const { result, calls } = await run({ ...ARGS, slices, two_assessors: 'w3561' }, c => (c.label.endsWith(':c')
+      ? { ...CLEAN, hit_the_cap: true, unlisted_findings: 2 } : c.phase === 'Assess' ? CLEAN : VERDICTS));
+    const order = (x: string, rx: RegExp) => [...calls.find(c => c.label === `assess:w3561:${x}`)!.prompt.matchAll(rx)].map(m => m[1]).join('');
+    for (const [rx, a, b, c] of [[/w3561\/r(\d)\n/g, '12345', '54321', '34512'], [/w3561\/p(\d) /g, '1234', '4321', '3412'],
+      [/w3561_f(\d)\.py\n/g, '123', '321', '231']] as [RegExp, string, string, string][]) {
+      expect([order('a', rx), order('b', rx), order('c', rx)]).toEqual([a, b, c]);
+    }
+    expect(JSON.stringify(slices)).toBe(given);
+    expect(result.slices[0]).toMatchObject({ hit_the_cap: true, unlisted_findings: 2 });
+  });
+
+  it('refuses a named slice the run does not hold, and fails the slice when any assessor returns nothing', async () => {
+    await expect(run({ ...ARGS, two_assessors: 'w977-none' }, several)).rejects.toThrow('which is not a slice of this run');
+    for (const gone of ['a', 'b', 'c']) {
+      const { result } = await run({ ...ARGS, two_assessors: 'w977-one' }, c => (c.label === `assess:w977-one:${gone}` ? null : several(c)));
+      expect(result.slices[0]).toMatchObject({ status: 'failed',
+        error: 'an assessor of the three returned nothing, so this slice was not assessed by all three' });
+    }
+  });
+});
+
+//  G210 (W3561) - each surface's own written check, and no Arabic script in an answer
+describe('each surface gets its own written check (G210)', () => {
+  const check = (surface: string, same = true) => ({ surface, what_it_does: 'w3561 says a thing', what_decides: 'w3561.py: a limit', same });
+
+  it('asks every assessor for a check of each route and page, keeps them, names those missing, and never shows them to the refuter', async () => {
+    const { result, calls } = await run({ ...ARGS, two_assessors: 'w977-one' }, c => (c.label === 'assess:w977-one:a'
+      ? { ...FOUND, checks: [check('GET /api/v1/w977/one'), check(' POST  /api/v1/w977/one', false)] }
+      : c.label === 'assess:w977-two' ? { ...CLEAN, checks: [check('/w977')] } : plantedRun(c)));
+    for (const c of calls.filter(x => x.phase === 'Assess')) {
+      const told = c.prompt.replace(/\s+/g, ' ');
+      for (const need of ['one entry for every route and every page listed above', "finish one surface's check before you begin the next",
+        'A SURFACE WHERE YOU FOUND A FAULT IS NOT FINISHED', 'every other sentence, figure, limit, refusal and write of it has been compared too',
+        'Every `same: false` is a finding']) expect(told).toContain(need);
+      expect(c.schema.required).toContain('checks');
+      expect(c.schema.properties.checks.items.required).toEqual(['surface', 'what_it_does', 'what_decides', 'same']);
+    }
+    const refute = calls.find(c => c.label === 'refute:w977-one')!;
+    for (const not of ['w3561', 'WRITTEN CHECK', '`checks`']) expect(refute.prompt).not.toContain(not);
+    const [one, two, three] = result.slices;
+    expect(one.status).toBe('ok');
+    expect(one.checks.a).toHaveLength(2);
+    expect(one.checks_missing).toEqual({ a: [], b: SLICES.slices[0].routes, c: SLICES.slices[0].routes });
+    expect(two.checks_missing).toEqual({ a: [] });
+    expect(three.checks_missing).toEqual({ a: ['GET /api/v1/w977/three'] });
+  });
+
+  it('tells the assessors and the refuter never to write Arabic script', async () => {
+    const { calls } = await run(ARGS, plantedRun);
+    expect(new Set(calls.map(c => c.phase))).toEqual(new Set(['Assess', 'Refute']));
+    for (const c of calls) expect(c.prompt).toContain('Never write Arabic script in anything you return');
   });
 });
 
@@ -421,7 +482,8 @@ describe('the record names its agents by slot, never by a model it was not given
     expect(calls.filter(c => c.phase === 'Assess').every(c => c.model === ONE)).toBe(true);
     expect(calls.filter(c => c.phase === 'Refute').every(c => c.model === TWO_M)).toBe(true);
     expect(result.agents.map((a: { role: string; slot: string; model_reported: unknown }) => [a.role, a.slot, a.model_reported]))
-      .toEqual([['assessor', 'assessor-slot-A', ONE], ['assessor_b', 'assessor-slot-C', ONE], ['refuter', 'refuter-slot-B', TWO_M]]);
+      .toEqual([['assessor', 'assessor-slot-A', ONE], ['assessor_b', 'assessor-slot-C', ONE],
+        ['assessor_c', 'assessor-slot-D', ONE], ['refuter', 'refuter-slot-B', TWO_M]]);
     const plain = await run(ARGS, plantedRun);
     expect(plain.calls.every(c => c.model === undefined)).toBe(true);
   });

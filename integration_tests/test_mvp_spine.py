@@ -150808,6 +150808,7 @@ def test_w1790_the_final_audit_is_calibrated_on_planted_defects_and_false_findin
     except ValueError:
         pass
     run = {"counted": True, "calibration": None, "instrument_digest": inst["digest"]}
+    monkeypatch.setattr(ac, "not_ready", lambda *a, **k: [])      # CHANGED ON PURPOSE (G210, W3561): all eight kits are in
     #  CHANGED ON PURPOSE (W2801, V02, P13.1 (3)): a record without its configuration fingerprint never counts, so a
     #  run at a passing calibration's digest is refused for that reason alone (test_w2801_ holds the fingerprint)
     assert [r for r in ac.check_run(run, two, root) if "configuration fingerprint" not in r] == []
@@ -150873,19 +150874,21 @@ def test_w1791_two_assessors_estimate_what_both_miss_edition_18_renders_by_slice
     #  L1 TWO ASSESSORS
     wf = (root / "scripts/workflows/fidelity_audit_final.js").read_text(encoding="utf-8")
     vt = (root / "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts").read_text(encoding="utf-8")
-    two = wf.split("function assessTwo(s) {", 1)[1].split("\n}\n", 1)[0]
-    assert "const p = COMMON + slicePrompt(s)" in two and two.count("auditor(p, {") == 2, "the two prompts differ"
+    #  CHANGED ON PURPOSE (G210, W3561): three assessors, each given the same words with its slice's lists in an order of its own
+    two = wf.split("function assessSeveral(s) {", 1)[1].split("\n}\n", 1)[0]
+    assert "ASSESSORS.map(x => auditor(COMMON + slicePrompt(s, ORDER[x])," in two and two.count("auditor(") == 1, "the prompts differ in more"
+    assert "const ASSESSORS = Object.keys(ORDER)" in wf and [x for x in "abcd" if f"\n  {x}: list => " in wf] == ["a", "b", "c"]
     #  CHANGED ON PURPOSE (G120b, W3502): every auditor starts through one function, which hands on the prompt it is given:
     #  the same words, or in a guarded launch the same words between two lines that carry the call's id
     one_ = wf.split("function auditor(body, opts) {", 1)[1].split("\n}\n", 1)[0]
     assert "if (!AUDITORS) return agent(body, { ...opts, effort: EFFORT })" in one_ and "const told = framed(call, body)" in one_ and \
         "return agent(told, { ...opts, effort: EFFORT })" in one_ and wf.count("agent(p, {") == 0, "an auditor's prompt is not handed on as given"
-    assert "label: `assess:${s.id}:a`" in two and "label: `assess:${s.id}:b`" in two and "Promise.all([" in two
-    assert "findings_a: a.findings || [], findings_b: b.findings || []" in two
+    assert "label: `assess:${s.id}:${x}`" in two and "Promise.all(" in two
+    assert "[`findings_${ASSESSORS[i]}`, v.findings || []]" in two
     assert "return [...assessed.findings, ...(CALIBRATION ? CALIBRATION.false_findings : [])]" in wf
-    for need in ("two independent assessors on one slice (W1791, built in M20)",
-                 "neither holding the other\\'s findings, and the refuter the union", "expect(a.prompt).toBe(b.prompt);",
-                 "expect(a.prompt).not.toContain('w1791 found by');"):
+    for need in ("several independent assessors on one slice (W1791, built in M20; three since G210)",
+                 "none holding another\\'s findings, and the refuter the union", "expect(words(x)).toEqual(words(a));",
+                 "expect(x.prompt).not.toContain('w1791 found by');"):
         assert need in vt, need
 
     #  L2 THE ESTIMATE
@@ -190637,6 +190640,7 @@ def test_w2800_the_launcher_refuses_a_readable_pristine_tree_and_a_not_counted_c
     run = {"counted": True, "calibration": None, "instrument_digest": inst["digest"]}
     assert any("no passing calibration" in r for r in ac.check_run(run, refused, root))
     ok = ac.append_result([], scored, "2026-12-11", inst, "k" * 64, ac.launch_check(box, gone))
+    monkeypatch.setattr(ac, "not_ready", lambda *a, **k: [])      # CHANGED ON PURPOSE (G210, W3561): all eight kits are in
     #  CHANGED ON PURPOSE (W2801, V02, P13.1 (3)): and the record carries no configuration fingerprint, which is now
     #  the one reason it does not count (test_w2801_ holds the fingerprint)
     assert "not_counted" not in ok[0] and ok[0]["isolated"] is True and \
@@ -191332,6 +191336,7 @@ def test_w2801_every_fingerprint_input_invalidates_the_calibration_and_check_run
         return ac.seal(_w2801_record(ac, ac.instrument(tree), counted=True, **{"assessor": one, "refuter": two, **kw}),
                        kit, repo=tree)
     run = counted()
+    monkeypatch.setattr(ac, "not_ready", lambda *a, **k: [])      # CHANGED ON PURPOSE (G210, W3561): all eight kits are in
     assert ac.check_run(run, results, tree, kit) == [], ac.check_run(run, results, tree, kit)
 
     def refused_for(r, name, kit_=kit, res=results):
@@ -191614,9 +191619,9 @@ f(JSON.parse(argsJson), agent, pipeline, () => {}).then(r => console.log(JSON.st
                      "kind": "auditor-launch", "launch_id": "3" * 32, "base": "http://127.0.0.1:8024", "run": "calibration",
                     "accounts": [{"role": r, "is": r, "name": r, "base": f"http://127.0.0.1:{8100 + i}"} for i, r in enumerate(
                         ("person", "owner", "other", "administrator", "review"))]}})
-    #  CHANGED ON PURPOSE (G205, W3558): a calibration's slice has a second assessor, told the same as the first
+    #  CHANGED ON PURPOSE (G205, W3558; G210, W3561): a calibration's slice has a second assessor and a third, told the same as the first
     of = {a["role"]: a["prompt_sha256"] for a in cal["r"]["agents"]} if cal["ok"] else {}
-    assert of == {**{a["role"]: a["prompt_sha256"] for a in agents}, "assessor_b": agents[0]["prompt_sha256"]}, \
+    assert of == {**{a["role"]: a["prompt_sha256"] for a in agents}, **{r: agents[0]["prompt_sha256"] for r in ("assessor_b", "assessor_c")}}, \
         "a calibration and a counted run of one script carry different prompt digests"
     named = drive({**base, "models": {"assessor": "w2801-stand-in-one", "refuter": "w2801-stand-in-two"}})
     assert named["ok"] and [c["model"] for c in named["calls"]] == ["w2801-stand-in-one", "w2801-stand-in-two"]
@@ -196953,9 +196958,14 @@ def test_w2803_each_plant_shows_in_a_copy_the_bar_is_read_and_a_run_record_refus
            "calibration": "pass 0", "instrument_digest": inst["digest"],
            "slices": [{"region": "religion", "findings": [{"section": "x", "observed": "the page showed بسم"}]}],
            "agents": [{"role": "assessor", "slot": ac.ROLES["assessor"], "model_reported": None, "prompt_sha256": "a" * 64}]}
+    #  CHANGED ON PURPOSE (G210, W3561): in an answer the script is left out, a note in its place, and how often is kept; the record
+    #  was refused, and a whole run with it. Anywhere else it is refused as before
+    kept = ac.seal(rec, ac.load_kit())
+    assert not ac.arabic_in(kept) and kept["arabic_left_out"] == 1
+    assert kept["slices"][0]["findings"][0]["observed"] == f"the page showed {ac.ARABIC_NOTE}"
     try:
-        ac.seal(rec, ac.load_kit())
-        raise AssertionError("a record quoting Arabic script was sealed")
+        ac.seal({**rec, "slices": [{**rec["slices"][0], "region": "بسم"}]}, ac.load_kit())
+        raise AssertionError("a record holding Arabic script outside its answers was sealed")
     except ValueError as exc:
         assert "Arabic-script" in str(exc)
     #  the review-cell holdout: sealed, then run through the door's own run_on_set (patched: no model is asked here)
@@ -197034,6 +197044,8 @@ def _g02_gate_world(tmp_path, ac, head):
     (box / sb.REQUEST_LOG).write_text(json.dumps({"route": "/api/v1/g02/one", "method": "GET", "status": 200,
                                                   "at": "t"}) + "\n", encoding="utf-8")
     entry = lambda kit, f, **kw: {"date": "2026-12-12", "instrument": inst, "kit_sha256": ac.kit_sha256(kit),  # noqa
+                                  #  CHANGED ON PURPOSE (G210, W3561): its slice and configuration, as score() writes them
+                                  "slice": kit["slice"], "configuration": "floor",
                                   "passed": True, "fingerprint": f, **kw}
     results = []
     for name in ac.kit_names():

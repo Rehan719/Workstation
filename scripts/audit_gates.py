@@ -279,7 +279,7 @@ def calibration_refusals(cfg: Dict[str, Any], results: List[Dict[str, Any]], con
     for name in ac.kit_names():
         kit = ac.load_kit(ac.kit_path(name, repo))
         now = ac.kit_sha256(kit)
-        ok = [r for r in results if ac.is_calibration(r) and r.get("passed") is True
+        ok = [r for r in ac.latest(results) if ac.is_calibration(r) and r.get("passed") is True
               and isinstance(r.get("fingerprint"), dict) and r.get("kit_sha256") == now
               and r["fingerprint"].get("kit") == now
               and ac.fingerprint_digest(r["fingerprint"]) == r["fingerprint"].get("digest")
@@ -478,7 +478,7 @@ def retest_refusals(row: Dict[str, Any], retest: Optional[Dict[str, Any]], closi
 
 # ── W2820a, W2821a (V08a, merged round G43; the replan's P13.24): THE AUDIT'S RECORD-MAKERS, BUILT BEFORE IT ─────────
 #  `report` writes the qualification record of a counted run to a NEW file the caller names (gates A-E per
-#  configuration, the coverage matrix, the two-assessor estimate on the harm slices, and the completion states with
+#  configuration, the coverage matrix, the estimate for each two assessors on the harm slices, and the completion states with
 #  their minimum evidence classes); it never writes over a file, and never a pinned edition of the ledger, so the earlier
 #  ledgers stay byte-identical (P13.20 ACCEPT 2). Built and guarded on a synthetic record before the audit; the records
 #  step after it (V08b) fills it from the counted audit. A state written "reached" without its minimum class is refused,
@@ -554,7 +554,8 @@ def coverage_matrix(computed: Dict[str, Any], census: Dict[str, Any]) -> Dict[st
 
 
 def harm_estimates(run: Dict[str, Any]) -> Dict[str, Any]:
-    """The two-assessor estimate (W1791) on each harm slice whose result carries both assessors' findings."""
+    """The estimate for two assessors (W1791) on each harm slice whose result carries several assessors' findings: for one of three
+    (G210), each pair's."""
     ac = _ac()
     harm = {v[0] for v in ac.HARM_KITS.values()}
     out: Dict[str, Any] = {}
@@ -562,7 +563,7 @@ def harm_estimates(run: Dict[str, Any]) -> Dict[str, Any]:
         for s in (cfg or {}).get("slices") or [] if isinstance(cfg, dict) else []:
             if isinstance(s, dict) and s.get("region") in harm:
                 key = f"{conf}:{s['region']}"
-                out[key] = (ac.two_assessor(s) if "findings_a" in s and "findings_b" in s else
+                out[key] = (ac.several_assessors(s) if ac.assessors_of(s) > 2 else ac.two_assessor(s) if "findings_a" in s and "findings_b" in s else
                             "not estimated: the slice's result carries one assessor's findings")
     return out
 
@@ -599,9 +600,9 @@ def render_report(computed: Dict[str, Any], census: Dict[str, Any], run: Dict[st
         cells = [(f"{v['observed']} observed" if isinstance(v, dict) else v)
                  for k, v in row.items() if k != "claimed"]
         lines.append(f"| {sid} | {row['claimed']} | " + " | ".join(cells) + " |")
-    lines += ["", "## The two-assessor estimate on the harm slices (an estimate, never a count of defects)", ""]
+    lines += ["", "## The estimate for each two assessors on the harm slices (an estimate, never a count of defects)", ""]
     est = harm_estimates(run)
-    lines += [f"- {k}: " + (v if isinstance(v, str) else json.dumps(v["estimate"], sort_keys=True))
+    lines += [f"- {k}: " + (v if isinstance(v, str) else json.dumps(v.get("estimate") or v["pairs"], sort_keys=True))
               for k, v in sorted(est.items())] or ["- no harm slice's result is in the record"]
     lines += ["", "## The completion states (P13.21), each with its minimum evidence class", ""]
     for name, minimum in COMPLETION_STATES.items():

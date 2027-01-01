@@ -704,7 +704,7 @@ def render_edition18(run, head, date, slices=None, checker=None):
     _root = str(pathlib.Path(__file__).resolve().parents[1])
     if _root not in sys.path:
         sys.path.insert(0, _root)
-    from scripts.audit_calibration import fingerprint_digest
+    from scripts.audit_calibration import assessors_of, fingerprint_digest
     unsealed = sorted(n for n, c in confs.items() if isinstance(c, dict) and c.get("ran") and not (
         isinstance(c.get("fingerprint"), dict) and c["fingerprint"].get("digest")
         and fingerprint_digest(c["fingerprint"]) == c["fingerprint"].get("digest")))
@@ -738,7 +738,7 @@ def render_edition18(run, head, date, slices=None, checker=None):
     out = [f"# Vision fidelity ledger, edition 18 — the final audit (P5.22), {date}", "",
            f"Measured at `{head}`, in two configurations: the native floor and the local model, each one run against a "
            "backend booted from that commit. Every slice of the census was given to the assessors and the refuter its own heading "
-           "names, with no cap. Where two assessors read a slice, a fault both of them found is listed twice.", ""]
+           "names, with no cap. Where several assessors read a slice, a fault more than one of them found is listed once for each.", ""]
     tiers, agents, ran_conf = Counter(), Counter(), []
     out += ["## The configurations", ""]
     for name in EDITION18_CONFIGURATIONS:
@@ -766,7 +766,7 @@ def render_edition18(run, head, date, slices=None, checker=None):
                 out += [f"### {name}: NO RESULT for this slice (a slice the run did not return is a failed one)", ""]
                 continue
             r = got[0]
-            n_assess = 2 if r.get("two_assessors") else 1
+            n_assess = assessors_of(r)
             n_refute = 1 if (r.get("verdicts") or r.get("findings")) and r.get("status") == "ok" else 0
             agents[name] += n_assess + n_refute
             se = r.get("surfaces_exercised") or {}

@@ -379,6 +379,16 @@ def _placed(root: Path, into: Path, run: str, key: Path) -> None:
         raise ValueError("this machine has no launcher key (python scripts/audit_auditors.py key)")
 
 
+def _calibrated_first(configuration: str) -> List[Dict[str, Any]]:
+    """G210: the recorded calibrations a counted run may rest on, the latest of each kit, or ValueError with each kit that has no current pass."""
+    from scripts import audit_calibration as ac
+    results = json.loads(ac.RESULTS.read_text(encoding="utf-8"))
+    due = ac.not_ready(results, configuration)
+    if due:
+        raise ValueError("a counted run is calibrated first, on every kit (python scripts/audit_calibration.py currency --ready): " + "; ".join(due))
+    return [r for r in ac.latest(results) if ac.is_calibration(r)]
+
+
 def arguments(run: str, configuration: str, commit: str, date: str, slices: Optional[Dict[str, Any]] = None, kit: Optional[str] = None,
               packet: Optional[Dict[str, Any]] = None, part: Optional[int] = None, of: Optional[int] = None) -> Dict[str, Any]:
     """G183: what the workflow is given for one run (ARGS.json), or ValueError with what is missing.
@@ -404,7 +414,7 @@ def arguments(run: str, configuration: str, commit: str, date: str, slices: Opti
         return {**base, "slices": slices}
     if run == "counted":
         mine = {"slices": slices} if (part, of) == (None, None) else part_of(slices, part, of)
-        return {**base, **mine, "counted": True, "calibrations": json.loads(ac.RESULTS.read_text(encoding="utf-8"))}
+        return {**base, **mine, "counted": True, "calibrations": _calibrated_first(configuration)}
     if not kit:
         raise ValueError("a calibration names its kit (--kit)")
     k = ac.load_kit(ac.kit_path(kit))
@@ -457,6 +467,8 @@ def prepare(root: Path, configuration: str, launch: Dict[str, Any], into: Path, 
     for u in at.values():
         _port(u)
     st, part = _measured(root, configuration, launch, run), _stated_part(run, args)
+    if run == "counted":
+        _calibrated_first(configuration)                     # G210: as it is now, and not as it was when its arguments were written
     into.mkdir(parents=True, exist_ok=True)
     if run != "counted":
         #  G183: launch-check's verdict, which both workflows ask for (args.launch) and a calibration's score --write too (--launch). Taken in the
@@ -1016,7 +1028,8 @@ def work_digest(record: Dict[str, Any]) -> str:
     """The digest of what a record's auditors answered: a run's slices, or a reproduction's results."""
     if record.get("kind") in ("reproduction-result", "reproduction"):
         return digest([[r.get("finding"), r.get("reproduced") is True] for r in record.get("results") or []])
-    return digest(record.get("slices") or [])
+    from scripts.audit_calibration import without_arabic     # G210: the same digest before and after seal left a quotation out
+    return digest(without_arabic(record)[0].get("slices") or [])
 
 
 def scan(record: Dict[str, Any], ctx: Dict[str, Any], statement: Dict[str, Any], transcripts: List[Path],
@@ -1154,7 +1167,13 @@ _SEALED = ("agents", "run_id", "fingerprint", "correlation")
 
 
 def left_digest(ctx: Dict[str, Any], record: Dict[str, Any], transcripts: List[Path]) -> str:
-    """One digest of what a launch's session left and its scan reads: its whole record, its transcripts and the guard's ledger."""
+    """One digest of what a launch's session left and its scan reads: its whole record, its transcripts and the guard's ledger. G210: the
+    record as seal keeps it, its Arabic script left out and how many runs there were, so what the session left and the sealed record are
+    compared by one rule, and nothing else may differ."""
+    from scripts.audit_calibration import without_arabic
+    record, left = without_arabic(record)
+    left += record.get("arabic_left_out") or 0
+    record = {**{k: v for k, v in record.items() if k != "arabic_left_out"}, **({"arabic_left_out": left} if left else {})}
     return digest([{k: v for k, v in record.items() if k not in _SEALED}, sorted(digest(p.read_bytes()) for p in transcripts),
                    digest(Path(ctx["ledger"]).read_bytes())])
 
