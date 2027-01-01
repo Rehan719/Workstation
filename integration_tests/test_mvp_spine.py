@@ -183596,7 +183596,9 @@ def test_w2707_review2_a_new_holder_of_a_removed_name_reaches_none_of_the_earlie
     lp.write_text(json.dumps(led), encoding="utf-8")
     try:
         r = client.get(f"/api/v310/payments/wallet/{X}", headers=hx)
-        assert r.status_code == 200 and r.json()["known_user"] is False and "4242" not in r.text, ("L5", r.text[:300])
+        #  the platform's own pool is everybody's: what the suite's other tests put in it read 10394242.84 once (1 January 2027)
+        said = {k: v for k, v in r.json().items() if k != "platform_capital_fund_available"}
+        assert r.status_code == 200 and said["known_user"] is False and "4242" not in json.dumps(said), ("L5", r.text[:300])
         assert TL.key_for(X, {"username": X, "user_id": users[X]["user_id"]}, led["ledgers"]) != X, "L5: the key"
         assert client.get(f"/api/v310/payments/wallet/{X}", headers=ha).json()["known_user"] is True
     finally:
