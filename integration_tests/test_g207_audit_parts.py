@@ -437,11 +437,9 @@ def test_g207_void_a_sandbox_header_that_was_torn_is_damage_and_what_answers_is_
 
 
 def test_g207_void_only_when_the_sandbox_is_torn_down_and_no_server_answers(w):
-    import socket
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        s.listen(50)
-        L = Part(w, 1, 2, served=s.getsockname()[1])
+    import socketserver
+    with socketserver.TCPServer(("127.0.0.1", 0), None) as s:                      # it holds its port until the block ends
+        L = Part(w, 1, 2, served=s.server_address[1])
         L.close()
         with pytest.raises(ValueError, match="still open"):
             aa.void(L.dir, w.key)
@@ -644,10 +642,12 @@ def test_g207_close_never_says_closed_while_the_server_still_answers(w):
 
 def test_g207_close_a_server_too_busy_to_take_a_connection_is_not_gone(w):
     import socket
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        s.listen(0)
-        port, held = s.getsockname()[1], []
+    import socketserver
+
+    class Full(socketserver.TCPServer):                      # it holds its port until the block ends, and takes nobody
+        request_queue_size = 0
+    with Full(("127.0.0.1", 0), None) as s:
+        port, held = s.server_address[1], []
         for _ in range(4):                                   # the queue is full: the next one waits
             held.append(socket.socket())
             held[-1].setblocking(False)
