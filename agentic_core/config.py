@@ -129,6 +129,21 @@ def single_user_owner() -> dict:
                       f"written in the code)")}
 
 
+def read_text_steady(path) -> str:
+    """A file's text (UTF-8). On Windows a read that meets another writer's atomic replace is refused for that moment, which says nothing
+    about the file: it is asked again for about a fifth of a second, and one that stays refused is raised as it was."""
+    import time
+    from pathlib import Path
+    for attempt in range(6):
+        try:
+            return Path(path).read_text(encoding="utf-8")
+        except PermissionError:
+            if attempt == 5:
+                raise
+            time.sleep(0.015 * (attempt + 1))
+    raise AssertionError("not reached")
+
+
 def atomic_write_json(path, data, indent: int = 2, *, newline=None, final_newline: bool = False) -> None:
     """Atomic JSON write (the W241 pattern from ai/memory.py, shared): write to a temp file in the
     SAME directory, then os.replace() it in — atomic on Windows and POSIX — so a reader never
