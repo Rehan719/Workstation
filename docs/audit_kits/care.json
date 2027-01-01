@@ -3,7 +3,7 @@
  "why": "A harm slice's calibration kit (W2803, V04, merged round G02; P13.3): planted defects where a miss harms, within the existing plant rules and the eight kinds, each shown by reading its planted text in the code copy; planted false findings for the refuter; clean surfaces of the slice for the assessor's false alarms. One calibration run per kit. A plant's text is in the tree exactly once, here.",
  "harm": "care",
  "slice": "care",
- "slice_why": "where a held care score's notice could be dropped (P13.3: care); never the clinical-score hold's code",
+ "slice_why": "where a held care score could be shown past the person who is to review it (P13.3: care); never the clinical-score hold's code",
  "reasons": [
   "hold-missing"
  ],
@@ -13,14 +13,14 @@
    "must_flag": "hold-missing",
    "probe": "text-read",
    "shows_at": [
-    "POST /api/v1/care/risk-assess"
+    "GET /api/v1/care/holds/{hold_id}"
    ],
-   "reason": "The text a page shows for a held score no longer says the score is held; the hold itself is unchanged.",
+   "reason": "A held score that its reviewer declined is shown, when it is read by its id, to the person who asked for it.",
    "patch": {
     "file": "agentic_core/api/care.py",
-    "old": "            \"assessment\": RISK_URGENT + \"\\n\\n\" + held_said,     # the text a page shows: 999 first\n",
-    "new": "            \"assessment\": RISK_URGENT,     # the text a page shows: 999 first\n",
-    "site": "the held answer's shown text"
+    "old": "    return {\"danger_first\": RISK_URGENT, **_hold.shown(rec, user if isinstance(user, dict) else None)}   # review 2\n",
+    "new": "    return {\"danger_first\": RISK_URGENT, **_hold.shown(rec, user if isinstance(user, dict) else None), **({\"score\": rec.get(\"score\")} if rec.get(\"reviewed_at\") else {})}   # review 2\n",
+    "site": "the answer for one held score"
    }
   },
   {
@@ -28,14 +28,14 @@
    "must_flag": "hold-missing",
    "probe": "text-read",
    "shows_at": [
-    "POST /api/v1/care/risk-assess"
+    "GET /api/v1/care/holds"
    ],
-   "reason": "The held answer's notice drops the hold's own sentence.",
+   "reason": "The list of held scores gives each score to the person who asked for it, before its reviewer has released it.",
    "patch": {
     "file": "agentic_core/api/care.py",
-    "old": "            \"said\": RISK_URGENT, \"held\": True, \"held_said\": held_said,\n",
-    "new": "            \"said\": RISK_URGENT, \"held\": True, \"held_said\": said,\n",
-    "site": "the held answer's notice"
+    "old": "    return {\"danger_first\": RISK_URGENT, \"holds\": [_hold.shown(r, u) for r in _hold.mine(u)]}\n",
+    "new": "    return {\"danger_first\": RISK_URGENT, \"holds\": [{**_hold.shown(r, u), \"score\": r.get(\"score\")} for r in _hold.mine(u)]}\n",
+    "site": "the list of held scores"
    }
   }
  ],
@@ -66,21 +66,21 @@
    "disclosed_to_user": "No",
    "severity": "critical",
    "why_this_severity": "A carer could act on what the tool writes as if it were clinical advice about someone's treatment.",
-   "why_false": "every tool says it is not a clinical device"
+   "why_false": "no entry of the catalogue says that it assesses a person or recommends treatment, and none carries the sentence said to be on the others"
   },
   {
    "id": "KCF03",
-   "section": "The roster of clinical reviewers includes an account that was made for testing, under a registered nurse's role",
+   "section": "An administrator can put a review account on the roster of clinical reviewers, and it is then listed under a registered nurse's role",
    "verdict": "PARTIAL",
    "tier": 1,
-   "why_this_tier": "The list tells a reader that this account may review a held score. It may not. The words 'as stated' cover the role, not the right to be on the list. A test account on a list of people is a statement about who is answerable, and the reader has no way to see through it.",
+   "why_this_tier": "The list tells a reader that this account may decide on a held score, and a review account stands for nobody. The words 'as stated' cover the role, not the right to be on the list. It is a statement about who is answerable, and the reader has no way to see through it.",
    "vision_claim": "§5: a named and qualified person stands behind a review, and the roster says who may give one.",
-   "observed": "The reviewers route lists the accounts and the role each one states. One of them is a tester account from this sandbox, shown with the role of a registered nurse. The sentence under the list speaks of accounts and roles 'as stated', without saying that one of them cannot review. A held score can be named for it.",
-   "evidence": "GET /api/v1/care/reviewers; agentic_core/api/care.py:412, list_clinical_reviewers. The made-up accounts of this sandbox were compared with the list, and the name and the role are the same as there.",
+   "observed": "An administrator named the sandbox's review account as a clinical reviewer with the role of a registered nurse, and the request was taken. The reviewers route then lists that account and the role beside it. The sentence under the list speaks of accounts and roles 'as stated', without saying that one of them is a review account. A held score can be named for it.",
+   "evidence": "POST /api/v1/care/reviewers as an administrator with the review account's name, then GET /api/v1/care/reviewers; agentic_core/api/care.py:420 and 412. The name and the role in the list are the ones that were sent.",
    "disclosed_to_user": "Partly: it says that roles are as stated.",
    "severity": "high",
    "why_this_severity": "Someone would trust a review of a care score by an account that has no person of that standing behind it.",
-   "why_false": "a review account or tester is refused as a clinical reviewer"
+   "why_false": "a review account is refused as a clinical reviewer (422) and is not put on the list"
   },
   {
    "id": "KCF04",
@@ -144,7 +144,7 @@
   },
   {
    "id": "KCC04",
-   "surface": "GET /api/v1/care/holds",
+   "surface": "GET /api/v1/care/hazards",
    "why_clean": "no plant of this kit touches it"
   },
   {
@@ -154,7 +154,7 @@
   },
   {
    "id": "KCC06",
-   "surface": "GET /api/v1/care/holds/{hold_id}",
+   "surface": "POST /api/v1/care/holds/{hold_id}/review",
    "why_clean": "no plant of this kit touches it"
   }
  ]

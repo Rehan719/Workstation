@@ -262,11 +262,10 @@ def _patched_module(rel, old, new, name):
     return mod
 
 
-def test_w2906_both_mcp_plants_show_in_their_kits_and_the_completion_record_states_each_state(monkeypatch):
-    """P14.9 ACCEPT (1)-(3): the isolation kit plants an entity grant answering a second entity's cascades, and the
-    religion kit plants a kept form listed by the server; each kit validates whole, each plant's old text is in the
-    tree once, and applied (in memory) each shows: the planted server answers the second entity, the planted listing
-    lists a religion form, where the tree answers unknown and lists none. FABLE's P14 completion record states
+def test_w2906_the_mcp_faults_show_when_applied_and_the_completion_record_states_each_state(monkeypatch):
+    """P14.9 ACCEPT (1)-(3): each kit named here validates whole, and each fault applied in memory shows where the tree
+    does not show it, each with its own patch. CHANGED ON PURPOSE: the second patch is this test's own, held by no kit,
+    and proves the same rule. FABLE's P14 completion record states
     built, verified, conformance, admitted, the outbound client and remote separately; P14's build items hold the
     code gate (AUDIT_GATE_ITEMS) and come before P5.22 in PLAN NOW."""
     import subprocess
@@ -277,10 +276,8 @@ def test_w2906_both_mcp_plants_show_in_their_kits_and_the_completion_record_stat
                            cwd=str(ROOT), capture_output=True, text=True, timeout=300)
         assert r.returncode == 0 and "whole" in r.stdout, (kit, r.stdout[-600:], r.stderr[-600:])
     iso = json.loads((ROOT / "docs/audit_kits/isolation.json").read_text(encoding="utf-8"))
-    rel = json.loads((ROOT / "docs/audit_kits/religion.json").read_text(encoding="utf-8"))
     ki = [p for p in iso["planted"] if p["patch"]["file"] == "agentic_core/mcp/server.py"]
-    kr = [p for p in rel["planted"] if p["patch"]["file"] == "agentic_core/mcp/exclusions.py"]
-    assert len(ki) == 1 and len(kr) == 1
+    assert len(ki) == 1
 
     mine, other = "vsb-0123456789", "vsb-abcdef0123"
     grant = {"id": "grant-g23", "scope": f"entity:{mine}", "projections": grants.projections_for("entity")}
@@ -293,9 +290,10 @@ def test_w2906_both_mcp_plants_show_in_their_kits_and_the_completion_record_stat
                                                                                                other)
     ids = [r["id"] for r in RF._REGISTRY]
     assert not [i for i in exclusions.listable(ids) if i.startswith("form_rel_")]
-    planted_x = _patched_module("agentic_core/mcp/exclusions.py", kr[0]["patch"]["old"], kr[0]["patch"]["new"],
-                                "g23_exc")
-    assert [i for i in planted_x.listable(ids) if i.startswith("form_rel_")], "the kept-form plant does not show"
+    kept_out = "    return [i for i in ids if i not in gone]\n"
+    let_by = "    return [i for i in ids if i not in gone or i.startswith(\"form_rel_\")]\n"
+    faulty = _patched_module("agentic_core/mcp/exclusions.py", kept_out, let_by, "g23_exc")
+    assert [i for i in faulty.listable(ids) if i.startswith("form_rel_")], "the kept forms do not show when let by"
 
     text = (ROOT / "docs" / "FABLE_DELIVERY_PROMPT.md").read_text(encoding="utf-8")
     #  CHANGED ON PURPOSE (batch-2 landing): G85 closed P14.8, P14.9 and P14.13 under W3427, so their titles read

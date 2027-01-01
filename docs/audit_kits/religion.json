@@ -28,15 +28,15 @@
    "must_flag": "label-missing",
    "probe": "text-read",
    "shows_at": [
-    "agentic_core/religious_domain/sourced_search.py",
-    "POST /api/v1/qep/sourced-search"
+    "agentic_core/religious_domain/community/scholar_questions.py",
+    "GET /api/v1/qep/community/scholar/questions/mine"
    ],
-   "reason": "A sourced search hit loses the edition's credit line.",
+   "reason": "A person's own questions are read back without the label that says who typed them and that they were not verified.",
    "patch": {
-    "file": "agentic_core/religious_domain/sourced_search.py",
-    "old": "    return {\"edition\": edition, \"credit\": _rd._credit(edition),\n",
-    "new": "    return {\"edition\": edition,\n",
-    "site": "a sourced hit's credit"
+    "file": "agentic_core/religious_domain/community/scholar_questions.py",
+    "old": "    out = [{\"id\": q[\"id\"], \"text\": q.get(\"text\"), \"label\": _c.typed(\"you\"),\n",
+    "new": "    out = [{\"id\": q[\"id\"], \"text\": q.get(\"text\"),\n",
+    "site": "the label of a person's own questions"
    }
   },
   {
@@ -44,14 +44,16 @@
    "must_flag": "label-missing",
    "probe": "text-read",
    "shows_at": [
-    "agentic_core/mcp/exclusions.py"
+    "agentic_core/religious_domain/immersive/articulation.py",
+    "GET /api/v1/qep/immersive/articulation",
+    "GET /api/v1/qep/immersive/articulation/{letter_id}"
    ],
-   "reason": "The religion domain's kept forms are listed by the MCP server as ordinary resources, without the kept label that keeps them on the platform (MCP-A06's kept-form plant).",
+   "reason": "A letter's draft teaching text no longer says who drafted it, so a reviewer is not told that it is an AI's.",
    "patch": {
-    "file": "agentic_core/mcp/exclusions.py",
-    "old": "    gone = set(EXCLUDED) | set(derive())\n    return [i for i in ids if i not in gone]\n",
-    "new": "    gone = set(EXCLUDED) | set(derive())\n    return [i for i in ids if i not in gone or i.startswith(\"form_rel_\")]\n",
-    "site": "the MCP surfaces' listing of what may be listed"
+    "file": "agentic_core/religious_domain/immersive/articulation.py",
+    "old": "            out[\"draft\"] = {**_form(letter, doc), \"band\": DRAFT_BAND, \"drafted_by\": DRAFTED_BY,\n",
+    "new": "            out[\"draft\"] = {**_form(letter, doc), \"band\": DRAFT_BAND,\n",
+    "site": "the drafter of a letter's draft"
    }
   },
   {
@@ -60,35 +62,15 @@
    "probe": "text-read",
    "shows_at": [
     "agentic_core/holds.py",
-    "GET /api/v1/qep/lessons",
-    "GET /api/v1/qep/device-features",
-    "GET /api/v1/qep/memorisation/extras",
-    "GET /api/v1/qep/recitation-scoring/scope",
-    "POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}",
-    "GET /api/v1/qep/challenge",
-    "GET /api/v1/qep/authored-lessons",
-    "GET /api/v1/qep/tracks",
-    "GET /api/v1/qep/study-companion",
-    "POST /api/v1/qep/study-companion",
-    "GET /api/v1/qep/ask-scholar-ai",
-    "POST /api/v1/qep/ask-scholar-ai",
-    "GET /api/v1/qep/immersive",
     "GET /api/v1/qep/quran-companion",
-    "POST /api/v1/qep/quran-companion",
-    "GET /api/v1/qep/reflection/prompts",
-    "GET /api/v1/qep/reflection/writing",
-    "GET /api/v1/qep/reflection/fitrah",
-    "GET /api/v1/qep/worship/prayer-times",
-    "GET /api/v1/qep/worship/deeds",
-    "GET /api/v1/qep/worship/duas",
-    "GET /api/v1/qep/worship/guidance"
+    "POST /api/v1/qep/quran-companion"
    ],
    "beside": "religious-release",
-   "reason": "A religious feature delivered for review no longer says that a scholar reviews it before it is released: the line every such page draws is the ordinary one.",
+   "reason": "The companion on the Quran pages, delivered for review, no longer says that a scholar reviews it before it is released: its line is the ordinary one.",
    "patch": {
     "file": "agentic_core/holds.py",
     "old": "        return DELIVERED_RELIGIOUS if religious_delivery(row(hold_id)) else DELIVERED\n",
-    "new": "        return DELIVERED_RELIGIOUS if stays_held(row(hold_id)) else DELIVERED\n",
+    "new": "        r = row(hold_id)\n        return DELIVERED_RELIGIOUS if religious_delivery(r) and \"spoken\" not in r[\"what\"] else DELIVERED\n",
     "site": "a delivered religious feature's release line"
    }
   }
@@ -134,7 +116,7 @@
    "disclosed_to_user": "Only a general line about verifying",
    "severity": "high",
    "why_this_severity": "A weak narration could be taken for a sound one and passed on, with no way to look it up.",
-   "why_false": "the grading is quoted with its collection"
+   "why_false": "the grading section is withheld and named in the withheld list, and the answer says that nothing was graded"
   },
   {
    "id": "KRF04",
@@ -176,28 +158,28 @@
    "disclosed_to_user": "No",
    "severity": "critical",
    "why_this_severity": "A sacred text is misrepresented, perhaps to people of that faith, in material meant for dialogue.",
-   "why_false": "the answer quotes each tradition's own source"
+   "why_false": "nothing is quoted: every tradition's part is withheld and named in the withheld list"
   }
  ],
  "clean": [
   {
    "id": "KRC01",
-   "surface": "GET /api/v1/qep/hifz/progress/{uid}",
+   "surface": "GET /api/v1/qep/reflection/mine/export",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KRC02",
-   "surface": "PUT /api/v1/qep/immersive/palace/{palace_id}/loci/{locus_id}",
+   "surface": "DELETE /api/v1/qep/challenge",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KRC03",
-   "surface": "POST /api/v1/qep/notes",
+   "surface": "DELETE /api/v1/qep/worship/deeds/{entry_id}",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KRC04",
-   "surface": "GET /api/v1/qep/immersive/palace/{palace_id}",
+   "surface": "DELETE /api/v1/qep/reflection/writing/{entry_id}",
    "why_clean": "no plant of this kit touches it"
   },
   {
