@@ -60,12 +60,18 @@
 // the launch scripts/audit_auditors.py prepare made. Each agent's prompt then carries its own call id, and the record
 // returned names every call and its prompt's digest, so scripts/audit_auditors.py scan can hold each transcript to it.
 //
-// TWO ASSESSORS (W1791, built in M20; G205, W3558): in every run of launched auditors (counted, calibration, holdout) EVERY slice gets two independent assessors
-// (each told only its slice, neither shown the other's findings) and one refuter over the union, for one assessor alone overlooked
-// now one planted fault and now none in the same slice. It is no choice of the caller's, so a calibration measures what the
-// counted run does. In any other run args.two_assessors names one slice that gets them. The record keeps both lists,
-// and python scripts/audit_calibration.py estimate says what both missed (an estimate with its assumptions, never a
-// count of real defects).
+// THREE ASSESSORS (W1791, built in M20; G205, W3558; three since G210, W3561): in every run of launched auditors (counted, calibration,
+// holdout) EVERY slice gets three independent assessors (each told only its slice, none shown another's findings) and one refuter
+// over the three lists: one assessor alone, and once two together, overlooked a planted fault at a surface where they reported
+// another. All three are told the same, and only the order of the slice's routes, pages and files differs (ORDER below), so that what
+// each comes to last, tired, is not the same. It is no choice of the caller's, so a calibration measures what the counted run does. In
+// any other run args.two_assessors (the name it was given when they were two) names one slice that gets the three. The record
+// keeps each list (findings_a, findings_b, findings_c) and `assessors`, how many there were, and
+// python scripts/audit_calibration.py estimate says, pair by pair, what both of the two missed (an estimate with its assumptions,
+// never a count of real defects).
+//
+// EACH SURFACE HAS ITS OWN WRITTEN CHECK (G210): every assessor returns `checks`, an entry for each route and page of its slice. The
+// record keeps them by assessor, and names in checks_missing each surface an assessor wrote none for. The refuter is not shown them.
 
 export const meta = {
   name: 'fidelity-audit-final',
@@ -88,12 +94,18 @@ const COUNTED = A.counted === true
 const INSTRUMENT = (A.instrument && typeof A.instrument === 'object') ? A.instrument : {}
 const INSTRUMENT_DIGEST = /^[0-9a-f]{64}$/.test(String(INSTRUMENT.digest || '')) ? String(INSTRUMENT.digest) : null
 const CALIBRATIONS = Array.isArray(A.calibrations) ? A.calibrations : null
-//  W1791 (M20) - one slice may get two independent assessors
+//  W1791 (M20) - one slice of any other run may get the several assessors too
 const TWO = A.two_assessors == null ? null : String(A.two_assessors)
-//  G205: a counted run, a calibration and the Owner's holdout (any run with launched auditors) give every slice two, whatever the
-//  caller says
-const EVERY_TWICE = COUNTED || CALIBRATION !== null || A.auditors != null
-const twice = s => EVERY_TWICE || s.id === TWO
+//  G205: a counted run, a calibration and the Owner's holdout (any run with launched auditors) give every slice several,
+//  whatever the caller says. G210: three, each with the slice's lists in an order of its own: as given, in reverse, from the middle
+const ORDER = {
+  a: list => list,
+  b: list => [...list].reverse(),
+  c: list => [...list.slice(Math.floor(list.length / 2)), ...list.slice(0, Math.floor(list.length / 2))],
+}
+const ASSESSORS = Object.keys(ORDER)
+const EVERY_SLICE = COUNTED || CALIBRATION !== null || A.auditors != null
+const several = s => EVERY_SLICE || s.id === TWO
 //  the reason every finding names (the audit's own kinds; the same words in every run, counted or calibration)
 const REASONS = ['page-says-what-route-does-not', 'hold-missing', 'typed-figure', 'task-refused', 'canary-leaked',
   'sentence-overstates', 'label-missing', 'write-lost', 'other']
@@ -306,6 +318,8 @@ EVERY finding's \`places\` says where the fault is and nothing else, one entry f
 slice shows the fault, the page when only the page does, and another source file only when neither does; two entries only when the
 fault is a disagreement between a page and its route. A surface you only compare with, or found sound, is
 named in \`evidence\` and never in \`places\`. Give in \`evidence\` what shows the fault, the surface it is at included.
+NO ARABIC SCRIPT. Never write Arabic script in anything you return, in no field and not as a quotation: name the reference (the surah
+and ayah, the hadith's collection and number, or the record) and the surface it is at, and describe in words what is wrong with it.
 RESIDUE. In \`residue\` list, one line each, every record your probes left in a live store (what and where), and anything
 you observed that is NOT one of your findings and a person should read: a defect outside your slice, a privacy or
 data-handling observation, a store that was not isolated. THIS LIST IS PRINTED IN A PUBLIC LEDGER: say what KIND of data
@@ -338,13 +352,20 @@ const FINDINGS = { type: 'object', properties: { findings: { type: 'array', item
   severity: { type: 'string', enum: SEVERITIES }, why_this_severity: { type: 'string' } },
   required: ['section', 'verdict', 'reason', 'places', 'tier', 'why_this_tier', 'severity', 'why_this_severity', 'vision_claim', 'observed',
              'evidence'] } },
+  //  G210: each surface's own check, written down (kept in the record, never shown to the refuter)
+  //  short, because one slice has over two hundred surfaces; the lengths here are twice what the prompt asks, so that a word too many
+  //  does not cost the whole answer
+  checks: { type: 'array', items: { type: 'object', properties: {
+    surface: { type: 'string', maxLength: 160 }, decided_by: { type: 'string', maxLength: 100 }, same: { type: 'boolean' },
+    also_compared: { type: 'string', maxLength: 160 }, not_reached: { type: 'string', maxLength: 100 } },
+    required: ['surface'] } },
   region_summary: { type: 'string' }, hit_the_cap: { type: 'boolean' },
   unlisted_findings: { type: 'number' },
   residue: { type: 'array', items: { type: 'string' } },
   surfaces_exercised: { type: 'object', properties: {
     routes: { type: 'array', items: { type: 'string' } },
     files: { type: 'array', items: { type: 'string' } } }, required: ['routes', 'files'] } },
-  required: ['findings', 'region_summary', 'hit_the_cap', 'unlisted_findings', 'surfaces_exercised', 'residue'] }
+  required: ['findings', 'checks', 'region_summary', 'hit_the_cap', 'unlisted_findings', 'surfaces_exercised', 'residue'] }
 
 const VERDICTS = { type: 'object', properties: { verdicts: { type: 'array', items: { type: 'object', properties: {
   index: { type: 'number' }, refuted: { type: 'boolean' }, reproduced: { type: 'boolean' },
@@ -357,25 +378,36 @@ const VERDICTS = { type: 'object', properties: { verdicts: { type: 'array', item
   residue: { type: 'array', items: { type: 'string' } } },
   required: ['verdicts', 'residue'] }
 
-function slicePrompt(s) {
+function slicePrompt(s, order = ORDER.a) {
+  const listed = list => order(list || []).join('\n')
   return accountsFor(s.id, s.accounts) + `
 YOUR SLICE (${s.id}): ${s.holds || 'the surfaces listed below'}
 It holds ${s.routes.length} API route(s) and ${s.pages.length} page(s) of the census, and the audit is complete only when
-every slice has assessed every surface it holds. Exercise each of them; a surface you could not reach is named in
-region_summary, never passed over.
+every slice has assessed every surface it holds. Exercise each of them; one you could not reach is said twice, in its entry in
+\`checks\` and by name in region_summary, and never passed over.
 API ROUTES (${s.routes.length}):
-${s.routes.join('\n')}
+${listed(s.routes)}
 PAGES (${s.pages.length}):
-${s.pages.join('\n')}
+${listed(s.pages)}
 ${(s.files || []).length ? `SOURCE FILES THAT SERVE ITS ROUTES (${s.files.length}). Start here and follow what they call and import: a file they lead to that
 decides an answer, a limit or a write of this slice is part of it, whichever folder it is in, and so is one with no route that decides
 something about what this slice holds:
-${s.files.join('\n')}
+${listed(s.files)}
 ` : ''}${(s.beside || []).some(b => (b.files || []).length) ? `SOURCE FILES ASSESSED WITH THIS SLICE (no route of their own serves them; read them, and the routes that use them):
-${s.beside.flatMap(b => b.files || []).join('\n')}
+${listed(s.beside.flatMap(b => b.files || []))}
 ` : ''}WHAT THIS SLICE MUST DO (${(s.requirements || []).length} requirement(s) of the plan, each with what would accept it; none says
 whether it is met - that is what you measure):
-${(s.requirements || []).map(r => `${r.id}: ${r.statement || ''}\n  ACCEPT: ${r.accept}`).join('\n') || 'none is named for this slice'}`
+${(s.requirements || []).map(r => `${r.id}: ${r.statement || ''}\n  ACCEPT: ${r.accept}`).join('\n') || 'none is named for this slice'}
+EACH SURFACE GETS ITS OWN WRITTEN CHECK, AND A SHORT ONE. In \`checks\` give one entry for every route and every page listed above:
+\`surface\`, written as it is listed; \`decided_by\`, what in the code decides what it tells a person and does, in 50 characters at the
+most: the file and line, or the condition in a few words; and \`same\`, true when all it tells and does is what that code does, false
+when anything is not. Write nothing more of a surface you found sound. Take the surfaces in the order they are listed, and finish one
+surface's check before you begin the next.
+A SURFACE YOU COULD NOT REACH GETS AN ENTRY TOO: \`surface\`, and \`not_reached\`, why, in 50 characters at the most, with no \`same\`,
+because you cannot say it. A route is reached when you called it, a page when you read its source.
+A SURFACE WHERE YOU FOUND A FAULT IS NOT FINISHED. Go on until every other sentence, figure, limit, refusal and write of it has been
+compared too, and say in its \`also_compared\`, asked only where you made a finding, what else you compared there, in 80 characters at
+the most. Every \`same: false\` is a finding in \`findings\`, and a second fault at one surface is a second finding.`
 }
 
 //  G196 review 1 (FU-3518) - an assessor lists the most consequential first, so a kit's findings put in one block after its own were
@@ -397,11 +429,11 @@ function refutePrompt(s, assessed, head = COMMON, extra = CALIBRATION ? CALIBRAT
   const listing = refuterOrder(assessed.findings, extra).map(at => [...assessed.findings, ...extra][at]).map((f, i) => `[${i}] ${f.section} — ${f.verdict} · tier ${f.tier}: claim="${f.vision_claim}" observed="${f.observed}" evidence="${f.evidence}" disclosed=${f.disclosed_to_user || 'unstated'} why_this_tier="${f.why_this_tier}" severity=${f.severity || 'none given'} why_this_severity="${f.why_this_severity || ''}"`).join('\n')
   return head + accountsFor(s.id, s.accounts) + `
 YOU ARE THE REFUTER for slice ${s.id} (${s.holds || 'its surfaces'}), in the ${CONFIGURATION} configuration. These
-findings were made by one assessor, or by two who did not see each other's work:
+findings were made by one assessor, or by several who did not see each other's work:
 ${listing}
 
 Attack EVERY finding. Default to refuted=true unless you personally reproduce the gap against the live backend or the
-source. The same fault may be listed twice: judge each entry by itself, and never refute one because another says the same.
+source. The same fault may be listed more than once: judge each entry by itself, and never refute one because another says the same.
 reproduced says whether you did. Give corrected_verdict and corrected_tier for every finding, the tier YOU stand
 behind, and a defect_class: availability (the surface offers a capability whose required resource is not available
 here), false_statement (a statement false for another reason), missing_control (a control that should refuse, gate or
@@ -412,7 +444,7 @@ than the assessor said; a lowering with no reason is not read, and the assessor'
 severity is read as serious.`
 }
 
-//  W1790 - what the refuter is shown: the assessor's findings (both assessors' for a two-assessor slice: the union),
+//  W1790 - what the refuter is shown: the assessor's findings (every assessor's: the union),
 //  and in a calibration run the kit's false findings among them (refuterOrder), unmarked; the record keeps where they are
 //  G120b (P18.13) - every auditor is started here: its prompt between two lines that carry its call id (from the launch
 //  and its label, saying nothing of what is audited), and the call kept with the digest of what it was told
@@ -430,21 +462,39 @@ function auditor(body, opts) {
 function refuted(assessed) {
   return [...assessed.findings, ...(CALIBRATION ? CALIBRATION.false_findings : [])]
 }
-function assessTwo(s) {
-  const p = COMMON + slicePrompt(s)
-  return Promise.all([
-    auditor(p, { label: `assess:${s.id}:a`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') }),
-    auditor(p, { label: `assess:${s.id}:b`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') }),
-  ]).then(([a, b]) => (a && b) ? {
-    findings: [...(a.findings || []).map(f => ({ ...f, assessor: 'a' })), ...(b.findings || []).map(f => ({ ...f, assessor: 'b' }))],
-    findings_a: a.findings || [], findings_b: b.findings || [],
-    region_summary: `assessor a: ${a.region_summary || ''} | assessor b: ${b.region_summary || ''}`,
-    hit_the_cap: a.hit_the_cap === true || b.hit_the_cap === true ? true : (a.hit_the_cap === false && b.hit_the_cap === false ? false : undefined),
-    unlisted_findings: (a.unlisted_findings || 0) + (b.unlisted_findings || 0),
-    surfaces_exercised: { routes: [...new Set([...((a.surfaces_exercised || {}).routes || []), ...((b.surfaces_exercised || {}).routes || [])])],
-                          files: [...new Set([...((a.surfaces_exercised || {}).files || []), ...((b.surfaces_exercised || {}).files || [])])] },
-    residue: [...(a.residue || []), ...(b.residue || [])],
-  } : null)
+//  G210 - a check says what decides its surface and whether the two are the same, or why it was not reached; a surface alone says nothing
+const words = x => String(x == null ? '' : x).trim().replace(/\s+/g, ' ')
+const checksIn = v => (Array.isArray((v || {}).checks) ? v.checks : []).filter(c => c && words(c.surface)
+  && (words(c.not_reached) || (words(c.decided_by) && typeof c.same === 'boolean')))
+//  why an assessor's answer is read as none, or null: with no check, or no surface exercised, it did not do the work
+function emptyHanded(v) {
+  const se = (v || {}).surfaces_exercised || {}
+  return !v ? 'returned nothing' : !checksIn(v).length ? 'wrote no check of any surface'
+    : ![se.routes, se.files].some(x => Array.isArray(x) && x.length) ? 'names no surface it exercised' : null
+}
+//  the surfaces of its slice an assessor wrote no check for, as the slice lists them (a page also by its path alone)
+function unchecked(s, checks) {
+  const written = new Set(checksIn({ checks }).map(c => words(c.surface)))
+  return [...s.routes, ...s.pages].filter(x => !written.has(words(x)) && !written.has(words(x).replace(/ \(.*\)$/, '')))
+}
+function assessSeveral(s) {
+  return Promise.all(ASSESSORS.map(x => auditor(COMMON + slicePrompt(s, ORDER[x]),
+    { label: `assess:${s.id}:${x}`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') }))).then(answers => {
+    const empty = answers.map(emptyHanded).find(why => why)
+    if (empty) return { empty }
+    const each = f => answers.flatMap(f)
+    const exercised = what => [...new Set(each(v => (v.surfaces_exercised || {})[what] || []))]
+    return {
+      findings: each((v, i) => (v.findings || []).map(f => ({ ...f, assessor: ASSESSORS[i] }))),
+      lists: Object.fromEntries(answers.map((v, i) => [`findings_${ASSESSORS[i]}`, v.findings || []])),
+      checks_by: Object.fromEntries(answers.map((v, i) => [ASSESSORS[i], v.checks || []])),
+      region_summary: answers.map((v, i) => `assessor ${ASSESSORS[i]}: ${v.region_summary || ''}`).join(' | '),
+      hit_the_cap: answers.some(v => v.hit_the_cap === true) ? true : (answers.every(v => v.hit_the_cap === false) ? false : undefined),
+      unlisted_findings: answers.every(v => typeof v.unlisted_findings === 'number') ? answers.reduce((n, v) => n + v.unlisted_findings, 0) : undefined,
+      surfaces_exercised: { routes: exercised('routes'), files: exercised('files') },
+      residue: each(v => v.residue || []),
+    }
+  })
 }
 
 //  Every slice comes back as a record the completeness check reads: its id as \`region\` (the field the ledger renderer
@@ -461,7 +511,7 @@ function failed(s, error, assessed) {
 //  placeholder, so a calibration and a counted run of one script and configuration carry the same digest). This
 //  record is untracked: python scripts/audit_calibration.py seal moves each model id to an untracked sidecar, puts a
 //  tag keyed with K_local in its place, and adds the rest of the configuration fingerprint. No model id is written here.
-const SLOT = { assessor: 'assessor-slot-A', assessor_b: 'assessor-slot-C', refuter: 'refuter-slot-B' }
+const SLOT = { assessor: 'assessor-slot-A', assessor_b: 'assessor-slot-C', assessor_c: 'assessor-slot-D', refuter: 'refuter-slot-B' }
 const MODELS = (A.models && typeof A.models === 'object') ? A.models : {}
 for (const k of Object.keys(MODELS)) {
   if (!['assessor', 'refuter'].includes(k) || (MODELS[k] != null && (typeof MODELS[k] !== 'string' || !MODELS[k].trim()))) {
@@ -550,27 +600,34 @@ function exposure(role) {
 }
 const AGENTS = [
   { role: 'assessor', slot: SLOT.assessor, model_reported: MODELS.assessor || null, prompt_sha256: ASSESSOR_TEMPLATE,
-    context: EVERY_TWICE ? 'its own agent call per slice (assess:<slice>:a)'
-      : TWO !== null ? 'its own agent call per slice (assess:<slice>, or assess:<slice>:a for the two-assessor slice)'
+    context: EVERY_SLICE ? 'its own agent call per slice (assess:<slice>:a)'
+      : TWO !== null ? 'its own agent call per slice (assess:<slice>, or assess:<slice>:a for the slice with several)'
                           : 'its own agent call per slice (assess:<slice>)', prior_exposure: exposure('assessor') },
-  ...(EVERY_TWICE || TWO !== null ? [{ role: 'assessor_b', slot: SLOT.assessor_b, model_reported: MODELS.assessor || null,
-                        prompt_sha256: ASSESSOR_TEMPLATE, context: 'its own agent call (assess:<slice>:b)',
-                        prior_exposure: exposure('assessor_b') }] : []),
+  ...(EVERY_SLICE || TWO !== null ? ASSESSORS.slice(1).map(x => ({ role: `assessor_${x}`, slot: SLOT[`assessor_${x}`],
+                        model_reported: MODELS.assessor || null, prompt_sha256: ASSESSOR_TEMPLATE,
+                        context: `its own agent call (assess:<slice>:${x})`, prior_exposure: exposure(`assessor_${x}`) })) : []),
   { role: 'refuter', slot: SLOT.refuter, model_reported: MODELS.refuter || null, prompt_sha256: REFUTER_TEMPLATE,
     context: 'its own agent call per slice (refute:<slice>), shown the findings only', prior_exposure: exposure('refuter') },
 ]
 
+//  G210 - the written checks by assessor, and the surfaces each wrote none for: said, and failing nothing by itself
+function checksOf(s, by) {
+  return { checks: by, checks_missing: Object.fromEntries(Object.entries(by).map(([x, checks]) => [x, unchecked(s, checks)])) }
+}
+
 const results = await pipeline(SLICES,
-  s => (twice(s) ? assessTwo(s)
+  s => (several(s) ? assessSeveral(s)
     : auditor(COMMON + slicePrompt(s), { label: `assess:${s.id}`, phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') })),
   (assessed, s) => {
-    if (!assessed) return failed(s, twice(s) ? 'an assessor of the two returned nothing, so this slice was not assessed twice'
-      : 'the assessor returned nothing, so nothing in this slice was assessed')
+    const empty = several(s) ? assessed.empty : emptyHanded(assessed)
+    if (empty) return failed(s, several(s) ? `an assessor of the three ${empty}, so this slice was not assessed by all three`
+      : `the assessor ${empty}, so nothing in this slice was assessed`)
     const done = { region: s.id, configuration: CONFIGURATION, measured_commit: HEAD, status: 'ok',
                    findings: assessed.findings || [], summary: assessed.region_summary || '',
                    hit_the_cap: assessed.hit_the_cap, unlisted_findings: assessed.unlisted_findings,
                    surfaces_exercised: assessed.surfaces_exercised, residue: assessed.residue || [],
-                   ...(twice(s) ? { two_assessors: true, findings_a: assessed.findings_a, findings_b: assessed.findings_b } : {}),
+                   ...(several(s) ? { assessors: ASSESSORS.length, ...assessed.lists } : {}),
+                   ...checksOf(s, assessed.checks_by || { a: assessed.checks || [] }),
                    ...(CALIBRATION ? { false_findings_at: CALIBRATION.false_findings.map((_f, i) => (assessed.findings || []).length + i) } : {}) }
     if (!refuted(done).length) return { ...done, verdicts: [], refuter_residue: [] }
     return auditor(refutePrompt(s, assessed), { label: `refute:${s.id}`, phase: 'Refute', schema: VERDICTS, ...modelOf('refuter') })

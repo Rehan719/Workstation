@@ -179,6 +179,7 @@ class World:
 @pytest.fixture
 def w(tmp_path, monkeypatch, capsys):
     g120.trust(monkeypatch)
+    g120.every_kit_passed(monkeypatch)                       # CHANGED ON PURPOSE (G210): as test_g120_ says it
     return World(tmp_path, monkeypatch, capsys)
 
 
@@ -994,6 +995,7 @@ def test_g207_drive_two_parts_one_of_which_breaks_off_and_is_run_again(tmp_path_
     tmp = tmp_path_factory.mktemp("parts")
     monkeypatch.setenv("DATA_DIR", str(tmp_path_factory.mktemp("parts-data")))
     g120.trust(monkeypatch)
+    g120.every_kit_passed(monkeypatch)                       # CHANGED ON PURPOSE (G210): as test_g120_ says it
     key = aa.key_path()
     key.parent.mkdir(parents=True)
     key.write_bytes(g120.KEY)

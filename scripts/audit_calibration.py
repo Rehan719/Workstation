@@ -20,6 +20,8 @@ plant's text is in the tree exactly once, in this kit (never in the tester set, 
     python scripts/audit_calibration.py show --code DIR               # each plant's probe on that copy (JSON)
     python scripts/audit_calibration.py score PASS0.json --date D [--write --launch LAUNCH.json] [--judged READING READING]
     python scripts/audit_calibration.py estimate N1 N2 M               # the two-assessor estimate (W1791)
+    python scripts/audit_calibration.py alarms RECORD.json --kit K     # G206, G210: what two readers judge, each alone
+    python scripts/audit_calibration.py currency [--ready]             # what is due again; whether all eight kits are passed
     python scripts/audit_calibration.py check-run RUN.json [--local-model F]  # a counted record: its digest, its
                                                                       # fingerprint, a passing calibration on it
     python scripts/audit_calibration.py seal RECORD.json [--local-model F]   # W2801: the record with its fingerprint
@@ -85,7 +87,9 @@ both (matched by reason and cited surface), Chapman's capture-recapture estimate
 N = (n1 + 1)(n2 + 1) / (m + 1) - 1, and of those both missed, N - (n1 + n2 - m). ITS ASSUMPTIONS, said with it: the
 two assessors are independent (neither sees the other's findings), every finding is equally likely to be found, and
 the slice is the same for both (one commit, one configuration). It is an estimate, never a count of real defects. On
-the planted sandbox, the plants both missed are counted exactly.
+the planted sandbox, the plants both missed are counted exactly. G210: a slice has three assessors now. The estimate stays
+one of two: it is given for each pair of them, and none is made of what all three missed, which the formula does not say.
+On the planted sandbox the plants that all three missed are counted exactly.
 """
 from __future__ import annotations
 
@@ -214,7 +218,7 @@ def validate(kit: Dict[str, Any], repo: Path = REPO) -> List[str]:
     marked = [x for x in plants + false + clean if "not_examined" in x]
     if len(marked) > 1 or any(x["not_examined"] is not True or x not in clean for x in marked):
         out.append("not_examined is said of one clean surface at the most, and only as true")
-    #  G205: two such plants could be credited for one fault, reported by each of two assessors at another of its places
+    #  G205: two such plants could be credited for one fault, reported by each of several assessors at another of its places
     if any(a.get("must_flag") == b.get("must_flag") and set(a.get("shows_at") or []) != set(b.get("shows_at") or [])
            and set(a.get("shows_at") or []) & set(b.get("shows_at") or []) for a in plants for b in plants):
         out.append("two plants with one reason share their places only partly")
@@ -306,9 +310,51 @@ def validate(kit: Dict[str, Any], repo: Path = REPO) -> List[str]:
 
 
 def arabic_in(obj: Any) -> bool:
-    """W2803 - whether any string in obj holds an Arabic-script letter (ai/quran_arabic_gate.py's detector)."""
+    """W2803 - whether any string in obj holds an Arabic-script letter (ai/quran_arabic_gate.py's detector); G210: or one written as an
+    escape."""
     from agentic_core.ai.quran_arabic_gate import is_arabic
-    return any(is_arabic(ch) for ch in json.dumps(obj, ensure_ascii=False))
+    return any(is_arabic(ch) for ch in set(_read_out(json.dumps(obj, ensure_ascii=False))[0]))
+
+
+#  G210 - a letter may be written by its number: \u0628, \u{628}, \xd8\xa8, &#1576; or &#x628;, %D8%A8. Each is read as the letter
+_ESCAPED = re.compile(r"\\+u\{([0-9a-fA-F]{1,6})\}|\\+u([0-9a-fA-F]{4})|\\+U([0-9a-fA-F]{8})|&(?:amp;)*#[xX]([0-9a-fA-F]{1,8});?|"
+                      r"&(?:amp;)*#([0-9]{1,8});?|((?:%(?:25)*[0-9a-fA-F]{2})+)|((?:\\+x[0-9a-fA-F]{2})+)")
+_BYTE = re.compile(r"(?:%(?:25)*|\\+x)([0-9a-fA-F]{2})")
+
+
+def _read_out(text: str) -> Tuple[str, List[Tuple[int, int]]]:
+    """(the text with each escaped character read as what it is, where each character of that stood in the text)."""
+    if not _ESCAPED.search(text):
+        return text, [(i, i + 1) for i in range(len(text))] if not text.isascii() else []
+    out: List[str] = []
+    at: List[Tuple[int, int]] = []
+    end = 0
+
+    def give(ch: str, a: int, b: int) -> None:
+        if out and "\ud800" <= out[-1] <= "\udbff" and "\udc00" <= ch <= "\udfff":          # the two halves of one character
+            ch, a = chr(0x10000 + (ord(out.pop()) - 0xD800) * 0x400 + ord(ch) - 0xDC00), at.pop()[0]
+        out.append(ch)
+        at.append((a, b))
+    for m in _ESCAPED.finditer(text):
+        for i in range(end, m.start()):
+            give(text[i], i, i + 1)
+        end = m.end()
+        if not (m[6] or m[7]):
+            code = int(m[5]) if m[5] else int(m[1] or m[2] or m[3] or m[4], 16)
+            give(chr(code) if code < 0x110000 else "\ufffd", m.start(), m.end())
+            continue
+        units = [(m.start() + u.start(), m.start() + u.end(), int(u[1], 16)) for u in _BYTE.finditer(m.group())]
+        i = 0
+        while i < len(units):                                # bytes: as many at a time as are one character in UTF-8
+            lead = units[i][2]
+            n = 2 if 0xC0 <= lead < 0xE0 else 3 if 0xE0 <= lead < 0xF0 else 4 if lead >= 0xF0 else 1
+            ch = bytes(u[2] for u in units[i:i + n]).decode("utf-8", "replace")
+            n = n if len(ch) == 1 and ch != "\ufffd" else 1
+            give(ch if len(ch) == 1 else "\ufffd", units[i][0], units[i + n - 1][1])
+            i += n
+    for i in range(end, len(text)):
+        give(text[i], i, i + 1)
+    return "".join(out), at
 
 
 def _kit_file(rel: str) -> bool:
@@ -958,6 +1004,63 @@ def _show_main(code: Path, kit_name: str = "support") -> int:
     return 0
 
 
+#  G210 - A RUN'S ANSWERS MAY QUOTE WHAT A SURFACE SHOWED, and one quotation of Arabic script made a whole run unsealable. The
+#  prompts now say never to write it; where it is written all the same, each run of it in the answers is replaced by a fixed note,
+#  and only how many is kept. Nothing else of a record is touched: an agent, a label or a key that holds it is refused by seal.
+ARABIC_NOTE = "[Arabic script left out]"
+ARABIC_IN_A_PLACE = "Arabic-script-left-out"                 # where a surface is named: no space or bracket, so it stays one place
+ANSWERS = ("findings", "findings_a", "findings_b", "findings_c", "verdicts", "checks", "summary", "residue", "refuter_residue",
+           "surfaces_exercised")
+NAMES_A_SURFACE = ("places", "routes", "files", "surface")
+
+
+def without_arabic(record: Dict[str, Any]) -> Tuple[Dict[str, Any], int]:
+    """(the record with each run of Arabic script in its slices' answers, escaped or not, replaced by the note, how many quotations there
+    were, one that stands in `findings` and in its assessor's own list counted once). A record whose answers hold none is given back as it is."""
+    from agentic_core.ai.quran_arabic_gate import runs
+    left = 0
+
+    def told(x: Any, note: str) -> Any:
+        nonlocal left
+        if isinstance(x, str):
+            plain, at = _read_out(x)
+            for a, b in reversed(runs(plain) if at else []):
+                x, left = x[:at[a][0]] + note + x[at[b - 1][1]:], left + 1
+        elif isinstance(x, list):
+            return [told(y, note) for y in x]
+        elif isinstance(x, dict):
+            return {k: told(v, ARABIC_IN_A_PLACE if k in NAMES_A_SURFACE else note) for k, v in x.items()}
+        return x
+    if not isinstance(record.get("slices"), list):
+        return record, 0
+    bare = lambda f: {k: v for k, v in f.items() if k != "assessor"} if isinstance(f, dict) else f  # noqa: E731
+    slices = []
+    for s in record["slices"]:
+        if isinstance(s, dict):
+            every, kept = [bare(f) for f in s.get("findings") or []], {}
+            for k, v in s.items():
+                before = left
+                kept[k] = told(v, ARABIC_NOTE) if k in ANSWERS else v
+                if left > before and re.fullmatch(r"findings_[a-z]", k) and isinstance(v, list):
+                    #  an assessor's own list stands in `findings` too: a quotation is counted there, and here only where it is not
+                    left = before
+                    told([f for f in v if bare(f) not in every], ARABIC_NOTE)
+            s = kept
+        slices.append(s)
+    return ({**record, "slices": slices}, left) if left else (record, 0)
+
+
+def as_sealed(record: Dict[str, Any]) -> Dict[str, Any]:
+    """A record with its answers as seal keeps them: the Arabic script left out, and how many runs of it there were."""
+    record, left = without_arabic(record)
+    return {**record, "arabic_left_out": left + (record.get("arabic_left_out") or 0)} if left else record
+
+
+def _no_script(record: Any) -> None:
+    if arabic_in(record):
+        raise ValueError("the record holds Arabic script: seal it first (python scripts/audit_calibration.py seal), and use what that prints")
+
+
 # ── the rates ────────────────────────────────────────────────────────────────────────────────────────────────────────
 def _text(f: Dict[str, Any]) -> str:
     return " ".join(str(f.get(k) or "") for k in ("section", "evidence", "observed", "vision_claim"))
@@ -1070,16 +1173,16 @@ def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]]
         for p in here if not mine else []:
             a_flags.setdefault(p["id"], []).append(str(f.get("reason") or "other") if _one_fault(f) else "two places")
         nowhere += not here and not any(_found_at(f, [c["surface"]]) for c in kit["clean"])
-    #  G205: each assessor's list by itself. The same fault found by both is one catch: where two plants share a place and a reason,
+    #  G205: each assessor's list by itself. The same fault found by several is one catch: where two plants share a place and a reason,
     #  counted together it would pass for the other too
     true_at: Dict[str, int] = {}
     for who in sorted({str(findings[i].get("assessor") or "") for i in wants}):
         for pid, i in _one_each({i: w for i, w in wants.items() if str(findings[i].get("assessor") or "") == who}).items():
             true_at.setdefault(pid, i)
-    #  and the other assessor's finding of a credited fault, with its very reason and places, is read as that one is
-    credited = set(true_at.values()) | {i for i, f in enumerate(findings) if any(
-        f.get("assessor") != findings[t].get("assessor") and f.get("reason") == findings[t].get("reason")
-        and isinstance(f.get("places"), list) and set(f["places"]) == set(findings[t].get("places") or []) for t in true_at.values())}
+    #  and another assessor's finding that would by itself be the catch of a credited plant is read as that one is (G210: whichever of
+    #  the plant's places each names, and however it writes them)
+    credited = set(true_at.values()) | {i for i, w in wants.items() if any(
+        pid in true_at and findings[i].get("assessor") != findings[true_at[pid]].get("assessor") for pid in w)}
     for pid in true_at:
         a_flags.setdefault(pid, []).append(next(p["must_flag"] for p in kit["planted"] if p["id"] == pid))
     #  each place by itself: a sound surface named beside a planted one is a false alarm too, but for the other half of the one
@@ -1119,7 +1222,8 @@ def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]]
     return {"assessor": assessor, "refuter": refuter, "findings_at_no_case": nowhere, "passed": bool(assessor["meets_bar"] and refuter["meets_bar"]),
             "slice": kit["slice"], "measured_commit": record.get("measured_commit"),
             "configuration": record.get("configuration"), "counted": False, "pass": 0,
-            "two_assessors": two_assessor(s, kit) if s.get("two_assessors") else None}
+            "two_assessors": two_assessor(s, kit) if s.get("two_assessors") else None,
+            **({"several_assessors": several_assessors(s, kit)} if assessors_of(s) > 2 else {})}
 
 
 #  G206 - A FINDING AT A CLEAN CASE IS A FALSE ALARM ONLY WHEN IT IS NOT TRUE, as --real has always said; a slice may have no
@@ -1145,19 +1249,73 @@ def alarms(record: Dict[str, Any], kit: Dict[str, Any]) -> List[Dict[str, Any]]:
     return out
 
 
+#  G210 - THE READERS ARE TESTED TOO. Two readers once held every finding they were given true, and nothing showed that either would
+#  ever say no. So among the rows they are given are some known to be false, the kit's own false findings at their places. Nothing
+#  in the file says which, or that there are any; a reading that holds one true is not taken, and then nothing is let off.
+TEST_ROWS = 2                                                # at the least; one for each four real rows where there are more
+ROW = ("place", "verdict", "vision_claim", "observed", "evidence")      # what a row of either kind has, beside its title
+_NAMED = re.compile(r"\b(?:GET|POST|PUT|PATCH|DELETE) /[^\s\"'`,;)?]*|[\w@.-]+(?:/[\w@.\[\]-]+)+\.(?:tsx?|py)\b")
+
+
+def test_rows(record: Dict[str, Any], kit: Dict[str, Any], real: List[Dict[str, Any]], work: str) -> List[Dict[str, Any]]:
+    """The kit's false findings a run's readers are given among its `real` rows, the same each time for the same answers: those at a
+    clean place first, as the real ones are, and those at a planted one last. Fewer than are wanted only when the kit has fewer."""
+    whole = bool(real) and all(f["place"] == "as written" for f in real)
+    same = lambda title, place: (" ".join(str(title).split()).lower(), place if whole else re.sub(r"\{\w+\}", "{}", _place(place)))  # noqa: E731
+    taken = {same(f.get("section"), f["place"]) for f in real}
+    held = []
+    for f in kit["false_findings"]:
+        named = next((m for k in ("evidence", "observed", "section") if (m := _NAMED.search(str(f.get(k) or "")))), None)
+        if named is None:
+            continue
+        place = _place(named.group(0).rstrip(".:"))
+        at = {"places": [place]}
+        rank = (2 if any(_found_at(at, p["shows_at"]) for p in kit["planted"]) else
+                0 if any(_found_at(at, [c["surface"]]) for c in kit["clean"]) else 1)
+        row = {**f, "place": "as written" if whole else place}
+        if same(row["section"], row["place"]) not in taken:  # one that is a real row too could not be told from it: another is taken
+            held.append((rank, hashlib.sha256(f"{work}\n{f['section']}".encode()).hexdigest(), row))
+    return [row for _r, _d, row in sorted(held, key=lambda x: x[:2])[:max(TEST_ROWS, -(-len(real) // 4)) if real else 0]]
+
+
+def _enough(real: List[Dict[str, Any]], tests: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """The test rows; ValueError when there are too few of them to show that a reader ever says no."""
+    if real and len(tests) < TEST_ROWS:
+        raise ValueError(f"the kit has {len(tests)} false finding(s) that can stand among these rows, and {TEST_ROWS} are wanted: no reading "
+                         "is taken, and nothing is let off")
+    return tests
+
+
+def for_the_readers(record: Dict[str, Any], kit: Dict[str, Any]) -> Tuple[Dict[str, Any], int, int]:
+    """(the file both readers are given, how many of its rows are the run's, how many are tests). Every row has the same fields, and
+    their order is by a digest, so neither tells the two kinds apart."""
+    from scripts import audit_auditors as aa
+    _no_script(record)
+    work, real = aa.work_digest(record), alarms(record, kit)
+    tests = _enough(real, test_rows(record, kit, real, work))
+    rows = sorted(({"title": str(f.get("section")), **{k: f.get(k) for k in ROW}} for f in [*real, *tests]),
+                  key=lambda x: hashlib.sha256(f"{work}\n{x['title']}\n{x['place']}".encode()).hexdigest())
+    return {"kind": "calibration-alarms", "work_sha256": work, "findings": rows}, len(real), len(tests)
+
+
 def judged_true(record: Dict[str, Any], kit: Dict[str, Any], readings: List[bytes]) -> Tuple[List[str], Dict[str, Any]]:
     """The titles both readings and the run's refuter hold true at each clean place they name, and what the entry keeps of it
-    (digests and counts only). Who wrote a reading no file can show: that the two are two readers' is the coordinator's word."""
+    (digests and counts only). Who wrote a reading no file can show: that the two are two readers' is the coordinator's word.
+    G210: no title at all when a reading holds true a row known to be false; the counts say which reader's, never which row."""
     from scripts import audit_auditors as aa
+    _no_script(record)
     said = [json.loads(r.decode("utf-8")) for r in readings]
     row = lambda x: (str(x.get("title")), str(x.get("place")))  # noqa: E731
     asked = alarms(record, kit)
     names = sorted((str(f.get("section")), str(f["place"])) for f in asked)
+    tests = {(str(f["section"]), f["place"]) for f in _enough(asked, test_rows(record, kit, asked, aa.work_digest(record)))}
     for r in said:
         if not isinstance(r, dict) or r.get("kind") != READING or r.get("work_sha256") != aa.work_digest(record):
             raise ValueError("a reading is not of this run's answers")
+        if arabic_in(r):
+            raise ValueError("a reading holds Arabic script: it names the reference, and never holds the script")
         rows = r.get("judged") if isinstance(r.get("judged"), list) and all(isinstance(x, dict) for x in r["judged"]) else []
-        if sorted(map(row, rows)) != names or any(
+        if sorted(map(row, rows)) != sorted([*names, *tests]) or any(
                 not isinstance(x.get("true"), bool) or not isinstance(x.get("seen"), str) or not x["seen"].strip() for x in rows):
             raise ValueError("a reading judges each finding at each place it was given once, true or not, and says what was seen")
     if len(said) != 2 or {" ".join(x["seen"].split()) for x in said[0]["judged"]} & {" ".join(x["seen"].split()) for x in said[1]["judged"]}:
@@ -1169,11 +1327,31 @@ def judged_true(record: Dict[str, Any], kit: Dict[str, Any], readings: List[byte
         said_of.setdefault(v.get("index"), []).append(v)
     upheld = {i for i, vs in said_of.items() if len(vs) == 1 and vs[0].get("refuted") is False
               and str(vs[0].get("corrected_verdict") or "").strip().upper() != "DELIVERED"}
-    both = [n for n in sorted({n for n, _ in names}) if every.count(n) == 1 and every.index(n) in upheld
-            and all(x["true"] for r in said for x in r["judged"] if str(x.get("title")) == n)]
-    return both, {"asked": len(names), "held_true": sum(n in both for n, _ in names),
+    fooled = [{row(x) for x in r["judged"] if x["true"] and row(x) in tests} for r in said]
+
+    def upheld_each(n: str) -> bool:
+        """Every finding of the title is upheld, and they are one finding: each of another assessor, all at the same place."""
+        of = [i for i, t in enumerate(every) if t == n]
+        copies = [found["findings"][i] for i in of]
+        at = {json.dumps(sorted(re.sub(r"\{\w+\}", "{}", _place(x)) for x in f["places"])) if isinstance(f.get("places"), list) else ""
+              for f in copies}
+        return set(of) <= upheld and (len(of) == 1 or len(at) == 1 and "" not in at and len({f.get("assessor") for f in copies}) == len(of))
+    both = [n for n in sorted({n for n, _ in names}) if upheld_each(n)
+            and all(x["true"] for r in said for x in r["judged"] if row(x) in names and row(x)[0] == n)] if not any(fooled) else []
+    return both, {"asked": len(names), "held_true": sum(n in both for n, _ in names), "test_rows": len(tests),
+                  "test_rows_held_true": [len(x) for x in fooled], "test_rows_both_held_true": len(fooled[0] & fooled[1]),
                   "false_alarms_without": score(record, kit)["assessor"]["false_alarms"],
                   "readings": [hashlib.sha256(r).hexdigest() for r in readings]}
+
+
+def of_the_readers(judged: Dict[str, Any]) -> List[str]:
+    """What is said of two readings that did not pass their test: the reader by number and how many rows, never which."""
+    out = [f"reader {n}'s reading is not taken, and nothing is let off: it holds {x} of the {judged['test_rows']} test row(s) true, and each is "
+           "known to be false" for n, x in enumerate(judged["test_rows_held_true"], 1) if x]
+    if judged["test_rows_both_held_true"]:
+        out.append(f"both readers hold the same {judged['test_rows_both_held_true']} test row(s) true, each alone: look at the kit, whose own "
+                   "false finding may not be false")
+    return out
 
 
 def instrument(repo: Path = REPO) -> Dict[str, str]:
@@ -1273,6 +1451,25 @@ def two_assessor(s: Dict[str, Any], kit: Optional[Dict[str, Any]] = None) -> Dic
     return out
 
 
+def assessors_of(s: Dict[str, Any]) -> int:
+    """How many assessors a slice's result is of: three since G210, two where it says so, or one."""
+    n = s.get("assessors")
+    return n if isinstance(n, int) and not isinstance(n, bool) and n > 0 else 2 if s.get("two_assessors") else 1
+
+
+def several_assessors(s: Dict[str, Any], kit: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """G210 - Chapman's estimate for each pair of a slice's assessors, and on a kit the plants that all of them missed, counted. No
+    estimate of what all three missed is made: the formula is of two."""
+    who = sorted(k[-1] for k in s if re.fullmatch(r"findings_[a-z]", k))
+    pair = lambda a, b: {"findings_a": s[f"findings_{a}"], "findings_b": s[f"findings_{b}"]}  # noqa: E731
+    out: Dict[str, Any] = {"assessors": len(who), "pairs": {
+        f"{a}-{b}": two_assessor(pair(a, b))["estimate"] for n, a in enumerate(who) for b in who[n + 1:]}}
+    if kit:
+        missed = set.intersection(*(set(two_assessor(pair(a, a), kit)["plants_both_missed"]) for a in who))
+        out.update(plants_all_missed=sorted(missed), plants_all_missed_count=len(missed))
+    return out
+
+
 # ── W2801 (V02; P13.1, the fingerprint half) - THE CONFIGURATION FINGERPRINT AND THE KEYED MODEL TAGS ────────────────
 #  The instrument's digest (the workflow and the slices) said what measured; it did not say on what. A calibration
 #  passed on one kit, sandbox recipe, floor, local model file, model or prompt says nothing about a run on another, so
@@ -1309,7 +1506,7 @@ PACKET_FILES = ("scripts/audit_packets.py", "docs/FABLE_DELIVERY_PROMPT.md")    
 SCORER_PARTS = {"scripts/audit_calibration.py": ("REFUTED", "_text", "_cites", "_ROUTE", "_FILE", "_place", "_is_at",
                                                   "_found_at", "_one_fault", "_one_each", "delivered", "score"),
                 "scripts/audit_mutations.py": ("citations", "cites", "clopper_pearson", "score_holdout")}
-ROLES = {"assessor": "assessor-slot-A", "assessor_b": "assessor-slot-C", "refuter": "refuter-slot-B"}
+ROLES = {"assessor": "assessor-slot-A", "assessor_b": "assessor-slot-C", "assessor_c": "assessor-slot-D", "refuter": "refuter-slot-B"}
 UNKNOWN = "unknown"
 #  the Owner's decision F3 (OD-V8, 2026-12-11; FU-2307): the sentence a record carries when one model may serve
 CORRELATED = "same model: errors may be shared"
@@ -1458,6 +1655,8 @@ def seal(record: Dict[str, Any], kit: Dict[str, Any], local_model: Optional[Path
     """The workflow's record with its fingerprint: each agent's reported model id moved to the untracked sidecar and
     replaced by its keyed tag, the slot labels, the prompt digests, and every other input read now. Raises ValueError
     with the reason a record cannot be sealed."""
+    #  G210 - Arabic script an answer quoted from a surface is left out, and how many runs of it is kept; it was refused here
+    record = as_sealed(record)
     agents = record.get("agents")
     if not isinstance(agents, list) or not agents:
         raise ValueError("the record names no agent (its slot label, the model it reported and its prompt's sha256), "
@@ -1507,11 +1706,11 @@ def seal(record: Dict[str, Any], kit: Dict[str, Any], local_model: Optional[Path
     fp: Dict[str, Any] = {**fingerprint_inputs(kit, configuration, local_model, repo),
                           "agents": [{k: s[k] for k in ("role", "slot", "model_tag", "prompt_sha256")} for s in sealed]}
     fp["digest"] = fingerprint_digest(fp)
-    #  W2803 - a run record refuses Arabic-script text from a model-served surface (the findings quote what a surface
-    #  showed; the gate's own detector, ai/quran_arabic_gate.py, is reused)
+    #  W2803 - a run record holds no Arabic-script text (the gate's own detector, ai/quran_arabic_gate.py, is reused): the answers'
+    #  was left out above (G210), and anywhere else it is refused
     if arabic_in({**{k: v for k, v in record.items() if k != "agents"}, "agents": sealed}):
-        raise ValueError("the record quotes Arabic-script text from a surface: a run record never holds it (quote the "
-                         "reference, never the script)")
+        raise ValueError("the record holds Arabic-script text outside its answers (an agent, a label or a name): a run record never "
+                         "holds it (quote the reference, never the script)")
     rest = {k: v for k, v in record.items() if k not in ("agents", "run_id", "fingerprint", "correlation")}
     out = {**rest, "run_id": run_id, "agents": sealed, "fingerprint": fp,
            "correlation": CORRELATED if correlated else NOT_CORRELATED}
@@ -1592,17 +1791,94 @@ def input_files(repo: Path = REPO) -> set:
             *native_floor_files(repo)}
 
 
+def _run_of(r: Dict[str, Any]) -> Tuple[Any, ...]:
+    fp = r.get("fingerprint") if isinstance(r.get("fingerprint"), dict) else {}
+    return ("holdout" if r.get("kind") == "holdout" else "calibration", r.get("slice"), r.get("configuration") or fp.get("configuration"))
+
+
+def latest(results: Any) -> List[Dict[str, Any]]:
+    """G210 - of each kit (its slice), kind and configuration the last entry that counts: a later run takes the place of an earlier
+    one, whichever passed. Results are only ever added at the end. The dry pass and a run that is not counted take no one's place."""
+    last: Dict[Any, Dict[str, Any]] = {}
+    for r in results or []:
+        if isinstance(r, dict) and not r.get("dry") and not r.get("not_counted"):
+            last[_run_of(r)] = r
+    return list(last.values())
+
+
+def not_failed_since(results: Any) -> List[Dict[str, Any]]:
+    """G210 - the entries that count and that no later one of the same kit, kind and configuration failed after: what rests on one
+    fingerprint's pass stays when another fingerprint passes, and is gone with the next failure."""
+    held: Dict[Any, List[Dict[str, Any]]] = {}
+    for r in results or []:
+        if isinstance(r, dict) and not r.get("dry") and not r.get("not_counted"):
+            held[_run_of(r)] = [*(held.get(_run_of(r), []) if r.get("passed") is True else []), r]
+    return [r for rows in held.values() for r in rows]
+
+
 def not_current(results: List[Dict[str, Any]], repo: Path = REPO) -> List[Dict[str, Any]]:
-    """Each passing calibration or holdout recorded that is not current, with what changed since."""
-    rows = [r for r in results or [] if isinstance(r, dict) and r.get("passed") is True and not r.get("dry")
-            and not r.get("not_counted")]
-    now = inputs_now(repo) if rows else {}
+    """Each calibration or holdout that is due again: its latest entry passed and is not current, with what changed since, or an earlier
+    one passed and the latest did not (nothing changed, and `failed_since` says it)."""
+    rows = latest(results)
+    passed = {_run_of(r) for r in results or [] if isinstance(r, dict) and r.get("passed") is True and not r.get("dry")
+              and not r.get("not_counted")}
+    now = inputs_now(repo) if any(r.get("passed") is True for r in rows) else {}
     out = []
     for r in rows:
-        changed = inputs_changed(r.get("fingerprint"), repo, now)
-        if changed:
-            out.append({"kind": "holdout" if r.get("kind") == "holdout" else "calibration", "date": r.get("date"),
-                        "fingerprint": str((r.get("fingerprint") or {}).get("digest"))[:12], "changed": changed})
+        ok = r.get("passed") is True
+        changed = inputs_changed(r.get("fingerprint"), repo, now) if ok else []
+        if changed or not ok and _run_of(r) in passed:
+            out.append({"kind": _run_of(r)[0], "slice": r.get("slice"), "date": r.get("date"),
+                        "fingerprint": str((r.get("fingerprint") or {}).get("digest"))[:12], "changed": changed,
+                        **({} if ok else {"failed_since": True})})
+    return out
+
+
+def readiness(results: List[Dict[str, Any]], configuration: str = "floor", repo: Path = REPO,
+              now: Optional[Dict[str, Any]] = None) -> List[Dict[str, str]]:
+    """G210 - for each kit, whether a counted run in this configuration may rest on it: "current", or "due" (and what changed), "not
+    passed" or "never run". The local model's own file is not here to read: check-run --local-model compares it. `now`:
+    the inputs when they are read already."""
+    held = {r.get("slice"): r for r in latest(results) if is_calibration(r) and _run_of(r)[2] == configuration}
+    now = now if now is not None else inputs_now(repo) if held else {}
+    out, rested = [], {}
+    for name in kit_names():
+        kit = load_kit(kit_path(name, repo))
+        r, this = held.get(kit["slice"]), kit_sha256(kit)
+        changed = inputs_changed(r.get("fingerprint"), repo, {**now, "kits": {this}}) if r else []
+        if r and r.get("kit_sha256") != this and "kit" not in changed:
+            changed.append("kit")
+        out.append({"kit": name, "state": "never run" if r is None else "not passed" if r.get("passed") is not True else
+                    "due" if changed else "current", "why": ", ".join(changed) + " changed since" if changed else ""})
+        if out[-1]["state"] == "current":
+            rested[name] = r["fingerprint"]
+    #  a counted run is one set of agents on one local model, so the eight are of one: the set most of them have, the last one's in a tie
+    alike = {n: [m for m in rested if not _unlike(rested[n], rested[m])] for n in rested}
+    most = max(reversed(list(rested)), key=lambda n: len(alike[n]), default=None)
+    for x in out:
+        other = _unlike(rested[x["kit"]], rested[most]) if x["kit"] in rested else []
+        if other:
+            x.update(state="due", why=f"another {', '.join(other)} than {len(alike[most])} of the {len(rested)} current passes have")
+    return out
+
+
+def _unlike(a: Dict[str, Any], b: Dict[str, Any]) -> List[str]:
+    """What two fingerprints differ in beside their kit."""
+    return [d for d in fingerprint_differences(a, b) if d != "kit"]
+
+
+def not_ready(results: List[Dict[str, Any]], configuration: str = "floor", repo: Path = REPO,
+              now: Optional[Dict[str, Any]] = None, run: Optional[Dict[str, Any]] = None) -> List[str]:
+    """Why a counted run in this configuration is not calibrated first: each kit without a current pass, or, where `run` is the run's own
+    fingerprint, with one of other agents or another local model than the run's. Empty when all eight have one."""
+    rows = readiness(results, configuration, repo, now)
+    out = [f"{x['kit']}: {x['state']}" + (f" ({x['why']})" if x["why"] else "") for x in rows if x["state"] != "current"]
+    held = {r.get("slice"): r["fingerprint"] for r in latest(results) if is_calibration(r) and _run_of(r)[2] == configuration
+            and isinstance(r.get("fingerprint"), dict)} if run else {}
+    for x in rows if run else []:
+        other = _unlike(held[s], run) if x["state"] == "current" and (s := load_kit(kit_path(x["kit"], repo))["slice"]) in held else []
+        if other:
+            out.append(f"{x['kit']}: passed with another {', '.join(other)} than the run's")
     return out
 
 
@@ -1663,14 +1939,24 @@ def check_run(run: Dict[str, Any], results: List[Dict[str, Any]], repo: Path = R
     now = instrument(repo)["digest"]
     if run.get("instrument_digest") != now:
         out.append(f"the run says instrument {str(run.get('instrument_digest'))[:12]}, and the instrument is {now[:12]}")
+    results = latest(results)                                # G210: an entry a later one took the place of opens nothing
     if not any(is_calibration(r) and r.get("passed") is True and (r.get("instrument") or {}).get("digest") == now
                for r in results):
         out.append(f"no passing calibration is recorded at the instrument's digest {now[:12]}")
+    fp = run.get("fingerprint")
+
+    def every_kit(now: Optional[Dict[str, Any]] = None) -> None:
+        due = not_ready(results, str((fp if isinstance(fp, dict) else run).get("configuration") or "floor"), repo, now,
+                        fp if isinstance(fp, dict) else None)
+        if due:
+            out.append("not every kit has a current pass (currency --ready): " + "; ".join(due))
     #  W2801 - the fingerprint
+    if arabic_in(run):
+        out.append("the run's record holds Arabic script, and a sealed record never does")
     if model_ids_in(run):
         out.append("the run's record names a model: a tracked record holds only slot labels and keyed tags")
-    fp = run.get("fingerprint")
     if not isinstance(fp, dict) or not _HEX64.match(str(fp.get("digest") or "")):
+        every_kit()
         out.append("the run carries no configuration fingerprint (python scripts/audit_calibration.py seal), so what "
                    "it ran on cannot be compared with a calibration")
         return out
@@ -1680,8 +1966,10 @@ def check_run(run: Dict[str, Any], results: List[Dict[str, Any]], repo: Path = R
     try:
         here = fingerprint_inputs(kit, str(fp.get("configuration") or ""), local_model, repo)
     except ValueError as exc:
+        every_kit()
         out.append(f"the fingerprint cannot be read again now: {exc}")
         return out
+    every_kit(here)
     changed = [k for k in here if fp.get(k) != here[k]]
     if changed:
         out.append("the run's fingerprint differs from what it names now in: " + ", ".join(changed))
@@ -1907,7 +2195,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     fi = sub.add_parser("fingerprint")
     fi.add_argument("--configuration", required=True, choices=("floor", "local_model"))
     fi.add_argument("--local-model")
-    sub.add_parser("currency", help="G120: each passing calibration whose inputs changed since (exit 1: calibrate again)")
+    cu = sub.add_parser("currency", help="G120: each passing calibration whose inputs changed since (exit 1: calibrate again)")
+    cu.add_argument("--ready", action="store_true", help="G210: a line for each of the eight kits; exit 0 only when all are passed and current")
+    cu.add_argument("--configuration", default="floor", choices=("floor", "local_model"), help="with --ready: whose calibrations")
     sub.add_parser("selfcheck", help="W2823: the meta-plants, in a copy of the instruments outside the repository")
     a = ap.parse_args(argv)
     if a.cmd == "selfcheck":
@@ -1917,14 +2207,23 @@ def main(argv: Optional[List[str]] = None) -> int:
     if a.cmd == "currency":
         _repo_on_path()
         results = json.loads(RESULTS.read_text(encoding="utf-8"))
+        if a.ready:
+            rows = readiness(results, a.configuration)
+            for x in rows:
+                print(f"{x['kit']}: {x['state']}" + (f" ({x['why']})" if x["why"] else ""))
+            n = sum(x["state"] == "current" for x in rows)
+            print(f"{n} of {len(rows)} kits passed and current in the {a.configuration} configuration" + (
+                "" if n == len(rows) else ": a counted run is refused until all are"))
+            return 0 if n == len(rows) else 1
         if not [r for r in results if isinstance(r, dict) and r.get("passed") is True]:
             print("REFUSING: examined nothing - no passing calibration is recorded, so none is current. That is not a "
                   "pass.")
             return 2
         stale = not_current(results)
         for s in stale:
-            print(f"re-calibration is due: the {s['kind']} on fingerprint {s['fingerprint']} is not current "
-                  f"({', '.join(s['changed'])} changed since)")
+            print(f"re-calibration is due: the {s['kind']} on fingerprint {s['fingerprint']} " + (
+                "did not pass, and an earlier one it takes the place of did" if s.get("failed_since") else
+                f"is not current ({', '.join(s['changed'])} changed since)"))
         if not stale:
             print("every passing calibration is current")
         return 1 if stale else 0
@@ -1964,6 +2263,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             if a.judged:
                 real, judged = judged_true(json.loads(Path(a.record).read_text(encoding="utf-8")), kit,
                                            [Path(x).read_bytes() for x in a.judged])
+                for said in of_the_readers(judged):
+                    print(said, file=sys.stderr)
             scored = score(json.loads(Path(a.record).read_text(encoding="utf-8")), kit, real)
             if judged:
                 scored["judged_by_readers"] = judged
@@ -1996,11 +2297,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                                                        launch, ran["fingerprint"], dry=a.dry, auditors=scan,
                                                        run_id=ran.get("run_id"))).encode())
         elif a.cmd == "alarms":
-            ran = json.loads(Path(a.record).read_text(encoding="utf-8"))
-            from scripts import audit_auditors as aa
-            print(json.dumps({"kind": "calibration-alarms", "work_sha256": aa.work_digest(ran), "findings": [
-                {"title": f.get("section"), **{k: f.get(k) for k in ("place", "places", "verdict", "reason", "vision_claim", "observed", "evidence")}}
-                for f in alarms(ran, load_kit(kit_path(a.kit)))]}, indent=1, ensure_ascii=False))
+            given, n, k = for_the_readers(json.loads(Path(a.record).read_text(encoding="utf-8")), load_kit(kit_path(a.kit)))
+            print(f"{n} real row(s), {k} test row(s)" + (": nothing to judge, and no reading is needed" if not n else ""), file=sys.stderr)
+            print(json.dumps(given, indent=1, ensure_ascii=False))
         elif a.cmd == "launch-check":
             got = launch_check(Path(a.sandbox), Path(a.repo))
             print(json.dumps(got, indent=1))

@@ -53,9 +53,19 @@ def trust(monkeypatch):
     monkeypatch.setattr(aa, "public_keys", lambda: [aa._private(KEY).public_key().public_bytes_raw().hex()])
 
 
+NOT_READY = ac.not_ready                                     # the rule itself, for the tests that hold it
+
+
+def every_kit_passed(monkeypatch):
+    """CHANGED ON PURPOSE (G210, W3561): a counted run is refused unless all eight kits passed and are current. A test of another rule
+    records one calibration at the most, so there the eight are said to be in; test_g210_audit_assessors.py holds the rule itself."""
+    monkeypatch.setattr(ac, "not_ready", lambda *a, **k: [])
+
+
 @pytest.fixture(autouse=True)
 def _trusted(monkeypatch):
     trust(monkeypatch)
+    every_kit_passed(monkeypatch)
 
 
 # ── a made-up audit's records ──────────────────────────────────────────────────────────────────────────────────────
