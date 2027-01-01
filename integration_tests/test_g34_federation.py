@@ -835,6 +835,7 @@ def test_g34_one_ledger_the_switch_protected_and_off_no_listener_no_token_and_th
 def test_g209_the_last_reply_is_written_before_a_session_ends():
     """Seen on Windows, 1 January 2027: a client that sends its last request and closes its side at once got no answer. The
     request leaves flight before its reply is written, and the process ended in between."""
+    import threading
     import time
     from agentic_core.mcp import wire
 
@@ -843,12 +844,21 @@ def test_g209_the_last_reply_is_written_before_a_session_ends():
             time.sleep(0.4)
             return super().write(b)
 
+    class Held(io.BytesIO):
+        may = threading.Event()
+
+        def write(self, b):
+            self.may.wait(30)
+            return super().write(b)
+
     def session(lines, sink):
         return wire.Session(io.BytesIO(lines), wire.FrameWriter(sink), lambda f, _c: wire.result(f.id, {}), lambda f, s: None)
     one = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "ping"}).encode() + b"\n"
     sink = Slow()
     assert session(one, sink).run() == 0
     assert json.loads(sink.getvalue()) == {"jsonrpc": "2.0", "id": 1, "result": {}}
-    s = session(b"", Slow())                                 # one that is still writing when the time is up is said
+    s = session(b"", Held())                                 # one that is still writing when the time is up is said
     s.step(one)
-    assert not s.wait_idle(0.1) and s.wait_idle(10)
+    assert not s.wait_idle(0.1)
+    Held.may.set()
+    assert s.wait_idle(10)
