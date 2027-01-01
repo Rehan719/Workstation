@@ -522,13 +522,13 @@ def carried(parent: Any) -> Tuple[bool, Optional[str]]:
 def given_back(old_id: Any, new_id: Any) -> int:
     """Move the entities bound to a removed account's id to the returning person's new account (W1711's give-back).
     Returns how many were moved."""
-    from agentic_core.config import atomic_write_json
+    from agentic_core.config import atomic_write_json, read_text_steady
     if not (isinstance(old_id, str) and old_id and isinstance(new_id, str) and new_id) or old_id == new_id:
         return 0
     moved = 0
     for p in sorted(_store().glob("*.json")):
         try:
-            rec = json.loads(p.read_text(encoding="utf-8"))
+            rec = json.loads(read_text_steady(p))
         except (OSError, ValueError):
             continue
         if isinstance(rec, dict) and rec.get(ENTITY_ACCOUNT) == old_id:
@@ -960,7 +960,7 @@ def _migrate_stores(confirm: bool = False) -> dict:
 def given_back_stores(old_id: Any, new_id: Any) -> int:
     """The give-back over STORES: every record bound to the removed account's id moves to the returning person's new
     account. Returns how many were moved."""
-    from agentic_core.config import atomic_write_json, store_lock
+    from agentic_core.config import atomic_write_json, read_text_steady, store_lock
     if not (isinstance(old_id, str) and old_id and isinstance(new_id, str) and new_id) or old_id == new_id:
         return 0
     moved = 0
@@ -976,7 +976,7 @@ def given_back_stores(old_id: Any, new_id: Any) -> int:
             with store_lock(p0):                     # FU-3826 - no writer's old copy lands between the read and the write
                 for p in sorted(p0.glob("*.json")):
                     try:
-                        rec = json.loads(p.read_text(encoding="utf-8"))
+                        rec = json.loads(read_text_steady(p))
                     except (OSError, ValueError):
                         continue
                     if isinstance(rec, dict) and rec.get(ENTITY_ACCOUNT) == old_id:
@@ -986,7 +986,7 @@ def given_back_stores(old_id: Any, new_id: Any) -> int:
             continue
         with store_lock(p0):
             try:
-                rows = json.loads(p0.read_text(encoding="utf-8"))
+                rows = json.loads(read_text_steady(p0))
             except (OSError, ValueError):
                 continue
             if not isinstance(rows, list):
@@ -1046,7 +1046,7 @@ def _move_ids(doc: Any, keys: tuple, old_id: str, new_id: str) -> int:
 
 
 def _given_back_names_kept_with_ids(old_id: str, new_id: str) -> int:
-    from agentic_core.config import atomic_write_json, store_lock
+    from agentic_core.config import atomic_write_json, read_text_steady, store_lock
     moved = 0
     for where, kind, keys in _w3102_kept_ids():
         if where is None or not where.exists():
@@ -1054,7 +1054,7 @@ def _given_back_names_kept_with_ids(old_id: str, new_id: str) -> int:
         for p in (sorted(where.glob("*.json")) if kind == "dir" else [where]):
             with store_lock(p):
                 try:
-                    doc = json.loads(p.read_text(encoding="utf-8"))
+                    doc = json.loads(read_text_steady(p))
                 except (OSError, ValueError):
                     continue                         # not read whole: never written over
                 n = _move_ids(doc, keys, old_id, new_id)

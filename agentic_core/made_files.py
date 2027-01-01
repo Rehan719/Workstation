@@ -103,8 +103,9 @@ def _record(output_id: str, name: str, owner_id: Optional[str], binding: Dict[st
 
 
 def read(output_id: str) -> Optional[Dict[str, Any]]:
+    from agentic_core.config import read_text_steady
     try:
-        rec = json.loads(_path(output_id).read_text(encoding="utf-8"))
+        rec = json.loads(read_text_steady(_path(output_id)))
     except (OSError, ValueError):
         return None
     return rec if isinstance(rec, dict) else None
@@ -123,10 +124,11 @@ def files_of(output_id: str) -> List[pathlib.Path]:
 
 
 def _records(where: pathlib.Path) -> Dict[str, Dict[str, Any]]:
+    from agentic_core.config import read_text_steady
     out = {}
     for p in sorted(where.glob("*.json")) if where.is_dir() else ():
         try:
-            rec = json.loads(p.read_text(encoding="utf-8"))
+            rec = json.loads(read_text_steady(p))
         except FileNotFoundError:
             continue
         except (OSError, ValueError):
@@ -181,7 +183,7 @@ def _named_by(projects: Dict[str, Dict[str, Any]]) -> Dict[str, List[str]]:
 
 def _adopt() -> int:
     from agentic_core.auth import owner_ids as oi
-    from agentic_core.config import atomic_write_json, store_lock
+    from agentic_core.config import atomic_write_json, read_text_steady, store_lock
     projects_at, proposals_at, journeys_at, bills_at = _stores()
     projects, journeys, have, n = _records(projects_at), _records(journeys_at), _records(_folder()), 0
     named = _named_by(projects)
@@ -204,9 +206,11 @@ def _adopt() -> int:
             return 0
         with store_lock(p):
             try:
-                rec = json.loads(p.read_text(encoding="utf-8"))              # as it stands now, under its lock
-            except (OSError, ValueError):
+                rec = json.loads(read_text_steady(p))         # as it stands now, under its lock
+            except FileNotFoundError:
                 return 0
+            except (OSError, ValueError):                 # passed over, it would stay nobody's, and an erasure would miss it unsaid
+                raise Unread(f"a record of {where.name} could not be read whole") from None
             if all(rec.get(k) == v for k, v in keys.items()):
                 return 0
             atomic_write_json(p, {**rec, **keys})

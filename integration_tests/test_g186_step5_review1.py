@@ -117,6 +117,29 @@ def test_g186_step5_review1_an_erasure_beside_writers_and_a_give_back_ends(drove
     assert b["stopped"] is None and b["errors"] == [] and b["alive"] == 0 and b["writes"] > 0 and b["seconds"] < 120, b
 
 
+def test_g186_step5_review1_a_record_that_is_being_replaced_is_read_when_it_has_been(tmp_path, monkeypatch):
+    """On Windows a read beside another writer's replace is refused for a moment: an erasure stopped for it on 1 January 2027."""
+    from agentic_core import made_files as mf
+    (tmp_path / "one.json").write_text('{"id": "one"}', encoding="utf-8")
+    plain, refused, waits = pathlib.Path.read_text, [0], []
+
+    def busy(times):
+        def read_text(self, *a, **k):
+            if self.name == "one.json" and refused[0] < times:
+                refused[0] += 1
+                raise PermissionError(13, "in use")
+            return plain(self, *a, **k)
+        refused[0] = 0
+        monkeypatch.setattr(pathlib.Path, "read_text", read_text)
+    monkeypatch.setattr("time.sleep", waits.append)
+    busy(5)
+    assert mf._records(tmp_path) == {"one": {"id": "one"}} and len(waits) == 5 and sum(waits) < 1
+    busy(99)
+    with pytest.raises(mf.Unread):                          # one that stays refused is no record that may be passed over
+        mf._records(tmp_path)
+    assert refused[0] == 6
+
+
 def test_g186_step5_review1_a_record_read_before_its_owners_erasure_is_not_written_back(tmp_path, monkeypatch):
     """A buyer, or an administrator who votes, had read it; the erasure took it, or took its maker out of it."""
     from fastapi import HTTPException

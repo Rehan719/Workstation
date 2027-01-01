@@ -85,13 +85,20 @@ on, C the reproducer's own fresh sandbox.
    floor SCAN.json ...`. A counted record rooted in a working tree is refused; one that states no environment B, or
    carries no clean scan, is never complete. A calibration's `score --write` and a holdout's `score` take
    `--auditors SCAN.json` too, and a calibration's `--launch DIR/launch-check.json`, the verdict `prepare` took in the box.
+   A finding at a clean case is let off only when two readers, each alone in a sandbox of their own, and the run's refuter hold it
+   true: `python scripts/audit_calibration.py alarms SEALED.json --kit KIT > ALARMS.json` is what both are given, and
+   `score --judged READING READING` takes their answers. Each reader's sandbox is made without `--kit`, served as any other, and given
+   its accounts by `python scripts/auditor_accounts.py open ROOT DIR`; `close ROOT DIR` ends it. Some rows of ALARMS.json are known to
+   be false. The command prints how many and never which, and no reader is told. A reader who holds one true is not taken, and then nothing is let off (G210).
 8. **Reproduce.** `python scripts/audit_reproduce.py packet RUN.json --into PACKET.json`, then steps 3 to 6 on a new sandbox
    with `--run reproduction` (its args: head, date and the packet), then
    `python scripts/audit_reproduce.py record RUN.json REPRO.json --environment DIR/statement.json
    --auditors SCAN.json`, both of the reproducer's own launch.
 9. **Burn.** E5 waits for the Owner's own `holdout burn` command; IVVA and the coordinator never run it.
 10. **Read in.** `python -m agentic_core.ivva.worker audit-intake` says what would be read, refused and invalidated;
-   `--write` is the Owner's. An edited prompt, slice, kit, sandbox recipe or native floor makes the calibration not
+   `--write` is the Owner's. Every slice has three assessors and one refuter over their three lists (G210). A counted run waits
+   until each of the eight kits has passed and is current, the latest run of a kit deciding (`python scripts/audit_calibration.py
+   currency --ready`, a line for each). An edited prompt, slice, kit, sandbox recipe or native floor makes the calibration not
    current (`python scripts/audit_calibration.py currency`): the next counted run is refused and what rested on it is
    stale until a person calibrates again.
 

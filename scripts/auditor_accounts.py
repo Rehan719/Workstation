@@ -15,6 +15,9 @@ only a token on that list. Any other credential is refused.
 then good for nothing: its server is gone, and no other server holds the account or the signing secret.
 
     python scripts/auditor_accounts.py door ROOT PORT DIR       # run by scripts/audit_auditors.py prepare, in the background
+A reader of a calibration's alarms (G210) is no auditor of a launch, and needs the same accounts in a sandbox of their own:
+    python scripts/auditor_accounts.py open ROOT DIR            # of a sandbox that is served and holds no plant; DIR is new
+    python scripts/auditor_accounts.py close ROOT DIR           # the door shut, the server stopped, sealed, the passwords removed
 Everything here is on 127.0.0.1, and every account is made up.
 """
 from __future__ import annotations
@@ -328,7 +331,71 @@ def still_open(root: Path, ports: List[int]) -> bool:
         (Path(root) / "secrets" / n).exists() for n in (HELD, "admin_password", "jwt_secret"))
 
 
+READERS = "reader.json"                                      # in a reader's folder: the sandbox it was opened for, and none of a launch's
+
+
+def open_for_a_reader(root: Path, into: Path) -> List[str]:
+    """G210 - every made-up account of a served sandbox that holds no plant, each at an address of its own: the lines a reader is given,
+    with no password in them. ValueError when they cannot be; a sandbox that was touched is closed then."""
+    root, into = Path(root).resolve(), Path(into).resolve()
+    head = sb.marker(root) or {}
+    port = (head.get("serving") or {}).get("port")
+    if not head or head.get("torn_down") or not port or not sb.answers(int(port)):
+        raise ValueError("ROOT is not a sandbox that is being served (python scripts/audit_auditors.py serve ROOT)")
+    if (sb.header_dir(root) / "kit_plants.json").exists():
+        raise ValueError("ROOT was made with a kit's plants, and a reader looks at the system as it is: make it without --kit")
+    if (root / "secrets" / HELD).exists():
+        raise ValueError("ROOT has its accounts already, a launch's or another reader's, and nothing was touched: make a sandbox for this reader")
+    if into.exists() or any(a == b or a in b.parents for a in (root, ROOT, sb.header_dir(root)) for b in (into,)):
+        raise ValueError("DIR is a new folder outside the sandbox and the repository")
+    into.mkdir(parents=True)
+    (into / READERS).write_bytes(json.dumps({"root": str(root)}).encode())
+    try:
+        held = open_accounts(root, f"http://127.0.0.1:{port}", list(CHILD_SLICES))
+        at = {role: p for p, role in open_door(root, int(port), into).items()}
+    except (OSError, ValueError, sb.Refused, subprocess.SubprocessError) as why:
+        close_accounts(root, into)
+        raise ValueError(f"no account was opened, and the sandbox is closed: make another ({why})") from None
+    return [f"{NOBODY} at http://127.0.0.1:{at[NOBODY]}: what a person who is not signed in meets"] + [
+        f"{a['role']} at http://127.0.0.1:{at[a['role']]}: {ROLES[a['role']]}; account {a['name']}" + (
+            f", entity {a['entity']}" if a.get("entity") else "") for a in held]
+
+
+def close_for_a_reader(root: Path, into: Path) -> None:
+    """What `open` opened is closed, and looked at: ValueError while anything of it still answers. Nothing else is: DIR says which
+    sandbox it was opened for, so neither a launch's sandbox nor its door can be closed by a wrong path."""
+    root, into = Path(root).resolve(), Path(into).resolve()
+    try:
+        ours = json.loads((into / READERS).read_text(encoding="utf-8"))["root"]
+    except (OSError, ValueError, KeyError, TypeError):
+        raise ValueError("DIR is not a folder that open made, and nothing was closed") from None
+    if ours != str(root):
+        raise ValueError("DIR was opened for another sandbox than ROOT, and nothing was closed")
+    port = ((sb.marker(root) or {}).get("serving") or {}).get("port")
+    try:
+        ports = [int(p) for p in json.loads((into / "door.json").read_text(encoding="utf-8"))["ports"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        ports = []                                           # open was broken off before its door was made: the rest is closed all the same
+    close_accounts(root, into)
+    for _ in range(40):
+        if not still_open(root, [*ports, *([port] if port else [])]):
+            return
+        time.sleep(0.5)
+    raise ValueError("not closed: an address or the sandbox's server still answers; close it again")
+
+
 def main(argv: List[str]) -> int:
+    if len(argv) == 3 and argv[0] in ("open", "close"):
+        try:
+            if argv[0] == "open":
+                print("\n".join(open_for_a_reader(Path(argv[1]), Path(argv[2]))))
+            else:
+                close_for_a_reader(Path(argv[1]), Path(argv[2]))
+                print("closed: the accounts' door is shut, the server stopped, the sandbox sealed and the passwords removed")
+            return 0
+        except (OSError, ValueError, sb.Refused) as why:
+            print(f"REFUSED: {why}", file=sys.stderr)
+            return 2
     if len(argv) != 4 or argv[0] != "door":
         print(__doc__)
         return 2

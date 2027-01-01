@@ -9,7 +9,7 @@ For current operations see [DEPLOYMENT.md](DEPLOYMENT.md). For economy governanc
 The final audit runs in both configurations, the native floor and the local model, or says why one did not run (ruled 2026-11-06). The local model's run is the Owner's local session's, on the Owner's own machine, in the audit week, with the machine otherwise idle (about half a day for the slices):
 
 1. In the Owner's local session, with the local runtime running and the Owner's own `OLLAMA_MODEL` and `OLLAMA_URL` (or `OLLAMA_BASE_URL`, on loopback) in the environment — no model name is typed anywhere: `python scripts/boot_audit_backend.py --configuration local_model`. It boots a scratch store with the local model as the gateway's default, asks one answer of `POST /api/v1/avatar/chat`, and prints the base URL, the commit and the model that served it; if the floor served it, it stops the backend and says so.
-2. Run `scripts/workflows/fidelity_audit_final.js` with `configuration: 'local_model'` against that base, as its header says (the counted run needs a passing calibration at the instrument's digest: `python scripts/audit_calibration.py digest`).
+2. Run `scripts/workflows/fidelity_audit_final.js` with `configuration: 'local_model'` against that base, as its header says (the counted run needs each of the eight kits passed, in this configuration, and current: `python scripts/audit_calibration.py currency --ready --configuration local_model`).
 3. Join it with the floor's record: `python scripts/audit_completeness.py record floor.json local_model.json` (or `--not-run local_model "<why>"` when it could not run), then `python scripts/render_fidelity_ledger.py edition18 run.json <the ledger> <commit> <date> slices.json`.
 
 ## Before the first real customer's records (P16.26)

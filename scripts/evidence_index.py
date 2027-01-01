@@ -328,7 +328,8 @@ def burn_marked(pointer: str, root: Path) -> bool:
     if "#" not in pointer or not isinstance(results, list) or am.validate_commitments(doc):
         return False
     fp = pointer.split("#", 1)[1]
-    on = [r for r in results if isinstance(r, dict) and r.get("passed") is True and r.get("dry") is not True
+    from scripts import audit_calibration as ac               # G210: a later one that failed takes an earlier pass away
+    on = [r for r in ac.not_failed_since(results) if isinstance(r, dict) and r.get("passed") is True and r.get("dry") is not True
           and not r.get("not_counted") and isinstance(r.get("fingerprint"), dict)
           and r["fingerprint"].get("digest") == fp and auditors_kept(r) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r.get("date")))]
     calibrated = max((r["date"] for r in on if r.get("kind") != am.RESULT_KIND), default="")
@@ -341,7 +342,7 @@ def burn_marked(pointer: str, root: Path) -> bool:
 # ── rule (3): E4 and above come only from their record kinds ───────────────────────────────────────────────────────
 def _e5_supported(pointer: str, root: Path) -> bool:
     """A passing, counted (not dry) calibration AND a passing holdout on the same fingerprint digest (the pointer's
-    part after #), both in the results file the pointer names."""
+    part after #), both in the results file the pointer names, and neither followed there by one of its kind that failed (G210)."""
     if "#" not in pointer or _file_of(pointer) != RESULTS:      # G120 review 1: a copy or a typed file supports none
         return False
     fp = pointer.split("#", 1)[1]
@@ -350,7 +351,7 @@ def _e5_supported(pointer: str, root: Path) -> bool:
         results = json.loads((root / _file_of(pointer)).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
-    on = [r for r in results if isinstance(r, dict) and isinstance(r.get("fingerprint"), dict)
+    on = [r for r in ac.not_failed_since(results) if isinstance(r, dict) and isinstance(r.get("fingerprint"), dict)
           and r["fingerprint"].get("digest") == fp and r.get("passed") is True and r.get("dry") is not True
           and not r.get("not_counted") and ac.fingerprint_digest(r["fingerprint"]) == fp]
     return any(r.get("kind") == "holdout" for r in on) and any(r.get("kind") != "holdout" for r in on)

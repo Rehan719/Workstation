@@ -244,3 +244,34 @@ def test_review1_every_reason_said_of_a_name_is_still_true_of_the_code():
     from integration_tests import store_census as C, store_census_ways as W
     assert C.wrong() == []
     assert all(why.strip() and (ROOT / m).is_file() for why, rows in W.SAID.items() for m in rows)
+
+
+def test_g210_a_record_being_replaced_is_waited_for_by_an_adoption_and_a_give_back_and_none_is_passed_over_unsaid(at, monkeypatch):
+    """On Windows a read beside another writer's replace is refused for a moment. An adoption then left the record nobody's, and a give-back
+    left it the removed account's, and neither said so."""
+    from agentic_core.auth import owner_ids as oi
+    at("projects", "p1", _project("a", OID + "9"))
+    at("proposals", "q1", {"id": "q1", "project_id": "p1", "owner_id": None})
+    file, plain, asked = MF._stores()[1] / "q1.json", pathlib.Path.read_text, [0]
+    monkeypatch.setattr("time.sleep", lambda s: None)
+
+    def busy(spare, times):
+        def read_text(self, *a, **k):                       # the first `spare` reads are let through, then `times` are refused
+            if self.name == file.name:
+                asked[0] += 1
+                if spare < asked[0] <= spare + times:
+                    raise PermissionError(13, "in use")
+            return plain(self, *a, **k)
+        asked[0] = 0
+        monkeypatch.setattr(pathlib.Path, "read_text", read_text)
+    busy(1, 99)
+    with pytest.raises(MF.Unread):
+        MF.adopt()
+    busy(1, 5)
+    assert MF.adopt() == 1 and json.loads(file.read_text(encoding="utf-8"))["owner_account_id"] == "id-a"
+    busy(0, 5)
+    monkeypatch.setattr(oi, "STORES", [("proposals", "dir", "proposals", "owner_id")])
+    monkeypatch.setattr(oi, "_store_path", lambda where: at.root / "proposals")
+    monkeypatch.setattr(oi, "_w3102_kept_ids", list)
+    assert oi.given_back_stores("id-a", "id-b") == 1
+    assert json.loads(file.read_text(encoding="utf-8"))["owner_account_id"] == "id-b"

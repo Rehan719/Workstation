@@ -190,13 +190,16 @@ def pieces(cfg: Dict[str, Any]) -> List[Dict[str, Any]]:
     if not isinstance(parts, list) or not parts or not isinstance(rows, list) or not isinstance(cfg.get("void"), list) or \
             not all(isinstance(n, dict) and isinstance(n.get("statement"), dict) for n in cfg["void"]) or \
             any(k in cfg for k in PART_FIELDS - {"slices"}) or \
-            not all(isinstance(p, dict) and set(p) == PART_FIELDS and isinstance(p["slices"], list) and p["slices"] for p in parts):
+            not all(isinstance(p, dict) and set(p) - {"arabic_left_out"} == PART_FIELDS and isinstance(p["slices"], list) and p["slices"] for p in parts):
         raise ValueError("it is neither a run in one piece nor one joined from parts (python scripts/audit_completeness.py parts)")
     ids = [i for p in parts for i in p["slices"]]
     if ids != [r.get("region") if isinstance(r, dict) else None for r in rows] or not all(isinstance(i, str) for i in ids) or \
             len(set(ids)) != len(ids):
         raise ValueError("its slices are not its parts' slices, each once and in their order")
-    shared, out, at = {k: v for k, v in cfg.items() if k not in OF_PARTS}, [], 0
+    left = [p["arabic_left_out"] for p in parts if "arabic_left_out" in p]                     # G210: each part's own, and their sum
+    if not all(type(n) is int and n > 0 for n in left) or cfg.get("arabic_left_out", 0) != sum(left) or cfg.get("arabic_left_out") is True:
+        raise ValueError("how many quotations of Arabic script were left out is not its parts' together")
+    shared, out, at = {k: v for k, v in cfg.items() if k not in (*OF_PARTS, "arabic_left_out")}, [], 0
     for p in parts:
         out.append({**shared, **p, "slices": rows[at:at + len(p["slices"])]})
         at += len(p["slices"])
