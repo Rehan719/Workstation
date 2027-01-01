@@ -121,7 +121,7 @@ def test_g210_arabic_is_left_out_of_an_answer_which_stays_what_it_was_otherwise(
     assert len({aa.work_digest(x) for x in others}) == len(others)
 
 
-@pytest.mark.parametrize("as_text", ["\\u0628\\u0633", "\\\\u0628", "\\u{628}", "\\U00000628", "\\xd8\\xa8", "&#1576;&#1587;", "&#x628;", "&amp;#1576;", "&#1576",
+@pytest.mark.parametrize("as_text", ["\\u0628\\u0633", "\\\\u0628", "\\u{628}", "\\U00000628", "\\xd8\\xa8", "&#1576;&#1587;", "&#x628;", "&amp;#1576;", "&#1576", "&#x0000000628;", "&#000000001576;", "\\u{00000628}",
                                      "%D8%A8%D8%B3", "%d8%a8", "%25D8%25A8", "\\ud83b\\ude00", "\u0628\\u0633"])
 def test_g210_arabic_written_as_an_escape_is_the_script_too(as_text, tmp_path, monkeypatch):
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
@@ -215,12 +215,13 @@ def test_g210_checks_that_are_missing_are_said_and_an_assessor_with_none_is_refu
             got = super().result(status)
             for s in got["slices"]:
                 done = [{"surface": "GET /x", "decided_by": "x.py:1", "same": True}]
-                s.update(assessors=3, checks={"a": done, "b": done if s["region"] != "two" else [], "c": done},
+                s.update(assessors=3, checks={"a": done, "b": done if s["region"] != "two" else [], "c": [*done, {"surface": "GET /away", "not_reached": "no such door"}]},
                          checks_missing={"a": [], "b": [f"GET /{s['region']}"], "c": []})
             return got
     whole = w.join(Silent(w, 1, 2).run().scan(), g207.Part(w, 2, 2).run().scan())
     ids = [s["region"] for s in whole["configurations"]["floor"]["slices"] if "checks" in s]
-    assert comp.unwritten(whole) == [f"floor: slice {i}: assessor b wrote no check of 1 surface(s): GET /{i}" for i in ids] and ids
+    assert comp.unwritten(whole) == [f"floor: slice {i}: assessor b wrote no check of 1 surface(s): GET /{i}" for i in ids] + [
+        f"floor: slice {i}: assessor c could not reach 1 surface(s): GET /away" for i in ids] and ids
     assert [x for x in g207.why(whole)] == [f"floor: slice {i}: assessor b wrote no check of any surface" for i in ids if i == "two"]
     (tmp_path / "run.json").write_text(json.dumps(whole), encoding="utf-8")
     monkeypatch.setattr(comp, "in_repository", lambda *a: True)
@@ -228,6 +229,7 @@ def test_g210_checks_that_are_missing_are_said_and_an_assessor_with_none_is_refu
     assert f"note: floor: slice {ids[0]}: assessor b wrote no check of 1 surface(s)" in capsys.readouterr().out
     from scripts import render_fidelity_ledger as rl
     out = "\n".join(rl.render_edition18(whole, g207.COMMIT, "2027-01-01", None, lambda c: []))
+    assert "- assessor c could not reach 1 surface(s): GET /away" in out
     assert f"- assessor b wrote no check of 1 surface(s): GET /{ids[0]}" in out and "assessor a wrote" not in out
 
 
@@ -478,7 +480,7 @@ PAIR = {"slice": "s", "planted": [{"id": "r", "shows_at": ["GET /y/{id}"], "must
         "clean": [{"id": "c", "surface": "a/b.tsx"}, *({"id": f"c{i}", "surface": f"GET /c{i}"} for i in range(5))]}
 
 
-def test_g210_readers_another_assessors_own_catch_of_a_plant_is_no_false_alarm_and_nothing_else_is_let_off():
+def test_g210_readers_another_assessors_own_catch_of_a_plant_is_no_false_alarm_and_nothing_else_is_let_off(monkeypatch):
     both = ["GET /y/{id}", "a/b.tsx"]
 
     def got(*found):
@@ -492,6 +494,11 @@ def test_g210_readers_another_assessors_own_catch_of_a_plant_is_no_false_alarm_a
     for who, at, why, n in (("c", both, "other", 1), ("c", ["GET /c1", "a/b.tsx"], None, 2), ("c", ["a/b.tsx"], None, 1),
                             ("c", ["GET /y/{id}", "GET /c1"], None, 1), ("a", both, None, 1)):
         assert got(("a", both[:1], None), (who, at, why)) == (1, n), (who, at, why)
+    #  nor is a plant another has caught a cover for an assessor's other findings: one each, and the rest are what they are without it
+    for i, c in enumerate(PAIR["clean"][1:]):
+        monkeypatch.setitem(c, "surface", f"a/c{i}.tsx")
+    many = [("c", ["GET /y/{id}", c["surface"]], None) for c in PAIR["clean"]]
+    assert got(*many) == (1, 5) == got(("a", both[:1], None), *many)
 
 
 def test_g210_readers_one_finding_of_several_assessors_is_let_off_only_when_every_copy_stands():
@@ -601,13 +608,23 @@ def test_g210_readers_have_accounts_in_a_sandbox_with_no_plant_and_a_way_to_stop
     assert ask("open")[0] == 2 and not told and not into.exists(), "a reader was given a sandbox with plants"
     planted.unlink()
     assert ask("close")[0] == 2 and not told
+    #  a launch's: its sandbox has accounts, its folder a door, and neither command touches the one or the other
+    launch, held = tmp_path / "L", root / "secrets" / acc.HELD
+    for d in (launch, held.parent):
+        d.mkdir()
+    held.write_text("[]", encoding="utf-8")
+    door(root, 7, launch)
+    assert ask("open")[0] == 2 and not into.exists() and acc.main(["close", str(root), str(launch)]) == 2 and not told
+    held.unlink()
     code, out = ask("open")
+    assert acc.main(["close", str(launch), str(into)]) == 2 and acc.main(["close", str(root), str(launch)]) == 2 and "closed" not in told
     assert code == 0 and "nobody at http://127.0.0.1:8" in out and "owner at http://127.0.0.1:9" in out and "entity E1" in out
     assert "made-up-word" not in out and told == [("http://127.0.0.1:7", list(acc.CHILD_SLICES))]
     assert ask("open")[0] == 2, "its folder is new each time"
     monkeypatch.setattr(acc, "close_accounts", lambda r, d: None)
     assert ask("close")[0] == 2, "what still answers is said"
     monkeypatch.setattr(acc, "close_accounts", lambda r, d: live.clear())
+    (into / "door.json").unlink()                            # as when open was broken off before its door
     assert ask("close")[0] == 0 and not live
     assert ask("open")[0] == 2
 

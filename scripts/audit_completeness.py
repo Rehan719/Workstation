@@ -165,13 +165,25 @@ def reasons(run: dict, declared: List[str], ledger_commit: str,
     return out
 
 
+def not_reached(result: dict) -> Dict[str, List[str]]:
+    """G210 - {assessor: the surfaces its written checks say it could not reach}."""
+    checks = result.get("checks") if isinstance(result.get("checks"), dict) else {}
+    said = {who: [str(c.get("surface")) for c in cs or [] if isinstance(c, dict) and str(c.get("not_reached") or "").strip()]
+            for who, cs in sorted(checks.items())}
+    return {who: at for who, at in said.items() if at}
+
+
 def unwritten(run: dict) -> List[str]:
-    """G210 - the surfaces an assessor wrote no check for, a line for each assessor of a slice that left one out. Said, and refusing nothing."""
+    """G210 - the surfaces an assessor wrote no check for, and those it says it could not reach, a line for each assessor of a slice that
+    has one. Said, and refusing nothing."""
     configs = run.get("configurations") if isinstance(run.get("configurations"), dict) else {}
     return [f"{name}: slice {r.get('region')}: assessor {who} wrote no check of {len(gone)} surface(s): {', '.join(map(str, gone))}"
             for name, c in sorted(configs.items()) if isinstance(c, dict)
             for r in c.get("slices") or [] if isinstance(r, dict) and isinstance(r.get("checks_missing"), dict)
-            for who, gone in sorted(r["checks_missing"].items()) if gone]
+            for who, gone in sorted(r["checks_missing"].items()) if gone] + [
+                f"{name}: slice {r.get('region')}: assessor {who} could not reach {len(at)} surface(s): {', '.join(at)}"
+                for name, c in sorted(configs.items()) if isinstance(c, dict)
+                for r in c.get("slices") or [] if isinstance(r, dict) for who, at in not_reached(r).items()]
 
 
 def _environments():

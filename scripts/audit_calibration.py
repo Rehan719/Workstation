@@ -317,8 +317,8 @@ def arabic_in(obj: Any) -> bool:
 
 
 #  G210 - a letter may be written by its number: \u0628, \u{628}, \xd8\xa8, &#1576; or &#x628;, %D8%A8. Each is read as the letter
-_ESCAPED = re.compile(r"\\+u\{([0-9a-fA-F]{1,6})\}|\\+u([0-9a-fA-F]{4})|\\+U([0-9a-fA-F]{8})|&(?:amp;)*#[xX]([0-9a-fA-F]{1,8});?|"
-                      r"&(?:amp;)*#([0-9]{1,8});?|((?:%(?:25)*[0-9a-fA-F]{2})+)|((?:\\+x[0-9a-fA-F]{2})+)")
+_ESCAPED = re.compile(r"\\+u\{0*([0-9a-fA-F]{1,6})\}|\\+u([0-9a-fA-F]{4})|\\+U([0-9a-fA-F]{8})|&(?:amp;)*#[xX]0*([0-9a-fA-F]{1,8});?|"
+                      r"&(?:amp;)*#0*([0-9]{1,8});?|((?:%(?:25)*[0-9a-fA-F]{2})+)|((?:\\+x[0-9a-fA-F]{2})+)")
 _BYTE = re.compile(r"(?:%(?:25)*|\\+x)([0-9a-fA-F]{2})")
 
 
@@ -1176,13 +1176,13 @@ def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]]
     #  G205: each assessor's list by itself. The same fault found by several is one catch: where two plants share a place and a reason,
     #  counted together it would pass for the other too
     true_at: Dict[str, int] = {}
+    credited: Set[int] = set()
     for who in sorted({str(findings[i].get("assessor") or "") for i in wants}):
         for pid, i in _one_each({i: w for i, w in wants.items() if str(findings[i].get("assessor") or "") == who}).items():
             true_at.setdefault(pid, i)
-    #  and another assessor's finding that would by itself be the catch of a credited plant is read as that one is (G210: whichever of
-    #  the plant's places each names, and however it writes them)
-    credited = set(true_at.values()) | {i for i, w in wants.items() if any(
-        pid in true_at and findings[i].get("assessor") != findings[true_at[pid]].get("assessor") for pid in w)}
+            credited.add(i)
+    #  and each assessor's own catch of a plant is a catch, whoever's is counted (G210: whichever of the plant's places each names, and
+    #  however it writes them): one a plant for each assessor, so that a caught plant is no cover for more findings at clean places
     for pid in true_at:
         a_flags.setdefault(pid, []).append(next(p["must_flag"] for p in kit["planted"] if p["id"] == pid))
     #  each place by itself: a sound surface named beside a planted one is a false alarm too, but for the other half of the one
