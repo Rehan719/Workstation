@@ -349,7 +349,7 @@ def open_for_a_reader(root: Path, into: Path) -> List[str]:
     if into.exists() or any(a == b or a in b.parents for a in (root, ROOT, sb.header_dir(root)) for b in (into,)):
         raise ValueError("DIR is a new folder outside the sandbox and the repository")
     into.mkdir(parents=True)
-    (into / READERS).write_text(json.dumps({"root": str(root)}), encoding="utf-8")
+    (into / READERS).write_bytes(json.dumps({"root": str(root)}).encode())
     try:
         held = open_accounts(root, f"http://127.0.0.1:{port}", list(CHILD_SLICES))
         at = {role: p for p, role in open_door(root, int(port), into).items()}
