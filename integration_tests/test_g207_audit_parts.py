@@ -640,6 +640,33 @@ def test_g207_close_never_says_closed_while_the_server_still_answers(w):
     assert aa.main(["close", str(L.dir)]) == 0
 
 
+def test_g207_close_only_a_refused_connection_says_that_nothing_is_there(w, monkeypatch):
+    import errno
+    import types
+    said = [errno.ETIMEDOUT]
+
+    class Asked:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return None
+
+        def settimeout(self, _s):
+            return None
+
+        def connect_ex(self, _at):
+            return said[0]
+    monkeypatch.setattr(sb, "answers", lambda _p: False)
+    monkeypatch.setattr(aa, "socket", types.SimpleNamespace(socket=lambda *_: Asked(), AF_INET=0, SOCK_STREAM=0))
+    monkeypatch.setattr(aa, "range", lambda n: [0], raising=False)
+    L = Part(w, 1, 2, served=4321)
+    assert aa.main(["close", str(L.dir)]) == 2, "a server that took too long to answer was read as gone"
+    said[0] = errno.ECONNREFUSED
+    assert aa.main(["close", str(L.dir)]) == 0
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows refuses a connection when a server's queue is full; the test above holds the rule there")
 def test_g207_close_a_server_too_busy_to_take_a_connection_is_not_gone(w):
     import socket
     import socketserver
