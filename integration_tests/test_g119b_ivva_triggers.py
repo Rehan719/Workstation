@@ -39,8 +39,11 @@ HEAD = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_out
 @pytest.fixture
 def sw(monkeypatch):
     """The Owner's switches, as this test sets them (never the saved ones)."""
-    from agentic_core.ivva import agency, triggers as T
+    from agentic_core.ivva import agency, triggers as T, worker
     on = set()
+    #  the tree holds passing calibrations since 29 December 2026, and one that is due again is filed beside what these tests
+    #  count; that it is filed is test_g120_audit_evidence.py's
+    monkeypatch.setattr(worker, "recalibration_due", lambda files: [])
     monkeypatch.setattr(T, "_switch", lambda name: name in on)
     monkeypatch.setattr(agency, "switch_on", lambda: agency.SWITCH in on)
     return on
