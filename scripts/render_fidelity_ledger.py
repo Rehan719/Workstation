@@ -727,6 +727,7 @@ def render_edition18(run, head, date, slices=None, checker=None):
             f"{n}: {', '.join(r[:3])}" for n, r in sorted(refused.items())))
     #  G207: one joined from parts is shown only when each part, and every launch left aside, is what it must be
     from scripts.audit_calibration import arabic_in
+    from scripts.audit_completeness import not_reached
     if arabic_in(run):                                       # G210
         raise SystemExit("REFUSING TO WRITE: the run record holds Arabic script, and a run record never does")
     from scripts import audit_environments as ae
@@ -797,6 +798,8 @@ def render_edition18(run, head, date, slices=None, checker=None):
             for who, gone in sorted((r.get("checks_missing") or {}).items()):
                 if gone:                                     # G210: said, and refusing nothing
                     out.append(f"- assessor {who} wrote no check of {len(gone)} surface(s): " + ", ".join(clip(x) for x in gone))
+            for who, at in not_reached(r).items():
+                out.append(f"- assessor {who} could not reach {len(at)} surface(s): " + ", ".join(clip(x) for x in at))
             out.append("")
     out += ["## The counts", ""]
     for name in ran_conf:
