@@ -6,9 +6,10 @@
         # (python -m agentic_core.owner_signing sign --key ... --digest DIGEST). {"key", "signature"} is then added to
         # docs/assurance/ENVIRONMENTS.json "launcher_keys"; a key the Owner's pinned key did not sign counts for nothing
     python scripts/audit_auditors.py args --run RUN --date D --into ARGS.json [--configuration C] [--commit C] [--slices SLICES.json]
-                                          [--kit KIT] [--packet PACKET.json]
+                                          [--kit KIT] [--packet PACKET.json] [--part N --of M]
         # G183: the workflow's arguments for one run, written to a new file and never shown: a calibration's come out of its kit,
         # which the coordinator does not open, and without that kit's own ids and reasons. RUN: one of prepare's, or holdout
+        # G207: --part N --of M: the Nth of M near equal shares of the declared slices, in their order; the caller picks no slice
     python scripts/audit_auditors.py serve ROOT         # the sandbox's server, in a box too: an auditor signed in as its
         # administrator asks it for things, so it must not be able to read the repository, the plants' header or the key
     python scripts/audit_auditors.py prepare ROOT CONFIGURATION --into DIR --run counted|calibration|reproduction
@@ -20,13 +21,18 @@
     python scripts/audit_auditors.py start DIR --login CONFIGURATION_FOLDER [--claude FILE] [-- -p "..."]
         # the session, in the box: a root of its own that holds the system, the code copy (read only) and the launch, and
         # neither the repository, the plants' header, the key, the passwords nor any other session's files
-        # (in a separate account instead: python3 -I DIR/guard.py start DIR/launch.json --login ... there)
+        # (in a separate account instead: python3 -I DIR/guard.py start DIR/launch.json --login ... there; never a counted run)
         # G200: with no prompt given, it asks the session for the launch's one workflow, which carries its own arguments
     python scripts/audit_auditors.py record DIR --login CONFIGURATION_FOLDER > RECORD.json
         # G200: the run's record as Claude Code itself kept it, never as the session's model retold it: of this launch's
         # workflow alone (the script it ran is the launch's, by digest), whole and once. The folder of its transcripts is said
         # on stderr. Exit 2 and nothing on stdout when there is none
     python scripts/audit_auditors.py close DIR          # the accounts closed and the sandbox sealed: before the scan
+    python scripts/audit_auditors.py void DIR
+        # G207: a counted launch that was closed and broke off is declared void, for good: only when what it left shows why (not
+        # seen to end, no whole record, a slice that did not complete, a scan that is not clean, DAMAGE to its files, BEGUN BY
+        # HAND, ANSWERED BEFORE START). One that counts is refused. Until then no other launch of the same part, or of the whole run, is made
+    python scripts/audit_auditors.py ledger             # G207: how many counted launches the ledger holds, and its file's digest
     python scripts/audit_auditors.py scan RECORD.json DIR TRANSCRIPTS... > SCAN.json
         # exit 0 clean, 1 not clean or not known (each reason), 2 nothing could be read
     python scripts/audit_auditors.py verify SCAN.json TRANSCRIPTS...    # every transcript still the one that was scanned
@@ -48,15 +54,26 @@ the same user, so no file can be kept from them, no launch-check can call them i
 E3, E4 or E5. The auditors' session is therefore always a new one, and a person signs it in. THE OWNER'S SIGNATURE on the
 public half says that the Owner accepted this key for the audit, so no session can record one of its own; it does not say
 that the machine, or the coordinator who holds the private half, told the truth.
+
+THE COUNTED LAUNCHES ARE NUMBERED (G207), one numbering for every commit, in a ledger beside the key (LEDGER: append only, locked): each
+signed statement carries its number and the digest of the statement before it. `start` writes there when the session ends what it
+left, by digest, and how many answers the door gave: only that is scanned, and a session not seen to end never counts. THE LIMIT is
+the key's: whoever holds it can begin another ledger. Whoever can only write the ledger's file can cut it back at the
+end of a line, and nothing in it shows that: so the `ledger` command's two numbers are said outside this machine after each `prepare`,
+each `start` and each scan. A launch whose whole record was once scanned clean is never void again. And a launch can be made void by damaging its files, or by a session or a request
+before `start`: the note names it (DAMAGE, BEGUN BY HAND, ANSWERED BEFORE START), and the edition prints it.
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
+import errno
 import hashlib
 import json
 import os
 import re
 import shutil
+import socket
 import sys
 import time
 from pathlib import Path
@@ -75,6 +92,7 @@ WORKFLOWS = {"counted": "fidelity_audit_final.js", "calibration": "fidelity_audi
 KEY_DIR = "audit_launcher_key"
 KEY_RECORD = "audit-launcher-key"
 STATEMENT, SCAN, LAUNCH = "audit-environment", "auditor-scan", "auditor-launch"
+LEDGER, VOID, LAUNCHES, GENESIS = "counted_launches.jsonl", "audit-launch-void", "counted-launches", "0" * 64      # G207
 #  the repository's own notes and register: an auditor measures the product, and is not told what its builders said of it
 #  (the pages the product serves stay surfaces). A name ending in / is a folder; * is any ending.
 NOTES = ("docs/FABLE_DELIVERY_PROMPT.md", "docs/FOLLOWUPS.json", "docs/AUTONOMOUS_PROGRESS.md", "docs/VISION_FIDELITY_LEDGER*",
@@ -173,6 +191,152 @@ def sealed_problem(doc: Any, kind: str) -> Optional[str]:
     return None
 
 
+# ── G207: the counted launches, numbered ────────────────────────────────────────────────────────────────────────────
+def _synced(files: Iterable[Path], top: Path) -> None:
+    """Files, and their folders up to `top`, on the disk before a row vouches for them (a power cut)."""
+    files = [Path(f) for f in files if Path(f).is_file()]
+    for p in [*files, *({d for f in files for d in f.parents if d == top or top in d.parents} if os.name != "nt" else ())]:
+        fd = os.open(p, (os.O_RDWR if os.name == "nt" else os.O_RDONLY) | getattr(os, "O_BINARY", 0))  # Windows opens no folder, and syncs only what may be written
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+
+def _ledger_rows(raw: bytes) -> "tuple[List[Dict[str, Any]], List[str]]":
+    """(the rows, the text at its end that a power cut tore and no row has kept yet). Torn text stays where it is, and the next row
+    added is {"torn": [that text]}: a line that cannot be read and is not said so is ValueError."""
+    rows, torn = [], []
+    for x in raw.split(b"\n")[:None if raw and not raw.endswith(b"\n") else -1]:
+        text = x.decode("utf-8", "backslashreplace")
+        try:
+            row = json.loads(text)
+        except ValueError:
+            row = None
+        if row is None and (not torn or text.startswith('{"torn"'[:max(len(text), 1)])):      # after the first, only the row that was to say so
+            torn.append(text)
+        elif isinstance(row, dict) and row.get("torn", []) == torn:
+            rows.append(row)
+            torn = []
+        else:
+            raise ValueError(f"the ledger of the counted launches ({LEDGER}, beside the key) cannot be read whole, so no launch is numbered")
+    return rows, torn
+
+
+@contextlib.contextmanager
+def ledger(key: Any):
+    """(its rows, what adds one) of the launcher's own ledger, locked while it is read and added to. A row is a counted launch's
+    signed statement, after {"made", "at", "launch", "served"}: what its folder holds; {"started", "login"} before its session begins,
+    {"ended", ...} after (`_ended`), {"counted"} when its whole record was scanned clean, {"void": its signed note}, or {"torn"}."""
+    p = Path(key).parent / LEDGER
+    with os.fdopen(os.open(p, os.O_RDWR | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o600), "r+b") as fh:
+        if os.name == "nt":
+            import msvcrt
+
+            def hold(how: int) -> None:
+                fh.seek(2 ** 30)                             # past the rows: a byte that is locked cannot be read on Windows
+                msvcrt.locking(fh.fileno(), how, 1)
+            take, leave = (lambda: hold(msvcrt.LK_LOCK)), (lambda: hold(msvcrt.LK_UNLCK))
+        else:
+            import fcntl
+            take, leave = (lambda: fcntl.flock(fh, fcntl.LOCK_EX)), (lambda: fcntl.flock(fh, fcntl.LOCK_UN))
+        take()
+        try:
+            fh.seek(0)
+            raw = fh.read()
+            rows, torn = _ledger_rows(raw)
+            owed = [{"torn": torn}] if torn else []
+            rows += owed
+            before = b"\n" if raw and not raw.endswith(b"\n") else b""
+
+            def add(row: Dict[str, Any]) -> None:
+                nonlocal before
+                fh.seek(0, os.SEEK_END)
+                fh.write(before + b"".join(canonical(r) + b"\n" for r in [*owed, row]))
+                fh.flush()
+                _synced([p], p.parent)
+                before = b""
+                owed.clear()
+                rows.append(row)
+            yield rows, add
+        finally:
+            leave()
+
+
+def made(rows: List[Dict[str, Any]], into: Path) -> "tuple[Dict[str, Any], Dict[str, Any], Any]":
+    """(the launch, its signed statement, its server's port) the ledger holds of a launch's folder, or ValueError."""
+    signed = {r["launch_id"]: r for r in rows if r.get("kind") == STATEMENT}
+    for r in reversed(rows):
+        if r.get("at") == str(Path(into).resolve()) and r.get("made") in signed:
+            return r["launch"], signed[r["made"]], r["served"]
+    raise ValueError("this launch is not in the ledger beside this key")
+
+
+def launched(rows: List[Dict[str, Any]], commit: Any, configuration: Any) -> List[Dict[str, Any]]:
+    """The statements of the counted launches of one commit and configuration, in their order."""
+    return [r for r in rows if r.get("kind") == STATEMENT and (r.get("commit"), r.get("configuration")) == (commit, configuration)]
+
+
+def voided(rows: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+    """{launch id: the signed note} of the launches declared void."""
+    return {r["void"]["statement"]["launch_id"]: r["void"] for r in rows if "void" in r}
+
+
+def launches(rows: List[Dict[str, Any]], commit: Any, key: Any) -> Dict[str, Any]:
+    """What a joined record says of the whole ledger, signed: every counted launch there is, by number, commit, configuration and digest."""
+    held = [[r.get("commit"), r.get("configuration"), digest(r)] for r in rows if r.get("kind") == STATEMENT]
+    return seal({"kind": LAUNCHES, "held": held, "other_commits": sum(c != commit for c, _conf, _sha in held),
+                 "torn_rows": sum("torn" in r for r in rows)}, key)
+
+
+def part_name(part: Any) -> str:
+    return f"part {part.get('part')} of {part.get('of')}" if isinstance(part, dict) else "the whole run"
+
+
+def _may_follow(rows: List[Dict[str, Any]], commit: Any, configuration: Any, part: Optional[Dict[str, Any]]) -> None:
+    """ValueError when this launch could give a second answer: a part, or the whole run, is launched again only once its launch before is
+    void, and a part beside no launch that is not another part of the same split."""
+    void = voided(rows)
+    for st in launched(rows, commit, configuration):
+        was = st.get("part")
+        if st["launch_id"] in void:
+            continue
+        if not part or not was or was["part"] == part["part"] or (was["of"], was["slices_sha256"]) != (part["of"], part["slices_sha256"]):
+            raise ValueError(f"launch number {st['launch_number']} of this commit ({part_name(was)}) is not void, and {part_name(part)} would be a "
+                             "second answer beside it: it is used, or, if it broke off, declared void first (python "
+                             "scripts/audit_auditors.py void its folder)")
+
+
+def share(items: List[Any], of: int) -> List[List[Any]]:
+    """The items in `of` near equal runs, in their order: the one split there is."""
+    size, more = divmod(len(items), of)
+    return [items[i * size + min(i, more):(i + 1) * size + min(i + 1, more)] for i in range(of)]
+
+
+def part_of(slices: Dict[str, Any], part: Any, of: Any) -> Dict[str, Any]:
+    """{"slices": the slices document with this part's only, "part": what the signed statement says of it}, or ValueError."""
+    from scripts import audit_completeness as comp
+    held = slices["slices"]
+    if type(part) is not int or type(of) is not int or not 1 <= part <= of <= len(held):
+        raise ValueError(f"--part N --of M: N from 1 to M, and M no more than the {len(held)} slices")
+    if [str(s.get("id")) for s in held] != comp.declared_slices(json.loads(comp.SLICES.read_text(encoding="utf-8"))):
+        raise ValueError("a run in parts is of every declared slice in its order, and this slices file is not docs/AUDIT_SLICES.json's")
+    return {"slices": {**slices, "slices": share(held, of)[part - 1]}, "part": {"part": part, "of": of, "slices_sha256": digest(slices)}}
+
+
+def _stated_part(run: str, args: Any) -> Optional[Dict[str, Any]]:
+    """What a statement says of the part it launches, with the slices it is really given: what the join computes again."""
+    p = (args or {}).get("part")
+    if p is None:
+        return None
+    given = args.get("slices")
+    ids = [str(s.get("id")) for s in given["slices"]] if isinstance(given, dict) and given.get("slices") else []
+    if run != "counted" or not ids or not isinstance(p, dict) or set(p) != {"part", "of", "slices_sha256"} or \
+            type(p["part"]) is not int or type(p["of"]) is not int or not 1 <= p["part"] <= p["of"] or not _HEX64.fullmatch(str(p["slices_sha256"])):
+        raise ValueError("only a counted run is launched in parts, and its arguments are the ones args --part N --of M wrote")
+    return {**p, "slices": ids, "given_sha256": digest(given)}
+
+
 # ── the launch ──────────────────────────────────────────────────────────────────────────────────────────────────────
 def _port(base: str) -> int:
     m = re.fullmatch(r"http://127\.0\.0\.1:(\d{2,5})", base or "")
@@ -216,7 +380,7 @@ def _placed(root: Path, into: Path, run: str, key: Path) -> None:
 
 
 def arguments(run: str, configuration: str, commit: str, date: str, slices: Optional[Dict[str, Any]] = None, kit: Optional[str] = None,
-              packet: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+              packet: Optional[Dict[str, Any]] = None, part: Optional[int] = None, of: Optional[int] = None) -> Dict[str, Any]:
     """G183: what the workflow is given for one run (ARGS.json), or ValueError with what is missing.
 
     A calibration's false findings are put to the refuter among the assessor's own, unmarked. So neither their id nor why they
@@ -224,6 +388,8 @@ def arguments(run: str, configuration: str, commit: str, date: str, slices: Opti
     words: left out, it read "undefined" to the refuter and marked each of them."""
     from scripts import audit_calibration as ac
     base = {"head": commit, "date": date}
+    if (part, of) != (None, None) and run != "counted":
+        raise ValueError("only a counted run is made in parts (--part, --of)")
     if run == "reproduction":
         if not isinstance(packet, dict) or packet.get("kind") != "reproduction-packet":
             raise ValueError("a reproduction is given --packet, the file python scripts/audit_reproduce.py packet wrote")
@@ -237,7 +403,8 @@ def arguments(run: str, configuration: str, commit: str, date: str, slices: Opti
     if run == "holdout":                             # neither counted nor a calibration to the workflow; prepare takes it as a calibration
         return {**base, "slices": slices}
     if run == "counted":
-        return {**base, "slices": slices, "counted": True, "calibrations": json.loads(ac.RESULTS.read_text(encoding="utf-8"))}
+        mine = {"slices": slices} if (part, of) == (None, None) else part_of(slices, part, of)
+        return {**base, **mine, "counted": True, "calibrations": json.loads(ac.RESULTS.read_text(encoding="utf-8"))}
     if not kit:
         raise ValueError("a calibration names its kit (--kit)")
     k = ac.load_kit(ac.kit_path(kit))
@@ -289,7 +456,7 @@ def prepare(root: Path, configuration: str, launch: Dict[str, Any], into: Path, 
     base = at[acc.NOBODY]
     for u in at.values():
         _port(u)
-    st = _measured(root, configuration, launch, run)
+    st, part = _measured(root, configuration, launch, run), _stated_part(run, args)
     into.mkdir(parents=True, exist_ok=True)
     if run != "counted":
         #  G183: launch-check's verdict, which both workflows ask for (args.launch) and a calibration's score --write too (--launch). Taken in the
@@ -325,15 +492,30 @@ def prepare(root: Path, configuration: str, launch: Dict[str, Any], into: Path, 
            "workflow": str(workflow), "key": str(key), "notes": list(NOTES), "answers": list(sb.ANSWER_FILES),
            "guard_sha256": digest(guard.read_bytes()), "settings_sha256": digest(settings.read_bytes()),
            "workflow_sha256": digest(workflow.read_bytes())}
-    statement = seal({"kind": STATEMENT, **st, "run": run, "launch_id": ctx["launch_id"], "auditor_tools": list(ag.TOOLS),
-                      "auditor_folder": "the code copy", "auditor_variables": list(ag.VARIABLES), "auditor_servers": 0,
-                      "accounts": [{"role": a["role"], "sha256": acc.account_digest(a)} for a in accounts],
-                      "guard_sha256": ctx["guard_sha256"], "workflow_sha256": ctx["workflow_sha256"],
-                      "launch_sha256": launch_digest(ctx), "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, key)
-    ctx["statement_sha256"] = digest(statement)
-    for name, doc in (("launch.json", ctx), ("statement.json", statement), ("args.json", args)):
-        (into / name).write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8", newline="\n")
-    return statement
+    statement = {"kind": STATEMENT, **st, "run": run, "launch_id": ctx["launch_id"], "auditor_tools": list(ag.TOOLS),
+                 "auditor_folder": "the code copy", "auditor_variables": list(ag.VARIABLES), "auditor_servers": 0,
+                 "accounts": [{"role": a["role"], "sha256": acc.account_digest(a)} for a in accounts],
+                 "guard_sha256": ctx["guard_sha256"], "workflow_sha256": ctx["workflow_sha256"],
+                 "launch_sha256": launch_digest(ctx), "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+
+    def written(signed: Dict[str, Any]) -> Dict[str, Any]:
+        ctx["statement_sha256"] = digest(signed)
+        for name, doc in (("launch.json", ctx), ("statement.json", signed), ("args.json", args)):
+            (into / name).write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8", newline="\n")
+        return signed
+    if run != "counted":
+        return written(seal(statement, key))
+    served = ((sb.marker(root) or {}).get("serving") or {}).get("port")
+    with ledger(key) as (rows, add):                         # G207: and nothing of it starts that is not in the ledger
+        _may_follow(rows, st.get("commit"), st.get("configuration"), part)
+        before = [r for r in rows if r.get("kind") == STATEMENT]
+        signed = written(seal({**statement, **({"part": part} if part else {}), "launch_number": len(before) + 1,
+                               "launch_before": digest(before[-1]) if before else GENESIS,
+                               "launches_here": len(launched(rows, st.get("commit"), st.get("configuration")))}, key))
+        _synced(into.rglob("*"), into.parent)
+        add({"made": launch_id, "at": str(into), "launch": ctx, "served": served})
+        add(signed)
+    return signed
 
 
 _TAKES_ARGS = "const A = (typeof args === 'object' && args) || {}\n"
@@ -351,20 +533,35 @@ def carrying(script: str, args: Dict[str, Any]) -> str:
     return script.replace(_TAKES_ARGS, f"const A = {held}\n")
 
 
-def kept_run(ctx: Dict[str, Any], login: Path) -> "tuple[Dict[str, Any], Path]":
-    """G200: (the record this launch's workflow returned, the folder of its transcripts), from what Claude Code itself wrote
-    under the login folder; or ValueError. Taken only when the script it ran is this launch's own, by digest."""
+class Unread(ValueError):
+    """A kept run could not be read: perhaps another session's, half written."""
+
+
+def _kept(ctx: Dict[str, Any], login: Path) -> "tuple[List[tuple], int]":
+    """([(file, its record, or None when it cannot be read)] of every kept run that names this launch's workflow, how many files could not
+    be read). One that cannot, and does not name it, is another session's."""
     mine, unread = [], 0
     for p in sorted(Path(login).resolve().glob("projects/*/*/workflows/wf_*.json")):
+        raw = b""
         try:
-            d = json.loads(p.read_text(encoding="utf-8"))
+            raw = p.read_bytes()
+            d = json.loads(raw)
         except (OSError, ValueError):
             unread += 1
+            if json.dumps(ctx["workflow"])[1:-1].encode() in raw:
+                mine.append((p, None))
             continue
         if isinstance(d, dict) and d.get("scriptPath") == ctx["workflow"]:
             mine.append((p, d))
-    if len(mine) != 1 or unread:
-        raise ValueError(f"Claude Code kept {len(mine) or 'no'} run(s) of this launch's workflow" + (
+    return mine, unread
+
+
+def kept_run(ctx: Dict[str, Any], login: Path) -> "tuple[Dict[str, Any], Path]":
+    """G200: (the record this launch's workflow returned, the folder of its transcripts), from what Claude Code itself wrote
+    under the login folder; or ValueError. Taken only when the script it ran is this launch's own, by digest."""
+    mine, unread = _kept(ctx, login)
+    if len(mine) != 1 or mine[0][1] is None:
+        raise (Unread if unread else ValueError)(f"Claude Code kept {len(mine) or 'no'} run(s) of this launch's workflow" + (
             f" ({unread} kept run(s) could not be read)" if unread else "") + ": " + (
             "no auditor is known to have run" if not mine else "a launch is one run, and none is taken unless it is known to be the only one"))
     p, d = mine[0]
@@ -389,6 +586,10 @@ def open_launch(root: Path, configuration: str, into: Path, run: str, args: Opti
     if not head or head.get("torn_down"):
         raise ValueError(("this sandbox is sealed: each is used for one launch" if head else "there is no sandbox at ROOT")
                          + "; make one (python scripts/audit_calibration.py backend --into ROOT --configuration " + configuration + ")")
+    part = _stated_part(run, args)
+    if run == "counted" and Path(key or key_path()).is_file():                       # G207: asked again where the number is taken
+        with ledger(key or key_path()) as (rows, _add):
+            _may_follow(rows, head.get("made_from_commit"), head.get("configuration"), part)
     port = (head.get("serving") or {}).get("port")
     if not port or not sb.answers(int(port)):
         raise ValueError("the sandbox is not being served (python scripts/audit_auditors.py serve ROOT)")
@@ -538,9 +739,29 @@ def start(into: Path, login: Path, claude: str, args: List[str]) -> int:
         raise ValueError("this machine has no socat, which Claude Code's own box needs: no auditor's command would run, and they would "
                          "judge the system without once calling it (on Ubuntu: sudo apt-get install socat). Nothing was started")
     used = into / "agents" / "ledger.jsonl"
-    before = used.exists()
+    before, counted = used.exists(), ctx.get("run") == "counted"
+    if counted:                                              # G207: one session, begun here, and nothing of it there before
+        with ledger(ctx["key"]) as (rows, add):
+            try:
+                known = made(rows, into)[0] == ctx and ctx["launch_id"] not in voided(rows)
+            except ValueError:
+                known = False
+            if not known:
+                raise ValueError("this launch is not in the launcher's ledger of counted launches, or was declared void: nothing was started")
+            mine = _sessions(rows, ctx)
+            if before or _kept(ctx, login)[0] or (mine and mine[-1].get("begun") is not False):
+                raise ValueError("a session of this launch has begun already, here or by hand, and a counted launch is one session: nothing was started")
+            door = _answered(ctx)
+            if door != 0:
+                raise ValueError("the accounts' door has answered someone before the session, so this launch never counts: nothing was started. "
+                                 "Close it, declare it void, and make another")
+            add({"started": ctx["launch_id"], "login": str(login)})
     code = subprocess.run([*cmd, os.path.realpath(sys.executable), "-I", str(into / "guard.py"), "start", str(into / "launch.json"),
                            "--login", str(login), "--claude", str(real), "--", *args]).returncode
+    if counted:                                              # digested before anyone reads it: what is scanned afterwards is this, or nothing
+        row = _ended(ctx, login, door)
+        with ledger(ctx["key"]) as (_rows, add):
+            add(row)
     if code and not before and used.exists():
         print(f"The session began and ended with exit {code}: what it said is above. This launch is used: close it (python "
               f"scripts/audit_auditors.py close {into}) and make another, of a new sandbox.", file=sys.stderr)
@@ -799,8 +1020,9 @@ def work_digest(record: Dict[str, Any]) -> str:
 
 
 def scan(record: Dict[str, Any], ctx: Dict[str, Any], statement: Dict[str, Any], transcripts: List[Path],
-         key: Any) -> Dict[str, Any]:
-    """The signed scan of a run's auditors: counts and digests only."""
+         key: Any, door: Optional[int] = None) -> Dict[str, Any]:
+    """The signed scan of a run's auditors: counts and digests only. `door`: how many answers a counted launch's door had given when its
+    session ended (G207), in place of what its file says now."""
     why: Dict[str, int] = {}
     found: Dict[str, int] = {}
     refused: Dict[str, int] = {}
@@ -880,7 +1102,7 @@ def scan(record: Dict[str, Any], ctx: Dict[str, Any], statement: Dict[str, Any],
     reached = {r["call"] for r in rows if r["ran"]["calls_to_the_sandbox"]}
     labels = {c.get("call"): str(c.get("label")) for c in said.get("calls") or [] if isinstance(c, dict)}
     try:
-        answered = (Path(ctx["dir"]) / acc.ANSWERED).stat().st_size
+        answered = (Path(ctx["dir"]) / acc.ANSWERED).stat().st_size if door is None else door
     except OSError:
         answered = None
     used = {"auditors": len(reached), "assessors_who_never_called": sum(
@@ -893,6 +1115,164 @@ def scan(record: Dict[str, Any], ctx: Dict[str, Any], statement: Dict[str, Any],
                  "refused_before_they_ran": dict(sorted(refused.items())), "found": dict(sorted(found.items())),
                  "not_read": dict(sorted(why.items())), "clean": not found and not why and bool(rows),
                  "scanned_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, key)
+
+
+def _answers(ports: Iterable[Any]) -> bool:
+    """Whether anything is still there on one of these ports: only a refused connection says that nothing is. A server too busy to take
+    one within half a second was read as gone (G207)."""
+    for p in ports:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.settimeout(5)
+            if acc.sb.answers(int(p)) or s.connect_ex(("127.0.0.1", int(p))) != errno.ECONNREFUSED:
+                return True
+    return False
+
+
+# ── G207: a counted launch that broke off ─────────────────────────────────────────────────────────────────────────────
+def _answered(ctx: Dict[str, Any]) -> Optional[int]:
+    """How many answers the accounts' door has given, or None when its file is not there."""
+    p = Path(ctx["dir"]) / acc.ANSWERED
+    return p.stat().st_size if p.is_file() else None
+
+
+def _sessions(rows: List[Dict[str, Any]], ctx: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """A launch's {"started"} and {"ended"} rows, in their order."""
+    return [r for r in rows if ctx["launch_id"] in (r.get("started"), r.get("ended"))]
+
+
+def _left(ctx: Dict[str, Any], folder: Path) -> List[List[Path]]:
+    """The files a launch's session left: the run Claude Code kept, its transcripts, the guard's ledger."""
+    return [[folder.parents[2] / "workflows" / f"{folder.name}.json"], files_in([folder]), [Path(ctx["ledger"])]]
+
+
+def _sizes(files: List[List[Path]]) -> List[int]:
+    return [sum(p.stat().st_size for p in some if p.is_file()) for some in files]
+
+
+#  what scripts/audit_calibration.py seal changes of a record; the rest is what the auditors said and were asked
+_SEALED = ("agents", "run_id", "fingerprint", "correlation")
+
+
+def left_digest(ctx: Dict[str, Any], record: Dict[str, Any], transcripts: List[Path]) -> str:
+    """One digest of what a launch's session left and its scan reads: its whole record, its transcripts and the guard's ledger."""
+    return digest([{k: v for k, v in record.items() if k not in _SEALED}, sorted(digest(p.read_bytes()) for p in transcripts),
+                   digest(Path(ctx["ledger"]).read_bytes())])
+
+
+TRIES = 5                                                    # of a kept run that is still being written, a second apart
+
+
+def _ended(ctx: Dict[str, Any], login: Path, door: Optional[int]) -> Dict[str, Any]:
+    """The row of a session that ended: whether it began, the answers the door gave, and its whole record by digest, or why there is none."""
+    row = {"ended": ctx["launch_id"], "answered": _answered(ctx), "left": None}
+    row["begun"] = Path(ctx["ledger"]).exists() or row["answered"] != door or bool(_kept(ctx, login)[0])
+    for n in range(TRIES if row["begun"] else 0):
+        try:
+            got, folder = kept_run(ctx, login)
+            files = _left(ctx, folder)
+            _synced([*files[0], *files[1]], login)
+            _synced([*files[2], Path(ctx["dir"]) / acc.ANSWERED], Path(ctx["dir"]))
+            return {**row, "left": left_digest(ctx, got, files[1]), "kept": str(folder), "sizes": _sizes(files)}
+        except (OSError, ValueError) as why:
+            row["why"] = str(why)
+            if not isinstance(why, Unread):
+                break
+            time.sleep(1 if n + 1 < TRIES else 0)
+    return row
+
+
+def as_it_ended(rows: List[Dict[str, Any]], ctx: Dict[str, Any], record: Dict[str, Any], transcripts: List[Path]) -> int:
+    """How many answers the door had given when the launch's session ended; ValueError when it was not seen to end with a whole record,
+    or is shown with another."""
+    ended = (_sessions(rows, ctx) or [{}])[-1]
+    if not ended.get("left"):
+        raise ValueError("its session was not seen to end with a whole record (python scripts/audit_auditors.py start writes that), so this "
+                         "launch never counts: it is declared void")
+    if left_digest(ctx, record, transcripts) != ended["left"]:
+        raise ValueError("this is not what the launch's session left when it ended (its record, its transcripts, the guard's ledger): "
+                         "nothing is said of it until that is given")
+    return ended["answered"]
+
+
+def void(into: Path, key: Any) -> Dict[str, Any]:
+    """The signed note that a counted launch is void, and why, from what it left where it was started; ValueError when it counts
+    or cannot be looked at. For good: a void launch is never started, scanned or joined afterwards."""
+    with ledger(key) as (rows, add):
+        ctx, st, served = made(rows, into)                   # the launcher's own copy: the folder's may be torn
+        if st["launch_id"] in voided(rows):
+            return voided(rows)[st["launch_id"]]
+        if any(r.get("counted") == st["launch_id"] for r in rows):
+            raise ValueError(f"launch number {st['launch_number']} ({part_name(st.get('part'))}) counts: its whole record was scanned clean, and it is the "
+                             "one used, whatever became of its files")
+        damage = []
+        for name, doc in (("launch.json", ctx), ("statement.json", st)):
+            try:
+                if read(Path(into) / name) != doc:
+                    raise OSError
+            except ValueError:
+                damage.append(f"DAMAGE: its {name} is gone or cannot be read")
+            except OSError:
+                raise ValueError(f"the launch's {name} is not as prepare wrote it") from None
+        unsigned = sealed_problem(st, STATEMENT)
+        if unsigned:
+            raise ValueError(f"the launch's statement is refused: {unsigned}")
+        if ctx.get("guard_sha256") != digest(GUARD.read_bytes()):
+            raise ValueError("this repository's guard is not the launch's: ask from the commit the launch was made from")
+        root, ports = Path(ctx["sandbox"]), [p for p in [*ctx["ports"], served] if p]
+        head = acc.sb.marker(root)
+        if head is None:                                     # nothing can close it then, but what still answers is seen
+            damage.append("DAMAGE: its sandbox's header is gone or cannot be read")
+        if _answers(ports) or head is not None and (not head.get("torn_down") or acc.still_open(root, [])):
+            raise ValueError("the launch is still open, or its sandbox is not torn down: close it first (python scripts/audit_auditors.py close)")
+        if head is None:
+            acc.forget(root)
+        why, slices = _why_void(ctx, st, rows, damage, key)
+        if not why:
+            raise ValueError(f"launch number {st['launch_number']} ({part_name(st.get('part'))}) counts: its record is whole and its scan clean, so it "
+                             "is the one used, whatever it found")
+        note = seal({"kind": VOID, "statement": st, "reasons": why, "slices": slices,
+                     "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, key)
+        add({"void": note})
+    return note
+
+
+def _not_counted(record: Dict[str, Any], st: Dict[str, Any], s: Dict[str, Any]) -> List[str]:
+    """Why a launch's whole record does not count: a slice that did not complete, or its scan."""
+    rows = [r for r in record.get("slices") or [] if isinstance(r, dict)]
+    return ([f"slice {r.get('region')} did not complete" for r in rows if r.get("status") != "ok"] or ([] if rows else ["its record holds no slice"])) \
+        + scan_problems(s, "counted", st.get("commit"), st, work_digest(record), record.get("run_id"))
+
+
+def _why_void(ctx: Dict[str, Any], st: Dict[str, Any], rows: List[Dict[str, Any]], damage: List[str],
+              key: Any) -> "tuple[List[str], List[List[str]]]":
+    """(why it does not count, each slice of its record with its status). No reason means that it counts."""
+    last = (_sessions(rows, ctx) or [None])[-1]
+    unbegun = last is None or last.get("begun") is False
+    door = last["answered"] if last and "ended" in last and not unbegun else _answered(ctx)
+    held: List[List[str]] = []
+    if unbegun:                                              # an accident may not spend the commit: void, and said as what it is
+        why = ["BEGUN BY HAND: a session was begun outside python scripts/audit_auditors.py start"] if Path(ctx["ledger"]).exists() else [
+            "ANSWERED BEFORE START: the accounts' door answered someone, and no session was begun by python scripts/audit_auditors.py start"
+        ] if door != 0 else ["it was never started" if last is None else "its session did not begin"]
+    elif "ended" not in last:
+        why = ["its session was not seen to end"]
+    elif not last["left"]:
+        why = [f"its session left no record that is whole: {last['why']}"]
+    else:
+        files = _left(ctx, Path(last["kept"]))
+        try:
+            record = json.loads(files[0][0].read_bytes())["result"]
+            as_it_ended(rows, ctx, record, files[1])
+        except (OSError, ValueError, LookupError, TypeError, AttributeError) as not_it:
+            if not any(now < then for now, then in zip(_sizes(files), last["sizes"])):
+                raise ValueError(str(not_it)) from None
+            damage, record = [*damage, "DAMAGE: what its session left is shorter than when it ended, or gone"], {}
+        held = [[str(s.get("region")), str(s.get("status"))[:20]] for s in record.get("slices") or [] if isinstance(s, dict)]
+        if damage:
+            why = ["its session had ended with a whole record"]
+        else:
+            why = _not_counted(record, st, scan(record, ctx, st, files[1], key, door))
+    return [*damage, *why, f"the accounts' door had given {'an unknown number of' if door is None else door} answer(s)"] if damage or why else [], held
 
 
 # ── what a reader asks ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -953,6 +1333,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ar.add_argument("--date", required=True)
     for x in ("--slices", "--kit", "--packet"):
         ar.add_argument(x)
+    for x in ("--part", "--of"):
+        ar.add_argument(x, type=int)
     ar.add_argument("--into", required=True)
     sub.add_parser("serve").add_argument("root")
     pr = sub.add_parser("prepare")
@@ -971,6 +1353,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     rc.add_argument("--login", required=True)
     cl = sub.add_parser("close")
     cl.add_argument("dir")
+    sub.add_parser("void").add_argument("dir")
+    sub.add_parser("ledger")
     sc = sub.add_parser("scan")
     sc.add_argument("record")
     sc.add_argument("dir")
@@ -997,7 +1381,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             if into.is_relative_to(ROOT) or into.exists():
                 raise ValueError("--into names a new file outside the repository")
             got = arguments(a.run, a.configuration, commit, a.date, read(a.slices) if a.slices else None, a.kit,
-                            read(a.packet) if a.packet else None)
+                            read(a.packet) if a.packet else None, a.part, a.of)
             with os.fdopen(os.open(into, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as fh:
                 json.dump(got, fh)
             print(f"written: the arguments of one {a.run} run of {commit[:12]} (not shown: a calibration's come from its kit)")
@@ -1021,11 +1405,21 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"the run's transcripts: {folder}", file=sys.stderr)
             return 0
         if a.cmd == "close":
-            ctx = the_launch(Path(a.dir))
-            box_, served = Path(ctx["sandbox"]), ((acc.sb.marker(Path(ctx["sandbox"])) or {}).get("serving") or {}).get("port")
+            held = None
+            if (key_path().parent / LEDGER).is_file():       # G207: a counted launch's port stands there too, whatever its header says now
+                with contextlib.suppress(ValueError), ledger(key_path()) as (rows, _add):
+                    held = made(rows, Path(a.dir))
+            try:
+                ctx = the_launch(Path(a.dir))
+            except ValueError:                               # a power cut may tear it, and its sandbox is closed all the same
+                if not held:
+                    raise
+                ctx = held[0]
+            box_ = Path(ctx["sandbox"])
+            served = {p for p in (((acc.sb.marker(box_) or {}).get("serving") or {}).get("port"), held and held[2]) if p}
             acc.close_accounts(box_, Path(a.dir))
             for _ in range(20):                              # looked at, never taken from what the stop was asked to do
-                left = acc.still_open(box_, ctx.get("ports") or []) or bool(served and acc.sb.answers(int(served)))
+                left = acc.still_open(box_, ctx.get("ports") or []) or _answers([*served, *(ctx.get("ports") or [])])
                 if not left:
                     break
                 time.sleep(0.5)
@@ -1035,6 +1429,16 @@ def main(argv: Optional[List[str]] = None) -> int:
             print("closed: the accounts' door is shut, the server stopped, the sandbox sealed and the passwords removed\n"
                   "next: scan its transcripts, then end the sign-in (claude auth logout, with CLAUDE_CONFIG_DIR its folder)")
             return 0
+        if a.cmd == "void":
+            print(json.dumps(void(Path(a.dir), key_path()), indent=1))
+            return 0
+        if a.cmd == "ledger":
+            rows, raw, p = [], b"", key_path().parent / LEDGER
+            if p.is_file():
+                with ledger(key_path()) as (rows, _add):
+                    raw = p.read_bytes()
+            print(f"{sum(r.get('kind') == STATEMENT for r in rows)} counted launch(es), the ledger's file {digest(raw)}")
+            return 0
         files = files_in(Path(t) for t in a.transcripts)
         if not files:
             print("REFUSING: examined nothing - no transcript is there, so nothing says what the auditors did. That is not a pass.",
@@ -1043,7 +1447,19 @@ def main(argv: Optional[List[str]] = None) -> int:
         if a.cmd == "verify":
             bad = verify(read(a.scan), files)
         else:
-            s = scan(read(a.record), the_launch(Path(a.dir)), read(Path(a.dir) / "statement.json"), files, key_path())
+            rec, ctx, st = read(a.record), the_launch(Path(a.dir)), read(Path(a.dir) / "statement.json")
+            if ctx["run"] == "counted":
+                with ledger(key_path()) as (rows, add):
+                    if ctx["launch_id"] in voided(rows):
+                        raise ValueError("this launch was declared void, and is never taken back")
+                    if made(rows, Path(a.dir))[:2] != (ctx, st):
+                        raise ValueError("the launch's folder is not as prepare wrote it")
+                    door = as_it_ended(rows, ctx, rec, files)
+                    s = scan(rec, ctx, st, files, key_path(), door)
+                    if not _not_counted(rec, st, s) and not any(r.get("counted") == ctx["launch_id"] for r in rows):
+                        add({"counted": ctx["launch_id"]})   # before the scan is shown: from here on it is never void
+            else:
+                s = scan(rec, ctx, st, files, key_path())
             print(json.dumps(s, indent=1))
             bad = [f"{k}: {n}" for part in ("found", "not_read") for k, n in s[part].items()]
         for b in bad:

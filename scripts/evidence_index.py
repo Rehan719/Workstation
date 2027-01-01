@@ -295,19 +295,20 @@ def _reproduced_runs_problems(rec: Dict[str, Any], root: Path) -> List[str]:
     """G120 review 1 - a reproduction is of runs that happened: each run id it names is a configuration of a counted run
     record this index would take, at the commit it measured, and none of those runs' own sandboxes was the reproducer's
     (read from the runs, not only from the reproduction's word)."""
-    at: Dict[str, Dict[str, Any]] = {}
+    from scripts import audit_environments as ae
+    at: Dict[str, List[str]] = {}                            # G207: a run's id, or a part's -> every sandbox of that configuration
     for p in sorted((root / RUNS_DIR).glob("*.json")):
         rel = RUNS_DIR + p.name
         doc = _record(rel, root)
         if isinstance(doc, dict) and isinstance(doc.get("configurations"), dict) and \
                 doc.get("measured_commit") == rec.get("measured_commit") and \
                 class_problem("fidelity_run_record", "E3", rel, root) is None:
-            at.update({c["run_id"]: c for c in doc["configurations"].values()
-                       if isinstance(c, dict) and c.get("ran") is True and isinstance(c.get("run_id"), str)})
+            at.update({v["run_id"]: ae.sandboxes(c) for c in doc["configurations"].values() if isinstance(c, dict) and c.get("ran") is True
+                       for v in ae.pieces(c) if isinstance(v.get("run_id"), str)})
     ids = rec.get("run_ids")
     if not isinstance(ids, list) or not ids or any(not isinstance(i, str) or i not in at for i in ids):
         return ["it names no counted run recorded in docs/fidelity_runs/ at its commit, so nothing was reproduced"]
-    if rec["environment"].get("sandbox_id") in {at[i]["environment"].get("sandbox_id") for i in ids}:
+    if rec["environment"].get("sandbox_id") in {s for i in ids for s in at[i]}:
         return ["it was made in the run's own sandbox: the reproducer's sandbox is fresh"]
     return []
 

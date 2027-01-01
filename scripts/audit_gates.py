@@ -6,6 +6,7 @@ configuration's own sandbox request log, the calibration results, the register a
 can refuse (fail closed); it never approves, releases or decides. Every widening is a person's record.
 
     python scripts/audit_gates.py RUN.json CENSUS.json --sandbox floor=R1 [--sandbox local_model=R2]
+                                  # G207: a run in parts names each part's sandbox: --sandbox floor=R1 --sandbox floor=R2
                                   [--smoke PAGES.json]       # a Playwright smoke's page files, where one exists
     python scripts/audit_gates.py report RUN.json CENSUS.json --states STATES.json --out NEW.md [--sandbox ...]
                                   # W2820a (V08a, G43): the qualification record, to a new file (see report below)
@@ -129,6 +130,31 @@ def sandbox_log(root: Optional[Path], run: Dict[str, Any], conf: str) -> Dict[st
     return {"rows": sb.request_log(Path(root)), "why": None}
 
 
+def gate_b_of(run: Dict[str, Any], conf: str, census: Dict[str, Any], roots: Any, smoke: Optional[List[str]] = None) -> Dict[str, Any]:
+    """G207 - gate B of a run in one piece (its one sandbox), or of each part by its own slices, results and sandbox, which is
+    found by the digest its signed statement names it by: what one part's auditors asked for shows nothing of another's."""
+    from scripts import audit_environments as ae, tester_sandbox as sb
+    cfg = (run.get("configurations") or {}).get(conf) or {}
+    roots = list(roots) if isinstance(roots, (list, tuple)) else [roots]
+    if "parts" not in cfg:
+        log = sandbox_log(roots[0], run, conf) if len(roots) == 1 else {"rows": None, "why": "a run in one piece has one sandbox, and more are named"}
+        return gate_b(run, conf, census, log, smoke)
+    slices = census.get("slices") or []
+    slices = slices if isinstance(slices, list) else [{"id": k, **v} for k, v in slices.items()]
+    named = {ae.sandbox_id(said): r for r in roots if r is not None for said in [sb.marker(Path(r))] if said}
+    reasons, observed, taken = [], {}, set()
+    for n, part in enumerate(ae.pieces(cfg), 1):
+        ids = {s.get("region") for s in part["slices"]}
+        taken |= ids
+        root = named.get((part.get("environment") or {}).get("sandbox_id"))
+        log = sandbox_log(root, run, conf) if root is not None else {"rows": None, "why": "its own sandbox is not among those named (--sandbox)"}
+        got = gate_b({**run, "configurations": {conf: part}}, conf, {"slices": [s for s in slices if s.get("id") in ids]}, log, smoke)
+        reasons += [f"part {n}: {r}" for r in got["reasons"]]
+        observed.update(got["observed"])
+    reasons += [f"{s.get('id')}: no part was given this slice" for s in slices if s.get("id") not in taken]
+    return {"state": FAIL if reasons else PASS, "reasons": reasons, "observed": observed}
+
+
 def gate_b(run: Dict[str, Any], conf: str, census: Dict[str, Any], log: Dict[str, Any],
            smoke: Optional[List[str]] = None) -> Dict[str, Any]:
     if log.get("rows") is None:
@@ -200,10 +226,10 @@ def severity_of(f: Any, v: Any) -> Tuple[str, str]:
 
 
 def gate_c(run: Dict[str, Any], conf: str, register: Dict[str, Any]) -> Dict[str, Any]:
+    from scripts import audit_environments as ae
     cfg = (run.get("configurations") or {}).get(conf) or {}
-    run_id = str(cfg.get("run_id") or "unsealed")
     open_, for_owner = [], []
-    for s in cfg.get("slices") or []:
+    for run_id, s in [(str(p.get("run_id") or "unsealed"), s) for p in ae.pieces(cfg) for s in p.get("slices") or []]:
         if not isinstance(s, dict):
             continue
         verdicts = {v.get("index"): v for v in s.get("verdicts") or [] if isinstance(v, dict)}
@@ -271,7 +297,7 @@ def calibration_refusals(cfg: Dict[str, Any], results: List[Dict[str, Any]], con
     return out
 
 
-def gates(run: Dict[str, Any], census: Dict[str, Any], sandboxes: Dict[str, Optional[Path]],
+def gates(run: Dict[str, Any], census: Dict[str, Any], sandboxes: Dict[str, Any],
           results: List[Dict[str, Any]], register: Dict[str, Any], smoke: Optional[List[str]] = None,
           release: Optional[Dict[str, Any]] = None, manifest: Optional[Dict[str, Any]] = None,
           repo: Path = REPO, stale_marks: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -290,7 +316,7 @@ def gates(run: Dict[str, Any], census: Dict[str, Any], sandboxes: Dict[str, Opti
                 f"not qualified (not run: {why or 'no reason given'})"]}}
             continue
         a = gate_a(run, conf, declared)
-        b = gate_b(run, conf, census, sandbox_log(sandboxes.get(conf), run, conf), smoke)
+        b = gate_b_of(run, conf, census, sandboxes.get(conf), smoke)
         c = gate_c(run, conf, register)
         d_reasons = [f"gate {g} is {x['state']}" for g, x in (("A", a), ("B", b), ("C", c)) if x["state"] != PASS]
         d_reasons += calibration_refusals(cfg, results, conf, repo=repo, measured=run.get("measured_commit"))
@@ -606,6 +632,15 @@ def report(computed: Dict[str, Any], census: Dict[str, Any], run: Dict[str, Any]
     return out
 
 
+def _boxes(given: List[str]) -> Dict[str, List[Optional[Path]]]:
+    """{configuration: the sandboxes named for it}, one for each launch."""
+    out: Dict[str, List[Optional[Path]]] = {}
+    for x in given:
+        k, _, v = x.partition("=")
+        out.setdefault(k, []).append(Path(v) if v else None)
+    return out
+
+
 def _not_there(files: List[str]) -> Optional[str]:
     """G183: which file named is missing or not a JSON record, in words, before any gate is computed."""
     for f in files:
@@ -633,10 +668,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"REFUSED: {missing}")
         return 2
     ac = _ac()
-    boxes: Dict[str, Optional[Path]] = {}
-    for x in a.sandbox:
-        k, _, v = x.partition("=")
-        boxes[k] = Path(v) if v else None
+    boxes = _boxes(a.sandbox)
     from agentic_core import plan_followups as pf
     try:
         got = gates(json.loads(Path(a.run).read_text(encoding="utf-8")),
@@ -665,10 +697,7 @@ def _report_main(argv: List[str]) -> int:
         print(f"REFUSED: {missing}")
         return 2
     ac = _ac()
-    boxes: Dict[str, Optional[Path]] = {}
-    for x in a.sandbox:
-        k, _, v = x.partition("=")
-        boxes[k] = Path(v) if v else None
+    boxes = _boxes(a.sandbox)
     from agentic_core import plan_followups as pf
     run = json.loads(Path(a.run).read_text(encoding="utf-8"))
     census = json.loads(Path(a.census).read_text(encoding="utf-8"))

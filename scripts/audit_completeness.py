@@ -34,7 +34,13 @@ measured_commit.
         W977: the run record above, joined from the records scripts/workflows/fidelity_audit_final.js returns (one
         per configuration, each naming its own) and the reason a configuration did not run; refused (2) when they
         cannot be one record. W1790 (M20): a calibration run's record (pass 0, on a planted sandbox) is refused: it
-        is scored by scripts/audit_calibration.py, and never joined as an audit run"""
+        is scored by scripts/audit_calibration.py, and never joined as an audit run
+    python scripts/audit_completeness.py parts --slices SLICES.json --part SEALED.json STATEMENT.json SCAN.json [--part ...]
+                                               [--not-run CONFIGURATION WHY]
+        G207: the same run record, of a configuration run in parts (audit_auditors.py args --part N --of M). Every other counted
+        launch of the commit is read from the launcher's own ledger, and must have been declared void (audit_auditors.py void);
+        refused (2) when one was not, or the parts are not one whole run (audit_environments.parts_problems). A whole run that was
+        launched again after a void one is joined here too, as its one --part"""
 from __future__ import annotations
 
 import json
@@ -203,6 +209,8 @@ def record(runs: List[dict], not_run: Dict[str, str],
     for n, st in (environments or {}).items():
         if n not in by:
             raise ValueError(f"an environment is stated for the {n} configuration, whose record was not given")
+        if isinstance(st, dict) and "part" in st:            # G207
+            raise ValueError(f"the {n} record is of one part of a run: parts are joined by python scripts/audit_completeness.py parts")
         configurations[n]["environment"] = st
     for n, scan in (auditors or {}).items():
         if n not in by:
@@ -221,6 +229,103 @@ def record(runs: List[dict], not_run: Dict[str, str],
                          "tags: seal each configuration's record first (python scripts/audit_calibration.py seal)")
     joined["end_marker"] = END_MARKER                         # W2805 - last, so a record cut short has none
     return joined
+
+
+def numbered(joined: Dict[str, Any], key: Any = None) -> Dict[str, Any]:
+    """G207 - a joined record of runs in one piece, each numbered launch with what else the launcher's ledger holds; ValueError for one
+    that was declared void. One made before the launches were numbered stays as it is."""
+    _environments()                                          # the repository on the path
+    from scripts import audit_auditors as aa
+    for n, cfg in joined["configurations"].items():
+        st = cfg.get("environment")
+        if isinstance(st, dict) and "launch_number" in st:
+            with aa.ledger(key or aa.key_path()) as (rows, _add):
+                if st.get("launch_id") in aa.voided(rows):
+                    raise ValueError(f"the {n} launch was declared void, and is never taken back")
+                cfg["launches"] = aa.launches(rows, joined["measured_commit"], key or aa.key_path())
+    return joined
+
+
+def parts(given: List[tuple], not_run: Dict[str, str], slices: dict, key: Any) -> Dict[str, Any]:
+    """G207 - the run record of configurations run in parts. `given`: each part's (sealed record, statement, scan); `slices`: the
+    slices file every part was cut from; `key`: the launcher's, whose ledger says which counted launches there were. ValueError
+    with each reason when they are not one whole run. What is shared is written once; what is a launch's own stays with its part."""
+    from scripts import audit_auditors as aa
+    if not given:
+        raise ValueError("examined nothing - no part was given")
+    if [str(s.get("id")) for s in slices.get("slices") or []] != declared_slices(json.loads(SLICES.read_text(encoding="utf-8"))):
+        raise ValueError("--slices is not every declared slice in its order (docs/AUDIT_SLICES.json)")
+    by: Dict[str, List[tuple]] = {}
+    for r, st, scan in given:
+        p = st.get("part") if isinstance(st, dict) else None
+        whole = isinstance(st, dict) and "part" not in st and "launch_number" in st
+        if not isinstance(r, dict) or r.get("counted") is not True or not isinstance(r.get("slices"), list) or aa.sealed_problem(
+                st, aa.STATEMENT) or not (whole or isinstance(p, dict)):
+            raise ValueError("each --part is a counted launch of one part: its sealed record, its statement and its scan")
+        if not whole and p.get("slices_sha256") != aa.digest(slices) or not whole and p.get("given_sha256") != aa.digest(
+                {**slices, "slices": aa.share(slices["slices"], p["of"])[p["part"] - 1]}):
+            raise ValueError(f"{aa.part_name(p)} was not given the slices this file gives it")
+        by.setdefault(str(r.get("configuration")), []).append((r, st, scan))
+    merged, own = [], {}
+    with aa.ledger(key) as (rows, _add):
+        void = aa.voided(rows)
+        for name, held in by.items():
+            held.sort(key=lambda x: (x[1].get("part") or {"part": 0})["part"])
+            first = held[0][0]
+            for k in ("measured_commit", "instrument_digest", "fingerprint", "agents", "correlation", "calibration"):
+                if any(r.get(k) != first.get(k) for r, _st, _scan in held):
+                    raise ValueError(f"the {name} parts do not share one {k}")
+            ids = {st.get("launch_id") for _r, st, _scan in held}
+            made = aa.launched(rows, first.get("measured_commit"), name)
+            if not ids <= {m["launch_id"] for m in made} or ids & set(void):
+                raise ValueError(f"a {name} part's launch is not in the launcher's ledger for this commit, or was declared void")
+            if not ids <= {r.get("ended") for r in rows if r.get("left")}:
+                raise ValueError(f"a {name} part's session was not seen to end with a whole record, so it never counts")
+            left = [m for m in made if m["launch_id"] not in ids]
+            loose = [f"number {m['launch_number']} ({aa.part_name(m.get('part'))})" for m in left if m["launch_id"] not in void]
+            if loose:
+                raise ValueError(f"counted launch {', '.join(loose)} is neither given nor void: give it, or, if it broke off, declare it "
+                                 "void (python scripts/audit_auditors.py void its folder)")
+            own[name] = {"parts": [{"run_id": r.get("run_id"), "slices": [str(s.get("region")) for s in r.get("slices") or []],
+                                    "environment": st, "auditors": scan} for r, st, scan in held],
+                         "void": [void[m["launch_id"]] for m in left],
+                         "launches": aa.launches(rows, first.get("measured_commit"), key)}
+            merged.append({**{k: v for k, v in first.items() if k != "run_id"}, "slices": [s for r, _st, _scan in held for s in r["slices"]]})
+    joined = record(merged, not_run)
+    for name, x in own.items():
+        joined["configurations"][name].update(x)
+    from scripts.audit_calibration import model_ids_in
+    bad = _environments().run_problems(joined) + (["a part names a model"] if model_ids_in(joined) else [])
+    if bad:
+        raise ValueError("; ".join(bad))
+    return joined
+
+
+def _parts_main(argv: List[str]) -> int:
+    given, not_run, slices, i = [], {}, None, 0
+    try:
+        _environments()                                      # the repository on the path
+        from scripts.audit_auditors import key_path, read
+        while i < len(argv):
+            if argv[i] == "--part" and i + 3 < len(argv):
+                given.append(tuple(read(f) for f in argv[i + 1:i + 4]))
+                i += 4
+            elif argv[i] == "--not-run" and i + 2 < len(argv):
+                not_run[argv[i + 1]] = argv[i + 2]
+                i += 3
+            elif argv[i] == "--slices" and i + 1 < len(argv):
+                slices = read(argv[i + 1])
+                i += 2
+            else:
+                raise ValueError(f"{argv[i]} is not read: --slices FILE, --part SEALED STATEMENT SCAN, --not-run CONFIGURATION WHY")
+        if not isinstance(slices, dict):
+            raise ValueError("--slices names the slices file the parts were cut from")
+        joined = parts(given, not_run, slices, key_path())
+    except Exception as e:                                   # noqa: BLE001 - said, never written as a record
+        print(f"REFUSING: no run record is written ({type(e).__name__}: {e}).", file=sys.stderr)
+        return 2
+    print(json.dumps(joined, indent=1, ensure_ascii=False))
+    return 0
 
 
 def _record_main(argv: List[str]) -> int:
@@ -242,6 +347,7 @@ def _record_main(argv: List[str]) -> int:
         runs = [json.loads(pathlib.Path(f).read_text(encoding="utf-8")) for f in files]
         joined = record(runs, not_run, *({n: json.loads(pathlib.Path(f).read_text(encoding="utf-8"))
                                           for n, f in given.items()} for given in (envs, scans)))
+        joined = numbered(joined)
     except Exception as e:                                   # noqa: BLE001 - said, never written as a record
         print(f"REFUSING: no run record is written ({type(e).__name__}: {e}).", file=sys.stderr)
         return 2
@@ -253,6 +359,8 @@ def main(argv: List[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv and argv[0] == "record":
         return _record_main(argv[1:])
+    if argv and argv[0] == "parts":
+        return _parts_main(argv[1:])
     if len(argv) != 2:
         print("usage: python scripts/audit_completeness.py <run.json> <commit the ledger names>")
         return 2
