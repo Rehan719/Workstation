@@ -191,9 +191,13 @@ def _fingerprints(e: Dict[str, Any], root: pathlib.Path) -> List[Any]:
         runs = [_json(f) for f in sorted((root / RUNS_DIR).glob("*.json"))]
     else:
         ids, runs = None, [doc]
-    got = {c.get("run_id"): c.get("fingerprint") for d in runs if isinstance(d, dict)
-           and isinstance(d.get("configurations"), dict) for c in d["configurations"].values()
-           if isinstance(c, dict) and c.get("ran") is True and (ids is None or c.get("run_id") in ids)}
+    from scripts import audit_environments as ae
+    try:                                                # G207: a part by its own run id
+        got = {p.get("run_id"): p.get("fingerprint") for d in runs if isinstance(d, dict)
+               and isinstance(d.get("configurations"), dict) for c in d["configurations"].values()
+               if isinstance(c, dict) and c.get("ran") is True for p in ae.pieces(c) if ids is None or p.get("run_id") in ids}
+    except ValueError:                                  # a shape that is not known rests on nothing known
+        return [None]
     return list(got.values()) if got and (ids is None or set(got) == ids) else [None]
 
 

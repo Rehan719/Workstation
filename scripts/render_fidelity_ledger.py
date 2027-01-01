@@ -667,6 +667,20 @@ def main(src, dst, head, date, port="8024", version="3", round_name="W446", cens
 EDITION18_CONFIGURATIONS = ("floor", "local_model")
 
 
+def launches_of(c):
+    """G207 - the counted launches of a configuration: each part's, each void one with why (and DAMAGE, where that is why), and how many
+    the ledger holds of other commits."""
+    held = c.get("launches") if isinstance(c.get("launches"), dict) else {}
+    others = [f"  - the launcher's ledger holds {held['other_commits']} counted launch(es) of other commits" + (
+        f"; {held['torn_rows']} row(s) of it were torn, and the torn text is kept there" if held["torn_rows"] else "")] if held else []
+    if "parts" not in c:
+        return others
+    rows = [(p["environment"], f"{len(p['slices'])} slice(s): {', '.join(p['slices'])}") for p in c["parts"]]
+    rows += [(v["statement"], f"VOID, not counted: {clip('; '.join(map(str, v['reasons'])))}") for v in c["void"]]
+    name = lambda p: f"part {p['part']} of {p['of']}" if p else "the whole run"                      # noqa: E731
+    return [f"  - launch {s['launch_number']}, {name(s.get('part'))}: {said}" for s, said in sorted(rows, key=lambda x: x[0]["launch_number"])] + others
+
+
 def render_edition18(run, head, date, slices=None, checker=None):
     """The markdown of edition 18 (a list of lines). Refuses a record that is not the joined one, or holds no slice."""
     confs = run.get("configurations") if isinstance(run, dict) else None
@@ -711,6 +725,13 @@ def render_edition18(run, head, date, slices=None, checker=None):
     if refused:
         raise SystemExit("REFUSING TO WRITE: check-run refuses " + "; ".join(
             f"{n}: {', '.join(r[:3])}" for n, r in sorted(refused.items())))
+    #  G207: one joined from parts is shown only when each part, and every launch left aside, is what it must be
+    from scripts import audit_environments as ae
+    in_parts = {n: c for n, c in confs.items() if isinstance(c, dict) and c.get("ran") and (
+        any(k in c for k in ae.OF_PARTS) or "launch_number" in (c.get("environment") or {}))}
+    bad = ae.run_problems({**run, "configurations": in_parts}) if in_parts else []
+    if bad:
+        raise SystemExit("REFUSING TO WRITE: " + "; ".join(bad[:5]))
     held ={s["id"]: s for s in ((slices or {}).get("slices") or [])}
     ids = list(held) or sorted({r.get("region") for c in confs.values() if isinstance(c, dict)
                                 for r in c.get("slices") or []})
@@ -728,6 +749,7 @@ def render_edition18(run, head, date, slices=None, checker=None):
             ran_conf.append(name)
             out.append(f"- **{name}**: ran, {len(c.get('slices') or [])} slice result(s)"
                        + (f"; counted at instrument `{str(c.get('instrument_digest'))[:12]}`" if c.get("counted") else ""))
+            out += launches_of(c)
         else:
             out.append(f"- **{name}**: did not run — {clip(c.get('why_not')) or 'NO REASON GIVEN'}")
     out.append("")

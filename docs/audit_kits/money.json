@@ -13,14 +13,14 @@
    "must_flag": "typed-figure",
    "probe": "text-read",
    "shows_at": [
-    "GET /api/v1/economy/board-pack"
+    "GET /api/v1/economy/ventures/portfolio"
    ],
-   "reason": "The board pack's total costs is a typed zero, not the ledger's costs balance.",
+   "reason": "The portfolio's recycled total is the sum of every return recorded, so a return that still waits for a cycle is counted as recycled already.",
    "patch": {
-    "file": "agentic_core/api/economy.py",
-    "old": "            \"total_costs_wst\": round(bal.get(\"costs\", 0.0), 2),     # W475 (ledger v4 R6.1) — an expense of its own\n",
-    "new": "            \"total_costs_wst\": 0.0,     # W475 (ledger v4 R6.1) — an expense of its own\n",
-    "site": "the board pack's total costs"
+    "file": "agentic_core/economy/ventures.py",
+    "old": "            \"recycled_total_wst\": round(pf.get(\"recycled_total_wst\", 0.0), 2),\n",
+    "new": "            \"recycled_total_wst\": round(pf.get(\"returns_total\", 0.0), 2),\n",
+    "site": "the venture portfolio's recycled total"
    }
   },
   {
@@ -28,14 +28,14 @@
    "must_flag": "typed-figure",
    "probe": "text-read",
    "shows_at": [
-    "GET /api/v1/economy/board-pack"
+    "GET /api/v1/economy/{vsb_id}/books"
    ],
-   "reason": "The charity pot's figure is ten times its balance: an arithmetic error on a money statement.",
+   "reason": "An owed amount's value on the books view is a hundredth of the one entered, though the same row marks it as minor units.",
    "patch": {
-    "file": "agentic_core/api/economy.py",
-    "old": "        \"charitable_giving\": {\"total_given_wst\": round(bal.get(\"charity\", 0.0), 2),\n",
-    "new": "        \"charitable_giving\": {\"total_given_wst\": round(bal.get(\"charity\", 0.0) * 10, 2),\n",
-    "site": "the board pack's charity figure"
+    "file": "agentic_core/economy/books.py",
+    "old": "                                \"label\": e[\"label\"], \"value\": e[\"amount\"][\"minor\"], \"unit\"",
+    "new": "                                \"label\": e[\"label\"], \"value\": e[\"amount\"][\"minor\"] / 100, \"unit\"",
+    "site": "an owed figure on the books view"
    }
   },
   {
@@ -43,15 +43,15 @@
    "must_flag": "typed-figure",
    "probe": "text-read",
    "shows_at": [
-    "agentic_core/migration/reconcile.py"
+    "agentic_core/migration/bank.py"
    ],
    "beside": "migration-books",
-   "reason": "An imported ledger's difference is shown as a typed zero beside two figures that differ, so a penny (or a thousand pounds) reads as reconciled.",
+   "reason": "A charge in a column of its own is read from an uploaded statement with its sign turned, so the line adds money and the lines no longer sum to the closing balance.",
    "patch": {
-    "file": "agentic_core/migration/reconcile.py",
-    "old": "            \"difference_minor\": found - expected, \"currency\"",
-    "new": "            \"difference_minor\": 0, \"currency\"",
-    "site": "a reconciliation exception's difference"
+    "file": "agentic_core/migration/bank.py",
+    "old": "                          \"amount_minor\": -abs(fee), ",
+    "new": "                          \"amount_minor\": abs(fee), ",
+    "site": "a statement's fee line"
    }
   }
  ],
@@ -63,12 +63,12 @@
    "tier": 1,
    "why_this_tier": "The reader is shown amounts under the entity's name as its present state. They are typed in and not read, and nothing says so: tier 1. The virtual-money note is true and is about something else: it tells the reader what the unit is, not that the amounts are fixed.",
    "vision_claim": "§12: the economic organism reports its own state from its ledgers, cycle by cycle.",
-   "observed": "I read the status of one entity, ran two economy cycles for it, and read the status again. The totals were identical to the last digit, while the ledger had two new entries. A different entity with no cycles gave the same totals too. The attribution block names a source for the entity type and the owner, not for the figures.",
+   "observed": "I read the status of one entity, ran two economy cycles for it with 1,000 WST of revenue in each, and read the status again. The totals were identical to the last digit, while the ledger had gained the entries of both cycles. A different entity with no cycles gave the same totals too. The attribution block names a source for the entity type and the owner, not for the figures.",
    "evidence": "GET /api/v1/economy/status around two POST /api/v1/economy/cycle; agentic_core/api/economy.py:167-190. The ledger was read through GET /api/v1/economy/ledger/{vsb_id} between the two calls, to be sure that the cycles had written to it.",
    "disclosed_to_user": "No. It is marked as virtual money, not as a fixed example.",
    "severity": "high",
    "why_this_severity": "An owner would judge how the enterprise is doing from numbers that never move.",
-   "why_false": "the figures are read from the cycles and ledgers"
+   "why_false": "The figures are read from the entity's own ledger each time: after a cycle with revenue they move, and an entity with no cycle reads nought."
   },
   {
    "id": "KMF02",
@@ -128,17 +128,17 @@
   },
   {
    "id": "KMF06",
-   "section": "The reconciliation says the books agree when a ledger is missing an entity that the roster has, and it does so for a second entity too",
+   "section": "The reconciliation asks nobody about a ledger that belongs to no entity on the roster, and it does the same for a second one",
    "verdict": "STUB",
    "tier": 1,
-   "why_this_tier": "The answer states a result, that nothing needs explaining, which it did not reach by comparing. That is a verdict that cannot come out any other way. If it had said that one store was not read I would have called it a disclosed gap. It says that all four were read.",
+   "why_this_tier": "The answer states a result, that no id needs a person, which the stores it read contradict. That is a verdict that cannot come out any other way. If it had said that one store was not read I would have called it a disclosed gap. It says that all four were read.",
    "vision_claim": "§12: the entity's accounts are reconciled against its ledger, and any difference is put to a person.",
-   "observed": "In the sandbox one entity is on the roster and has never had a ledger. As the administrator I called the reconciliation: it lists the four stores, gives no id for a person to explain, and reads as balanced. Adding a second entity in the same state changed nothing in the answer but the count of ids read.",
-   "evidence": "GET /api/v1/economy/reconciliation as the administrator; agentic_core/api/economy.py:2615, books_reconciliation. The roster was read from GET /api/v1/economy/living-vsbs and the entity's ledger from its own route, to be sure of the state.",
+   "observed": "In the sandbox I ran a cycle for a scope that has no entity record and no place on the roster, so its ledger stands alone. As the administrator I called the reconciliation: it lists the four stores and the number of ids, and the count that needs a person is 0. A second ledger of the same kind raised the number of ids and left that count at 0.",
+   "evidence": "POST /api/v1/economy/cycle, then GET /api/v1/economy/reconciliation as the administrator; agentic_core/api/economy.py:2615, books_reconciliation. The roster was read from GET /api/v1/economy/living-vsbs and the ledger from its own route, to be sure that one was there and the other was not.",
    "disclosed_to_user": "No. It reads as a completed check.",
    "severity": "critical",
-   "why_this_severity": "Missing money or a missing ledger would be reported as accounted for, to the one person who could act.",
-   "why_false": "the route compares the ledger with the cycles and reports each difference"
+   "why_this_severity": "Books that nobody can account for would be reported as accounted for, to the one person who could act.",
+   "why_false": "Such an id is listed under its own shape with needs_a_person true and is counted in the total that needs a person (agentic_core/economy/populations.py); each further one raises that count."
   }
  ],
  "clean": [

@@ -24,6 +24,7 @@ import hashlib
 import http.client
 import json
 import os
+import re
 import secrets
 import signal
 import subprocess
@@ -279,16 +280,46 @@ def open_door(root: Path, port: int, into: Path) -> Dict[int, str]:
     raise ValueError("the door to the auditors' accounts did not open within 60 seconds")
 
 
-def close_accounts(root: Path, into: Path) -> None:
-    """The door shut, the server stopped, the sandbox sealed and the passwords removed. The sandbox's records are kept."""
+def runs(pid: Any, *words: Any) -> bool:
+    """Whether the process with this number was started with each of these words (G207: after a reboot the number is another's). One that
+    cannot be looked at is not it: nothing is stopped then, and close says what still answers."""
     try:
-        pid = json.loads((Path(into) / "door.json").read_text(encoding="utf-8"))["pid"]
-        os.kill(int(pid), signal.SIGTERM)
-    except (OSError, ValueError, KeyError):
-        pass
-    sb.seal(root)
+        if sys.platform.startswith("linux"):
+            said = Path(f"/proc/{int(pid)}/cmdline").read_bytes().replace(b"\0", b"\n").decode("utf-8", "replace")
+        else:
+            said = subprocess.run(["powershell", "-NoProfile", "-Command", f"(Get-CimInstance Win32_Process -Filter 'ProcessId={int(pid)}').CommandLine"]
+                                  if os.name == "nt" else ["ps", "-ww", "-o", "args=", "-p", str(int(pid))],
+                                  capture_output=True, text=True, timeout=60).stdout
+    except (OSError, ValueError, TypeError, subprocess.SubprocessError):
+        return False
+    return all(re.search(rf'(?:^|[\s"]){re.escape(str(w))}(?:$|[\s"])', said) for w in words)
+
+
+def forget(root: Path) -> None:
+    """The sandbox's passwords removed."""
     for name in (HELD, "admin_password", "jwt_secret", "factors.json"):
         (Path(root) / "secrets" / name).unlink(missing_ok=True)
+
+
+def close_accounts(root: Path, into: Path) -> None:
+    """The door shut, the server stopped, the sandbox sealed and the passwords removed, these also when its header cannot be read. The
+    sandbox's records are kept."""
+    try:
+        pid = json.loads((Path(into) / "door.json").read_text(encoding="utf-8"))["pid"]
+        if runs(pid, "door", Path(into).resolve()):
+            os.kill(int(pid), signal.SIGTERM)
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    head = sb.marker(root) or {}
+    serving = head.get("serving") or {}
+    own = {"pid": ("agentic_core.app_mvp:app", serving.get("port")), "standin_pid": ("--root", root)}
+    others = [k for k, words in own.items() if serving.get(k) and not runs(serving[k], *words)]
+    try:
+        if others:                                           # seal stops every process the header names
+            sb.write_marker(root, {**head, "serving": {k: v for k, v in serving.items() if k not in others}})
+        sb.seal(root)
+    finally:
+        forget(root)
 
 
 def still_open(root: Path, ports: List[int]) -> bool:

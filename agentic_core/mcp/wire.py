@@ -40,7 +40,7 @@ import sys
 import threading
 import time
 from collections import deque
-from typing import Any, Callable, Deque, Dict, Optional, Tuple, Union
+from typing import Any, Callable, Deque, Dict, List, Optional, Tuple, Union
 
 MAX_MESSAGE = 1_048_576          # bytes in one frame, the newline aside (S2a); a reply larger than this is -32603
 MAX_DEPTH = 32                   # arrays and objects nested (S2b)
@@ -352,6 +352,7 @@ class Session:
         self.stderr = stderr
         self._lock = threading.Lock()
         self._inflight: Optional[Tuple[Id, threading.Event, threading.Thread]] = None
+        self._workers: List[threading.Thread] = []       # those that may still be writing their reply
         self.closed_by_limit = False
 
     # the request in flight ------------------------------------------------------------------------------------------
@@ -394,18 +395,24 @@ class Session:
                 ev = threading.Event()
                 t = threading.Thread(target=self._run, args=(frame, ev), name="mcp-request", daemon=True)
                 self._inflight = (frame.id, ev, t)
+                self._workers = [w for w in self._workers if w.is_alive()] + [t]
         if busy:
             self.writer.send(error(None, "invalid_request") if reused else error(frame.id, "one_at_a_time"))
             return
         t.start()
 
     def wait_idle(self, timeout: float = DRAIN_SECONDS) -> bool:
+        """Until nothing is in flight and every reply is written: a request leaves flight before its reply is written, and
+        its worker ends with the process, so the last reply was lost when the input ended in between (1 January 2027)."""
         end = time.monotonic() + timeout
         while True:
             with self._lock:
                 cur = self._inflight
+                workers = list(self._workers)
             if cur is None:
-                return True
+                for w in workers:
+                    w.join(max(0.0, end - time.monotonic()))
+                return not any(w.is_alive() for w in workers)
             left = end - time.monotonic()
             if left <= 0:
                 return False

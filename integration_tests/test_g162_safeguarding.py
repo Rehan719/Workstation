@@ -428,16 +428,16 @@ def test_fu3476_accounts_used_together_leave_places_for_a_person_with_nothing_in
         ts = []
         for n, holds in ((names[0], 32), (names[1], 16), (names[2], 8)):
             ts += [asyncio.create_task(G155._asked(layer, token=tok[n])) for _ in range(40)]
-            await asyncio.sleep(0.02)
+            await G155._a_moment(0.02)
             assert layer.by_caller[f"account:{n}"] == holds, (n, layer.by_caller)
         #  three accounts asking for forty each: a person with nothing in hand is still let in, eight of them are
         for n in names[3:11]:
             t = asyncio.create_task(G155._asked(layer, token=tok[n]))
-            await asyncio.sleep(0.002)
+            await G155._a_moment(0.002)
             assert not t.done(), "a person with nothing in hand was refused"
             ts.append(t)
             again = asyncio.create_task(G155._asked(layer, token=tok[n]))
-            await asyncio.sleep(0.002)
+            await G155._a_moment(0.002)
             assert again.done() and again.result()[0] == 503, "the last places are for callers with nothing in hand"
         #  full: the help and the safeguarding pages are answered all the same
         assert layer.in_hand == OV.IN_HAND and (await G155._asked(layer, token=tok[names[11]]))[0] == 503
@@ -453,15 +453,15 @@ def test_fu3476_accounts_used_together_leave_places_for_a_person_with_nothing_in
         #  the changes at once: two accounts leave a turn, and a free turn goes to whoever holds the fewest
         gate.clear()
         first = [asyncio.create_task(G155._asked(layer, "POST", token=tok[names[0]])) for _ in range(8)]
-        await asyncio.sleep(0.01)
+        await G155._a_moment(0.01)
         second = [asyncio.create_task(G155._asked(layer, "POST", token=tok[names[1]])) for _ in range(8)]
-        await asyncio.sleep(0.01)
+        await G155._a_moment(0.01)
         assert dict(layer.writes_by) == {f"account:{names[0]}": 4, f"account:{names[1]}": 2} and len(layer.waiting) == 10
         third = asyncio.create_task(G155._asked(layer, "POST", token=tok[names[2]]))
-        await asyncio.sleep(0.01)
+        await G155._a_moment(0.01)
         assert layer.writes_by[f"account:{names[2]}"] == 1, "a third person waits behind two"
         fourth = asyncio.create_task(G155._asked(layer, "POST", token=tok[names[3]]))
-        await asyncio.sleep(0.01)
+        await G155._a_moment(0.01)
         layer._end_write(f"account:{names[0]}")             # one turn comes free: the last to come holds none
         assert layer.writes_by[f"account:{names[3]}"] == 1 and layer.waiting[0][0] != f"account:{names[3]}"
         layer._wrote(f"account:{names[0]}", 1)

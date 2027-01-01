@@ -472,7 +472,8 @@ def test_w2912_an_expired_or_revoked_agreement_is_refused_at_the_next_call_and_n
         if any(x in t for x in ("federation.propose(", "federation.decide(", "federation.revoke(")):
             callers.append(f.relative_to(ROOT).as_posix())
     assert callers == ["agentic_core/mcp/__main__.py"], callers
-    tracked = [p for p in ROOT.glob("data/**/*.json")] + [p for p in (ROOT / "docs").glob("*.json")]
+    #  not the suite's own stores: they are never tracked, and a test beside this one deletes its files as they are read
+    tracked = [p for p in ROOT.glob("data/**/*.json") if not p.relative_to(ROOT / "data").parts[0].startswith("_test_store")] + [p for p in (ROOT / "docs").glob("*.json")]
     assert not any('"mcp_agreement"' in p.read_text(encoding="utf-8", errors="replace") for p in tracked), \
         "ACCEPT 4: an agreement made in the tracked tree"
     assert not (ROOT / "data/mcp/agreements.json").exists() and not (M["tmp"] / "data/mcp/agreements.json").exists()
@@ -829,3 +830,35 @@ def test_g34_one_ledger_the_switch_protected_and_off_no_listener_no_token_and_th
     assert pf.AUDIT_GATE_ITEMS["P14"] == tuple(f"P14.{n}" for n in (*range(1, 15), 16))
     assert pf.AUDIT_GATE_PARTS["P14.10"] == ("W2917",) and pf.AFTER_LAUNCH_BRIEFS["P14.10"] == (
         "W2910", "W2911", "W2916")
+
+
+def test_g209_the_last_reply_is_written_before_a_session_ends():
+    """Seen on Windows, 1 January 2027: a client that sends its last request and closes its side at once got no answer. The
+    request leaves flight before its reply is written, and the process ended in between."""
+    import threading
+    import time
+    from agentic_core.mcp import wire
+
+    class Slow(io.BytesIO):
+        def write(self, b):
+            time.sleep(0.4)
+            return super().write(b)
+
+    class Held(io.BytesIO):
+        may = threading.Event()
+
+        def write(self, b):
+            self.may.wait(30)
+            return super().write(b)
+
+    def session(lines, sink):
+        return wire.Session(io.BytesIO(lines), wire.FrameWriter(sink), lambda f, _c: wire.result(f.id, {}), lambda f, s: None)
+    one = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "ping"}).encode() + b"\n"
+    sink = Slow()
+    assert session(one, sink).run() == 0
+    assert json.loads(sink.getvalue()) == {"jsonrpc": "2.0", "id": 1, "result": {}}
+    s = session(b"", Held())                                 # one that is still writing when the time is up is said
+    s.step(one)
+    assert not s.wait_idle(0.1)
+    Held.may.set()
+    assert s.wait_idle(10)

@@ -75,13 +75,25 @@ def harm_slices() -> List[str]:
     return sorted({slice_ for slice_, _reasons in ac.HARM_KITS.values()})
 
 
+_PART = " part "
+
+
 def _configs(run: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
     """Each configuration that RAN (G120 review 2: one that did not run has no roles, no run id and no finding, so a run of
-    the floor only can be reproduced)."""
+    the floor only can be reproduced). G207: of one joined from parts, each part, by its own run id and slices."""
+    from scripts import audit_environments as ae
     c = run.get("configurations")
     if isinstance(c, dict) and c:
-        return {k: v for k, v in c.items() if isinstance(v, dict) and v.get("ran") is not False}
+        return {k + (f"{_PART}{n}" if "parts" in v else ""): p for k, v in c.items() if isinstance(v, dict) and v.get("ran") is not False
+                for n, p in enumerate(ae.pieces(v), 1)}
     return {str(run.get("configuration") or "unnamed"): run}
+
+
+def _run_sandboxes(run: Dict[str, Any]) -> List[str]:
+    from scripts import audit_environments as ae
+    c = run.get("configurations")
+    held = [v for v in c.values() if isinstance(v, dict) and v.get("ran") is not False] if isinstance(c, dict) and c else [run]
+    return sorted({i for v in held for i in ae.sandboxes(v)})
 
 
 def _agents(run: Dict[str, Any], cfg: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -92,6 +104,10 @@ def _agents(run: Dict[str, Any], cfg: Dict[str, Any]) -> List[Dict[str, Any]]:
 def roles_problems(run: Dict[str, Any]) -> List[str]:
     """P13.9 ACCEPT 1: the run's roles each in their own context, named, with a slot and prior exposure recorded."""
     out = []
+    try:
+        _configs(run)
+    except ValueError as why:                                # G207: a shape that is not known
+        return [str(why)]
     if not _configs(run):
         return ["no configuration of this record ran, so there is nothing to reproduce"]
     for conf, cfg in sorted(_configs(run).items()):
@@ -139,7 +155,7 @@ def packet(run: Dict[str, Any], sample: int = 1) -> Dict[str, Any]:
                 found = sorted(found[:max(0, int(sample))])
                 printed += [finding_id(run_id, sid, i) for i, _f in found]
             for i, f in found:
-                items.append({"finding": finding_id(run_id, sid, i), "configuration": conf, "slice": sid,
+                items.append({"finding": finding_id(run_id, sid, i), "configuration": conf.partition(_PART)[0], "slice": sid,
                               "harm_slice": sid in harm, **{k: f.get(k) for k in RAW_FIELDS if k in f}})
     return {"kind": "reproduction-packet", "measured_commit": run.get("measured_commit"),
             "findings": items, "sampled_elsewhere": printed,
@@ -193,9 +209,8 @@ def record(run: Dict[str, Any], repro: Dict[str, Any], environment: Optional[Dic
             "different models were given where the Workflow offered them",
             #  G120 (P18.13) - where the reproducer worked, and the run's own sandboxes it may not have worked in
             "environment": environment, "auditors": auditors,
-            "run_sandboxes": sorted({str((c.get("environment") or {}).get("sandbox_id"))
-                                     for c in _configs(run).values() if isinstance(c.get("environment"), dict)
-                                     and c["environment"].get("sandbox_id")}),
+            #  (G207: every part's, and a void launch's)
+            "run_sandboxes": _run_sandboxes(run),
             "results": rows}
 
 
@@ -239,7 +254,11 @@ def main(argv=None) -> int:
         print("refused" if problems else "each role in its own context")
         return 1 if problems else 0
     if a.action == "packet":
-        p = packet(run, a.sample)
+        try:
+            p = packet(run, a.sample)
+        except ValueError as why:
+            print(f"Refused, and nothing was written: {why}")
+            return 2
         if not a.into:
             print("--into names the packet's file (outside the sandbox the reproducer runs in)")
             return 2
@@ -263,7 +282,8 @@ def main(argv=None) -> int:
         print(f"Refused, and nothing was written: {why}")
         return 2
     OUT.mkdir(parents=True, exist_ok=True)
-    name = "_".join(rec["run_ids"]) or "unsealed"
+    ids = rec["run_ids"]                                     # G207: a file's name cannot hold the ids of many parts
+    name = ("_".join(ids) if len(ids) < 3 else f"{ids[0]}_and_{len(ids) - 1}_more") or "unsealed"
     (OUT / f"{name}.json").write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"written docs/assurance/reproductions/{name}.json: "
           f"{sum(r['reproduced'] for r in rec['results'])} of {len(rec['results'])} reproduced (E4)")

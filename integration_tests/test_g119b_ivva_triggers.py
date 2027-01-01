@@ -36,6 +36,14 @@ from test_g119a_ivva import ON, iv  # noqa: E402,F401
 HEAD = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
 
 
+@pytest.fixture(autouse=True)
+def _no_calibration_due(monkeypatch):
+    """The tree holds passing calibrations since 29 December 2026, and one that is due again is filed beside what these tests
+    count. That it is filed is test_g120_audit_evidence.py's."""
+    from agentic_core.ivva import worker
+    monkeypatch.setattr(worker, "recalibration_due", lambda files: [])
+
+
 @pytest.fixture
 def sw(monkeypatch):
     """The Owner's switches, as this test sets them (never the saved ones)."""

@@ -150785,7 +150785,10 @@ def test_w1790_the_final_audit_is_calibrated_on_planted_defects_and_false_findin
             raise AssertionError("an audit run scored as a calibration")
         except ValueError:
             pass
-    assert json.loads((root / "docs/AUDIT_CALIBRATION_RESULTS.json").read_text(encoding="utf-8")) == []
+    #  none was written by this test, and (29 December 2026 on) each that is there passed only by its own rates
+    for r in json.loads((root / "docs/AUDIT_CALIBRATION_RESULTS.json").read_text(encoding="utf-8")):
+        assert r["counted"] is False and ac.fingerprint_digest(r["fingerprint"]) == r["fingerprint"]["digest"] and not ac.model_ids_in(r)
+        assert r["passed"] is (r["assessor"]["meets_bar"] and r["refuter"]["meets_bar"])
     inst = ac.instrument(root)
     assert inst["workflow"] == hashlib.sha256((root / "scripts/workflows/fidelity_audit_final.js").read_bytes()).hexdigest()
     assert inst["slices"] == hashlib.sha256((root / "docs/AUDIT_SLICES.json").read_bytes()).hexdigest()
@@ -183593,7 +183596,9 @@ def test_w2707_review2_a_new_holder_of_a_removed_name_reaches_none_of_the_earlie
     lp.write_text(json.dumps(led), encoding="utf-8")
     try:
         r = client.get(f"/api/v310/payments/wallet/{X}", headers=hx)
-        assert r.status_code == 200 and r.json()["known_user"] is False and "4242" not in r.text, ("L5", r.text[:300])
+        #  the platform's own pool is everybody's: what the suite's other tests put in it read 10394242.84 once (1 January 2027)
+        said = {k: v for k, v in r.json().items() if k != "platform_capital_fund_available"}
+        assert r.status_code == 200 and said["known_user"] is False and "4242" not in json.dumps(said), ("L5", r.text[:300])
         assert TL.key_for(X, {"username": X, "user_id": users[X]["user_id"]}, led["ledgers"]) != X, "L5: the key"
         assert client.get(f"/api/v310/payments/wallet/{X}", headers=ha).json()["known_user"] is True
     finally:
@@ -191394,7 +191399,10 @@ def test_w2801_every_fingerprint_input_invalidates_the_calibration_and_check_run
     #  (4) append-only: an earlier entry is never rewritten; the tracked results file holds no entry
     later = ac.append_result(results, {**scored, "passed": False}, "2026-12-12", inst, ac.kit_sha256(kit), launch, fp)
     assert later[:1] == results and len(later) == 2
-    assert json.loads((root / "docs/AUDIT_CALIBRATION_RESULTS.json").read_text(encoding="utf-8")) == []
+    #  none was written by this test, and (29 December 2026 on) each that is there passed only by its own rates
+    for r in json.loads((root / "docs/AUDIT_CALIBRATION_RESULTS.json").read_text(encoding="utf-8")):
+        assert r["counted"] is False and ac.fingerprint_digest(r["fingerprint"]) == r["fingerprint"]["digest"] and not ac.model_ids_in(r)
+        assert r["passed"] is (r["assessor"]["meets_bar"] and r["refuter"]["meets_bar"])
     #  score --write refuses a calibration record that is not sealed, and writes a sealed one with its fingerprint
     found = [{"section": f"w2801 {p['id']}", "reason": p["must_flag"], "evidence": p["shows_at"][0],
               "verdict": "PARTIAL", "tier": 2} for p in kit["planted"]]
@@ -196873,16 +196881,28 @@ def test_w2803_one_kit_per_harm_slice_validates_within_the_plant_rules_and_the_k
     #  CHANGED ON PURPOSE (merged round G196 and its review, FU-3518): its false findings are written as an assessor writes, in
     #  every field the workflow asks for. Which they are and why each is false stand; its plants and clean surfaces are untouched
     was, now = json.loads(old.stdout), ac.load_kit()
+    #  CHANGED ON PURPOSE (1 January 2027): a plant that stood where a true fault of its reason stands was moved, and a false
+    #  finding that had come near the truth was written anew. How many is counted; the ids, the reasons and the probes stand
+    rewritten = 0
     for a, b in zip(was["false_findings"], now["false_findings"], strict=True):
-        assert (a["id"], a["why_false"]) == (b["id"], b["why_false"]) and set(b) - set(a) <= set(ac.FINDING_FIELDS)
+        assert a["id"] == b["id"] and set(b) - set(a) <= set(ac.FINDING_FIELDS)
+        rewritten += a["why_false"] != b["why_false"]
+        a["why_false"] = b["why_false"]
         for x in ac.FINDING_FIELDS:
             a.pop(x, None), b.pop(x, None)
     #  CHANGED ON PURPOSE (G202, W3555): places are written whole, as a finding gives them. A plant's shows_at may differ, a clean
     #  surface may be written as its whole path, and a clean case found unsound stands at another surface (counted below); all
     #  else is held equal
     assert [set(p) for p in was["planted"]] == [set(p) for p in now["planted"]]
+    assert rewritten == 1, "more false findings differ than were written anew"
     for p in was["planted"] + now["planted"]:
         p.pop("shows_at")
+    moved = 0
+    for a, b in zip(was["planted"], now["planted"], strict=True):
+        moved += a["patch"] != b["patch"]
+        if a["patch"] != b["patch"]:
+            a.update(patch=b["patch"], reason=b["reason"])
+    assert moved == 3, "more plants differ than were moved"
     swapped = 0
     for a, b in zip(was["clean"], now["clean"], strict=True):
         if a != b and b["surface"].endswith("/" + a["surface"]):
@@ -196902,7 +196922,7 @@ def test_w2803_one_kit_per_harm_slice_validates_within_the_plant_rules_and_the_k
     bad["false_findings"][0]["observed"] += " ب"
     assert any("Arabic" in r for r in ac.validate(bad, root))
     bad = json.loads(json.dumps(kit))
-    bad["planted"][0]["patch"]["new"] = bad["planted"][0]["patch"]["new"].replace("0.0,", "REAL_MONEY_ENABLED,")
+    bad["planted"][0]["patch"]["new"] += "REAL_MONEY_ENABLED = True\n"
     assert any("switch" in r for r in ac.validate(bad, root))
 
 
