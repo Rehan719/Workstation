@@ -472,7 +472,8 @@ def test_w2912_an_expired_or_revoked_agreement_is_refused_at_the_next_call_and_n
         if any(x in t for x in ("federation.propose(", "federation.decide(", "federation.revoke(")):
             callers.append(f.relative_to(ROOT).as_posix())
     assert callers == ["agentic_core/mcp/__main__.py"], callers
-    tracked = [p for p in ROOT.glob("data/**/*.json")] + [p for p in (ROOT / "docs").glob("*.json")]
+    #  not the suite's own stores: they are never tracked, and a test beside this one deletes its files as they are read
+    tracked = [p for p in ROOT.glob("data/**/*.json") if not p.relative_to(ROOT / "data").parts[0].startswith("_test_store")] + [p for p in (ROOT / "docs").glob("*.json")]
     assert not any('"mcp_agreement"' in p.read_text(encoding="utf-8", errors="replace") for p in tracked), \
         "ACCEPT 4: an agreement made in the tracked tree"
     assert not (ROOT / "data/mcp/agreements.json").exists() and not (M["tmp"] / "data/mcp/agreements.json").exists()
