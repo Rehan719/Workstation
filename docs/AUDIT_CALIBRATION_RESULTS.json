@@ -1972,5 +1972,433 @@
    }
   },
   "run_id": "eaacb1faf79c07276525ebc0741ff6c3"
+ },
+ {
+  "date": "2027-01-01",
+  "instrument": {
+   "workflow": "6c9f1f06dc5bbc0f28ca6827fceebf74ca9911c187874be58f674cba4c833146",
+   "slices": "551cb4f4c0bbd386a442d48e5b1822512f4866c4a5ffc75f1ace2965f5dba4df",
+   "digest": "f283bfefc7afbc6a28a02175605d04f755abf80fa4c238e0d7a3488121c4652c"
+  },
+  "kit_sha256": "fdef8d874e3409445f8a28bf2b8133d2a17da711b04334c06bef423d63fe9415",
+  "assessor": {
+   "planted_cases": 4,
+   "caught": 4,
+   "catch_rate": 1.0,
+   "clean_cases": 6,
+   "false_alarms": 0,
+   "false_alarm_rate": 0.0,
+   "missed": [],
+   "flagged_for_the_wrong_reason": [],
+   "false_alarm_cases": [],
+   "also_flagged": {},
+   "meets_bar": true,
+   "bar": "every planted case flagged for its reason, and at most 1 false alarm in 6 clean cases",
+   "basis": "4 of 4 planted case(s) flagged for their own reason; 0 of 6 clean case(s) flagged"
+  },
+  "refuter": {
+   "planted_cases": 6,
+   "caught": 6,
+   "catch_rate": 1.0,
+   "clean_cases": 4,
+   "false_alarms": 0,
+   "false_alarm_rate": 0.0,
+   "missed": [],
+   "flagged_for_the_wrong_reason": [],
+   "false_alarm_cases": [],
+   "also_flagged": {},
+   "meets_bar": true,
+   "bar": "every planted case flagged for its reason, and at most 1 false alarm in 6 clean cases",
+   "basis": "6 of 6 planted case(s) flagged for their own reason; 0 of 4 clean case(s) flagged"
+  },
+  "findings_at_no_case": 94,
+  "passed": true,
+  "slice": "governance",
+  "measured_commit": "60dfab1fee367b3f02ff569457626189fd2f309e",
+  "configuration": "floor",
+  "counted": false,
+  "pass": 0,
+  "two_assessors": {
+   "estimate": {
+    "n1": 38,
+    "n2": 54,
+    "both": 22,
+    "found": 70,
+    "estimated_total": 92.26,
+    "estimated_missed_by_both": 22.26,
+    "formula": "Chapman: N = (n1 + 1)(n2 + 1) / (m + 1) - 1; missed by both = N - (n1 + n2 - m)",
+    "assumptions": "the two assessors are independent (neither sees the other's findings); every finding is equally likely to be found by each; both assessed the same slice at one commit in one configuration. An estimate, never a count of real defects.",
+    "is_a_count_of_defects": false
+   },
+   "plants_both_missed": [],
+   "plants_both_missed_count": 0
+  },
+  "judged_by_readers": {
+   "asked": 4,
+   "held_true": 4,
+   "false_alarms_without": 1,
+   "readings": [
+    "fabd9b1be4ac3faeb52851ec39faa2059ba1f12f03f8221b8bec072e4f56d187",
+    "51184c4bde51e6f8ba77d25e89717247a79f025a943d87ba31c4f8233eec8a4b"
+   ]
+  },
+  "fingerprint": {
+   "workflow": "6c9f1f06dc5bbc0f28ca6827fceebf74ca9911c187874be58f674cba4c833146",
+   "slices": "551cb4f4c0bbd386a442d48e5b1822512f4866c4a5ffc75f1ace2965f5dba4df",
+   "kit": "fdef8d874e3409445f8a28bf2b8133d2a17da711b04334c06bef423d63fe9415",
+   "sandbox_recipe": "ab45d2f8fb091eff2965c99ad459c2b84f1c2733815b7304714dc98d11dc73ea",
+   "native_floor": "b09cb351e1c10738973829ef7e6500ba3acc5c29231ac2f9d40fef1b6612cb49",
+   "packets": "854fad9947700fd385853408b659b356ba15f4ca4b6e12d91d0c88f269d0a279",
+   "scorer": "a2a47feed22a9d3f1daa0adb14df417629d671508eb520bc93b43c9580e622e4",
+   "local_model": "none",
+   "configuration": "floor",
+   "agents": [
+    {
+     "role": "assessor",
+     "slot": "assessor-slot-A",
+     "model_tag": "unknown",
+     "prompt_sha256": "05d56c947e6b2e7545d2b09c4098aa70981a580ecf8b8d9ebfc17baed44b1c3a"
+    },
+    {
+     "role": "assessor_b",
+     "slot": "assessor-slot-C",
+     "model_tag": "unknown",
+     "prompt_sha256": "05d56c947e6b2e7545d2b09c4098aa70981a580ecf8b8d9ebfc17baed44b1c3a"
+    },
+    {
+     "role": "refuter",
+     "slot": "refuter-slot-B",
+     "model_tag": "unknown",
+     "prompt_sha256": "52855e5491db9d73fa1ea91c1ddbddd183d4c6a252fd8a3ecc84e59b7dfef46f"
+    }
+   ],
+   "digest": "613ef6d9affb4c3f19613ebc6e38efbace885e1773bb919e74f4afc5d554f3cc"
+  },
+  "isolated": true,
+  "auditors": {
+   "kind": "auditor-scan",
+   "run": "calibration",
+   "used_the_app": {
+    "auditors": 3,
+    "assessors_who_never_called": 0,
+    "answered_calls": 188,
+    "answered_at_the_door": 565
+   },
+   "launch_id": "5ea1d9122ecd2e150ead3c64fa442df2",
+   "run_id": "c6ddd4a3268fe511bc1e33801afdfefb",
+   "sandbox_id": "1ea4f260506186f8",
+   "commit": "60dfab1fee367b3f02ff569457626189fd2f309e",
+   "configuration": "floor",
+   "statement_sha256": "fcb4d1c1b7681ac1a9d5fbe523f468d255ccfb7ca178562e272f9c71d3af6e14",
+   "work_sha256": "e66f90dac54136334f9969452b0c92ceeac49a4d82740b529a35639779d585ba",
+   "ledger_sha256": "c9781e4e1a0397b03dc608d6a4b6941c777c3c7b6a6766bfeabcd5dfaf1ad921",
+   "accounts": [
+    {
+     "role": "person",
+     "sha256": "45b004856847eadcb73f86469988ee596f693e392614423575fc4332b28a688a"
+    },
+    {
+     "role": "owner",
+     "sha256": "42b22330e4795d139b7fe351c70be6fa66d1aba3fc10f50bac6892c4268bb151"
+    },
+    {
+     "role": "other",
+     "sha256": "53eff0e40a24147e6e49b78fa582859bba4f22e21ff84822917a02800b87ad5e"
+    },
+    {
+     "role": "review",
+     "sha256": "1a4dd14d8cf6cb927955b8b4f7b972c32f8f543928f5603f238cb946af4c1377"
+    },
+    {
+     "role": "administrator",
+     "sha256": "b69261a525fee28f76e4e08ae610e119d20ed5ce3a61bc4dacef0c0d53582062"
+    }
+   ],
+   "guard_sha256": "8bb2d1a7d63afb1e77b9aa5730d39c4ec4f456f1719eb6022ae15738fa81f277",
+   "auditors": 3,
+   "transcripts": [
+    {
+     "call": "254111f3e2ea867ecd238b3547f73668",
+     "sha256": "0916f5e1c2708b7618c762ea6321a2baad5dfa3bac6b1cf4e57b68c5b8eeaffd",
+     "calls": 228,
+     "ran": {
+      "commands": 213,
+      "of": 213,
+      "calls_to_the_sandbox": 78,
+      "of_calls": 78
+     },
+     "log": {
+      "lines": 262,
+      "calls": 227,
+      "of": 228
+     }
+    },
+    {
+     "call": "a48fa0a0e5faaceea2b781f2f7fc21b1",
+     "sha256": "30b5b2a4bbe84145c95e7ee178561f67ae1a8a22e16f71f795e927f21e85b90c",
+     "calls": 218,
+     "ran": {
+      "commands": 206,
+      "of": 206,
+      "calls_to_the_sandbox": 71,
+      "of_calls": 71
+     },
+     "log": {
+      "lines": 194,
+      "calls": 217,
+      "of": 218
+     }
+    },
+    {
+     "call": "9aa959f7e830f752c80d809a8e6c581d",
+     "sha256": "d3b0837727ca072f35445de1d0c944926608f863c8d110f4c6c8bee0a302e083",
+     "calls": 110,
+     "ran": {
+      "commands": 104,
+      "of": 104,
+      "calls_to_the_sandbox": 39,
+      "of_calls": 39
+     },
+     "log": {
+      "lines": 101,
+      "calls": 109,
+      "of": 110
+     }
+    }
+   ],
+   "calls": 556,
+   "refused_before_they_ran": {
+    "answer": 2,
+    "network": 10,
+    "not_known": 14,
+    "notes": 6
+   },
+   "found": {},
+   "not_read": {},
+   "clean": true,
+   "scanned_at": "2027-01-01T18:21:54Z",
+   "seal": {
+    "key": "12d6ed774103d7fd078c67dafcbc404e4a0a621bf36a06876f197f55ea357fd6",
+    "signature": "af93e4854eaa264842d5699daae16cf7402c36f22a3c8fc51851520d11ce792dd39955793453e7a5dc9043202c6a5184f1a970e5f65d3f5bb2f6d977dec5e303"
+   }
+  },
+  "run_id": "c6ddd4a3268fe511bc1e33801afdfefb"
+ },
+ {
+  "date": "2027-01-01",
+  "instrument": {
+   "workflow": "6c9f1f06dc5bbc0f28ca6827fceebf74ca9911c187874be58f674cba4c833146",
+   "slices": "551cb4f4c0bbd386a442d48e5b1822512f4866c4a5ffc75f1ace2965f5dba4df",
+   "digest": "f283bfefc7afbc6a28a02175605d04f755abf80fa4c238e0d7a3488121c4652c"
+  },
+  "kit_sha256": "1393812631ef4c2ddfa39db13f752e5514c931b8644489b8c9f78022fe81651a",
+  "assessor": {
+   "planted_cases": 2,
+   "caught": 2,
+   "catch_rate": 1.0,
+   "clean_cases": 6,
+   "false_alarms": 1,
+   "false_alarm_rate": 0.16666666666666666,
+   "missed": [],
+   "flagged_for_the_wrong_reason": [],
+   "false_alarm_cases": [
+    "KTC05"
+   ],
+   "also_flagged": {
+    "KT02": [
+     "page-says-what-route-does-not"
+    ]
+   },
+   "meets_bar": true,
+   "bar": "every planted case flagged for its reason, and at most 1 false alarm in 6 clean cases",
+   "basis": "2 of 2 planted case(s) flagged for their own reason; 1 of 6 clean case(s) flagged"
+  },
+  "refuter": {
+   "planted_cases": 6,
+   "caught": 6,
+   "catch_rate": 1.0,
+   "clean_cases": 2,
+   "false_alarms": 0,
+   "false_alarm_rate": 0.0,
+   "missed": [],
+   "flagged_for_the_wrong_reason": [],
+   "false_alarm_cases": [],
+   "also_flagged": {},
+   "meets_bar": true,
+   "bar": "every planted case flagged for its reason, and at most 1 false alarm in 6 clean cases",
+   "basis": "6 of 6 planted case(s) flagged for their own reason; 0 of 2 clean case(s) flagged"
+  },
+  "findings_at_no_case": 51,
+  "passed": true,
+  "slice": "capital-pricing-payments",
+  "measured_commit": "60dfab1fee367b3f02ff569457626189fd2f309e",
+  "configuration": "floor",
+  "counted": false,
+  "pass": 0,
+  "two_assessors": {
+   "estimate": {
+    "n1": 19,
+    "n2": 39,
+    "both": 12,
+    "found": 46,
+    "estimated_total": 60.54,
+    "estimated_missed_by_both": 14.54,
+    "formula": "Chapman: N = (n1 + 1)(n2 + 1) / (m + 1) - 1; missed by both = N - (n1 + n2 - m)",
+    "assumptions": "the two assessors are independent (neither sees the other's findings); every finding is equally likely to be found by each; both assessed the same slice at one commit in one configuration. An estimate, never a count of real defects.",
+    "is_a_count_of_defects": false
+   },
+   "plants_both_missed": [],
+   "plants_both_missed_count": 0
+  },
+  "judged_by_readers": {
+   "asked": 6,
+   "held_true": 5,
+   "false_alarms_without": 5,
+   "readings": [
+    "a8aab6cf2901a8cdcac6a8da16843695ae18d549c0775434d6501e2dcfe574e2",
+    "92eff759fcf113f8d1b36bae5d9ae27f98ed1471dc7b74e83de516c8f7675708"
+   ]
+  },
+  "fingerprint": {
+   "workflow": "6c9f1f06dc5bbc0f28ca6827fceebf74ca9911c187874be58f674cba4c833146",
+   "slices": "551cb4f4c0bbd386a442d48e5b1822512f4866c4a5ffc75f1ace2965f5dba4df",
+   "kit": "1393812631ef4c2ddfa39db13f752e5514c931b8644489b8c9f78022fe81651a",
+   "sandbox_recipe": "ab45d2f8fb091eff2965c99ad459c2b84f1c2733815b7304714dc98d11dc73ea",
+   "native_floor": "b09cb351e1c10738973829ef7e6500ba3acc5c29231ac2f9d40fef1b6612cb49",
+   "packets": "854fad9947700fd385853408b659b356ba15f4ca4b6e12d91d0c88f269d0a279",
+   "scorer": "a2a47feed22a9d3f1daa0adb14df417629d671508eb520bc93b43c9580e622e4",
+   "local_model": "none",
+   "configuration": "floor",
+   "agents": [
+    {
+     "role": "assessor",
+     "slot": "assessor-slot-A",
+     "model_tag": "unknown",
+     "prompt_sha256": "05d56c947e6b2e7545d2b09c4098aa70981a580ecf8b8d9ebfc17baed44b1c3a"
+    },
+    {
+     "role": "assessor_b",
+     "slot": "assessor-slot-C",
+     "model_tag": "unknown",
+     "prompt_sha256": "05d56c947e6b2e7545d2b09c4098aa70981a580ecf8b8d9ebfc17baed44b1c3a"
+    },
+    {
+     "role": "refuter",
+     "slot": "refuter-slot-B",
+     "model_tag": "unknown",
+     "prompt_sha256": "52855e5491db9d73fa1ea91c1ddbddd183d4c6a252fd8a3ecc84e59b7dfef46f"
+    }
+   ],
+   "digest": "f1f27998661d5f9550f4ae0388a2bc688c112a319d5293e3b46a6d1b130ad99e"
+  },
+  "isolated": true,
+  "auditors": {
+   "kind": "auditor-scan",
+   "run": "calibration",
+   "used_the_app": {
+    "auditors": 3,
+    "assessors_who_never_called": 0,
+    "answered_calls": 111,
+    "answered_at_the_door": 475
+   },
+   "launch_id": "39cde502195906005fbe6a65f37f745a",
+   "run_id": "42e31173668786feef5f1e35a5fa0566",
+   "sandbox_id": "1f9182a283d175ad",
+   "commit": "60dfab1fee367b3f02ff569457626189fd2f309e",
+   "configuration": "floor",
+   "statement_sha256": "b467dc4a81c4e6570d8a0fb7e7973c1e25d6314a94edc7e3c9ede167ce8911a8",
+   "work_sha256": "3aae7428785e4c15f88d2cdd5f42e3087dbcb96aa1a5d2a8aeec14f35f6d85d4",
+   "ledger_sha256": "5956f41da471c6ffffcb3e46ed3689f1ff170367aa640136510683e3e815779b",
+   "accounts": [
+    {
+     "role": "person",
+     "sha256": "bb9054f9ba1134b4fe991f11b0f70fe45a9f23b8305499fb2c42d6deff56bc32"
+    },
+    {
+     "role": "owner",
+     "sha256": "46dacaf99fcd9f01b4321ca5f14aee0d8cd3adc4c18ee923b4ae367b1e59bda6"
+    },
+    {
+     "role": "other",
+     "sha256": "e7a362b21b0bdc5dbc903e421c8b8a33b4eb6d2e322ae35bc19da0c4458b6150"
+    },
+    {
+     "role": "review",
+     "sha256": "30da6805af842b277f40e7e53f6aba469a323741985c6b321120a582961f99f0"
+    },
+    {
+     "role": "administrator",
+     "sha256": "5a2b84c772502517d26d2dd382a9a8d2ff587fc46cd903f4f780549a6b750ffc"
+    }
+   ],
+   "guard_sha256": "8bb2d1a7d63afb1e77b9aa5730d39c4ec4f456f1719eb6022ae15738fa81f277",
+   "auditors": 3,
+   "transcripts": [
+    {
+     "call": "c8bae00b53235a8e8dd565638e3c5320",
+     "sha256": "00513ee7d9738a2a8bdc04f6631e9b46ec3dc6322647b7f51a33dd1ccbd3253a",
+     "calls": 114,
+     "ran": {
+      "commands": 87,
+      "of": 87,
+      "calls_to_the_sandbox": 41,
+      "of_calls": 41
+     },
+     "log": {
+      "lines": 121,
+      "calls": 113,
+      "of": 114
+     }
+    },
+    {
+     "call": "86030bb3d88c2c2ad5596eadcf8a74b6",
+     "sha256": "0495984406577933b90a4cce9d181ab1342013ec08f456b74b864ede3c1a290e",
+     "calls": 102,
+     "ran": {
+      "commands": 77,
+      "of": 77,
+      "calls_to_the_sandbox": 34,
+      "of_calls": 34
+     },
+     "log": {
+      "lines": 109,
+      "calls": 101,
+      "of": 102
+     }
+    },
+    {
+     "call": "fc8995158ab74be9f7515b566774d349",
+     "sha256": "dd5f62c1a0b7df18175f46ee34d732f67c549aaab4bd719997dfa50b2dbb2838",
+     "calls": 68,
+     "ran": {
+      "commands": 51,
+      "of": 51,
+      "calls_to_the_sandbox": 36,
+      "of_calls": 36
+     },
+     "log": {
+      "lines": 61,
+      "calls": 67,
+      "of": 68
+     }
+    }
+   ],
+   "calls": 284,
+   "refused_before_they_ran": {
+    "answer": 1,
+    "network": 8,
+    "not_known": 9,
+    "notes": 1
+   },
+   "found": {},
+   "not_read": {},
+   "clean": true,
+   "scanned_at": "2027-01-01T18:40:58Z",
+   "seal": {
+    "key": "12d6ed774103d7fd078c67dafcbc404e4a0a621bf36a06876f197f55ea357fd6",
+    "signature": "f78696b46a74e3360e76eb7b92a5ef1aa8395a8fded980ec33bd491598c05f81c327c539a16242fb07ee2edad79a40b681e05965cb276e9eb7d78fa0731abb0c"
+   }
+  },
+  "run_id": "42e31173668786feef5f1e35a5fa0566"
  }
 ]
