@@ -830,3 +830,25 @@ def test_g34_one_ledger_the_switch_protected_and_off_no_listener_no_token_and_th
     assert pf.AUDIT_GATE_ITEMS["P14"] == tuple(f"P14.{n}" for n in (*range(1, 15), 16))
     assert pf.AUDIT_GATE_PARTS["P14.10"] == ("W2917",) and pf.AFTER_LAUNCH_BRIEFS["P14.10"] == (
         "W2910", "W2911", "W2916")
+
+
+def test_g209_the_last_reply_is_written_before_a_session_ends():
+    """Seen on Windows, 1 January 2027: a client that sends its last request and closes its side at once got no answer. The
+    request leaves flight before its reply is written, and the process ended in between."""
+    import time
+    from agentic_core.mcp import wire
+
+    class Slow(io.BytesIO):
+        def write(self, b):
+            time.sleep(0.4)
+            return super().write(b)
+
+    def session(lines, sink):
+        return wire.Session(io.BytesIO(lines), wire.FrameWriter(sink), lambda f, _c: wire.result(f.id, {}), lambda f, s: None)
+    one = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "ping"}).encode() + b"\n"
+    sink = Slow()
+    assert session(one, sink).run() == 0
+    assert json.loads(sink.getvalue()) == {"jsonrpc": "2.0", "id": 1, "result": {}}
+    s = session(b"", Slow())                                 # one that is still writing when the time is up is said
+    s.step(one)
+    assert not s.wait_idle(0.1) and s.wait_idle(10)
