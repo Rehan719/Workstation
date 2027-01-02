@@ -431,6 +431,175 @@ describe('several independent assessors on one slice (W1791, built in M20; three
   });
 });
 
+//  G211 (W3562) - a big slice is examined in parts: each assessor's list, and the refuter's, cut to a size that can be read in depth
+describe('a big slice is examined in parts (G211)', () => {
+  const listing = (c: Call, head: string) => c.prompt.split(`\n${head} (`)[1].split('\n').slice(1);
+  const told = (c: Call) => { const r = listing(c, 'API ROUTES'), p = listing(c, 'PAGES');
+    return { routes: r.slice(0, r.findIndex(x => x.startsWith('PAGES ('))).filter(x => x), pages: p.filter((x, i) => p.slice(0, i + 1).every(y => y.startsWith('/'))) }; };
+  const all = (c: Call) => [...told(c).routes, ...told(c).pages];
+  const slice = (id: string, nr: number, np: number) => ({ id, holds: 'made up', files: ['agentic_core/w3562.py'],
+    beside: [{ holds: 'b', files: ['agentic_core/w3562_beside.py'] }], requirements: [{ id: 'P1.1', statement: 'it says what it did', accept: 'it does' }],
+    routes: Array.from({ length: nr }, (_, i) => `GET /api/v1/w3562/${id}/r${i}`), pages: Array.from({ length: np }, (_, i) => `/w3562/${id}/p${i} (W3562${i})`) });
+  const launched = (slices: unknown[], more = {}) => ({ ...ARGS, slices: { slices }, auditors: { ...AUDITORS, run: 'calibration' }, ...more });
+  const answer = (c: Call, more = {}) => ({ ...CLEAN, checks: all(c).map(surface => ({ surface, decided_by: 'x.py:1', same: true })), ...more });
+
+  it('cuts every size of slice into even parts of at most 50, each surface in exactly one part of each assessor', async () => {
+    //  the sizes of the thirty slices of the census (routes, pages), and every total about a cut
+    const sizes = [[122, 7], [14, 0], [98, 0], [47, 0], [22, 2], [13, 6], [17, 0], [30, 1], [49, 0], [11, 0], [7, 0], [58, 0], [219, 0], [62, 7], [14, 9],
+      [61, 1], [46, 3], [42, 0], [41, 0], [21, 1], [37, 1], [9, 0], [51, 1], [36, 8], [24, 2], [34, 0], [55, 29], [0, 3],
+      ...[49, 50, 51, 99, 100, 101, 150, 151, 200, 201, 251].flatMap(n => [0, 1, 4, 20, 29].map(k => [n - k, k]))];
+    const slices = sizes.map(([r, p], i) => slice(`s${i}`, r, p));
+    const { result, calls } = await run(launched(slices), c => answer(c));
+    for (const s of slices) {
+      const n = s.routes.length + s.pages.length;
+      const edges: string[][] = [];
+      for (const x of ['a', 'b', 'c']) {
+        const parts = calls.filter(c => c.label === `assess:${s.id}:${x}` || c.label.startsWith(`assess:${s.id}:${x}:`));
+        expect(parts.map(c => c.label)).toEqual(n <= 50 ? [`assess:${s.id}:${x}`]
+          : Array.from({ length: Math.ceil(n / 50) }, (_, k) => `assess:${s.id}:${x}:${k + 1}`));
+        const held = parts.map(all);
+        expect(held.flat().sort()).toEqual([...s.routes, ...s.pages].sort());
+        expect(Math.max(...held.map(h => h.length))).toBeLessThanOrEqual(50);
+        expect(Math.max(...held.map(h => h.length)) - Math.min(...held.map(h => h.length))).toBeLessThanOrEqual(1);
+        //  a part with pages only would have nothing to call, and an assessor who never called the app is not counted
+        if (s.routes.length >= parts.length) for (const c of parts) expect(told(c).routes.length).toBeGreaterThan(0);
+        edges.push(parts.map(c => told(c).routes[0]));
+      }
+      //  where a's list is cut, c's is not
+      if (n > 50 && s.routes.length > 40) expect(edges[0].filter(r => edges[2].includes(r))).toEqual([]);
+    }
+    expect(result.slices.every((s: any) => s.status === 'ok' && ['a', 'b', 'c'].every(x => s.checks_missing[x].length === 0))).toBe(true);
+    const again = await run(launched(slices), c => answer(c));
+    expect(again.calls.map(c => c.prompt)).toEqual(calls.map(c => c.prompt));
+  });
+
+  it('tells a part its own surfaces, that others examine the rest, and never how many assessors there are', async () => {
+    const big = slice('big', 101, 3);
+    const { calls } = await run(launched([big, slice('small', 3, 0)]), c => answer(c));
+    const parts = calls.filter(c => c.label.startsWith('assess:big:'));
+    expect(parts).toHaveLength(9);
+    for (const c of parts) {
+      const flat = c.prompt.replace(/\s+/g, ' ');
+      const mine = told(c);
+      for (const r of [...big.routes, ...big.pages]) expect(c.prompt.split('\n').includes(r)).toBe(all(c).includes(r));
+      for (const need of [`YOUR PART OF IT is the ${mine.routes.length} API route(s) and ${mine.pages.length} page(s) listed below`,
+        "The slice's other surfaces are examined in parts by others: write no check of them", 'is still a finding, at its own place',
+        'any code of the copy may be read and any route called, whichever part it is in', 'agentic_core/w3562.py', 'agentic_core/w3562_beside.py',
+        'P1.1: it says what it did', 'account made-up-owner']) expect(flat).toContain(need);
+      expect(flat).not.toMatch(/It holds \d|\b(two|three|several|3) (independent )?assessors/i);
+    }
+    const small = calls.find(c => c.label === 'assess:small:a')!;
+    expect(small.prompt).toContain('It holds 3 API route(s) and 0 page(s) of the census');
+    expect(small.prompt).not.toContain('YOUR PART OF IT');
+  });
+
+  it('joins the parts of an assessor into one answer, and the record still has three assessors', async () => {
+    const found = (section: string) => ({ ...FOUND.findings[0], section });
+    const planted = (over: Record<string, object>): Planted => c => (c.phase === 'Refute' ? VERDICTS
+      : answer(c, { findings: [found(c.label)], residue: [`left by ${c.label}`], unlisted_findings: 1, region_summary: c.label,
+        surfaces_exercised: { routes: [all(c)[0]], files: ['x.py'] }, ...over[c.label] }));
+    const { result } = await run(launched([slice('big', 101, 0)]), planted({}));
+    const s = result.slices[0];
+    expect(s).toMatchObject({ status: 'ok', assessors: 3, hit_the_cap: false, unlisted_findings: 9 });
+    expect(s.findings.map((f: any) => f.part).join('')).toBe('123123123');
+    for (const x of ['a', 'b', 'c']) {
+      expect(s[`findings_${x}`].map((f: any) => f.section)).toEqual([1, 2, 3].map(k => `assess:big:${x}:${k}`));
+      expect(s.checks[x]).toHaveLength(101);
+    }
+    expect(s.findings.map((f: any) => f.assessor).join('')).toBe('aaabbbccc');
+    expect(s.residue).toHaveLength(9);
+    expect(Object.keys(s.checks)).toEqual(['a', 'b', 'c']);
+    expect(s.surfaces_exercised.routes).toHaveLength(9);
+    expect(s.summary).toContain('assessor b: part 1: assess:big:b:1 / part 2: assess:big:b:2');
+    expect(result.agents.map((a: any) => a.role)).toEqual(['assessor', 'assessor_b', 'assessor_c', 'refuter']);
+    expect(new Set(result.agents.map((a: any) => a.context)).size).toBe(4);
+    //  which part made a finding is the workflow's to say, never the auditor's
+    const own = await run(launched([slice('small', 9, 0)]), c => (c.phase === 'Refute' ? VERDICTS : answer(c, { findings: [{ ...found('x'), part: 2 }] })));
+    expect(own.result.slices[0].findings.map((f: any) => 'part' in f)).toEqual([false, false, false]);
+    const capped = await run(launched([slice('big', 101, 0)]), planted({ 'assess:big:b:2': { hit_the_cap: true }, 'assess:big:c:1': { hit_the_cap: undefined } }));
+    expect(capped.result.slices[0].hit_the_cap).toBe(true);
+    const unsaid = await run(launched([slice('big', 101, 0)]), planted({ 'assess:big:b:2': { hit_the_cap: undefined, unlisted_findings: undefined } }));
+    expect([unsaid.result.slices[0].hit_the_cap, unsaid.result.slices[0].unlisted_findings]).toEqual([undefined, undefined]);
+  });
+
+  it('one part that comes back empty, without a check or without a surface fails the slice', async () => {
+    const bad: [unknown, string][] = [[null, 'returned nothing'], [{ ...CLEAN, checks: [] }, 'wrote no check of any surface'],
+      [{ ...CLEAN, surfaces_exercised: { routes: [], files: [] } }, 'names no surface it exercised']];
+    for (const [what, why] of bad) {
+      const { result, calls } = await run(launched([slice('big', 101, 0)]), c => (c.label === 'assess:big:c:2' ? what : answer(c)));
+      expect(result.slices[0]).toMatchObject({ status: 'failed', findings: [],
+        error: `an assessor of the three ${why} in one part of its list, so this slice was not assessed by all three` });
+      expect(calls.some(c => c.phase === 'Refute')).toBe(false);
+    }
+    const alone = await run({ ...ARGS, slices: { slices: [slice('big', 60, 0)] } }, c => (c.label === 'assess:big:2' ? null : answer(c)));
+    expect(alone.result.slices[0].error).toBe('the assessor returned nothing in one part of its list, so nothing in this slice was assessed');
+  });
+
+  it('the refuter\'s list is cut after it is put in order, and each answer goes back to its own place in the record', async () => {
+    const each = (c: Call) => Array.from({ length: 60 }, (_, i) => ({ ...FOUND.findings[0], section: `own ${c.label} ${i}`, severity: ['critical', 'high', 'medium', 'low'][i % 4] }));
+    const kit = FALSE_FINDINGS.map((f, i) => ({ ...f, severity: i < 3 ? 'high' : 'low' }));
+    const args = { ...CAL_ARGS, calibration: { ...CAL_ARGS.calibration, false_findings: kit } };
+    const shown = (c: Call) => [...c.prompt.matchAll(/^\[(\d+)\] (.*?) — PARTIAL|^\[(\d+)\] (.*?) — STUB/gm)].map(m => [Number(m[1] ?? m[3]), m[2] ?? m[4]] as [number, string]);
+    const verdict = (index: number, reason: string) => ({ ...VERDICTS.verdicts[0], index, reason });
+    //  each refuter also answers for numbers that are not of its part: none of them is read
+    const planted: Planted = c => (c.phase === 'Assess' ? { ...FOUND, findings: each(c) }
+      : { verdicts: [...shown(c).map(([i, s]) => verdict(i, s)), verdict(shown(c).length, 'outside'), verdict(-1, 'outside'), verdict(0.5, 'outside')], residue: [c.label] });
+    const { result, calls } = await run(args, planted);
+    const refute = calls.filter(c => c.phase === 'Refute');
+    expect(refute.map(c => c.label)).toEqual(['refute:w977-one:1', 'refute:w977-one:2', 'refute:w977-one:3']);
+    expect(refute.map(c => shown(c).length)).toEqual([62, 62, 62]);
+    for (const c of refute) expect(shown(c).map(([i]) => i)).toEqual(Array.from({ length: 62 }, (_, i) => i));
+    const s = result.slices[0];
+    const places = [...s.findings, ...kit];
+    expect(s.verdicts.map((v: any) => v.index).sort((a: number, b: number) => a - b)).toEqual(places.map((_, i) => i));
+    for (const v of s.verdicts) expect(v.reason).toBe(places[v.index].section);
+    expect(s.refuter_residue).toEqual(refute.map(c => c.label));
+    //  by severity over the whole list, as before: nothing but its severity says which part a kit's finding is in
+    const rank = new Map(places.map((f: any) => [f.section, ['critical', 'high', 'medium', 'low'].indexOf(f.severity)]));
+    const ranks = refute.flatMap(c => shown(c).map(([, x]) => rank.get(x)!));
+    expect(ranks).toEqual([...ranks].sort());
+    //  one that returns nothing fails the slice; a finding left without a verdict has none
+    const gone = await run(args, c => (c.label === 'refute:w977-one:2' ? null : planted(c)));
+    expect(gone.result.slices[0]).toMatchObject({ status: 'failed', verdicts: [], error: 'the refuter returned nothing, so no finding was refuted or upheld' });
+    expect(gone.result.slices[0].findings).toHaveLength(180);
+    //  nor does one that gives no verdict on a finding of its own part pass for a refuter
+    for (const verdicts of [[], [verdict(62, 'outside')]]) {
+      const silent = await run(args, c => (c.label === 'refute:w977-one:2' ? { verdicts, residue: [] } : planted(c)));
+      expect(silent.result.slices[0]).toMatchObject({ status: 'failed', verdicts: [] });
+    }
+    const short = await run(args, c => (c.label === 'refute:w977-one:2' ? { verdicts: [verdict(0, 'x')], residue: [] } : planted(c)));
+    expect(short.result.slices[0].status).toBe('ok');
+    expect(short.result.slices[0].verdicts).toHaveLength(125);
+  });
+
+  it('starts at most four launched auditors at a time, and one that dies gives its place to the next', async () => {
+    let now = 0, most = 0, started = 0;
+    const { result } = await run(launched([slice('big', 219, 0), slice('other', 120, 0)]), async c => {
+      now += 1; started += 1; most = Math.max(most, now);
+      await new Promise(go => setTimeout(go, 1));
+      now -= 1;
+      if (c.label.startsWith('assess:big:a:')) throw new Error('planted: the agent died');
+      return c.phase === 'Assess' ? answer(c) : VERDICTS;
+    });
+    expect([most, now, started]).toEqual([4, 0, 24]);
+    expect(result.slices.map((s: any) => s.status)).toEqual(['failed', 'ok']);
+  });
+
+  it('a fault is never left in residue, and each reason is asked of each surface; an edit to a part\'s words is another prompt', async () => {
+    const { result, calls } = await run(ARGS, plantedRun);
+    const flat = calls.find(c => c.phase === 'Assess')!.prompt.replace(/\s+/g, ' ');
+    for (const need of ['WHAT FALLS SHORT AT A SURFACE OF THE SLICE IS A FINDING, however small it is and however uncertain its weight',
+      'It is never left in `residue`, in region_summary or in a check alone', 'BEFORE YOU ANSWER, read over your residue, your region_summary and every check',
+      'take the reasons listed below (`reason`) one by one', 'There is no limit on your calls']) expect(flat).toContain(need);
+    expect(flat).toContain('anything outside your slice that a person should read');
+    expect(calls.find(c => c.phase === 'Refute')!.prompt).toContain('A fault you meet that no entry lists goes in `residue`');
+    const edited = await run(ARGS, plantedRun, source.replace('write no check of them.', 'write none of them.'));
+    const of = (r: any, role: string) => r.agents.find((a: any) => a.role === role).prompt_sha256;
+    expect(of(edited.result, 'assessor')).not.toBe(of(result, 'assessor'));
+    expect(of(edited.result, 'refuter')).toBe(of(result, 'refuter'));
+  });
+});
+
 //  G210 (W3561) - each surface's own written check, and no Arabic script in an answer
 describe('each surface gets its own written check (G210)', () => {
   const check = (surface: string, same = true) => ({ surface, decided_by: 'w3561.py:12, a limit', same });

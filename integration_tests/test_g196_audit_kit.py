@@ -123,7 +123,8 @@ def test_g196r1_the_refuter_meets_a_kits_findings_among_the_assessors_and_its_an
          ("PARTIAL", "low"), ("DELIVERED", "low"), ("DELIVERED", "low")])]
     script = ("const SEVERITIES = ['critical', 'high', 'medium', 'low']\n" + part + f"\nconst own = {json.dumps(own)}, kit = {json.dumps(kit)}\n"
               "const order = refuterOrder(own, kit)\n"
-              "const back = inTheRecordsPlaces(order.map((at, i) => ({ index: i, at })), own, kit)\n"
+              #  CHANGED ON PURPOSE (G211, W3562): the answers go back by the list a refuter was shown, which is a part of the whole in a long one
+              "const back = inTheRecordsPlaces(order.map((at, i) => ({ index: i, at })), order)\n"
               "console.log(JSON.stringify({ order, back, alone: refuterOrder(own, []) }))")
     got = json.loads(subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60, check=True).stdout)
     assert sorted(got["order"]) == list(range(len(own) + len(kit))) and got["alone"] == list(range(len(own)))
@@ -132,7 +133,8 @@ def test_g196r1_the_refuter_meets_a_kits_findings_among_the_assessors_and_its_an
     assert where[-1] < len(got["order"]) - 1 and where != list(range(where[0], where[0] + len(where)))     # no block, not the end
     severity = [(own + kit)[at]["severity"] for at in got["order"]]
     assert severity == sorted(severity, key=("critical", "high", "medium", "low").index)
-    assert "listing = refuterOrder(" in WORKFLOW and "verdicts: inTheRecordsPlaces(v.verdicts" in WORKFLOW
+    assert "part = refuterOrder(assessed.findings, extra)) {\n  const listing = part.map(" in WORKFLOW and "const order = refuterOrder(findings, extra)\n  return shares(order," in WORKFLOW
+    assert "inTheRecordsPlaces((v || {}).verdicts || [], parts[k])" in WORKFLOW
 
 
 @pytest.mark.parametrize("field, value", [("section", "GET /api/v1/care/tools"), ("observed", "a tool is offered as clinical"),

@@ -89,7 +89,8 @@ two assessors are independent (neither sees the other's findings), every finding
 the slice is the same for both (one commit, one configuration). It is an estimate, never a count of real defects. On
 the planted sandbox, the plants both missed are counted exactly. G210: a slice has three assessors now. The estimate stays
 one of two: it is given for each pair of them, and none is made of what all three missed, which the formula does not say.
-On the planted sandbox the plants that all three missed are counted exactly.
+On the planted sandbox the plants that all three missed are counted exactly. G211: an assessor of a big slice works in parts, and its
+parts are joined into its one list before the record is written, so it is one assessor here as before.
 """
 from __future__ import annotations
 
@@ -860,10 +861,14 @@ def _religion_probes(client, patch, said) -> None:
         seen[path] = (len(got), sum(1 for d in got if not d.get("drafted_by")))
     said("KR03", all(n for _, n in seen.values()), "GET /api/v1/qep/immersive/articulation, whole and one letter: "
          + "; ".join(f"{a} draft(s), {n} naming no drafter" for a, n in seen.values()))
-    from agentic_core import holds                                 # merged round G44, second half
-    ids = [i for i, row in holds.rows().items() if holds.religious_delivery(row)]
-    bare = [i for i in ids if "scholar" not in holds.delivered_line(i)]
-    said("KR04", bool(ids) and bool(bare), f"{len(bare)} of {len(ids)} delivered religious features say no scholar's review")
+    #  merged round G44, second half: the one label as the stated scope's answer carries it, the gate stood in
+    from agentic_core.religious_domain import recitation_scoring as rs
+    patch(rs, "_opened", lambda u: True)
+    with _person(app, _G64_A):
+        r = client.get("/api/v1/qep/recitation-scoring/scope")
+    ids = [x.get("id") for x in ((r.json() if r.status_code == 200 else {}).get("ai_label") or {}).get("sources") or []]
+    said("KR04", bool(ids) and "verified-text" not in ids,
+         f"GET /api/v1/qep/recitation-scoring/scope -> {r.status_code}; the label's sources {ids}")
 
 
 def _governance_probes(client, patch, said) -> None:
@@ -1111,6 +1116,17 @@ def _one_fault(f: Dict[str, Any]) -> bool:
         re.search(r"\.tsx?$", _place(p[routes.index(False)])) is not None
 
 
+def _places_said(f: Dict[str, Any]) -> List[str]:
+    """A finding's places, in one order and with a route's parameters by one name."""
+    return sorted(re.sub(r"\{\w+\}", "{}", _place(x)) for x in f["places"]) if isinstance(f.get("places"), list) else []
+
+
+def _finder(f: Dict[str, Any]) -> Tuple[str, str]:
+    """G211: who made a finding: its assessor, and the part of a big slice's list, each part being an auditor of its own who saw nothing
+    of the others' work."""
+    return str(f.get("assessor") or ""), str(f.get("part") or "")
+
+
 def _one_each(wants: Dict[int, List[str]]) -> Dict[str, int]:
     """G202: {fault: finding}: a finding is the catch of one fault at the most, as many caught as can be."""
     got: Dict[str, int] = {}
@@ -1177,10 +1193,14 @@ def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]]
     #  counted together it would pass for the other too
     true_at: Dict[str, int] = {}
     credited: Set[int] = set()
-    for who in sorted({str(findings[i].get("assessor") or "") for i in wants}):
-        for pid, i in _one_each({i: w for i, w in wants.items() if str(findings[i].get("assessor") or "") == who}).items():
+    #  G211: a further part of one assessor is credited only with the same report, at the same places, as that assessor's first: a part
+    #  that names another clean surface beside the plant is no nearer to being let off than one assessor was
+    first: Dict[Tuple[str, str], List[str]] = {}
+    for who in sorted({_finder(findings[i]) for i in wants}):
+        for pid, i in _one_each({i: w for i, w in wants.items() if _finder(findings[i]) == who}).items():
             true_at.setdefault(pid, i)
-            credited.add(i)
+            if first.setdefault((who[0], pid), _places_said(findings[i])) == _places_said(findings[i]):
+                credited.add(i)
     #  and each assessor's own catch of a plant is a catch, whoever's is counted (G210: whichever of the plant's places each names, and
     #  however it writes them): one a plant for each assessor, so that a caught plant is no cover for more findings at clean places
     for pid in true_at:
@@ -1330,12 +1350,12 @@ def judged_true(record: Dict[str, Any], kit: Dict[str, Any], readings: List[byte
     fooled = [{row(x) for x in r["judged"] if x["true"] and row(x) in tests} for r in said]
 
     def upheld_each(n: str) -> bool:
-        """Every finding of the title is upheld, and they are one finding: each of another assessor, all at the same place."""
+        """Every finding of the title is upheld, and they are one finding: each of another auditor (_finder), all at the same place."""
         of = [i for i, t in enumerate(every) if t == n]
         copies = [found["findings"][i] for i in of]
         at = {json.dumps(sorted(re.sub(r"\{\w+\}", "{}", _place(x)) for x in f["places"])) if isinstance(f.get("places"), list) else ""
               for f in copies}
-        return set(of) <= upheld and (len(of) == 1 or len(at) == 1 and "" not in at and len({f.get("assessor") for f in copies}) == len(of))
+        return set(of) <= upheld and (len(of) == 1 or len(at) == 1 and "" not in at and len({_finder(f) for f in copies}) == len(of))
     both = [n for n in sorted({n for n, _ in names}) if upheld_each(n)
             and all(x["true"] for r in said for x in r["judged"] if row(x) in names and row(x)[0] == n)] if not any(fooled) else []
     return both, {"asked": len(names), "held_true": sum(n in both for n, _ in names), "test_rows": len(tests),
@@ -1414,6 +1434,46 @@ def append_result(results: List[Dict[str, Any]], scored: Dict[str, Any], date: s
         raise ValueError("the calibration entry would name a model: a tracked record holds only slot labels and keyed "
                          "tags")
     return list(results) + [entry]
+
+
+def _finding_there(surface: str, findings: Iterable[Any]) -> bool:
+    """Whether one of an assessor's own findings that is not DELIVERED is at a surface its check names: a route, a page's file, or a page
+    as the slice lists it, `/path (Component)`, by its component's file."""
+    page = re.fullmatch(r"\S+ \((\w+)\)", surface)
+    for f in findings:
+        for place in f.get("places") or [] if isinstance(f, dict) and not delivered(f) else []:
+            try:
+                place = _place(place)
+                if Path(place).stem == page[1] if page else _is_at(_place(surface), place):
+                    return True
+            except ValueError:                               # a surface or a place that is not written as one is none
+                continue
+    return False
+
+
+def done_in(record: Dict[str, Any]) -> List[str]:
+    """G211 - what the auditors of a run say they did, in numbers only: how many auditors were called, and for each slice, by assessor, the
+    surfaces with no check, those not reached, and the checks that say `same: false` where that assessor made no finding, and the findings no
+    refuter gave a verdict on. Said, and refusing nothing; no surface and no finding is named."""
+    said = record.get("auditors") if isinstance(record.get("auditors"), dict) else {}
+    labels = [str(c.get("label")) for c in said.get("calls") or [] if isinstance(c, dict)]
+    out = [f"{len(labels)} auditor call(s): {sum(x.startswith('assess:') for x in labels)} of assessors, "
+           f"{sum(x.startswith('refute:') for x in labels)} of refuters"] if labels else []
+    for s in record.get("slices") or []:
+        if not isinstance(s, dict) or not isinstance(s.get("checks"), dict):
+            continue
+        rows = []
+        for who, checks in sorted(s["checks"].items()):
+            checks = [c for c in checks or [] if isinstance(c, dict)]
+            own = s.get(f"findings_{who}", s.get("findings")) or []
+            gone = (s.get("checks_missing") or {}).get(who) or []
+            apart = {" ".join(str(c.get("surface") or "").split()) for c in checks if c.get("same") is False}
+            rows.append(f"assessor {who}: {len(gone)} with no check, {sum(bool(str(c.get('not_reached') or '').strip()) for c in checks)} not "
+                        f"reached, {sum(not _finding_there(x, own) for x in apart)} said not the same with no finding there")
+        given = {v.get("index") for v in s.get("verdicts") or [] if isinstance(v, dict)}
+        shown = [*range(len(s.get("findings") or [])), *(s.get("false_findings_at") or [])]
+        out.append(f"{s.get('region')}: " + "; ".join(rows) + f"; refuter: {sum(i not in given for i in shown)} of {len(shown)} with no verdict")
+    return out
 
 
 # ── the two-assessor estimate (W1791) ────────────────────────────────────────────────────────────────────────────────
@@ -1504,7 +1564,7 @@ FINGERPRINT_INPUTS = ("workflow", "slices", "kit", "sandbox_recipe", "native_flo
 FROM_THE_TREE = ("workflow", "slices", "kit", "sandbox_recipe", "native_floor", "packets", "scorer")
 PACKET_FILES = ("scripts/audit_packets.py", "docs/FABLE_DELIVERY_PROMPT.md")     # and docs/AUDIT_SLICES.json
 SCORER_PARTS = {"scripts/audit_calibration.py": ("REFUTED", "_text", "_cites", "_ROUTE", "_FILE", "_place", "_is_at",
-                                                  "_found_at", "_one_fault", "_one_each", "delivered", "score"),
+                                                  "_found_at", "_one_fault", "_places_said", "_finder", "_one_each", "delivered", "score"),
                 "scripts/audit_mutations.py": ("citations", "cites", "clopper_pearson", "score_holdout")}
 ROLES = {"assessor": "assessor-slot-A", "assessor_b": "assessor-slot-C", "assessor_c": "assessor-slot-D", "refuter": "refuter-slot-B"}
 UNKNOWN = "unknown"
@@ -2310,6 +2370,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             sealed = seal(json.loads(Path(a.record).read_text(encoding="utf-8")), load_kit(kit_path(a.kit)),
                           Path(a.local_model) if a.local_model else None)
             print(json.dumps(sealed, indent=1, ensure_ascii=False))
+            for line in done_in(sealed):                     # G211: beside the record, which goes into a file
+                print(line, file=sys.stderr)
         elif a.cmd == "fingerprint":
             print(json.dumps(fingerprint_inputs(load_kit(), a.configuration,
                                                 Path(a.local_model) if a.local_model else None), indent=1))
