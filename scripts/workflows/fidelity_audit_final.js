@@ -352,7 +352,7 @@ A page is examined the same way from its source: each sentence and figure it sho
 the call it makes, and then the reasons one by one. There is no limit on your calls: a surface that needs ten is given ten.
 ONE FINDING IS ONE FAULT AT ONE PLACE. Two faults at one route are two findings, each with its own reason; one fault that two
 routes have is a finding for each. A page that only repeats its route's wrong sentence or figure is no second place: that is one finding,
-at the route. A page with a fault of its own is its own finding, at the page. Never fold several into one, and never leave one out because its neighbour is worse. THE FORM REFUSES
+at the route, or at the page when that route is not of your slice. A page with a fault of its own is its own finding, at the page. Never fold several into one, and never leave one out because its neighbour is worse. THE FORM REFUSES
 ANYTHING ELSE: an answer that holds a finding with two \`places\` is sent back to you whole, unless its reason is ${TWO_PLACES}
 and the two are the route and the page's file (.tsx) that disagree. If it is sent back, keep the one place the fault is
 at, or, where each place has it by itself, make a finding of each; never change a reason to keep two places together.

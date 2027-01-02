@@ -666,7 +666,7 @@ describe('the second look by reason, and the form of a finding (G212)', () => {
   it('says that the form refuses two places, and which place a fault that a route and its page both show is at', async () => {
     const { calls } = await run(args, plantedRun);
     const flat = calls[0].prompt.replace(/\s+/g, ' ');
-    for (const need of ['one fault that two routes have is a finding for each. A page that only repeats its route\'s wrong sentence or figure is no second place: that is one finding, at the route. A page with a fault of its own is its own finding, at the page',
+    for (const need of ['one fault that two routes have is a finding for each. A page that only repeats its route\'s wrong sentence or figure is no second place: that is one finding, at the route, or at the page when that route is not of your slice. A page with a fault of its own is its own finding, at the page',
       'keep the one place the fault is at, or, where each place has it by itself, make a finding of each', 'an answer that holds a finding with two `places` is sent back to you whole, unless its reason is page-says-what-route-does-not',
       'never change a reason to keep two places together']) expect(flat.slice(flat.indexOf('ONE FINDING IS ONE FAULT AT ONE PLACE'))).toContain(need);
     expect(flat).toContain('Give the route when a route of your slice shows the fault, also where a page repeats it, the page when the fault is the page\'s own');
