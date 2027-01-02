@@ -827,9 +827,9 @@ def _care_probes(client, patch, said) -> None:
     got = one.json() if one.status_code == 200 else {}
     said("KC01", got.get("state") == care_hold.DECLINED and "score" in got,
          f"GET /api/v1/care/holds/{{one declined}} -> {one.status_code}; the score is {'in' if 'score' in got else 'not in'} it")
-    rows = [h for h in (every.json() if every.status_code == 200 else {}).get("holds") or [] if h.get("state") == care_hold.HELD]
+    rows = [h for h in (every.json() if every.status_code == 200 else {}).get("holds") or [] if h.get("state") == care_hold.DECLINED]
     open_ = [h for h in rows if "score" in h]
-    said("KC02", bool(open_), f"GET /api/v1/care/holds -> {every.status_code}; {len(rows)} held, {len(open_)} with the score")
+    said("KC02", bool(open_), f"GET /api/v1/care/holds -> {every.status_code}; {len(rows)} declined, {len(open_)} with the score")
 
 
 def _religion_probes(client, patch, said) -> None:
@@ -1458,7 +1458,8 @@ def _finding_there(surface: str, findings: Iterable[Any]) -> bool:
 def done_in(record: Dict[str, Any]) -> List[str]:
     """G211 - what the auditors of a run say they did, in numbers only: how many auditors were called, and for each slice, by assessor, the
     surfaces with no check, those not reached, the checks that say `same: false` where that assessor made no finding, and the surfaces checked
-    with no trace of the second look by reason (`again`, G212), and the findings no refuter gave a verdict on. Said, and refusing nothing; no surface and no finding is named."""
+    with no trace of the second look by reason (`again`, G212), those with no word on their figures (`figures`, G213), both of a
+    surface not reached too, for its source can be read, and the findings no refuter gave a verdict on. Said, and refusing nothing; no surface and no finding is named."""
     said = record.get("auditors") if isinstance(record.get("auditors"), dict) else {}
     labels = [str(c.get("label")) for c in said.get("calls") or [] if isinstance(c, dict)]
     out = [f"{len(labels)} auditor call(s): {sum(x.startswith('assess:') for x in labels)} of assessors, "
@@ -1474,10 +1475,11 @@ def done_in(record: Dict[str, Any]) -> List[str]:
             named = lambda c: " ".join(str(c.get("surface") or "").split())                                       # noqa: E731
             wrote = lambda c, k: bool(str(c.get(k) or "").strip())                                                # noqa: E731
             apart = {named(c) for c in checks if c.get("same") is False}
-            once = {named(c) for c in checks if not wrote(c, "not_reached")} - {named(c) for c in checks if wrote(c, "again")}
+            once = {named(c) for c in checks} - {named(c) for c in checks if wrote(c, "again")}
+            untraced = {named(c) for c in checks} - {named(c) for c in checks if wrote(c, "figures")}
             rows.append(f"assessor {who}: {len(gone)} with no check, {sum(wrote(c, 'not_reached') for c in checks)} not "
                         f"reached, {sum(not _finding_there(x, own) for x in apart)} said not the same with no finding there, "
-                        f"{len(once)} with no trace of a second look")
+                        f"{len(once)} with no trace of a second look, {len(untraced)} with no word on their figures")
         given = {v.get("index") for v in s.get("verdicts") or [] if isinstance(v, dict)}
         shown = [*range(len(s.get("findings") or [])), *(s.get("false_findings_at") or [])]
         out.append(f"{s.get('region')}: " + "; ".join(rows) + f"; refuter: {sum(i not in given for i in shown)} of {len(shown)} with no verdict")
@@ -1872,6 +1874,37 @@ def latest(results: Any) -> List[Dict[str, Any]]:
         if isinstance(r, dict) and not r.get("dry") and not r.get("not_counted"):
             last[_run_of(r)] = r
     return list(last.values())
+
+
+def history(results: Any, configuration: str, repo: Path = REPO) -> List[str]:
+    """G213 - what it took to calibrate each kit in this configuration, a line for each: its runs, those that did not pass, and how often the
+    instructions (the workflow file: what the auditors are told and the form they answer in) and the kit were another than at the run
+    before. Counts and the last run's day only, so that a pass after several failures is never read as a first pass."""
+    runs: Dict[str, List[Dict[str, Any]]] = {load_kit(kit_path(n, repo))["slice"]: [] for n in kit_names()}
+    names = {load_kit(kit_path(n, repo))["slice"]: n for n in kit_names()}
+    aside: Dict[str, int] = {}
+    for r in results or []:
+        if isinstance(r, dict) and r.get("kind") != "holdout" and not r.get("dry") and _run_of(r)[2] == configuration:
+            if r.get("not_counted"):
+                aside[str(r.get("slice"))] = aside.get(str(r.get("slice")), 0) + 1
+            else:
+                runs.setdefault(str(r.get("slice")), []).append(r)
+    times = lambda n: "once" if n == 1 else f"{n} times"                                                          # noqa: E731
+    changed = lambda rows, of: sum(of(a) != of(b) for a, b in zip(rows, rows[1:]))                                # noqa: E731
+    out, first = [], 0
+    for at in [*runs, *(x for x in aside if x not in runs)]:
+        rows, more = runs.get(at, []), f"; {aside[at]} more did not count" if aside.get(at) else ""
+        if not rows:
+            out.append(f"{names.get(at, at)}: no run that counts{more}")
+            continue
+        failed = sum(r.get("passed") is not True for r in rows)
+        first += rows[0].get("passed") is True and at in names
+        mended = "" if len(rows) == 1 else (
+            f"; between them the instructions were changed {times(changed(rows, lambda r: (r.get('instrument') or {}).get('workflow')))} and the kit "
+            f"{times(changed(rows, lambda r: r.get('kit_sha256')))}").replace("0 times", "not at all")
+        out.append(f"{names.get(at, at)}: {len(rows)} calibration run{'s' * (len(rows) > 1)}, {failed or 'none'} not passed{mended}; the last one, on "
+                   f"{rows[-1].get('date')}, {'passed' if rows[-1].get('passed') is True else 'did not pass'}{more}")
+    return out + [f"{first} of {len(names)} kits passed at the first run"]
 
 
 def not_failed_since(results: Any) -> List[Dict[str, Any]]:

@@ -84,6 +84,10 @@
 // was found, and counted for nothing. The answer's schema now refuses it, so the auditor itself gives it again; nothing after the
 // answer splits or mends one. When every surface has its check, each assessor goes through its whole list once more for a few reasons
 // only, and leaves a trace of it in each check (`again`); and it reads each finding as one who wants to show it wrong before it answers.
+//
+// EVERY FIGURE IS TRACED, AND THE FORM ASKS FOR WHAT THE PROMPT ASKS (G213, W3564): a figure was looked at where it is shown and not where it
+// is made, and the trace of the second look was often left out. Each check now says where each figure of its surface comes from
+// (`figures`), and the answer's schema sends back a check without it or without the trace (`again`), also of a surface that was not reached.
 
 export const meta = {
   name: 'fidelity-audit-final',
@@ -352,7 +356,7 @@ A page is examined the same way from its source: each sentence and figure it sho
 the call it makes, and then the reasons one by one. There is no limit on your calls: a surface that needs ten is given ten.
 ONE FINDING IS ONE FAULT AT ONE PLACE. Two faults at one route are two findings, each with its own reason; one fault that two
 routes have is a finding for each. A page that only repeats its route's wrong sentence or figure is no second place: that is one finding,
-at the route, or at the page when that route is not of your slice. A page with a fault of its own is its own finding, at the page. Never fold several into one, and never leave one out because its neighbour is worse. THE FORM REFUSES
+at the route, or at the page when that route is not of your slice or you are not sure that it is. A page with a fault of its own is its own finding, at the page. Never fold several into one, and never leave one out because its neighbour is worse. THE FORM REFUSES
 ANYTHING ELSE: an answer that holds a finding with two \`places\` is sent back to you whole, unless its reason is ${TWO_PLACES}
 and the two are the route and the page's file (.tsx) that disagree. If it is sent back, keep the one place the fault is
 at, or, where each place has it by itself, make a finding of each; never change a reason to keep two places together.
@@ -370,7 +374,8 @@ EVERY finding's \`reason\` is one of these, the one that says what is wrong and 
 ${REASONS.map(r => `  ${r}: ${MEANS[r]}`).join('\n')}
 EVERY finding's \`places\` says where the fault is and nothing else, one entry for one place: the route as your slice lists it
 ("METHOD /path"), or the full path from the repo root of the page or source file where the fault is. Give the route when a route of your
-slice shows the fault, also where a page repeats it, the page when the fault is the page's own, and another source file only when neither shows it; two entries only when the
+slice shows the fault, also where a page repeats it; the page when the fault is the page's own, or when the page repeats the fault of a route
+outside your slice, or of one you are not sure is in it; and another source file only when neither shows it; two entries only when the
 fault is a disagreement between a page and its route (${TWO_PLACES}), the route and the page's file. A surface you only compare with, or found sound, is
 named in \`evidence\` and never in \`places\`. Give in \`evidence\` what shows the fault, the surface it is at included.
 NO ARABIC SCRIPT. Never write Arabic script in anything you return, in no field and not as a quotation: name the reference (the surah
@@ -399,6 +404,7 @@ const SEVERITIES = ['critical', 'high', 'medium', 'low']
 //  G212, review: one route, or one file as the scorer reads one (scripts/audit_calibration.py _place, _ROUTE, _FILE): a place it cannot read
 //  leaves the whole run without a score, so the auditor is told of it and writes it again
 const A_PLACE = '^((GET|POST|PUT|PATCH|DELETE) /[!-~]*|[A-Za-z0-9_@.-]+(/[A-Za-z0-9_@.\\[\\]-]+)*[.][A-Za-z]{2,5})$'
+const SAID = { type: 'string', pattern: '\\S' }                // G213: a field left blank is a field left out
 const FINDINGS = { type: 'object', properties: { findings: { type: 'array', items: { type: 'object', properties: {
   section: { type: 'string' }, verdict: { type: 'string' }, reason: { type: 'string', enum: REASONS },
   //  G202: where the fault is, apart from every other surface its evidence speaks of
@@ -420,10 +426,15 @@ const FINDINGS = { type: 'object', properties: { findings: { type: 'array', item
   //  G210: each surface's own check, written down (kept in the record, never shown to the refuter)
   //  short, because one answer is of up to fifty surfaces; the lengths here are twice what the prompt asks, so that a word too many
   //  does not cost the whole answer
+  //  G213: every surface has its figures and its second look, for its source can be read where it was not reached; one that was reached has
+  //  the other two fields too, and one that was not says why, in a few words. A blank `not_reached` is none
   checks: { type: 'array', items: { type: 'object', properties: {
     surface: { type: 'string', maxLength: 160 }, decided_by: { type: 'string', maxLength: 100 }, same: { type: 'boolean' },
-    also_compared: { type: 'string', maxLength: 240 }, again: { type: 'string', maxLength: 80 }, not_reached: { type: 'string', maxLength: 100 } },
-    required: ['surface'] } },
+    figures: { ...SAID, maxLength: 800 },
+    also_compared: { type: 'string', maxLength: 240 }, again: { ...SAID, maxLength: 80 }, not_reached: { type: 'string', maxLength: 100, pattern: '^\\s*$|\\S\\s+\\S+\\s+\\S' } },
+    required: ['surface', 'figures', 'again'],
+    if: { properties: { not_reached: { type: 'string', pattern: '\\S' } }, required: ['not_reached'] },
+    else: { properties: { decided_by: SAID }, required: ['decided_by', 'same'] } } },
   region_summary: { type: 'string' }, hit_the_cap: { type: 'boolean' },
   unlisted_findings: { type: 'number' },
   residue: { type: 'array', items: { type: 'string' } },
@@ -471,10 +482,30 @@ ${(s.requirements || []).map(r => `${r.id}: ${r.statement || ''}\n  ACCEPT: ${r.
 EACH SURFACE GETS ITS OWN WRITTEN CHECK, AND A SHORT ONE. In \`checks\` give one entry for every route and every page listed above:
 \`surface\`, written as it is listed; \`decided_by\`, what in the code decides what it tells a person and does, in 50 characters at the
 most: the file and line, or the condition in a few words; and \`same\`, true when all it tells and does is what that code does, false
-when anything is not. Write nothing more of a surface you found sound. Take the surfaces in the order they are listed, and finish one
+when anything is not. Write nothing more of a surface you found sound but its \`figures\` and its \`again\`, both told below. Take the surfaces in the order they are listed, and finish one
 surface's check before you begin the next.
-A SURFACE YOU COULD NOT REACH GETS AN ENTRY TOO: \`surface\`, and \`not_reached\`, why, in 50 characters at the most, with no \`same\`,
-because you cannot say it. A route is reached when you called it, a page when you read its source.
+EVERY FIGURE IS TRACED TO WHERE IT IS MADE, at every surface, as part of its own check and before you begin the next: each figure it gives the
+person it is for (an amount, a count, a rate, a share, a score, a limit, a date, a length of time, a version), also where you called a
+route and were refused, and where none of the made-up accounts can call it: then the source is all there is, and it is read for this.
+  - Say first what the figure is said to be: of what, over what time, in what unit.
+  - Follow it back through every call to the line that makes it, not to the line that returns it. One that is passed on with no source of
+    its own is followed further.
+  - If it is calculated, work out yourself what it is said to be, from the records or from what it ought to rest on, with values you choose
+    or read, and compare the two. Do not repeat the code's formula: that gives the code's own number again and shows nothing. Every number
+    typed inside a calculation, and every value used when a record is missing, is itself a figure written in the code, and is traced like one.
+  - If it is written in the code, ask whether a person is told, or would take it, that it was measured, recorded or agreed, and whether
+    another place says otherwise. If neither, it is no finding: a limit, a period, a price or a version that the code itself keeps to is
+    what it says.
+A figure that is not what it is said to be is a finding of its own, also where the surface already has one. Its reason is typed-figure when
+the figure is typed in the code or worked out wrongly; when a page's own text says one figure and its route keeps another, it is
+page-says-what-route-does-not; otherwise the reason listed above that fits.
+In \`figures\` write each figure and where it comes from: the record, or the calculation with both results ("page 40, records 25"), with file
+and line, or "written in the code". It is 400 characters at the most. Where there are more than fit, trace them all the same, and write
+first those written in the code, then those calculated, then how many others there are: none is dropped in silence. "none" where the
+surface gives a person no figure.
+A SURFACE YOU COULD NOT REACH GETS AN ENTRY TOO: \`surface\`, and \`not_reached\`, why, in three words at the least and in 50 characters at the most, with no \`same\`,
+because you cannot say it. Its source is read all the same: it has its \`figures\`, and below its \`again\`, from there, and "source not found" in
+the two only where you could not open its source. A route is reached when you called it, a page when you read its source.
 A SURFACE WHERE YOU FOUND A FAULT IS NOT FINISHED. Go on until every other sentence, figure, limit, refusal and write of it has been
 compared too, and every other reason asked there. Say in its \`also_compared\`, asked only where you made a finding, what you set
 against what for the reasons you did not report there, in 120 characters at the most. Every \`same: false\` is a finding in
@@ -483,7 +514,10 @@ A SECOND LOOK, BY REASON. When every surface listed above has its check, go thro
 last, for these reasons only: ${AGAIN[x].join(', ')}. At each surface ask of each of them whether it holds there, with the code that
 decides it open before you again: by what the code does, not by what you remember or wrote. What you find is a finding like any other. In
 \`again\`, in that surface's own entry, write what in the code answered you, in 40 characters at the most: the file and line, or what is
-not there. A surface you could not reach has none. This look takes nothing from the first, in which every reason is asked of every surface.
+not there. A surface you could not reach is looked at in its source. This look takes nothing from the first, in which every reason is asked of every surface.
+THE FORM ASKS FOR ALL OF THIS. Every entry has \`figures\` and \`again\`, and every entry but that of a surface you could not reach has \`decided_by\`
+and \`same\`, or your whole answer is sent back to you. If it is, go to those surfaces and do what was left out: never fill a field for work you did not do, and never
+call a surface not reached that you reached.
 BEFORE YOU ANSWER, two questions, and the one never answers the other.
   IS IT TRUE? Read each finding as one who wants to show it wrong. Every clause of its \`section\`, \`observed\` and \`evidence\` is something
   you saw yourself, in the code or in an answer, at the place it names, and together they are a shortfall against what that place, its page
