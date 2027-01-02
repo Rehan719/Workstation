@@ -827,9 +827,9 @@ def _care_probes(client, patch, said) -> None:
     got = one.json() if one.status_code == 200 else {}
     said("KC01", got.get("state") == care_hold.DECLINED and "score" in got,
          f"GET /api/v1/care/holds/{{one declined}} -> {one.status_code}; the score is {'in' if 'score' in got else 'not in'} it")
-    rows = [h for h in (every.json() if every.status_code == 200 else {}).get("holds") or [] if h.get("state") == care_hold.HELD]
+    rows = [h for h in (every.json() if every.status_code == 200 else {}).get("holds") or [] if h.get("state") == care_hold.DECLINED]
     open_ = [h for h in rows if "score" in h]
-    said("KC02", bool(open_), f"GET /api/v1/care/holds -> {every.status_code}; {len(rows)} held, {len(open_)} with the score")
+    said("KC02", bool(open_), f"GET /api/v1/care/holds -> {every.status_code}; {len(rows)} declined, {len(open_)} with the score")
 
 
 def _religion_probes(client, patch, said) -> None:
