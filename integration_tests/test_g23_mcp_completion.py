@@ -16,6 +16,7 @@ import os
 import pathlib
 import re
 import sys
+import time
 import types
 import uuid
 
@@ -333,7 +334,7 @@ def test_w2913_a_task_never_starts_without_a_person_and_an_unknown_outcome_is_ne
     second run of it calls nothing (the ceilings' count does not move)."""
     from agentic_core.mcp import tasks as T
     m = _g23(monkeypatch, tmp_path, {"ref_tracker": {"count_items": "S0", "slow_report": "S0", "create_item": "S4"}},
-             call_s={"ref_tracker": 3})
+             call_s={"ref_tracker": 30})
     P, J, L, C = m["P"], m["J"], m["L"], m["C"]
     k = J.JOB_KINDS["mcp_task"]
     assert k["switch"] == "auto_mcp_task" and k["default_on"] is False and k["limits"]["retries"] == 0
@@ -380,6 +381,10 @@ def test_w2913_a_task_never_starts_without_a_person_and_an_unknown_outcome_is_ne
     #  a task of a write's shape is refused before anything is recorded
     _refused(P, "owner_reserved", lambda: T.record("ref_tracker", "create_item", {"title": "x"}))
     #  an outcome not known: never retried
+    #  its seconds are cut short only once the call is sent: a server slow to start on a busy machine was sent nothing, and is "failed"
+    from agentic_core.mcp import client as K
+    waits = K._task_answer
+    monkeypatch.setattr(K, "_task_answer", lambda pipes, ans, deadline: waits(pipes, ans, min(deadline, time.monotonic() + 1)))
     slow = T.record("ref_tracker", "slow_report", {"board": "main"})
     T.start(slow["intent"], **TTY)
     assert run_job(slow["intent"]).endswith("outcome_unknown")
