@@ -687,6 +687,16 @@ def launches_of(c):
     return [f"  - launch {s['launch_number']}, {name(s.get('part'))}: {said}" for s, said in sorted(rows, key=lambda x: x[0]["launch_number"])] + others
 
 
+def launched_at(c, date):
+    """G214 - up to when a calibration run was one this configuration's audit could rest on, and what that is: its launch (of several, the last
+    that counts), or the edition's own day where the record does not say, or nothing."""
+    held = [p.get("environment") for p in c["parts"]] if c.get("parts") else [c.get("environment")]
+    times = [str(e["measured_at"]) for e in held if isinstance(e, dict) and e.get("measured_at")]
+    if times and len(times) == len(held):
+        return "last launch" if len(times) > 1 else "launch", max(times)
+    return "day", date if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(date)) else None
+
+
 def render_edition18(run, head, date, slices=None, checker=None, results=None):
     """The markdown of edition 18 (a list of lines). Refuses a record that is not the joined one, or holds no slice."""
     confs = run.get("configurations") if isinstance(run, dict) else None
@@ -765,10 +775,14 @@ def render_edition18(run, head, date, slices=None, checker=None, results=None):
     out.append("")
     #  G213: what it took, so that a pass after several failures never reads like a first pass
     for name in ran_conf:
+        what, until = launched_at(confs[name], date)
         out += [f"## What its calibration took, {name}", "",
                 "Each kit is a code copy with faults put into it on purpose. A counted run is refused until the latest run of every kit has passed; "
-                "a run that does not pass may be followed by a change of the instructions or of the kit, and by another run.", ""]
-        out += [f"- {clip(x)}" for x in history(_results, name)] + [""]
+                "a run that does not pass may be followed by a change of the instructions, of the kit or of the scorer's rules, and by another run. "
+                "A run that gave no score left no entry, so it is not seen here, and dry runs are not counted. "
+                + (f"Counted up to this audit's {what}, {until}: a run made after it is none that the audit rested on, and is told apart." if until else
+                   "When this audit was launched is not recorded, so a run made after it may be among them."), ""]
+        out += [f"- {clip(x)}" for x in history(_results, name, until=until, cut=what)] + [""]
     for sid in ids:
         h = held.get(sid) or {}
         out += [f"## Slice `{sid}`" + (f" — {clip(h.get('holds'))}" if h.get("holds") else ""), ""]
