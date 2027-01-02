@@ -47,7 +47,7 @@ new Function('args', 'agent', 'pipeline', 'log', 'return (async () => {' + body 
 
 def _answer(reason, places):
     words = {k: "made up" for k in ("section", "verdict", "why_this_tier", "why_this_severity", "vision_claim", "observed", "evidence")}
-    return {"findings": [{**words, "reason": reason, "places": places, "tier": 2, "severity": "low"}], "checks": [{"surface": "GET /x"}], "region_summary": "",
+    return {"findings": [{**words, "reason": reason, "places": places, "tier": 2, "severity": "low"}], "checks": [{"surface": "GET /x", "not_reached": "made up"}], "region_summary": "",
             "hit_the_cap": False, "unlisted_findings": 0, "residue": [], "surfaces_exercised": {"routes": [], "files": []}}
 
 

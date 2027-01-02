@@ -666,11 +666,32 @@ describe('the second look by reason, and the form of a finding (G212)', () => {
   it('says that the form refuses two places, and which place a fault that a route and its page both show is at', async () => {
     const { calls } = await run(args, plantedRun);
     const flat = calls[0].prompt.replace(/\s+/g, ' ');
-    for (const need of ['one fault that two routes have is a finding for each. A page that only repeats its route\'s wrong sentence or figure is no second place: that is one finding, at the route, or at the page when that route is not of your slice. A page with a fault of its own is its own finding, at the page',
+    for (const need of ['one fault that two routes have is a finding for each. A page that only repeats its route\'s wrong sentence or figure is no second place: that is one finding, at the route, or at the page when that route is not of your slice or you are not sure that it is. A page with a fault of its own is its own finding, at the page',
       'keep the one place the fault is at, or, where each place has it by itself, make a finding of each', 'an answer that holds a finding with two `places` is sent back to you whole, unless its reason is page-says-what-route-does-not',
       'never change a reason to keep two places together']) expect(flat.slice(flat.indexOf('ONE FINDING IS ONE FAULT AT ONE PLACE'))).toContain(need);
-    expect(flat).toContain('Give the route when a route of your slice shows the fault, also where a page repeats it, the page when the fault is the page\'s own');
+    expect(flat).toContain('Give the route when a route of your slice shows the fault, also where a page repeats it; the page when the fault is the page\'s own, or when the page repeats the fault of a route outside your slice, or of one you are not sure is in it; and another source file');
     expect(flat).not.toContain('the page when only the page does');
+  });
+});
+
+//  G213 (W3564) - every figure is traced, and the form asks for what the prompt asks
+describe('every figure is traced to where it is made (G213)', () => {
+  it('each assessor is told how, for every surface on the first look, also of one no account can call; the form sends back what is left out', async () => {
+    const { calls } = await run({ ...ARGS, auditors: { ...AUDITORS, run: 'calibration' } }, plantedRun);
+    for (const c of calls) {
+      const flat = c.prompt.replace(/\s+/g, ' ');
+      if (c.phase === 'Refute') { expect(flat).not.toContain('EVERY FIGURE IS TRACED'); continue; }
+      const first = flat.slice(flat.indexOf('EVERY FIGURE IS TRACED'), flat.indexOf('A SECOND LOOK, BY REASON'));
+      for (const need of ['at every surface, as part of its own check and before you begin the next',
+        'an amount, a count, a rate, a share, a score, a limit, a date, a length of time, a version', 'with file and line, or "written in the code"',
+        'through every call to the line that makes it, not to the line that returns it. One that is passed on with no source of its own is followed further',
+        'do the calculation yourself once, with values you choose or read, and compare the two', 'whether a person would take it for something measured, recorded or agreed',
+        'just as much for a surface that none of the made-up accounts can call: then the source is all there is, and it is read for this',
+        'A figure that is not what it is taken for is a finding with its own reason, also where the surface already has one', '"none" where it gives a person no figure',
+        'and its `figures` as far as its source says']) expect(first).toContain(need);
+      for (const need of ['THE FORM ASKS FOR ALL OF THIS. Every entry but that of a surface you could not reach has `decided_by`, `same`, `figures` and `again`, or your whole answer is sent back to you',
+        'never fill a field for work you did not do, and never call a surface not reached that you reached', 'found sound but its `figures` and its `again`']) expect(flat).toContain(need);
+    }
   });
 });
 
@@ -691,10 +712,11 @@ describe('each surface gets its own written check (G210)', () => {
       //  each field is short by the prompt and by the schema, so the largest slice's checks fit in one answer
       const item = c.schema.properties.checks.items;
       expect(item.required).toEqual(['surface']);
-      expect(Object.keys(item.properties)).toEqual(['surface', 'decided_by', 'same', 'also_compared', 'again', 'not_reached']);
-      for (const [k, most] of [['decided_by', 50], ['also_compared', 120], ['not_reached', 50], ['again', 40]] as [string, number][]) {
+      //  CHANGED ON PURPOSE (G213, W3564): each check also says where the surface's figures come from
+      expect(Object.keys(item.properties)).toEqual(['surface', 'decided_by', 'same', 'figures', 'also_compared', 'again', 'not_reached']);
+      for (const [k, most] of [['decided_by', 50], ['also_compared', 120], ['not_reached', 50], ['again', 40], ['figures', 400]] as [string, number][]) {
         expect(item.properties[k].maxLength).toBe(most * 2);
-        expect(told.slice(told.indexOf(k === 'again' ? 'In `again`, ' : `\`${k}\`, `))).toMatch(new RegExp(`^[^;]*?in ${most} characters at the most`));
+        expect(told.slice(told.indexOf(k === 'again' ? 'In `again`, ' : k === 'figures' ? 'It is 400 characters' : `\`${k}\`, `))).toMatch(new RegExp(`^[^;]*?${most} characters at the most`));
       }
       expect(item.properties.surface.maxLength).toBeGreaterThanOrEqual(160);
       //  a surface that was not reached has an entry without `same`, and a name in region_summary, wherever the prompt speaks of it
@@ -712,13 +734,15 @@ describe('each surface gets its own written check (G210)', () => {
   });
 
   //  CHANGED ON PURPOSE (G212, W3563): an answer is of 50 surfaces at the most since G211, and each check has a trace of the second look
-  it('the checks of a part of 50 surfaces, each as long as it is asked and with a fault at every one, stay under 20,000 characters', () => {
-    const all = (surface: number, decided: number, compared: number, again: number) => JSON.stringify(Array.from({ length: 50 }, () => ({ surface: 'x'.repeat(surface),
-      decided_by: 'd'.repeat(decided), same: false, also_compared: 'c'.repeat(compared), again: 'a'.repeat(again) }))).length;
-    expect(all(80, 50, 120, 40)).toBeLessThan(20000);
-    expect(all(80, 50, 120, 40) - all(80, 50, 80, 0)).toBe(4000);
-    //  and as long as the schema lets each field be, under a fifth of the answer's 64,000 tokens at four characters a token
-    expect(all(160, 100, 240, 80)).toBeLessThan(64000 * 4 / 5);
+  //  CHANGED ON PURPOSE (G213, W3564): and where its figures come from, so 20,000 characters more at the most
+  it('the checks of a part of 50 surfaces, each as long as it is asked and with a fault at every one, stay under 40,000 characters', () => {
+    const all = (surface: number, decided: number, compared: number, again: number, figures: number) => JSON.stringify(Array.from({ length: 50 }, () => ({ surface: 'x'.repeat(surface),
+      decided_by: 'd'.repeat(decided), same: false, also_compared: 'c'.repeat(compared), again: 'a'.repeat(again), figures: 'f'.repeat(figures) }))).length;
+    expect(all(80, 50, 120, 40, 400)).toBeLessThan(40000);
+    expect(all(80, 50, 120, 40, 400) - all(80, 50, 120, 40, 0)).toBe(20000);
+    //  and as long as the schema lets each field be, under two fifths of the answer's 64,000 tokens, at three characters a token (paths and
+    //  lines are cut smaller than words are): room for the findings
+    expect(all(160, 100, 240, 80, 800) / 3).toBeLessThan(64000 * 2 / 5);
   });
 
   it('a check says what decides and whether it is the same, or why it was not reached; a surface alone is none', async () => {

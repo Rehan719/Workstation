@@ -687,7 +687,7 @@ def launches_of(c):
     return [f"  - launch {s['launch_number']}, {name(s.get('part'))}: {said}" for s, said in sorted(rows, key=lambda x: x[0]["launch_number"])] + others
 
 
-def render_edition18(run, head, date, slices=None, checker=None):
+def render_edition18(run, head, date, slices=None, checker=None, results=None):
     """The markdown of edition 18 (a list of lines). Refuses a record that is not the joined one, or holds no slice."""
     confs = run.get("configurations") if isinstance(run, dict) else None
     if not isinstance(confs, dict) or not any(isinstance(c, dict) and c.get("ran") and c.get("slices")
@@ -721,10 +721,10 @@ def render_edition18(run, head, date, slices=None, checker=None):
     #  FU-2462 (merged round G02, W2805): and only a run check-run passes NOW: it is re-run here on each configuration
     #  that ran, against the calibration results file, and any reason it gives refuses (a sealed run whose fingerprint
     #  no calibration passed is never rendered as the final audit)
+    import json as _json
+    from scripts.audit_calibration import RESULTS, check_run, history
+    _results = results if results is not None else _json.loads(RESULTS.read_text(encoding="utf-8"))
     if checker is None:
-        import json as _json
-        from scripts.audit_calibration import RESULTS, check_run
-        _results = _json.loads(RESULTS.read_text(encoding="utf-8"))
         checker = lambda c: check_run(c, _results)                      # noqa: E731
     refused = {n: checker(c) for n, c in confs.items() if isinstance(c, dict) and c.get("ran")}
     refused = {n: r for n, r in refused.items() if r}
@@ -763,6 +763,12 @@ def render_edition18(run, head, date, slices=None, checker=None):
         else:
             out.append(f"- **{name}**: did not run — {clip(c.get('why_not')) or 'NO REASON GIVEN'}")
     out.append("")
+    #  G213: what it took, so that a pass after several failures never reads like a first pass
+    for name in ran_conf:
+        out += [f"## What its calibration took, {name}", "",
+                "Each kit is a code copy with faults put into it on purpose. A counted run is refused until the latest run of every kit has passed; "
+                "a run that does not pass may be followed by a change of the instructions or of the kit, and by another run.", ""]
+        out += [f"- {clip(x)}" for x in history(_results, name)] + [""]
     for sid in ids:
         h = held.get(sid) or {}
         out += [f"## Slice `{sid}`" + (f" — {clip(h.get('holds'))}" if h.get("holds") else ""), ""]
@@ -814,7 +820,8 @@ def render_edition18(run, head, date, slices=None, checker=None):
                    + (", " if by_t else "") + f"standing findings {sum(by_t.values())}; agents {agents[name]} "
                    "(assessors and refuters)" + calls_of(confs[name]))
     out += ["", "*Rendered by scripts/render_fidelity_ledger.py edition18 from the joined run record "
-            "(scripts/audit_completeness.py record). Every figure above is read from that record.*"]
+            "(scripts/audit_completeness.py record). Every figure above is read from that record, and those of the calibration "
+            "from docs/AUDIT_CALIBRATION_RESULTS.json.*"]
     return out
 
 

@@ -1,0 +1,99 @@
+"""G213 (W3564) - WHERE EACH FIGURE COMES FROM IS IN WRITING, AND THE EDITION SAYS WHAT ITS CALIBRATION TOOK.
+
+  test_g213_form_     the answer's schema sends back a check of a reached surface that lacks a field the prompt asks, and no other check;
+  test_g213_seal_     the surfaces with no word on their figures are counted, by number only;
+  test_g213_history_  each kit's runs, failures and changes between them, and the edition prints them.
+Everything is made up: no kit is opened but for its name and its slice, and the recorded results are only counted.
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+import re
+import sys
+
+import jsonschema
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from integration_tests.test_g212_finding_form import _answer, schema  # noqa: E402,F401
+from scripts import audit_calibration as ac  # noqa: E402
+
+WHOLE = {"surface": "GET /x", "decided_by": "x.py:1", "same": True, "figures": "none", "again": "x.py:2"}
+WITHOUT = {k: {f: v for f, v in WHOLE.items() if f != k} for k in WHOLE}
+
+
+def _wrong(schema, *checks):
+    return [(e.json_path, e.message) for e in jsonschema.Draft7Validator(schema).iter_errors({**_answer("other", ["GET /x"]), "checks": list(checks)})]
+
+
+def test_g213_form_a_check_of_a_reached_surface_has_all_four_fields_or_is_sent_back(schema):  # noqa: F811
+    assert _wrong(schema, WHOLE, {**WHOLE, "same": False, "also_compared": "a limit"}, {**WHOLE, "figures": "a count: x.py:3"}) == []
+    for k in ("decided_by", "same", "figures", "again"):
+        (at, said), = _wrong(schema, WHOLE, WITHOUT[k])
+        assert at == "$.checks[1]" and repr(k) in said
+        if k != "same":                                      # a blank is a field left out
+            (at, _), = _wrong(schema, {**WHOLE, k: "  "})
+            assert at == f"$.checks[0].{k}"
+    assert len(_wrong(schema, *WITHOUT.values())) == 5       # each of them is named in one answer
+
+
+def test_g213_form_a_surface_not_reached_says_why_and_is_asked_no_more(schema):  # noqa: F811
+    gone = {"surface": "GET /x", "not_reached": "it answered 503"}
+    assert _wrong(schema, gone, {**gone, "figures": "a limit: x.py:4, written in the code"}, {**WHOLE, "not_reached": ""}) == []
+    for blank in ("", "  "):                                 # no reason given is no reason
+        assert len(_wrong(schema, {**gone, "not_reached": blank})) == 4
+
+
+def test_g213_seal_counts_the_surfaces_with_no_word_on_their_figures_and_names_none():
+    at = lambda s, **k: {"surface": s, "decided_by": "x.py:1", "same": True, "again": "x.py:2", **k}               # noqa: E731
+    checks = {"a": [at("GET /1", figures="none"), at("GET /2"), at("GET /secret", figures=" "), {"surface": "GET /4", "not_reached": "503"}],
+              "b": [at("GET /1"), at("GET  /1", figures="a count: x.py:3")]}
+    said, = ac.done_in({"slices": [{"region": "s", "findings": [], "checks": checks}]})
+    assert re.findall(r"(\d+) with no word on their figures", said) == ["3", "0"] and "secret" not in said
+
+
+def _run(kit, passed, workflow, sha, day="2027-01-01", **more):
+    return {"slice": ac.load_kit(ac.kit_path(kit))["slice"], "configuration": "floor", "passed": passed, "date": day,
+            "instrument": {"workflow": workflow}, "kit_sha256": sha, **more}
+
+
+def _rows():
+    one, two, three = ac.kit_names()[:3]
+    return [_run(one, False, "w1", "k1"), _run(two, True, "w1", "k1"), _run(one, False, "w2", "k1"), _run(one, False, "w3", "k2"), _run(one, False, "w3", "k2", not_counted="made up"),
+            _run(one, True, "w4", "k2", dry=True), _run(one, True, "w3", "k2", kind="holdout"), _run(one, False, "w9", "k9", configuration="local_model"),
+            _run(one, True, "w3", "k3", "2027-01-02"), _run(three, True, "w1", "k1"), _run(three, False, "w1", "k1")]
+
+
+def test_g213_history_says_what_each_kit_took_so_a_late_pass_is_not_read_as_a_first_one():
+    names = ac.kit_names()
+    said = ac.history(_rows(), "floor")
+    assert said[0] == (f"{names[0]}: 4 calibration runs, 3 not passed; between them the instructions were changed 2 times and the kit 2 times; "
+                       "the last one, on 2027-01-02, passed; 1 more did not count")
+    assert said[1] == f"{names[1]}: 1 calibration run, none not passed; the last one, on 2027-01-01, passed"
+    assert said[2].endswith("between them the instructions were changed not at all and the kit not at all; the last one, on 2027-01-01, did not pass")
+    assert said[3:-1] == [f"{n}: no run that counts" for n in names[3:]] and said[-1] == f"2 of {len(names)} kits passed at the first run"
+    assert ac.history(_rows(), "local_model")[0].startswith(f"{names[0]}: 1 calibration run, 1 not passed;")
+
+
+def test_g213_history_counts_every_recorded_run_once():
+    """The recorded results: how many are in the lines, and nothing else of them."""
+    rows = json.loads(ac.RESULTS.read_text(encoding="utf-8"))
+    for conf in ("floor", "local_model"):
+        mine = [r for r in rows if r.get("kind") != "holdout" and not r.get("dry") and r.get("configuration") == conf]
+        told = ac.history(rows, conf)
+        assert sum(int(n) for n in re.findall(r"(?<=: )\d+(?= calibration run)|(?<=; )\d+(?= more did not count)", "\n".join(told))) == len(mine)
+
+
+def test_g213_history_is_printed_in_the_edition_for_each_configuration_that_ran():
+    from scripts import render_fidelity_ledger as rl
+    fp = {"configuration": "floor", "agents": []}
+    floor = {"ran": True, "counted": True, "fingerprint": {**fp, "digest": ac.fingerprint_digest(fp)}, "slices": [{"region": "s", "status": "ok"}]}
+    run = {"measured_commit": "a" * 40, "configurations": {"floor": floor, "local_model": {"ran": False, "why_not": "made up"}}}
+    page = rl.render_edition18(run, "a" * 40, "2027-01-02", None, lambda c: [], _rows())
+    at = page.index("## What its calibration took, floor")
+    for line in ac.history(_rows(), "floor"):
+        assert f"- {line}" in page[at:]
+    assert "## What its calibration took, local_model" not in page

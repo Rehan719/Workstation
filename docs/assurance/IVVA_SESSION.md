@@ -102,6 +102,9 @@ on, C the reproducer's own fresh sandbox.
    reached, or are said to be not the same with no finding there (G211). A finding of two places, unless it is a page and its route that disagree, is
    sent back to the auditor by the answer's own form, and nothing after the answer mends one. When every surface has its check, each assessor goes through its whole list once more
    for two or three reasons of its own and leaves a trace in each check; `seal` counts the surfaces with none. So each assessor's prompt has a digest of its own (G212).
+   Each check also says where every figure the surface gives a person comes from, and a check of a surface that was reached is sent back to the auditor when a field of it
+   is left out; `seal` counts the surfaces with no word on their figures. The edition says, for each kit, how many calibration runs it took, how many did not pass, and how
+   often the instructions and the kit were changed between them (G213).
    A counted run waits
    until each of the eight kits has passed and is current, the latest run of a kit deciding (`python scripts/audit_calibration.py
    currency --ready`, a line for each). An edited prompt, slice, kit, sandbox recipe or native floor makes the calibration not

@@ -49,12 +49,13 @@ def test_g211_counts_of_what_the_auditors_did_are_numbers_and_name_nothing():
     assert ac.done_in(_record()) == [
         "8 auditor call(s): 6 of assessors, 2 of refuters",
         #  CHANGED ON PURPOSE (G212, W3563): and the surfaces checked with no trace of the second look by reason
-        "s: assessor a: 0 with no check, 1 not reached, 2 said not the same with no finding there, 4 with no trace of a second look; "
-        "assessor b: 2 with no check, 0 not reached, 0 said not the same with no finding there, 1 with no trace of a second look; "
-        "assessor c: 0 with no check, 0 not reached, 1 said not the same with no finding there, 2 with no trace of a second look; refuter: 3 of 6 with no verdict"]
+        #  CHANGED ON PURPOSE (G213, W3564): and those with no word on their figures, one that was not reached too
+        "s: assessor a: 0 with no check, 1 not reached, 2 said not the same with no finding there, 4 with no trace of a second look, 5 with no word on their figures; "
+        "assessor b: 2 with no check, 0 not reached, 0 said not the same with no finding there, 1 with no trace of a second look, 1 with no word on their figures; "
+        "assessor c: 0 with no check, 0 not reached, 1 said not the same with no finding there, 2 with no trace of a second look, 2 with no word on their figures; refuter: 3 of 6 with no verdict"]
     #  a record of one assessor, and one made before checks were written, are read too
     one = {"slices": [{"region": "s", "findings": [_at("GET /x")], "checks": {"a": [_check("GET /x", **NOT_SAME)]}}, {"region": "old", "findings": []}]}
-    assert ac.done_in(one) == ["s: assessor a: 0 with no check, 0 not reached, 0 said not the same with no finding there, 1 with no trace of a second look; "
+    assert ac.done_in(one) == ["s: assessor a: 0 with no check, 0 not reached, 0 said not the same with no finding there, 1 with no trace of a second look, 1 with no word on their figures; "
                                 "refuter: 1 of 1 with no verdict"]
 
 
