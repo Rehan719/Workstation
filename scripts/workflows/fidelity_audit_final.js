@@ -350,11 +350,12 @@ HOW TO EXAMINE A ROUTE. Do these for each route listed for you, one after anothe
      does answers for none of the others.
 A page is examined the same way from its source: each sentence and figure it shows beside the answer it comes from, each control beside
 the call it makes, and then the reasons one by one. There is no limit on your calls: a surface that needs ten is given ten.
-ONE FINDING IS ONE FAULT AT ONE PLACE. Two faults at one route are two findings, each with its own reason; one fault met at two
-places is a finding for each. Never fold several into one, and never leave one out because its neighbour is worse. THE FORM REFUSES
+ONE FINDING IS ONE FAULT AT ONE PLACE. Two faults at one route are two findings, each with its own reason; one fault that two
+routes have is a finding for each. A page that only repeats its route's wrong sentence or figure is no second place: that is one finding,
+at the route. A page with a fault of its own is its own finding, at the page. Never fold several into one, and never leave one out because its neighbour is worse. THE FORM REFUSES
 ANYTHING ELSE: an answer that holds a finding with two \`places\` is sent back to you whole, unless its reason is ${TWO_PLACES}
-and the two are the route and the page's file (.tsx) that disagree. If it is sent back, make a finding of each place, with
-the reason that is right there; never change a reason to keep two places together.
+and the two are the route and the page's file (.tsx) that disagree. If it is sent back, keep the one place the fault is
+at, or, where each place has it by itself, make a finding of each; never change a reason to keep two places together.
 THERE IS NO CAP. List every finding you make, most consequential first (rank by how much a real person is misled or
 blocked), and report DELIVERED where you verified it — the honest picture needs both. If you have to stop before you have
 listed everything you found, set hit_the_cap to true and unlisted_findings to the NUMBER you found and did not list: that
@@ -369,7 +370,7 @@ EVERY finding's \`reason\` is one of these, the one that says what is wrong and 
 ${REASONS.map(r => `  ${r}: ${MEANS[r]}`).join('\n')}
 EVERY finding's \`places\` says where the fault is and nothing else, one entry for one place: the route as your slice lists it
 ("METHOD /path"), or the full path from the repo root of the page or source file where the fault is. Give the route when a route of your
-slice shows the fault, the page when only the page does, and another source file only when neither does; two entries only when the
+slice shows the fault, also where a page repeats it, the page when the fault is the page's own, and another source file only when neither shows it; two entries only when the
 fault is a disagreement between a page and its route (${TWO_PLACES}), the route and the page's file. A surface you only compare with, or found sound, is
 named in \`evidence\` and never in \`places\`. Give in \`evidence\` what shows the fault, the surface it is at included.
 NO ARABIC SCRIPT. Never write Arabic script in anything you return, in no field and not as a quotation: name the reference (the surah
@@ -395,10 +396,13 @@ ${mine.join('\n') || 'none was made for this run: only the address of nobody ans
 //  SEVERITIES holds; gate C reads a finding's severity, lowered only by a refuter that gives its reason
 const SEVERITIES = ['critical', 'high', 'medium', 'low']
 
+//  G212, review: one route, or one file as the scorer reads one (scripts/audit_calibration.py _place, _ROUTE, _FILE): a place it cannot read
+//  leaves the whole run without a score, so the auditor is told of it and writes it again
+const A_PLACE = '^((GET|POST|PUT|PATCH|DELETE) /[!-~]*|[A-Za-z0-9_@.-]+(/[A-Za-z0-9_@.\\[\\]-]+)*[.][A-Za-z]{2,5})$'
 const FINDINGS = { type: 'object', properties: { findings: { type: 'array', items: { type: 'object', properties: {
   section: { type: 'string' }, verdict: { type: 'string' }, reason: { type: 'string', enum: REASONS },
   //  G202: where the fault is, apart from every other surface its evidence speaks of
-  places: { type: 'array', items: { type: 'string', pattern: '^((GET|POST|PUT|PATCH|DELETE) /[^ ]*|[^ /][^ ]*[.][A-Za-z]{2,5})$' }, minItems: 1, maxItems: 2 },
+  places: { type: 'array', items: { type: 'string', pattern: A_PLACE }, minItems: 1, maxItems: 2 },
   tier: { type: 'number' }, why_this_tier: { type: 'string' },
   vision_claim: { type: 'string' }, observed: { type: 'string' }, evidence: { type: 'string' },
   disclosed_to_user: { type: 'string' }, smallest_honest_fix: { type: 'string' },
@@ -408,9 +412,11 @@ const FINDINGS = { type: 'object', properties: { findings: { type: 'array', item
              'evidence'],
   //  G212: one place, or a route and a page's file under the one reason that is of both: what scripts/audit_calibration.py _one_fault
   //  reads as one fault, and no other. Claude Code holds an answer to its schema and sends it back with what is wrong in it
-  anyOf: [{ properties: { places: { type: 'array', maxItems: 1 } } },
-          { properties: { reason: { enum: [TWO_PLACES] }, places: { type: 'array', minItems: 2, allOf: [
-            { type: 'array', contains: { type: 'string', pattern: '^(GET|POST|PUT|PATCH|DELETE) /' } }, { type: 'array', contains: { type: 'string', pattern: '^[^ /][^ ]*[.]tsx?$' } }] } } }] } },
+  //  G212, review: by the reason given, so that what comes back speaks of the places alone and never of another reason that would pass
+  if: { properties: { reason: { enum: [TWO_PLACES] } } },
+  then: { properties: { places: { type: 'array', if: { type: 'array', minItems: 2 }, then: { type: 'array', allOf: [
+    { type: 'array', contains: { type: 'string', pattern: '^(GET|POST|PUT|PATCH|DELETE) /' } }, { type: 'array', contains: { type: 'string', pattern: '^[^ ]*[.]tsx?$' } }] } } } },
+  else: { properties: { places: { type: 'array', maxItems: 1 } } } } },
   //  G210: each surface's own check, written down (kept in the record, never shown to the refuter)
   //  short, because one answer is of up to fifty surfaces; the lengths here are twice what the prompt asks, so that a word too many
   //  does not cost the whole answer
