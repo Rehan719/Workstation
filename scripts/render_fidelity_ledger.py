@@ -667,6 +667,12 @@ def main(src, dst, head, date, port="8024", version="3", round_name="W446", cens
 EDITION18_CONFIGURATIONS = ("floor", "local_model")
 
 
+def calls_of(c):
+    """G211 - how many calls the agents of a configuration were, from the auditors' scans: an assessor of a big slice is one agent in several."""
+    n = sum((x.get("auditors") or {}).get("auditors") or 0 for x in c.get("parts") or [c])
+    return f", in {n} call(s), a big slice being examined in parts" if n else ""
+
+
 def launches_of(c):
     """G207 - the counted launches of a configuration: each part's, each void one with why (and DAMAGE, where that is why), and how many
     the ledger holds of other commits."""
@@ -806,7 +812,7 @@ def render_edition18(run, head, date, slices=None, checker=None):
         by_t = {t: n for (c, t), n in tiers.items() if c == name}
         out.append(f"- {name}: " + ", ".join(f"tier {t}: {by_t[t]}" for t in sorted(by_t, key=lambda x: (x is None, x)))
                    + (", " if by_t else "") + f"standing findings {sum(by_t.values())}; agents {agents[name]} "
-                   "(assessors and refuters)")
+                   "(assessors and refuters)" + calls_of(confs[name]))
     out += ["", "*Rendered by scripts/render_fidelity_ledger.py edition18 from the joined run record "
             "(scripts/audit_completeness.py record). Every figure above is read from that record.*"]
     return out

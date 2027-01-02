@@ -585,7 +585,8 @@ def clean_environment(ctx: Dict[str, Any], login: str) -> Dict[str, str]:
            #  G200, Claude Code's own documentation: a session run with -p stops its workflow after ten minutes unless this is 0; and
            #  on a machine of two processors it runs its agents one or two at a time
            #  an auditor quiet for ten minutes was started again, and one started twice is not counted: an hour
-           #  G210: an assessor of the largest slice writes a check of some two hundred surfaces beside its findings in one answer
+           #  G210, G211: an assessor writes a check of up to fifty surfaces beside its findings in one answer, and a refuter up to eighty verdicts.
+           #  Four at a time is held by the workflow itself too (AT_ONCE), for a version of Claude Code that does not know the last of these
            "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "64000",
            "CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS": "3600000", "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0", "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS": "4"}
     if os.name == "nt":

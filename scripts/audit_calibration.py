@@ -89,7 +89,8 @@ two assessors are independent (neither sees the other's findings), every finding
 the slice is the same for both (one commit, one configuration). It is an estimate, never a count of real defects. On
 the planted sandbox, the plants both missed are counted exactly. G210: a slice has three assessors now. The estimate stays
 one of two: it is given for each pair of them, and none is made of what all three missed, which the formula does not say.
-On the planted sandbox the plants that all three missed are counted exactly.
+On the planted sandbox the plants that all three missed are counted exactly. G211: an assessor of a big slice works in parts, and its
+parts are joined into its one list before the record is written, so it is one assessor here as before.
 """
 from __future__ import annotations
 
@@ -1416,6 +1417,44 @@ def append_result(results: List[Dict[str, Any]], scored: Dict[str, Any], date: s
     return list(results) + [entry]
 
 
+def _finding_there(surface: str, findings: Iterable[Any]) -> bool:
+    """Whether one of an assessor's own findings that is not DELIVERED is at a surface its check names: a route, a page's file, or a page
+    as the slice lists it, `/path (Component)`, by its component's file."""
+    page = re.fullmatch(r"\S+ \((\w+)\)", surface)
+    for f in findings:
+        for place in f.get("places") or [] if isinstance(f, dict) and not delivered(f) else []:
+            try:
+                place = _place(place)
+                if Path(place).stem == page[1] if page else _is_at(_place(surface), place):
+                    return True
+            except ValueError:                               # a surface or a place that is not written as one is none
+                continue
+    return False
+
+
+def done_in(record: Dict[str, Any]) -> List[str]:
+    """G211 - what the auditors of a run say they did, in numbers only: how many auditors were called, and for each slice, by assessor, the
+    surfaces with no check, those not reached, and the checks that say `same: false` where that assessor made no finding. Said, and
+    refusing nothing; no surface and no finding is named."""
+    said = record.get("auditors") if isinstance(record.get("auditors"), dict) else {}
+    labels = [str(c.get("label")) for c in said.get("calls") or [] if isinstance(c, dict)]
+    out = [f"{len(labels)} auditor call(s): {sum(x.startswith('assess:') for x in labels)} of assessors, "
+           f"{sum(x.startswith('refute:') for x in labels)} of refuters"] if labels else []
+    for s in record.get("slices") or []:
+        if not isinstance(s, dict) or not isinstance(s.get("checks"), dict):
+            continue
+        rows = []
+        for who, checks in sorted(s["checks"].items()):
+            checks = [c for c in checks or [] if isinstance(c, dict)]
+            own = s.get(f"findings_{who}", s.get("findings")) or []
+            gone = (s.get("checks_missing") or {}).get(who) or []
+            apart = {" ".join(str(c.get("surface") or "").split()) for c in checks if c.get("same") is False}
+            rows.append(f"assessor {who}: {len(gone)} with no check, {sum(bool(str(c.get('not_reached') or '').strip()) for c in checks)} not "
+                        f"reached, {sum(not _finding_there(x, own) for x in apart)} said not the same with no finding there")
+        out.append(f"{s.get('region')}: " + "; ".join(rows))
+    return out
+
+
 # ── the two-assessor estimate (W1791) ────────────────────────────────────────────────────────────────────────────────
 def estimate(n1: int, n2: int, m: int) -> Dict[str, Any]:
     if not all(isinstance(x, int) and x >= 0 for x in (n1, n2, m)) or m > min(n1, n2):
@@ -2310,6 +2349,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             sealed = seal(json.loads(Path(a.record).read_text(encoding="utf-8")), load_kit(kit_path(a.kit)),
                           Path(a.local_model) if a.local_model else None)
             print(json.dumps(sealed, indent=1, ensure_ascii=False))
+            for line in done_in(sealed):                     # G211: beside the record, which goes into a file
+                print(line, file=sys.stderr)
         elif a.cmd == "fingerprint":
             print(json.dumps(fingerprint_inputs(load_kit(), a.configuration,
                                                 Path(a.local_model) if a.local_model else None), indent=1))
