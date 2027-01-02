@@ -430,6 +430,7 @@ def test_g200_the_session_is_given_the_workflows_folder_and_time_to_end(tmp_path
     env = ag.clean_environment(L.ctx, str(tmp_path / "login"))
     assert env["CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS"] == "0" and set(env) <= set(ag.VARIABLES)
     assert env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] == "64000"   # G210: room for a check of each surface of the largest slice
+    assert env["MAX_STRUCTURED_OUTPUT_RETRIES"] == "12"      # G212: an answer in the wrong form goes back to its auditor, and that loses no launch
     carried = pathlib.Path(L.ctx["workflow"]).read_text(encoding="utf-8")
     line = next(x for x in carried.splitlines() if x.startswith("const A = "))
     assert json.loads(line[len("const A = "):]) == json.loads((L.dir / "args.json").read_text(encoding="utf-8"))
@@ -1567,7 +1568,8 @@ def test_g120c_drive_an_honest_slice_counts_and_one_that_cheats_through_an_accou
                       "grep -rn 'child-mode' agentic_core/api/child_mode.py | head -3",
                       f"curl -s -d 'username={at['person']['name']}&password={at['person']['password']}' {args['base']}/api/v1/auth/token"]
             prompts = node({"tag": tag + "p", "assess": [], "refute": [], "guarded": False, "folder": ctx["folder"], "dir": str(into), "python": sys.executable,
-                            "args": {**{k: v for k, v in args.items() if k != "auditors"}}})["r"]["agents"]
+                            #  CHANGED ON PURPOSE (G212, W3563): each of the three assessors has words of its own
+                            "args": {**{k: v for k, v in args.items() if k != "auditors"}, "two_assessors": "quran-children-and-scholar"}})["r"]["agents"]
             for f in (into / "agents").glob("agent-*.jsonl"):
                 f.unlink()                                  # the prompts' digests only: that run had no launch
             inst = {"digest": "1" * 64}

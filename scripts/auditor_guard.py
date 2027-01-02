@@ -44,7 +44,8 @@ RETURNS = "StructuredOutput"                                # how it hands its a
 SESSION_TOOLS = ("Workflow",) + TOOLS                       # the session's: it starts the one workflow
 #  the environment the session is given: names, never a proxy, a key or a token
 VARIABLES = ("CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS", "CLAUDE_CODE_MAX_OUTPUT_TOKENS", "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS",
-             "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB", "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS", "CLAUDE_CONFIG_DIR", "HOME", "LANG", "PATH", "TERM", "TMPDIR") + (
+             "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB", "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS", "CLAUDE_CONFIG_DIR", "HOME", "LANG",
+             "MAX_STRUCTURED_OUTPUT_RETRIES", "PATH", "TERM", "TMPDIR") + (
     ("COMSPEC", "SYSTEMROOT", "TEMP", "TMP", "USERPROFILE") if os.name == "nt" else ())
 
 
@@ -588,6 +589,9 @@ def clean_environment(ctx: Dict[str, Any], login: str) -> Dict[str, str]:
            #  G210, G211: an assessor writes a check of up to fifty surfaces beside its findings in one answer, and a refuter up to eighty verdicts.
            #  Four at a time is held by the workflow itself too (AT_ONCE), for a version of Claude Code that does not know the last of these
            "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "64000",
+           #  G212: an answer whose form is not what was asked goes back to the auditor with what is wrong in it. After five such answers, Claude
+           #  Code's own number, the auditor is lost and the launch with it: twelve
+           "MAX_STRUCTURED_OUTPUT_RETRIES": "12",
            "CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS": "3600000", "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS": "0", "CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS": "4"}
     if os.name == "nt":
         system = os.environ.get("SYSTEMROOT", r"C:\Windows")
