@@ -1876,12 +1876,13 @@ def latest(results: Any) -> List[Dict[str, Any]]:
     return list(last.values())
 
 
-def history(results: Any, configuration: str, repo: Path = REPO, until: Optional[str] = None) -> List[str]:
+def history(results: Any, configuration: str, repo: Path = REPO, until: Optional[str] = None,
+            cut: str = "launch") -> List[str]:
     """G213 - what it took to calibrate each kit in this configuration, a line for each: its runs, those that did not pass, and how often the
     instructions (the workflow file: what the auditors are told and the form they answer in), the kit and the scorer's rules were another
     than at the run before. Counts and the last run's day only, so that a pass after several failures is never read as a first pass.
-    G214 - `until`: the launch of the counted audit (a UTC time), or its day: a run made after it is none the audit rested on, and is left out
-    and counted apart. What an entry does not say (an old one) is not known, and is no change."""
+    G214 - `until`: the launch of the counted audit (a UTC time), or its day, and `cut` says which: a run made after it is none the audit
+    rested on, and is told apart, by kit, with those that did not pass. What an entry does not say (an old one) is not known, and is no change."""
     def after(r: Dict[str, Any]) -> bool:
         made = str((r.get("auditors") or {}).get("scanned_at") or r.get("date") or "")
         n = min(len(made), len(until or ""))                 # a time beside a day is compared by the day
@@ -1890,11 +1891,11 @@ def history(results: Any, configuration: str, repo: Path = REPO, until: Optional
     names = {load_kit(kit_path(n, repo))["slice"]: n for n in kit_names()}
     runs: Dict[str, List[Dict[str, Any]]] = {at: [] for at in names}
     aside: Dict[str, int] = {}
-    later = 0
+    later: Dict[str, List[Dict[str, Any]]] = {}
     for r in results or []:
         if isinstance(r, dict) and r.get("kind") != "holdout" and not r.get("dry") and _run_of(r)[2] == configuration:
             if after(r):
-                later += 1
+                later.setdefault(str(r.get("slice")), []).append(r)
             elif r.get("not_counted"):
                 aside[str(r.get("slice"))] = aside.get(str(r.get("slice")), 0) + 1
             else:
@@ -1920,8 +1921,14 @@ def history(results: Any, configuration: str, repo: Path = REPO, until: Optional
         out.append(f"{names.get(at, at)}: {len(rows)} calibration run{'s' * (len(rows) > 1)}, {failed or 'none'} not passed{said}; the last one, on "
                    f"{rows[-1].get('date')}, {'passed' if rows[-1].get('passed') is True else 'did not pass'}{more}")
     ran = [[r.get("passed") is True for r in runs[at]] for at in names if runs[at]]
-    return out + [f"{sum(x[0] for x in ran)} of {len(names)} kits passed at their first run; {sum(all(x) for x in ran)} of {len(names)} never failed a run",
-                  *([f"{later} later calibration run{'s' * (later > 1)}, made after the audit was launched, {'are' if later > 1 else 'is'} not counted here"] if later else [])]
+    out.append((f"up to the audit's {cut}, " if until else "") +
+               f"{sum(x[0] for x in ran)} of {len(names)} kits passed at their first run; {sum(all(x) for x in ran)} of {len(names)} never failed a run")
+    for at, rows in later.items():
+        gone = sum(bool(r.get("not_counted")) for r in rows)
+        failed = sum(r.get("passed") is not True and not r.get("not_counted") for r in rows)
+        out.append(f"after the audit's {cut}, and not counted above: {names.get(at, at)}: {len(rows)} calibration run{'s' * (len(rows) > 1)}, {failed or 'none'} not passed"
+                   + (f", {gone} that did not count" if gone else ""))
+    return out
 
 
 def not_failed_since(results: Any) -> List[Dict[str, Any]]:

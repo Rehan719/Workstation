@@ -780,9 +780,9 @@ def render_edition18(run, head, date, slices=None, checker=None, results=None):
                 "Each kit is a code copy with faults put into it on purpose. A counted run is refused until the latest run of every kit has passed; "
                 "a run that does not pass may be followed by a change of the instructions, of the kit or of the scorer's rules, and by another run. "
                 "A run that gave no score left no entry, so it is not seen here, and dry runs are not counted. "
-                + (f"Counted up to this audit's {what}, {until}: a run made after it is none that the audit rested on." if until else
+                + (f"Counted up to this audit's {what}, {until}: a run made after it is none that the audit rested on, and is told apart." if until else
                    "When this audit was launched is not recorded, so a run made after it may be among them."), ""]
-        out += [f"- {clip(x)}" for x in history(_results, name, until=until)] + [""]
+        out += [f"- {clip(x)}" for x in history(_results, name, until=until, cut=what)] + [""]
     for sid in ids:
         h = held.get(sid) or {}
         out += [f"## Slice `{sid}`" + (f" — {clip(h.get('holds'))}" if h.get("holds") else ""), ""]

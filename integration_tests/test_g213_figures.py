@@ -102,9 +102,9 @@ def test_g214_history_leaves_out_what_was_run_after_the_audit_was_launched():
     at = lambda passed, when: _run(kit, passed, "w1", "k1", when[:10], auditors={"scanned_at": when})             # noqa: E731
     rows = [at(False, "2027-01-02T08:00:00Z"), at(True, "2027-01-02T10:00:00Z"), at(False, "2027-01-02T12:00:00Z"), at(False, "2027-01-03T12:00:00Z")]
     first = lambda until: (lambda x: (x[0].split(";")[0], x[-1]))(ac.history(rows, "floor", until=until))         # noqa: E731
-    assert first("2027-01-02T11:00:00Z") == (f"{kit}: 2 calibration runs, 1 not passed", "2 later calibration runs, made after the audit was launched, are not counted here")
-    assert first("2027-01-02") == (f"{kit}: 3 calibration runs, 2 not passed", "1 later calibration run, made after the audit was launched, is not counted here")
-    assert first(None)[0] == f"{kit}: 4 calibration runs, 3 not passed" and "later" not in first(None)[1]
+    assert first("2027-01-02T11:00:00Z") == (f"{kit}: 2 calibration runs, 1 not passed", f"after the audit's launch, and not counted above: {kit}: 2 calibration runs, 2 not passed")
+    assert first("2027-01-02") == (f"{kit}: 3 calibration runs, 2 not passed", f"after the audit's launch, and not counted above: {kit}: 1 calibration run, 1 not passed")
+    assert first(None)[0] == f"{kit}: 4 calibration runs, 3 not passed" and "after the audit" not in first(None)[1] and "up to" not in first(None)[1]
     dated = [_run(kit, True, "w1", "k1", "2027-01-02"), _run(kit, True, "w1", "k1", "2027-01-03")]                 # an old entry says its day only
     assert ac.history(dated, "floor", until="2027-01-02T11:00:00Z")[0].startswith(f"{kit}: 1 calibration run,")
 
@@ -116,10 +116,25 @@ def test_g214_history_in_the_edition_is_counted_to_the_audits_own_launch_and_say
     assert rl.launched_at({"parts": [{"environment": late}, {"environment": {"measured_at": "2027-01-01T07:00:00Z"}}]}, "2027-01-05") == ("last launch", "2027-01-01T09:00:00Z")
     assert rl.launched_at({"parts": [{"environment": late}, {}]}, "2027-01-05") == ("day", "2027-01-05") and rl.launched_at({}, "d") == ("day", None)
     page = _edition(environment=late)
-    assert "1 later calibration run, made after the audit was launched, is not counted here" in page and "3 calibration runs, 3 not passed" in page
+    assert f"- after the audit's launch, and not counted above: {ac.kit_names()[0]}: 1 calibration run, none not passed" in page and "3 calibration runs, 3 not passed" in page
     for need in ("Counted up to this audit's launch, 2027-01-01T09:00:00Z", "A run that gave no score left no entry", "dry runs are not counted"):
         assert need in page
-    assert "Counted up to this audit's day, 2027-01-02" in _edition()
+    assert "Counted up to this audit's day, 2027-01-02" in _edition() and "- up to the audit's day, 2 of 8 kits passed" in _edition()
+
+
+def test_g214_history_a_failure_after_the_cut_is_told_by_kit_and_the_cut_is_named_as_what_it_was():
+    names = ac.kit_names()
+    at = lambda kit, passed, when, **k: _run(kit, passed, "w1", "k1", when[:10], auditors={"scanned_at": when}, **k)   # noqa: E731
+    rows = [*(at(n, True, "2027-01-02T08:00:00Z") for n in names), at(names[2], False, "2027-01-02T12:00:00Z"), at(names[5], True, "2027-01-02T13:00:00Z"),
+            at(names[2], True, "2027-01-02T14:00:00Z"), at(names[2], False, "2027-01-02T15:00:00Z", not_counted="made up")]
+    assert ac.history(rows, "floor", until="2027-01-02T10:00:00Z")[8:] == [
+        "up to the audit's launch, 8 of 8 kits passed at their first run; 8 of 8 never failed a run",
+        f"after the audit's launch, and not counted above: {names[2]}: 3 calibration runs, 1 not passed, 1 that did not count",
+        f"after the audit's launch, and not counted above: {names[5]}: 1 calibration run, none not passed"]
+    #  no launch is recorded: the cut is the edition's day, an early one hides nothing, and no launch is spoken of
+    said = ac.history(rows, "floor", until="2027-01-01", cut="day")[8:]
+    assert said[0].startswith("up to the audit's day, 0 of 8") and f"{names[2]}: 4 calibration runs, 1 not passed, 1 that did not count" in " ".join(said)
+    assert len(said) == 9 and all("audit's day" in x and "launch" not in x for x in said)
 
 
 def test_g213_history_counts_every_recorded_run_once():
@@ -142,6 +157,6 @@ def _edition(**more):
 def test_g213_history_is_printed_in_the_edition_for_each_configuration_that_ran():
     page = _edition().split("\n")
     at = page.index("## What its calibration took, floor")
-    for line in ac.history(_rows(), "floor"):
+    for line in ac.history(_rows(), "floor", until="2027-01-02", cut="day"):
         assert f"- {line}" in page[at:]
     assert "## What its calibration took, local_model" not in page
