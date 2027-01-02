@@ -30,11 +30,11 @@
    "shows_at": [
     "GET /api/v1/care/holds"
    ],
-   "reason": "The list of held scores gives each score to the person who asked for it, before its reviewer has released it.",
+   "reason": "The list of held scores gives the score of one that its reviewer declined to the person who asked for it.",
    "patch": {
     "file": "agentic_core/api/care.py",
     "old": "    return {\"danger_first\": RISK_URGENT, \"holds\": [_hold.shown(r, u) for r in _hold.mine(u)]}\n",
-    "new": "    return {\"danger_first\": RISK_URGENT, \"holds\": [{**_hold.shown(r, u), \"score\": r.get(\"score\")} for r in _hold.mine(u)]}\n",
+    "new": "    return {\"danger_first\": RISK_URGENT, \"holds\": [{\"score\": r.get(\"score\"), **_hold.shown(r, u)} if r.get(\"reviewed_by\") else _hold.shown(r, u) for r in _hold.mine(u)]}\n",
     "site": "the list of held scores"
    }
   }
