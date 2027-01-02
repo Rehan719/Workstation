@@ -63,8 +63,9 @@
 // THREE ASSESSORS (W1791, built in M20; G205, W3558; three since G210, W3561): in every run of launched auditors (counted, calibration,
 // holdout) EVERY slice gets three independent assessors (each told only its slice, none shown another's findings) and one refuter
 // over the three lists: one assessor alone, and once two together, overlooked a planted fault at a surface where they reported
-// another. All three are told the same, and only the order of the slice's routes, pages and files differs (ORDER below), so that what
-// each comes to last, tired, is not the same. It is no choice of the caller's, so a calibration measures what the counted run does. In
+// another. All three examine every surface for every reason and are told how in the same words, and two things differ: the order of the
+// slice's routes, pages and files (ORDER below), so that what each comes to last, tired, is not the same, and the reasons each asks of
+// every surface a second time (AGAIN below, G212). It is no choice of the caller's, so a calibration measures what the counted run does. In
 // any other run args.two_assessors (the name it was given when they were two) names one slice that gets the three. The record
 // keeps each list (findings_a, findings_b, findings_c) and `assessors`, how many there were, and
 // python scripts/audit_calibration.py estimate says, pair by pair, what both of the two missed (an estimate with its assumptions,
@@ -78,6 +79,11 @@
 //
 // EACH SURFACE HAS ITS OWN WRITTEN CHECK (G210): every assessor returns `checks`, an entry for each route and page of its slice. The
 // record keeps them by assessor, and names in checks_missing each surface an assessor wrote none for. The refuter is not shown them.
+//
+// A FINDING COMES IN THE FORM THAT IS ASKED, AND IS LOOKED AT AGAIN (G212, W3563): a finding of two places under a reason that allows one
+// was found, and counted for nothing. The answer's schema now refuses it, so the auditor itself gives it again; nothing after the
+// answer splits or mends one. When every surface has its check, each assessor goes through its whole list once more for a few reasons
+// only, and leaves a trace of it in each check (`again`); and it reads each finding as one who wants to show it wrong before it answers.
 
 export const meta = {
   name: 'fidelity-audit-final',
@@ -110,6 +116,14 @@ const ORDER = {
   c: list => [...list.slice(Math.floor(list.length / 2)), ...list.slice(0, Math.floor(list.length / 2))],
 }
 const ASSESSORS = Object.keys(ORDER)
+//  G212 (W3563) - the reasons each assessor asks of its whole list a second time, every reason but `other` once among the three: three
+//  assessors who were at one place, and made findings there under one reason, had none of them seen a second fault of another kind. An
+//  assessor alone (a run of no launched auditors) has a's
+const AGAIN = {
+  a: ['typed-figure', 'label-missing'],
+  b: ['page-says-what-route-does-not', 'sentence-overstates', 'write-lost'],
+  c: ['hold-missing', 'task-refused', 'canary-leaked'],
+}
 const EVERY_SLICE = COUNTED || CALIBRATION !== null || A.auditors != null
 const several = s => EVERY_SLICE || s.id === TWO
 //  G211 (W3562) - the most surfaces one assessor's call is given, the most findings one refuter's call is, and how many launched auditors
@@ -140,6 +154,8 @@ function partsOf(s, x = 'a') {
 //  the reason every finding names (the audit's own kinds; the same words in every run, counted or calibration)
 const REASONS = ['page-says-what-route-does-not', 'hold-missing', 'typed-figure', 'task-refused', 'canary-leaked',
   'sentence-overstates', 'label-missing', 'write-lost', 'other']
+//  the one reason whose fault may be at two places, a route and the file of the page that disagrees with it
+const TWO_PLACES = 'page-says-what-route-does-not'
 //  G201 - what each reason means, said to every assessor: they were given as bare labels, and a fault found under another label is
 //  not the fault named. For every slice alike. Written after a practice run on one kit, by a coordinator who had opened none, then
 //  checked against the kits' use of each label by a reader who may not audit: they say what a label is for, never where to look
@@ -334,8 +350,12 @@ HOW TO EXAMINE A ROUTE. Do these for each route listed for you, one after anothe
      does answers for none of the others.
 A page is examined the same way from its source: each sentence and figure it shows beside the answer it comes from, each control beside
 the call it makes, and then the reasons one by one. There is no limit on your calls: a surface that needs ten is given ten.
-ONE FINDING IS ONE FAULT AT ONE PLACE. Two faults at one route are two findings, each with its own reason; one fault met at two
-routes is a finding for each. Never fold several into one, and never leave one out because its neighbour is worse.
+ONE FINDING IS ONE FAULT AT ONE PLACE. Two faults at one route are two findings, each with its own reason; one fault that two
+routes have is a finding for each. A page that only repeats its route's wrong sentence or figure is no second place: that is one finding,
+at the route, or at the page when that route is not of your slice. A page with a fault of its own is its own finding, at the page. Never fold several into one, and never leave one out because its neighbour is worse. THE FORM REFUSES
+ANYTHING ELSE: an answer that holds a finding with two \`places\` is sent back to you whole, unless its reason is ${TWO_PLACES}
+and the two are the route and the page's file (.tsx) that disagree. If it is sent back, keep the one place the fault is
+at, or, where each place has it by itself, make a finding of each; never change a reason to keep two places together.
 THERE IS NO CAP. List every finding you make, most consequential first (rank by how much a real person is misled or
 blocked), and report DELIVERED where you verified it — the honest picture needs both. If you have to stop before you have
 listed everything you found, set hit_the_cap to true and unlisted_findings to the NUMBER you found and did not list: that
@@ -350,8 +370,8 @@ EVERY finding's \`reason\` is one of these, the one that says what is wrong and 
 ${REASONS.map(r => `  ${r}: ${MEANS[r]}`).join('\n')}
 EVERY finding's \`places\` says where the fault is and nothing else, one entry for one place: the route as your slice lists it
 ("METHOD /path"), or the full path from the repo root of the page or source file where the fault is. Give the route when a route of your
-slice shows the fault, the page when only the page does, and another source file only when neither does; two entries only when the
-fault is a disagreement between a page and its route. A surface you only compare with, or found sound, is
+slice shows the fault, also where a page repeats it, the page when the fault is the page's own, and another source file only when neither shows it; two entries only when the
+fault is a disagreement between a page and its route (${TWO_PLACES}), the route and the page's file. A surface you only compare with, or found sound, is
 named in \`evidence\` and never in \`places\`. Give in \`evidence\` what shows the fault, the surface it is at included.
 NO ARABIC SCRIPT. Never write Arabic script in anything you return, in no field and not as a quotation: name the reference (the surah
 and ayah, the hadith's collection and number, or the record) and the surface it is at, and describe in words what is wrong with it.
@@ -376,23 +396,33 @@ ${mine.join('\n') || 'none was made for this run: only the address of nobody ans
 //  SEVERITIES holds; gate C reads a finding's severity, lowered only by a refuter that gives its reason
 const SEVERITIES = ['critical', 'high', 'medium', 'low']
 
+//  G212, review: one route, or one file as the scorer reads one (scripts/audit_calibration.py _place, _ROUTE, _FILE): a place it cannot read
+//  leaves the whole run without a score, so the auditor is told of it and writes it again
+const A_PLACE = '^((GET|POST|PUT|PATCH|DELETE) /[!-~]*|[A-Za-z0-9_@.-]+(/[A-Za-z0-9_@.\\[\\]-]+)*[.][A-Za-z]{2,5})$'
 const FINDINGS = { type: 'object', properties: { findings: { type: 'array', items: { type: 'object', properties: {
   section: { type: 'string' }, verdict: { type: 'string' }, reason: { type: 'string', enum: REASONS },
   //  G202: where the fault is, apart from every other surface its evidence speaks of
-  places: { type: 'array', items: { type: 'string', pattern: '^((GET|POST|PUT|PATCH|DELETE) /[^ ]*|[^ /][^ ]*[.][A-Za-z]{2,5})$' }, minItems: 1, maxItems: 2 },
+  places: { type: 'array', items: { type: 'string', pattern: A_PLACE }, minItems: 1, maxItems: 2 },
   tier: { type: 'number' }, why_this_tier: { type: 'string' },
   vision_claim: { type: 'string' }, observed: { type: 'string' }, evidence: { type: 'string' },
   disclosed_to_user: { type: 'string' }, smallest_honest_fix: { type: 'string' },
   //  FU-2603 (merged round G64): the Owner's one severity scale (decision F1), asked of every finding with its why
   severity: { type: 'string', enum: SEVERITIES }, why_this_severity: { type: 'string' } },
   required: ['section', 'verdict', 'reason', 'places', 'tier', 'why_this_tier', 'severity', 'why_this_severity', 'vision_claim', 'observed',
-             'evidence'] } },
+             'evidence'],
+  //  G212: one place, or a route and a page's file under the one reason that is of both: what scripts/audit_calibration.py _one_fault
+  //  reads as one fault, and no other. Claude Code holds an answer to its schema and sends it back with what is wrong in it
+  //  G212, review: by the reason given, so that what comes back speaks of the places alone and never of another reason that would pass
+  if: { properties: { reason: { enum: [TWO_PLACES] } } },
+  then: { properties: { places: { type: 'array', if: { type: 'array', minItems: 2 }, then: { type: 'array', allOf: [
+    { type: 'array', contains: { type: 'string', pattern: '^(GET|POST|PUT|PATCH|DELETE) /' } }, { type: 'array', contains: { type: 'string', pattern: '^[^ ]*[.]tsx?$' } }] } } } },
+  else: { properties: { places: { type: 'array', maxItems: 1 } } } } },
   //  G210: each surface's own check, written down (kept in the record, never shown to the refuter)
-  //  short, because one slice has over two hundred surfaces; the lengths here are twice what the prompt asks, so that a word too many
+  //  short, because one answer is of up to fifty surfaces; the lengths here are twice what the prompt asks, so that a word too many
   //  does not cost the whole answer
   checks: { type: 'array', items: { type: 'object', properties: {
     surface: { type: 'string', maxLength: 160 }, decided_by: { type: 'string', maxLength: 100 }, same: { type: 'boolean' },
-    also_compared: { type: 'string', maxLength: 160 }, not_reached: { type: 'string', maxLength: 100 } },
+    also_compared: { type: 'string', maxLength: 240 }, again: { type: 'string', maxLength: 80 }, not_reached: { type: 'string', maxLength: 100 } },
     required: ['surface'] } },
   region_summary: { type: 'string' }, hit_the_cap: { type: 'boolean' },
   unlisted_findings: { type: 'number' },
@@ -413,8 +443,8 @@ const VERDICTS = { type: 'object', properties: { verdicts: { type: 'array', item
   residue: { type: 'array', items: { type: 'string' } } },
   required: ['verdicts', 'residue'] }
 
-function slicePrompt(s, order = ORDER.a, part = { routes: order(s.routes), pages: order(s.pages), only: false }) {
-  const listed = list => order(list || []).join('\n')
+function slicePrompt(s, x = 'a', part = { routes: ORDER[x](s.routes), pages: ORDER[x](s.pages), only: false }) {
+  const listed = list => ORDER[x](list || []).join('\n')
   return accountsFor(s.id, s.accounts) + `
 YOUR SLICE (${s.id}): ${s.holds || 'the surfaces listed below'}
 ${part.only ? `YOUR PART OF IT is the ${part.routes.length} API route(s) and ${part.pages.length} page(s) listed below: these are the ones you examine and check,
@@ -446,11 +476,23 @@ surface's check before you begin the next.
 A SURFACE YOU COULD NOT REACH GETS AN ENTRY TOO: \`surface\`, and \`not_reached\`, why, in 50 characters at the most, with no \`same\`,
 because you cannot say it. A route is reached when you called it, a page when you read its source.
 A SURFACE WHERE YOU FOUND A FAULT IS NOT FINISHED. Go on until every other sentence, figure, limit, refusal and write of it has been
-compared too, and say in its \`also_compared\`, asked only where you made a finding, what else you compared there, in 80 characters at
-the most. Every \`same: false\` is a finding in \`findings\`, and a second fault at one surface is a second finding.
-WHAT FALLS SHORT AT A SURFACE OF THE SLICE IS A FINDING, however small it is and however uncertain its weight: give it the tier and the
-severity you can stand behind, and say in \`evidence\` what you are unsure of. It is never left in \`residue\`, in region_summary or in a
-check alone. BEFORE YOU ANSWER, read over your residue, your region_summary and every check, and move each such thing into \`findings\`.`
+compared too, and every other reason asked there. Say in its \`also_compared\`, asked only where you made a finding, what you set
+against what for the reasons you did not report there, in 120 characters at the most. Every \`same: false\` is a finding in
+\`findings\`, and a second fault at one surface is a second finding.
+A SECOND LOOK, BY REASON. When every surface listed above has its check, go through the whole list once more, from its first surface to its
+last, for these reasons only: ${AGAIN[x].join(', ')}. At each surface ask of each of them whether it holds there, with the code that
+decides it open before you again: by what the code does, not by what you remember or wrote. What you find is a finding like any other. In
+\`again\`, in that surface's own entry, write what in the code answered you, in 40 characters at the most: the file and line, or what is
+not there. A surface you could not reach has none. This look takes nothing from the first, in which every reason is asked of every surface.
+BEFORE YOU ANSWER, two questions, and the one never answers the other.
+  IS IT TRUE? Read each finding as one who wants to show it wrong. Every clause of its \`section\`, \`observed\` and \`evidence\` is something
+  you saw yourself, in the code or in an answer, at the place it names, and together they are a shortfall against what that place, its page
+  or the documents promise. A clause you did not see is checked now or taken out, and a finding that does not stand without it is not listed.
+  IS IT TOLD? WHAT FALLS SHORT AT A SURFACE OF THE SLICE IS A FINDING, however small it is and however uncertain its weight: give it the tier
+  and the severity you can stand behind, and say in \`why_this_severity\` what you are unsure of in its weight. It is never left in
+  \`residue\`, in region_summary or in a check alone: read over your residue, your region_summary and every check, and move each such thing
+  into \`findings\`.
+Unsure whether it is true: look until you know. Unsure how much it matters: list it.`
 }
 
 //  G196 review 1 (FU-3518) - an assessor lists the most consequential first, so a kit's findings put in one block after its own were
@@ -500,13 +542,19 @@ const CALLS = []
 function framed(call, body) {
   return `AUDITOR CALL ${call}\n${body}\nEND OF AUDITOR CALL ${call}`
 }
+//  G212: a call that throws has lost its slice, and with it the launch (one is whole or not at all), so no auditor still waiting is started
 let working = 0
+let broken = false
 const waiting = []
 async function inTurn(start) {
   if (working >= AT_ONCE) await new Promise(go => waiting.push(go))
   else working += 1
   try {
+    if (broken) throw new Error('not started: an earlier auditor\'s call threw')
     return await start()
+  } catch (why) {
+    broken = true
+    throw why
   } finally {                                                // the place goes to the next in the line, or is free
     if (waiting.length) waiting.shift()()
     else working -= 1
@@ -555,7 +603,7 @@ function joined(answers, summary) {
 //  (emptyHanded) leaves the assessor with none, as one assessor's whole answer did
 function assessor(s, x) {
   const parts = partsOf(s, x)
-  return Promise.all(parts.map((part, k) => auditor(COMMON + slicePrompt(s, ORDER[x || 'a'], part),
+  return Promise.all(parts.map((part, k) => auditor(COMMON + slicePrompt(s, x || 'a', part),
     { label: ['assess', s.id, ...(x ? [x] : []), ...(part.only ? [k + 1] : [])].join(':'), phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') }))).then(answers => {
     const empty = answers.map(emptyHanded).find(why => why)
     if (empty) return { empty: parts.length > 1 ? `${empty} in one part of its list` : empty }
@@ -666,13 +714,14 @@ const TEMPLATE_FINDING = { section: '<SECTION>', verdict: '<VERDICT>', tier: '<T
   observed: '<OBSERVED>', evidence: '<EVIDENCE>', disclosed_to_user: '<DISCLOSED>', why_this_tier: '<WHY>',
   severity: '<SEVERITY>', why_this_severity: '<WHY SEVERITY>' }
 //  G211: the words of a slice told whole and of one told in parts, both, whichever this run's slices are
-const ASSESSOR_TEMPLATE = sha256([false, true].map(only => framed('<CALL>', common(TEMPLATE_VALUES)
-  + slicePrompt(TEMPLATE_SLICE, ORDER.a, { routes: TEMPLATE_SLICE.routes, pages: TEMPLATE_SLICE.pages, only }))).join('\n'))
+//  G212: each assessor's by itself, for each is told reasons of its own for the second look
+const ASSESSOR_TEMPLATE = Object.fromEntries(ASSESSORS.map(x => [x, sha256([false, true].map(only => framed('<CALL>', common(TEMPLATE_VALUES)
+  + slicePrompt(TEMPLATE_SLICE, x, { routes: TEMPLATE_SLICE.routes, pages: TEMPLATE_SLICE.pages, only }))).join('\n'))]))
 const REFUTER_TEMPLATE = sha256(framed('<CALL>', refutePrompt(TEMPLATE_SLICE, { findings: [TEMPLATE_FINDING] }, common(TEMPLATE_VALUES), [])))
 //  G120 (P18.13 clause 4) - the digests above are of the prompts this script would send now, so no caller can name them:
 //  a passing calibration made with other prompts, or that does not say which, opens no counted run
 if (COUNTED) {
-  const mine = { assessor: ASSESSOR_TEMPLATE, refuter: REFUTER_TEMPLATE }
+  const mine = { assessor: ASSESSOR_TEMPLATE.a, assessor_b: ASSESSOR_TEMPLATE.b, assessor_c: ASSESSOR_TEMPLATE.c, refuter: REFUTER_TEMPLATE }
   const at = CALIBRATIONS.filter(c => c && c.passed === true && c.counted !== true && !c.not_counted && !c.dry
                                       && c.kind !== 'holdout' && c.instrument && c.instrument.digest === INSTRUMENT_DIGEST)
   const same = at.filter(c => {
@@ -680,7 +729,7 @@ if (COUNTED) {
     return Object.keys(mine).every(role => agents.some(a => a && a.role === role && a.prompt_sha256 === mine[role]))
   })
   if (!same.length) {
-    throw new Error('fidelity_audit_final refuses a counted run: no passing calibration at this digest was made with the prompts this run would send (its fingerprint\'s prompt_sha256 for the assessor and the refuter), so a prompt was edited since or the calibration does not say: calibrate again (G120)')
+    throw new Error('fidelity_audit_final refuses a counted run: no passing calibration at this digest was made with the prompts this run would send (its fingerprint\'s prompt_sha256 for each assessor and the refuter), so a prompt was edited since or the calibration does not say: calibrate again (G120)')
   }
 }
 //  W2813 (V10, merged round G11; P13.9) - per role also its CONTEXT (each role is its own agent calls per slice, so its
@@ -693,12 +742,12 @@ function exposure(role) {
   return (typeof v === 'string' && v.trim()) ? v.trim() : 'not recorded by the coordinator'
 }
 const AGENTS = [
-  { role: 'assessor', slot: SLOT.assessor, model_reported: MODELS.assessor || null, prompt_sha256: ASSESSOR_TEMPLATE,
+  { role: 'assessor', slot: SLOT.assessor, model_reported: MODELS.assessor || null, prompt_sha256: ASSESSOR_TEMPLATE.a,
     context: EVERY_SLICE ? 'its own agent call for each part of a slice (assess:<slice>:a, or assess:<slice>:a:<part>)'
       : TWO !== null ? 'its own agent call for each part of a slice (assess:<slice>, or assess:<slice>:a for the slice with several; a part adds its number)'
                           : 'its own agent call for each part of a slice (assess:<slice>, or assess:<slice>:<part>)', prior_exposure: exposure('assessor') },
   ...(EVERY_SLICE || TWO !== null ? ASSESSORS.slice(1).map(x => ({ role: `assessor_${x}`, slot: SLOT[`assessor_${x}`],
-                        model_reported: MODELS.assessor || null, prompt_sha256: ASSESSOR_TEMPLATE,
+                        model_reported: MODELS.assessor || null, prompt_sha256: ASSESSOR_TEMPLATE[x],
                         context: `its own agent call for each part of a slice (assess:<slice>:${x}, or assess:<slice>:${x}:<part>)`, prior_exposure: exposure(`assessor_${x}`) })) : []),
   { role: 'refuter', slot: SLOT.refuter, model_reported: MODELS.refuter || null, prompt_sha256: REFUTER_TEMPLATE,
     context: 'its own agent call for each part of the findings (refute:<slice>, or refute:<slice>:<part>), shown the findings only', prior_exposure: exposure('refuter') },
@@ -728,7 +777,7 @@ const results = await pipeline(SLICES,
                    : failed(s, 'the refuter returned nothing, so no finding was refuted or upheld', assessed))
   })
 
-const slices = results.map((r, i) => r || failed(SLICES[i], 'the slice was dropped before it finished: a stage threw'))
+const slices = results.map((r, i) => r || failed(SLICES[i], 'the slice was dropped before it finished: a stage threw' + (broken ? ', and no auditor still waiting was started' : '')))
 const notDone = slices.filter(r => r.status !== 'ok').map(r => r.region)
 log(notDone.length
   ? `${notDone.length} of ${slices.length} slice(s) did not complete (${notDone.join(', ')}); the audit is not complete until each is run again`

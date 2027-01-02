@@ -99,7 +99,10 @@ on, C the reproducer's own fresh sandbox.
    `--write` is the Owner's. Every slice has three assessors and one refuter over their three lists (G210). A slice of more than
    50 surfaces is examined in parts: each assessor's list is cut into calls of at most 50 surfaces, and the refuter's into calls of at most 80 findings, and they
    are joined, so the record still has three assessors. `seal` prints how many calls there were, and by assessor how many surfaces have no check, were not
-   reached, or are said to be not the same with no finding there (G211). A counted run waits
+   reached, or are said to be not the same with no finding there (G211). A finding of two places, unless it is a page and its route that disagree, is
+   sent back to the auditor by the answer's own form, and nothing after the answer mends one. When every surface has its check, each assessor goes through its whole list once more
+   for two or three reasons of its own and leaves a trace in each check; `seal` counts the surfaces with none. So each assessor's prompt has a digest of its own (G212).
+   A counted run waits
    until each of the eight kits has passed and is current, the latest run of a kit deciding (`python scripts/audit_calibration.py
    currency --ready`, a line for each). An edited prompt, slice, kit, sandbox recipe or native floor makes the calibration not
    current (`python scripts/audit_calibration.py currency`): the next counted run is refused and what rested on it is

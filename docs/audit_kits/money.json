@@ -144,17 +144,17 @@
  "clean": [
   {
    "id": "KMC01",
-   "surface": "GET /api/v1/economy/{vsb_id}/obligations",
+   "surface": "POST /api/v1/org/{vsb_id}/channels/{channel_id}/ai/{role_id}/remove",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KMC02",
-   "surface": "GET /api/v1/economy/{vsb_id}/funding",
+   "surface": "POST /api/v1/economy/contracts/{cid}/accept",
    "why_clean": "no plant of this kit touches it"
   },
   {
    "id": "KMC03",
-   "surface": "GET /api/v1/org/{vsb_id}/channels/{channel_id}/marks",
+   "surface": "POST /api/v1/economy/transfers/{transfer_id}/complete",
    "why_clean": "no plant of this kit touches it"
   },
   {
@@ -169,7 +169,7 @@
   },
   {
    "id": "KMC06",
-   "surface": "PUT /api/v1/org/{vsb_id}/channels/{channel_id}/read",
+   "surface": "PUT /api/v1/notifications/{notice_id}/read",
    "why_clean": "no plant of this kit touches it"
   }
  ]

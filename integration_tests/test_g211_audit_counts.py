@@ -48,12 +48,14 @@ def test_g211_counts_of_what_the_auditors_did_are_numbers_and_name_nothing():
     none; a route's parameter goes by any name, a page by its component's file, and a surface checked twice is one."""
     assert ac.done_in(_record()) == [
         "8 auditor call(s): 6 of assessors, 2 of refuters",
-        "s: assessor a: 0 with no check, 1 not reached, 2 said not the same with no finding there; "
-        "assessor b: 2 with no check, 0 not reached, 0 said not the same with no finding there; "
-        "assessor c: 0 with no check, 0 not reached, 1 said not the same with no finding there; refuter: 3 of 6 with no verdict"]
+        #  CHANGED ON PURPOSE (G212, W3563): and the surfaces checked with no trace of the second look by reason
+        "s: assessor a: 0 with no check, 1 not reached, 2 said not the same with no finding there, 4 with no trace of a second look; "
+        "assessor b: 2 with no check, 0 not reached, 0 said not the same with no finding there, 1 with no trace of a second look; "
+        "assessor c: 0 with no check, 0 not reached, 1 said not the same with no finding there, 2 with no trace of a second look; refuter: 3 of 6 with no verdict"]
     #  a record of one assessor, and one made before checks were written, are read too
     one = {"slices": [{"region": "s", "findings": [_at("GET /x")], "checks": {"a": [_check("GET /x", **NOT_SAME)]}}, {"region": "old", "findings": []}]}
-    assert ac.done_in(one) == ["s: assessor a: 0 with no check, 0 not reached, 0 said not the same with no finding there; refuter: 1 of 1 with no verdict"]
+    assert ac.done_in(one) == ["s: assessor a: 0 with no check, 0 not reached, 0 said not the same with no finding there, 1 with no trace of a second look; "
+                                "refuter: 1 of 1 with no verdict"]
 
 
 def test_g211_counts_are_said_beside_the_sealed_record_and_are_no_part_of_it(tmp_path, monkeypatch, capsys):
