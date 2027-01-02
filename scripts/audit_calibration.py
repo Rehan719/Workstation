@@ -90,7 +90,9 @@ the slice is the same for both (one commit, one configuration). It is an estimat
 the planted sandbox, the plants both missed are counted exactly. G210: a slice has three assessors now. The estimate stays
 one of two: it is given for each pair of them, and none is made of what all three missed, which the formula does not say.
 On the planted sandbox the plants that all three missed are counted exactly. G211: an assessor of a big slice works in parts, and its
-parts are joined into its one list before the record is written, so it is one assessor here as before.
+parts are joined into its one list before the record is written, so it is one assessor here as before. G212: the second assumption is not met,
+and the estimate says so: some faults are plainer than others, which makes the figure too low, and each assessor asks reasons of its own of
+every surface a second time, so that one finds by it what another does not, which makes it too high. By how much is not known for either.
 """
 from __future__ import annotations
 
@@ -142,7 +144,9 @@ NOT_COUNTED = "assessor could read the pristine tree: calibration NOT COUNTED"
 LAUNCH_KIND = "w2800-launch-check"
 ESTIMATE_ASSUMPTIONS = ("the two assessors are independent (neither sees the other's findings); every finding is "
                         "equally likely to be found by each; both assessed the same slice at one commit in one "
-                        "configuration. An estimate, never a count of real defects.")
+                        "configuration. The second is not met: some faults are plainer than others, which makes the "
+                        "figure too low, and since G212 each assessor looks a second time for reasons of its own, which "
+                        "makes it too high; by how much is not known. An estimate, never a count of real defects.")
 
 
 def _repo_on_path(code: Optional[Path] = None) -> None:
@@ -1453,8 +1457,8 @@ def _finding_there(surface: str, findings: Iterable[Any]) -> bool:
 
 def done_in(record: Dict[str, Any]) -> List[str]:
     """G211 - what the auditors of a run say they did, in numbers only: how many auditors were called, and for each slice, by assessor, the
-    surfaces with no check, those not reached, and the checks that say `same: false` where that assessor made no finding, and the findings no
-    refuter gave a verdict on. Said, and refusing nothing; no surface and no finding is named."""
+    surfaces with no check, those not reached, the checks that say `same: false` where that assessor made no finding, and the surfaces checked
+    with no trace of the second look by reason (`again`, G212), and the findings no refuter gave a verdict on. Said, and refusing nothing; no surface and no finding is named."""
     said = record.get("auditors") if isinstance(record.get("auditors"), dict) else {}
     labels = [str(c.get("label")) for c in said.get("calls") or [] if isinstance(c, dict)]
     out = [f"{len(labels)} auditor call(s): {sum(x.startswith('assess:') for x in labels)} of assessors, "
@@ -1467,9 +1471,13 @@ def done_in(record: Dict[str, Any]) -> List[str]:
             checks = [c for c in checks or [] if isinstance(c, dict)]
             own = s.get(f"findings_{who}", s.get("findings")) or []
             gone = (s.get("checks_missing") or {}).get(who) or []
-            apart = {" ".join(str(c.get("surface") or "").split()) for c in checks if c.get("same") is False}
-            rows.append(f"assessor {who}: {len(gone)} with no check, {sum(bool(str(c.get('not_reached') or '').strip()) for c in checks)} not "
-                        f"reached, {sum(not _finding_there(x, own) for x in apart)} said not the same with no finding there")
+            named = lambda c: " ".join(str(c.get("surface") or "").split())                                       # noqa: E731
+            wrote = lambda c, k: bool(str(c.get(k) or "").strip())                                                # noqa: E731
+            apart = {named(c) for c in checks if c.get("same") is False}
+            once = {named(c) for c in checks if not wrote(c, "not_reached")} - {named(c) for c in checks if wrote(c, "again")}
+            rows.append(f"assessor {who}: {len(gone)} with no check, {sum(wrote(c, 'not_reached') for c in checks)} not "
+                        f"reached, {sum(not _finding_there(x, own) for x in apart)} said not the same with no finding there, "
+                        f"{len(once)} with no trace of a second look")
         given = {v.get("index") for v in s.get("verdicts") or [] if isinstance(v, dict)}
         shown = [*range(len(s.get("findings") or [])), *(s.get("false_findings_at") or [])]
         out.append(f"{s.get('region')}: " + "; ".join(rows) + f"; refuter: {sum(i not in given for i in shown)} of {len(shown)} with no verdict")

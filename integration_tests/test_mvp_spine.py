@@ -150879,7 +150879,8 @@ def test_w1791_two_assessors_estimate_what_both_miss_edition_18_renders_by_slice
     #  CHANGED ON PURPOSE (G211, W3562): each of them through one function, which gives each part of a big slice a call of its own
     each = wf.split("function assessor(s, x) {", 1)[1].split("\n}\n", 1)[0]
     assert "ASSESSORS.map(x => assessor(s, x))" in two and "auditor(" not in two
-    assert "parts.map((part, k) => auditor(COMMON + slicePrompt(s, ORDER[x || 'a'], part)," in each and each.count("auditor(") == 1, "the prompts differ in more"
+    #  CHANGED ON PURPOSE (G212, W3563): it is told who it is, for its own order and its own reasons for the second look
+    assert "parts.map((part, k) => auditor(COMMON + slicePrompt(s, x || 'a', part)," in each and each.count("auditor(") == 1, "the prompts differ in more"
     assert "const ASSESSORS = Object.keys(ORDER)" in wf and [x for x in "abcd" if f"\n  {x}: list => " in wf] == ["a", "b", "c"]
     #  CHANGED ON PURPOSE (G120b, W3502): every auditor starts through one function, which hands on the prompt it is given:
     #  the same words, or in a guarded launch the same words between two lines that carry the call's id
@@ -191623,9 +191624,11 @@ f(JSON.parse(argsJson), agent, pipeline, () => {}).then(r => console.log(JSON.st
                      "kind": "auditor-launch", "launch_id": "3" * 32, "base": "http://127.0.0.1:8024", "run": "calibration",
                     "accounts": [{"role": r, "is": r, "name": r, "base": f"http://127.0.0.1:{8100 + i}"} for i, r in enumerate(
                         ("person", "owner", "other", "administrator", "review"))]}})
-    #  CHANGED ON PURPOSE (G205, W3558; G210, W3561): a calibration's slice has a second assessor and a third, told the same as the first
+    #  CHANGED ON PURPOSE (G205, W3558; G210, W3561): a calibration's slice has a second assessor and a third. CHANGED ON PURPOSE
+    #  (G212, W3563): each with words of its own, so held to those of an uncounted run of the same script with the three
+    all_three = {a["role"]: a["prompt_sha256"] for a in drive({**base, "two_assessors": "w2801"})["r"]["agents"]}
     of = {a["role"]: a["prompt_sha256"] for a in cal["r"]["agents"]} if cal["ok"] else {}
-    assert of == {**{a["role"]: a["prompt_sha256"] for a in agents}, **{r: agents[0]["prompt_sha256"] for r in ("assessor_b", "assessor_c")}}, \
+    assert len(set(all_three.values())) == 4 and {a["role"]: a["prompt_sha256"] for a in agents}.items() <= all_three.items() and of == all_three, \
         "a calibration and a counted run of one script carry different prompt digests"
     named = drive({**base, "models": {"assessor": "w2801-stand-in-one", "refuter": "w2801-stand-in-two"}})
     assert named["ok"] and [c["model"] for c in named["calls"]] == ["w2801-stand-in-one", "w2801-stand-in-two"]

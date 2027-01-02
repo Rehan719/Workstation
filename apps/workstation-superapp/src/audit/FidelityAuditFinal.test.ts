@@ -151,11 +151,15 @@ describe('the final audit\'s workflow, driven with planted agents', () => {
 //  W1790 (M20) - THE GATE: a counted run is refused unless a passing calibration at its instrument's digest is
 //  recorded; a calibration run (pass 0) is never counted, and its refuter is shown the kit's false findings unmarked
 const DIGEST = '1'.repeat(64);
+//  G212: the one line of an assessor's words that is its own, which reasons it asks of every surface a second time
+const ITS_OWN = /^last, for these reasons only: (.*?)\. At each surface/;
+const REASONS_AGAIN = { a: 'typed-figure, label-missing', b: 'page-says-what-route-does-not, sentence-overstates, write-lost', c: 'hold-missing, task-refused, canary-leaked' };
 const OTHER = '2'.repeat(64);
 const PASSING = { date: '2026-12-18', pass: 0, passed: true, instrument: { workflow: 'w', slices: 's', digest: DIGEST } };
 //  G120 (P18.13): a passing calibration made with the prompts this script sends now, as its sealed record names them
 async function madeWithThesePrompts() {
-  const { result } = await run(ARGS, plantedRun);
+  //  CHANGED ON PURPOSE (G212, W3563): each of the three assessors has words of its own, so the calibration names all three
+  const { result } = await run({ ...ARGS, two_assessors: 'w977-one' }, plantedRun);
   return { ...PASSING, fingerprint: { agents: result.agents as { role: string; prompt_sha256: string }[] } };
 }
 const FALSE_FINDINGS = [0, 1, 2, 3, 4, 5].map(i => ({ section: `w1790 a planted false finding ${i}`, verdict: 'STUB', tier: 1,
@@ -353,12 +357,13 @@ describe('the auditors are launched and named (G120b)', () => {
         const ids = base.slices.slices.map((s: { id: string }) => s.id);
         const assess = calls.filter(c => c.phase === 'Assess');
         expect(assess.map(c => c.label).sort()).toEqual(ids.flatMap((id: string) => ['a', 'b', 'c'].map(x => `assess:${id}:${x}`)).sort());
-        const words = (l: string) => assess.find(c => c.label === l)!.prompt.split('\n').slice(1, -1).sort().join('\n');
+        const words = (l: string) => assess.find(c => c.label === l)!.prompt.split('\n').slice(1, -1).filter(y => !ITS_OWN.test(y)).sort().join('\n');
         for (const id of ids) for (const x of ['b', 'c']) expect(words(`assess:${id}:${x}`)).toBe(words(`assess:${id}:a`));
         expect(result.slices.every((s: { assessors: number }) => s.assessors === 3)).toBe(true);
         expect(result.agents.map((a: { role: string; slot: string }) => [a.role, a.slot])).toEqual([['assessor', 'assessor-slot-A'],
           ['assessor_b', 'assessor-slot-C'], ['assessor_c', 'assessor-slot-D'], ['refuter', 'refuter-slot-B']]);
-        expect(new Set(result.agents.slice(0, 3).map((a: { prompt_sha256: string }) => a.prompt_sha256)).size).toBe(1);
+        //  CHANGED ON PURPOSE (G212, W3563): the same words but for the second look's reasons, so a digest for each
+        expect(new Set(result.agents.map((a: { prompt_sha256: string }) => a.prompt_sha256)).size).toBe(4);
       }
       for (const gone of [':a', ':b', ':c']) {
         const one = await run({ ...base, auditors }, c => (c.label.startsWith('assess:') && c.label.endsWith(gone) ? null : plantedRun(c)));
@@ -389,7 +394,7 @@ describe('several independent assessors on one slice (W1791, built in M20; three
     const assess = calls.filter(c => c.phase === 'Assess').map(c => c.label);
     expect(assess).toEqual(['assess:w977-one:a', 'assess:w977-one:b', 'assess:w977-one:c', 'assess:w977-two', 'assess:w977-three']);
     const [a, b, c] = calls.filter(x => x.label.startsWith('assess:w977-one:'));
-    const words = (x: Call) => x.prompt.split('\n').sort();
+    const words = (x: Call) => x.prompt.split('\n').filter(y => !ITS_OWN.test(y)).sort();
     for (const x of [b, c]) expect(words(x)).toEqual(words(a));
     for (const x of [a, b, c]) expect(x.prompt).not.toContain('w1791 found by');
     const refute = calls.find(x => x.label === 'refute:w977-one')!;
@@ -572,31 +577,100 @@ describe('a big slice is examined in parts (G211)', () => {
     expect(short.result.slices[0].verdicts).toHaveLength(125);
   });
 
-  it('starts at most four launched auditors at a time, and one that dies gives its place to the next', async () => {
+  //  CHANGED ON PURPOSE (G212, W3563): a call that throws has lost the launch, so those still waiting are not started; one that returns
+  //  nothing gives its place to the next, as before
+  it('starts at most four launched auditors at a time, and none that waits once a call has thrown', async () => {
     let now = 0, most = 0, started = 0;
     const { result } = await run(launched([slice('big', 219, 0), slice('other', 120, 0)]), async c => {
       now += 1; started += 1; most = Math.max(most, now);
       await new Promise(go => setTimeout(go, 1));
       now -= 1;
-      if (c.label.startsWith('assess:big:a:')) throw new Error('planted: the agent died');
+      if (c.label.startsWith('assess:big:a:')) return null;
       return c.phase === 'Assess' ? answer(c) : VERDICTS;
     });
     expect([most, now, started]).toEqual([4, 0, 24]);
     expect(result.slices.map((s: any) => s.status)).toEqual(['failed', 'ok']);
+    const began: string[] = [];
+    const broke = await run(launched([slice('big', 219, 0), slice('other', 120, 0)]), async c => {
+      began.push(c.label);
+      await new Promise(go => setTimeout(go, c.label === 'assess:big:a:2' ? 1 : 20));
+      if (c.label === 'assess:big:a:2') throw new Error('planted: the agent died');
+      return c.phase === 'Assess' ? answer(c) : VERDICTS;
+    });
+    expect(began).toEqual([1, 2, 3, 4].map(k => `assess:big:a:${k}`));
+    expect(broke.result.slices.map((s: any) => s.error)).toEqual(Array(2).fill('the slice was dropped before it finished: a stage threw, and no auditor still waiting was started'));
   });
 
   it('a fault is never left in residue, and each reason is asked of each surface; an edit to a part\'s words is another prompt', async () => {
     const { result, calls } = await run(ARGS, plantedRun);
     const flat = calls.find(c => c.phase === 'Assess')!.prompt.replace(/\s+/g, ' ');
     for (const need of ['WHAT FALLS SHORT AT A SURFACE OF THE SLICE IS A FINDING, however small it is and however uncertain its weight',
-      'It is never left in `residue`, in region_summary or in a check alone', 'BEFORE YOU ANSWER, read over your residue, your region_summary and every check',
+      'It is never left in `residue`, in region_summary or in a check alone: read over your residue, your region_summary and every check',
       'take the reasons listed below (`reason`) one by one', 'There is no limit on your calls']) expect(flat).toContain(need);
     expect(flat).toContain('anything outside your slice that a person should read');
     expect(calls.find(c => c.phase === 'Refute')!.prompt).toContain('A fault you meet that no entry lists goes in `residue`');
+    //  G212: whether it is true, and whether it is told, are two questions side by side
+    const asked = flat.slice(flat.indexOf('BEFORE YOU ANSWER, two questions, and the one never answers the other.'));
+    for (const need of ['IS IT TRUE? Read each finding as one who wants to show it wrong. Every clause of its `section`, `observed` and `evidence` is something you saw yourself',
+      'a shortfall against what that place, its page or the documents promise', 'A clause you did not see is checked now or taken out', 'IS IT TOLD? WHAT FALLS SHORT',
+      'Unsure whether it is true: look until you know. Unsure how much it matters: list it.']) expect(asked).toContain(need);
     const edited = await run(ARGS, plantedRun, source.replace('write no check of them.', 'write none of them.'));
     const of = (r: any, role: string) => r.agents.find((a: any) => a.role === role).prompt_sha256;
     expect(of(edited.result, 'assessor')).not.toBe(of(result, 'assessor'));
     expect(of(edited.result, 'refuter')).toBe(of(result, 'refuter'));
+  });
+});
+
+//  G212 (W3563) - a second look by reason, and a finding in the form that is asked
+describe('the second look by reason, and the form of a finding (G212)', () => {
+  const args = { ...ARGS, auditors: { ...AUDITORS, run: 'calibration' } };
+  const ALL = ['page-says-what-route-does-not', 'hold-missing', 'typed-figure', 'task-refused', 'canary-leaked', 'sentence-overstates', 'label-missing', 'write-lost'];
+
+  it('each assessor asks every reason of every surface, and a few of its own once more, every reason being some assessor\'s', async () => {
+    const { calls } = await run(args, plantedRun);
+    const again: string[] = [];
+    for (const x of ['a', 'b', 'c'] as const) {
+      for (const c of calls.filter(y => y.label.startsWith('assess:') && y.label.endsWith(`:${x}`))) {
+        const own = c.prompt.split('\n').map(y => ITS_OWN.exec(y)?.[1]).filter(Boolean);
+        expect(own).toEqual([REASONS_AGAIN[x]]);
+        const flat = c.prompt.replace(/\s+/g, ' ');
+        for (const need of ['take the reasons listed below (`reason`) one by one and ask of each whether it holds at this surface',
+          'When every surface listed above has its check, go through the whole list once more, from its first surface to its last',
+          'by what the code does, not by what you remember or wrote', 'This look takes nothing from the first, in which every reason is asked of every surface']) expect(flat).toContain(need);
+        for (const r of ALL) expect(c.prompt).toMatch(new RegExp(`\\n  ${r}: \\w+`));
+        //  neither how many there are, nor that another asks other reasons
+        expect(flat).not.toMatch(/\b(two|three|several|other|another) (independent )?(assessor|auditor)s?\b|asked by others|others ask|each assessor/i);
+      }
+      again.push(...REASONS_AGAIN[x].split(', '));
+    }
+    expect(again.sort()).toEqual([...ALL].sort());
+    for (const c of calls.filter(y => y.phase === 'Refute')) expect(c.prompt).not.toContain('A SECOND LOOK');
+  });
+
+  it('each role\'s digest is of its own words: a counted run is refused when one assessor\'s own reasons changed since', async () => {
+    const passing = await madeWithThesePrompts();
+    const counted = { ...ARGS, auditors: AUDITORS, counted: true, instrument: { digest: DIGEST }, calibrations: [passing] };
+    expect((await run(counted, plantedRun)).result.counted).toBe(true);
+    for (const [x, from, to] of [['assessor', "'typed-figure', 'label-missing']", "'typed-figure']"], ['assessor_b', "'sentence-overstates', 'write-lost']", "'write-lost']"],
+      ['assessor_c', "'task-refused', 'canary-leaked']", "'canary-leaked']"]]) {
+      const other = source.replace(from, to);
+      expect(other).not.toBe(source);
+      await expect(run(counted, plantedRun, other)).rejects.toThrow('calibrate again (G120)');
+      const { result } = await run(args, plantedRun, other);
+      const changed = result.agents.filter((a: any) => a.prompt_sha256 !== passing.fingerprint.agents.find(b => b.role === a.role)!.prompt_sha256);
+      expect(changed.map((a: any) => a.role)).toEqual([x]);
+    }
+  });
+
+  //  CHANGED ON PURPOSE (G212, review): the prompt now says which of a route and its page a fault they both show is at
+  it('says that the form refuses two places, and which place a fault that a route and its page both show is at', async () => {
+    const { calls } = await run(args, plantedRun);
+    const flat = calls[0].prompt.replace(/\s+/g, ' ');
+    for (const need of ['one fault that two routes have is a finding for each. A page that only repeats its route\'s wrong sentence or figure is no second place: that is one finding, at the route. A page with a fault of its own is its own finding, at the page',
+      'keep the one place the fault is at, or, where each place has it by itself, make a finding of each', 'an answer that holds a finding with two `places` is sent back to you whole, unless its reason is page-says-what-route-does-not',
+      'never change a reason to keep two places together']) expect(flat.slice(flat.indexOf('ONE FINDING IS ONE FAULT AT ONE PLACE'))).toContain(need);
+    expect(flat).toContain('Give the route when a route of your slice shows the fault, also where a page repeats it, the page when the fault is the page\'s own');
+    expect(flat).not.toContain('the page when only the page does');
   });
 });
 
@@ -611,16 +685,16 @@ describe('each surface gets its own written check (G210)', () => {
     for (const c of calls.filter(x => x.phase === 'Assess')) {
       const told = c.prompt.replace(/\s+/g, ' ');
       for (const need of ['one entry for every route and every page listed above', "finish one surface's check before you begin the next",
-        'A SURFACE WHERE YOU FOUND A FAULT IS NOT FINISHED', 'every other sentence, figure, limit, refusal and write of it has been compared too',
+        'A SURFACE WHERE YOU FOUND A FAULT IS NOT FINISHED', 'every other sentence, figure, limit, refusal and write of it has been compared too, and every other reason asked there',
         'Every `same: false` is a finding']) expect(told).toContain(need);
       expect(c.schema.required).toContain('checks');
       //  each field is short by the prompt and by the schema, so the largest slice's checks fit in one answer
       const item = c.schema.properties.checks.items;
       expect(item.required).toEqual(['surface']);
-      expect(Object.keys(item.properties)).toEqual(['surface', 'decided_by', 'same', 'also_compared', 'not_reached']);
-      for (const [k, most] of [['decided_by', 50], ['also_compared', 80], ['not_reached', 50]] as [string, number][]) {
+      expect(Object.keys(item.properties)).toEqual(['surface', 'decided_by', 'same', 'also_compared', 'again', 'not_reached']);
+      for (const [k, most] of [['decided_by', 50], ['also_compared', 120], ['not_reached', 50], ['again', 40]] as [string, number][]) {
         expect(item.properties[k].maxLength).toBe(most * 2);
-        expect(told.slice(told.indexOf(`\`${k}\`, `))).toMatch(new RegExp(`^[^;]*?in ${most} characters at the most`));
+        expect(told.slice(told.indexOf(k === 'again' ? 'In `again`, ' : `\`${k}\`, `))).toMatch(new RegExp(`^[^;]*?in ${most} characters at the most`));
       }
       expect(item.properties.surface.maxLength).toBeGreaterThanOrEqual(160);
       //  a surface that was not reached has an entry without `same`, and a name in region_summary, wherever the prompt speaks of it
@@ -637,9 +711,14 @@ describe('each surface gets its own written check (G210)', () => {
     expect(three.checks_missing).toEqual({ a: ['GET /api/v1/w977/three'] });
   });
 
-  it('the checks of a slice of 219 surfaces, each as long as it may be, stay under 30,000 characters', () => {
-    const all = Array.from({ length: 219 }, () => ({ surface: 'x'.repeat(41), decided_by: 'd'.repeat(50), same: true }));
-    expect(JSON.stringify(all).length).toBeLessThan(30000);
+  //  CHANGED ON PURPOSE (G212, W3563): an answer is of 50 surfaces at the most since G211, and each check has a trace of the second look
+  it('the checks of a part of 50 surfaces, each as long as it is asked and with a fault at every one, stay under 20,000 characters', () => {
+    const all = (surface: number, decided: number, compared: number, again: number) => JSON.stringify(Array.from({ length: 50 }, () => ({ surface: 'x'.repeat(surface),
+      decided_by: 'd'.repeat(decided), same: false, also_compared: 'c'.repeat(compared), again: 'a'.repeat(again) }))).length;
+    expect(all(80, 50, 120, 40)).toBeLessThan(20000);
+    expect(all(80, 50, 120, 40) - all(80, 50, 80, 0)).toBe(4000);
+    //  and as long as the schema lets each field be, under a fifth of the answer's 64,000 tokens at four characters a token
+    expect(all(160, 100, 240, 80)).toBeLessThan(64000 * 4 / 5);
   });
 
   it('a check says what decides and whether it is the same, or why it was not reached; a surface alone is none', async () => {

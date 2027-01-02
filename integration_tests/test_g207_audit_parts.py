@@ -1043,7 +1043,7 @@ def test_g207_drive_two_parts_one_of_which_breaks_off_and_is_run_again(tmp_path_
             assert [s["id"] for s in given["slices"]["slices"]] == aa.share(IDS, 2)[part - 1]
             #  the prompts' digests, as a passing calibration would name them
             inst = {"digest": "1" * 64}
-            prompts = node(f"p{n}", {k: v for k, v in given.items() if k not in ("auditors", "counted")}, ctx, into, assess=[], refute=[], guarded=False)["agents"]
+            prompts = node(f"p{n}", {**{k: v for k, v in given.items() if k not in ("auditors", "counted")}, "two_assessors": given["slices"]["slices"][0]["id"]}, ctx, into, assess=[], refute=[], guarded=False)["agents"]
             for f in (into / "agents").glob("agent-*.jsonl"):
                 f.unlink()
 
