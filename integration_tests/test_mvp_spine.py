@@ -150876,14 +150876,17 @@ def test_w1791_two_assessors_estimate_what_both_miss_edition_18_renders_by_slice
     vt = (root / "apps/workstation-superapp/src/audit/FidelityAuditFinal.test.ts").read_text(encoding="utf-8")
     #  CHANGED ON PURPOSE (G210, W3561): three assessors, each given the same words with its slice's lists in an order of its own
     two = wf.split("function assessSeveral(s) {", 1)[1].split("\n}\n", 1)[0]
-    assert "ASSESSORS.map(x => auditor(COMMON + slicePrompt(s, ORDER[x])," in two and two.count("auditor(") == 1, "the prompts differ in more"
+    #  CHANGED ON PURPOSE (G211, W3562): each of them through one function, which gives each part of a big slice a call of its own
+    each = wf.split("function assessor(s, x) {", 1)[1].split("\n}\n", 1)[0]
+    assert "ASSESSORS.map(x => assessor(s, x))" in two and "auditor(" not in two
+    assert "parts.map((part, k) => auditor(COMMON + slicePrompt(s, ORDER[x || 'a'], part)," in each and each.count("auditor(") == 1, "the prompts differ in more"
     assert "const ASSESSORS = Object.keys(ORDER)" in wf and [x for x in "abcd" if f"\n  {x}: list => " in wf] == ["a", "b", "c"]
     #  CHANGED ON PURPOSE (G120b, W3502): every auditor starts through one function, which hands on the prompt it is given:
     #  the same words, or in a guarded launch the same words between two lines that carry the call's id
     one_ = wf.split("function auditor(body, opts) {", 1)[1].split("\n}\n", 1)[0]
     assert "if (!AUDITORS) return agent(body, { ...opts, effort: EFFORT })" in one_ and "const told = framed(call, body)" in one_ and \
-        "return agent(told, { ...opts, effort: EFFORT })" in one_ and wf.count("agent(p, {") == 0, "an auditor's prompt is not handed on as given"
-    assert "label: `assess:${s.id}:${x}`" in two and "Promise.all(" in two
+        "return inTurn(() => agent(told, { ...opts, effort: EFFORT }))" in one_ and wf.count("agent(p, {") == 0, "an auditor's prompt is not handed on as given"
+    assert "label: ['assess', s.id, ...(x ? [x] : []), ...(part.only ? [k + 1] : [])].join(':')" in each and "Promise.all(" in two
     assert "[`findings_${ASSESSORS[i]}`, v.findings || []]" in two
     assert "return [...assessed.findings, ...(CALIBRATION ? CALIBRATION.false_findings : [])]" in wf
     for need in ("several independent assessors on one slice (W1791, built in M20; three since G210)",

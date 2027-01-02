@@ -982,6 +982,8 @@ def test_g207_readers_the_edition_prints_every_launch_and_a_run_in_one_piece_rea
     assert comp.main(argv) == 0
     said = json.loads(w.capsys.readouterr().out)
     assert why(said) == [] and "holds 1 counted launch(es) of other commits" in edition(said)
+    calls = said["configurations"]["floor"]["auditors"]["auditors"]   # G211: an assessor of a big slice is one agent in several calls
+    assert calls and f"(assessors and refuters), in {calls} call(s)" in edition(said)
     said["configurations"]["floor"]["launches"] = aa.launches([], COMMIT, w.key)
     assert any("is missing" in x for x in why(said))
 
@@ -1000,6 +1002,8 @@ def test_g207_drive_two_parts_one_of_which_breaks_off_and_is_run_again(tmp_path_
     key.parent.mkdir(parents=True)
     key.write_bytes(g120.KEY)
     slices = {"slices": [{"id": i, "holds": "made up", "pages": [], "routes": ["GET /api/v1/auth/me"]} for i in IDS]}
+    #  CHANGED ON PURPOSE (G211, W3562): the last slice is a big one, so each of its assessors works in three calls
+    slices["slices"][-1]["routes"] += [f"GET /api/v1/made-up/{n}" for n in range(109)]
     (tmp / "slices.json").write_text(json.dumps(slices), encoding="utf-8")
     monkeypatch.setattr(comp, "SLICES", tmp / "slices.json")
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
@@ -1099,6 +1103,14 @@ def test_g207_drive_two_parts_one_of_which_breaks_off_and_is_run_again(tmp_path_
     assert comp.main(list(map(str, argv))) == 0, capsys.readouterr().err
     joined = json.loads(capsys.readouterr().out)
     assert comp.reasons(joined, IDS, head) == []
+    #  the big slice's made-up routes were asked for by nobody, and the gate says each of them; but for those it passes
+    unseen = gates.gate_b_of(joined, "floor", slices, [r3, r4])
+    assert unseen["state"] == "fail" and len(unseen["reasons"]) == 109 and all("/made-up/" in r for r in unseen["reasons"])
+    slices["slices"][-1]["routes"] = slices["slices"][-1]["routes"][:1]
     assert gates.gate_b_of(joined, "floor", slices, [r3, r4])["state"] == "pass"
     cfg = joined["configurations"]["floor"]
+    big = json.loads(s4.read_text(encoding="utf-8"))
+    assert sorted(c["label"] for c in big["auditors"]["calls"]) == sorted([f"assess:three:{x}:{k}" for x in "abc" for k in (1, 2, 3)] + ["refute:three"])
+    assert [p["auditors"]["auditors"] for p in cfg["parts"]] == [8, 10] and [p["auditors"]["clean"] for p in cfg["parts"]] == [True, True]
+    assert [(s["region"], s["assessors"], len(s["findings"]), len(s["findings_b"])) for s in cfg["slices"] if s["region"] == "three"] == [("three", 3, 9, 3)]
     assert [p["environment"]["launch_number"] for p in cfg["parts"]] == [2, 3] and [n["statement"]["launch_number"] for n in cfg["void"]] == [1]
