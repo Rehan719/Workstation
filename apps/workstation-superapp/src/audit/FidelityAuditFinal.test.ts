@@ -691,7 +691,7 @@ describe('every figure is traced to where it is made (G213)', () => {
         'also where you called a route and were refused, and where none of the made-up accounts can call it: then the source is all there is, and it is read for this',
         'whether a person is told, or would take it, that it was measured, recorded or agreed, and whether another place says otherwise',
         'it is no finding: a limit, a period, a price or a version that the code itself keeps to is what it says',
-        'is a finding of its own, also where the surface already has one, and its reason is typed-figure',
+        'is a finding of its own, also where the surface already has one. Its reason is typed-figure when the figure is typed in the code or worked out wrongly; when a page\'s own text says one figure and its route keeps another, it is page-says-what-route-does-not; otherwise the reason listed above that fits',
         'trace them all the same, and write first those written in the code, then those calculated, then how many others there are: none is dropped in silence',
         'Its source is read all the same: it has its `figures`, and below its `again`, from there, and "source not found" in the two only where you could not open its source']) expect(first).toContain(need);
       for (const need of ['THE FORM ASKS FOR ALL OF THIS. Every entry has `figures` and `again`, and every entry but that of a surface you could not reach has `decided_by` and `same`, or your whole answer is sent back to you',

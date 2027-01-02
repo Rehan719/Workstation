@@ -496,7 +496,9 @@ route and were refused, and where none of the made-up accounts can call it: then
   - If it is written in the code, ask whether a person is told, or would take it, that it was measured, recorded or agreed, and whether
     another place says otherwise. If neither, it is no finding: a limit, a period, a price or a version that the code itself keeps to is
     what it says.
-A figure that is not what it is said to be is a finding of its own, also where the surface already has one, and its reason is typed-figure.
+A figure that is not what it is said to be is a finding of its own, also where the surface already has one. Its reason is typed-figure when
+the figure is typed in the code or worked out wrongly; when a page's own text says one figure and its route keeps another, it is
+page-says-what-route-does-not; otherwise the reason listed above that fits.
 In \`figures\` write each figure and where it comes from: the record, or the calculation with both results ("page 40, records 25"), with file
 and line, or "written in the code". It is 400 characters at the most. Where there are more than fit, trace them all the same, and write
 first those written in the code, then those calculated, then how many others there are: none is dropped in silence. "none" where the
