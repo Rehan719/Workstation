@@ -1876,35 +1876,52 @@ def latest(results: Any) -> List[Dict[str, Any]]:
     return list(last.values())
 
 
-def history(results: Any, configuration: str, repo: Path = REPO) -> List[str]:
+def history(results: Any, configuration: str, repo: Path = REPO, until: Optional[str] = None) -> List[str]:
     """G213 - what it took to calibrate each kit in this configuration, a line for each: its runs, those that did not pass, and how often the
-    instructions (the workflow file: what the auditors are told and the form they answer in) and the kit were another than at the run
-    before. Counts and the last run's day only, so that a pass after several failures is never read as a first pass."""
-    runs: Dict[str, List[Dict[str, Any]]] = {load_kit(kit_path(n, repo))["slice"]: [] for n in kit_names()}
+    instructions (the workflow file: what the auditors are told and the form they answer in), the kit and the scorer's rules were another
+    than at the run before. Counts and the last run's day only, so that a pass after several failures is never read as a first pass.
+    G214 - `until`: the launch of the counted audit (a UTC time), or its day: a run made after it is none the audit rested on, and is left out
+    and counted apart. What an entry does not say (an old one) is not known, and is no change."""
+    def after(r: Dict[str, Any]) -> bool:
+        made = str((r.get("auditors") or {}).get("scanned_at") or r.get("date") or "")
+        n = min(len(made), len(until or ""))                 # a time beside a day is compared by the day
+        return made[:n] > (until or "")[:n]
+
     names = {load_kit(kit_path(n, repo))["slice"]: n for n in kit_names()}
+    runs: Dict[str, List[Dict[str, Any]]] = {at: [] for at in names}
     aside: Dict[str, int] = {}
+    later = 0
     for r in results or []:
         if isinstance(r, dict) and r.get("kind") != "holdout" and not r.get("dry") and _run_of(r)[2] == configuration:
-            if r.get("not_counted"):
+            if after(r):
+                later += 1
+            elif r.get("not_counted"):
                 aside[str(r.get("slice"))] = aside.get(str(r.get("slice")), 0) + 1
             else:
                 runs.setdefault(str(r.get("slice")), []).append(r)
-    times = lambda n: "once" if n == 1 else f"{n} times"                                                          # noqa: E731
-    changed = lambda rows, of: sum(of(a) != of(b) for a, b in zip(rows, rows[1:]))                                # noqa: E731
-    out, first = [], 0
+
+    def changed(rows: List[Dict[str, Any]], of: Callable[[Dict[str, Any]], Any]) -> str:
+        known = [x for x in map(of, rows) if x]
+        n, gone = sum(a != b for a, b in zip(known, known[1:])), len(rows) - len(known)
+        if len(known) < 2:
+            return "not known"
+        return ("not at all" if n == 0 else "once" if n == 1 else f"{n} times") + (f" (not known of {gone} of the runs)" if gone else "")
+
+    out = []
     for at in [*runs, *(x for x in aside if x not in runs)]:
         rows, more = runs.get(at, []), f"; {aside[at]} more did not count" if aside.get(at) else ""
         if not rows:
             out.append(f"{names.get(at, at)}: no run that counts{more}")
             continue
         failed = sum(r.get("passed") is not True for r in rows)
-        first += rows[0].get("passed") is True and at in names
-        mended = "" if len(rows) == 1 else (
-            f"; between them the instructions were changed {times(changed(rows, lambda r: (r.get('instrument') or {}).get('workflow')))} and the kit "
-            f"{times(changed(rows, lambda r: r.get('kit_sha256')))}").replace("0 times", "not at all")
-        out.append(f"{names.get(at, at)}: {len(rows)} calibration run{'s' * (len(rows) > 1)}, {failed or 'none'} not passed{mended}; the last one, on "
+        said = "" if len(rows) == 1 else "; changed between them: " + ", ".join(f"{what} {changed(rows, of)}" for what, of in (
+            ("the instructions", lambda r: (r.get("instrument") or {}).get("workflow")), ("the kit", lambda r: r.get("kit_sha256")),
+            ("the scorer's rules", lambda r: (r.get("fingerprint") or {}).get("scorer"))))
+        out.append(f"{names.get(at, at)}: {len(rows)} calibration run{'s' * (len(rows) > 1)}, {failed or 'none'} not passed{said}; the last one, on "
                    f"{rows[-1].get('date')}, {'passed' if rows[-1].get('passed') is True else 'did not pass'}{more}")
-    return out + [f"{first} of {len(names)} kits passed at the first run"]
+    ran = [[r.get("passed") is True for r in runs[at]] for at in names if runs[at]]
+    return out + [f"{sum(x[0] for x in ran)} of {len(names)} kits passed at their first run; {sum(all(x) for x in ran)} of {len(names)} never failed a run",
+                  *([f"{later} later calibration run{'s' * (later > 1)}, made after the audit was launched, {'are' if later > 1 else 'is'} not counted here"] if later else [])]
 
 
 def not_failed_since(results: Any) -> List[Dict[str, Any]]:

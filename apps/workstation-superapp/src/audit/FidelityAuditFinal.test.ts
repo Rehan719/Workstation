@@ -741,14 +741,28 @@ describe('each surface gets its own written check (G210)', () => {
 
   //  CHANGED ON PURPOSE (G212, W3563): an answer is of 50 surfaces at the most since G211, and each check has a trace of the second look
   //  CHANGED ON PURPOSE (G213, W3564): and where its figures come from, so 20,000 characters more at the most
-  it('the checks of a part of 50 surfaces, each as long as it is asked and with a fault at every one, stay under 40,000 characters', () => {
-    const all = (surface: number, decided: number, compared: number, again: number, figures: number) => JSON.stringify(Array.from({ length: 50 }, () => ({ surface: 'x'.repeat(surface),
-      decided_by: 'd'.repeat(decided), same: false, also_compared: 'c'.repeat(compared), again: 'a'.repeat(again), figures: 'f'.repeat(figures) }))).length;
-    expect(all(80, 50, 120, 40, 400)).toBeLessThan(40000);
-    expect(all(80, 50, 120, 40, 400) - all(80, 50, 120, 40, 0)).toBe(20000);
+  //  CHANGED ON PURPOSE (G214, W3565): the lengths and the size of a part are the workflow's own, from what it sent, and not written here again
+  it('the checks of a part of 50 surfaces, each as long as it is asked and with a fault at every one, stay under 40,000 characters', async () => {
+    const routes = Array.from({ length: 300 }, (_, i) => `GET /api/v1/w3565/r${i}`);
+    const { calls } = await run({ ...ARGS, slices: { slices: [{ id: 'w3565', holds: 'made up', routes, pages: [] }] } }, plantedRun);
+    const assess = calls.filter(c => c.phase === 'Assess');
+    const a_part = Math.max(...assess.map(c => routes.filter(r => c.prompt.split('\n').includes(r)).length));
+    expect(a_part).toBe(50);
+    const told = assess[0].prompt.replace(/\s+/g, ' ');
+    const props = assess[0].schema.properties.checks.items.properties;
+    //  the words that open each field's own instruction, and the first length after them; a surface is as long as its name, 80 at the most
+    const opens: Record<string, string> = { decided_by: '`decided_by`, what in the code', figures: 'In `figures` write', also_compared: 'Say in its `also_compared`', again: 'In `again`, ' };
+    const asked = Object.fromEntries(Object.entries(opens).map(([k, at]) => { expect(told).toContain(at);
+      return [k, Number(/(\d+) characters at the most/.exec(told.slice(told.indexOf(at)))![1])]; }));
+    const most = Object.fromEntries(Object.keys(opens).map(k => [k, props[k].maxLength]));
+    const all = (surface: number, long: Record<string, number>) => JSON.stringify(Array.from({ length: a_part }, () => ({ surface: 'x'.repeat(surface), same: false,
+      ...Object.fromEntries(Object.entries(long).map(([k, n]) => [k, 'x'.repeat(n)])) }))).length;
+    //  every field the form knows is counted, but the one that only a surface not reached has
+    expect(Object.keys(props).filter(k => !['surface', 'same', 'not_reached'].includes(k)).sort()).toEqual(Object.keys(opens).sort());
+    expect(all(80, asked)).toBeLessThan(40000);
     //  and as long as the schema lets each field be, under two fifths of the answer's 64,000 tokens, at three characters a token (paths and
     //  lines are cut smaller than words are): room for the findings
-    expect(all(160, 100, 240, 80, 800) / 3).toBeLessThan(64000 * 2 / 5);
+    expect(all(props.surface.maxLength, most) / 3).toBeLessThan(64000 * 2 / 5);
   });
 
   it('a check says what decides and whether it is the same, or why it was not reached; a surface alone is none', async () => {

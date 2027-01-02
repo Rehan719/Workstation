@@ -76,12 +76,50 @@ def _rows():
 def test_g213_history_says_what_each_kit_took_so_a_late_pass_is_not_read_as_a_first_one():
     names = ac.kit_names()
     said = ac.history(_rows(), "floor")
-    assert said[0] == (f"{names[0]}: 4 calibration runs, 3 not passed; between them the instructions were changed 2 times and the kit 2 times; "
+    #  CHANGED ON PURPOSE (G214, W3565): the scorer's rules too, and a kit that failed after its first pass is no kit that never failed
+    assert said[0] == (f"{names[0]}: 4 calibration runs, 3 not passed; changed between them: the instructions 2 times, the kit 2 times, the scorer's rules not known; "
                        "the last one, on 2027-01-02, passed; 1 more did not count")
     assert said[1] == f"{names[1]}: 1 calibration run, none not passed; the last one, on 2027-01-01, passed"
-    assert said[2].endswith("between them the instructions were changed not at all and the kit not at all; the last one, on 2027-01-01, did not pass")
-    assert said[3:-1] == [f"{n}: no run that counts" for n in names[3:]] and said[-1] == f"2 of {len(names)} kits passed at the first run"
+    assert said[2].endswith("the instructions not at all, the kit not at all, the scorer's rules not known; the last one, on 2027-01-01, did not pass")
+    assert said[3:-1] == [f"{n}: no run that counts" for n in names[3:]]
+    assert said[-1] == f"2 of {len(names)} kits passed at their first run; 1 of {len(names)} never failed a run"
     assert ac.history(_rows(), "local_model")[0].startswith(f"{names[0]}: 1 calibration run, 1 not passed;")
+
+
+def test_g214_history_tells_the_scorer_like_the_others_says_ten_changes_as_ten_and_takes_what_is_not_said_for_not_known():
+    kit = ac.kit_names()[0]
+    scored = lambda n: {"fingerprint": {"scorer": n}}                                                            # noqa: E731
+    line = ac.history([_run(kit, False, f"w{i}", "k1", **scored(f"s{i // 4}")) for i in range(11)], "floor")[0]
+    assert "the instructions 10 times, the kit not at all, the scorer's rules 2 times;" in line
+    old = {**_run(kit, False, "w1", "k1", **scored("s1"))}
+    del old["instrument"]
+    line = ac.history([_run(kit, False, "w1", "k1", **scored("s1")), old, _run(kit, True, "w1", "k1", **scored("s2"))], "floor")[0]
+    assert "the instructions not at all (not known of 1 of the runs), the kit not at all, the scorer's rules once;" in line
+
+
+def test_g214_history_leaves_out_what_was_run_after_the_audit_was_launched():
+    kit = ac.kit_names()[0]
+    at = lambda passed, when: _run(kit, passed, "w1", "k1", when[:10], auditors={"scanned_at": when})             # noqa: E731
+    rows = [at(False, "2027-01-02T08:00:00Z"), at(True, "2027-01-02T10:00:00Z"), at(False, "2027-01-02T12:00:00Z"), at(False, "2027-01-03T12:00:00Z")]
+    first = lambda until: (lambda x: (x[0].split(";")[0], x[-1]))(ac.history(rows, "floor", until=until))         # noqa: E731
+    assert first("2027-01-02T11:00:00Z") == (f"{kit}: 2 calibration runs, 1 not passed", "2 later calibration runs, made after the audit was launched, are not counted here")
+    assert first("2027-01-02") == (f"{kit}: 3 calibration runs, 2 not passed", "1 later calibration run, made after the audit was launched, is not counted here")
+    assert first(None)[0] == f"{kit}: 4 calibration runs, 3 not passed" and "later" not in first(None)[1]
+    dated = [_run(kit, True, "w1", "k1", "2027-01-02"), _run(kit, True, "w1", "k1", "2027-01-03")]                 # an old entry says its day only
+    assert ac.history(dated, "floor", until="2027-01-02T11:00:00Z")[0].startswith(f"{kit}: 1 calibration run,")
+
+
+def test_g214_history_in_the_edition_is_counted_to_the_audits_own_launch_and_says_what_it_does_not_see():
+    from scripts import render_fidelity_ledger as rl
+    late = {"measured_at": "2027-01-01T09:00:00Z"}
+    assert rl.launched_at({"environment": late}, "2027-01-05") == ("launch", "2027-01-01T09:00:00Z")
+    assert rl.launched_at({"parts": [{"environment": late}, {"environment": {"measured_at": "2027-01-01T07:00:00Z"}}]}, "2027-01-05") == ("last launch", "2027-01-01T09:00:00Z")
+    assert rl.launched_at({"parts": [{"environment": late}, {}]}, "2027-01-05") == ("day", "2027-01-05") and rl.launched_at({}, "d") == ("day", None)
+    page = _edition(environment=late)
+    assert "1 later calibration run, made after the audit was launched, is not counted here" in page and "3 calibration runs, 3 not passed" in page
+    for need in ("Counted up to this audit's launch, 2027-01-01T09:00:00Z", "A run that gave no score left no entry", "dry runs are not counted"):
+        assert need in page
+    assert "Counted up to this audit's day, 2027-01-02" in _edition()
 
 
 def test_g213_history_counts_every_recorded_run_once():
@@ -93,12 +131,16 @@ def test_g213_history_counts_every_recorded_run_once():
         assert sum(int(n) for n in re.findall(r"(?<=: )\d+(?= calibration run)|(?<=; )\d+(?= more did not count)", "\n".join(told))) == len(mine)
 
 
-def test_g213_history_is_printed_in_the_edition_for_each_configuration_that_ran():
+def _edition(**more):
     from scripts import render_fidelity_ledger as rl
     fp = {"configuration": "floor", "agents": []}
-    floor = {"ran": True, "counted": True, "fingerprint": {**fp, "digest": ac.fingerprint_digest(fp)}, "slices": [{"region": "s", "status": "ok"}]}
+    floor = {"ran": True, "counted": True, "fingerprint": {**fp, "digest": ac.fingerprint_digest(fp)}, "slices": [{"region": "s", "status": "ok"}], **more}
     run = {"measured_commit": "a" * 40, "configurations": {"floor": floor, "local_model": {"ran": False, "why_not": "made up"}}}
-    page = rl.render_edition18(run, "a" * 40, "2027-01-02", None, lambda c: [], _rows())
+    return "\n".join(rl.render_edition18(run, "a" * 40, "2027-01-02", None, lambda c: [], _rows()))
+
+
+def test_g213_history_is_printed_in_the_edition_for_each_configuration_that_ran():
+    page = _edition().split("\n")
     at = page.index("## What its calibration took, floor")
     for line in ac.history(_rows(), "floor"):
         assert f"- {line}" in page[at:]
