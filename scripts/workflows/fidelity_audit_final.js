@@ -559,7 +559,8 @@ function assessor(s, x) {
     { label: ['assess', s.id, ...(x ? [x] : []), ...(part.only ? [k + 1] : [])].join(':'), phase: 'Assess', schema: FINDINGS, ...modelOf('assessor') }))).then(answers => {
     const empty = answers.map(emptyHanded).find(why => why)
     if (empty) return { empty: parts.length > 1 ? `${empty} in one part of its list` : empty }
-    return parts.length > 1 ? joined(answers, answers.map((v, k) => `part ${k + 1}: ${v.region_summary || ''}`).join(' / ')) : answers[0]
+    //  each finding says which part made it: a part is an auditor of its own, and credited as one (scripts/audit_calibration.py)
+    return parts.length > 1 ? joined(answers.map((v, k) => ({ ...v, findings: (v.findings || []).map(f => ({ ...f, part: k + 1 })) })), answers.map((v, k) => `part ${k + 1}: ${v.region_summary || ''}`).join(' / ')) : answers[0]
   })
 }
 function assessSeveral(s) {
@@ -574,15 +575,17 @@ function assessSeveral(s) {
     }
   })
 }
-//  G211 - the refuter of a slice: a call for each part of its list. One that returns nothing fails the slice; a finding it leaves without
-//  a verdict has none in the record, and stands as not refuted
+//  G211 - the refuter of a slice: a call for each part of its list. One that returns nothing, or no verdict on any finding of its own part,
+//  fails the slice; a single finding it leaves without a verdict has none in the record, and stands as not refuted
 function refute(s, assessed) {
   const extra = CALIBRATION ? CALIBRATION.false_findings : []
   const parts = refuterParts(assessed.findings || [], extra)
   return Promise.all(parts.map((part, k) => auditor(refutePrompt(s, assessed, COMMON, extra, part),
-    { label: ['refute', s.id, ...(parts.length > 1 ? [k + 1] : [])].join(':'), phase: 'Refute', schema: VERDICTS, ...modelOf('refuter') }))).then(answers =>
-    (answers.every(v => v) ? { verdicts: answers.flatMap((v, k) => inTheRecordsPlaces(v.verdicts, parts[k])),
-                               refuter_residue: answers.flatMap(v => v.residue || []) } : null))
+    { label: ['refute', s.id, ...(parts.length > 1 ? [k + 1] : [])].join(':'), phase: 'Refute', schema: VERDICTS, ...modelOf('refuter') }))).then(answers => {
+    const verdicts = answers.map((v, k) => inTheRecordsPlaces((v || {}).verdicts || [], parts[k]))
+    return answers.every((v, k) => v && (verdicts[k].length || !parts[k].length))
+      ? { verdicts: verdicts.flat(), refuter_residue: answers.flatMap(v => v.residue || []) } : null
+  })
 }
 
 //  Every slice comes back as a record the completeness check reads: its id as \`region\` (the field the ledger renderer

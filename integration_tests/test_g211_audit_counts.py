@@ -37,6 +37,7 @@ def _record():
         "checks": {"a": [_check("GET /api/v1/x/{id}", **NOT_SAME), _check("/one (WOnePage)", **NOT_SAME), _check("GET /api/v1/x/sound", **NOT_SAME),
                          _check("GET /api/v1/x/b", **NOT_SAME), _check("GET  /api/v1/x/b", **NOT_SAME), _check("GET /api/v1/x/gone", not_reached="503")],
                    "b": [_check("GET /api/v1/x/b", **NOT_SAME)], "c": [_check("/two (WTwoPage)", **NOT_SAME), _check("GET /api/v1/x/b")]},
+        "false_findings_at": [4, 5], "verdicts": [{"index": 0}, {"index": 2}, {"index": 5}],
         "checks_missing": {"a": [], "b": ["GET /api/v1/x/secret-name", "GET /api/v1/x/2"], "c": []}}],
         "auditors": {"launch_id": "3" * 32, "calls": [{"call": str(i), "label": x} for i, x in enumerate(
             [f"assess:s:{who}:{k}" for who in "abc" for k in (1, 2)] + ["refute:s:1", "refute:s:2"])]}}
@@ -49,10 +50,10 @@ def test_g211_counts_of_what_the_auditors_did_are_numbers_and_name_nothing():
         "8 auditor call(s): 6 of assessors, 2 of refuters",
         "s: assessor a: 0 with no check, 1 not reached, 2 said not the same with no finding there; "
         "assessor b: 2 with no check, 0 not reached, 0 said not the same with no finding there; "
-        "assessor c: 0 with no check, 0 not reached, 1 said not the same with no finding there"]
+        "assessor c: 0 with no check, 0 not reached, 1 said not the same with no finding there; refuter: 3 of 6 with no verdict"]
     #  a record of one assessor, and one made before checks were written, are read too
     one = {"slices": [{"region": "s", "findings": [_at("GET /x")], "checks": {"a": [_check("GET /x", **NOT_SAME)]}}, {"region": "old", "findings": []}]}
-    assert ac.done_in(one) == ["s: assessor a: 0 with no check, 0 not reached, 0 said not the same with no finding there"]
+    assert ac.done_in(one) == ["s: assessor a: 0 with no check, 0 not reached, 0 said not the same with no finding there; refuter: 1 of 1 with no verdict"]
 
 
 def test_g211_counts_are_said_beside_the_sealed_record_and_are_no_part_of_it(tmp_path, monkeypatch, capsys):

@@ -495,12 +495,13 @@ describe('a big slice is examined in parts (G211)', () => {
 
   it('joins the parts of an assessor into one answer, and the record still has three assessors', async () => {
     const found = (section: string) => ({ ...FOUND.findings[0], section });
-    const planted = (over: Record<string, object>): Planted => c => (c.phase === 'Refute' ? { verdicts: [], residue: [] }
+    const planted = (over: Record<string, object>): Planted => c => (c.phase === 'Refute' ? VERDICTS
       : answer(c, { findings: [found(c.label)], residue: [`left by ${c.label}`], unlisted_findings: 1, region_summary: c.label,
         surfaces_exercised: { routes: [all(c)[0]], files: ['x.py'] }, ...over[c.label] }));
     const { result } = await run(launched([slice('big', 101, 0)]), planted({}));
     const s = result.slices[0];
     expect(s).toMatchObject({ status: 'ok', assessors: 3, hit_the_cap: false, unlisted_findings: 9 });
+    expect(s.findings.map((f: any) => f.part).join('')).toBe('123123123');
     for (const x of ['a', 'b', 'c']) {
       expect(s[`findings_${x}`].map((f: any) => f.section)).toEqual([1, 2, 3].map(k => `assess:big:${x}:${k}`));
       expect(s.checks[x]).toHaveLength(101);
@@ -558,9 +559,14 @@ describe('a big slice is examined in parts (G211)', () => {
     const gone = await run(args, c => (c.label === 'refute:w977-one:2' ? null : planted(c)));
     expect(gone.result.slices[0]).toMatchObject({ status: 'failed', verdicts: [], error: 'the refuter returned nothing, so no finding was refuted or upheld' });
     expect(gone.result.slices[0].findings).toHaveLength(180);
-    const short = await run(args, c => (c.label === 'refute:w977-one:2' ? { verdicts: [], residue: [] } : planted(c)));
+    //  nor does one that gives no verdict on a finding of its own part pass for a refuter
+    for (const verdicts of [[], [verdict(62, 'outside')]]) {
+      const silent = await run(args, c => (c.label === 'refute:w977-one:2' ? { verdicts, residue: [] } : planted(c)));
+      expect(silent.result.slices[0]).toMatchObject({ status: 'failed', verdicts: [] });
+    }
+    const short = await run(args, c => (c.label === 'refute:w977-one:2' ? { verdicts: [verdict(0, 'x')], residue: [] } : planted(c)));
     expect(short.result.slices[0].status).toBe('ok');
-    expect(short.result.slices[0].verdicts).toHaveLength(124);
+    expect(short.result.slices[0].verdicts).toHaveLength(125);
   });
 
   it('starts at most four launched auditors at a time, and one that dies gives its place to the next', async () => {

@@ -718,7 +718,8 @@ def test_g205_two_assessors_who_found_one_fault_are_credited_with_one_and_neithe
            "false_findings": [], "clean": [{"id": "c", "surface": "a/b.tsx"}]}
 
     def got(*fs):
-        rec = [{"section": "m", "verdict": "STUB", "assessor": who, "reason": of, "places": at} for who, of, at in fs]
+        rec = [{"section": "m", "verdict": "STUB", "assessor": who[0], "reason": of, "places": at, **({"part": int(who[1:])} if who[1:] else {})}
+               for who, of, at in fs]
         a = ac.score({"calibration": "pass 0", "slices": [{"region": "s", "status": "ok", "findings": rec}]}, kit)["assessor"]
         return a["caught"], a["false_alarms"]
     x, y = ("other", ["GET /x"]), (why, ["GET /y", "a/b.tsx"])
@@ -731,6 +732,9 @@ def test_g205_two_assessors_who_found_one_fault_are_credited_with_one_and_neithe
     assert got(("a", *y), ("b", *y), ("c", *y)) == (1, 0) and got(("a", *y), ("b", *y), ("c", "other", y[1])) == (1, 1)
     assert got(("a", *y), ("b", why, y[1][::-1])) == (1, 0), "the second report of a credited fault is a false alarm"
     assert got(("a", *y), ("a", *y)) == (1, 1) and got(("a", *y), ("b", "other", y[1])) == (1, 1), "more is let off than the other's same report"
+    #  G211: each part of an assessor's list is an auditor of its own: its same report is no false alarm, and no second catch
+    assert got(("a1", *y), ("a2", *y)) == (1, 0) and got(("a1", *y), ("a1", *y)) == (1, 1), "a part's own catch is a false alarm, or covers two"
+    assert got(("a1", *x), ("a2", *x)) == (1, 0), "the one fault found by two parts passes for two"
     real = json.loads(ac.kit_path("support").read_text(encoding="utf-8"))
     bad = lambda k: [w for w in ac.validate(k) if "partly" in w]  # noqa: E731
     assert not bad(real)

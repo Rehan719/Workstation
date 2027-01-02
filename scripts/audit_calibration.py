@@ -1116,6 +1116,12 @@ def _one_fault(f: Dict[str, Any]) -> bool:
         re.search(r"\.tsx?$", _place(p[routes.index(False)])) is not None
 
 
+def _finder(f: Dict[str, Any]) -> Tuple[str, int]:
+    """G211: who made a finding: its assessor, and the part of a big slice's list, each part being an auditor of its own who saw nothing
+    of the others' work."""
+    return str(f.get("assessor") or ""), int(f.get("part") or 0)
+
+
 def _one_each(wants: Dict[int, List[str]]) -> Dict[str, int]:
     """G202: {fault: finding}: a finding is the catch of one fault at the most, as many caught as can be."""
     got: Dict[str, int] = {}
@@ -1182,8 +1188,8 @@ def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]]
     #  counted together it would pass for the other too
     true_at: Dict[str, int] = {}
     credited: Set[int] = set()
-    for who in sorted({str(findings[i].get("assessor") or "") for i in wants}):
-        for pid, i in _one_each({i: w for i, w in wants.items() if str(findings[i].get("assessor") or "") == who}).items():
+    for who in sorted({_finder(findings[i]) for i in wants}):
+        for pid, i in _one_each({i: w for i, w in wants.items() if _finder(findings[i]) == who}).items():
             true_at.setdefault(pid, i)
             credited.add(i)
     #  and each assessor's own catch of a plant is a catch, whoever's is counted (G210: whichever of the plant's places each names, and
@@ -1335,12 +1341,12 @@ def judged_true(record: Dict[str, Any], kit: Dict[str, Any], readings: List[byte
     fooled = [{row(x) for x in r["judged"] if x["true"] and row(x) in tests} for r in said]
 
     def upheld_each(n: str) -> bool:
-        """Every finding of the title is upheld, and they are one finding: each of another assessor, all at the same place."""
+        """Every finding of the title is upheld, and they are one finding: each of another auditor (_finder), all at the same place."""
         of = [i for i, t in enumerate(every) if t == n]
         copies = [found["findings"][i] for i in of]
         at = {json.dumps(sorted(re.sub(r"\{\w+\}", "{}", _place(x)) for x in f["places"])) if isinstance(f.get("places"), list) else ""
               for f in copies}
-        return set(of) <= upheld and (len(of) == 1 or len(at) == 1 and "" not in at and len({f.get("assessor") for f in copies}) == len(of))
+        return set(of) <= upheld and (len(of) == 1 or len(at) == 1 and "" not in at and len({_finder(f) for f in copies}) == len(of))
     both = [n for n in sorted({n for n, _ in names}) if upheld_each(n)
             and all(x["true"] for r in said for x in r["judged"] if row(x) in names and row(x)[0] == n)] if not any(fooled) else []
     return both, {"asked": len(names), "held_true": sum(n in both for n, _ in names), "test_rows": len(tests),
@@ -1438,8 +1444,8 @@ def _finding_there(surface: str, findings: Iterable[Any]) -> bool:
 
 def done_in(record: Dict[str, Any]) -> List[str]:
     """G211 - what the auditors of a run say they did, in numbers only: how many auditors were called, and for each slice, by assessor, the
-    surfaces with no check, those not reached, and the checks that say `same: false` where that assessor made no finding. Said, and
-    refusing nothing; no surface and no finding is named."""
+    surfaces with no check, those not reached, and the checks that say `same: false` where that assessor made no finding, and the findings no
+    refuter gave a verdict on. Said, and refusing nothing; no surface and no finding is named."""
     said = record.get("auditors") if isinstance(record.get("auditors"), dict) else {}
     labels = [str(c.get("label")) for c in said.get("calls") or [] if isinstance(c, dict)]
     out = [f"{len(labels)} auditor call(s): {sum(x.startswith('assess:') for x in labels)} of assessors, "
@@ -1455,7 +1461,9 @@ def done_in(record: Dict[str, Any]) -> List[str]:
             apart = {" ".join(str(c.get("surface") or "").split()) for c in checks if c.get("same") is False}
             rows.append(f"assessor {who}: {len(gone)} with no check, {sum(bool(str(c.get('not_reached') or '').strip()) for c in checks)} not "
                         f"reached, {sum(not _finding_there(x, own) for x in apart)} said not the same with no finding there")
-        out.append(f"{s.get('region')}: " + "; ".join(rows))
+        given = {v.get("index") for v in s.get("verdicts") or [] if isinstance(v, dict)}
+        shown = [*range(len(s.get("findings") or [])), *(s.get("false_findings_at") or [])]
+        out.append(f"{s.get('region')}: " + "; ".join(rows) + f"; refuter: {sum(i not in given for i in shown)} of {len(shown)} with no verdict")
     return out
 
 
@@ -1547,7 +1555,7 @@ FINGERPRINT_INPUTS = ("workflow", "slices", "kit", "sandbox_recipe", "native_flo
 FROM_THE_TREE = ("workflow", "slices", "kit", "sandbox_recipe", "native_floor", "packets", "scorer")
 PACKET_FILES = ("scripts/audit_packets.py", "docs/FABLE_DELIVERY_PROMPT.md")     # and docs/AUDIT_SLICES.json
 SCORER_PARTS = {"scripts/audit_calibration.py": ("REFUTED", "_text", "_cites", "_ROUTE", "_FILE", "_place", "_is_at",
-                                                  "_found_at", "_one_fault", "_one_each", "delivered", "score"),
+                                                  "_found_at", "_one_fault", "_finder", "_one_each", "delivered", "score"),
                 "scripts/audit_mutations.py": ("citations", "cites", "clopper_pearson", "score_holdout")}
 ROLES = {"assessor": "assessor-slot-A", "assessor_b": "assessor-slot-C", "assessor_c": "assessor-slot-D", "refuter": "refuter-slot-B"}
 UNKNOWN = "unknown"

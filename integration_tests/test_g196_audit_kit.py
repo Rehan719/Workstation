@@ -134,7 +134,7 @@ def test_g196r1_the_refuter_meets_a_kits_findings_among_the_assessors_and_its_an
     severity = [(own + kit)[at]["severity"] for at in got["order"]]
     assert severity == sorted(severity, key=("critical", "high", "medium", "low").index)
     assert "part = refuterOrder(assessed.findings, extra)) {\n  const listing = part.map(" in WORKFLOW and "const order = refuterOrder(findings, extra)\n  return shares(order," in WORKFLOW
-    assert "inTheRecordsPlaces(v.verdicts, parts[k])" in WORKFLOW
+    assert "inTheRecordsPlaces((v || {}).verdicts || [], parts[k])" in WORKFLOW
 
 
 @pytest.mark.parametrize("field, value", [("section", "GET /api/v1/care/tools"), ("observed", "a tool is offered as clinical"),
