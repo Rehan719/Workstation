@@ -1458,8 +1458,8 @@ def _finding_there(surface: str, findings: Iterable[Any]) -> bool:
 def done_in(record: Dict[str, Any]) -> List[str]:
     """G211 - what the auditors of a run say they did, in numbers only: how many auditors were called, and for each slice, by assessor, the
     surfaces with no check, those not reached, the checks that say `same: false` where that assessor made no finding, and the surfaces checked
-    with no trace of the second look by reason (`again`, G212), those with no word on their figures (`figures`, G213; of a surface not reached too, for
-    its source can be read), and the findings no refuter gave a verdict on. Said, and refusing nothing; no surface and no finding is named."""
+    with no trace of the second look by reason (`again`, G212), those with no word on their figures (`figures`, G213), both of a
+    surface not reached too, for its source can be read, and the findings no refuter gave a verdict on. Said, and refusing nothing; no surface and no finding is named."""
     said = record.get("auditors") if isinstance(record.get("auditors"), dict) else {}
     labels = [str(c.get("label")) for c in said.get("calls") or [] if isinstance(c, dict)]
     out = [f"{len(labels)} auditor call(s): {sum(x.startswith('assess:') for x in labels)} of assessors, "
@@ -1475,7 +1475,7 @@ def done_in(record: Dict[str, Any]) -> List[str]:
             named = lambda c: " ".join(str(c.get("surface") or "").split())                                       # noqa: E731
             wrote = lambda c, k: bool(str(c.get(k) or "").strip())                                                # noqa: E731
             apart = {named(c) for c in checks if c.get("same") is False}
-            once = {named(c) for c in checks if not wrote(c, "not_reached")} - {named(c) for c in checks if wrote(c, "again")}
+            once = {named(c) for c in checks} - {named(c) for c in checks if wrote(c, "again")}
             untraced = {named(c) for c in checks} - {named(c) for c in checks if wrote(c, "figures")}
             rows.append(f"assessor {who}: {len(gone)} with no check, {sum(wrote(c, 'not_reached') for c in checks)} not "
                         f"reached, {sum(not _finding_there(x, own) for x in apart)} said not the same with no finding there, "

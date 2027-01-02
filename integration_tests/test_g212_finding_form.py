@@ -47,7 +47,7 @@ new Function('args', 'agent', 'pipeline', 'log', 'return (async () => {' + body 
 
 def _answer(reason, places):
     words = {k: "made up" for k in ("section", "verdict", "why_this_tier", "why_this_severity", "vision_claim", "observed", "evidence")}
-    return {"findings": [{**words, "reason": reason, "places": places, "tier": 2, "severity": "low"}], "checks": [{"surface": "GET /x", "not_reached": "made up"}], "region_summary": "",
+    return {"findings": [{**words, "reason": reason, "places": places, "tier": 2, "severity": "low"}], "checks": [{"surface": "GET /x", "not_reached": "it answered 503", "figures": "none", "again": "x.py:1"}], "region_summary": "",
             "hit_the_cap": False, "unlisted_findings": 0, "residue": [], "surfaces_exercised": {"routes": [], "files": []}}
 
 
@@ -128,11 +128,12 @@ def test_g212_form_one_wrong_finding_among_others_is_named_and_none_or_three_pla
 
 
 def test_g212_trace_of_the_second_look_is_counted_by_surface_and_says_no_name():
+    #  CHANGED ON PURPOSE (G213, W3564): a surface that was not reached is looked at a second time in its source, and is counted too
     check = lambda at, **k: {"surface": at, "decided_by": "x.py:1", "same": True, **k}                            # noqa: E731
     checks = {"a": [check("GET /1", again="x.py:2"), check("GET /2"), check("GET /3", again="  "), {"surface": "GET /4", "not_reached": "503"}],
               "b": [check("GET /1"), check("GET  /1", again="no figure")], "c": [check("GET /secret")]}
     said, = ac.done_in({"slices": [{"region": "s", "findings": [], "checks": checks}]})
-    assert [int(x.split(" with no trace")[0].split()[-1]) for x in said.split("; ")[:3]] == [2, 0, 1] and "secret" not in said
+    assert [int(x.split(" with no trace")[0].split()[-1]) for x in said.split("; ")[:3]] == [3, 0, 1] and "secret" not in said
     from scripts import audit_completeness as comp
     conf = {"ran": True, "slices": [{"region": "s", "status": "ok", "checks": checks, "checks_missing": {}, "surfaces_exercised": {"routes": ["GET /1"], "files": []},
                                      "hit_the_cap": False, "unlisted_findings": 0, "measured_commit": "a" * 40}]}

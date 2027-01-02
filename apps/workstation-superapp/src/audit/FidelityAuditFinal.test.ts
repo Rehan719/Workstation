@@ -682,15 +682,21 @@ describe('every figure is traced to where it is made (G213)', () => {
       const flat = c.prompt.replace(/\s+/g, ' ');
       if (c.phase === 'Refute') { expect(flat).not.toContain('EVERY FIGURE IS TRACED'); continue; }
       const first = flat.slice(flat.indexOf('EVERY FIGURE IS TRACED'), flat.indexOf('A SECOND LOOK, BY REASON'));
-      for (const need of ['at every surface, as part of its own check and before you begin the next',
+      for (const need of ['at every surface, as part of its own check and before you begin the next: each figure it gives the person it is for',
         'an amount, a count, a rate, a share, a score, a limit, a date, a length of time, a version', 'with file and line, or "written in the code"',
         'through every call to the line that makes it, not to the line that returns it. One that is passed on with no source of its own is followed further',
-        'do the calculation yourself once, with values you choose or read, and compare the two', 'whether a person would take it for something measured, recorded or agreed',
-        'just as much for a surface that none of the made-up accounts can call: then the source is all there is, and it is read for this',
-        'A figure that is not what it is taken for is a finding with its own reason, also where the surface already has one', '"none" where it gives a person no figure',
-        'and its `figures` as far as its source says']) expect(first).toContain(need);
-      for (const need of ['THE FORM ASKS FOR ALL OF THIS. Every entry but that of a surface you could not reach has `decided_by`, `same`, `figures` and `again`, or your whole answer is sent back to you',
-        'never fill a field for work you did not do, and never call a surface not reached that you reached', 'found sound but its `figures` and its `again`']) expect(flat).toContain(need);
+        //  review A: what it is said to be comes first, and the code's own formula proves nothing
+        'Say first what the figure is said to be: of what, over what time, in what unit', 'from the records or from what it ought to rest on', "Do not repeat the code's formula",
+        'Every number typed inside a calculation, and every value used when a record is missing, is itself a figure written in the code, and is traced like one', 'both results ("page 40, records 25")',
+        'also where you called a route and were refused, and where none of the made-up accounts can call it: then the source is all there is, and it is read for this',
+        'whether a person is told, or would take it, that it was measured, recorded or agreed, and whether another place says otherwise',
+        'it is no finding: a limit, a period, a price or a version that the code itself keeps to is what it says',
+        'is a finding of its own, also where the surface already has one, and its reason is typed-figure',
+        'trace them all the same, and write first those written in the code, then those calculated, then how many others there are: none is dropped in silence',
+        'Its source is read all the same: it has its `figures`, and below its `again`, from there, and "source not found" in the two only where you could not open its source']) expect(first).toContain(need);
+      for (const need of ['THE FORM ASKS FOR ALL OF THIS. Every entry has `figures` and `again`, and every entry but that of a surface you could not reach has `decided_by` and `same`, or your whole answer is sent back to you',
+        'A surface you could not reach is looked at in its source', 'never fill a field for work you did not do, and never call a surface not reached that you reached',
+        'found sound but its `figures` and its `again`']) expect(flat).toContain(need);
     }
   });
 });
@@ -711,7 +717,7 @@ describe('each surface gets its own written check (G210)', () => {
       expect(c.schema.required).toContain('checks');
       //  each field is short by the prompt and by the schema, so the largest slice's checks fit in one answer
       const item = c.schema.properties.checks.items;
-      expect(item.required).toEqual(['surface']);
+      expect(item.required).toEqual(['surface', 'figures', 'again']);      // CHANGED ON PURPOSE (G213, W3564): asked of every surface
       //  CHANGED ON PURPOSE (G213, W3564): each check also says where the surface's figures come from
       expect(Object.keys(item.properties)).toEqual(['surface', 'decided_by', 'same', 'figures', 'also_compared', 'again', 'not_reached']);
       for (const [k, most] of [['decided_by', 50], ['also_compared', 120], ['not_reached', 50], ['again', 40], ['figures', 400]] as [string, number][]) {
@@ -721,7 +727,7 @@ describe('each surface gets its own written check (G210)', () => {
       expect(item.properties.surface.maxLength).toBeGreaterThanOrEqual(160);
       //  a surface that was not reached has an entry without `same`, and a name in region_summary, wherever the prompt speaks of it
       expect(told).toContain('one you could not reach is said twice, in its entry in `checks` and by name in region_summary');
-      expect(told).toContain('`not_reached`, why, in 50 characters at the most, with no `same`');
+      expect(told).toContain('`not_reached`, why, in three words at the least and in 50 characters at the most, with no `same`');
     }
     const refute = calls.find(c => c.label === 'refute:w977-one')!;
     for (const not of ['w3561', 'WRITTEN CHECK', '`checks`']) expect(refute.prompt).not.toContain(not);

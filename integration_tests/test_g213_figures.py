@@ -1,6 +1,6 @@
 """G213 (W3564) - WHERE EACH FIGURE COMES FROM IS IN WRITING, AND THE EDITION SAYS WHAT ITS CALIBRATION TOOK.
 
-  test_g213_form_     the answer's schema sends back a check of a reached surface that lacks a field the prompt asks, and no other check;
+  test_g213_form_     the answer's schema sends back a check that lacks a field the prompt asks, and no other check;
   test_g213_seal_     the surfaces with no word on their figures are counted, by number only;
   test_g213_history_  each kit's runs, failures and changes between them, and the edition prints them.
 Everything is made up: no kit is opened but for its name and its slice, and the recorded results are only counted.
@@ -40,11 +40,17 @@ def test_g213_form_a_check_of_a_reached_surface_has_all_four_fields_or_is_sent_b
     assert len(_wrong(schema, *WITHOUT.values())) == 5       # each of them is named in one answer
 
 
-def test_g213_form_a_surface_not_reached_says_why_and_is_asked_no_more(schema):  # noqa: F811
-    gone = {"surface": "GET /x", "not_reached": "it answered 503"}
-    assert _wrong(schema, gone, {**gone, "figures": "a limit: x.py:4, written in the code"}, {**WHOLE, "not_reached": ""}) == []
-    for blank in ("", "  "):                                 # no reason given is no reason
-        assert len(_wrong(schema, {**gone, "not_reached": blank})) == 4
+def test_g213_form_a_surface_not_reached_says_why_in_a_few_words_and_its_source_is_read_all_the_same(schema):  # noqa: F811
+    gone = {"surface": "GET /x", "not_reached": "it answered 503", "figures": "a limit: x.py:4, written in the code", "again": "x.py:5"}
+    assert _wrong(schema, gone, {**gone, "figures": "source not found", "again": "source not found"}, {**WHOLE, "not_reached": ""}) == []
+    for k in ("figures", "again"):
+        (at, said), = _wrong(schema, {f: v for f, v in gone.items() if f != k})
+        assert at == "$.checks[0]" and repr(k) in said
+    for few in ("x", "503", "no door", " no  door "):
+        (at, _), = _wrong(schema, {**gone, "not_reached": few})
+        assert at == "$.checks[0].not_reached"
+    for blank in ("", "  "):                                 # no reason given is no reason: it is asked what a reached surface is
+        assert [x for _, m in _wrong(schema, {**gone, "not_reached": blank}) for x in re.findall(r"'(\w+)' is a required", m)] == ["decided_by", "same"]
 
 
 def test_g213_seal_counts_the_surfaces_with_no_word_on_their_figures_and_names_none():
@@ -52,7 +58,7 @@ def test_g213_seal_counts_the_surfaces_with_no_word_on_their_figures_and_names_n
     checks = {"a": [at("GET /1", figures="none"), at("GET /2"), at("GET /secret", figures=" "), {"surface": "GET /4", "not_reached": "503"}],
               "b": [at("GET /1"), at("GET  /1", figures="a count: x.py:3")]}
     said, = ac.done_in({"slices": [{"region": "s", "findings": [], "checks": checks}]})
-    assert re.findall(r"(\d+) with no word on their figures", said) == ["3", "0"] and "secret" not in said
+    assert re.findall(r"(\d+) with no trace of a second look, (\d+) with no word on their figures", said) == [("1", "3"), ("0", "0")] and "secret" not in said
 
 
 def _run(kit, passed, workflow, sha, day="2027-01-01", **more):

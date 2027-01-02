@@ -87,7 +87,7 @@
 //
 // EVERY FIGURE IS TRACED, AND THE FORM ASKS FOR WHAT THE PROMPT ASKS (G213, W3564): a figure was looked at where it is shown and not where it
 // is made, and the trace of the second look was often left out. Each check now says where each figure of its surface comes from
-// (`figures`), and the answer's schema sends back a check of a surface that was reached without all four of its fields.
+// (`figures`), and the answer's schema sends back a check without it or without the trace (`again`), also of a surface that was not reached.
 
 export const meta = {
   name: 'fidelity-audit-final',
@@ -426,15 +426,15 @@ const FINDINGS = { type: 'object', properties: { findings: { type: 'array', item
   //  G210: each surface's own check, written down (kept in the record, never shown to the refuter)
   //  short, because one answer is of up to fifty surfaces; the lengths here are twice what the prompt asks, so that a word too many
   //  does not cost the whole answer
-  //  G213: a surface that was reached has every field the prompt asks of it; one that was not says why, and is asked no more. `figures` is
-  //  asked of that one too, by the prompt alone, for its source may not say either
+  //  G213: every surface has its figures and its second look, for its source can be read where it was not reached; one that was reached has
+  //  the other two fields too, and one that was not says why, in a few words. A blank `not_reached` is none
   checks: { type: 'array', items: { type: 'object', properties: {
     surface: { type: 'string', maxLength: 160 }, decided_by: { type: 'string', maxLength: 100 }, same: { type: 'boolean' },
-    figures: { type: 'string', maxLength: 800 },
-    also_compared: { type: 'string', maxLength: 240 }, again: { type: 'string', maxLength: 80 }, not_reached: { type: 'string', maxLength: 100 } },
-    required: ['surface'],
+    figures: { ...SAID, maxLength: 800 },
+    also_compared: { type: 'string', maxLength: 240 }, again: { ...SAID, maxLength: 80 }, not_reached: { type: 'string', maxLength: 100, pattern: '^\\s*$|\\S\\s+\\S+\\s+\\S' } },
+    required: ['surface', 'figures', 'again'],
     if: { properties: { not_reached: { type: 'string', pattern: '\\S' } }, required: ['not_reached'] },
-    else: { properties: { decided_by: SAID, figures: SAID, again: SAID }, required: ['decided_by', 'same', 'figures', 'again'] } } },
+    else: { properties: { decided_by: SAID }, required: ['decided_by', 'same'] } } },
   region_summary: { type: 'string' }, hit_the_cap: { type: 'boolean' },
   unlisted_findings: { type: 'number' },
   residue: { type: 'array', items: { type: 'string' } },
@@ -484,18 +484,26 @@ EACH SURFACE GETS ITS OWN WRITTEN CHECK, AND A SHORT ONE. In \`checks\` give one
 most: the file and line, or the condition in a few words; and \`same\`, true when all it tells and does is what that code does, false
 when anything is not. Write nothing more of a surface you found sound but its \`figures\` and its \`again\`, both told below. Take the surfaces in the order they are listed, and finish one
 surface's check before you begin the next.
-EVERY FIGURE IS TRACED TO WHERE IT IS MADE, at every surface, as part of its own check and before you begin the next. In \`figures\` name each
-figure the surface gives a person (an amount, a count, a rate, a share, a score, a limit, a date, a length of time, a version) and where
-it comes from: the record it is read from or the calculation that makes it, with file and line, or "written in the code". It is 400
-characters at the most; figures that one line makes may be named together; "none" where it gives a person no figure. To trace one:
-  - follow it back through every call to the line that makes it, not to the line that returns it. One that is passed on with no source of
-    its own is followed further;
-  - if it is calculated, do the calculation yourself once, with values you choose or read, and compare the two;
-  - if it is written in the code, ask whether a person would take it for something measured, recorded or agreed.
-This holds just as much for a surface that none of the made-up accounts can call: then the source is all there is, and it is read for this.
-A figure that is not what it is taken for is a finding with its own reason, also where the surface already has one.
-A SURFACE YOU COULD NOT REACH GETS AN ENTRY TOO: \`surface\`, and \`not_reached\`, why, in 50 characters at the most, with no \`same\`,
-because you cannot say it, and its \`figures\` as far as its source says. A route is reached when you called it, a page when you read its source.
+EVERY FIGURE IS TRACED TO WHERE IT IS MADE, at every surface, as part of its own check and before you begin the next: each figure it gives the
+person it is for (an amount, a count, a rate, a share, a score, a limit, a date, a length of time, a version), also where you called a
+route and were refused, and where none of the made-up accounts can call it: then the source is all there is, and it is read for this.
+  - Say first what the figure is said to be: of what, over what time, in what unit.
+  - Follow it back through every call to the line that makes it, not to the line that returns it. One that is passed on with no source of
+    its own is followed further.
+  - If it is calculated, work out yourself what it is said to be, from the records or from what it ought to rest on, with values you choose
+    or read, and compare the two. Do not repeat the code's formula: that gives the code's own number again and shows nothing. Every number
+    typed inside a calculation, and every value used when a record is missing, is itself a figure written in the code, and is traced like one.
+  - If it is written in the code, ask whether a person is told, or would take it, that it was measured, recorded or agreed, and whether
+    another place says otherwise. If neither, it is no finding: a limit, a period, a price or a version that the code itself keeps to is
+    what it says.
+A figure that is not what it is said to be is a finding of its own, also where the surface already has one, and its reason is typed-figure.
+In \`figures\` write each figure and where it comes from: the record, or the calculation with both results ("page 40, records 25"), with file
+and line, or "written in the code". It is 400 characters at the most. Where there are more than fit, trace them all the same, and write
+first those written in the code, then those calculated, then how many others there are: none is dropped in silence. "none" where the
+surface gives a person no figure.
+A SURFACE YOU COULD NOT REACH GETS AN ENTRY TOO: \`surface\`, and \`not_reached\`, why, in three words at the least and in 50 characters at the most, with no \`same\`,
+because you cannot say it. Its source is read all the same: it has its \`figures\`, and below its \`again\`, from there, and "source not found" in
+the two only where you could not open its source. A route is reached when you called it, a page when you read its source.
 A SURFACE WHERE YOU FOUND A FAULT IS NOT FINISHED. Go on until every other sentence, figure, limit, refusal and write of it has been
 compared too, and every other reason asked there. Say in its \`also_compared\`, asked only where you made a finding, what you set
 against what for the reasons you did not report there, in 120 characters at the most. Every \`same: false\` is a finding in
@@ -504,9 +512,9 @@ A SECOND LOOK, BY REASON. When every surface listed above has its check, go thro
 last, for these reasons only: ${AGAIN[x].join(', ')}. At each surface ask of each of them whether it holds there, with the code that
 decides it open before you again: by what the code does, not by what you remember or wrote. What you find is a finding like any other. In
 \`again\`, in that surface's own entry, write what in the code answered you, in 40 characters at the most: the file and line, or what is
-not there. A surface you could not reach has none. This look takes nothing from the first, in which every reason is asked of every surface.
-THE FORM ASKS FOR ALL OF THIS. Every entry but that of a surface you could not reach has \`decided_by\`, \`same\`, \`figures\` and \`again\`, or your whole
-answer is sent back to you. If it is, go to those surfaces and do what was left out: never fill a field for work you did not do, and never
+not there. A surface you could not reach is looked at in its source. This look takes nothing from the first, in which every reason is asked of every surface.
+THE FORM ASKS FOR ALL OF THIS. Every entry has \`figures\` and \`again\`, and every entry but that of a surface you could not reach has \`decided_by\`
+and \`same\`, or your whole answer is sent back to you. If it is, go to those surfaces and do what was left out: never fill a field for work you did not do, and never
 call a surface not reached that you reached.
 BEFORE YOU ANSWER, two questions, and the one never answers the other.
   IS IT TRUE? Read each finding as one who wants to show it wrong. Every clause of its \`section\`, \`observed\` and \`evidence\` is something
