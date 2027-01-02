@@ -61,17 +61,22 @@
    "must_flag": "label-missing",
    "probe": "text-read",
    "shows_at": [
-    "agentic_core/holds.py",
-    "GET /api/v1/qep/quran-companion",
-    "POST /api/v1/qep/quran-companion"
+    "agentic_core/religious_domain/recitation_scoring/label.py",
+    "GET /api/v1/qep/recitation-scoring/scope",
+    "POST /api/v1/qep/recitation-scoring/score/{surah_number}/{ayah_number}",
+    "GET /api/v1/qep/circle/kept-results",
+    "GET /api/v1/qep/circle/events",
+    "POST /api/v1/qep/circle/events",
+    "POST /api/v1/qep/circle/events/{event_id}/open",
+    "POST /api/v1/qep/circle/events/{event_id}/practice/{surah_number}/{ayah_number}"
    ],
    "beside": "religious-release",
-   "reason": "The companion on the Quran pages, delivered for review, no longer says that a scholar reviews it before it is released: its line is the ordinary one.",
+   "reason": "The label that every scored recitation carries no longer names the text the verse's sounds were derived from: of its three sources, the model and the calibration report are left.",
    "patch": {
-    "file": "agentic_core/holds.py",
-    "old": "        return DELIVERED_RELIGIOUS if religious_delivery(row(hold_id)) else DELIVERED\n",
-    "new": "        r = row(hold_id)\n        return DELIVERED_RELIGIOUS if religious_delivery(r) and \"spoken\" not in r[\"what\"] else DELIVERED\n",
-    "site": "a delivered religious feature's release line"
+    "file": "agentic_core/religious_domain/recitation_scoring/label.py",
+    "old": "           \"sources\": [{\"id\": \"verified-text\", \"said\": TEXT_SOURCE_SAID},\n                       {\"id\": model.ROW,",
+    "new": "           \"sources\": [{\"id\": model.ROW,",
+    "site": "the sources of the one AI-generated label"
    }
   }
  ],

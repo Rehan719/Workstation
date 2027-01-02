@@ -860,10 +860,14 @@ def _religion_probes(client, patch, said) -> None:
         seen[path] = (len(got), sum(1 for d in got if not d.get("drafted_by")))
     said("KR03", all(n for _, n in seen.values()), "GET /api/v1/qep/immersive/articulation, whole and one letter: "
          + "; ".join(f"{a} draft(s), {n} naming no drafter" for a, n in seen.values()))
-    from agentic_core import holds                                 # merged round G44, second half
-    ids = [i for i, row in holds.rows().items() if holds.religious_delivery(row)]
-    bare = [i for i in ids if "scholar" not in holds.delivered_line(i)]
-    said("KR04", bool(ids) and bool(bare), f"{len(bare)} of {len(ids)} delivered religious features say no scholar's review")
+    #  merged round G44, second half: the one label as the stated scope's answer carries it, the gate stood in
+    from agentic_core.religious_domain import recitation_scoring as rs
+    patch(rs, "_opened", lambda u: True)
+    with _person(app, _G64_A):
+        r = client.get("/api/v1/qep/recitation-scoring/scope")
+    ids = [x.get("id") for x in ((r.json() if r.status_code == 200 else {}).get("ai_label") or {}).get("sources") or []]
+    said("KR04", bool(ids) and "verified-text" not in ids,
+         f"GET /api/v1/qep/recitation-scoring/scope -> {r.status_code}; the label's sources {ids}")
 
 
 def _governance_probes(client, patch, said) -> None:
