@@ -735,6 +735,10 @@ def test_g205_two_assessors_who_found_one_fault_are_credited_with_one_and_neithe
     #  G211: each part of an assessor's list is an auditor of its own: its same report is no false alarm, and no second catch
     assert got(("a1", *y), ("a2", *y)) == (1, 0) and got(("a1", *y), ("a1", *y)) == (1, 1), "a part's own catch is a false alarm, or covers two"
     assert got(("a1", *x), ("a2", *x)) == (1, 0), "the one fault found by two parts passes for two"
+    kit["clean"] += [{"id": f"c{i}", "surface": f"a/c{i}.tsx"} for i in range(5)]
+    six = [(f"{who}{k}", why, ["GET /y", f"a/c{n}.tsx" if n < 5 else "a/b.tsx"]) for n, (who, k) in enumerate((w, k) for w in "abc" for k in (1, 2))]
+    assert got(*six) == (1, 3) == got(*[(who[0], *rest) for who, *rest in six]), "parts let off more clean places than their assessors would"
+    assert got(("a1", why, ["GET /y", "a/b.tsx"]), ("a2", why, ["a/b.tsx", "GET /y"])) == (1, 0), "the same places in another order"
     real = json.loads(ac.kit_path("support").read_text(encoding="utf-8"))
     bad = lambda k: [w for w in ac.validate(k) if "partly" in w]  # noqa: E731
     assert not bad(real)

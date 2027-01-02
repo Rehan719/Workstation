@@ -560,7 +560,8 @@ function assessor(s, x) {
     const empty = answers.map(emptyHanded).find(why => why)
     if (empty) return { empty: parts.length > 1 ? `${empty} in one part of its list` : empty }
     //  each finding says which part made it: a part is an auditor of its own, and credited as one (scripts/audit_calibration.py)
-    return parts.length > 1 ? joined(answers.map((v, k) => ({ ...v, findings: (v.findings || []).map(f => ({ ...f, part: k + 1 })) })), answers.map((v, k) => `part ${k + 1}: ${v.region_summary || ''}`).join(' / ')) : answers[0]
+    return parts.length > 1 ? joined(answers.map((v, k) => ({ ...v, findings: (v.findings || []).map(f => ({ ...f, part: k + 1 })) })), answers.map((v, k) => `part ${k + 1}: ${v.region_summary || ''}`).join(' / '))
+      : { ...answers[0], findings: (answers[0].findings || []).map(({ part: _said, ...f }) => f) }
   })
 }
 function assessSeveral(s) {

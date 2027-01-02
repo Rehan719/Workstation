@@ -513,6 +513,9 @@ describe('a big slice is examined in parts (G211)', () => {
     expect(s.summary).toContain('assessor b: part 1: assess:big:b:1 / part 2: assess:big:b:2');
     expect(result.agents.map((a: any) => a.role)).toEqual(['assessor', 'assessor_b', 'assessor_c', 'refuter']);
     expect(new Set(result.agents.map((a: any) => a.context)).size).toBe(4);
+    //  which part made a finding is the workflow's to say, never the auditor's
+    const own = await run(launched([slice('small', 9, 0)]), c => (c.phase === 'Refute' ? VERDICTS : answer(c, { findings: [{ ...found('x'), part: 2 }] })));
+    expect(own.result.slices[0].findings.map((f: any) => 'part' in f)).toEqual([false, false, false]);
     const capped = await run(launched([slice('big', 101, 0)]), planted({ 'assess:big:b:2': { hit_the_cap: true }, 'assess:big:c:1': { hit_the_cap: undefined } }));
     expect(capped.result.slices[0].hit_the_cap).toBe(true);
     const unsaid = await run(launched([slice('big', 101, 0)]), planted({ 'assess:big:b:2': { hit_the_cap: undefined, unlisted_findings: undefined } }));

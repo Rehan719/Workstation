@@ -1116,10 +1116,15 @@ def _one_fault(f: Dict[str, Any]) -> bool:
         re.search(r"\.tsx?$", _place(p[routes.index(False)])) is not None
 
 
-def _finder(f: Dict[str, Any]) -> Tuple[str, int]:
+def _places_said(f: Dict[str, Any]) -> List[str]:
+    """A finding's places, in one order and with a route's parameters by one name."""
+    return sorted(re.sub(r"\{\w+\}", "{}", _place(x)) for x in f["places"]) if isinstance(f.get("places"), list) else []
+
+
+def _finder(f: Dict[str, Any]) -> Tuple[str, str]:
     """G211: who made a finding: its assessor, and the part of a big slice's list, each part being an auditor of its own who saw nothing
     of the others' work."""
-    return str(f.get("assessor") or ""), int(f.get("part") or 0)
+    return str(f.get("assessor") or ""), str(f.get("part") or "")
 
 
 def _one_each(wants: Dict[int, List[str]]) -> Dict[str, int]:
@@ -1188,10 +1193,14 @@ def score(record: Dict[str, Any], kit: Dict[str, Any], real: Optional[List[str]]
     #  counted together it would pass for the other too
     true_at: Dict[str, int] = {}
     credited: Set[int] = set()
+    #  G211: a further part of one assessor is credited only with the same report, at the same places, as that assessor's first: a part
+    #  that names another clean surface beside the plant is no nearer to being let off than one assessor was
+    first: Dict[Tuple[str, str], List[str]] = {}
     for who in sorted({_finder(findings[i]) for i in wants}):
         for pid, i in _one_each({i: w for i, w in wants.items() if _finder(findings[i]) == who}).items():
             true_at.setdefault(pid, i)
-            credited.add(i)
+            if first.setdefault((who[0], pid), _places_said(findings[i])) == _places_said(findings[i]):
+                credited.add(i)
     #  and each assessor's own catch of a plant is a catch, whoever's is counted (G210: whichever of the plant's places each names, and
     #  however it writes them): one a plant for each assessor, so that a caught plant is no cover for more findings at clean places
     for pid in true_at:
@@ -1555,7 +1564,7 @@ FINGERPRINT_INPUTS = ("workflow", "slices", "kit", "sandbox_recipe", "native_flo
 FROM_THE_TREE = ("workflow", "slices", "kit", "sandbox_recipe", "native_floor", "packets", "scorer")
 PACKET_FILES = ("scripts/audit_packets.py", "docs/FABLE_DELIVERY_PROMPT.md")     # and docs/AUDIT_SLICES.json
 SCORER_PARTS = {"scripts/audit_calibration.py": ("REFUTED", "_text", "_cites", "_ROUTE", "_FILE", "_place", "_is_at",
-                                                  "_found_at", "_one_fault", "_finder", "_one_each", "delivered", "score"),
+                                                  "_found_at", "_one_fault", "_places_said", "_finder", "_one_each", "delivered", "score"),
                 "scripts/audit_mutations.py": ("citations", "cites", "clopper_pearson", "score_holdout")}
 ROLES = {"assessor": "assessor-slot-A", "assessor_b": "assessor-slot-C", "assessor_c": "assessor-slot-D", "refuter": "refuter-slot-B"}
 UNKNOWN = "unknown"
